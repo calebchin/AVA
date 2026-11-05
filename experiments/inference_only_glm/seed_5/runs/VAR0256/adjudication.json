@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - VAF relationship between tumor and normal. Tumor alt=9/121 (VAF 0.075); normal alt=3/30 (VAF 0.10). The matched normal shows a HIGHER apparent allele fraction than the tumor. A true somatic SNV must be essentially absent from the matched normal (at 30x, random error would give ~0-1 low-quality reads, not 3). Tumor-in-normal contamination could only yield normal VAF < tumor VAF x contamination fraction, i.e. far below 7.5%, never above it. Germline heterozygosity would show ~50% in both samples, not 7.5%/10%. The observed pattern fits neither somatic nor germline; it fits a locus-specific technical error recurring in both libraries. This is the single most decisive feature.\n\nStep 2 - Strand geometry. Tumor alt read split is 1 forward / 8 reverse (Fisher p=0.0158) while the reference reads are balanced (60/51). That is a classic artifact signature. Note also that 6 of the 9 alt reads start within a ~32bp window (157746316-157746348) on the reverse strand.\n\nStep 3 - Position in read. All 9 tumor alt reads carry the alt base within 30bp of a read end (frac=1.0 against the SOP threshold), and 3 of 9 are within 5bp (distancies 1, 2, 2 for the reverse reads starting 157746347/348 - i.e., the alt base is at the terminal 1-3 aligned bases of reverse reads, where per-base error is highest). Terminal/end clustering is a hallmark of base-call or context error, not a real variant.\n\nStep 4 - Base quality. Alt BQ median 22 vs ref median 37 (mean 21.89 vs 32.41); four of nine alt reads fall below BQ20, including three at BQ=7 (machine calls those bases wrong ~80% of the time) and one at BQ=11. The normal alt reads are even worse: BQ 11, 7, 32 (2/3 below 20). Quality-weighted tumor support is roughly 1-2 reads, not 9.\n\nStep 5 - Mapping/alignment. On the positive side: 8/9 alt reads have MQ=60 (only one MQ=6 and one MQ=39), alt MQ0=0, and every tumor alt read has NM=1 (the only mismatch is the variant itself), so there is no broad misalignment. But the one MQ=6 alt read also carries a 10bp softclip, and the normal's most convincing alt read (BQ=32) has MQ=24, NM=4 and a 9bp softclip - i.e., the normal's 'support' is partly a misaligned read.\n\nStep 6 - Fragment independence. 7 distinct start positions among 9 alt reads is nominally supportive, but two starts recur (157746341 x2; 157746347 x2, same strand), and the entire reverse-start cluster 157746341-348 (6 reads) shares the same end-placement geometry. Counting only reads that survive BQ>=20, MQ>=20, no softclip, and non-terminal placement leaves about 1-2 credible alt observations in a 121x pileup.\n\nStep 7 - Integration. The real-somatic checklist fails on the features that matter most: alt quality (median 22 vs 37, 4/9 < BQ20), read-position spread (100% end-proximal, 3 within 5bp), strand balance (1/8, p=0.0158), and especially normal absence (3/30 alt reads, VAF 0.10 >= tumor VAF). At only 9 alt reads, the absence of extra-mismatch burden (NM=1) is not positive evidence. Everything converges on a recurring locus/strand-end-specific sequencing error shared by tumor and normal. Verdict: artifact. p_real ~0.05, high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0256",
+  "verdict": "artifact",
+  "p_real": 0.05,
+  "confidence": "high",
+  "decisive_features": [
+   "normal carries alt 3/30 (VAF 0.10) >= tumor VAF 0.075 - impossible for a somatic SNV or germline",
+   "tumor strand bias: alt 1 fwd / 8 rev, Fisher p=0.0158",
+   "9/9 tumor alt bases within 30bp of a read end; 3 within 5bp (dist 1, 2, 2)",
+   "tumor alt BQ median 22 vs ref 37; 4/9 alt reads BQ<20 (three at BQ=7)",
+   "one tumor alt read MQ=6 with 10bp softclip; normal best alt read NM=4, MQ=24, 9bp softclip"
+  ],
+  "justification": "Reject. The matched normal contains the same alt allele at 3/30 (VAF 0.10), higher than the tumor's 0.075 - impossible for a true somatic SNV (normal should be ~0) and inconsistent with germline (~50% in both). The normal's alt reads are themselves poor: BQ 7/11/32 with one NM=4 read carrying a 9bp softclip, so it reads as a recurring locus-specific error. Tumor support shows artifact geometry: strand bias 1/8 fwd/rev (p=0.0158), every alt base within 30bp of a read end (3 within 5bp, dists 1-2), degraded alt BQ (median 22 vs ref 37; three BQ=7), and one MQ=6 alt read with 10bp softclip. After quality/position filtering only ~1-2 credible alt reads remain at 121x. NM=1 and 7 distinct starts are the only pro-real signals and do not outweigh this."
+ },
+ "key_features": {
+  "tumor_depth_primary": 121,
+  "tumor_alt_reads": 9,
+  "tumor_VAF": 0.075,
+  "normal_depth_primary": 30,
+  "normal_alt_reads": 3,
+  "normal_VAF": 0.1,
+  "tumor_alt_strand_fwd_rev": "1/8",
+  "tumor_strand_bias_fisher_p": 0.0158,
+  "tumor_alt_BQ_mean": 21.89,
+  "tumor_alt_BQ_median": 22,
+  "tumor_alt_BQ_min": 7,
+  "tumor_ref_BQ_mean": 32.41,
+  "tumor_alt_reads_BQ_lt20": 4,
+  "tumor_alt_MQ_mean": 50,
+  "tumor_alt_MQ_median": 60,
+  "tumor_alt_MQ_min": 6,
+  "tumor_alt_MQ0": 0,
+  "tumor_alt_dist_to_end_mean": 10.11,
+  "tumor_alt_within5bp_of_end": 3,
+  "tumor_alt_within30bp_of_end": 9,
+  "tumor_alt_NM_all_reads": 1,
+  "tumor_alt_softclip_max_bp": 10,
+  "tumor_alt_reads_softclipped": 1,
+  "tumor_alt_distinct_fragment_starts": 7,
+  "normal_alt_BQ_median": 11,
+  "normal_alt_reads_BQ_lt20": 2,
+  "normal_alt_NM_max": 4,
+  "normal_alt_softclip_max_bp": 9,
+  "tumor_reads_flagged_duplicate": 0
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Frame the hypotheses. Only two families explain 6 alt T reads at 5.7% VAF in tumor: (a) a true subclonal somatic SNV, or (b) a systematic technical artifact (random independent errors, duplicate stack, misalignment, or strand/orientation-specific damage). The matched normal must arbitrate germline-vs-somatic; the tumor reads must arbitrate real-vs-tumor-local-artifact.\n\nSTEP 2 \u2014 Germline/shared check. Normal: 0 alt / 66 reads (VAF=0), ref BQ mean 40.0, all MQ=60. A germline heterozygote would show ~33 alt reads here; even ~2-5% cross-sample leakage would give 1-3 reads. Zero alt in normal effectively excludes germline and any shared technical signal. But note: zero in normal is expected BOTH under a true subclonal variant AND under a tumor-library-specific artifact \u2014 it cannot separate real from tumor-only artifact.\n\nSTEP 3 \u2014 Fragment-level support. All 6 alt reads are proper pairs with 6 DISTINCT start positions spanning 61397548-61397571, duplicate=0, secondary/supplementary=0. This excludes a PCR-duplicate stack and confirms 6 independent molecules. Mildly favors real vs duplicate-class artifact; strand/damage-type artifacts are unaffected by this.\n\nSTEP 4 \u2014 Random-error check. Alt BQ values: 22,22,22,32,32,37. Summed per-base error probability across all six alt calls is only ~0.02 (three BQ22 bases at ~0.6% each). Six concordant T calls on independent molecules is not a plausible independent-error coincidence with 100 ref bases at BQ 39-42 \u2014 so any error model must be SYSTEMATIC (damage/orientation or mapping), not stochastic.\n\nSTEP 5 \u2014 Mapping-artifact check. The classic misalignment pattern (uniform low MQ, consistent soft-clips, stacked starts) is only partially present: 3/6 alt reads have MQ 40-47 while ALL 100 ref reads are MQ=60; NM mean 2.67 with two reads at NM=4; exactly one read carries a 5bp soft-clip. The other three alt reads are MQ=60, NM 1-2, unclipped. Mixed and mild \u2014 this alone does not decide the call.\n\nSTEP 6 \u2014 Read-position check. Alt base sits 12-24bp from the nearest read end: 0/6 within the strict 5bp threshold (no terminal clustering). All 6 fall within the 30bp SOP threshold, but the alt reads are ~50-60bp long (start-to-end-distance geometry), on which every base is within 30bp of an end, so that flag is uninformative here. Mildly reassuring, not exculpatory.\n\nSTEP 7 \u2014 Strand composition (the pivotal feature). Ref reads split 45 fwd / 55 rev \u2014 the library is strand-balanced. The 6 alt reads are 6 fwd / 0 rev: a COMPLETE one-strand skew, Fisher p=0.01056. If real and subclonal, alt reads should strand-split like the ref (~45% fwd); P(6/6 all-forward) \u2248 0.45^6 \u2248 0.8% (hypergeometric conditional p \u2248 0.014, consistent with the reported 0.01056) \u2014 i.e., a ~1-in-70 to 1-in-120 draw for a true variant. A complete one-sided skew is instead exactly the signature of orientation/strand-specific damage, and the G>T transversion class is the canonical flavor of such orientation-biased artifacts.\n\nSTEP 8 \u2014 Base-quality corroboration. Alt bases (mean 27.8, min 22) are systematically degraded vs ref bases at the same locus (mean 39.1, median 42), even for the three alt reads that are alignment-clean (MQ=60, NM\u22642). A true variant would typically show the base caller's ordinary cycle quality (~40) at the alt site; the dip is consistent with a damaged/degraded-molecule origin.\n\nSTEP 9 \u2014 Low-count caveat. Only 6 alt reads: strand luck is genuinely possible (~1-2%), normal-absence cannot distinguish real-subclonal from tumor-specific artifact, and no single killer metric (MQ0, alt-in-normal, duplicate stack, alt within 5bp of ends) is present. So I stop short of high confidence despite the skew.\n\nSTEP 10 \u2014 Integration. Independent fragments + normal 0/66 kill germline and duplicate-stack explanations. The surviving artifact hypothesis \u2014 orientation/damage-type, tumor-library-specific \u2014 explains EVERY observed abnormality (6/0 forward-only skew with balanced 45/55 ref, BQ 22-37, 3/6 alt MQ 40-47, NM up to 4, one 5bp soft-clip), whereas the real hypothesis requires an unlikely ~1-2% strand draw PLUS degraded alt BQ. Verdict: artifact, p_real \u2248 0.20, medium confidence. Derived solely from the read-level report; no caller filters, truth labels, or locus databases consulted.",
+ "verdict_object": {
+  "variant_id": "VAR0274",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand support 6/0 all-forward vs ref 45/55 balanced (Fisher p=0.01056)",
+   "alt BQ mean 27.83 (three reads BQ=22) vs ref BQ mean 39.11 / median 42",
+   "3/6 alt reads MQ 40-47 while all 100 ref reads are MQ=60",
+   "alt NM mean 2.67 / max 4 with one 5bp soft-clip among only 6 alt reads",
+   "normal 0 alt/66 reads (VAF=0) plus 6 distinct alt fragment starts, dup=0 (rules out germline and duplicate-stack classes)"
+  ],
+  "justification": "The 6 alt reads are exclusively forward-strand while the 100 ref reads split 45/55 (Fisher p=0.01056): a true ~5.7%-VAF variant should strand-split like the ref (~1-2% chance of a 6/0 draw). Alt base qualities are degraded (mean 27.83, three reads BQ=22) vs ref (mean 39.11, median 42), and 3/6 alt reads carry MQ 40-47, NM up to 4, and one 5bp soft-clip while all 100 ref reads are MQ=60 \u2014 a strand/orientation-biased damage-type profile for a G>T change, not a misaligned stack (6 distinct fragment starts, dup=0) nor germline signal (normal 0/66). Only 6 alt reads keep me from high confidence, but the complete one-strand skew is decisive: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 106,
+   "tumor_ref_reads": 100,
+   "tumor_alt_reads": 6,
+   "tumor_VAF": 0.0566,
+   "alt_reads_forward": 6,
+   "alt_reads_reverse": 0,
+   "ref_reads_forward": 45,
+   "ref_reads_reverse": 55,
+   "strand_bias_fisher_p": 0.01056,
+   "alt_BQ_mean": 27.83,
+   "alt_BQ_min": 22,
+   "alt_BQ_reads_below20": 0,
+   "ref_BQ_mean": 39.11,
+   "alt_MQ_mean": 51.17,
+   "alt_MQ_min": 40,
+   "ref_MQ_mean": 60,
+   "alt_MQ0_reads": 0,
+   "alt_reads_MQ_below60": 3,
+   "alt_dist_to_nearest_end_min": 12,
+   "alt_reads_within5bp_of_end": 0,
+   "alt_reads_within30bp_of_end": 6,
+   "alt_NM_mean": 2.667,
+   "alt_NM_max": 4,
+   "alt_softclipped_reads": 1,
+   "distinct_alt_start_positions": 6,
+   "alt_duplicate_reads": 0,
+   "normal_depth_primary": 66,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

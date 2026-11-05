@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Scale of evidence: tumor shows only 5 alt reads out of 133 (VAF 3.76%). This is a low-alt-count regime where I must demand clean-looking alt reads and treat weak/ambiguous signals as artifact-prone; absence of some artifact signatures at n=5 carries little weight. Step 2 - Strand: ref reads split 72 fwd/56 rev, but ALL 5 alt reads are reverse (0/5). Under unbiased placement, P(5/5 reverse | ref balance) is ~0.44^5 ~ 1.6%, matching the reported Fisher p=0.01851. This is a strong artifact flag: a systematic effect confined to one strand, exactly the signature of strand-specific misalignment. Step 3 - End proximity: alt distance-to-nearest-end is 4,7,19,18,14 (mean 12.4bp). All 5/5 fall within the 30bp SOP margin and 1/5 within 5bp of the end. For typical short reads, having every alt-supporting read within ~20bp of an end is itself coincidentally unlikely and is a classic edge-of-read miscall/misalignment pattern. Step 4 - Mapping quality: alt mean MQ=25.4 vs ref mean 55.2 (median 60). Two of the five alt reads have MQ<20: one MQ=0 (also NM=2, base only 4bp from read end - essentially a junk read) and one MQ=9. Even the best alt reads (MQ 39-40) are below the ref median. The alt allele is disproportionately carried by poorly placed reads. Step 5 - Base quality and misalignment burden: alt BQs are actually good (median 37, min 32, none <20) and there is no soft-clipping, NM only 1-2 per read; this is not a crude sequencing-noise or grossly misaligned-clip pattern. But good BQ + low NM on reads with depressed MQ and end clustering is precisely what a local, systematic miscall at a marginally-mappable position looks like. Step 6 - Fragment independence: 5 distinct start positions, no duplicates/secondary/supplementary, proper pairs - so this is not a duplicate stack of one molecule. However, systematic artifacts (repeat/paralog misplacement, local context error)recur across independent fragments, so fragment independence does not rescue the call. Step 7 - Normal: 1 alt read in 47 (2.13%), well below germline-heterozygote expectation (~23 reads), so this is not germline/shared. But note the tumor's 3.76% VAF would predict ~1.8 alt reads at normal depth 47; the observed single normal alt read is weak evidence either way, and that read is itself unconvincing: MQ=15 (vs normal ref mean 54.7), opposite (fwd) strand from all tumor alt reads, suggesting an independent positional error rather than true shared support. Step 8 - Damage consideration: complete single-strand restriction could hint at damage, but A>C is not a canonical oxidative/deamination artifact base, and the MQ degradation (MQ=0/9 reads) plus end clustering point more naturally to mapping artifacts than base-damage. Step 9 - Integration: the pattern is 5/5 reverse-strand, 2/5 low-MQ (one MQ=0), all bases 4-19bp from read ends, at 3.8% VAF with only an MQ=15 single-read echo in the normal. The positives (good BQ, no clips, low NM, 5 distinct fragments) are necessary but not sufficient for a real call and are outweighed by the converging artifact signatures. The most parsimonious explanation is a systematic reverse-strand misalignment/edge artifact at this position. Step 10 - Verdict: ARTIFACT. p_real about 0.2 (not lower because three alt reads do have MQ~40, good BQ, no clipping, and genuine subclonal low-VAF variants can resemble this; not higher because strand restriction at p=0.019, MQ 0/9 reads, and end clustering all stack against it). Confidence medium given the small alt count.",
+ "verdict_object": {
+  "variant_id": "VAR0319",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt strand 0 fwd/5 rev (all reverse) vs ref 72/56; Fisher p=0.01851",
+   "2/5 tumor alt reads MQ<20 (MQ=0 and 9); alt mean MQ=25.4 vs ref mean 55.2",
+   "alt dist-to-end mean 12.4bp, min 4bp; 5/5 within 30bp, 1/5 within 5bp",
+   "tumor VAF only 3.76% (5/133) vs normal 2.13% (1/47)",
+   "sole normal alt read has MQ=15 and opposite (fwd) strand from all tumor alt reads"
+  ],
+  "justification": "This is a 5-read (3.76% VAF) call with a converging artifact pattern: all 5 alt reads are reverse-strand (Fisher p=0.019), the alt base sits 4-19bp from read ends in every read, and 2/5 alt reads map poorly (MQ=0 and 9; alt mean MQ 25.4 vs ref 55.2), with the MQ=0 read also NM=2 and 4bp from an end. Good alt BQ (median 37), no soft clips, and 5 distinct fragment starts rule out crude noise and duplicate stacking but not systematic strand-specific misalignment. The only normal alt read (1/47) has MQ=15 on the opposite strand - poor corroboration, not germline. Aggregate: technical artifact.",
+  "key_features": {
+   "tumor_depth": 133,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0376,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 5,
+   "ref_strand_fwd": 72,
+   "ref_strand_rev": 56,
+   "strand_bias_fisher_p": 0.01851,
+   "alt_bq_median": 37,
+   "alt_bq_min": 32,
+   "alt_mq_mean": 25.4,
+   "alt_mq_median": 39,
+   "alt_mq_min": 0,
+   "alt_reads_mq_lt20": 2,
+   "alt_reads_mq0": 1,
+   "ref_mq_mean": 55.23,
+   "alt_end_dist_mean": 12.4,
+   "alt_end_dist_min": 4,
+   "alt_end_within5bp": 1,
+   "alt_end_within30bp": 5,
+   "alt_nm_mean": 1.6,
+   "alt_nm_max": 2,
+   "alt_softclip_reads": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 47,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0213,
+   "normal_alt_mq": 15,
+   "normal_alt_bq": 42,
+   "normal_alt_strand_fwd": 1,
+   "normal_alt_end_dist": 31
+  }
+ }
+}

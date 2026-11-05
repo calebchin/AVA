@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Frame the hypothesis space. Tumor depth 60, alt=4, VAF=0.0667; normal depth 63, alt=0. With only 4 alt reads, the instruction's caveat applies: absence of artifact signatures is NOT positive evidence; I must weigh what IS present.\n\nStep 2 - Exclude germline/shared signal. Normal has 0 alt reads at depth 63. If this were germline heterozygous, expected ~31 alt reads, P(0/63)~1e-19. Even a tumor-matched error burden of ~6.7% would show ~4 reads in the normal; 0/63 has ~1% probability. So germline and shared (both-sample) artifacts are effectively excluded. This leaves: real subclonal SNV vs TUMOR-SPECIFIC low-level error (sample-specific damage/chemistry error is common, so the clean normal has limited power to rescue the call).\n\nStep 3 - Mapping layer (classic misalignment artifacts). All 4 alt reads have MQ=60, alt MQ0=0, alt MQ<20=0, zero soft-clipped alt reads, 0 secondary/supplementary. This is the strongest pro-real layer: no evidence of repeat/mappability or clip-driven misalignment. But this is 'absence of a different artifact mode', not positive evidence for reality.\n\nStep 4 - Fragment layer. distinct start positions=4 of 4 alt reads, only 1 duplicate flag: not a duplicate-stack. However, the 4 alt starts (65861002, 65861010, 65861012, 65861027) all fall in a 25bp window - at ~37 reverse reads over a ~150bp start window, probability all 4 land within 25bp is ~2%: mild positional provenance clustering.\n\nStep 5 - Error-signature layer (the crux). Four features are concordant and all point toward sequencing error: (a) STRAND: alt=0 fwd/4 rev - complete strand restriction. Given ref=23/33, the formal Fisher p=0.288 is non-significant, but at n=4 the test is underpowered; the qualitative fact is that ALL support comes from one orientation, with ~27 forward reads in which a real ~6.7% allele would typically appear ~1.6 times. (b) BASE QUALITY: alt mean 24.25 / median 24.5 vs ref mean 38.96; one alt read BQ=11 (error rate ~8%, essentially certainly an error). At a true SNV, alt BQs should mirror the ref (~39) since BQ is position/chemistry-driven for all reads. (c) READ POSITION: alt bases 12-33bp from the nearest read end, mean 23.25; 0 within the strict 5bp zone but 3/4 (frac 0.75) within the 30bp SOP end-zone - skewed toward the error-prone read periphery versus the mid-read spread expected of a true allele. (d) NM: alt reads mean 2.75, max 4 (two reads at NM=4) - the alt-carrying reads carry extra mismatches, i.e., they are noisier-than-typical molecules, again consistent with error modes.\n\nStep 6 - Integration. The artifact hypothesis explains all observations parsimoniously: a strand-specific, end-localized context error in this tumor sample producing 4 read-level A calls with reduced BQ, end-shifted placement, slightly elevated NM, and locally clustered start positions. The real-SNV hypothesis must invoke several coincidences simultaneously: all-reverse sampling (~12%), end-skewed placement (~1-2%), a BQ dip absent in ref reads, and start clustering (~2%). The pro-real features (MQ=60, no clips, 4 distinct fragments, 0/63 normal, 0 reads within 5bp of end) are necessary-but-not-sufficient conditions and, per the low-count caveat, carry little positive weight at n=4.\n\nStep 7 - Verdict. Concordant, multi-layer error signatures dominate over the clean-but-uninformative mapping layer. Call ARTIFACT; residual uncertainty from the tiny alt count caps confidence at medium, p_real~0.30.",
+ "verdict_object": {
+  "variant_id": "VAR0123",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0/4 fwd/rev - all 4 alt reads reverse-only",
+   "alt BQ mean 24.25 vs ref 38.96, with 1 alt read BQ=11",
+   "3/4 alt reads within 30bp of a read end (mean dist 23.25bp)",
+   "alt NM mean 2.75 (max 4); 4 alt starts within a 25bp span",
+   "normal alt 0/63 and all alt MQ=60 - excludes germline/shared, but not tumor-specific error"
+  ],
+  "justification": "Normal excludes germline/shared signal (0/63), and the mapping layer is clean (all 4 alt reads MQ=60, zero soft-clips, 4 distinct fragments), ruling out misalignment and duplicate stacks. But the alt evidence itself shows concordant error signatures: all 4 alt reads are reverse-strand (0 forward; Fisher p=0.288 underpowered at n=4); alt BQ is depressed vs ref (24.25 vs 38.96, one read BQ=11); alt bases sit near read ends (mean 23.25bp, 3/4 within the 30bp SOP zone); NM is elevated (mean 2.75, max 4); and the 4 alt start positions span only 25bp (65861002-65861027). A true ~6.7% subclonal SNV should show dual-strand, ref-like BQ, mid-read placement, and spread starts. A strand-restricted, end-localized low-level error explains everything; I call artifact.",
+  "key_features": {
+   "tumor_depth_primary": 60,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0667,
+   "alt_strand_fwd_rev": "0/4",
+   "ref_strand_fwd_rev": "23/33",
+   "strand_bias_fisher_p": 0.288,
+   "alt_BQ_mean": 24.25,
+   "alt_BQ_median": 24.5,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_mean": 38.96,
+   "alt_MQ_min": 60,
+   "alt_MQ0": 0,
+   "alt_dist_to_end_mean": 23.25,
+   "alt_dist_to_end_min": 12,
+   "alt_dist_to_end_max": 33,
+   "alt_within_5bp": 0,
+   "alt_within_30bp_frac": 0.75,
+   "alt_NM_mean": 2.75,
+   "alt_NM_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "alt_start_span_bp": 25,
+   "alt_duplicate_count": 1,
+   "normal_depth_primary": 63,
+   "normal_alt_reads": 0
+  }
+ }
+}

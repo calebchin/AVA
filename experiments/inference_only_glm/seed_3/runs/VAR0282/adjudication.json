@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Frame the decision: distinguish (a) real somatic SNV, (b) technical artifact (sequencing/mapping error), (c) germline/shared signal. I will use the normal first to exclude germline, then audit the tumor's alt reads for artifact signatures.\n\nStep 2 \u2014 Normal audit (germline filter): the matched normal covers the site at depth 63 with 0 alt reads (VAF=0). The rule-of-three upper bound for the alt fraction at 63x with 0 reads is ~3/63 \u2248 4.8%. A germline heterozygote would show ~50% alt in the normal; a rare germline SNP under-detectable in normal (~<5%) would also be ~<5% in tumor, incompatible with 11/82. So germline/shared is effectively excluded; remaining hypotheses: real subclonal somatic vs tumor-only artifact.\n\nStep 3 \u2014 Tumor support level: 11 alt reads at depth 82 (VAF 13.6%) with 70 ref reads and only 1 other-base read (~1% random-error noise). 11 reads is modest but not 'very low'; the artifact-check suite has enough reads to be informative.\n\nStep 4 \u2014 Strand balance: alt is 4 forward / 7 reverse, Fisher strand-bias p=0.7462. Present on both strands with no significant imbalance \u2014 argues against a strand-specific sequencing error.\n\nStep 5 \u2014 Base quality: alt BQ mean 39.73, median 42, min 27; zero alt reads with BQ<20. These are phred-~40 bases; a random sequencing error of this multiplicity (11 independent reads) at BQ~42 is astronomically unlikely.\n\nStep 6 \u2014 Mapping quality: all 11 alt reads at MQ=60 (mean/median/min=60), alt MQ0=0, alt MQ<20=0. No evidence the alt reads come from ambiguous/misplaced alignments.\n\nStep 7 \u2014 Per-read mismatch and soft-clip audit: every alt read has NM exactly 1 (min=max=mean=1), i.e. the variant base is the ONLY mismatch on each read, and soft-clip length is 0 on all 11 reads. A mapping/misalignment artifact typically shows extra mismatches or clipped sequence overlapping the site; none here. All 11 alt reads are proper pairs; 0 secondary/supplementary.\n\nStep 8 \u2014 End-position check: distances to nearest read end: mean 29.91, median 27, min 3, max 65. Only 1/11 (9.1%) alt bases lie within 5bp of an end (weak strict end-clustering). 6/11 (54.5%) lie within 30bp (the SOP cutoff); given max distance 65 implies ~100bp reads, a uniformly placed variant would fall within 30bp roughly ~60% of the time \u2014 the observed 54.5% is consistent with random placement, not end-clustering. The single end=3 read (BQ=37) is 1 read and cannot drive a call.\n\nStep 9 \u2014 Independent-molecule check (duplicate stack): the 11 alt reads have 11 distinct fragment start positions (54919440\u201354919547, spread ~107bp, both strands; frac=1.0), with only 1 marked duplicate. So the 11 votes are 11 independent fragments, not a PCR-duplicate stack amplifying a single error.\n\nStep 10 \u2014 Integration: every positive artifact signature is absent (no strand bias, no low BQ, no MQ0, no end clustering of consequence, no extra NM, no soft clips, no duplicate stack), and the discriminating germline check is clean (0/63 alt in normal). Residual uncertainty is limited to unobservable context factors (e.g., tumor sample swap/FFPE-type damage would usually show C>T strand asymmetry \u2014 not seen; and the modest 11-read count). Weighing everything, the read-level evidence reads exactly like a clean subclonal somatic SNV.\n\nStep 11 \u2014 Call: REAL somatic. p_real=0.90 with high confidence; deducted probability mainly for the modest alt count (11 reads) and the 6/11 alt bases within 30bp of ends, which is a mild flag even though it matches random placement for ~100bp reads.",
+ "verdict_object": {
+  "variant_id": "VAR0282",
+  "verdict": "real",
+  "p_real": 0.9,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt reads = 0/63 at depth 63 (variant absent in matched normal)",
+   "alt on both strands: 4 fwd / 7 rev, strand-bias Fisher p=0.7462",
+   "all 11 alt reads MQ=60, NM=1 exactly, 0 soft-clipped bases",
+   "11 alt reads from 11 distinct fragment start positions (only 1 duplicate)",
+   "only 1/11 alt bases within 5bp of a read end (no strict end-clustering)"
+  ],
+  "justification": "Tumor shows 11 alt reads (VAF 13.6%) at depth 82 vs 0/63 alt in the matched normal \u2014 a ~95% upper bound of ~4.8% in normal excludes germline. Alt support is strand-balanced (4 fwd / 7 rev, Fisher p=0.75). Every alt read is MQ=60, BQ median 42 (min 27, none <20), NM exactly 1 (the variant base is the only mismatch) with zero soft clipping \u2014 clean, uniquely aligned evidence. The 11 alt reads come from 11 distinct fragment starts spread ~107bp with only 1 duplicate, so no duplicate-stack artifact. End-distance is benign: 1/11 within 5bp, and 6/11 within 30bp matches random placement on ~100bp reads. No artifact signature; real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 82,
+   "tumor_alt_reads": 11,
+   "tumor_ref_reads": 70,
+   "tumor_other_base_reads": 1,
+   "tumor_vaf": 0.1358,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 7,
+   "strand_bias_fisher_p": 0.7462,
+   "alt_bq_mean": 39.73,
+   "alt_bq_median": 42,
+   "alt_bq_min": 27,
+   "alt_reads_bq_lt20": 0,
+   "alt_mq_mean": 60.0,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_nm_mean": 1.0,
+   "alt_nm_max": 1,
+   "alt_softclip_mean_len": 0.0,
+   "softclipped_alt_reads": 0,
+   "alt_dist_end_min": 3,
+   "alt_dist_end_median": 27,
+   "alt_within_5bp_count": 1,
+   "alt_within_5bp_frac": 0.091,
+   "alt_within_30bp_count": 6,
+   "alt_within_30bp_frac": 0.545,
+   "distinct_alt_fragment_starts": 11,
+   "alt_duplicate_reads": 1,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pair": 11,
+   "normal_depth": 63,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_ref_strand_fwd_rev": "23/40"
+  }
+ }
+}

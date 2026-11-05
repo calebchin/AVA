@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 - Frame: chr9:133438313 A>C; tumor 6/49 alt reads (VAF 0.1224), matched normal 0/36. Decide real somatic SNV vs technical/germline artifact from the pileup alone. Step 2 - Germline/shared check: the normal has 36x clean coverage (all ref, ref BQ mean 40.47, MQ 60) with zero alt reads. A heterozygous germline allele would show ~18 alt reads here; even a 12%-fraction shared allele gives P(0 observed | n=36, p=0.12) = 0.88^36 = 0.010. So the normal data actively excludes a shared variant; the signal is tumor-specific. Step 3 - Tumor support quality: all 6 alt reads have BQ >= 37 (mean 39.5, median 39.5) and MQ = 60; alt MQ0 = 0, alt MQ<20 = 0. Per-read NM is 1 (one read NM=2), i.e., essentially just the variant base itself, and soft-clip length is 0 on all alt reads - no misalignment signature. Step 4 - Artifact geometry: distance from alt base to nearest read end is min 15, mean 31.17 bp; 0/6 within the strict 5bp window, so no end-clustering at the strict threshold. 4/6 (0.667) fall within the lenient 30bp SOP window - a mild position skew, worth noting but not classic end localization, and the nearest alt base is still 15bp from an end. Fragment support: 6 distinct start positions out of 6 alt reads (fraction 1.0), duplicates = 0, secondary/supplementary = 0, all proper pairs - this is NOT a duplicate stack; the alt comes from 6 independent fragments. Step 5 - Strand balance: alt 5 fwd / 1 rev vs ref 13 fwd / 30 rev; Fisher p = 0.02032. This is the one genuine flag. Mitigating points: 1 of 6 alt reads IS reverse (an all-one-strand artifact is excluded), the library itself is reverse-skewed (only 13/43 = 30% of ref reads forward), and at n=6 a 5/1 split has little statistical power. Step 6 - Error-model plausibility: a random BQ >= 37 miscall is ~1e-4 per base; 6 concordant calls on independent fragments is ~1e-23 by chance. The classic systematic-error signatures - low MQ, end-clustering within 5bp, soft clipping, high NM, duplicate stacking, alt present in normal - are ALL absent. Step 7 - Residual uncertainty: only 6 alt reads; per the stated caveat, absence of artifact signatures at this count is modest positive evidence, and the borderline strand test (p=0.02) plus 67% within 30bp of an end retain some doubt. Step 8 - Conclusion: the positive features (clean BQ/MQ, both strands represented, 6 distinct fragment starts, zero normal support) strongly outweigh the single mild flag. Verdict: real somatic SNV, p_real = 0.85, confidence medium (small alt count).",
+ "verdict_object": {
+  "variant_id": "VAR0077",
+  "verdict": "real",
+  "p_real": 0.85,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt reads = 0 of 36 (VAF 0.0)",
+   "tumor alt 6/49 (VAF 0.1224), all 6 alt reads BQ >= 37 and MQ = 60",
+   "6/6 distinct fragment starts, 0 duplicates, 0 soft-clipped alt reads",
+   "0/6 alt bases within 5bp of read end (min end distance 15bp); 4/6 within 30bp",
+   "strand 5 fwd / 1 rev vs ref 13/30, Fisher p = 0.02032 (only flag)"
+  ],
+  "justification": "Normal carries 0/36 alt reads, so germline or shared signal is excluded: a 12%-VAF allele would be detected there with ~99% probability. In tumor, alt = 6/49 (VAF 0.1224) with uniformly high base quality (37-42) and MQ = 60 on every alt read, NM <= 2, zero soft clips, zero duplicates and 6/6 distinct fragment start positions - no misalignment or duplicate-stack pattern. No alt base sits within 5bp of a read end (min 15bp). Six concordant BQ >= 37 calls on independent fragments is far beyond random error (~1e-4/base). The only flag is mild strand skew, 5 fwd / 1 rev with Fisher p = 0.02032, softened by the reverse-heavy library (ref 13 fwd / 30 rev) and one reverse alt read. Verdict: real somatic SNV; medium confidence given n = 6.",
+  "key_features": {
+   "tumor_depth_primary": 49,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 43,
+   "tumor_vaf": 0.1224,
+   "normal_depth": 36,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd": 5,
+   "alt_strand_rev": 1,
+   "ref_strand_fwd": 13,
+   "ref_strand_rev": 30,
+   "strand_bias_fisher_p": 0.02032,
+   "alt_baseq_mean": 39.5,
+   "alt_baseq_min": 37,
+   "alt_mapq": 60,
+   "alt_mq0_count": 0,
+   "alt_end_dist_min": 15,
+   "alt_end_dist_mean": 31.17,
+   "alt_within_5bp": 0,
+   "alt_within_30bp": 4,
+   "alt_within_30bp_frac": 0.667,
+   "alt_nm_mean": 1.167,
+   "alt_nm_max": 2,
+   "alt_softclip_len_total": 0,
+   "alt_distinct_start_positions": 6,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "prob_zero_normal_alt_if_12pct_shared": 0.01
+  }
+ }
+}

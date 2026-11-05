@@ -1,0 +1,39 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Baseline scale: tumor depth 35 with only 3 alt reads (VAF 8.6%), so the entire call rests on 3 reads. Per the instructions, weak support demands positive artifact-checking, and absence of artifacts would not be enough; here artifacts are actually present. Step 2 \u2014 Normal: 0/19 alt reads. This properly excludes a germline heterozygote (expected ~9-10 alt reads at 19x), so the choice is real-somatic vs technical error, not germline contamination. However 19x normal depth is modest for ruling out very low-level shared signal. Step 3 \u2014 Strand: all 3 alt reads are forward (3/0), Fisher p=0.0183. The locus itself is strand-skewed (ref 7 fwd / 25 rev), and under a true 8.6% VAF variant you would expect ~0.9 fwd vs ~2.2 rev alt reads \u2014 seeing 3 forward and 0 reverse (3/10 forward reads alt = 30%) is an unlikely configuration for a real allele and is the classic single-strand artifact pattern. Step 4 \u2014 Position-in-read: alt distances to read end are 3, 5, 20 \u2014 2/3 within the strict 5bp threshold (66.7%) and 3/3 within 30bp (100%). Errors and misalignments concentrate at read ends; this end-clustering is a strong artifact signature. Step 5 \u2014 Per-read quality: the only mid-read alt read (dist=20) is simultaneously the weakest \u2014 BQ=22, MQ=24, NM=3. The other two reads (BQ42/MQ60, BQ37/MQ40) both sit 3-5bp from the read end, where even high-BQ bases are error-prone. No alt read combines good BQ, good MQ, and mid-read placement. Step 6 \u2014 Mismatch burden: all alt reads carry NM 2-3, suggesting these reads as a class are noisier/misaligned (e.g., from a diverged locus), consistent with recurrent systematic error rather than a true allele. Step 7 \u2014 Counter-evidence for real: 3 distinct fragment start positions, 0 duplicates/secondary/supplementary, no soft clips, alt BQ>=22 and MQ0 count 0. Three independent molecules sharing the same substitution cannot be explained by one random error \u2014 but the end-phasing pattern (errors recurring at read ends across different fragments, all one strand) is exactly how systematic errors manifest, and that pattern is what the data show. Step 8 \u2014 Synthesis: strand bias (p=0.0183) + 67%/100% end-clustering + marginal quality of the sole mid-read alt read + only 3 reads total outweigh the clean fragment inventory and 0/19 normal. Verdict: technical artifact; residual probability of a true low-VAF subclonal SNV kept nonzero because of independent fragments and absence of soft-clip/duplicate pathology. p_real ~0.20, medium confidence given the very low n.",
+ "verdict_object": {
+  "variant_id": "VAR0106",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 3 fwd / 0 rev, Fisher strand-bias p=0.0183",
+   "2/3 alt reads within 5bp of read end (dist 3 and 5); 3/3 within 30bp",
+   "only 3 alt reads at depth 35 (VAF 0.0857)",
+   "sole mid-read alt read has BQ=22, MQ=24, NM=3",
+   "normal alt evidence 0/19 (true for somatic-or-error, but depth only 19)"
+  ],
+  "justification": "Only 3 alt reads at VAF 8.6%; all three are forward-strand (3/0, Fisher p=0.0183) against a 7fwd/25rev ref skew, an unlikely layout for a true allele. End-clustering is severe: distances 3/5/20bp, i.e. 2/3 within 5bp and 3/3 within 30bp of a read end. The single mid-read alt read is the weakest (BQ22, MQ24, NM3), and all alt reads carry NM 2-3, implying noisier/misaligned reads. Mitigating: 3 distinct fragment starts, 0 dups/soft-clips, normal 0/19 alt excludes germline. But classic systematic end/strand error signatures dominate over 3 reads, so I adjudicate artifact. Confidence medium.",
+  "key_features": {
+   "tumor_depth": 35,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0857,
+   "alt_strand_fwd_rev": "3/0",
+   "strand_bias_fisher_p": 0.01833,
+   "alt_BQ_mean": 33.67,
+   "alt_BQ_min": 22,
+   "alt_MQ_mean": 41.33,
+   "alt_MQ_min": 24,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 3,
+   "alt_within_5bp_frac": 0.667,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 2.33,
+   "alt_NM_max": 3,
+   "alt_softclip_total": 0,
+   "alt_duplicate_count": 0,
+   "alt_distinct_fragment_starts": 3,
+   "normal_depth": 19,
+   "normal_alt_reads": 0
+  }
+ }
+}

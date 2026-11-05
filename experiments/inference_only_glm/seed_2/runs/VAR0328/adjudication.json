@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question. With only 3 alt reads (tumor VAF 2.29%, 3/132), this call sits in the low-support regime where the guidance explicitly warns that an absence of artifact signatures is not positive evidence. So the question is: do artifact signatures actually PRESENT, and do any features force a mapping/germline/duplicate explanation instead? Step 2 - Rule out the 'easy' explanations first. (a) Germline: normal has 0/61 alt reads; a heterozygous germline allele would show ~30 reads, so germline is excluded. (The competing hypothesis is therefore tumor-read noise/artifact, for which a normal 0/61 is exactly what we expect, and is only weakly against a ~2% cross-contamination source: P(0/61 | 2%) is roughly 0.24.) (b) Misalignment: all 3 alt reads have MQ=60, zero MQ0/MQ<20, zero soft-clipped bases, no secondary/supplementary flags. (c) Duplicate/fragment stack: 3 distinct fragment start positions (137228452, 137228466, 137228494), 0 duplicates, all proper pairs. So no mapping or PCR-stack artifact class fits. Step 3 - Scrutinize the 3 alt reads individually. Read 1: strand +, BQ=37, MQ=60, NM=1 - superficially the best read - but the alt base sits only 3 bp from the read end (within the strict 5bp end window), the least reliable region. Read 2: strand +, BQ=22, end-distance 16, NM=3. Read 3: strand +, BQ=22, end-distance 10, NM=4. Critically, NO alt read is simultaneously high-BQ, mid-read, and low-NM; every one carries a caveat. Step 4 - Base-quality skew. Alt BQ mean 27 / median 22 versus ref mean 40.67 / median 42, with 2/3 alt bases at Q22 and 0 alt reads with BQ<20 cutoff masking the marginality. The ref mean (40.67 vs median 42) implies only a small minority (~8/132) of site bases are as low as Q22. Under a real-variant hypothesis, alt-bearing reads should sample the site's BQ distribution (mostly ~42); seeing 2 of 3 alt bases at Q22 is roughly a ~1% event. Under a noise hypothesis, alt alleles enrich exactly in low-BQ calls - which is what we see. Step 5 - End clustering. All 3 alt bases fall within 30bp of a read end (frac=1.0) and 1/3 within 5bp (min distance 3). For ~150bp reads, only ~40% of coverage typically comes from the outer 30bp, so 3/3 has ~6% probability under a real variant; errors, however, concentrate near read ends - matching artifact. Step 6 - Strand configuration. Alt 3/0 (all +) vs ref 71/57. Fisher p=0.257 is formally non-significant, but under a real variant P(all three alt on +) is only ~0.17, and a single-strand, C>T direction (the classic cytosine-damage/deamination and miscall channel) with all fragments' evidence in one orientation is the canonical low-level error pattern. Step 7 - Site-level noise. One 'other-base' read also exists at this site (~130x), an implausibly high rate if the site were uniformly Q42, indicating the locus already shows stray miscalls. Step 8 - Synthesis. The pro-real items (normal 0/61; MQ60; no clipping; 3 distinct fragments; one BQ37/NM1 read) rule out germline, misalignment, and duplicate stacking, but they do not distinguish a true subclonal ~2% variant from base-level sequencing noise. The artifact-leaning items - 2/3 alt at BQ22 vs ref median 42, 3/3 within 30bp and 1/3 within 5bp of read end, all 3 on the + strand, NM of 3-4 on two reads, C>T direction - converge on the error pattern. At n=3 the joint probability of this configuration for a real variant is low. Step 9 - Verdict: artifact; a genuine subclonal variant cannot be fully excluded (the BQ37/NM1 read and clean normal keep p_real well above zero), but the balance of read-level evidence favors noise. p_real = 0.20, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0328",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support = only 3/132 reads (VAF 0.0229)",
+   "alt BQ median 22 vs ref BQ median 42 (2/3 alt bases at Q22)",
+   "alt end-clustering: 3/3 within 30bp, 1/3 within 5bp (min dist 3)",
+   "alt strand 3/0 (all forward; ref 71/57, Fisher p=0.257)",
+   "alt NM 3-4 on 2 of 3 reads (mean 2.67)"
+  ],
+  "justification": "Only 3/132 tumor reads (VAF 2.29%) support T, all on the + strand, while the normal shows 0/61 - ruling out germline but leaving a 3-read call that still must be real-vs-noise. These 3 reads look like noise: alt BQ median 22/mean 27 vs ref median 42 (2/3 at Q22); all 3 alt bases within 30bp of a read end (1 within 5bp, min 3bp); 2/3 carry NM 3-4. MQ60, no soft-clips, 0 duplicates, and 3 distinct fragments exclude misalignment and duplicate stacks; the one clean-ish read (BQ37, NM1) sits only 3bp from the read end. Convergence of low-BQ, end-proximal, single-strand C>T signal plus an 'other-base' read at the site is the classic error pattern; a true subclonal variant is not excluded but is the less likely explanation.",
+  "key_features": {
+   "tumor_depth_primary": 132,
+   "tumor_ref_reads": 128,
+   "tumor_alt_reads": 3,
+   "tumor_other_base_reads": 1,
+   "tumor_VAF": 0.0229,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 71,
+   "ref_strand_rev": 57,
+   "strand_bias_fisher_p": 0.257,
+   "alt_BQ_mean": 27,
+   "alt_BQ_median": 22,
+   "alt_BQ_min": 22,
+   "alt_BQ_max": 37,
+   "ref_BQ_mean": 40.67,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 3,
+   "alt_dist_to_end_median": 10,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 2.667,
+   "alt_NM_max": 4,
+   "alt_softclip_bases_total": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_count": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 61,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

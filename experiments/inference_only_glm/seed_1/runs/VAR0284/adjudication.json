@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1 - Frame the decision: real somatic C>A vs technical artifact (mapping/chemistry/orientation) vs germline-shared. I judge only the pileup stats.\n\nStep 2 - Germline exclusion (normal): 66 primary reads, 65 ref, 0 alt (1 'other-base' read). A heterozygous germline/shared allele at 66x would contribute ~30+ alt reads; even 5% mosaicism would show ~3. 0/66 makes germline/shared essentially impossible; the single 'other' read (normal ref BQ min 22) indicates ~1% background noise at worst - far below the tumor's 13.6%.\n\nStep 3 - Misalignment-family artifacts: alt reads all MQ=60 (alt MQ0=0, alt MQ<20=0), NM=1 in every alt read (the alt base is plausibly each read's only mismatch), zero soft-clipped alt reads, no secondary/supplementary reads, and 0 other-base reads in the tumor. Chimeric/paralog/misalignment artifacts almost never look this uniform. Essentially excluded.\n\nStep 4 - Duplicate/stack family: six distinct fragment start positions among the six alt reads (fraction 1.0), all proper pairs, duplicate=0. These are six independent molecules - a genuinely strong anti-artifact property (pro-real).\n\nStep 5 - Base quality: alt BQ mean 40.33 (median 42, min 37) vs ref 41.34; no alt read with BQ<20. Not a basecall-quality artifact. Caveat: chemistry-level artifacts (damage present in the DNA before sequencing) look exactly like this to the base-caller - high BQ, high MQ, single mismatch - so pristine QC values cannot by themselves confirm a variant.\n\nStep 6 - Read-position distribution: alt distance-to-nearest-end mean 25.67, median 18, min 1, max 63. One alt read sits 1bp from a read end and 4/6 fall within 30bp (frac 0.667). For ~150bp reads a uniformly distributed variant gives ~0.40 within-30bp; P(>=4 of 6 by chance) is ~0.46, so this is an end-lean hint, not a significant signature. Mildly pro-artifact only.\n\nStep 7 - Strand (the decisive feature): alt reads 6 forward / 0 reverse, while ref splits 17/21 and the normal ref splits 31/34. The locus is strand-balanced in both samples, so a true, fragment-independent allele should sample orientations ~50/50; P(all six forward) is ~1-3% (Fisher p=0.02199 as reported). Complete single-orientation lock is the textbook signature of orientation-biased artifacts - most canonically damage-derived C>A (oxidized G on the opposite strand manifests only in one read direction) - and such artifacts retain high BQ/MQ and NM=1 precisely because the 'error' is in the molecule/prep, not the sequencer or mapper.\n\nStep 8 - Reconciling the clean normal: 0/66 excludes germline and run-wide sequencing-context errors (a run-level error would also strike the normal's ~31 forward reads), but it does NOT exclude a tumor-only prep/damage artifact, since tumor DNA is extracted and handled separately and can be selectively damaged. Normal cleanliness therefore does not override the strand lock against this artifact class.\n\nStep 9 - The residual case for real: six independent fragments, uniformly high BQ/MQ, NM=1, no clipping, spread along the read, normal 0/66, and a VAF (13.6%) above classic artifact levels (usually <5%), with all-forward explained as a ~1.5% unlucky draw. This residual is real but small, and per the low-alt-count caveat, an otherwise-clean read set is weak positive evidence while the strand lock is strong negative evidence.\n\nStep 10 - Integrative judgement: one coherent artifact mechanism (orientation-locked damage/error) accounts for every observed value, whereas the real hypothesis must absorb a 1-2% strand tail on top. Posterior roughly 80-90% artifact. Verdict: ARTIFACT, p_real=0.18, confidence medium (the pristine alt-read QC on six independent molecules is why I stop short of high confidence).",
+ "verdict_object": {
+  "variant_id": "VAR0284",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strands 6 fwd / 0 rev (strand-bias Fisher p=0.02199)",
+   "ref strands 17/21 and normal ref 31/34: strand-balanced library, so the 6/0 lock is allele-specific",
+   "normal alt reads 0/66 (VAF=0)",
+   "1/6 alt reads within 5bp of a read end (min dist=1); 4/6 within 30bp",
+   "6/6 alt reads MQ=60, BQ>=37, NM=1, 0 soft-clip, 6 distinct starts (clean set, still artifact-compatible)"
+  ],
+  "justification": "Decisive: all 6 alt reads are forward-strand (6/0) while ref splits 17/21 and normal ref 31/34 - Fisher p=0.02199; a real, fragment-independent variant yields 6/0 only ~1-2% of the time. Complete orientation lock is the hallmark of chemical/read-direction artifacts (e.g., damage-derived C>A), which keep high BQ (37-42), MQ 60 and NM=1, so those clean QC values cannot override it. One alt base lies 1bp from a read end; 4/6 within 30bp. Normal alt 0/66 excludes germline and run-wide error, but tumor-only DNA damage explains exactly this pattern. Six distinct fragment starts exclude a duplicate stack. Residual ~1-2% strand tail plus the 13.6% VAF keep this medium, not high, confidence.",
+  "key_features": {
+   "tumor_depth_primary": 44,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 38,
+   "tumor_VAF": 0.1364,
+   "alt_strand_forward": 6,
+   "alt_strand_reverse": 0,
+   "ref_strand_forward": 17,
+   "ref_strand_reverse": 21,
+   "strand_bias_fisher_p": 0.02199,
+   "alt_BQ_mean": 40.33,
+   "alt_BQ_min": 37,
+   "alt_BQ_below20_reads": 0,
+   "ref_BQ_mean": 41.34,
+   "alt_MQ_mean": 60,
+   "alt_MQ_below20": 0,
+   "alt_end_dist_min": 1,
+   "alt_end_dist_mean": 25.67,
+   "alt_end_dist_within5bp": 1,
+   "alt_end_dist_within5bp_frac": 0.167,
+   "alt_end_dist_within30bp": 4,
+   "alt_end_dist_within30bp_frac": 0.667,
+   "alt_NM_mean": 1,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 6,
+   "alt_duplicates": 0,
+   "normal_depth": 66,
+   "normal_ref_reads": 65,
+   "normal_alt_reads": 0,
+   "normal_other_base_reads": 1,
+   "normal_VAF": 0
+  }
+ }
+}

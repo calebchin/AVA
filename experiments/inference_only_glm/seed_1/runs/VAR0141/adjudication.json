@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1 - Counts and germline exclusion. Tumor: 3 alt / 59 depth (VAF=0.0508), no other bases, no dels/skips. Normal: 0 alt / 33. A germline heterozygote would show ~50% alt in both samples, so germline is excluded. Note that a true somatic allele at 5% VAF would contribute only ~1.7 expected alt reads to a 33x normal (Poisson P(0)~0.19), so the clean 0/33 normal does NOT strongly discriminate real-somatic vs tumor-specific artifact; it mainly tells me the allele is not inherited. Step 2 - Read hygiene of the 3 alt reads. BQ 32-42 (mean 37), MQ 40-60 (mean 52), alt MQ0=0, alt MQ<20=0, soft clips=0, duplicates=0, secondary/supplementary=0, NM=1/1/3, 3 distinct fragment start positions. So this is not a duplicate stack, not obviously misaligned (no clips, low NM), and not low-BQ/MQ noise. On hygiene alone the reads look passable. Step 3 - Placement of the variant base. End distances are 1, 5, 19: 2/3 alt reads fall within the strict 5bp end window (frac=0.667) and 3/3 within the 30bp SOP window (frac=1.0). If alt-bearing molecules were a random sample of reads at this locus, the chance that all three land within 30bp of an end (~0.4^3~6%) and that two land within 5bp (~1-3%) is small. This is end-clustering, a listed artifact signature. Step 4 - Strand. Alt reads: 0 forward / 3 reverse. The ref reads are themselves reverse-skewed (19f/37r, 63% reverse), which is why the Fisher test is non-significant (p=0.5441); P(all 3 alt reverse | 63% reverse)~0.25, so strand alone is not damning. But the joint pattern matters: G>A on the reference corresponds to C>T on the sequenced minus-strand molecule, and cytosine deamination damage arises preferentially in single-stranded overhangs at fragment ends. All-reverse G>A support, clustered at read ends on the very same reads, is exactly that damage-artifact signature; the instrument cannot know a base is chemically damaged, so BQ stays high, and independent molecules (3 distinct starts) are compatible with sample prep damage. Step 5 - Which artifact model fits? Misalignment/paralog artifacts predict soft clips, elevated NM, reduced MQ - all absent here (softclip=0, NM<=3, MQ>=40), so misalignment is unlikely. Notably, the only alt read not at the extreme fringe (end=19) is itself the messiest read (NM=3, MQ=40): there is not a single clean, well-internalized alt read. Step 6 - Real-somatic model check. For this to be real, a ~5% subclone's only three supporting reads would all have to coincidentally sit at read ends on one strand (~1-2% joint chance from steps 3-4). Possible but improbable. The instructions warn that at very low alt counts absence of artifact signatures is not positive evidence; here artifact signatures are actually PRESENT (end clustering, single-strand support), so that caution cuts against the variant. Step 7 - Integration. FOR real: normal 0/33, alt BQ mean 37, alt MQ mean 52, 3 distinct starts, Fisher p=0.54. FOR artifact: 2/3 alt reads within 5bp of an end, 3/3 within 30bp, 3/3 reverse strand, G>A direction consistent with C>T deamination, no fully clean internal alt read, total support only n=3. The artifact model explains the entire observed pattern coherently; the real model requires coincidence. Verdict: artifact. Because n is tiny and BQ/MQ/start diversity are clean, I keep confidence medium rather than high (p_real~0.25).",
+ "verdict_object": {
+  "variant_id": "VAR0141",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt end distances 1/5/19bp: 2 of 3 alt reads within 5bp of a read end (frac=0.667)",
+   "all 3 alt reads reverse strand (fwd=0) for a G>A call",
+   "tumor alt support only 3 reads (VAF=0.0508)",
+   "all 3 alt reads within 30bp of an end (frac=1.0)",
+   "only non-terminal alt read carries NM=3 and MQ=40"
+  ],
+  "justification": "Only 3 alt reads in tumor (VAF 0.0508); normal 0/33 excludes germline but cannot separate a 5% somatic allele from a tumor-specific artifact. All 3 alt reads are reverse-strand (fwd=0) and all sit within 30bp of a read end (1, 5, 19), with 2/3 within the strict 5bp cutoff. A G>A seen exclusively on minus-strand reads at fragment ends matches cytosine-deamination damage (C>T on the read molecule). The lone better-positioned read (end=19) has NM=3, MQ=40. Clean BQ (32-42)/MQ (40-60), zero soft-clips and 3 distinct starts argue against misalignment, but with n=3 the strand-plus-end clustering dominates: artifact.",
+  "key_features": {
+   "tumor_depth": 59,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0508,
+   "normal_depth": 33,
+   "normal_alt_reads": 0,
+   "alt_forward_reads": 0,
+   "alt_reverse_reads": 3,
+   "strand_bias_fisher_p": 0.5441,
+   "alt_end_distances_bp": [
+    1,
+    5,
+    19
+   ],
+   "alt_within_5bp": 2,
+   "alt_within_5bp_frac": 0.667,
+   "alt_within_30bp_frac": 1.0,
+   "alt_bq_mean": 37,
+   "alt_bq_min": 32,
+   "alt_mq_mean": 52,
+   "alt_mq_min": 40,
+   "alt_nm_per_read": [
+    1,
+    1,
+    3
+   ],
+   "alt_nm_mean": 1.667,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

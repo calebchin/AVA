@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Burden of evidence. Tumor depth 41 with only 4 alt reads (VAF 9.8%). At this count the candidate is fragile by definition, and per the adjudication rules absence of artifact signatures would not count as positive evidence. Here, however, I do see positive artifact signatures.\n\nSTEP 2 \u2014 Strand composition. Alt reads are 0 forward / 4 reverse, while ref reads are 14/23. The Fisher test is formally non-significant (p=0.2802) \u2014 with n=4 it lacks power \u2014 but under random strand assignment P(all 4 alt reads reverse) is roughly (27/41)^4 \u2248 0.19, and this sits alongside several other skewed features below rather than alone.\n\nSTEP 3 \u2014 Base quality. Alt BQ mean 26.5 vs ref mean 40.2 / median 42; 2 of the 4 alt bases are Q11 (~8% per-base error, below the usual Q20 bar). Effectively only 2 of 4 supporting observations are high-quality base-calls. For a real SNV, alt BQ normally tracks ref BQ at the locus; this split is a weak-support red flag.\n\nSTEP 4 \u2014 Mapping quality. No MQ0, no MQ<20, no soft clips, all proper pairs \u2014 mapping itself is not broken, and this is the main pro-real technical evidence. But ref reads are uniformly MQ60 while 2 of 4 alt reads are MQ40, a pattern typical of reads penalized by excess mismatches.\n\nSTEP 5 \u2014 Read-end position. All 4 alt reads carry the variant 15-16bp from the nearest end (0 within 5bp strict; 100% within the 30bp SOP window). Note the geometry: the variant is ~36-38bp from the shared left start, so with ~54bp reads a right-end distance of 15-16 is fixed by read length \u2014 end-distance per se is weakly informative here \u2014 but the invariant offset reflects that all alt fragments occupy the same alignment offset (see next step).\n\nSTEP 6 \u2014 Fragment structure (decisive). Alt fragment starts are 73953110, 73953110, 73953111, 73953112: 3 distinct starts spanning just 2bp for ALL 4 supporting reads. Reads covering this ~54bp locus window come from ~54bp of start space per strand (27 reverse reads total); for 4 randomly sampled molecules to land mutually within a 3bp window is very unlikely (order of 1e-3). A single tight, same-offset, single-strand cluster is the signature of a jackpot/PCR-like family of near-identical fragments (unmarked duplicates escape duplicate-flagging because end positions/qualities differ) or of a systematic context/misalignment error affecting reads aligned at one offset. Caveat: enzymatic/tagmentation libraries can generate recurrent start sites, so this is strong but not absolutely conclusive.\n\nSTEP 7 \u2014 Mismatch burden. Alt NM is 2-5 (mean 3.25) \u2014 roughly 4-9% per-read mismatch rate on ~54bp reads, well above typical background. The Q11 reads are among the noisy ones (NM 4 and 2). Combined with the MQ40 penalties, this supports a local misalignment/systematic-context-error interpretation.\n\nSTEP 8 \u2014 Normal. Normal is clean: 0/55 alt, ref all MQ60/BQ median 42. This excludes germline/shared signal, but tumor-specific noise (one clustered read family) also yields a clean normal, so 0/55 does not separate real-somatic from artifact \u2014 it only argues for non-germline.\n\nSTEP 9 \u2014 Integration. A real ~10%-VAF subclonal SNV at 41x would more typically show alt support on both strands, alt BQ comparable to ref (>=30), starts spread across the window, and NM comparable to background. Observed instead: single-strand support, half the alt bases at Q11, a 2bp start cluster, NM up to 5, and two reads at MQ40. These cohere into one artifact story (low-quality/misaligned mini-family at one alignment offset). The only counterweights are the NS Fisher p, the MQ40-60 (not MQ0) reads, no soft clips, and the clean normal.\n\nSTEP 10 \u2014 Verdict. ARTIFACT. I assign p_real \u2248 0.3, acknowledging residual chance that a genuine subclonal allele happens to be represented by a jackpot cluster at this low depth, and the small-n caveat (Fisher NS); confidence medium rather than high accordingly.",
+ "verdict_object": {
+  "variant_id": "VAR0124",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0 fwd / 4 rev (all 4 alt reads reverse)",
+   "2 of 4 alt bases have BQ=11 (ref BQ median 42)",
+   "3 distinct fragment starts (73953110-73953112) spanning only 2bp",
+   "alt NM mean 3.25, max 5 mismatches per read",
+   "2 of 4 alt reads at MQ40 vs ref uniformly MQ60"
+  ],
+  "justification": "Only 4 alt observations (VAF 9.8%) and every one is reverse-strand (0 fwd / 4 rev). Half the alt bases are Q11 while ref median BQ is 42, so half the support is weak base-calling. The four fragments start at 73953110-73953112: three distinct starts spanning just 2bp, i.e. one tight cluster consistent with unmarked duplicate/jackpot fragments rather than independent supporting molecules. Alt reads also carry elevated NM (mean 3.25, max 5) with MQ40 vs ref's uniform 60, hinting at local misalignment. No MQ0/soft clips and normal 0/55 exclude germline, but a same-strand, start-clustered, partially low-BQ signature at this count looks like a technical error, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 41,
+   "alt_reads": 4,
+   "tumor_vaf": 0.0976,
+   "alt_fwd": 0,
+   "alt_rev": 4,
+   "strand_bias_fisher_p": 0.2802,
+   "alt_bq_mean": 26.5,
+   "alt_bq_min": 11,
+   "alt_bq_lt20_reads": 2,
+   "ref_bq_median": 42,
+   "alt_mq_min": 40,
+   "ref_mq_min": 60,
+   "alt_mq0_reads": 0,
+   "alt_end_dist_min_bp": 15,
+   "alt_end_within30_frac": 1.0,
+   "alt_end_within5_frac": 0.0,
+   "alt_nm_mean": 3.25,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_start_span_bp": 2,
+   "alt_duplicates_flagged": 0,
+   "normal_depth": 55,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

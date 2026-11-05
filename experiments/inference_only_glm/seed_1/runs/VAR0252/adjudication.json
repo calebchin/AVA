@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Classify against germline/shared: Tumor VAF=0.1212 (4/33) while the matched normal shows alt=0 at depth 60. A true germline het would give ~50% VAF in BOTH samples; P(0/60 alt reads | germline het) is astronomically small. Germline is effectively excluded; the only live question is real low-VAF somatic vs tumor-sample technical artifact.\n\nStep 2 \u2014 Strand evidence: alt reads are 4/0 (all forward). At face value that mimics a strand-confined artifact. But the correct reference is the ref balance (14/15), and the exact Fisher test over the full table gives p=0.1081 \u2014 non-significant. With only 4 alt reads, all-on-one-strand has roughly a 5-6% chance under a strand-balanced null, so as a single feature it is weak evidence against, not decisive. (Prompt's own criterion 'strong strand bias' is not met statistically here.)\n\nStep 3 \u2014 Read quality on alt molecules: BQ mean 37, min 32 (0 reads <20), so the T calls are made with high-confidence bases. MQ 40-60 (mean 48.75), zero alt MQ0 and zero MQ<20. Two of four alt reads sit at MQ=40, and ref reads also include MQ-40 reads (ref min=40), so the reduced MQ looks like local mappability rather than allele-specific misalignment.\n\nStep 4 \u2014 Position-in-read: alt base lies 9-24bp from the nearest read end (mean 16); zero reads within the strict 5bp boundary. All 4 fall within the 30bp SOP window, but for ~100bp reads that is largely expected by chance and carries limited weight. Not end-clustered artifact geometry.\n\nStep 5 \u2014 Misalignment burden: NM on alt reads is 4-6 (mean 5) \u2014 mildly elevated and a residual concern for a paralogous-source or marginal-alignment origin, but with 0 soft-clipped bases, no supplementary/secondary reads, and no 'other' bases at the site, there is no hard misalignment signature.\n\nStep 6 \u2014 Fragment independence: 4 distinct start positions among 4 alt reads (frac=1), all proper pairs, 0 duplicates, 0 secondary/supplementary. So the signal is backed by 4 independent molecules, not a PCR/duplicate stack; the two near-adjacent starts (67282053/67282054) are still distinct fragments.\n\nStep 7 \u2014 Missing positive evidence: the one classic 'real' sign absent here is both-strand support. Per the caveat given, at n=4 alt reads the absence of visible artifact signatures is only weakly positive \u2014 it does not by itself prove real.\n\nStep 8 \u2014 Integration: positive: alt absent in normal (0/60), 4 independent fragments, BQ>=32, MQ>=40, non-significant strand test, no end-clustering, no clipping. Negative: single-strand confinement (4/0), mild NM elevation (4-6), 2 reads at MQ40, low alt count limiting statistical power. The negative features are individually mild and partially explained (MQ40 also in ref; Fisher p non-significant), while there is no qualitatively damning artifact signature (no MQ0, no low BQ, no <5bp end cluster, no duplicate stack, nothing in the normal). Net judgment: more likely a genuine low-VAF subclonal somatic SNV than an artifact, but with honest residual doubt. p_real=0.62, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0252",
+  "verdict": "real",
+  "p_real": 0.62,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0/60 reads (VAF=0): germline/shared excluded",
+   "alt backed by 4/4 distinct fragment starts; duplicate=0",
+   "strand-bias Fisher p=0.1081 (alt 4/0 vs ref 14/15) \u2014 not significant",
+   "alt BQ 32-42 (mean 37) and MQ 40-60 with alt MQ<20=0",
+   "alt end-distance min=9bp, within-5bp=0; soft-clip=0"
+  ],
+  "justification": "Normal shows 0/60 alt reads, excluding germline/shared signal. Tumor support is only 4 reads (VAF 12%), all + strand, but ref reads are balanced (14/15) and the Fisher p=0.1081 is non-significant \u2014 with 4 reads one-strand support happens by chance ~6% of the time. Alt bases are high quality (BQ 32-42), mappability acceptable (MQ 40-60, no MQ<20), positions 9-24bp from ends (none within 5bp), 0 soft-clip, and 4/4 distinct fragment starts (no duplicate stack). Mild concerns: NM 4-6 and two MQ=40 reads hint at imperfect alignment, and at n=4 absence of artifact signatures is only weakly positive. No qualitatively damning artifact feature is present, so I call real at moderate confidence.",
+  "key_features": {
+   "tumor_depth_primary": 33,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 29,
+   "tumor_vaf": 0.1212,
+   "tumor_alt_strand_fwd_rev": "4/0",
+   "tumor_ref_strand_fwd_rev": "14/15",
+   "strand_bias_fisher_p": 0.1081,
+   "alt_baseq_mean": 37,
+   "alt_baseq_min": 32,
+   "alt_reads_baseq_lt20": 0,
+   "alt_mapq_mean": 48.75,
+   "alt_mapq_min": 40,
+   "alt_mapq_lt20": 0,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_end_min": 9,
+   "alt_dist_to_end_max": 24,
+   "alt_within5bp_of_end": 0,
+   "alt_within30bp_of_end": 4,
+   "alt_NM_mean": 5,
+   "alt_NM_min_max": "4-6",
+   "alt_softclip_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "other_base_reads_tumor": 0,
+   "normal_depth": 60,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

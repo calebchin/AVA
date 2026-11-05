@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1: Somatic test first. Tumor alt VAF 0.1225 (37/302) vs matched-normal alt VAF 0.0796 (9/113). The alt allele is clearly present in the normal at a comparable rate (roughly the same order; a 2x2 Fisher test on 37/265 vs 9/104 would not be significant). The identical artifact fingerprint in the normal (below) makes 'real somatic' fail on its face. Step 2: Alignment quality of alt reads in tumor. Alt-read median MQ=20 with mean 23.49, while ref reads have median MQ=60/mean 48.03. 18/37 alt reads have MQ<20 and 6 have MQ=0; ref reads MQ0 fraction is far lower. Alt-supporting reads are systematically the poorly mapped ones - a classic misalignment signature. Step 3: Soft-clip and mismatch burden. 24/37 tumor alt reads carry soft clips (mean 16.65bp, up to 49bp), and alt NM is elevated (median 5, range 3-7) on every read. Good alignments at a true SNV would show NM ~0-2. This pattern indicates reads that only partially align at this locus. Step 4: Fragment support / stacking. 'Distinct start positions=14' is undermined by the per-read table: 23 of 37 alt reads share alignment start 61025187, with both strands and MQs 0-17 within that stack. Effective independent evidence is ~14 fragments, several of dubious mappability. Only 2/37 alt reads are proper pairs - at WGS depth nearly all reads should be proper pairs, so discordancy again flags mismapping rather than duplicates. Step 5: Features that superficially favor a real call - high alt base quality (median 42), both strands supported (16f/21r, Fisher p=0.7264), modest end proximity (16.2% within 5bp) - are not protective: high BQ mismatches are exactly what misaligned reads from a homologous/paralogous locus with a real G>A difference produce, and strand balance emerges naturally from the 61025187 stack. Step 6: Normal corroboration. 6/9 normal alt reads are soft-clipped (mean 20.9bp), 5/9 share start 61025187, median MQ=21, NM median 5 - the same artifact signature, ruling out tumor-restricted biology. Step 7: Weighing. Multiple independent artifact indicators (low MQ skew, MQ0 fraction, extensive soft clipping, NM~5, start stacking, improper pairing, and normal-sample presence at similar VAF) converge; the supportive features are explainable by misalignment. I call this a mapping artifact (reads from a divergent homologous sequence), not a somatic SNV. p_real low (~0.05); confidence high because the normal-sample signal plus the mapping defects jointly override the strand/BQ evidence.",
+ "verdict_object": {
+  "variant_id": "VAR0336",
+  "verdict": "artifact",
+  "p_real": 0.05,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt present at 9/113 reads (VAF 0.0796), same signature as tumor",
+   "alt-read median MQ=20 vs ref median MQ=60 in tumor; 18/37 alt MQ<20, 6 alt MQ0",
+   "24/37 tumor alt reads soft-clipped (mean clip 16.65bp, max 49)",
+   "23/37 tumor alt reads share alignment start 61025187; only 2/37 proper pairs",
+   "alt NM median 5 (range 3-7) on all alt reads in both samples"
+  ],
+  "justification": "Like an IGV reviewer: the alt reads are a poorly aligned subpopulation. Tumor alt median MQ=20 vs 60 for ref (18/37 MQ<20, 6 MQ0), 24/37 soft-clipped, NM median 5 on every alt read, 23/37 alt reads stacked at start 61025187, and only 2/37 proper pairs. The normal shows the identical fingerprint: 9 alt reads (VAF 0.0796, ~tumor's 0.1225), 6/9 soft-clipped, 5/9 at the same start, MQ<21 median. High BQ (median 42) and balanced strands arise from a single misaligned stack from a homologous/repetitive locus present in both samples. This is a shared mapping artifact, not a somatic G>A SNV.",
+  "key_features": {
+   "tumor_alt_reads": 37,
+   "tumor_VAF": 0.1225,
+   "normal_alt_reads": 9,
+   "normal_VAF": 0.0796,
+   "tumor_alt_median_BQ": 42,
+   "tumor_alt_mean_MQ": 23.49,
+   "tumor_alt_median_MQ": 20,
+   "tumor_ref_median_MQ": 60,
+   "tumor_alt_MQ_lt20": 18,
+   "tumor_alt_MQ0": 6,
+   "tumor_alt_softclipped_reads": 24,
+   "tumor_alt_mean_softclip": 16.65,
+   "tumor_alt_median_NM": 5,
+   "tumor_alt_reads_at_start_61025187": 23,
+   "tumor_alt_distinct_starts": 14,
+   "tumor_alt_proper_pairs": 2,
+   "tumor_strand_bias_Fisher_p": 0.7264,
+   "tumor_alt_within5bp_end_frac": 0.162,
+   "normal_alt_softclipped_reads": 6,
+   "normal_alt_reads_at_start_61025187": 5,
+   "normal_alt_median_MQ": 21,
+   "normal_alt_mean_NM": 5
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "1) Baseline facts: tumor depth 75x at chr16:35201211, 68 ref / 7 alt (VAF=0.0933); matched normal 24x with 0 alt. 2) First pass over artifact signatures that are ABSENT: alt base qualities are strong (mean 41.29, median 42, min 37; zero reads BQ<20), alt mapping quality is uniformly 60 (no MQ0, no MQ<20), NM=1 on every alt read (the variant is the only mismatch - no multi-mismatch misalignment signature), zero soft-clipping, zero duplicate/secondary/supplementary flags, and 7/7 distinct fragment start positions - so this is not a read-position effect from bad mappings, not a clipping/homology artifact, and not a duplicate-PCR stack. 3) The normal shows alt=0/24: this excludes germline (a het would give ~12 alt reads) but says little about a stochastic sequencing/mapping artifact - with only 24 normal reads, a strand-restricted error firing at ~10% per reverse molecule has roughly a 30% chance of zero hits in the normal, so normal absence is weak evidence for somatic-real here. 4) What IS anomalous: (a) complete single-strand support - alt is 0 forward / 7 reverse while ref is balanced 38 fwd / 30 rev; Fisher p=0.00519. A true variant should inherit roughly the reference strand balance (~3-4 of 7 fwd expected); P(0 fwd among 7 | real) is on the order of half a percent. This is the canonical strand-bias artifact signature that all standard hard filters (FS/SOR-style) would flag. (b) One alt read carries the variant exactly at the terminal base of its alignment (dist-to-end=0, start=35201210, and the lowest BQ in the set at 37) - terminal-base mismatches are classic error territory. (c) 5/7 alt reads fall within 30bp of a read end (frac 0.714); against a ~40-60% null rate for 125-150bp reads with n=7 this alone is weak, and the observed distances (0,11,21,23,25,37,62) otherwise look near-uniform, so end-clustering adds only modest weight - the terminal read is the meaningful part. (d) The alt call rests on just 7 reads at 9.3% VAF: per the brief, at this low alt count a clean quality profile is expected under BOTH the real-variant and the clean-artifact models and cannot rescue the call. 5) Integration: the only statistically significant anomaly is total absence of forward-strand support with a balanced reference, plus one terminal-base read. The BQ/MQ/NM/unique-fragment evidence is real but weakly discriminating; the strand pattern is the feature an IGV reviewer would anchor on. I therefore judge this an artifact (most plausibly a strand-restricted sequencing/context error specific to the tumor library), while acknowledging a residual ~20% chance this is a genuine subclonal SNV that drew an unlucky strand distribution at n=7.",
+ "verdict_object": {
+  "variant_id": "VAR0215",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 0 fwd / 7 rev vs ref 38/30 (Fisher p=0.00519)",
+   "1/7 alt reads carry the variant at dist-to-end=0 (terminal base, BQ=37)",
+   "tumor alt support only 7/75 reads (VAF=0.0933)",
+   "5/7 alt reads within 30bp of a read end (frac=0.714)",
+   "normal alt=0/24 (excludes germline, but depth too low to veto an artifact)"
+  ],
+  "justification": "Tumor shows 7/75 alt (VAF 0.0933) with ALL 7 alt reads on the reverse strand while ref is balanced (38 fwd/30 rev), Fisher p=0.00519 - the canonical strand-bias artifact signature; a real SNV should show alt on both strands (~3-4 fwd expected). One alt base is the terminal base of its read (dist-to-end=0, BQ=37). Everything else is pristine: alt BQ mean 41.29, MQ all 60, NM=1, no soft-clips, 7/7 distinct fragment starts, and normal alt 0/24 - but at only 7 alt reads those qualities carry little weight, since clean artifacts look exactly like this. Total single-strand support dominates; call artifact.",
+  "key_features": {
+   "tumor_depth": 75,
+   "tumor_alt_reads": 7,
+   "tumor_vaf": 0.0933,
+   "alt_fwd": 0,
+   "alt_rev": 7,
+   "ref_fwd": 38,
+   "ref_rev": 30,
+   "strand_bias_fisher_p": 0.00519,
+   "alt_bq_mean": 41.29,
+   "alt_bq_min": 37,
+   "alt_mq_min": 60,
+   "alt_mq0": 0,
+   "alt_dist_to_end_min": 0,
+   "alt_dist_to_end_mean": 25.57,
+   "alt_within5bp": 1,
+   "alt_within5bp_frac": 0.143,
+   "alt_within30bp": 5,
+   "alt_within30bp_frac": 0.714,
+   "alt_nm_mean": 1,
+   "alt_nm_max": 1,
+   "alt_softclip_mean": 0,
+   "alt_distinct_starts_frac": 1.0,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 24,
+   "normal_alt": 0,
+   "normal_vaf": 0
+  }
+ }
+}

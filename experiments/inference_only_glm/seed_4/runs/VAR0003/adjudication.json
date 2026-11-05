@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question: judge C>A at chr7:71152318 purely from read-level evidence in tumor vs matched normal, integrating all features (low-count caveat applies: with 3 alt reads, absence of artifact signatures would not prove reality, but here we actually have positive artifact-type signatures to weigh).\n\nSTEP 2 - Tumor quantitative readout: depth 48, ref 45, alt 3, other 0 (VAF 0.0625). Three alt reads is the minimum credible support for a ~6% subclonal variant, so count alone is coherent with reality but leaves almost no statistical margin.\n\nSTEP 3 - Strand: alt = 0 forward / 3 reverse, while ref is balanced (24/21). The one-sided Fisher p=0.234 is not significant, but at n=3 that test is nearly powerless; under a balanced-strand real-variant model this exact all-reverse configuration has only ~12% probability. More importantly, strand-restricted recurrent error is the hallmark of systematic/technical artifacts. This is the single biggest red flag.\n\nSTEP 4 - Read-by-read audit of the 3 alt reads: (a) BQ=11, NM=1, MQ=60, dist-to-end 17; (b) BQ=32, NM=1, MQ=60, dist-to-end 25; (c) BQ=37, NM=4, MQ=50, dist-to-end 21. Base qualities: alt mean 26.7 vs ref mean 39.6, with 1 of 3 reads at BQ<20 (Q11 implies ~8% per-base error, so that read is unreliable on its own). NM: two reads have NM=1 (variant alone, clean), but one read has NM=4 with MQ=50 - consistent with a noisy or partially misaligned molecule. Net: only ONE of the three alt reads (b) is fully clean; usable support is effectively ~2 low-quality observations.\n\nSTEP 5 - Position in read: alt base sits 17-25bp from the nearest read end; none within 5bp (good), but all 3 within the 30bp SOP threshold - mildly peripheral, weakly artifact-consistent.\n\nSTEP 6 - Alignment/library quality: alt MQ 50-60, MQ0=0, no soft-clipped alt reads, 0 duplicates, 0 secondary/supplementary, all proper pairs, and 3 distinct fragment start positions (71152273/71152280/71152286). This rules out a duplicate-stack artifact and gross misalignment, but it does NOT rule out a systematic sequence-context error, which recurs across independent molecules on one strand - exactly the observed pattern (3 independent fragments, same strand, same base).\n\nSTEP 7 - Normal: 0 alt / 49 reads, ref BQ/MQ clean (mean 39.0/59.96, min MQ 58). This cleanly excludes a germline/shared signal and heterozygous germline (which would show ~50% VAF in both samples). However, a tumor-library-specific systematic error would also be absent from the normal, so the clean normal cannot by itself certify somatic reality at this alt depth.\n\nSTEP 8 - Likelihood comparison: real-variant model must explain the conjunction of (i) all 3 alt reads on one strand (~12%), (ii) one BQ<20 read (~6% given ref BQ distribution), (iii) one NM=4/MQ50 read, (iv) all three within 30bp of read ends. Artifact models (strand-restricted systematic error, partial misalignment) produce this combination routinely. The counterweights (clean normal, distinct fragments, decent MQ, one clean read) are real but, per the low-count caveat, cannot carry the call.\n\nSTEP 9 - Decision: evidence supports a strand-restricted technical artifact over a true 6% subclonal SNV. Verdict = artifact, but confidence is low because n=3, the normal is clean, and one alt read is genuinely clean; p_real ~0.3. A call-flip would require forward-strand alt support, a second clean BQ>=30 alt read on the other strand, or greater alt depth.",
+ "verdict_object": {
+  "variant_id": "VAR0003",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "all 3 alt reads on reverse strand: 0 fwd / 3 rev (ref 24/21)",
+   "only 3 alt reads at 48x depth (VAF=0.0625)",
+   "1 of 3 alt reads has BQ=11 (alt BQ mean 26.67 vs ref 39.64)",
+   "1 of 3 alt reads has NM=4 with MQ=50",
+   "all 3 alt reads within 30bp of read end (dist 17-25bp)"
+  ],
+  "justification": "Only 3/48 tumor reads support C>A (VAF 6.25%) and all 3 are reverse-strand (0 fwd vs ref 24/21) - a strand-restricted pattern typical of systematic error, despite Fisher p=0.234 at n=3. Read-by-read: one alt has BQ=11 (~8% per-base error), one has NM=4 with MQ=50 (possible partial misalignment), and all 3 sit 17-25bp from read ends; only one read (BQ32, NM1, MQ60) is fully clean, leaving ~2 compromised observations. Mitigating: MQ>=50, no soft-clips/duplicates, 3 distinct fragment starts, and a clean normal (0/49) excluding germline. But 2 usable alt reads confined to one strand cannot exclude a strand-specific context artifact recurring across independent molecules. Verdict: artifact-leaning, low confidence.",
+  "key_features": {
+   "tumor_depth_primary": 48,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0625,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 3,
+   "strand_bias_fisher_p": 0.234,
+   "alt_BQ_mean": 26.67,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_below20": 1,
+   "alt_MQ_mean": 56.67,
+   "alt_MQ_min": 50,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 17,
+   "alt_dist_to_end_max": 25,
+   "alt_within5bp_of_end": 0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_median": 1,
+   "alt_NM_max": 4,
+   "alt_softclip_len_max": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_duplicate_count": 0,
+   "normal_depth_primary": 49,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

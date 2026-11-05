@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 - Normal first (germline/shared check): the matched normal has 43 ref reads and 0 alt reads (VAF=0). For a germline heterozygote one would expect ~21 alt reads of 43; P(0/43) under a 50% expectation is ~2^-43, essentially impossible, and a germline homozygote would show ~43 alt. The normal pileup itself is healthy (ref BQ mean 40.4, min 27; all MQ 60), so this is not a case of unusable normal data masking a shared allele. Germline/shared signal is excluded. Step 2 - Tumor support: 46/46 primary reads show G (VAF=1.00, ref=0, no other bases, no del/skip). A random sequencing error never reaches 100% uniformity at this depth; the only two options are a fully clonal true allele or a systematic artifact, so I test every artifact signature. Step 3 - Mapping: every alt read has MQ=60 (min=max=60), MQ0=0, MQ<20=0. No misalignment-prone reads; the low-MQ/repeat-slippage artifact class is excluded. Step 4 - Base quality: alt BQ mean 41.0, median 42, min 27, zero reads with BQ<20. Even the weakest base (BQ=27, on one of the two reads starting at 66816929) carries <1/500 intrinsic error probability; 46 such bases cannot collectively be errors. Step 5 - Strand: 22 forward / 24 reverse (48%/52%). No strand bias; the classic one-direction artifacts (oxidative damage, end-repair/FFPE-type errors) are excluded. The Fisher p is NA only because ref=0; the near-perfect balance is itself the evidence. Step 6 - Position within reads: the SOP end-distance flag fires (33/46 within 30bp) and 11/46 (23.9%) are within 5bp, but the read table shows these are reads that simply START at the locus (starts 66816929-66816932 give end distances 0-3; one read at 66816799 ends near it). These near-end reads come from BOTH strands (e.g., + at starts 66816929/66816930, - at 66816929/66816931/66816932) and each retains MQ=60, BQ 27-42, NM=1, and zero soft-clipping; 35/46 reads have the base >=5bp from an end. This is read-placement geometry, not systematic end-misalignment, and the absence of any soft-clipping argues the local alignments are exact rather than clipped-over. One read has the variant exactly at its end (end=0), a single weak datapoint out of 46. Step 7 - Mismatch burden: NM median 1, mean 1.02, max 2, i.e., the variant is the only mismatch on essentially every read; alt support is not riding on globally misaligned reads. Step 8 - Molecular diversity: 41 distinct fragment start positions among 46 alt reads (0.891), only 2 duplicates, 0 secondary/supplementary, all 46 proper pairs. The alt is observed across ~41 independent molecules spanning ~130bp of start positions - not a duplicate or optical stack. Step 9 - Interpretation of VAF=1.00: against a 43/43-ref normal, a fully clodal alt allele means the tumor lost the C allele (LOH/hemizygosity or copy gain of the mutant allele) - a recognized somatic configuration, not itself an artifact signature; every technical filter (MQ, BQ, strand, ends, NM, clips, fragment diversity) passes. Step 10 - Residual uncertainty: ref=0 within the tumor removes an internal reference background, and the 24% within-5bp fraction is mildly elevated, so I do not claim certainty, but no artifact mechanism explains 46/46 with these properties. Conclusion: real somatic SNV, p_real ~0.96, high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0313",
+  "verdict": "real",
+  "p_real": 0.96,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt reads 0/43 (VAF=0) - germline/shared excluded",
+   "tumor alt 46/46 reads, VAF=1.00, ref=0",
+   "strand balance 22 fwd / 24 rev (no strand bias)",
+   "all 46 alt reads MQ=60 with alt BQ median 42 (min 27), MQ0=0",
+   "41 distinct fragment starts among 46 alt reads (duplicates=2)"
+  ],
+  "justification": "Tumor shows 46/46 alt reads (VAF=1.00) with balanced strands (22 fwd/24 rev), uniform MQ=60 (MQ0=0), alt BQ median 42 (min 27), NM median 1 (the variant is the only mismatch), zero soft-clips, and 41 distinct fragment starts with only 2 duplicates. The matched normal has 0 alt of 43 reads (all ref, MQ=60), excluding germline/shared signal. Mild caveats: 11/46 alt bases lie within 5bp of a read end (reads starting at 66816929-66816932), and VAF=1.00 implies LOH/homozygosity rather than plain heterozygosity; but the near-end reads are both-strand, BQ>=27, MQ60, NM=1, unclipped, and 35/46 bases sit >=5bp from ends. No artifact signature present (no MQ0, no strand bias, no duplicate stack, no clipping). Verdict: real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 46,
+   "tumor_alt_reads": 46,
+   "tumor_ref_reads": 0,
+   "tumor_VAF": 1.0,
+   "normal_depth_primary": 43,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0,
+   "alt_reads_fwd": 22,
+   "alt_reads_rev": 24,
+   "alt_BQ_mean": 41.02,
+   "alt_BQ_median": 42,
+   "alt_BQ_min": 27,
+   "alt_BQ_below20": 0,
+   "alt_MQ_mean": 60,
+   "alt_MQ0": 0,
+   "end_within5bp": 11,
+   "end_within5bp_frac": 0.239,
+   "end_within30bp": 33,
+   "end_within30bp_frac": 0.717,
+   "alt_NM_median": 1,
+   "alt_NM_mean": 1.022,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 41,
+   "alt_distinct_start_frac": 0.891,
+   "alt_duplicate_reads": 2,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 46
+  }
+ }
+}

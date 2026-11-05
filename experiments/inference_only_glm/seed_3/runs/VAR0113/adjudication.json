@@ -1,0 +1,39 @@
+{
+ "reasoning_trace": "STEP 1 - Baseline support: Tumor shows depth 24 with 21 ref / 3 alt (VAF 0.125); normal shows depth 30 with 0 alt. Alt absence in the normal (0/30) is consistent with a somatic variant, but it is equally consistent with a stochastic sequencing/mapping artifact that simply failed to recur in the normal. With only 3 alt reads, this candidate sits exactly in the regime the instructions warn about: absence of artifact signatures at low counts is not positive evidence - and here I must weigh whether signatures are actually PRESENT.\n\nSTEP 2 - Read-level quality metrics (initially reassuring): alt base qualities are 32/37/37 (mean 35.3, none <20), mapping quality is 60 on all 3 alt reads, no soft-clip on any alt read, and no duplicate/secondary/supplementary flags. NM=1 on every alt read, so the variant base is the only mismatch on each read. On naive QC-only grounds the alt looks 'clean'.\n\nSTEP 3 - Strand composition (strong red flag): all 3 alt reads are forward strand (3/0), while the ref reads run 5/16 fwd/rev. The alt therefore appears exclusively on the strand that is UNDER-represented in the ref pileup. Fisher strand-bias p=0.02767 is nominally significant; under the ref strand ratio, P(3/3 alt reads forward by chance) is roughly (5/21)^3 ~ 1.3%. Chance alone is a poor explanation.\n\nSTEP 4 - Position within reads (strongest red flag): distance from the alt base to the nearest read end is 3, 3, and 1 bp - 3/3 alt reads have the variant within 5bp of a read end (frac=1.0 at both strict and 30bp thresholds). For a typical short read, a random variant has only a few percent probability of landing within 5bp of an end; observing ALL alt reads at the terminus is essentially never expected under a real-variant model. Read termini are precisely where edge/misalignment errors and terminal-base discrepancies concentrate, and the NM=1 pattern (terminal base as the sole mismatch) is the classic signature of a marginal end alignment rather than a true SNV.\n\nSTEP 5 - Molecular independence (red flag): the 3 alt reads occupy only 2 distinct fragment start positions; two reads share start 44942467 (likely overlapping mates of the same fragment). Effective independent molecular support is therefore ~2 molecules (possibly even one fragment), and one of those independently sits at end-distance 1. This is a near-duplicate stack supporting an end-of-read allele.\n\nSTEP 6 - Integration: the pro-real evidence is passive and weak (normal VAF=0; MQ60; adequate BQ). The anti-real evidence is specific, mutually reinforcing, and quantitatively extreme: 100% single-strand support (Fisher p=0.028), 100% of alt bases within 5bp of a read end (distances 1-3), and only 2 distinct fragment starts behind 3 alt reads. This is the archetype of an end-mapping/terminal-base artifact that a human reviewer rejects in IGV. Residual possibility of a genuine very-low-VAF subclone exists, but the joint strand+position+fragment-structure pattern makes it unlikely.\n\nCONCLUSION: Artifact. p_real ~0.10; confidence medium because n=3 alt reads leaves irreducible sampling uncertainty, but every active artifact signature points the same way.",
+ "verdict_object": {
+  "variant_id": "VAR0113",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 3 fwd / 0 rev vs ref 5/16 (Fisher p=0.02767)",
+   "3/3 alt reads within 5bp of read end (dist 1,3,3; frac=1.0)",
+   "only 2 distinct alt fragment starts among 3 alt reads",
+   "tumor alt n=3, VAF=0.125 (minimal support)",
+   "normal alt 0/30 (only weakly discriminating)"
+  ],
+  "justification": "Only 3 tumor alt reads (VAF 12.5%), all forward strand (3/0 vs ref 5/16; Fisher p=0.02767), and every alt base lies at a read terminus (distance 1-3bp; 100% within 5bp). Two of the three share one fragment start (44942467), leaving ~2 independent molecules. NM=1 on all alt reads makes the terminal base the sole mismatch - the classic read-end misalignment/edge-error pattern - despite good BQ (32-37) and MQ60. Normal alt 0/30 fits both a somatic call and a stochastic artifact. Mutually reinforcing strand-bias, end-clustering, and duplicate-start signatures dominate; judged a technical artifact.",
+  "key_features": {
+   "tumor_depth": 24,
+   "tumor_ref": 21,
+   "tumor_alt": 3,
+   "tumor_vaf": 0.125,
+   "normal_depth": 30,
+   "normal_alt": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.02767,
+   "alt_baseq_mean": 35.33,
+   "alt_baseq_min": 32,
+   "alt_mapq_min": 60,
+   "alt_dist_to_read_end_mean": 2.33,
+   "alt_within_5bp_frac": 1.0,
+   "alt_nm_mean": 1.0,
+   "alt_softclip_total": 0,
+   "alt_distinct_start_positions": 2,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

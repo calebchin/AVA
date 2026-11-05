@@ -1,0 +1,37 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Tumor evidence check first, since a somatic call must live in the tumor. Tumor depth = 43 primary reads at chr12:55114997; ref = 43, alt = 0, other = 0, so tumor VAF = 0.0 exactly. There is no alt support on either strand (fwd 0 / rev 0), no alt base qualities, no alt MQ distribution \u2014 nothing to evaluate. A true heterozygous somatic SNV at ~43x depth should show roughly 15\u201325 alt reads; observing literally zero alt-supporting reads in the tumor rules out a real somatic variant at the most fundamental level, before any artifact-hunting is needed. Step 2 \u2014 Check the normal. Normal depth = 42; alt = 1 read (VAF 0.0238), on the reverse strand. The single normal alt read looks like classic noise: base quality = 11 (far below the Q20 flag threshold; ref bases average BQ \u2248 39.6, median 42), NM = 5 (five mismatches in that read vs NM typically low on well-behaved ref reads), 11 bp soft-clipped, and MQ = 51 vs the ref reads' uniform MQ = 60. So the read maps slightly off-spec and carries multiple other mismatches plus a soft-clip \u2014 the alt base among them is plausibly part of a local misalignment or a low-quality base-call error. Step 3 \u2014 End-distance: the alt base sits 26 bp from the nearest read end (within the 30 bp SOP window), mildly end-leaning, though the strict 5 bp window is not triggered; with n=1 this carries little weight either way. Step 4 \u2014 Fragment/germline check: the 1 alt read comes from 1 distinct fragment start (start=55114958), not a duplicate stack (duplicate=0). It is only 1/42 reads in the normal, so it is not germline either \u2014 a germline heterozygote would show ~20/42 in the normal AND ~half the tumor reads; a hom germline would be ~100%. Thus the variant is neither somatic (0 tumor alt reads) nor germline (1 normal alt read), leaving a one-off sequencing/base-call error in the normal as the only consistent explanation, supported by its BQ=11, NM=5, soft-clip=11, MQ=51 profile. Step 5 \u2014 Integration: the single most decisive feature is tumor alt = 0/43; the noisy lone normal read is corroborating, not dispositive. Every artifact indicator that can be computed is absent-by-vacuity in the tumor and adverse in the normal. Verdict: technical artifact (random sequencing error in a single normal read). High confidence, negligible p_real.",
+ "verdict_object": {
+  "variant_id": "VAR0056",
+  "verdict": "artifact",
+  "p_real": 0.01,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt reads = 0/43 (tumor VAF = 0)",
+   "normal alt read BQ = 11 (only 1 alt read in normal, 1/42)",
+   "normal alt read NM = 5 mismatches",
+   "normal alt read soft-clip = 11 bp",
+   "normal alt MQ = 51 vs ref MQ = 60 across all 83 reads"
+  ],
+  "justification": "The tumor shows zero alt support: 43 reads, all ref, VAF = 0, both strands 0/0 \u2014 no somatic signal exists at all. The only alt read, in the normal (1/42, VAF 0.0238), is classic noise: BQ = 11 vs ref mean 39.6, NM = 5, 11 bp soft-clip, MQ = 51 vs the site's uniform MQ = 60. One distinct fragment, not a duplicate stack. VAF 1/42 excludes germline (a het germline would be ~21/42 and mirrored in tumor). With no tumor evidence and a low-quality, multi-mismatch, soft-clipped lone normal read, this is a single-base sequencing error, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 43,
+   "tumor_alt_reads": 0,
+   "tumor_vaf": 0.0,
+   "tumor_alt_fwd_rev": "0/0",
+   "normal_depth": 42,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0238,
+   "normal_alt_base_quality": 11,
+   "normal_alt_reads_with_BQ_lt20": 1,
+   "normal_alt_mapping_quality": 51,
+   "normal_alt_NM_mismatches": 5,
+   "normal_alt_softclip_bp": 11,
+   "normal_alt_dist_to_read_end": 26,
+   "normal_alt_distinct_fragment_starts": 1,
+   "normal_alt_duplicates": 0,
+   "normal_alt_secondary_supplementary": 0,
+   "normal_ref_base_quality_mean": 38.95,
+   "ref_mapping_quality_min": 60
+  }
+ }
+}

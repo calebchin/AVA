@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Quantify the claim being made. Tumor: 97x, 6 alt reads, VAF 6.19%. Normal: 50x, 0 alt. So the question is whether 6 low-count alt reads constitute believable somatic evidence or an error cluster.\n\nStep 2 \u2014 Strand support. Ref reads are perfectly balanced (45 fwd / 46 rev), but ALL 6 alt reads are on the reverse strand (0/6), with a strand-bias Fisher p=0.02884. Under a strand-agnostic error model, seeing 6/6 on one strand is ~3% probability. This is a genuine red flag, not a formality.\n\nStep 3 \u2014 Base quality of the alt allele. Alt BQ: mean 17.17, median 11 (values 11,11,11,11,27,32); 4/6 alt reads have BQ<20. Q11 = ~8% per-base error rate, so three of the six 'alt' observations each carry an ~8% chance of being a base-calling error. By contrast ref BQ is mean 38.8 / median 42. Quality-weighted alt support is ~103 BQ-units vs ~3530 for ref (~2.8%), i.e. below the nominal 6.19% VAF. Moreover, the two 'good' alt reads are compromised on other axes: the BQ=32 read has MQ=40 and NM=6 (the messiest read in the table), and the BQ=27 read shares a fragment start position with a BQ=11 alt read, so it is not fully independent evidence.\n\nStep 4 \u2014 Position within reads. Alt distance-to-end: 9,13,17,23,27,29 (mean 19.67). None within the strict 5bp window, but 6/6 (frac=1.0) fall within 30bp of a read end \u2014 i.e., every single alt base sits in the error-prone read tail, and the BQ=11 values confirm tail degradation. This is the classic end-of-read error signature.\n\nStep 5 \u2014 Alignment cleanliness of alt reads. No soft clips, no duplicates flagged, no secondary/supplementary, and 5/6 reads at MQ60 (one at MQ40) \u2014 these are neutral-to-mildly-positive. But NM on alt reads is elevated: mean 3.5, range 2-6. At a locus where ref reads look clean (uniform MQ60, high BQ), alt reads carrying 2-6 extra mismatches indicate these are degraded/error-prone fragments.\n\nStep 6 \u2014 Independent fragment support. 6 alt reads from only 4 distinct start positions (frac 0.667): two pairs of alt reads share start positions, partially reducing the support to ~4 independent fragments.\n\nStep 7 \u2014 Normal. 0/50 alt in the matched normal. This argues against germline/shared signal, but with 50x it cannot exclude a shared allele up to ~5.8% (95% rule-of-three), which straddles the tumor VAF of 6.19%. Critically, a sample-specific sequencing/mapping artifact is also absent from the normal by definition, so normal-negativity cannot rescue a read cluster with artifact signatures.\n\nStep 8 \u2014 Integration. The artifact features are numerous, coherent and mutually reinforcing: strand confinement (0/6) + all-alt-bases-in-the-read-tail (6/6 within 30bp, mean 19.67bp) + collapsed base quality (median 11, 4/6 below Q20) + elevated mismatch burden (NM mean 3.5, max 6) + partial fragment redundancy (4 starts/6 reads). The few features that do not point to artifact (mostly MQ60, no clipping, no duplicate flags, 0/50 normal) are generic absences that would also hold for a systematic sequencing error near read ends. Per the stated guidance, at 6 alt reads the absence of artifact signatures would already carry little weight \u2014 and here artifact signatures are explicitly present. Residual possibility of a real subclonal SNV whose alt reads all happen to land in the low-BQ tail is small but nonzero (~20%).\n\nVerdict: ARTIFACT (error-prone reverse-strand read-tail cluster), p_real ~0.20, medium confidence given the low alt count and the genuinely negative normal.",
+ "verdict_object": {
+  "variant_id": "VAR0188",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0/6 (all reverse) vs ref 45/46 balanced; Fisher p=0.02884",
+   "alt BQ median 11, 4/6 alt reads BQ<20 (ref median 42)",
+   "6/6 alt bases within 30bp of a read end (mean 19.67bp, min 9bp)",
+   "alt read mismatch burden NM mean 3.5 (max 6) on otherwise-clean-mapping reads (5/6 at MQ60)",
+   "only 4 distinct alt fragment starts for 6 alt reads (frac 0.667); normal 0/50 alt"
+  ],
+  "justification": "Six alt reads but every artifact axis fires together: all 6 alt reads are reverse-strand-only (0/6, Fisher p=0.029) against balanced ref 45/46; alt base quality collapses to median 11 with 4/6 reads BQ<20 (ref median 42); all 6 alt bases sit within 30bp of a read end (mean 19.67bp); alt reads carry mean NM 3.5 (max 6); and the 6 reads come from only 4 distinct fragment starts. The two best-BQ alt reads are compromised (MQ=40 + NM=6; shared start). Normal is 0/50, but a sequencing-error cluster at this locus would be normal-negative too. Quality-weighted support (~103 vs ~3530 BQ-units, ~2.8%) reads as read-tail noise: artifact.",
+  "key_features": {
+   "tumor_depth": 97,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 91,
+   "tumor_VAF": 0.0619,
+   "alt_strand_fwd_rev": "0/6",
+   "ref_strand_fwd_rev": "45/46",
+   "strand_bias_fisher_p": 0.02884,
+   "alt_BQ_mean": 17.17,
+   "alt_BQ_median": 11,
+   "alt_reads_BQ_lt20": 4,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 56.67,
+   "alt_reads_MQ40": 1,
+   "alt_MQ0": 0,
+   "alt_end_dist_mean_bp": 19.67,
+   "alt_end_dist_min_bp": 9,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 3.5,
+   "alt_NM_max": 6,
+   "alt_softclip_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "normal_depth": 50,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

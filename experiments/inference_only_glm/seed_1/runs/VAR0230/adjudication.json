@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Framing. Tumor depth 61 with alt=5 (VAF 0.082); normal depth 29 with alt=0. The complete absence in the normal excludes germline origin (P(0/29 alt reads | heterozygous germline) ~ 0.5^29 \u2248 2e-9, barring severe capture/allele bias). So the choice is between a genuine low-VAF somatic SNV and a technical artifact. Important caveat: a null normal does NOT argue for realness, because a sequencing/mapping artifact would also be absent from the normal \u2014 it only rules out shared/germline signal.\n\nStep 2 \u2014 Strand behavior. All 5 alt reads are reverse strand (0 fwd / 5 rev) while ref reads are balanced (31 fwd / 25 rev; rev-frac 0.446). If the alt reads' strand placement mirrored the ref distribution, P(all 5 reverse) \u2248 0.446^5 \u2248 0.018 \u2014 matching the reported Fisher p=0.024. A real 8% allele has no mechanism to be strand-exclusive; strand-biased errors (e.g., end damage, overhang/base artifacts, strand-specific context errors) do.\n\nStep 3 \u2014 Position within read. Alt bases sit at mean/median distance 5.4/2 bp from the nearest read end; 3/5 within 5 bp and 5/5 within 30 bp. Under a uniform position distribution on typical ~100\u2013150 bp reads, P(each alt read lands within ~11 bp of an end) \u2248 0.15^5 \u2248 8e-5 by chance. This extreme end-clustering is a classic signature of terminal misalignment or 5'/3' end damage rather than true allele support \u2014 and it specifically undermines the two 'cleanest' reads (BQ=32\u201337, MQ=60), which are exactly the dist-to-end=2, start-sharing reads.\n\nStep 4 \u2014 Independent molecule count. The 5 alt reads collapse to only 3 distinct fragment start positions: 13889221, 13889226, and 13889229 (shared by three reads). At most ~3 independent molecules, possibly fewer if the same-start trio includes unflagged duplicates/overlapping mates (duplicate flag=0 only means nothing was marked). This shrinks the effective tumoral evidence from VAF 8% toward ~3/61 \u2248 5% and makes a systematic, repeatable context error (same start, same strand, same 2-bp-from-end position) the parsimonious explanation.\n\nStep 5 \u2014 Read quality of the alt evidence. One alt read carries BQ=7 (a near-random base); one has MQ=12 plus a 6-bp soft-clip (local misalignment); two of the three same-start reads have NM=3 (extra mismatches beyond the alt base). Alt BQ distribution (mean 27, median 32) is clearly inferior to ref (mean 39.8, median 42), and alt MQ mean 46.4 vs ref 57.5. So there is no fully clean, well-mapped, mid-read alt observation.\n\nStep 6 \u2014 Integration. For 'real' we'd need: alt on both strands, spread across read positions, several independent fragments, and solid BQ/MQ with minimal NM \u2014 none of these hold. Every artifact hallmark is present and coherent: strand exclusivity (p=0.024), end-clustering (median 2 bp, 5/5 within 30 bp), fragment collapse (3 starts among 5 reads), one low-BQ and one low-MQ/soft-clipped read, and elevated NM on the strongest-looking reads. The normal's 0/29 is consistent with artifact. By the low-count rule, even absent signatures wouldn't prove realness; here signatures are abundant. Verdict: technical artifact, with only residual chance (~10%) that a genuine subclonal variant coincidentally displays all of these patterns.",
+ "verdict_object": {
+  "variant_id": "VAR0230",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "high",
+  "decisive_features": [
+   "alt strand: 0 forward / 5 reverse (Fisher strand-bias p=0.024)",
+   "alt dist-to-read-end: median 2bp; 3/5 within 5bp, 5/5 within 30bp",
+   "5 alt reads from only 3 distinct fragment starts (3 reads share start=13889229)",
+   "min alt BQ=7 and one alt read MQ=12 with 6bp soft-clip",
+   "2/5 alt reads have NM=3; alt BQ mean 27 vs ref 39.8"
+  ],
+  "justification": "Only 5/61 tumor reads support C (VAF 0.082), and all 5 are reverse-strand (0 fwd/5 rev, Fisher p=0.024) while ref is balanced (31/25). Every alt base lies near a read end (median 2bp; 3/5 within 5bp, 5/5 within 30bp), exactly where terminal misalignment/damage errors occur. The alt collapses to 3 distinct fragment starts (three reads share start=13889229), so at most ~3 independent molecules support it. One alt read has BQ=7; one has MQ=12 with a 6bp soft-clip; two have NM=3. Alt BQ/MQ run below ref (27 vs 39.8; 46.4 vs 57.5). Normal shows 0/29 alt \u2014 this excludes germline but not artifact. Convergent strand-, end-, and fragment-collapse signatures indicate a systematic technical artifact, not a somatic SNV.",
+  "key_features": {
+   "locus_depth_tumor_primary": 61,
+   "tumor_alt_reads": 5,
+   "tumor_ref_reads": 56,
+   "tumor_VAF": 0.082,
+   "normal_depth_primary": 29,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 5,
+   "strand_bias_fisher_p": 0.024,
+   "alt_base_qual_mean": 27,
+   "alt_base_qual_min": 7,
+   "ref_base_qual_mean": 39.84,
+   "alt_base_qual_below20_count": 1,
+   "alt_MAPQ_mean": 46.4,
+   "alt_MAPQ_min": 12,
+   "alt_MAPQ_below20_count": 1,
+   "alt_dist_to_end_median_bp": 2,
+   "alt_dist_to_end_max_bp": 11,
+   "alt_within5bp_frac": 0.6,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 1.4,
+   "alt_NM_max": 3,
+   "alt_softclipped_reads": 1,
+   "alt_max_softclip_len": 6,
+   "alt_distinct_fragment_starts": 3,
+   "alt_flagged_duplicates": 0,
+   "alt_secondary_or_supplementary": 0
+  }
+ }
+}

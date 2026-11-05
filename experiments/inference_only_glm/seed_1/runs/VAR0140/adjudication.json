@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 1 - Framing. Germline is effectively excluded by allele fraction: a germline het would show ~50% VAF in BOTH samples, but tumor is 3/53 (5.7%) and normal is 1/30 (3.3%). The real fork is real low-VAF somatic vs shared technical error. STEP 2 - Count plausibility. At tumor depth 53, a true ~5-6% subclonal variant yields ~2-4 alt reads, so the raw count (3) is compatible with real. The decision must therefore come from read QUALITY, and there the picture is uniformly bad. STEP 3 - Base quality. Alt BQ median 11 (mean 18; 2 of 3 alt reads BQ<20) vs ref median 37. Q11 implies ~8% per-base error probability, so two of the three alt calls are individually unreliable. Under the real-variant hypothesis, alt bases should show the same BQ distribution as ref bases at the same locus; a ~26-point median drop is the classic error-driven signature. STEP 4 - Read position. Reported alt starts 77793760/61/65 put the variant at offset ~47-48bp in ~55-60bp reads, with dist-to-end 9-12bp: the alt base sits in the terminal ~12bp of the 3' quality-collapsed tail. 100% of alt reads fall inside the 30bp SOP end window (frac=1), though none within 5bp. Real variants distribute uniformly along reads. STEP 5 - Strand. All 3 tumor alt reads are forward (ref 26/24 balanced), and the normal alt read is also forward. Fisher p=0.2424 is not significant, but power at n=3 is minimal; complete strand restriction against a balanced ref is suspicious. STEP 6 - Mapping. Alt MQ is flat at 40 for all 3 reads while ref median is 60 (min 40) - i.e., every alt read sits at the bottom of the MQ distribution. Not MQ0, so not decisive alone, but consistent with marginal alignments. STEP 7 - Alignment burden. Every alt read has NM 2-3 (mean 2.67) with zero soft-clips: the alt signal comes specifically from mismatch-rich reads, the error-prone/misaligned subset. Under a real variant, NM of alt reads should match ref reads. STEP 8 - Fragment independence. The 3 'distinct' starts span only 5bp (77793760-77793765) on the same strand covering the identical ~57bp window; effective independent molecular support may be fewer than 3 fragments. Duplicate flag=0 moderates this, so I treat it as a weak, not decisive, reduction. STEP 9 - Normal. The 1/30 normal alt read has BQ 11, NM 3, forward strand, 18bp from the read end - the same error profile, not a clean\u643a\u5e26 allele. Note: under a true 5.7% VAF tumor variant, expected normal alt reads = 30*0.057 ~ 1.7, so a single normal alt read alone is not damning; it is the ERROR-LIKE QUALITY PROFILE of that read that recurs. Alt observations in both libraries thus localize exactly where systematic errors live (low-Q 3' tails, mismatch-rich reads, one strand, one narrow start cluster). STEP 10 - Counterpoints weighed. One tumor alt read has BQ 32 (a genuinely reliable G call) - the residual argument for a real variant. MQ is nonzero, no soft-clips, no duplicate/secondary/supplementary flags, distinct-start frac=1, Fisher p not significant. These keep me from near-zero p_real but do not offset five concordant artifact signatures. STEP 11 - Synthesis. Low alt BQ + end-proximal alt base + all-forward strand + elevated NM + bottom-of-distribution MQ + recurrence of the identical error profile in the normal = systematic near-end/context sequencing error shared by tumor and normal. Verdict: ARTIFACT. Residual p_real 0.12 reflects the small chance that a real ~5% allele is hiding among these error-prone reads (best expressed by the single BQ32 read). Confidence medium: counts are tiny, but four reads across two samples show concordant artifact signatures rather than a single misleading feature.",
+ "verdict_object": {
+  "variant_id": "VAR0140",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt BQ median 11 with 2/3 alt reads BQ<20 vs ref median BQ 37",
+   "3/3 tumor alt reads forward-strand while ref is balanced 26/24",
+   "alt base only 9-12bp from read end in all tumor alt reads (normal alt read 18bp; 100% within 30bp window)",
+   "tumor alt NM 2-3 (mean 2.67) on every alt read; alt MQ flat at 40 vs ref median 60",
+   "normal alt read present with BQ 11 and NM 3, same error profile as tumor"
+  ],
+  "justification": "Alt support is only 3/53 tumor reads (VAF 5.7%), and every alt call is technically suspect: all 3 forward-strand (ref 26/24), base-quality median 11 (2/3 reads BQ<20) vs ref median 37, MQ flat at 40 vs ref median 60, NM 2-3, and the alt base sits 9-12bp from a read end - the 3' tail of ~55-60bp reads. Alt fragment starts cluster within 5bp (77793760-65). The normal repeats the signature: one forward alt read, BQ 11, NM 3. Classic systematic near-end/context error shared by both libraries, not a somatic SNV. Only mitigations: MQ nonzero, no soft-clips/duplicate flags, Fisher p=0.24.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0566,
+   "tumor_alt_BQ_median": 11,
+   "tumor_alt_BQ_lt20_count": 2,
+   "tumor_ref_BQ_median": 37,
+   "tumor_alt_strand_fwd_rev": "3/0",
+   "tumor_ref_strand_fwd_rev": "26/24",
+   "strand_bias Fisher_p": 0.2424,
+   "tumor_alt_MQ": 40,
+   "tumor_ref_MQ_median": 60,
+   "tumor_alt_dist_to_end_min_max": "9-12",
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_NM_mean": 2.667,
+   "tumor_alt_softclip": 0,
+   "tumor_alt_duplicates": 0,
+   "tumor_alt_distinct_starts": 3,
+   "alt_start_span_bp": 5,
+   "normal_depth": 30,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0333,
+   "normal_alt_BQ": 11,
+   "normal_alt_NM": 3,
+   "normal_alt_dist_to_end": 18,
+   "normal_alt_strand": "fwd"
+  }
+ }
+}

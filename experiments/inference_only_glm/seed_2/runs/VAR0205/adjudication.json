@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question. chr7:226013 T>C, tumor depth 79 with 9 alt reads (VAF=0.1139), matched normal depth 60 with 2 alt reads (VAF=0.0333). At 9 alt reads this is a low-count call, so per the guidance I cannot treat 'no artifact signature' as exoneration - I must actively weigh the artifact signatures that ARE visible.\n\nStep 2 - Favorable (real-somatic) features. (a) Both strands support the alt in tumor: 6 fwd / 3 rev, strand-bias Fisher p=0.1471, so no significant strand bias. (b) Alt reads come from 8 distinct fragment start positions (0.889 of alt reads), duplicate=0, secondary/supplementary=0, proper-pair=9 - this is not a duplicate/PCR-stacking artifact. (c) Alt base qualities are strong: mean 37, median 42, min 22, none below BQ20 - and BQ is high even on the marginal reads. (d) VAF 0.114 is a plausible clonal/subclonal somatic fraction, far from germline het (~0.5).\n\nStep 3 - Mapping-quality skew (major red flag). Alt reads: mean MQ 32.89, median 27, min 3; 4 of 9 alt reads have MQ<20 (19, 12, 3, 3), two of which carry large soft clips (18bp and 15bp). Reference reads at the same locus: mean MQ 50.19, median 60. A true SNV does not degrade mapping quality - alt and ref reads come from the same locus population and their MQ distributions should match. Here the alt subset is conspicuously enriched for poorly-mapping, soft-clipped reads, the classic signature that the 'C' bases arrive via mismatched fragments (paralog/repeat misalignment) rather than from true locus reads.\n\nStep 4 - Position-in-read clustering. Alt-base distance to nearest read end: min 2, median 10, 3/9 (33%) within 5bp - specifically three forward reads (starts 225937/225949/225950, MQ=60, BQ 37-42, NM=1) all with the variant 2bp from a read terminus, plus alt reads at end=10/10/13/25/28. The 'within 30bp = 9/9' fraction is weakly informative (reads here are short, ~60-80bp, so most bases lie within 30bp of an end), but 3/9 at <=5bp with min=2 is clear terminal clustering; read ends are where misalignment and sequencing damage concentrate. Terminal BQs were called high by the instrument, but BQ does not model mapping error, so this does not neutralize the end clustering.\n\nStep 5 - Mismatch/soft-clip burden. Every alt read has NM>=1 (mean 1.556, 5/9 with NM=2), and 3/9 are soft-clipped (up to 18bp). Not damning alone (NM 1-2 is common in WGS), but combined with the MQ skew it reinforces that these alt reads are locally problematic.\n\nStep 6 - Effective clean support. Filter alt reads by MQ>=20, end-distance>=5bp, no large soft clip: reads passing cleanly are #1 (MQ27, end10, BQ42, NM2) and #9 (MQ52, end10, BQ22, NM1); the three MQ=60 reads fail the end filter (end=2) and the other four fail MQ and/or clip. Effective trustworthy alt support is only ~2 of 9 reads at 79x depth (~2% VAF) - below credible above-noise evidence, since even 1-2 systematic-error reads occur frequently at problematic loci.\n\nStep 7 - Normal evidence. The matched normal has 2/60 alt reads (VAF 0.033, one fwd one rev): read A with MQ=22, NM=3; read B with the variant 2bp from the read end, BQ=32. Both carry artifact-like features (terminal placement / elevated NM+low MQ), mirroring the flawed tumor alt reads. A true 11% somatic SNV would give 0 alt reads in a clean normal (tumor-in-normal contamination would need to be ~0.033/0.114 = ~29% to yield 2 reads - implausible for a matched normal); a germline origin is excluded by tumor VAF 0.114 vs expected ~0.5. So the normal reads are either shared systematic artifact (favoring artifact) or noise - and their same flaw pattern favors shared artifact.\n\nStep 8 - Integration. The genuine positives (both strands, 8 distinct fragments, median BQ 42, no strand bias) are real but are exactly the pattern an artifact can also show when multiple independent fragments misalign from a homologous source. Meanwhile the artifact side has multiple independent hits: 4/9 MQ<20 (min MQ=3), 3/9 soft-clipped up to 18bp, 3/9 within 5bp of read end, NM>=1 on 9/9, and alt confirmation in the normal with the same flawed reads, leaving only ~2 clean alt reads. Per the rule that limited alt counts with visible artifact signatures do not default to 'real', the read-level picture best fits a recurrent misalignment/terminal-error false positive.\n\nStep 9 - Verdict. ARTIFACT. p_real = 0.28 (residual credit for the 3 high-BQ MQ60 forward reads and strand/fragment diversity), confidence medium because the supportive reads are not zero-quality and the alt count is small enough that one or two of those reads could be genuine.",
+ "verdict_object": {
+  "variant_id": "VAR0205",
+  "verdict": "artifact",
+  "p_real": 0.28,
+  "confidence": "medium",
+  "decisive_features": [
+   "4/9 alt reads MQ<20 (min MQ=3); alt mean MQ 32.89 vs ref median 60",
+   "3/9 alt reads soft-clipped up to 18bp",
+   "3/9 alt bases within 5bp of read end (min distance 2bp)",
+   "normal alt 2/60 (VAF 0.033), reads with end=2 and NM=3/MQ=22",
+   "only ~2/9 alt reads pass MQ/end/softclip filters at tumor depth 79"
+  ],
+  "justification": "Tumor shows 9/79 alt (VAF 0.114) but the alt reads are poor: 4/9 have MQ<20 (min 3; alt mean MQ 32.9 vs ref median 60), 3/9 are soft-clipped (to 18bp), and 3/9 place the variant within 5bp of a read end (min 2bp). Only ~2/9 survive MQ/end/clip filtering - far below credible support at 79x. The allele also appears in the normal (2/60, VAF 0.033) with matching flawed reads (one end=2 with BQ32, one MQ22/NM3); contamination would need ~29% tumor-in-normal to explain that - implausible, favoring shared systematic misalignment. Positives (6/3 both strands, Fisher p=0.147, 8 distinct fragments, median BQ 42) are outweighed by the mismapping/terminal-error signature in both samples.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_ref_alt": "70/9",
+   "tumor_VAF": 0.1139,
+   "tumor_alt_strand_fwd_rev": "6/3",
+   "tumor_strand_bias_fisher_p": 0.1471,
+   "tumor_alt_BQ_mean_median_min": "37/42/22",
+   "tumor_alt_BQ_lt20_count": 0,
+   "tumor_alt_MQ_mean_median_min": "32.89/27/3",
+   "tumor_alt_MQ_lt20_count": 4,
+   "tumor_alt_MQ0_count": 0,
+   "tumor_ref_MQ_mean_median": "50.19/60",
+   "tumor_alt_end_within5bp_count_frac": "3/0.333",
+   "tumor_alt_end_within30bp_frac": 1.0,
+   "tumor_alt_end_min_bp": 2,
+   "tumor_alt_NM_mean_max": "1.556/2",
+   "tumor_alt_softclipped_reads": 3,
+   "tumor_alt_softclip_max_bp": 18,
+   "tumor_alt_distinct_start_positions": 8,
+   "tumor_alt_duplicates": 0,
+   "tumor_clean_alt_support_estimate": 2,
+   "normal_depth": 60,
+   "normal_ref_alt": "58/2",
+   "normal_VAF": 0.0333,
+   "normal_alt_read_details": "end=2/BQ32/MQ54 and end=11/BQ42/MQ22/NM3",
+   "contamination_fraction_needed_to_explain_normal_alts": 0.29
+  }
+ }
+}

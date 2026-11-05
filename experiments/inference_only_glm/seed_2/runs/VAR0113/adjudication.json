@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Overall counts. Tumor: depth 24, ref=21, alt=3 (VAF 0.125), no other bases, no indels. Normal: depth 30, ref=30, alt=0. The normal is cleanly negative (not even 1 alt read at 30x), so germline het (~15/30 expected) or a shared signal is effectively excluded. That establishes 'not germline' but says nothing about whether the tumor's 3 alt reads are real vs error.\n\nSTEP 2 \u2014 Alt count is tiny. Only 3 alt reads. Per the task guidance, at this count weak/absent artifact signatures would prove nothing \u2014 but here the artifact signatures are POSITIVE and pronounced, not absent.\n\nSTEP 3 \u2014 Strand behavior. Alt strand split is 3/0 (all forward), while ref reads are 5/16 (fwd/rev). Fisher p=0.02767. If alt support were strand-agnostic, P(all 3 on the minority forward strand) \u2248 (5/21)^3 \u2248 2.7%, matching the test. A real ~12.5%-VAF SNV with both strands represented in ref (5 fwd / 16 rev) should show alt on reverse reads; seeing zero is the classic strand-bias artifact pattern.\n\nSTEP 4 \u2014 Position within read. Alt dist-to-end = 1, 3, 3 (mean 2.33; 100% within 5bp of an end; 100% within 30bp). The read table shows alt reads starting at 44942467 (x2) and 44942469 \u2014 i.e., the variant base sits in the FIRST few bases of each forward read. For ~100bp reads, a uniformly placed real variant lands within 5bp of an end ~10% of the time per read; all 3 doing so is ~1e-3. Independent of strand, this is a strong misalignment/context-error signature at read extremities.\n\nSTEP 5 \u2014 Fragment diversity. Only 2 distinct start positions among 3 alt reads; two alt reads are effectively identical (same start 44942467, BQ 37, dist 3, NM 1), consistent with a duplicate-like stack (not flagged, but start-identical). So the alt rests on ~2 independent molecules, one of which contributes a double vote.\n\nSTEP 6 \u2014 Counter-evidence (toward real). Alt BQ mean 35.33, min 32, none <20; MQ uniformly 60; NM=1 on all alt reads (the sole mismatch being the alt base itself); zero soft-clips; zero duplicate/secondary/supplementary flags; normal VAF=0. These show the alt reads are not grossly misaligned junk \u2014 but they are fully compatible with a single-base context error at a specific read configuration (start-of-read, one strand), which NM/BQ/MQ cannot detect.\n\nSTEP 7 \u2014 Integration and verdict. Two INDEPENDENT artifact axes both at 100% support (all-forward, Fisher p=0.028; all-end-clustered, all \u22643bp from an end) plus reduced fragment diversity (2 starts / 3 reads) versus a clean normal. Joint probability of this configuration arising from a true variant is very small, whereas start-of-read single-strand errors are a common artifact mode. Calling TECHNICAL ARTIFACT; residual chance real is small because the read qualities are technically clean \u2014 p_real \u2248 0.15, confidence medium given the 3-read sample size.",
+ "verdict_object": {
+  "variant_id": "VAR0113",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 3/0 (all forward, minority strand), Fisher p=0.02767",
+   "100% of alt reads within 5bp of a read end (mean dist 2.33bp; all 1-3bp)",
+   "only 2 distinct fragment starts among 3 alt reads, two sharing start 44942467",
+   "normal alt absent: 0/30 reads (excludes germline, not tumor-lab error)",
+   "alt support rests on just 3 reads at tumor depth 24 (VAF=0.125)"
+  ],
+  "justification": "Tumor: only 3 alt reads at depth 24, and all carry the classic artifact signature \u2014 every alt read is forward-stranded (3/0 vs ref 5/16; Fisher p=0.0277), and every alt base sits 1-3 bp from a read end (100% within 5bp, mean 2.33bp), i.e., in the first bases of these forward reads. Only 2 distinct fragment starts, with two reads near-identical (same start 44942467, BQ 37, NM 1). Clean alt BQ (min 32)/MQ (60), no soft-clips, NM=1, and a negative normal (0/30) do not rescue strand confinement plus universal end-clustering at n=3. Verdict: low-level technical artifact; small residual chance of a true low-VAF SNV.",
+  "key_features": {
+   "tumor_depth_primary": 24,
+   "tumor_ref_reads": 21,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.125,
+   "alt_strand_fwd_rev": "3/0",
+   "ref_strand_fwd_rev": "5/16",
+   "strand_bias_fisher_p": 0.02767,
+   "alt_base_qual_mean": 35.33,
+   "alt_base_qual_min": 32,
+   "alt_reads_bq_below20": 0,
+   "alt_map_qual_min": 60,
+   "alt_map_q0_reads": 0,
+   "alt_mean_dist_to_read_end_bp": 2.33,
+   "frac_alt_reads_within_5bp_of_end": 1.0,
+   "frac_alt_reads_within_30bp_of_end": 1.0,
+   "alt_nm_mean": 1.0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 2,
+   "alt_flagged_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 30,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

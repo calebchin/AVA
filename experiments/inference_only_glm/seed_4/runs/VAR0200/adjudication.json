@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Quantify support: tumor depth 24 with alt=4 (T>C), VAF=0.1667, no other-base calls, no del/skip. Support is non-trivial in count but low in molecules. Step 2 - Normal check: matched normal at depth 34 shows 0 alt reads. This cleanly rules out germline/shared signal (a germline het would show ~50% in normal) and shows the signal is tumor-restricted. But absence in normal does NOT distinguish a true somatic from a random or strand-specific sequencing/mapping artifact, which would also be tumor-specific. Step 3 - Error-model sanity: the 4 alt bases have BQ 37-42 (mean 39.5). Spontaneous miscalls at that quality (~1e-4) would predict ~0.002 errors across the 20 T-ref reads, so 4 high-BQ alt observations must be systematic: either a real allele or a systematic artifact (mapping/orientation/context), not random noise. Step 4 - Strand distribution (the dominant anomaly): all 4 alt reads are '+' strand while the site's ref reads are 5 fwd / 15 rev (~25% forward). If alt reads distributed like available coverage, P(all 4 forward) ~ (9/24)^4 ~ 0.002; the Fisher test on the 2x2 table gives p=0.01186. A genuine ~17%-VAF clone seen at 24x across 15 reverse reads should put ~3 alt reads on the reverse strand; observing 0/4 is strongly biased and is the classic single-orientation artifact signature. Step 5 - Per-read quality of the 4 alt reads: read 1 (start 159049083) is clean: BQ 42, MQ 40, 37bp from end, NM=1 (variant only). Read 3 (start 159049108, end=34) is acceptable: BQ 37, MQ 40, NM=1. Read 2 (start 159049108, end=12) has MQ=3 - effectively unmappable, must be discounted. Read 4 (start 159049132) sits only 8bp from the read end with NM=4 (three extra mismatches) - likely misaligned/noisy, also discounted. Clean independent support is therefore only ~2 reads. Step 6 - End effects: strict threshold clean (0 reads within 5bp) but 2/4 alt reads are within the 30bp SOP margin (dist 8 and 12), i.e., half the support is end-proximal, consistent with tail misalignment artifacts. Step 7 - Fragment support: 4 alt reads share only 3 distinct fragment start positions, with two reads sharing start 159049108 (both '+' strand, so not overlapping mates; more likely an unmarked duplicate stack). Independent molecules <=3, and after discounting the MQ=3 and NM=4/edge reads, effectively ~2 clean observations. No soft clips, no secondary/supplementary, no flagged duplicates, all proper pairs - these do not rescue the counts. Step 8 - Integration: features favoring real = high alt BQ (37-42), NM=1 on 3/4 reads, 0 alt in a 34x normal, no strict end-clustering. Features favoring artifact = statistically significant strand bias (4/0 all-forward, p=0.01186), one alt read at MQ=3, one at NM=4 and 8bp from the read end, half the alt reads within 30bp of an end, and collapse to ~2-3 independent molecules. At this alt depth the all-forward pattern alone is ~1% likely under a real-allele model, and the discountable reads further gut the support. Step 9 - Conclusion: systematic, strand-limited artifact (mapping/orientation or single-strand damage/misalignment origin), not a confident somatic SNV. Small counts keep certainty moderate: I set p_real ~0.25, verdict artifact, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0200",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 4 fwd / 0 rev vs ref 5 fwd/15 rev (Fisher p=0.01186)",
+   "1 of 4 alt reads has MQ=3 (unmappable)",
+   "1 of 4 alt reads has NM=4 vs NM=1 on the others",
+   "2 of 4 alt reads within 30bp of a read end (min dist 8bp)",
+   "4 alt reads share only 3 distinct fragment starts (two share start 159049108)"
+  ],
+  "justification": "Alt support is 4/24 (VAF 0.167), but all 4 alt reads are forward-strand while ref is 5 fwd/15 rev (Fisher p=0.01186); the 15 reverse reads show zero alt, improbable for a true ~17%-VAF clone. Two alt reads are directly suspect: one with MQ=3, one with NM=4 only 8bp from a read end; 2/4 lie within 30bp of an end and 4 reads collapse to 3 fragment starts (two share 159049108), leaving ~2 clean molecules. Counterweights: alt BQ 37-42, no soft-clip, normal clean at 0/34. Net: strand-biased, low-complexity, edge-proximal support = systematic artifact.",
+  "key_features": {
+   "tumor_depth": 24,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.1667,
+   "alt_strand_fwd_rev": "4/0",
+   "alt_strand_fisher_p": 0.01186,
+   "alt_BQ_mean": 39.5,
+   "alt_BQ_min": 37,
+   "ref_BQ_mean": 41.5,
+   "alt_MQ_mean": 30.75,
+   "alt_MQ_min": 3,
+   "alt_MQ_lt20_reads": 1,
+   "alt_MQ0": 0,
+   "alt_NM_mean": 1.75,
+   "alt_NM_max": 4,
+   "alt_median_dist_to_end": 23,
+   "alt_reads_within_5bp_end": 0,
+   "alt_reads_within_30bp_end": 2,
+   "alt_softclipped_reads": 0,
+   "distinct_alt_fragment_starts": 3,
+   "alt_duplicates_flagged": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 4,
+   "normal_depth": 34,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

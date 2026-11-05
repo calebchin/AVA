@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "1) Frame the decision space. Tumor depth=62 with alt=4 (VAF=0.0645); normal depth=70 with alt=0. A heterozygous germline variant at these depths would show ~30-35 alt reads in the normal, so germline/shared signal is effectively excluded; the question is real low-VAF somatic clone vs tumor-specific technical error.\n2) Rule out gross misalignment first: all 4 alt reads have MQ>=40 (mean=45, min=40), alt MQ0=0, alt MQ<20=0; NM=1 on every alt read (the only mismatch in each read IS the variant), soft-clip=0 across all alt reads, duplicate=0, secondary/supplementary=0. So this is not a mapping/misalignment artifact and not a duplicate stack; the 4 alt reads come from 4 distinct fragment start positions (4764213/4764236/4764240/4764246), i.e., 4 independent molecules.\n3) Now the suspicious signatures. Strand: alt=4/0 (fwd/rev) while ref is balanced 28/30; Fisher p=0.1136 is not nominally significant, but with n=4 the test is underpowered and 4/0 has ~6% probability under a fair-strand model. Read position: the alt base sits exactly 7bp from the nearest read end in ALL FOUR alt reads (mean=median=min=max=7); frac within 5bp=0 (strict threshold passes) but frac within 30bp (SOP threshold)=1.0. A true ~6% VAF variant should be positionally random across spanning reads; four independent molecules all placing the substitution on the same strand at the same 7bp-from-end offset is the canonical pattern of a reproducible terminal/cycle-related substitution error, not random sampling.\n4) Base quality: alt BQ list is 42/42/7/27 (mean 29.5, median 34.5, min 7); 1 of 4 alt bases has BQ=7 (machine-doubtful, should not count as variant evidence) and the next-worst is only 27, so convincing support is ~3 bases, one of them middling (27). Ref BQ is healthy (mean 38.1, median 42), so this is not global poor quality - the deficit is specific to alt-carrying reads at end positions.\n5) Magnitude check: naive random per-base error (~1e-3) would predict <<1 alt read at 62x, so 4 alt reads is above random noise - consistent with a STRAND- and END-SPECIFIC systematic error mechanism recurring across independent molecules, exactly what the 4/0 strand and uniform 7bp end-distance show. Conversely, for a real subclonal variant at ~6% VAF, the joint probability of all 4 alt reads being forward-strand AND all within 30bp (indeed exactly 7bp) of read ends is very small.\n6) Integrate per the guidance: the features that rule out misalignment/germline (MQ>=40, NM=1, sc=0, dup=0, 4 distinct starts, normal 0/70) are clean, but they cannot rescue the variant because the artifact signatures are actually PRESENT, not absent: one-sided strand support (4/0), complete end-proximity clustering (4/4 within 30bp, all at exactly 7bp), and one low-BQ alt base (BQ=7) trimming real support to ~3 reads at VAF 0.0645 in only 4 molecules. Absence-of-artifact evidence would carry little weight at n=4 anyway; presence of coherent artifact signatures is decisive.\n7) Conclusion: best explained as a systematic forward-strand, near-read-end substitution error recurring in independent tumor molecules. A real ~6% subclonal SNV is possible but would require the alt to occur by chance only in forward reads only 7bp from read ends. p_real ~0.15, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0100",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand skew 4/0 fwd/rev (ref balanced 28/30)",
+   "all 4 alt bases exactly 7bp from read end; 4/4 within 30bp (frac=1.0)",
+   "1/4 alt bases at BQ=7 (min=7); strongest support only 3 bases",
+   "tumor alt count only 4/62 (VAF=0.0645)",
+   "misalignment/germline ruled out: alt MQ>=40, NM=1, sc=0, dup=0, normal 0/70"
+  ],
+  "justification": "The normal is clean 0/70, so this is not germline; alt reads have MQ>=40, NM=1, zero soft-clips and 4 distinct starts, so not misalignment or a duplicate stack. But all 4 alt reads (VAF 0.0645) are forward-strand (ref 28/30) and every alt base sits exactly 7bp from a read end (4/4 within 30bp). One alt base has BQ=7 and the next 27, leaving ~3 credible reads. Four independent molecules sharing one strand and one end-offset is the classic reproducible terminal substitution error; Fisher p=0.1136 simply lacks power at n=4. A real ~6% clone would by chance have to appear only in forward reads only 7bp from ends. Artefact.",
+  "key_features": {
+   "tumor_depth": 62,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0645,
+   "normal_depth": 70,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.1136,
+   "alt_bq_mean": 29.5,
+   "alt_bq_median": 34.5,
+   "alt_bq_min": 7,
+   "alt_bq_lt20_count": 1,
+   "alt_mq_mean": 45,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_end_dist_mean": 7,
+   "alt_end_dist_min": 7,
+   "alt_end_dist_max": 7,
+   "frac_alt_within_5bp": 0.0,
+   "frac_alt_within_30bp": 1.0,
+   "alt_nm_mean": 1.0,
+   "alt_softclip_total": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "ref_strand_fwd": 28,
+   "ref_strand_rev": 30,
+   "ref_bq_mean": 38.1,
+   "ref_mq_mean": 56
+  }
+ }
+}

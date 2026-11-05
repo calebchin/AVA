@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "STEP 1 - Framework: tumor depth 103 with 13 alt reads (VAF 0.1262), 0 other bases, 0 indel/skip, 0 soft-clipped alt reads -> pileup shape is clean and random sequencing error is excluded outright (12.6% >> per-base error), but at n=13 I must be conservative: absence of one artifact signature is weak positive evidence; presence of one is meaningful.\n\nSTEP 2 - Normal: 67 reads, 0 alt (VAF=0), strands 33F/34R and ref MQ/BQ healthy. This rules out germline/shared signal with high confidence (a het germline allele would appear ~50%). It does NOT separate 'real somatic' from 'tumor-only artifact' (e.g., FFPE/deamination damage or a tumor-library misalignment error).\n\nSTEP 3 - Strand distribution (strongest quantitative test): tumor ref reads are near-balanced (50F/40R) and normal is balanced (33F/34R), yet alt is 12F/1R (Fisher p=0.01362). Given the tumor's 62F/41R read pool, a strand-independent real variant would be expected near 8F/5R; P(>=12F | n=13, p~0.6) is ~1%. The opposite strand was well covered, so this is not a coverage gap. This one-orientation pattern is the classic signature of a strand-limited artifact (cytosine-deamination-type C>T damage or orientation-dependent misalignment).\n\nSTEP 4 - The lone reverse alt read is itself weak (MQ=23, NM=2), so the core support is effectively 12 forward reads, all starting within a 41bp window (13378022-13378062) with the variant sitting only 3-44bp into each read. A real heterozygous SNV should distribute across all overlapping read orientations; this reads like one read-orientation supplying the signal.\n\nSTEP 5 - Mapping quality asymmetry: all 90 ref reads have MQ>=40 (mean 59.5), but 6/13 alt reads are <40 (9, 15, 23, 29, 30, 36), two <20 (though no MQ0). Low MQ is allele-tied: T-carrying reads are enriched for poorly anchored alignments, i.e., the T allele makes reads match some alternative context better. A pure paralog/mis-mapping artifact is tempered by the clean normal (0/67), but the damage/context-error class fits.\n\nSTEP 6 - Read-internal position and quality: median 26bp from the nearest end; 10/13 within 30bp (76.9%, mildly more end-tilted than the ~2/3 expected for uniform placement across ~90bp reads), and 3/13 within 5bp of an end - and those 3 end-proximal reads are exactly the weakest (BQ=27 and 11; one with MQ=15/NM=4). Discounting them, effective solid support drops to ~10 reads, still all forward-strand.\n\nSTEP 7 - Mismatch burden: alt NM mean 1.69 (variant itself accounts for 1), with 6/13 reads carrying >=2 (one NM=3, one NM=4) -> mild misalignment smell, not a dense error cluster.\n\nSTEP 8 - Fragment-level checks: 11 distinct starts among 13 alt reads, only 1 duplicate, 0 secondary/supplementary -> rules out a duplicate-stack or chimeric-stacking artifact. Note this does NOT rule out damage-based artifacts, which by nature affect many independent molecules.\n\nSTEP 9 - Base quality: alt median BQ=42, only 1 read BQ<20 -> consistent with either a true variant or a systematic/context-limited error; carries little discriminating weight here.\n\nSTEP 10 - Integration. Pro-real: alt absent in normal (0/67); 11/13 independent fragments; no soft clips; high BQ. Pro-artifact: significant one-strand skew (12F/1R, p=0.0136) with the opposite strand demonstrably well covered; allele-tied MQ degradation (ref min 40 vs 6/13 alt <40, min 9); NM>=2 in 6/13; 3/13 end-proximal weak reads; restricted variant-offset range. The most statistically decisive feature (strand) plus three corroborating features all point to a strand-limited artifact. Net verdict: ARTIFACT. Residual uncertainty from the clean normal, fragment diversity and solid BQs keeps p_real near 0.28, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0074",
+  "verdict": "artifact",
+  "p_real": 0.28,
+  "confidence": "medium",
+  "decisive_features": [
+   "one-orientation support: alt 12F/1R vs ref 50F/40R, strand-bias Fisher p=0.01362",
+   "allele-tied MQ drop: all 90 ref reads MQ>=40 (mean 59.5) vs 6/13 alt reads <40 (min 9, mean 36.8)",
+   "extra mismatches on 6/13 alt reads (NM>=2, mean 1.69, max 4)",
+   "3/13 alt bases within 5bp of read end (ends 3-4bp; those reads carry BQ=11 and MQ=15)",
+   "core support is single-orientation: the only reverse alt read is weak (MQ=23, NM=2)"
+  ],
+  "justification": "Ref reads are balanced on both strands (tumor 50F/40R; normal 33F/34R) yet 12 of 13 alt reads are forward-strand, Fisher p=0.0136 - the lone reverse alt read is weak (MQ23, NM2). That one-orientation skew despite full opposite-strand coverage is the classic strand-limited artifact pattern. Alt reads also align worse than ref: mean MQ 36.8 vs 59.5, with every ref read >=40 while 6/13 alt reads fall below (min 9, 2 below 20), and 6/13 carry extra mismatches (NM>=2, max 4). Three alt bases sit within 5bp of read ends (BQ11, MQ15). Fragment diversity (11/13) and the clean normal (0/67, VAF 0) temper the call, but the orientation-skewed, MQ-degraded, end-tilted profile favors a damage/misalignment artifact over a true somatic C>T.",
+  "key_features": {
+   "tumor_depth": 103,
+   "tumor_ref": 90,
+   "tumor_alt": 13,
+   "tumor_vaf": 0.1262,
+   "alt_strand_F_R": "12/1",
+   "ref_strand_F_R": "50/40",
+   "normal_strand_F_R_ref": "33/34",
+   "strand_bias_fisher_p": 0.01362,
+   "alt_bq_mean": 36.92,
+   "alt_bq_median": 42,
+   "alt_bq_reads_below20": 1,
+   "alt_mq_mean": 36.77,
+   "alt_mq_median": 39,
+   "alt_mq_min": 9,
+   "alt_mq_reads_below20": 2,
+   "alt_mq0_count": 0,
+   "ref_mq_mean": 59.53,
+   "ref_mq_min": 40,
+   "alt_reads_mq_below40": 6,
+   "alt_dist_to_end_median": 26,
+   "alt_end_within5bp": 3,
+   "alt_end_within5bp_frac": 0.231,
+   "alt_end_within30bp_frac": 0.769,
+   "alt_nm_mean": 1.692,
+   "alt_reads_nm_ge2": 6,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 11,
+   "alt_distinct_start_frac": 0.846,
+   "alt_duplicate_reads": 1,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 67,
+   "normal_alt": 0,
+   "normal_vaf": 0
+  }
+ }
+}

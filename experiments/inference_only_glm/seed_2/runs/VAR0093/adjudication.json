@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1: Quantify the support. Tumor: 52x depth, 2 alt reads (G>T), VAF 0.0385; normal: 55x, 0 alt reads. Normal absence (0/55) rules out germline/homozygous-shared signal, so the question is: genuine low-VAF somatic vs a 2-read sequencing/mapping artifact. Step 2: Strand. Alt is 2/0 (both forward) against ref 26/24. One-sided Fisher p=0.4932 is not significant, but with only 2 alt reads the lack of reverse-strand corroboration reduces confidence; a true 4%-VAF variant should sample strands roughly 50/50, and P(both reads forward | true) = 0.25. Step 3: Base quality. Alt BQ=42 on both reads \u2014 high, but BQ reflects base-calling confidence, not whether the read was placed at the right locus; misaligned reads can carry high-BQ wrong bases. Step 4: Mapping quality \u2014 the strongest signal. Both alt reads have MQ=27, while the 50 ref reads at the same locus have mean 55.9 / median 60 (alt MQ0=0, alt MQ<20=0, so it passes loose MQ20 but fails the common MQ30 cutoff). MQ is allele-independent under a real-variant model; the probability that 2 randomly drawn reads both carry MQ=27 when ~50/52 reads map at ~60 is tiny ((2/52)^2 ~ 0.0015). T-bearing reads systematically map worse \u2014 a hallmark of paralog/related-copy misalignment. Step 5: Mismatch burden. Both alt reads have NM=4, elevated for a clean read (typical 0-2); identical NM on both, plus identical MQ, identical BQ, and nearly identical placement (variant 14 and 15 bp from read end) is consistent with two reads from the same misaligned source sequence rather than two independent real events. Step 6: Position within read. 0 reads within 5bp of an end, so no extreme end-clustering, BUT frac within 30bp (SOP threshold) = 1.0 \u2014 both alt bases sit 14-15bp from read termini, a mild end-of-read alignment-degradation pattern. Step 7: Fragment support. Soft-clip=0, duplicates=0, secondary/supplementary=0, proper-pair=2, distinct fragment starts=2 \u2014 technically two non-flagged molecules, but the starts are adjacent (24163931/24163932) with fully concordant read characteristics, so effective independent evidence is weak (effectively one 'event' sampled twice). Step 8: Normal. 0/55 alt is expected both for a low-VAF true somatic AND for a locus/allele-specific misalignment artifact (T-carrying reads from another locus would misplace rarely in both samples); it does not discriminate. Step 9: Integrate. Pro-real: BQ=42, no soft-clips, no dup stack, not terminal (<5bp), normal 0/55. Pro-artifact: n=2 total support, both reads MQ=27 vs locus median 60 (perfect MQ-allele correlation), NM=4 on both, 100% within 30bp of read end, single-strand support, adjacent near-identical fragment starts. Under a real-somatic model the alt reads should look like the ref-read background (MQ~60, low NM, mixed strands, random positions); they look like the opposite in every correlated way. Weighting the concerted MQ/NM/position signatures most heavily, this is a misalignment/paralog-type artifact. Verdict: artifact; residual chance it is a genuine subclonally rare SNV with two unlucky reads sets p_real ~0.2; confidence medium given only 2 alt reads.",
+ "verdict_object": {
+  "variant_id": "VAR0093",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt n=2 / VAF 0.0385: minimal tumor support (2 of 52 reads)",
+   "both alt reads MQ=27 vs ref mean 55.9 / median 60: alt-allele-correlated low mappability",
+   "both alt reads NM=4 (elevated mismatch burden)",
+   "both alt bases 14-15bp from read end; within-30bp fraction=1.0 (within-5bp=0)",
+   "alt all forward strand (2/0) with adjacent fragment starts 24163931/24163932 (near-duplicate support)"
+  ],
+  "justification": "Only 2 of 52 tumor reads carry T (VAF 0.0385) and their profile is internally incriminating. Both alt reads map at MQ=27 while the 50 ref reads average 55.9 (median 60): T-bearing reads systematically map worse, the classic misaligned/paralog signature, since MQ should not correlate with allele for a true variant. Both also carry NM=4 and place the variant 14-15bp from the read end (within-30bp fraction = 1.0), with adjacent fragment starts (24163931/32), i.e., effectively one near-duplicate observation. Alt is all-forward (2/0), Fisher p=0.49. High BQ=42 and no soft-clips don't rescue; BQ is base-calling confidence, not alignment correctness. Normal 0/55 fits both a subclonal somatic call and an absent-in-normal artifact. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 52,
+   "tumor_ref_reads": 50,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0385,
+   "alt_strand_fwd_rev": "2/0",
+   "ref_strand_fwd_rev": "26/24",
+   "strand_bias_fisher_p": 0.4932,
+   "alt_base_quality_mean": 42,
+   "alt_mapping_quality_mean": 27,
+   "ref_mapping_quality_mean": 55.88,
+   "ref_mapping_quality_median": 60,
+   "alt_MQ0_count": 0,
+   "alt_NM_mean": 4,
+   "alt_dist_to_nearest_read_end_mean": 14.5,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_softclip_burden": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_fragment_start_positions": [
+    24163931,
+    24163932
+   ],
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pair": 2,
+   "tumor_other_base_reads": 0,
+   "normal_depth_primary": 55,
+   "normal_ref_reads": 55,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

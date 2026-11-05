@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question: decide real somatic SNV vs technical artifact/germline from the pileup alone.\n\nStep 2 - Tumor pileup: depth 44 with ref=0, alt=44, other=0, del/skip=0 -> VAF=1.0. Internally consistent (primary=44 = all reads at site). A 100% alt fraction is atypical for a heterozygous SNV and points to full clonality with loss of the ref allele (LOH/copy-neutral LOH or near-pure hom-alt tumor cells); flag it and revisit later.\n\nStep 3 - Normal pileup: depth 66, 66 ref, 0 alt (VAF=0). At 66x with ref BQ mean 41.17 (min 32) and MQ 60, a germline het allele would show ~30 alt reads and a hom-alt germline would show all reads alt. Zero alt reads excludes germline and shared signal.\n\nStep 4 - Artifact screen, feature by feature:\n(a) Strand: alt 19 fwd / 25 rev, essentially balanced; no strand-bias signature (Fisher p is NA only because the 2x2 table collapses with ref=0).\n(b) Base quality: alt mean 41.32, median 42, min 32; zero reads with BQ<20. Not a low-confidence miscall.\n(c) Mapping quality: all 44 alt reads MQ=60 (min=60), MQ0=0, MQ<20=0. Rules out the mis-mapping/paralog/repetitive-sequence mechanism that typically drives locus-wide consensus artifacts.\n(d) Position within read: dist-to-nearest-end mean 25.4, median 26, range 5-68; only 2/44 (4.5%) within 5bp. The within-30bp fraction (29/44, 66%) looks elevated, but the read table shows fragment starts spanning ~77993301-77993438 with inferred ~152bp reads, so the locus falls at offsets ~5-143 and many min-distances naturally land in 10-30bp; this is fragment geometry, not terminal clustering. Neither of the two <=5bp reads shows artifact-style low quality (BQ 37-42, MQ=60, NM=2).\n(e) Alignment integrity: NM is exactly 2 on every alt read -> the variant plus exactly one additional mismatch per read, with no variability. Misalignment artifacts usually show elevated, heterogeneous NM plus soft-clipping and MQ loss; here soft-clip length is 0 on all 44 reads and no duplicates/secondary/supplementary reads. The constant single extra mismatch is best explained by one co-located variant (e.g., a nearby clonal tumor SNV also at VAF=1 under LOH, or a germline hom difference counted once per read) - a mild, non-diagnostic deviation, not an artifact pattern.\n(f) Molecule independence: 37 distinct alt-fragment start positions among 44 reads (84%), duplicate=0, proper-pair=44. The alt signal comes from many independent molecules overlapping the site on both strands, not from a duplicate stack or a couple of fragment families.\n\nStep 5 - Cross-sample logic: the matched normal, produced by the same chemistry and pipeline at even higher depth (66x), calls C in 66/66 reads with equally clean metrics. A systematic sequencing-context or alignment artifact capable of flipping all 44 tumor molecules to G would be expected to recur in the normal; it appears in 0/66. That makes this, if anything, a tumor-specific event - the class of artifact least consistent with the evidence.\n\nStep 6 - Weighing. Real-somatic evidence: balanced strands, BQ~42, uniform MQ=60, zero soft-clips, mid-read base positions (median 26bp from end), 37/44 independent fragment starts, and complete absence in the 66x matched normal. Artifact-leaning evidence: only VAF=1.0 (no residual ref reads) and the uniformly repeated second mismatch; both are parsimoniously explained by clonal LOH plus a co-located variant, and neither carries a direct artifact signature (no strand skew, no MQ loss, no end-clustering, no clipping, no duplicate enrichment). Per the guidance, absence of artifact signatures is weak evidence by itself - but here alt support is high (44 reads, 37 independent fragments) and the decisive positive evidence is the normal's total lack of the allele at 66x.\n\nStep 7 - Verdict: real somatic SNV (fully clonal, consistent with somatic LOH of the ref allele). p_real=0.95, confidence=high; slight residual uncertainty reserved for the unusual VAF=1.0 and the unassigned uniform second mismatch.",
+ "verdict_object": {
+  "variant_id": "VAR0327",
+  "verdict": "real",
+  "p_real": 0.95,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt reads = 0 of 66 (VAF=0)",
+   "tumor alt = 44/44 reads on both strands (19 fwd / 25 rev)",
+   "alt MQ uniformly 60 (MQ0=0) and soft-clipped alt reads = 0",
+   "37 distinct alt fragment start positions among 44 reads (duplicate=0)",
+   "alt BQ median 42, min 32; only 2/44 alt bases within 5bp of read end"
+  ],
+  "justification": "Tumor shows 44/44 alt reads (VAF=1.0) on balanced strands (19 fwd / 25 rev) with high BQ (median 42, min 32), uniform MQ 60, zero MQ0, zero soft-clips, and NM=2 on every alt read (variant plus one constant extra mismatch). Support comes from 37 distinct fragment start positions with no duplicates, and only 2/44 alt bases within 5bp of a read end (median 26bp), arguing against end-clustering. The matched normal at 66x has 0 alt reads with equally clean ref metrics, excluding germline and a sample-wide systematic error. The one caveat is VAF=1.0, implying full clonality with loss of the ref allele (LOH) rather than a heterozygous state - biologically plausible; no artifact signature is present.",
+  "key_features": {
+   "tumor_depth": 44,
+   "tumor_ref_reads": 0,
+   "tumor_alt_reads": 44,
+   "tumor_vaf": 1.0,
+   "tumor_alt_fwd": 19,
+   "tumor_alt_rev": 25,
+   "tumor_alt_bq_mean": 41.32,
+   "tumor_alt_bq_median": 42,
+   "tumor_alt_bq_min": 32,
+   "tumor_alt_bq_below20": 0,
+   "tumor_alt_mq_mean": 60,
+   "tumor_alt_mq_min": 60,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_nm_mean": 2,
+   "tumor_alt_nm_min": 2,
+   "tumor_alt_nm_max": 2,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_dist_end_min": 5,
+   "tumor_alt_dist_end_median": 26,
+   "tumor_alt_within_5bp": 2,
+   "tumor_alt_within_5bp_frac": 0.045,
+   "tumor_alt_within_30bp": 29,
+   "tumor_alt_within_30bp_frac": 0.659,
+   "tumor_alt_distinct_starts": 37,
+   "tumor_alt_duplicates": 0,
+   "tumor_alt_secondary_supplementary": 0,
+   "normal_depth": 66,
+   "normal_ref_reads": 66,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_ref_bq_mean": 41.17,
+   "normal_ref_mq_mean": 60
+  }
+ }
+}

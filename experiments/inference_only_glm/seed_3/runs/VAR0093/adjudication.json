@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "STEP 1 - Quantify support: Tumor depth=52 with alt=2 (VAF=0.0385); normal depth=55 with alt=0. This is a 2-read candidate, so per the task guidance I cannot treat 'no dramatic artifact signature' as positive evidence; I must weigh positive evidence for real versus positive evidence for artifact, and small counts amplify every anomaly. STEP 2 - Rule out random sequencing error: both alt bases have BQ=42 (excellent), so two independent high-quality base-calling errors at the same position is essentially impossible. The signal is therefore either a real variant or a SYSTEMATIC (mapping/context) artifact. STEP 3 - Mapping quality: both alt reads have MQ=27 while ref reads have median 60, mean 55.88. Two of two alt reads sit in the low-MQ tail of the local distribution. If alt reads were drawn from the same placement distribution as ref reads, both landing at MQ=27 is unlikely; a concordant MQ deficit across all alt-supporting fragments is a classic misalignment signature (reads originating from a paralogous/repetitive, slightly divergent locus mapping here). STEP 4 - Mismatch burden: NM=4 on both alt reads. Ref reads align cleanly (median MQ 60 implies few mismatches), so the extra ~3 non-variant mismatches on the alt reads are not explained by common germline variation at this locus; they are exactly what you expect when a read from a similar sequence elsewhere is force-mapped here. Coherent story: NM=4 drives MQ=27. STEP 5 - Strand: alt=2/0 (both forward) vs ref 26/24 (balanced). The Fisher p=0.4932 is unpowered at n=2 and carries little weight, but under a 50/50 strand model, both-forward has only ~0.25 probability - a mild compounding flag, not decisive alone. STEP 6 - Position within reads: alt base is 14-15 bp from the nearest read end; within-5bp count is 0 (so not hard end-clipped), but BOTH reads place the variant within 30bp of an end (frac=1.0) - mild edge proximity, the zone where end-misalignment artifacts preferentially arise. STEP 7 - Molecular support: 2 distinct fragment starts, but they are only 1 bp apart (24163931 vs 24163932) with otherwise near-identical signatures (BQ=42, MQ=27, NM=4, sc=0, both +strand). Duplicate flag=0, yet this looks like effectively 1-2 near-identical molecular origins, not independent corroboration. STEP 8 - Normal evidence: 0/55 alt reads. For a genuine low-VAF somatic variant that is expected; but it barely discriminates against an artifact: if the same artifact rate applied to the normal (lambda~2.1), P(0 alt reads)~0.12. Absence in normal is weak positive evidence here. STEP 9 - Integrate: Points for REAL: BQ=42/42, 0 soft-clipped alt reads, 0 alt MQ0/MQ<20, duplicate=0, 2 distinct starts, alt absent in normal. Points for ARTIFACT: only 2 alt reads at VAF 0.0385; MQ=27 on both vs ref median 60; NM=4 on both; all-forward strand (2/0); both within 30bp of a read end; two starts 1bp apart (near-duplicate support). The artifact-side features are concordant and present in EVERY alt-supporting read, while the real-side features (good BQ, no MQ0) are exactly what a systematic mapping artifact also shows - high base quality does not rescue a mis-mapped read. Per the low-count guidance, the consistent low-MQ/high-NM/one-strand/end-proximal pattern outweighs the absence-in-normal. VERDICT: artifact, most likely misalignment of divergent reads (paralog/repeat origin). p_real=0.20, confidence=medium (n=2 keeps irreducible uncertainty).",
+ "verdict_object": {
+  "variant_id": "VAR0093",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt MQ=27 on both reads vs ref median MQ=60",
+   "alt NM=4 on both alt reads (ref aligns clean at MQ 60)",
+   "alt strand 2/0, both forward",
+   "only 2 alt reads, VAF=0.0385",
+   "both alt reads within 30bp of read end; starts 1bp apart (24163931/24163932)"
+  ],
+  "justification": "Only 2/52 tumor reads (VAF 0.0385) support G>T, and both carry an identical artifact-like signature: MQ=27 (ref median 60), NM=4, both forward-strand (2/0 vs ref 26/24), both within 30bp of a read end, and starts just 1bp apart - effectively near-duplicate molecular support. BQ=42 and zero soft-clips rule out random base error, pointing to misalignment from a divergent/paralogous source, with NM=4 coherently explaining the MQ drop. Fisher p=0.4932 is unpowered at n=2. Normal 0/55 barely discriminates (P(0 alt|lambda~2.1)~0.12). Clean-BQ/no-MQ0/no-dup features are expected even for mapping artifacts; the concordant MQ/NM/strand/end pattern across both alt reads drives the artifact call.",
+  "key_features": {
+   "tumor_depth": 52,
+   "tumor_alt_reads": 2,
+   "tumor_VAF": 0.0385,
+   "alt_base_quality_mean": 42,
+   "alt_MQ_mean": 27,
+   "ref_MQ_median": 60,
+   "ref_MQ_mean": 55.88,
+   "alt_NM_mean": 4,
+   "alt_strand_fwd_rev": "2/0",
+   "ref_strand_fwd_rev": "26/24",
+   "strand_bias_fisher_p": 0.4932,
+   "alt_dist_to_end_min": 14,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_distinct_starts": 2,
+   "alt_start_spread_bp": 1,
+   "alt_softclip_mean": 0,
+   "alt_duplicate_count": 0,
+   "alt_MQ0_count": 0,
+   "normal_depth": 55,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

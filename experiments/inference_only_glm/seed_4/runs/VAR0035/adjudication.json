@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Magnitude of support. Tumor depth 83, alt reads 4 (VAF 4.8%). This is very low support; the rubric warns that at n=4, absence of artifact signatures is weak positive evidence, and each artifact signature present carries real weight. Normal: 48 reads, 0 alt \u2014 this cleanly excludes germline heterozygosity (which would show ~24 alt reads) but is exactly what an artifact also looks like, so it adds little discriminating power.\n\nStep 2 \u2014 Strand. Alt is 0 fwd / 4 rev. Ref itself is reverse-skewed (27 fwd / 52 rev, ~66% reverse), so Fisher p=0.2986 is formally non-significant and probability of 4/4 reverse under ref skew is ~0.66^4 \u2248 0.19. Mildly concerning only in combination.\n\nStep 3 \u2014 Position within reads. Distances to nearest end: 36, 5, 21, 0. Two of four alt reads fall within the strict 5bp threshold, and one (start=88422637) has the variant literally at the terminal base (end=0). For randomly placed support, two-of-four terminal calls is unlikely (~an order of magnitude less likely than interior placement under the read-length distribution implied by the start coordinates). Terminal-base misincorporation is a classic artifact mode.\n\nStep 4 \u2014 Quality cross-check, which is the most damning pattern: the two reads at read ends carry the HIGHEST alt base qualities (BQ=32 at end=5, BQ=37 at end=0), while the interior reads carry the worst support metrics \u2014 the end=36 read has BQ=22 but NM=5 (mislabeled/divergent alignment), and the end=21 read has BQ=11. There is not a single alt read that is simultaneously interior, high-BQ, and low-NM. Under a true variant, alt reads are a random sample of the pileup (ref mean BQ\u224840); here alt mean BQ=25.5 with min 11, an inverted quality pattern typical of edge errors plus one misaligned read.\n\nStep 5 \u2014 Alignment attributes. MQ=60 on all alt reads, no soft clips, no duplicates/secondary, 4 distinct fragment start positions (88422579/81/616/637) \u2014 these are the only genuinely favorable features, but at n=4 they are 'absence of artifact,' not positive evidence, per the stated rubric.\n\nStep 6 \u2014 Integration. Positive: distinct fragments, MQ 60, normal alt=0, non-significant strand Fisher. Negative: 2/4 alt reads within 5bp of read end (one at end=0), alt BQ mean 25.5 vs ref 40.1 with one BQ=11 read, one NM=5 read, no fully clean supporting read, all-reverse support at 4.8% VAF. At VAF ~5%, a true clone would typically show ~4 reads only if supported by clean, high-BQ interior evidence; instead the cleanest-looking reads are the terminal ones (where true signal is least expected) and the interior ones are poor quality. Net: artifact profile dominates. I estimate p_real \u2248 0.18; moderately confident, not high, because n=4 keeps genuine uncertainty (strand test non-significant, independent fragments).",
+ "verdict_object": {
+  "variant_id": "VAR0035",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/4 alt reads within 5bp of a read end (worst end-distance = 0)",
+   "alt BQ mean 25.5 vs ref 40.1, min alt BQ = 11",
+   "1 alt read with NM=5 (misalignment/di-vergence)",
+   "tumor VAF 4.8% from only 4 alt reads (0 fwd / 4 rev)",
+   "favorable features are only absences: MQ=60, 4 distinct starts, normal alt=0/48"
+  ],
+  "justification": "At VAF 4.8% (4 alt reads), the support quality inverts the pattern expected of a true variant: the two highest-BQ alt reads (BQ=32, 37) sit at read termini (end=5 and end=0, i.e., 2/4 within the strict 5bp threshold), while the interior reads are poor \u2014 BQ=22 with NM=5, and BQ=11. No alt read is simultaneously interior, high-BQ, and low-NM; alt mean BQ 25.5 vs ref 40.1. Favorable features (all MQ=60, 4 distinct fragment starts, no soft clips, normal alt=0/48, strand Fisher p=0.2986) amount to absence of artifact signatures, which at n=4 is not positive evidence. Edge-clustered, low-quality terminal support dominates: technical artifact.",
+  "key_features": {
+   "tumor_depth": 83,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0482,
+   "tumor_alt_strand_fwd_rev": "0/4",
+   "strand_bias_fisher_p": 0.2986,
+   "alt_bq_mean": 25.5,
+   "ref_bq_mean": 40.09,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "alt_end_dist_min": 0,
+   "alt_end_dist_within5bp": 2,
+   "alt_end_dist_within30bp": 3,
+   "alt_nm_max": 5,
+   "alt_nm_mean": 2.0,
+   "alt_softclip_total": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_mq_min": 60,
+   "alt_mq0_reads": 0,
+   "alt_duplicates_secondary_supplementary": 0,
+   "normal_depth": 48,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

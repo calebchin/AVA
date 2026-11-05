@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. chr7:151467026 G>A, tumor alt=8/167 (VAF 4.8%), normal alt=0/53. The normal rules out germline (a heterozygous germline call would show ~25 alt reads at 53x; we see 0), but that is not evidence FOR somatic truth - many artifact classes are sample-specific. With only 8 alt reads I must actively hunt for artifact signatures rather than rely on their absence.\n\nSTEP 2 - Strand behavior. Alt reads: 0 forward / 8 reverse. Ref reads: 75 fwd / 84 rev (balanced). Strand-bias Fisher p=0.00869. Under the real-variant model, alt reads should sample strand like ref reads; the chance that all 8 alt reads land on one strand is ~0.5^8 = ~0.4%. This is a strong, independent red flag.\n\nSTEP 3 - Read-position behavior. Alt distance to nearest read end: mean 15.75, median 14, min 2, max 30. All 8/8 alt bases fall within the 30bp SOP read-end window (frac=1.0), and 3 of 8 are within ~7bp (7, 6, 2). A real variant's alt reads should distribute across the read roughly like ref reads; concentration at read ends is the classic signature of end-of-read base-decay errors. Strand-lock plus end-clustering compound: jointly a real variant would need two coincident low-probability events (~0.004 x ~0.02 or less), i.e., ~1e-4 or rarer.\n\nSTEP 4 - Per-read quality. Alt BQ: mean 29.4, median 32 vs ref median 42; one alt read has BQ=11 (a low-quality call to discount). The depressed BQs are consistent with the alt base sitting in a degraded end region of each read. Alt NM (mismatches/read): 1-4, mean 2.5 - alt reads are mismatch-laden, again pointing to error-prone reads rather than clean allelic support.\n\nSTEP 5 - Mapping checks. Alt MQ median 40 (min 27), alt MQ0=0, no alt MQ<20, zero soft-clipped alt reads, zero duplicates/secondary/supplementary, 8 distinct fragment starts. This argues AGAINST a misalignment/duplicate-stack mechanism specifically: the reads are well-mapped and individually distinct. So the operative artifact mechanism is a strand/position-locked sequencing (base-call) or damage-type error, not a mapping error - still squarely in the artifact class.\n\nSTEP 6 - Normal comparison. Normal is 0/53 with clean ref qualities. A run-wide systematic error would not necessarily appear in the normal at 53x (expected ~1-3 reverse near-end reads even at an ~5-9% strand-restricted error rate; P(0) is plausible). So the clean normal neither convicts nor saves the candidate.\n\nSTEP 7 - Integrate. Positive evidence for 'real': absent in normal, 8 distinct starts, decent MQs, no soft-clips. But decisive evidence against: complete reverse-strand restriction (p=0.00869), 100% of alt bases within 30bp of a read end (3/8 within ~7bp, min 2), elevated NM (mean 2.5, max 4), and degraded alt BQ (median 32 vs 42, one BQ=11). These form a coherent mechanistic story (strand-locked end-of-read errors) versus an incoherent real-variant story requiring two independent coincidences. Caveat honored: at 8 alt reads quantitative certainty is limited, and the clean MQ/fragment features keep some residual doubt.\n\nSTEP 8 - Verdict. ARTIFACT, p_real ~ 0.08, confidence medium (high certainty on direction, tempered by the small alt-read count and unmeasured ref-position distribution).",
+ "verdict_object": {
+  "variant_id": "VAR0255",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "medium",
+  "decisive_features": [
+   "strand lock: 0/8 alt reads forward, 8/8 reverse (Fisher p=0.00869)",
+   "end clustering: 8/8 alt bases within 30bp of a read end (median 14, min 2)",
+   "3/8 alt reads within ~7bp of end (dist 7, 6, 2)",
+   "elevated alt NM: mean 2.5, range 1-4, vs ref BQ median 42 vs alt 32 (one alt BQ=11)",
+   "tumor VAF 4.8% (8/167) but normal alt 0/53"
+  ],
+  "justification": "Tumor shows 8 alt reads (VAF 4.8%), normal 0/53 - this excludes germline but not artifact. The alt evidence is strand-locked: all 8 alt reads are reverse-strand (0 forward; Fisher p=0.00869) while ref reads split 75/84. Alt bases cluster at read ends: 8/8 within 30bp (median 14; three reads at 7, 6, 2bp). Alt reads carry elevated mismatches (NM 1-4, mean 2.5) and depressed base qualities (median 32 vs ref 42; one BQ=11). MQs are clean (median 40, no MQ0) and there are no soft-clips or duplicates, arguing against misalignment specifically - but the joint strand-lock + end-proximity + NM profile is a textbook strand/position-locked per-read error or damage artifact. Calling artifact; residual doubt stems only from the small 8-read count.",
+  "key_features": {
+   "tumor_depth": 167,
+   "tumor_alt_reads": 8,
+   "tumor_ref_reads": 159,
+   "tumor_VAF": 0.0479,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 8,
+   "strand_bias_fisher_p": 0.00869,
+   "ref_strand_fwd": 75,
+   "ref_strand_rev": 84,
+   "alt_BQ_mean": 29.38,
+   "alt_BQ_median": 32,
+   "alt_BQ_min": 11,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 39.88,
+   "alt_MQ_median": 40,
+   "alt_MQ_min": 27,
+   "alt_MQ0": 0,
+   "alt_end_dist_mean": 15.75,
+   "alt_end_dist_median": 14,
+   "alt_end_dist_min": 2,
+   "alt_frac_within5bp": 0.125,
+   "alt_frac_within30bp": 1.0,
+   "alt_NM_mean": 2.5,
+   "alt_NM_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 8,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 53,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

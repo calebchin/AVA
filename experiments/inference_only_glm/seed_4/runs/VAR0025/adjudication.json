@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Cross-sample comparison first. Tumor: 1 alt read / 43 (VAF 2.33%). Normal: 1 alt read / 61 (VAF 1.64%). A true somatic SNV should appear at materially higher allele fraction in tumor than matched normal; here 1/43 vs 1/61 is statistically indistinguishable (strand-bias-style Fisher p=1 across the pileup context), i.e., there is NO tumor-specific enrichment. The same alt allele occurring once in each library at ~1.6-2.3% is the classic signature of a low-level recurring sequencing/mapping error rather than a tumor mutation.\n\nStep 2 \u2014 Scrutinize the single tumor alt read. BQ=32 looks nominally fine, but the same read carries NM=6: six mismatches on one fragment means its effective per-base error rate is far above what BQ=32 implies, so the T call plausibly belongs to a cluster of errors. Its MQ=40 is below every ref read (median 60), a mild mapping-confidence deficit consistent with misalignment. The alt base sits 25bp from the read end: not terminal (0 within strict 5bp), but within the 30bp SOP end-proximity zone (frac=1) where error/end-damage rates rise. Strand support is forward only (+1/0); with n=1 the Fisher p=1 is uninformative, but there is zero reverse-strand corroboration. Distinct fragment starts among alt reads = 1 \u2014 all tumor evidence is one DNA molecule; duplicate=0, but a single fragment cannot be independently confirmed by a mate or another molecule.\n\nStep 3 \u2014 The normal alt read. BQ=11 (<20), the minimum of the normal pileup, NM=2, MQ=60: an unreliable base call most consistent with a random error, so it does NOT establish germline. However, it does destroy tumor-specificity: the exact A>T appears in the normal at a comparable rate and in the same orientation (strand +1/0), again ~26bp from the read end. Two independent libraries each contributing one forward-strand, near-end alt read (different fragment starts: 168836964 tumor vs 168836972 normal) is a systematic error pattern around this read context, not clonal signal.\n\nStep 4 \u2014 What speaks for 'real'? Tumor alt BQ=32, no MQ0, no MQ<20, no soft-clipping, no duplicates/secondary/supplementary, no other-base reads, end distance above the strict threshold. But per the adjudication SOP, at n=1 alt read the absence of overt artifact signatures is weak positive evidence \u2014 and here there ARE positive artifact-consistent signatures (NM=6, MQ deficit 40 vs 60, end-proximity within 30bp, single fragment, single strand, plus an alt read in the normal).\n\nStep 5 \u2014 Verdict logic. The evidence is fully explained by a recurring low-level error: matched rates in both samples, end-proximal forward-strand error motif, noisy tumor read, low-BQ normal call. A real subclonal SNV at 2.33% VAF is conceivable (residual probability), but nothing in the data favors it: one read, one molecule, one strand, elevated NM, and no tumor/normal differential. p_real = 0.10. Confidence medium because single-read counts in both libraries cap certainty, though the direction of the verdict is clear.",
+ "verdict_object": {
+  "variant_id": "VAR0025",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt=1/43 (VAF 2.33%) vs normal alt=1/61 (VAF 1.64%): no tumor-specific enrichment",
+   "tumor alt read NM=6 (elevated mismatch/error burden)",
+   "tumor alt read MQ=40 vs ref MQ median 60 (mapping deficit)",
+   "alt forward-strand only in both samples: tumor +1/0, normal +1/0 (single fragment each)",
+   "normal alt read BQ=11 (<20); alt base 25bp from read end, within 30bp end zone (within-30bp frac=1)"
+  ],
+  "justification": "Tumor evidence is one read: 1/43 (VAF 2.33%), 1 distinct fragment start, forward strand only (+1/0), NM=6 mismatches, MQ=40 vs ref MQ=60, alt base 25bp from read end (within the 30bp end zone). The normal carries the same A>T at 1/61 (VAF 1.64%, p=1 vs tumor) \u2014 no tumor enrichment; that normal read has BQ=11 (<20), a random-error call. Two libraries each showing one near-end, forward-strand alt read at ~2% is a recurring background-error pattern, not clonal somatic signal. BQ=32 on the tumor read cannot rescue its noisy, poorly mapping, single-molecule evidence. Verdict: artifact; p_real 0.10.",
+  "key_features": {
+   "tumor_depth": 43,
+   "tumor_alt_reads": 1,
+   "tumor_VAF": 0.0233,
+   "tumor_alt_BQ": 32,
+   "tumor_alt_MQ": 40,
+   "tumor_ref_MQ_median": 60,
+   "tumor_alt_NM": 6,
+   "tumor_alt_softclip": 0,
+   "tumor_alt_dist_to_end": 25,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_strand_fwd": 1,
+   "tumor_alt_strand_rev": 0,
+   "tumor_alt_distinct_fragment_starts": 1,
+   "tumor_alt_duplicates": 0,
+   "strand_bias_fisher_p": 1.0,
+   "normal_depth": 61,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0164,
+   "normal_alt_BQ": 11,
+   "normal_alt_MQ": 60,
+   "normal_alt_NM": 2,
+   "normal_alt_dist_to_end": 26,
+   "normal_alt_strand_fwd": 1,
+   "normal_alt_BQ_lt20_reads": 1
+  }
+ }
+}

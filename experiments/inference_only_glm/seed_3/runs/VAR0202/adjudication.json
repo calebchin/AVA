@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 \u2014 overall signal: Tumor shows 7 alt reads out of 72 (VAF 9.9%), normal shows 0/44. Absence in the normal argues against germline, but only ~44x normal depth is modest for excluding a 10% cellular fraction; and the choice here is somatic-vs-technical, so the normal alone cannot carry the call. The evidence burden falls on the tumor's 7 alt reads. Step 2 \u2014 strand: alt=7/0 fwd/rev while ref splits 24/40. All 7 alt reads on one strand with zero reciprocal support gives Fisher p=0.00198 (~0.2% chance under strand symmetry; (24/64)^7 \u2248 0.001). This is a standalone red flag, but I check it isn't the only one. Step 3 \u2014 base quality: alt BQ mean 15.57, MEDIAN 11, with 5/7 alt bases at BQ<20 vs ref median 42. A BQ=11 base carries ~8% intrinsic error probability; this is exactly the quality band where sequencing errors live. Only one alt read (BQ=32) has credible base quality. Low-BQ errors are also strand- and context-correlated, which unifies the strand bias and the quality signal into one explanation. Step 4 \u2014 read position: dist-to-end mean 13.71, MEDIAN 8, max 24; within 5bp=0 but within 30bp=7/7 (frac=1.0). Every alt base sits in the terminal 24bp of its read \u2014 classic end-proximal error clustering (quality collapse + alignment softness at read ends), even though the strict 5bp rule is not tripped. Step 5 \u2014 alignment precision: MQ is uniformly 60 and MQ0=0, so this is NOT an MQ-driven artifact; but alt NM mean 2.86 / median 3 (range 1-5) shows the alt reads are mismatch-heavy, plus 1 soft-clipped read (sc=7) and 1 'other-base' read at the site \u2014 the local pileup is noisy, consistent with a context/primer-end error rather than a clean true allele. Step 6 \u2014 fragment support: 6 distinct starts among 7 alt reads, no duplicates \u2014 this is the strongest pro-real feature (not a PCR-duplicate stack), and it keeps p_real above near-zero. But 3 of the 7 reads start at 14419540/14419542, i.e., overlapping fragments from a tight window, and several of those are the BQ=11 reads. Step 7 \u2014 integration: a true 10%-VAF somatic SNV would normally show some reverse-strand support (~3 of 7 expected), alt BQ near ref BQ, and NM comparable to ref reads. Instead every quality/position/strand axis is degraded simultaneously, with only MQ and fragment diversity clean. At n=7, absence of a duplicate stack is weak positive evidence and cannot offset four converging artifact signatures. Conclusion: technical artifact (single-strand, low-BQ, read-end/proximal-start context error), not a real somatic SNV. p_real\u22480.15, confidence medium because alt count is small and normal coverage is only 44x.",
+ "verdict_object": {
+  "variant_id": "VAR0202",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 7/0 (fwd/rev), Fisher p=0.00198",
+   "alt BQ median 11 with 5/7 alt bases BQ<20 (ref median 42)",
+   "all 7 alt bases within 30bp of a read end (median 8bp, frac_within30=1.0)",
+   "alt NM median 3 (mean 2.86) plus 1 soft-clipped alt read and 1 other-base read",
+   "6 distinct fragment starts among 7 alt reads, 0 duplicates (only pro-real feature)"
+  ],
+  "justification": "IGV view: 7 alt reads, every one forward-strand (7/0, Fisher p=0.00198) with no reverse confirmation. Alt bases are low-quality (median BQ 11; 5/7 below 20) versus ref median 42, sit near read ends (median 8bp; 7/7 within 30bp), and their reads carry excess mismatches (NM median 3, one 7bp soft-clip) plus one other-base read. MQ=60 and 6/7 distinct starts rule out mapping failure and duplicate stacks but not a single-strand, end-proximal context error. Normal is 0/44. Strand bias + low BQ + end clustering + noisy NM converge: technical artifact, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 72,
+   "tumor_alt_reads": 7,
+   "tumor_other_base": 1,
+   "tumor_vaf": 0.0986,
+   "alt_strand_fwd_rev": "7/0",
+   "ref_strand_fwd_rev": "24/40",
+   "strand_bias_fisher_p": 0.00198,
+   "alt_bq_mean": 15.57,
+   "alt_bq_median": 11,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 5,
+   "ref_bq_median": 42,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_mean": 13.71,
+   "alt_dist_to_end_median": 8,
+   "alt_dist_to_end_max": 24,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.857,
+   "alt_nm_median": 3,
+   "alt_nm_max": 5,
+   "soft_clipped_alt_reads": 1,
+   "alt_distinct_start_positions": 6,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 44,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

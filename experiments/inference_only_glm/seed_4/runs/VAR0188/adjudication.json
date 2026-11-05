@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Establish the basic counts. Tumor: depth 97 (101 incl. all-flavor reads), ref=91, alt=6, VAF=0.0619. Normal: depth 50, alt=0, VAF=0. So the allele is absent from the matched normal; it is not germline or shared. The question is therefore: genuine low-VAF (subclonal) somatic event, or a tumor-library-specific technical artifact.\n\nStep 2 - Strand orientation of alt support. All 6 alt reads are on the minus strand (0 fwd / 6 rev); Fisher strand-bias p=0.02884. The 91 ref reads are well balanced (45 fwd / 46 rev), so the library is strand-balanced overall and the imbalance is specific to the alt reads. P(all 6 on one strand by chance) ~ 1.6%. Mechanistically, a ref-coords G>A seen exclusively on minus-strand reads is a C>T change on the sequenced molecules - the canonical single-strand cytosine-deamination / damage artifact pattern.\n\nStep 3 - Alt base quality. Alt BQ: mean 17.17, median 11 (calls 11,11,27,11,32,11); 4/6 alt reads have BQ<20. Ref BQ at the same site: median 42, mean 38.8. A true somatic SNV's alt bases sit on reads that called the position correctly, so alt BQ should look like ref BQ (mid-40s). BQ=11 corresponds to ~8% per-base error probability: the four BQ=11 alt calls are indistinguishable from random miscalls. This is a decisive artifact signature.\n\nStep 4 - Position within reads. Alt base distance to nearest read end: 9-29 bp (mean 19.67), 0 within 5 bp but 6/6 (frac=1.0) within 30 bp. Not extreme tail-calling, but 100% of alt support is confined to the outer 30% of the read where error rates are elevated; consistent with the low BQs. Ref reads are unaffected.\n\nStep 5 - Per-read divergence. Alt reads' NM (mismatch counts): mean 3.5, range 2-6 (one MQ=40 read has NM=6). Reads carrying the alt allele are systematically mismatchy vs the reference. Soft-clip burden is zero and MQ0=0, and alt MQ median 60 (one read at 40), so gross misalignment is not implicated - the problem is base-level miscall/damage, not mapping.\n\nStep 6 - Molecule independence. 6 alt reads derive from 4 distinct fragment start positions (two pairs of shared starts), so it is not a pure duplicate stack of one damaged molecule. However, strand-specific damage (e.g., deamination) can independently convert the same C on several molecules, so independent fragments do not rescue the call.\n\nStep 7 - Low-count caution. With only 6 alt reads, absence of artifact signatures would not prove realness. Here the opposite applies: every quality-oriented signature is abnormal simultaneously - 100% one strand (p=0.029), alt BQ median 11 vs ref 42, 4/6 BQ<20, 6/6 alt bases within 30 bp of an end, NM 2-6 - while the only clean attributes (MQ 60, no soft clips, no duplicates) are features that are simply not required to be defective for a damage/miscall artifact.\n\nStep 8 - Integration. Tumor VAF 6.2% is compatible with a tiny true subclone, but the alt support is uniformly strand-locked, low-quality, end-proximal, and elevated in mismatch count - a coherent single-mechanism damage/miscall artifact, with essentially no corroborating high-quality evidence. Normal 0/50 only excludes germline; a tumor-only artifact remains fully consistent.\n\nConclusion: TECHNICAL ARTIFACT. p_real ~ 0.05, high confidence that the 6 alt reads reflect sequencing/damage error rather than a real somatic SNV.",
+ "verdict_object": {
+  "variant_id": "VAR0188",
+  "verdict": "artifact",
+  "p_real": 0.05,
+  "confidence": "high",
+  "decisive_features": [
+   "all 6 alt reads on reverse strand (0/6 fwd/rev), Fisher strand-bias p=0.02884",
+   "alt base quality median BQ=11 (4/6 alt reads BQ<20) vs ref median BQ=42",
+   "6/6 alt bases within 30bp of a read end (dist 9-29bp, frac=1.0)",
+   "alt read mismatch burden NM mean=3.5, range 2-6",
+   "normal alt=0/50 (clean) but tumor support only 6/97 reads (VAF 6.2%)"
+  ],
+  "justification": "IGV-style read: the normal is clean (0 alt / 50 reads), so this is not germline - but every quality signature on the 6 tumor alt reads is adverse. All six are on the reverse strand (Fisher p=0.029), the classic single-strand C>T (ref-coords G>A) deamination/damage pattern, while ref reads split 45/46. Alt bases are low quality: median BQ 11 vs ref 42, with 4/6 at BQ<20 (~8% error calls). All six alt bases sit only 9-29bp from a read end (within-30bp fraction 1.0), and alt reads carry NM 2-6. Mapping quality is fine (median 60, no soft clips), but strand-locked, end-proximal, low-BQ miscalls are a technical artifact, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 97,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 91,
+   "tumor_VAF": 0.0619,
+   "normal_depth": 50,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd_rev": "0/6",
+   "strand_bias_fisher_p": 0.02884,
+   "ref_strand_fwd_rev": "45/46",
+   "alt_BQ_mean": 17.17,
+   "alt_BQ_median": 11,
+   "alt_BQ_min": 11,
+   "alt_BQ_lt20_count": 4,
+   "alt_BQ_max": 32,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 56.67,
+   "alt_MQ_median": 60,
+   "alt_MQ_min": 40,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_mean": 19.67,
+   "alt_dist_to_end_min": 9,
+   "alt_dist_to_end_max": 29,
+   "alt_within5bp_count": 0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 3.5,
+   "alt_NM_max": 6,
+   "alt_softclip_mean": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_count": 0,
+   "alt_secondary_supplementary_count": 0
+  }
+ }
+}

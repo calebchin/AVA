@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1 - Support level. Tumor: 2 alt reads / depth 68 (VAF 0.0294). At n=2 this is near-single-molecule support; per the guidance, absence of artifact signatures would not count as positive evidence here, so I must actively look for artifact signatures. Step 2 - Base/mapping quality audit. Both alt reads have MQ=60, BQ 32 and 37 (mean 34.5), NM=1 (the only mismatch IS the variant base), zero soft-clips, no flagged duplicates/secondary/supplementary. This rules out gross misalignment (paralog/decoy artifacts typically show low MQ, elevated NM, clips). What survives is the possibility of a point base-call error, which quality metrics cannot distinguish from a real SNV. Step 3 - Positional distribution. Both alt reads have dist-to-nearest-read-end = 1 bp; within-5bp fraction = 1.0 (2/2) and within-30bp = 1.0. A real variant's alt reads should scatter across the read; two of two true alt reads landing at the extreme read tip is a low-probability event (well under ~5%). Both alt bases sitting at the terminal base is the classic read-end sequencing-error pattern, and error rates are elevated near read ends. Step 4 - Molecular independence. Distinct alt fragment start positions = 1: both alt reads share ref_start 23686764 and both are strand '-'. The two reads therefore very likely derive from one (or nearly one) original fragment - an unflagged duplicate/stack - so effective independent molecular support is ~1 molecule. Flagged duplicate=0, but duplicate marking misses many optical/PCR duplicates, and identical start + identical end-distance + identical NM strongly suggests non-independence. Step 5 - Strand. Alt is 0 fwd / 2 rev while ref is balanced 33/33. The reported Fisher p=0.493 is non-significant, but with n=2 the test has essentially no power; I treat the all-reverse alt as a mild additional artifact hint, not decisive alone. Step 6 - Normal. 0 alt / 78 reads in the matched normal. Superficially somatic, but for a true ~3% VAF the probability of zero alt reads at depth 78 is 0.97^78 ~ 9%, and a stochastic tumor-library artifact is equally absent from the independent normal library. Normal absence therefore barely discriminates between hypotheses here. Step 7 - Integration. The only pro-real features are clean MQ60/BQ 32-37/NM=1 and normal absence; but clean metrics are exactly what a simple terminal misincorporation looks like. The anti-real features are structural and orthogonal: (i) both alt bases at 1 bp from the read end; (ii) both reads share a single fragment start (possibly one molecule); (iii) only 2 alt reads total. A genuine ~3% subclonal SNV at depth 68 would be expected to show mid-read positions and multiple independent fragment starts. Conclusion: a read-end sequencing error arising in essentially one molecule's reads (duplicate-like stack), not a real somatic SNV. p_real ~ 0.10; confidence medium because with only 2 alt reads a true subclonal variant cannot be excluded outright, but the joint configuration is far more probable under an artifact model.",
+ "verdict_object": {
+  "variant_id": "VAR0007",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support = 2/68 reads (VAF 0.0294), both reverse strand (0 fwd/2 rev)",
+   "distinct alt fragment start positions = 1; both alt reads start at 23686764",
+   "alt base 1 bp from read end in both reads (within-5bp fraction = 1.0, within-30bp = 1.0)",
+   "alt MQ=60, BQ 32-37, NM=1, soft-clip=0: no misalignment signature, consistent with a point base-call error",
+   "normal alt = 0/78 carries little weight: P(0 alt reads | ~3% VAF, depth 78) ~ 9%"
+  ],
+  "justification": "Only 2 alt reads in the tumor (VAF 2.94%). Both are reverse-strand, carry the alt just 1 bp from the read end (within-5bp fraction 1.0), and share a single fragment start (23686764), so they likely derive from one molecule (unflagged duplicate stack). A true ~3% SNV should show alt reads scattered across read positions and fragment starts; two terminal-base, single-fragment reads is the classic read-end error signature. MQ60, BQ 32-37, NM=1 and zero soft-clip exclude misalignment but fit a point sequencing error at the read terminus. Normal 0/78 carries little weight: P(0 alt | 3% VAF, depth 78) ~ 9%, and a stochastic tumor-side error is also normal-absent. Verdict: read-end sequencing artifact.",
+  "key_features": {
+   "tumor_depth_primary": 68,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0294,
+   "tumor_alt_strand_fwd_rev": "0/2",
+   "tumor_strand_bias_fisher_p": 0.493,
+   "tumor_alt_base_quality_min_max": "32-37",
+   "tumor_alt_base_quality_mean": 34.5,
+   "tumor_alt_mapping_quality": 60,
+   "tumor_alt_NM_mismatches": 1,
+   "tumor_alt_softclip_bp": 0,
+   "tumor_alt_dist_to_read_end_bp": 1,
+   "tumor_alt_within_5bp_frac": 1.0,
+   "tumor_alt_within_30bp_frac": 1.0,
+   "tumor_alt_distinct_fragment_starts": 1,
+   "tumor_alt_flagged_duplicates": 0,
+   "normal_depth_primary": 78,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "prob_normal_shows_0_alt_given_3pct_vaf": 0.09
+  }
+ }
+}

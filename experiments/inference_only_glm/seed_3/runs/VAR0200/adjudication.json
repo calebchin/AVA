@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "I walk the evidence like an IGV pileup review.\n\n1) Scale of support: Tumor depth 24, alt=4, nominal VAF=16.7%. This is a very low alt-read count, so per the instructions I treat 'no obvious artifact signature' as NOT positive evidence, and I scrutinize every alt read.\n\n2) Strand behavior: The 4 alt reads are ALL forward strand (4 fwd / 0 rev), Fisher p=0.01186. Critically, the local strand background is skewed: ref reads are 5 fwd / 15 rev (only 25% forward). If this were a real ~17% VAF variant, the alt reads should inherit roughly that strand distribution (~1 of 4 forward expected); observing 4/4 on the minority forward strand is improbable (hypergeometric one-sided p ~ C(9,4)/C(24,4) = 0.0119, matching the report). Zero reverse-strand alt support is the classic single-strand artifact pattern.\n\n3) Read-by-read audit of the 4 alt reads:\n - Read A (+, BQ42, MQ40, end-dist 37, NM=1, start 159049083): clean.\n - Read B (+, BQ42, MQ=3, end-dist 12, NM=1, start 159049108): MQ=3 means this alignment is essentially untrusted; the alt base on it carries little evidence. Alt MQ<20 count =1 confirms this.\n - Read C (+, BQ37, MQ40, end-dist 34, NM=1, start 159049108): clean-looking, but it shares an identical start AND strand with read B. Same-start/same-strand reads are not independent molecules (unmarked duplicate or overlapping/stacked impressions), shrinking true fragment support.\n - Read D (+, BQ37, MQ40, end-dist 8, NM=4, start 159049132): alt base only 8bp from the read end (one of 2/4 reads with alt base within 30bp of an end) and the highest mismatch burden (NM=4) \u2014 a plausible misalignment/error-prone read.\n So clean, independent, well-mapped alt support collapses to ~2 reads (A and C, and C's independence is partly tied to a suspect partner).\n\n4) Other artifact axes: no soft-clipping (mean 0), no MQ0, no marked duplicates/secondary/supplementary, high alt BQ (mean 39.5, min 37). These are the reasons this is not a textbook-deniable pileup, and misalignment-with-softclip or low-BQ error signatures are absent. But the artifact pattern here is strand-specific: consistent with a forward-strand-only systematic effect (e.g., a near-identical paralog/repeat copy contributing forward reads, or a strand-specific damage/event) rather than random base errors \u2014 4 alt reads at Q37-42 cannot be random sequencing error, so they must come from real molecules that are either genuinely mutant here or mis/wrongly attributed to this locus.\n\n5) Normal: 0/34 alt reads, VAF=0. This excludes a germline heterozygote (would expect ~17 alt reads) and argues against shared/contamination signal, leaving 'real low-VAF somatic' vs 'tumor-only technical artifact' as the live question.\n\n6) Integration: Points for real = normal absence (0/34), high alt BQ, no soft-clips, two reads with MQ=40/NM=1/far from ends/distinct starts. Points for artifact = complete strand confinement (4/0, p=0.01186) against a 5/15-stranded ref background, 1/4 alt reads at MQ=3, only 3 distinct fragment starts with 2 reads sharing start 159049108 (reduced independence), and 1/4 read with NM=4 and alt base 8bp from an end. With only ~2\u20133 semi-independent alt molecules, and all of them on one strand, the convergent artifact signatures outweigh the clean-looking minority. I judge this an artifact \u2014 most plausibly a strand-specific mapping/paralog or single-strand origin artifact \u2014 while acknowledging the two best reads keep some probability on a real low-VAF somatic event.",
+ "verdict_object": {
+  "variant_id": "VAR0200",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads 4 fwd / 0 rev (Fisher p=0.01186) vs ref 5 fwd / 15 rev",
+   "1 of 4 alt reads has MQ=3 (alt MQ mean 30.75 vs ref 43)",
+   "only 3 distinct alt fragment starts; 2 of 4 alt reads share start 159049108",
+   "1 of 4 alt reads NM=4 with alt base 8bp from read end; 2/4 within 30bp",
+   "normal alt = 0/34 (excludes germline, does not exclude artifact)"
+  ],
+  "justification": "Only 4 tumor alt reads (VAF 16.7%), and their pattern is artifact-like: all 4 are forward-strand (4/0, Fisher p=0.01186) against a ref pool that is just 5/20 forward, so zero reverse-strand support is unlikely for a real 17% VAF variant. One alt read has MQ=3 (untrusted), one has NM=4 with its alt base 8bp from the read end, and only 3 distinct fragment starts exist with two reads sharing start 159049108 \u2014 leaving ~2 semi-independent clean molecules (MQ=40, NM=1, 34-37bp from ends). Normal is clean (0/34, rules out germline). High BQ (mean 39.5) and no soft-clips prevent certainty, but strand confinement plus degenerate fragment support dominates at this depth.",
+  "key_features": {
+   "tumor_depth": 24,
+   "tumor_ref_reads": 20,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.1667,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 5,
+   "ref_strand_rev": 15,
+   "strand_bias_fisher_p": 0.01186,
+   "alt_BQ_mean": 39.5,
+   "alt_BQ_min": 37,
+   "alt_MQ_mean": 30.75,
+   "alt_MQ_median": 40,
+   "alt_MQ_min": 3,
+   "alt_reads_MQ_below20": 1,
+   "alt_end_dist_min_bp": 8,
+   "alt_end_dist_within5bp": 0,
+   "alt_end_dist_within30bp": 2,
+   "alt_within30bp_frac": 0.5,
+   "alt_NM_mean": 1.75,
+   "alt_NM_max": 4,
+   "alt_softclip_mean": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_distinct_start_frac": 0.75,
+   "alt_marked_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "clean_independent_alt_reads_est": 2,
+   "normal_depth": 34,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

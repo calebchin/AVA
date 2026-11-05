@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the call. Tumor: 90x primary depth, 5 alt reads = VAF 0.0556. Normal: 60x, 1 alt read = VAF 0.0167. This is a low-alt-count candidate, so per the rubric, absence of artifact signatures is weak positive evidence; I need the positive real evidence (distinct fragments, clean BQ/MQ) to outweigh concrete artifact signatures.\n\nSTEP 2 - Normal first (somatic vs shared check). Normal alt is 1/60 (1.67%). This immediately excludes germline (a heterozygote would sit near VAF 0.5). Could it be tumor-in-normal contamination? A real 5.6%-VAF subclone would need ~30% tumor contamination of the normal to show 1.7% - implausibly high for a matched normal. So the single normal read (strand=+, BQ=32, NM=3, start 129752514, distinct fragment from all tumor alt fragments) is either a private random error or a shared low-level artifact signal. It does not support the somatic call via contamination.\n\nSTEP 3 - Strand balance in tumor. Alt reads: 5 forward / 0 reverse, while ref reads split 42/43 - a well-balanced background. Fisher p=0.0568 (two-sided; one-sided ~0.035). With n=5 alt reads this is mathematically the most extreme skew obtainable, and it sits right at the significance boundary. If real and strand-agnostic, P(all 5 alt forward) is only ~3-5%. For strand-restricted error/damage processes, a 5/0 pattern is the expected outcome, not a coincidence.\n\nSTEP 4 - Mismatch burden. Every one of the 5 alt reads has NM>=3 (mean 4, median 4, max 6). The normal alt read also has NM=3, hinting the region carries some baseline mismatches, but all five tumor alt reads sit at or above that level, and the worst molecule (NM=6) is exactly the one read with reduced MQ=36 in an otherwise all-MQ60 pileup (all 85 ref reads MQ=60). Alt molecules are systematically 'dirtier' than the ref pile a real single-base substitution should not produce; one innocent explanation (variant piggybacking on a mismatch-rich haplotype) would predict germline-like representation in the normal, which is absent.\n\nSTEP 5 - Base and mapping quality. Alt BQ mean 35, min 27, no BQ<20; alt MQ median 60, MQ0=0, MQ<20=0. These argue against gross artifact and keep a confident 'artifact' call off the table, but base qualities do not capture context-dependent or damaged-template errors, which produce exactly fine-BQ, strand-skewed, mismatch-laden signatures.\n\nSTEP 6 - Read-position geometry. Within 5bp of an end: 0/5 (no hard end-clustering - the meaningful statistic). Within 30bp: 5/5, median distance 16bp (range 13-23). The inferred read length from start/endpoint arithmetic is short (~55bp), so the 30bp threshold is nearly degenerate; this feature is weak and roughly neutral, though the uniformly modest 13-23bp offsets fit a mildly end-proximal, strand-restricted substitution pattern.\n\nSTEP 7 - Fragment support. 5/5 alt reads from distinct start positions (frac=1.0), duplicate=0, secondary/supplementary=0, soft-clip total=0. This is the strongest positive evidence for real: no duplicate stack, no clipping-driven misalignment. It prevents a high-confidence artifact call.\n\nSTEP 8 - Integration. The real hypothesis must absorb: (a) all 5 alt reads forward by chance (~3-5%), and (b) a forward-strand alt read in the normal as coincidental error. The artifact hypothesis (C>T-style damage/context error or low-level strand-restricted miscalibration present in both libraries) explains the 5/0 skew, the uniformly elevated NM with one MQ36 outlier, the trace normal signal, and the low VAF with zero coincidences. At n=5, the clean BQ/MQ/fragment metrics carry little positive weight per the low-count caveat.\n\nSTEP 9 - Verdict. Artifact, but genuinely borderline: no smoking gun (no MQ0, no dup stack, BQ>=27, MQ 60), so confidence is low. If ref-read NM baseline in this region proved to be ~4 and deeper data diversified alt strands, I would revisit toward real. p_real ~0.30.",
+ "verdict_object": {
+  "variant_id": "VAR0033",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt strand 5/0 (all forward) vs ref 42/43; Fisher p=0.0568, maximal skew at n=5",
+   "all 5 alt reads NM>=3 (mean 4, max 6); the NM=6 read is the lone MQ=36 read vs all-MQ60 ref",
+   "normal alt 1/60 (VAF 0.0167), same forward strand, NM=3 - too low for germline, too high for plausible tumor contamination",
+   "tumor VAF only 0.0556 from 5 alt reads in 90x",
+   "alt end-distance within 5bp=0 but within 30bp=5/5 (median 16bp)"
+  ],
+  "justification": "Five alt reads (VAF 0.056) are all forward-strand while ref reads split 42/43 (Fisher p=0.0568 - the strongest skew possible at n=5). Every alt read has NM>=3 (mean 4, max 6); the NM=6 read is the lone MQ=36 read in an all-MQ60 ref pileup, so alt molecules look systematically dirtier. The normal carries one forward-strand alt read (1/60, NM=3): too low for germline, too high for typical tumor contamination - consistent with a shared low-level error. Clean metrics (BQ>=27, MQ 60, 5 distinct starts, no clips/dups) preclude a gross misalignment/duplicate artifact but carry little weight at n=5. Coherent mild signatures favor a damage/context or strand-restricted mapping artifact.",
+  "key_features": {
+   "tumor_depth_primary": 90,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.0556,
+   "tumor_ref_reads": 85,
+   "tumor_alt_strand_fwd": 5,
+   "tumor_alt_strand_rev": 0,
+   "tumor_ref_strand_fwd_rev": "42/43",
+   "strand_bias_fisher_p": 0.0568,
+   "alt_BQ_mean": 35,
+   "alt_BQ_min": 27,
+   "alt_BQ_lt20_reads": 0,
+   "alt_MQ_median": 60,
+   "alt_MQ_min": 36,
+   "alt_MQ0_reads": 0,
+   "alt_NM_mean": 4,
+   "alt_NM_median": 4,
+   "alt_NM_max": 6,
+   "alt_NM_min": 3,
+   "alt_dist_to_end_median": 16,
+   "alt_dist_to_end_min": 13,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_distinct_start_positions": 5,
+   "alt_duplicate_reads": 0,
+   "alt_softclip_max": 0,
+   "normal_depth_primary": 60,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0167,
+   "normal_alt_BQ": 32,
+   "normal_alt_MQ": 60,
+   "normal_alt_NM": 3
+  }
+ }
+}

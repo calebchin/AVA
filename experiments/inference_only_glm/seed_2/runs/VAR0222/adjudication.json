@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the evidence: tumor depth 79 with alt=4, other=0 (VAF=0.0506); normal depth 63, alt=0. Only 4 reads carry the T, so per the stated rule, an absence of artifact signatures would NOT be positive evidence - I must weigh what is present, not what is absent. Step 2 - Normal (germline) check: normal alt=0/63. A germline heterozygous SNV would be ~50% in the normal; shared/low-level germline is excluded. This satisfies the somatic-absence requirement, but it is equally expected for a tumor-restricted sequencing error, so it cannot certify a real somatic SNV. Step 3 - Base quality: alt bases are 22, 22, 11, 11 (mean 16.5, median 16.5) versus ref mean 39.27 (min 22). Half the alt support is at BQ=11 (~8% inherent per-base error rate), 2/4 alt reads have BQ<20, and NO ref base at this site falls below BQ 22. A true 5% variant should draw alt reads whose BQ distribution mirrors the site's reads (mean ~39); instead the T calls concentrate in low-quality bases - the classic 'alt BQ << ref BQ' error signature. Step 4 - Strand: alt = 4 forward / 0 reverse. No reverse-strand confirmation at all. The Fisher p=0.5716 is non-significant only because the reference itself is forward-skewed (53/22 = 71% fwd); under that mix, P(all 4 alt reads forward) ~ 0.71^4 ~ 25%, so one-strand support is not damning alone, but it provides zero confirmation and leaves the variant unobserved on the opposite strand. Step 5 - Geometry within reads: the variant base sits 16-26 bp from the nearest read end in ALL 4 alt reads (mean 21.75; within-5bp = 0 but within-30bp = 4/4, frac=1.0). The four alt fragments start within a 15 bp span (183067792, 797, 804, 807), i.e., all supporting molecules are forward reads that place the site in the same ~17-32 bp edge window. For a genuinely heterozygous site spread over ~79 covering fragments, alt support localizing 100% to this edge window is strongly position-correlated - the geometry of systematic edge/base-call or strand-context error, not random sampling of a variant allele. Step 6 - Read noise: alt NM = 2, 2, 3, 5 (mean 3, max 5), and the noisiest read (NM=5) is also the BQ=11/MQ=42 read; the two BQ=11 bases both sit in elevated-NM reads. Notably, the exact two reads with better-looking bases (BQ 22, NM 2) are still end-locked and single-strand. Step 7 - Mechanism triage: mapping is clean (alt MQ min 42, mean 55.5, MQ0=0, MQ<20=0; soft-clip length 0 on all alt reads; 0 secondary/supplementary), so misalignment/soft-clip artifact is NOT the explanation. The artifact mechanism indicated by the data is low-quality, edge-localized, strand-specific base miscall (or damage-type error), which the BQ, NM, end-distance and strand data all support. Step 8 - Fragment independence: 4 distinct start positions among 4 alt reads, 1 duplicate flag, so this is not a PCR-duplicate stack; but 4 independent, staggered, forward-only, low-BQ fragments agreeing on the same edge base is exactly what a systematic context error produces. Step 9 - Integration: features supporting real = normal absent (0/63), 4 distinct fragments, clean MQ, no soft clips, n.s. Fisher p. Features opposing real = only 4 alt reads (VAF 5%, far below any confident threshold), 0/4 reverse-strand support, alt BQ mean 16.5 with 2/4 at BQ 11 (vs ref mean 39.3), 4/4 alt bases within 30 bp of a read end (16-26 bp), NM mean 3/max 5. The within-tumor read-quality evidence is uniformly degraded exactly where it would need to be clean, while the exonerated axes (MQ, clips) are not the axes the suspicious signals live on. Conclusion: technical artifact (strand- and edge-confined base-call/context error), not a confidently real somatic SNV; a 5% subclonal SNV cannot be fully excluded given n=4, so confidence is medium. p_real ~ 0.15.",
+ "verdict_object": {
+  "variant_id": "VAR0222",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt base qualities 22/22/11/11 (mean 16.5) vs ref mean 39.27; 2/4 alt reads have BQ<20",
+   "alt reads = 4 forward / 0 reverse - no both-strand confirmation",
+   "4/4 alt bases 16-26bp from read end (100% within the 30bp tail window)",
+   "alt NM mean 3, max 5 (noisy supporting reads; NM=5 read also BQ=11/MQ=42)",
+   "tumor alt=4 (VAF 0.0506, depth 79) vs normal alt=0/63"
+  ],
+  "justification": "Four alt reads at VAF 5% is the entire case, and that support is poor: alt base qualities 22/22/11/11 (mean 16.5) versus ref mean 39.3; all four variant bases lie 16-26bp from a read end (100% inside the 30bp tail window); every alt read is forward-strand (0 reverse), so there is no both-strand confirmation; NM runs 2-5 (mean 3), including an NM=5/BQ=11 read. The four alt fragments start within a 15bp span (183067792-807), a staggered, edge-locked, one-strand pattern typical of systematic base-call/context error rather than a heterozygous site. Normal alt=0/63 excludes germline but not tumor-specific error. Mapping is clean (alt MQ min 42, no MQ0, zero soft-clip), pointing away from misalignment toward low-quality end-region miscalls. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0506,
+   "tumor_alt_strand_fwd_rev": "4/0",
+   "normal_depth": 63,
+   "normal_alt_reads": 0,
+   "alt_base_qual_mean": 16.5,
+   "alt_base_qual_min": 11,
+   "alt_reads_bq_below_20": 2,
+   "ref_base_qual_mean": 39.27,
+   "alt_mapq_min": 42,
+   "alt_mapq0": 0,
+   "alt_dist_to_end_mean_bp": 21.75,
+   "alt_dist_to_end_min_bp": 16,
+   "frac_alt_within_30bp_of_end": 1.0,
+   "frac_alt_within_5bp_of_end": 0.0,
+   "alt_nm_mean": 3,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_reads": 1,
+   "alt_start_span_bp": 15,
+   "strand_bias_fisher_p": 0.5716
+  }
+ }
+}

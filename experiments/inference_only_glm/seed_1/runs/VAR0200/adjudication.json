@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 - Counts: tumor depth 24 with 4 alt reads (VAF 16.7%); normal depth 34 with 0 alt reads. Normal excludes germline/shared origin (a true 16.7% VAF allele at depth 34 would yield ~5-6 alt reads; P(0)\u22480.003), but it says nothing about whether the 4 tumor alt reads are real or errors. Step 2 - Strand structure is the decisive issue. The tumor site itself is heavily reverse-loaded: ref reads are 5 fwd / 15 rev, i.e. only 25% of the locus is forward strand. A real heterozygous/subclonal T>C should place alt reads proportional to strand availability (~1 fwd / 3 rev). Instead all 4 alt reads are forward (4/0), Fisher p=0.01186, and P(4/4 forward | 25% forward site)=0.25^4\u22480.004 under a real-variant model. The alt specifically occupies the minority-strand subpopulation, the classic geometry of a strand-specific misalignment artifact. Notably 4 of the 9 total forward reads show C (44%), consistent with a systematic forward-read error rather than independent sampling. Step 3 - Per-read quality: one alt read has MQ=3 (effectively unmappable; the only MQ<20 alt read), while ref reads center at MQ~48. One alt read sits only 8bp from the read end and has NM=4 (four mismatches), an overtly misaligned read. Step 4 - Fragment independence: 4 alt reads come from only 3 distinct start positions; two share start 159049108 (one of which is the MQ=3 read). Applying standard QC (MQ>=20, >=30bp from read ends, i.e. SOP threshold) removes the MQ=3 read and the end=12 and end=8 reads, leaving just 2 clean alt reads (starts 159049083 and 159049108) - both forward strand, clean VAF \u2248 2/24 \u2248 8%. Step 5 - Mitigating observations: alt base qualities are high (37-42, mean 39.5), no soft clips, no duplicates, all proper pairs - so this is a mapping/context artifact, not random sequencing noise or clipping, and not a duplicate stack. T>C is also not the canonical FFPE C>T damage signature. Step 6 - Integration: two clean forward-strand reads at a 25%-forward, strand-skewed locus, with 50% of alt reads within 30bp of an end, one MQ=3 read, one NM=4 near-end read, and zero reverse-strand support against 15 reverse ref reads, strongly favors tumor-side technical artifact. Residual doubt stems from the tiny alt count (4 reads) and clean BQs on 2 reads. p_real \u2248 0.15, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0200",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 4 fwd/0 rev vs ref 5 fwd/15 rev, Fisher p=0.01186",
+   "1/4 alt reads has MQ=3 (alt MQ<20 count=1)",
+   "2/4 alt reads within 30bp of read end (min distance 8bp)",
+   "1 alt read NM=4; only 3 distinct fragment starts among 4 alt reads",
+   "only ~2 clean alt reads survive QC; tumor VAF 16.7% vs normal alt=0/34"
+  ],
+  "justification": "This looks like a strand-specific misalignment artifact, not a somatic SNV. All 4 alt reads are forward-strand while the locus is 75% reverse (ref 5 fwd/15 rev; Fisher p=0.0119) - under a real T>C, alt reads should distribute ~1 fwd/3 rev, so 0/4 reverse has probability ~0.004. Cleanup destroys most support: one alt read has MQ=3, one is 8bp from the read end with NM=4, and 2/4 sit within 30bp of an end, leaving ~2 clean forward reads from 3 distinct starts (clean VAF ~8%). High alt BQs (37-42) and zero soft-clips fit a systematic context error rather than chance noise. Normal (0/34 alt) excludes germline but not a tumor-only artifact.",
+  "key_features": {
+   "tumor_depth": 24,
+   "tumor_alt_support": 4,
+   "tumor_VAF": 0.1667,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 5,
+   "ref_strand_rev": 15,
+   "strand_bias_fisher_p": 0.01186,
+   "alt_BQ_min": 37,
+   "alt_BQ_mean": 39.5,
+   "alt_MQ_min": 3,
+   "alt_MQ_median": 40,
+   "alt_MQ_lt20_count": 1,
+   "alt_NM_max": 4,
+   "alt_NM_mean": 1.75,
+   "alt_min_dist_to_end_bp": 8,
+   "alt_within30bp_end_frac": 0.5,
+   "alt_within5bp_end_frac": 0.0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_softclip_max": 0,
+   "alt_duplicate_count": 0,
+   "normal_depth": 34,
+   "normal_alt": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

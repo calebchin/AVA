@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "STEP 1 - Frame: candidate C>T at chr10:129752541. Tumor: 90x, 5 alt reads, VAF 5.6%. Normal: 60x, 1 alt read, VAF 1.7%. Decide somatic SNV vs technical artifact from read-level features only.\n\nSTEP 2 - Rule out crude artifact classes. The 5 tumor alt reads come from 5 DISTINCT fragment start positions (129752502/507/509/524/527), duplicate=0, secondary/supplementary=0, proper-pair=5/5: not a duplicate/PCR stack. No alt read is soft-clipped; alt MQ 36-60 (no MQ0, no MQ<20); alt BQ 27-42 (none <20). Alt support is not from obviously broken alignments or junk bases.\n\nSTEP 3 - Read-end position. No alt base within 5bp of a read end (min distance 13). The 'within 30bp = 5/5' flag is not discriminating: comparing ref_start values to the variant offset (541-502=39 yet end-dist 16; 541-507=34 vs 22; 541-509=32 vs 23; 541-524=17 vs 16; 541-527=14 vs 13) implies effective alignment spans of only ~56bp (with ~1bp shifts on some reads hinting at indels inside alt reads). On ~56bp reads every base is within ~28bp of an end, so the SOP-30 criterion is saturated; the operative fact is 'not terminal, min 13bp' - mild, not decisive.\n\nSTEP 4 - Strand. Tumor ref reads are balanced (42 fwd/43 rev) but ALL 5 alt reads are plus-strand (5/0), Fisher p=0.0568 - borderline significant at n=5 (a strand-blind variant shows all-plus ~4% of the time). Critically, the normal's single alt read is ALSO plus-strand (BQ32, MQ60, NM3). Across both samples, 6/6 alt-supporting reads are plus-strand: a coherent strand-linked pattern that strand-blind somatic alleles do not produce.\n\nSTEP 5 - Mismatch burden. Every tumor alt read has NM 3-6 (mean 4); the normal alt read NM=3. No ref-read NM baseline is provided, so I down-weight this, but every alt-carrying molecule carries several extra mismatches - consistent with damaged DNA or reads partially derived from another locus.\n\nSTEP 6 - Normal comparison and rates. 1/60 alt in normal is far below het-germline (~30 reads), so not germline; a lone BQ32 error read at 60x is a plausible chance event (expected ~0.06 Q30-class error reads; P(>=1) up to ~6%). But the cross-sample structure is informative: per forward-read alt fraction is 5/47 (~10.6%) in tumor vs 1/31 (~3.2%) in normal, and tumor vs normal alt counts (5/90 vs 1/60) are NOT statistically different (Fisher approx 0.2-0.3). This is the profile of a shared, strand-linked, low-rate error process, somewhat higher in the tumor library - exactly what cytosine-deamination-type damage predicts for C>T (plus-strand-confined support) - rather than a tumor-restricted allele, which should appear on both strands at ~5.6%.\n\nSTEP 7 - Likelihood comparison. Under 'real somatic 5.6%': need all-5-plus in tumor (~4%) AND a random alt error in the normal (~<=6%) that is also plus (x0.5) - joint order 10^-3, with neutral BQ/MQ/end factors. Under 'strand-linked artifact': strand confinement, both-sample presence, C>T identity, and NM>=3 everywhere are all EXPECTED; the only tension is the absolute per-forward-read rate (~10.6% at one base - high, but plausible for a damage-type mechanism in a degraded/processed tumor library vs a fresher normal). The artifact hypothesis explains essentially every observed feature in one mechanism; the real hypothesis requires two independent chance events.\n\nSTEP 8 - Counterweights keeping doubt: 5 independent fragment starts, MQ 36-60, BQ 27-42, no soft clips, no strict-end clustering, and only borderline strand significance could also describe a true subclonal SNV (~5.6% VAF, ~9-10% CCF at typical purity) with unlucky strand sampling (~4% chance). Missing ref-NM and cycle-position baselines and n=5 limit resolution.\n\nSTEP 9 - Verdict: artifact - a strand-confined C>T shared across tumor and normal with uniform NM burden, best explained as a strand-specific damage/context error; residual probability it is a genuine subclonal SNV. p_real ~0.2, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0033",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "Tumor alt strand 5 fwd / 0 rev (Fisher p=0.0568) vs ref 42/43",
+   "Normal alt 1/60 is also fwd-strand: 6/6 alt-supporting reads plus-strand across both samples",
+   "All tumor alt reads carry NM 3-6 (mean 4); normal alt read NM 3",
+   "Forward-read alt fraction: tumor 5/47 (~10.6%) vs normal 1/31 (~3.2%), not significantly different (Fisher ~0.2-0.3)",
+   "Counter-evidence weighed: 5 distinct alt fragment starts, 0 duplicates/soft-clips, alt MQ 36-60, BQ 27-42, 0 bases within 5bp of read end"
+  ],
+  "justification": "All 5 tumor alt reads are plus-strand (5/0; Fisher p=0.0568) and the lone normal alt read is also plus-strand: 6/6 alt-supporting reads on one strand, a pattern a strand-blind SNV shows ~4% of the time here. Every alt read has NM 3-6, and per-forward-read alt rates (tumor 5/47 ~10.6% vs normal 1/31 ~3.2%) are not significantly different - a shared, strand-linked C>T error (damage/deamination-type), not a tumor-specific allele. Counter-evidence - 5 distinct fragment starts, MQ 36-60, BQ 27-42, no soft-clips, no base within 5bp of an end - blocks high confidence but does not offset strand confinement plus NM burden plus normal non-absence. Verdict: technical artifact; residual chance of a true subclonal SNV.",
+  "key_features": {
+   "tumor_depth_primary": 90,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.0556,
+   "tumor_alt_strand_fwd_rev": "5/0",
+   "tumor_ref_strand_fwd_rev": "42/43",
+   "strand_bias_fisher_p": 0.0568,
+   "tumor_alt_BQ_min": 27,
+   "tumor_alt_BQ_mean": 35,
+   "tumor_alt_MQ_min": 36,
+   "tumor_alt_MQ0_count": 0,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_NM_mean": 4,
+   "tumor_alt_NM_range": "3-6",
+   "tumor_alt_dist_to_end_min": 13,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_distinct_fragment_starts": 5,
+   "tumor_alt_duplicate_secondary_supp": 0,
+   "tumor_forward_read_alt_fraction": 0.106,
+   "normal_depth": 60,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0167,
+   "normal_alt_strand": "+",
+   "normal_alt_BQ": 32,
+   "normal_alt_MQ": 60,
+   "normal_alt_NM": 3,
+   "normal_alt_dist_to_end": 26,
+   "normal_forward_read_alt_fraction": 0.032,
+   "tumor_vs_normal_alt_count_fisher_p_approx": "0.2-0.3 (not significant)",
+   "alt_reads_plus_strand_total_all_samples": 6,
+   "alt_reads_minus_strand_total_all_samples": 0,
+   "inferred_effective_read_span_bp": "~56"
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1 - Define what a real somatic SNV must show in reads: tumor reads carrying the ALT allele (C) at some VAF, with the ALT essentially absent in the matched normal. Any artifact signature (strand bias, low BQ/MQ, end-clustering, misalignment, duplicate stacking) would also require ALT reads to exist. So the first and controlling check is simply: are there any ALT reads in the tumor?\n\nStep 2 - Tumor pileup: depth primary=31 (all reads at site=34), ref=31, alt=0, other-base=0, del/skip=0, VAF=0. There is not a single read supporting T>C. Zero ALT observations also means zero ALT reads on either strand (0/0), zero distinct ALT fragment starts, zero soft-clipped ALT reads, no ALT base qualities, no ALT NM values, no end-distance data - every ALT-specific QC axis reports 'none (n=0)'.\n\nStep 3 - Normal pileup: depth=38, ref=38, alt=0, VAF=0. The ALT is absent in the normal, which would be consistent with somaticity IF the ALT were present in the tumor - but it is not.\n\nStep 4 - Check the reference calls to rule out a systematic ref mis-call masking the variant: all 31 tumor ref reads carry T with base-quality mean 39.71 (median 42, one low outlier min 11) and mapping quality uniformly 60 (no MQ0, none below 60). The normal agrees (ref BQ mean 39.76, MQ all 60). The site is well covered, well mapped, and every one of the 69 reads across both samples confidently supports T. This is not a low-quality or ambiguous pileup - the reference allele is un ambiguously observed, so the absence of C is not explained by base-calling noise or mis-mapping.\n\nStep 5 - Weigh the artifact hypothesis: typical technical artifacts leave traces in the reads they generate (erroneous ALT bases at read ends, low BQ, MQ0 clusters, soft clips, duplicate stacks). Here there are no ALT reads at all, so no artifact mechanism is even represented; the 'candidate' has no basis in the alignments. Conversely, a real somatic SNV must leave ALT reads. With 0/31 ALT reads, the 95% detection floor for a true variant at this depth is VAF up to ~3/31 \u2248 10%: a true variant could in principle be present below that and escape detection, and the prompt warns that absence of artifact signatures is not positive evidence at low alt counts - a fortiori at alt count zero.\n\nStep 6 - Decision: as a blind read-level adjudication, a somatic SNV call with zero ALT-supporting reads in 31x tumor data and 38x normal data is unsupported; there is nothing to visually 'confirm' in IGV. Among the two offered categories, this is not a real somatic SNV - it is best classified as artifact/non-variant. Because the rejection rests on complete absence of supporting evidence rather than on positive artifact signatures against a weak alt stack, I hold a small residual probability that a very low-VAF subclonal variant was missed, giving p_real \u2248 0.02 with high confidence in the rejection.",
+ "verdict_object": {
+  "variant_id": "VAR0168",
+  "verdict": "artifact",
+  "p_real": 0.02,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt reads = 0 of 31 (VAF=0)",
+   "normal alt reads = 0 of 38 (VAF=0)",
+   "tumor ref base-quality mean 39.71 (median 42)",
+   "69 reads across both samples, 100% ref, all MQ 60",
+   "alt soft-clipped reads = 0; distinct alt fragment starts = 0"
+  ],
+  "justification": "Zero alternate-allele support: 0/31 tumor reads and 0/38 normal reads carry C at chr10:78567403 (VAF=0 both). All 69 reads across both samples support T with tumor ref base-quality mean 39.71 (median 42) and uniform MQ 60, so the locus is well covered, well mapped, and a ref mis-call is implausible. No ALT reads exist to show strand bias, end clustering, low BQ/MQ, soft clips, or duplicate stacking, so no artifact mechanism is represented - and equally nothing supports somaticity. With 0/31, any true variant must be below ~10% VAF, and absence of artifact signatures is not positive evidence. Unsupported by reads: classify as artifact/non-variant.",
+  "key_features": {
+   "tumor_depth_primary": 31,
+   "tumor_alt_reads": 0,
+   "tumor_ref_reads": 31,
+   "tumor_vaf": 0.0,
+   "tumor_ref_bq_mean": 39.71,
+   "tumor_ref_mq_mean": 60,
+   "tumor_alt_strand_fwd_rev": [
+    0,
+    0
+   ],
+   "tumor_alt_distinct_fragment_starts": 0,
+   "tumor_alt_soft_clipped_reads": 0,
+   "normal_depth_primary": 38,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_ref_bq_mean": 39.76,
+   "normal_ref_mq_mean": 60,
+   "combined_reads_all_ref": 69,
+   "detection_upper_bound_vaf_pct_95": 9.7
+  }
+ }
+}

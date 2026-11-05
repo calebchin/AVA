@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Frame the question. Tumor depth 24, alt=4 (VAF 0.1667); normal depth 34, alt=0. The normal is clean, so germline/shared signal is excluded; the real question is whether 4 forward-strand alt reads are enough to call a genuine low-VAF somatic SNV vs a strand-specific technical artifact.\n\nStep 2 \u2014 Weigh the amount of evidence. n_alt=4 is very small. Per the adjudication rules, even a clean profile at this count would be weak positive evidence; I therefore look for positive artifact signatures, and there are several.\n\nStep 3 \u2014 Strand bias (the dominant signal). Alt reads: 4 forward / 0 reverse, Fisher p=0.01186 (<0.05). Crucially, the ref reads show both strands well represented (5 fwd / 15 rev), so the library is NOT one-sided; forward reads are only ~25% of the pileup, yet 100% of alt reads are forward. If a real clone at VAF 0.167 were present, the 15 reverse-strand ref reads imply ~2.5 expected reverse alt reads; observing 0 is unlikely (Poisson P(0|2.5)~8%), while forward shows an excess (4/9 alt among forward reads). This classic all-one-direction pattern is the signature of strand-specific damage or strand-skewed misalignment, not a balanced SNV.\n\nStep 4 \u2014 Mapping quality. Alt MQ mean 30.75 but median only 40 vs min 3: one alt read maps at MQ=3 (alt MQ<20 count=1) \u2014 essentially arbitrarily placed, revealing local mappability ambiguity at this locus that concentrates in the alt-supporting reads. Ref reads map fine (min 27).\n\nStep 5 \u2014 Per-read triage of the 4 alt reads. (a) BQ=42/MQ=40/end-dist=37/NM=1: clean. (b) BQ=42/MQ=3/end-dist=12/NM=1: bad mapping. (c) BQ=37/MQ=40/end-dist=34/NM=1: clean. (d) BQ=37/MQ=40/end-dist=8/NM=4: alt base only 8bp from the read end (inside the 30bp SOP end-window; 2/4 alt reads = 50% are within 30bp) and, since the alt itself is one mismatch, NM=4 implies ~3 additional mismatches \u2014 a misalignment-prone read. Net: only 2 of 4 alt reads are high-confidence supports, both on the same strand.\n\nStep 6 \u2014 Fragment independence. Distinct alt start positions = 3 for 4 reads; reads (b) and (c) share start 159049108 and may be overlapping mates of one fragment (duplicate flags=0 does not exclude unmarked mate overlap). Independent fragment-level support is therefore ~3, arguably only 2 after quality triage.\n\nStep 7 \u2014 Features favoring 'real'. Alt base qualities are strong (mean 39.5, min 37 \u2014 not a base-quality artifact); zero soft-clip burden (max 0); zero flagged duplicates/secondary/supplementary; the two clean reads come from different starts; normal alt=0/34 firmly excludes germline.\n\nStep 8 \u2014 Synthesis. The decisive negatives outweigh the positives: statistically significant strand bias with zero reverse-strand alt despite balanced ref strand coverage, 25% of alt reads mapping at MQ<=3 or carrying ~3 extra mismatches with end-proximal placement, and only ~3 independent alt fragments. A real 17%-VAF SNV would be expected on both strands. IGV-style call: reject as an artifact (strand-biased damage/misalignment), with residual uncertainty because n=4 is small.",
+ "verdict_object": {
+  "variant_id": "VAR0200",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 4 fwd / 0 rev, Fisher p=0.01186 (ref 5/15)",
+   "0 of 15 reverse-strand ref reads carry alt (expected ~2.5 if real)",
+   "only 3 distinct alt fragment starts among 4 alt reads (2 share start 159049108)",
+   "1 alt read at MQ=3; 1 alt read NM=4 with alt base 8bp from read end",
+   "2/4 alt reads within 30bp of a read end; only 2 clean alt reads total"
+  ],
+  "justification": "Four alt reads (VAF 16.7%) are all forward-strand (0 reverse; ref 5 fwd/15 rev; Fisher p=0.0119) \u2014 a real 17% clone should add ~2-3 alt reads on the 15 reverse ref reads; seeing none is improbable. Fragment support is thin: 3 distinct starts, two reads sharing 159049108. Triage: one alt read maps at MQ=3, another has NM=4 (~3 extra mismatches) with the base 8bp from the read end; only 2 of 4 are clean. High BQ (37-42), no soft-clips, and normal alt=0/34 exclude a base-quality error and germline, but one-sided strand support plus marginal reads favors a strand-specific damage/mapping artifact.",
+  "key_features": {
+   "tumor_depth": 24,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.1667,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.01186,
+   "ref_strand_fwd": 5,
+   "ref_strand_rev": 15,
+   "alt_baseQ_mean": 39.5,
+   "alt_baseQ_min": 37,
+   "alt_mapQ_min": 3,
+   "alt_mapQ_lt20_count": 1,
+   "alt_dist_to_end_min": 8,
+   "alt_within_30bp_frac": 0.5,
+   "alt_NM_max": 4,
+   "alt_softclip_len_max": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_flagged_duplicates": 0,
+   "normal_depth": 34,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

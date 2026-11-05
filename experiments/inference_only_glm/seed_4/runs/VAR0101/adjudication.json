@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Baseline counts. Tumor: 81x primary depth, 7 alt reads, VAF 8.6%, no other bases, no indels. Normal: 69x, 1 alt read, VAF 1.45%. At 7 alt reads this is a marginal call by count alone, so read-level quality of each alt read is decisive.\n\nStep 2 \u2014 Strand. All 7 tumor alt reads are forward-strand, while ref reads split 44 fwd / 30 rev. Fisher p = 0.04259. If the 7 alt-bearing molecules sampled strands like the ref pool, P(all 7 forward) \u2248 (44/74)^7 \u2248 2.7% \u2014 borderline significant, and exactly the single-strand pattern produced by cytosine-damage-type artifacts (C>T on one strand) or strand-asymmetric misalignment.\n\nStep 3 \u2014 Position within read. All 7 alt reads carry the variant within 30bp of a read end (frac=1.0); mean distance-to-end 13.3bp, median 11, min 5 (one read within the strict 5bp window). A true variant molecule shows the base wherever the read happens to span it; alt positions this end-skewed point to terminal/context-specific error. The normal's single alt read is also 5bp from its end, showing this locus generates end-proximal errors.\n\nStep 4 \u2014 Per-read audit. Every one of the 7 alt reads has at least one artifact flag: start 241193803 (end=5), 241193844 (softclip=3, end=8), 241193845 (softclip=4, end=9), 241193847 (BQ=22, NM=3), 241193867 (MQ=40, NM=5), 241193868 (MQ=40, NM=4), 241193869 (MQ=40, NM=7). Half the alt reads sit at MQ=40 (vs ref median 60) and simultaneously carry the highest NM burdens.\n\nStep 5 \u2014 Misalignment burden. Mean alt NM = 3.14, max 7; 2/7 soft-clipped; alt BQ mean 32.7 vs ref 39.2 (min 22). Not catastrophic alone, but it corroborates a nearby misaligning/mispairing context rather than a clean single-nucleotide substitution.\n\nStep 6 \u2014 Molecular independence. 7 distinct start positions, zero duplicates/secondary/supplementary, all proper pairs \u2014 this argues against a PCR duplicate stack, the one solid point for reality. However, the starts form two tight clusters (844/845/847 and 867/868/869 within 1-3bp) with near-identical profiles, so the effective number of independent error contexts is below 7.\n\nStep 7 \u2014 Normal. 1/69 alt read, BQ32/MQ60, but dist-to-end=5 (terminal base). At Q32 the per-read terminal error is comfortably within noise; normal VAF 1.45% is far from heterozygous (would be ~50%), so no germline claim \u2014 but no clean zero either.\n\nStep 8 \u2014 Integration. The prompt warns that at 7 alt reads, absence of artifact signatures is not evidence of a real variant; here the opposite holds \u2014 positive artifact signatures are present and concordant: 7/0 strand skew (p=0.043), 100% of alt reads within 30bp of an end (mean 13.3bp), soft clips on 2 reads, elevated NM with MQ=40 on half the reads, and each of the 7 reads independently flagged. The real-variant hypothesis requires two independent coinfections of chance (all forward ~2.7%; all end-proximal plus all flagged) \u2014 far less parsimonious than a single-strand damage or edge/misalignment error. Verdict: TECHNICAL ARTIFACT; small residual probability that a low-VAF subclonal SNV drew an unlucky read set, so p_real \u2248 0.10, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0101",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 7/0 fwd/rev vs ref 44/30 (Fisher p=0.04259)",
+   "7/7 alt reads within 30bp of read end (mean 13.3bp, min 5bp)",
+   "2/7 alt reads soft-clipped (3-4bp)",
+   "alt NM mean 3.14, max 7; 3/7 alt reads at MQ=40",
+   "normal alt read only 5bp from read end (1/69)"
+  ],
+  "justification": "Tumor 81x, 7 alt reads (VAF 8.6%). All 7 alt reads are forward-strand vs ref 44/30 (Fisher p=0.043) \u2014 single-strand C>T, the classic damage/edge-error pattern. Every alt read carries an artifact flag: all within 30bp of a read end (mean 13.3bp, min 5bp), 2/7 soft-clipped (3-4bp), mean NM 3.14 (max 7), and three at MQ=40 with NM 4/5/7. Alt starts cluster into two near-identical triples (241193845-847, 241193867-869), reducing effective independent contexts below 7. The lone normal alt read is 5bp from its read end (terminal error), giving no germline support. A few clean-looking MQ60 reads cannot outweigh concordant strand + end + misalignment signatures: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 81,
+   "tumor_alt_reads": 7,
+   "tumor_ref_reads": 74,
+   "tumor_vaf": 0.0864,
+   "tumor_alt_strand_fwd": 7,
+   "tumor_alt_strand_rev": 0,
+   "tumor_ref_strand_fwd": 44,
+   "tumor_ref_strand_rev": 30,
+   "strand_bias_fisher_p": 0.04259,
+   "tumor_alt_bq_mean": 32.71,
+   "tumor_alt_bq_median": 32,
+   "tumor_alt_bq_min": 22,
+   "tumor_ref_bq_mean": 39.16,
+   "tumor_alt_mq_mean": 50.57,
+   "tumor_alt_mq_min": 40,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_dist_end_mean": 13.29,
+   "tumor_alt_dist_end_min": 5,
+   "tumor_alt_within_5bp": 1,
+   "tumor_alt_within_30bp": 7,
+   "tumor_alt_nm_mean": 3.143,
+   "tumor_alt_nm_max": 7,
+   "tumor_alt_softclipped_reads": 2,
+   "tumor_alt_distinct_starts": 7,
+   "tumor_alt_duplicates": 0,
+   "tumor_alt_secondary_supplementary": 0,
+   "tumor_alt_proper_pairs": 7,
+   "normal_depth_primary": 69,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0145,
+   "normal_alt_bq": 32,
+   "normal_alt_mq": 60,
+   "normal_alt_dist_end": 5,
+   "normal_alt_nm": 1
+  }
+ }
+}

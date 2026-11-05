@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 1 - Somatic specificity test (the decisive one): tumor shows 3 alt reads / 33 depth (VAF 0.0909); the matched normal shows 3 alt reads / 44 depth (VAF 0.0682). A true somatic SNV must be absent or nearly absent from the matched normal; here the allele is present at a statistically indistinguishable rate (3 vs 3 alt reads). This fails the core somatic criterion, and the VAF (~7-9%) also rules out simple heterozygous germline (~50%). The candidate therefore sits in the artifact / shared-signal bucket, not the somatic bucket.\nSTEP 2 - Character of the NORMAL alt evidence: all three normal alt bases have BQ=7 (mean=median=min=max=7; 3/3 reads below Q20) vs ref BQ mean 35.2. Q7 means ~1-in-5 per-base error probability - this is noise-grade miscall signal, not a true allele. Normal alt reads are also 0 fwd/3 rev. \nSTEP 3 - Character of the TUMOR alt evidence: only 3 alt reads at depth 33 (VAF 9.1%). Alt BQs are 22, 11, 37 (mean 23.3 vs ref mean 35.6; 1/3 read BQ<20) - alt bases are systematically lower quality than ref at this site. One read has the variant base exactly at a read terminus (distance-to-end=0; within-5bp fraction 1/3), and notably it is the 'best-looking' read (BQ37/MQ60/NM1) - yet terminal-base calls are a classic artifact niche. Mitigators: MQ 39-60 (no MQ0, none <20), NM 1-2, zero soft clips, 3 distinct fragment starts, 0 duplicates. Per the low-count caveat, absence of gross artifact signatures at n=3 is weak positive evidence only.\nSTEP 4 - Strand structure across BOTH samples: tumor alt 0 fwd/3 rev and normal alt 0 fwd/3 rev, while ref strands are balanced (13/17 and 17/24). Six of six alt reads, from independent libraries, are reverse-strand (~1.6% chance if strand were random). The Fisher p-values (0.2614, 0.2722) are formally non-significant only because n is tiny; the cross-sample consistency is the informative part. This is the fingerprint of a position-specific reverse-strand error mode at this base.\nSTEP 5 - Fragment-level hint: tumor alt read 2 and normal alt read 3 share ref_start 132982227 with the same strand (-) - the same fragment start recurs in both libraries, consistent with a reproducible artifact context rather than independent variant molecules. All three tumor alt reads place the variant within 15bp of the read end (15, 9, 0) - all inside the 30bp SOP window and 1/3 inside the strict 5bp window.\nSTEP 6 - Alternative 'real' hypothesis considered: the tumor alt reads are better quality than the normal's (22/11/37 vs 7/7/7); could the tumor signal be a genuine ~9% clone while the normal's 3 Q7 reads are coincidental noise? To accept that, the tumor reads would need to be error-free and strand-normal; instead they are 3/3 reverse-strand, one at a read terminus (end=0), one at BQ11 - the same strand/terminal/BQ-depressed fingerprint as the normal noise. A shared low-level germline-mosaic is conceivable but equally non-somatic and carries the same systematic error flavor.\nSTEP 7 - Integration: positive artifact features (allele present in normal at 6.8% vs tumor 9.1%; 6/6 alt reads reverse-strand; all normal alt bases Q7; one tumor alt read BQ11; one tumor alt base at distance 0 from read end; alt BQ mean 23.3 vs ref 35.6) decisively outweigh the weak positives (decent MQ 39-60, NM 1-2, zero soft clips, 3 distinct fragment starts, non-significant Fisher p). VERDICT: ARTIFACT - recurrent reverse-strand sequencing error / shared low-level noise, not a real somatic SNV. p_real ~0.10; confidence medium because alt counts are only 3 per sample, capping certainty.",
+ "verdict_object": {
+  "variant_id": "VAR0008",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt present in normal at 3/44 (VAF 6.8%) vs tumor 3/33 (VAF 9.1%) - no somatic enrichment",
+   "6/6 alt reads across both samples are reverse-strand (tumor 0/3 fwd, normal 0/3 fwd)",
+   "all 3 normal alt bases have BQ=7 (3/3 reads BQ<20) vs ref BQ mean 35.2",
+   "tumor alt: 1/3 reads BQ<20 (min 11) and 1/3 within 5bp of read end (one read end=0)",
+   "alt shared fragment start 132982227 recurs in both tumor and normal"
+  ],
+  "justification": "The decisive failure: the alt allele appears in the matched normal at essentially the tumor's rate - 3/44 (6.8%) vs 3/33 (9.1%) - so there is no tumor-specific enrichment; this is shared signal, not somatic. All six alt reads across both samples are reverse-strand (0 forward in each), a systematic strand-specific pattern. The normal support is noise-grade: all three alt bases are Q7 vs ref mean Q35. Tumor support is thin: one alt base Q11, one sits exactly at the read end (distance 0), alt BQ mean 23.3 vs ref 35.6. Decent MQs (39-60), NM 1-2, zero soft-clips and 3 distinct fragment starts cannot rescue it at n=3. Verdict: reverse-strand sequencing artifact / shared noise, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 33,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0909,
+   "normal_depth": 44,
+   "normal_alt_reads": 3,
+   "normal_VAF": 0.0682,
+   "tumor_alt_strand_fwd_rev": "0/3",
+   "normal_alt_strand_fwd_rev": "0/3",
+   "tumor_strand_bias_fisher_p": 0.2614,
+   "normal_strand_bias_fisher_p": 0.2722,
+   "tumor_alt_BQ_mean": 23.33,
+   "tumor_alt_BQ_min": 11,
+   "tumor_alt_reads_BQ_lt20": 1,
+   "normal_alt_BQ_all3_reads": 7,
+   "tumor_ref_BQ_mean": 35.6,
+   "tumor_alt_MQ_min": 39,
+   "tumor_alt_MQ0": 0,
+   "normal_alt_MQ_mean": 40.33,
+   "tumor_alt_dist_to_end_values": "15/9/0 (min 0; within5bp=1/3)",
+   "tumor_alt_NM_max": 2,
+   "normal_alt_NM_max": 3,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_fragment_starts": 3,
+   "tumor_alt_duplicates": 0,
+   "shared_alt_fragment_start_tumor_and_normal": 132982227
+  }
+ }
+}

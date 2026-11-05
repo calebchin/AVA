@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 - Baseline numbers: tumor 113x with 8 alt reads (VAF 7.1%) and matched normal 59x with 1 alt read (VAF 1.7%). A ~7% VAF is a plausible subclonal somatic level, and 1/59 in the normal does not look germline (germline het would be ~50%). So if real, this is a low-VAF somatic SNV; but at 8 alt reads I must be strict, since absence of artifact signatures alone cannot carry the call.\n\nStep 2 - Per-read quality (favoring real): tumor alt BQ is strong (median 42, min 32; no BQ<20), alt MQ is mostly high (median 59, min 40, no MQ0/MQ<20), strand split 6 fwd / 2 rev with Fisher p=0.162 (no significant bias), and there are 7 distinct fragment starts with only 1 duplicate - not a duplicate stack.\n\nStep 3 - The decisive anomaly: distance-to-read-end. The 8 tumor alt reads have the variant base 1,4,7,9,10,11,16,21 bp from a read end: 8/8 fall inside the 30bp SOP end-zone, 2/8 within 5bp, max distance only 21bp. Under the coverage that produced 113x ref reads (tiled at random offsets), a real variant's molecules carry the allele regardless of offset; P(8/8 randomly placed reads landing within 21bp of an end) is ~1e-4 to 1e-3. Real support cannot restrict itself to end-zone molecules.\n\nStep 4 - Cross-check via fragment starts: all 8 alignment starts span 21636415-21636435, a tight 21bp window immediately upstream of the locus; the variant always sits 2-22bp from the alignment's left edge. True alt support should start positions spread over the full ~fragment-length tiling range, like the 105 ref reads. This clustered-start geometry is the classic footprint of misaligned reads (e.g., from a paralogous/repeat context) that only survive placement when the mismatch falls near a read end.\n\nStep 5 - Corroborating mild misalignment: 2/8 alt reads carry soft clips (5bp, 10bp), alt NM spans 2-4 with two reads at NM=4, and alt MQ (40-60) is degraded relative to the uniformly 58-60 ref MQ distribution; 2 alt reads have BQ only 32. Even the two 'cleanest' reads (MQ=60, BQ=42; dist 21 with NM=4, and dist 7 with NM=2) are still end-zone reads, so they do not escape the geometric problem.\n\nStep 6 - Normal inspection: the single normal alt read is itself marginal - MQ=33 (vs ref 60), NM=4, 5bp soft clip, and its alt base at dist=30 also lies at the edge of the end zone - fitting a random misincorporation/misalignment event rather than true carrier status. It neither establishes nor fully refutes the variant.\n\nStep 7 - Weighing: good BQ/MQ/strand/diversity features are individually consistent with either hypothesis at n=8, but the end-distance distribution (8/8 within 21bp, 2/8 within 5bp) plus the 21bp upstream start cluster plus soft clips/elevated NM form a coherent, quantitative artifact signature. Only ~2 of 8 alt reads survive all artifact filters (dist>=5, no soft clip, NM<4, MQ>=50), which is noise-level support in 113x. Conclusion: technical artifact, most likely read-end misalignment; p_real ~0.15, confidence medium given the small count and otherwise clean quality metrics.",
+ "verdict_object": {
+  "variant_id": "VAR0097",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "8/8 alt reads place the variant within 21bp of a read end (2/8 within 5bp; 8/8 within 30bp SOP zone)",
+   "all 8 alt fragment starts span only 21636415-21636435, a 21bp window immediately upstream of the locus",
+   "2/8 alt reads soft-clipped (5bp, 10bp); alt NM 2-4 with two reads at NM=4",
+   "alt MQ min=40 vs ref MQ uniformly 58-60 (2 alt reads at MQ 40/52)",
+   "normal's only alt read is marginal: MQ=33, NM=4, 5bp soft clip, dist-to-end=30"
+  ],
+  "justification": "Eight alt reads at 7.1% VAF, but every one places the variant 1-21bp from a read end (2/8 within 5bp; 8/8 within the 30bp end zone) - impossible under the random read tiling that produced the 113x ref coverage. All eight fragment starts (21636415-21636435) sit in a 21bp window immediately upstream, so alt support exists only at reads' upstream edges - the geometry of misaligned reads. Mild misalignment corroborates: 2/8 soft-clipped (5/10bp), NM 2-4, alt MQ as low as 40. The normal's lone alt read is itself marginal (MQ=33, NM=4, sc=5), fitting random error, not germline. Strand balance (6/2, p=0.162) and 7 distinct starts don't rescue the end-clustering. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 113,
+   "tumor_alt_reads": 8,
+   "tumor_vaf": 0.0708,
+   "normal_depth": 59,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0169,
+   "alt_strand_fwd": 6,
+   "alt_strand_rev": 2,
+   "strand_bias_fisher_p": 0.162,
+   "alt_mean_bq": 39.5,
+   "alt_min_bq": 32,
+   "alt_median_mq": 59,
+   "alt_min_mq": 40,
+   "ref_median_mq": 60,
+   "ref_min_mq": 58,
+   "alt_dist_to_end_mean": 9.875,
+   "alt_dist_to_end_max": 21,
+   "alt_within_5bp_of_end": 2,
+   "alt_within_30bp_of_end": 8,
+   "alt_mean_nm": 2.5,
+   "alt_max_nm": 4,
+   "alt_softclipped_reads": 2,
+   "distinct_alt_fragment_starts": 7,
+   "duplicate_alt_reads": 1,
+   "normal_alt_mq": 33,
+   "normal_alt_nm": 4,
+   "normal_alt_softclip_bq": 5,
+   "normal_alt_dist_to_end": 30
+  }
+ }
+}

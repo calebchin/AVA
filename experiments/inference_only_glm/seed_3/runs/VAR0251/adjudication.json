@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Site composition: Tumor depth 38, ref=33, alt=5, other=0, del/skip=0, VAF=0.1316. No competing noisy base at the locus, so the choice is binary: real subclonal SNV vs. a systematic artifact concentrated in the 5 G-carrying reads.\n\nSTEP 2 - Normal: 20x, 20/20 ref, alt=0. If this were germline heterozygous we would expect ~10 alt reads in the normal; 0/20 rules that out decisively (p~1e-6). Even a shared 13% allele would have only ~6% chance of 0/20, so the matched-normal cleanly favors SOMATIC over shared/germline.\n\nSTEP 3 - Fragment independence: 5 alt reads from 5 distinct start positions (61533523/533/541/545/605), duplicate=0, secondary/supplementary=0, proper-pair=5. No duplicate stack and no collapsed-fragment artifact; the 5 alt observations are independent molecules.\n\nSTEP 4 - Base quality: alt BQ 37-42 (mean 40, median 42), 0 alt reads with BQ<20. Four independent fragments each calling G at BQ>=37 makes random sequencer error essentially impossible (~1e-3 per-base error \u2192 ~1e-12 for 4 independent events).\n\nSTEP 5 - Mapping quality: alt MQ 60/60/23/41/0 (mean 36.8, median 41); only 1 MQ0 and 1 MQ<20; two alt reads are confidently uniquely mapped at MQ=60. Slight alt-vs-ref MQ skew (ref mean 50, min 19), but the bulk of alt evidence comes from well-mapped reads.\n\nSTEP 6 - Misalignment signatures: alt NM 1-2 (mean 1.4), soft-clip length 0 on every alt read, no supplementary alignments. A misalignment-driven phantom allele typically shows high NM, soft clips, or low MQ \u2014 none present.\n\nSTEP 7 - Strand: alt 4 fwd/1 rev vs ref 9/24, Fisher p=0.038. The ref pileup is itself strongly reverse-skewed (9/24 is inconsistent with 1:1 at p~0.02), so part of the signal is locus-level imbalance. The critical nuance: the SOLE reverse-strand alt read is the MQ=0 read, so after any MQ>=20 filter the alt support is effectively single-strand (4 fwd / 0 rev). Given the ref strand mix (9f/24r), hypergeometric P(<=1 of 5 alt reads on reverse) is ~1-2%, so this skew is real, not just noise, and it is the main artifact-flavored feature.\n\nSTEP 8 - End proximity: alt dist-to-end 10-28 (median 13); within-5bp frac=0 (the classic hard end-artifact check is clean), but within-30bp frac=1.0 (5/5). Under a uniform position distribution on ~130bp reads, 5/5 within 30bp of an end is a ~1.5% coincidence \u2014 a mild position-bias flag, not the damning at-the-end pattern.\n\nSTEP 9 - Artifact stress test: For a chemistry/context artifact confined to forward reads, the forward-read 'error rate' at this single base would have to be 4/13 ~ 31% at BQ>=37 with NM<=2 \u2014 implausibly high for any systematic sequencer error, and such errors typically lack this purity of signal. T>G is also not a classic damage/FFPE signature (C>T, G>A, C>A). A paralog/mis-mapping artifact would expect elevated NM, soft clips, or lowered MQ across alt reads; instead MQ=60 on two reads, NM 1-2, no clipping.\n\nSTEP 10 - Weighing (per instructions, 5 alt reads is LOW evidence): positive features \u2014 0/20 alt in normal, 5/5 distinct fragment starts, BQ>=37 throughout, NM 1-2, zero soft clips, 0 within-5bp-of-end. Negative features \u2014 effective single-strand support after MQ filtering (sole reverse alt read is MQ0), strand-bias p=0.038, 5/5 alt reads within 30bp of a read end, only 1 MQ0 but 2/5 alt reads with sub-41 MQ.\n\nSTEP 11 - Conclusion: The combination of four independent, high-BQ (>=37), low-NM, soft-clip-free, uniquely/mostly-well-mapped forward fragments \u2014 a per-read forward 'error rate' of ~31% that no plausible artifact mechanism explains \u2014 plus complete absence in the 20x normal outweighs the modest strand and end-proximity skews. I call REAL somatic, but the residual doubt (strand/end-restricted artifact in the 4 forward reads plus the low alt count) keeps p_real near 0.66 and confidence at medium rather than high.",
+ "verdict_object": {
+  "variant_id": "VAR0251",
+  "verdict": "real",
+  "p_real": 0.66,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal: 0 alt reads at depth 20 (VAF=0; germline het would give ~10)",
+   "5 alt reads from 5 distinct fragment starts, duplicates=0",
+   "alt BQ mean 40, min 37; 0 alt reads with BQ<20",
+   "strand skew alt 4/1 vs ref 9/24 (Fisher p=0.038); sole reverse alt read has MQ=0",
+   "5/5 alt reads 10-28bp from a read end (within-5bp frac=0, within-30bp frac=1)"
+  ],
+  "justification": "Five alt reads: BQ 37-42 (0 below 20), NM 1-2, zero soft-clip, 5 distinct fragment starts, duplicates 0, and 0 alt reads in the 20x normal (germline het would give ~10; p~1e-6). Four independent BQ>=37 G calls rule out random error. Against real: alt is 4 fwd/1 rev vs ref 9/24 (Fisher p=0.038), and the only reverse alt read is MQ=0, so MQ>=20 support is effectively single-strand; all 5 alt bases sit 10-28bp from a read end (within-30bp frac=1). But these reads lack artifact hallmarks (2 at MQ=60, no clipping, NM<=2), T>G is not a classic damage artifact, and a 31% forward-strand per-base error rate is chemically implausible. Lean real at moderate confidence.",
+  "key_features": {
+   "tumor_depth": 38,
+   "tumor_ref_reads": 33,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.1316,
+   "tumor_other_base_reads": 0,
+   "normal_depth": 20,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 1,
+   "ref_strand_fwd": 9,
+   "ref_strand_rev": 24,
+   "strand_bias_fisher_p": 0.03818,
+   "alt_BQ_mean": 40,
+   "alt_BQ_min": 37,
+   "alt_reads_BQ_lt20": 0,
+   "alt_MQ_mean": 36.8,
+   "alt_MQ_median": 41,
+   "alt_MQ0_reads": 1,
+   "alt_reads_MQ_lt20": 1,
+   "alt_dist_to_end_mean": 16.8,
+   "alt_dist_to_end_min": 10,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 1.4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts_frac": 1.0,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

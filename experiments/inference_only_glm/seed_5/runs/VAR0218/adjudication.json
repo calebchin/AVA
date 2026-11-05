@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP 1 - Frame and baseline. This is a 10%-VAF candidate: 5 alt reads in a 50x tumor, with a 44x matched normal showing ZERO alt reads on entirely high-quality ref support (ref MQ all 60, ref BQ mean 39.4). The clean normal excludes germline/shared origin. But note: 0/44 in the normal does NOT discriminate a true low-VAF somatic SNV from a tumor-library-specific artifact - both produce exactly this. So the normal only removes the germline branch of the decision tree.\n\nSTEP 2 - Rule out trivial base-calling error. Alt site base qualities: mean 30, median 32, min 22, none <20. Summed per-read error probability at the site is roughly 6e-3+6e-3+2e-4+2e-4+6e-4 = ~1.4%, so five concordant G calls cannot be random sequencing noise. If this is an artifact, the mechanism must be systematic (context/position-specific error) or mapping-related, not per-base noise.\n\nSTEP 3 - Mapping metrics look superficially clean: alt MQ median 60 (one read at 40), alt MQ0=0, zero soft-clipped alt reads, secondary/supplementary=0, del/skip=0, no other-base noise. No gross alignment chaos - but these flags are insensitive to confident mis-mapping of reads from a diverged source (paralog/repeat/contaminant) into this locus.\n\nSTEP 4 - Read geometry and the 'within-30bp' flag. The read table lets me back-solve read length: with ref_start 17845706/17845720/17845721/17845728/17845728 the variant lies 50/36/35/28/28 bp from each read's 5' end; the reported nearest-end distances (3/17/19/27/25) are only self-consistent as 3'-side distances for reads of ~54-56bp (implied lengths 54/54/55/56/54, with 1-2bp trimming variability). At that length nearly every base is within 30bp of some end, so 'within-30 frac=1.0' is largely vacuous; observed distances are scattered and 1/5 within 5bp matches random expectation (~0.9/5). I therefore do NOT treat end-clustering as a decisive signal - guarding against over-reading a single flagged metric.\n\nSTEP 5 - Strand composition. All 5 alt reads are forward (5/0) while ref is balanced 22/23. For a true SNV drawing fragments at random, P(5/5 same-strand) ~ C(27,5)/C(50,5) = 0.038 (the report's two-sided Fisher 0.054 = 0.038 forward-only + 0.016 reverse-only). Suspicious, but a ~4% chance event at n=5 - never diagnostic alone.\n\nSTEP 6 - Mismatch burden: the key discriminator. Alt NM = 3/2/4/3/7 (mean 3.8, min 2). For ~54-56bp reads, correctly placed WGS reads expect NM <~1 (sub-1% errors at these BQs + ~0.05 expected germline SNPs). Every alt read carries >=2 extra mismatch events (~4-13% divergence from the reference context), and the worst read pairs NM=7 with MQ=40 and BQ=22 - a textbook near-misaligned read. Reads collectively carrying several divergent bases are the classic signature of misaligned/foreign sequence, in which the observed A>G is simply one more divergent base. Caveat: ref-read NM is not reported; if the locus itself sits in a diverged repeat, ref reads would share high NM - but then the local alignment is untrustworthy anyway and a single-base call there is not credible. Either branch disfavors a confident 'real' call.\n\nSTEP 7 - Fragment support. Only 4 distinct fragment starts back the alt; two reads share start=17845728 (duplicate=1), both with site BQ~22. Effective molecular support ~4 fragments with no wide spread.\n\nSTEP 8 - Integration. Under a true 10%-VAF SNV, the conjunction - 5/5 forward strand (~0.04) AND 5/5 alt reads with NM>=2 over ~55bp (very unlikely in a normally mappable region) AND 4 fragments/1 duplicate (~0.4) - has order <=1e-3 probability, while every element is ordinary for a strand-asymmetric divergent-sequence artifact that also predicts 0/44 in the normal. The artifact explanation outweighs the SNV explanation by roughly an order of magnitude; p_real ~ 0.15. Residual doubt: no soft clips, no MQ0, 4/5 alt at MQ60, decent site BQs, and no ref-NM baseline - i.e., an artifact lacking gross flags, judged from only n=5. Flip conditions: reverse-strand alt reads; mid-read placement with NM<=1-2 on clean MQ60 reads; >=6-8 distinct starts.\n\nSTEP 9 - Verdict: artifact (a tumor-library divergent-sequence/mapping artifact with strand asymmetry), p_real 0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0218",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 5/0 all-forward vs ref 22/23 balanced (forward-only tail p~0.038, two-sided Fisher 0.054)",
+   "alt NM mean 3.8, max 7 on ~54-56bp reads (~4-13% divergence/read); worst read NM=7 with MQ=40 and BQ=22",
+   "alt backed by only 4 distinct fragment starts; two reads share start=17845728, duplicate=1",
+   "2 of 5 alt site bases are BQ=22; summed alt site error probability ~1.4% (so artifact, if any, is systematic/mapping, not noise)",
+   "normal alt 0/44 (ref MQ all 60) - excludes germline but is equally expected for a tumor-specific artifact"
+  ],
+  "justification": "Five alt reads, all five on the forward strand (5/0) while ref is balanced (22/23): maximal skew at n=5 (forward-only tail ~0.038; two-sided Fisher 0.054). Alt reads carry NM 2-7 (mean 3.8); the read geometry implies ~54-56bp reads, so that is ~4-13% divergence per read - divergent/misaligned sequence, not an isolated SNV; one read pairs NM=7 with MQ=40 and BQ=22. Only 4 distinct fragment starts back the alt (two reads share start 17845728, duplicate=1), two alt bases are BQ 22, and all five alt bases sit within 30bp of a read end (one at 3bp). Normal: 0/44 at MQ 60 - excludes germline but not a tumor-specific mapping/context artifact.",
+  "key_features": {
+   "tumor_depth_primary": 50,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.1,
+   "alt_strand_fwd_rev": "5/0",
+   "ref_strand_fwd_rev": "22/23",
+   "strand_bias_fisher_p_two_sided": 0.05398,
+   "forward_only_tail_p": 0.038,
+   "alt_bq_mean": 30,
+   "alt_bq_median": 32,
+   "alt_bq_min": 22,
+   "alt_bq_reads_below20": 0,
+   "summed_alt_site_error_probability": 0.014,
+   "alt_mq_mean": 56,
+   "alt_mq_median": 60,
+   "alt_mq_min": 40,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_end_mean": 18.2,
+   "alt_dist_to_end_min": 3,
+   "alt_within_5bp_frac": 0.2,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3.8,
+   "alt_nm_max": 7,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 1,
+   "inferred_alt_read_length_bp": 55,
+   "normal_depth_primary": 44,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "normal_ref_mq_min": 60,
+   "normal_ref_bq_mean": 39.36
+  }
+ }
+}

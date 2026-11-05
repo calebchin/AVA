@@ -1,0 +1,55 @@
+{
+ "reasoning_trace": "STEP 1 - Quantify support. Tumor: 2 alt reads / 48 depth (VAF 4.2%); normal: 1 alt read / 43 (2.3%). This is an ultra-low-VAF call; per the rubric, at n=2 the ABSENCE of artifact signatures in the tumor is not positive evidence.\n\nSTEP 2 - Sample cross-comparison. The rubric's strongest artifact cue -- alt allele present in the normal -- is met (1/43). That normal read is visibly degraded relative to everything else at the site: BQ=22 (vs normal ref mean 37.4, min 11 except this read), MQ=23 (vs ref median 60 and min 39), NM=1, and a 2bp soft-clip. This is the profile of an error-prone/misaligned read, not a confident true-allele carrier; a genuine somatic ~4% SNV should be essentially absent from the matched normal.\n\nSTEP 3 - Read placement / end clustering. Tumor alt dist-to-end = 8 and 1: 1/2 within the strict 5bp threshold, 2/2 within the 30bp SOP threshold. One alt base is literally 1bp from the read end (the read with ref_start 45114778) -- a classic edge artifact; being reverse-strand reads, both variant bases sit near the 3' end.\n\nSTEP 4 - Strand and positional concordance. All three alt reads across BOTH samples are reverse-strand (tumor fwd/rev = 0/2; normal alt also '-'). Ref reads are 29/17, so reverse-only could be chance (Fisher p=0.15, uninformative at n=2), but the pattern extends to position: alt fragment starts are 45114770 (normal), 45114771 and 45114778 (tumor) -- all three within an 8bp window, same strand, same 3'-end proximity. Independent true-allele molecules are unlikely to coincide this precisely; a recurring sequence-context/misalignment error at the 3' end of reverse reads explains all three observations at once.\n\nSTEP 5 - Counters (why not dismissed instantly). Tumor alt BQ=42/42, MQ 40-60 with MQ0=0 and MQ<20=0, zero soft-clips, zero duplicates/secondary/supplementary, 2 distinct fragment starts. These exclude the crudest artifact modes; note also that 2 independent Q42 miscalls (per-base error ~1e-4) are themselves improbable as pure random noise, pointing to either a real allele or a CORRELATED systematic error. BQ/MQ provide no protection against correlated systematic errors, and with n=2 there is no statistical room to exclude them. The edge-proximal read also carries NM=2, consistent with a degraded terminal segment.\n\nSTEP 6 - Hypothesis comparison. (a) Real somatic SNV at ~4% VAF: must accept a coincidental normal alt read (~1-2%), both tumor alt reads near read 3' ends (~15-20%), all-alt-reverse (~14%), and a shared start window across samples -- stacked coincidences. (b) Systematic low-level artifact/shared germline-mosaic-type signal: directly explains normal carryover (1/43), end clustering (dists 8 and 1), uniform reverse strand, and the 8bp start cluster with no coincidences required.\n\nSTEP 7 - Verdict: ARTIFACT (technical edge/context error or shared low-level signal, not a confident somatic SNV). Residual probability of a true low-VAF somatic variant whose single normal read is a lone Q22 error cannot be zero: p_real=0.15, confidence medium given the tiny counts.",
+ "verdict_object": {
+  "variant_id": "VAR0181",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support only 2/48 reads (VAF 0.0417)",
+   "tumor alt dist-to-end 8 and 1: 1/2 within 5bp, 2/2 within 30bp",
+   "normal alt read present 1/43 with BQ=22, MQ=23, soft-clip=2",
+   "all 3 alt reads (tumor+normal) reverse-strand (tumor fwd/rev=0/2)",
+   "alt fragment starts cluster in 8bp window: 45114770, 45114771, 45114778"
+  ],
+  "justification": "Tumor support is only 2/48 reads (VAF 4.2%) -- too few to confirm anything -- and one alt base sits 1bp from a read end (dists 8 and 1; 2/2 within 30bp). The normal also shows an alt read (1/43) with degraded metrics: BQ=22, MQ=23, soft-clip=2. All three alt reads (tumor and normal) are reverse-strand and start within an 8bp window (45114770/71/78), implying a recurring 3'-edge/context artifact rather than independent molecules. Tumor alt BQ=42 and MQ 40-60, MQ0=0, no dups argue against gross artifacts, but Fisher p=0.15 is uninformative at n=2 and BQ/MQ cannot exclude systematic error. Net: low-level artifact signal in both samples; not a confident somatic SNV.",
+  "key_features": {
+   "tumor_depth": 48,
+   "tumor_alt_reads": 2,
+   "tumor_VAF": 0.0417,
+   "normal_depth": 43,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0233,
+   "tumor_alt_BQ_mean": 42,
+   "tumor_alt_MQ_range": "40-60",
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_MQ_lt20": 0,
+   "tumor_alt_end_dist": [
+    8,
+    1
+   ],
+   "tumor_alt_within5bp_frac": 0.5,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_NM": [
+    1,
+    2
+   ],
+   "tumor_alt_softclip_max": 0,
+   "tumor_alt_distinct_starts": 2,
+   "tumor_alt_start_positions": [
+    45114771,
+    45114778
+   ],
+   "tumor_alt_strand_fwd_rev": "0/2",
+   "tumor_strand_bias_Fisher_p": 0.1516,
+   "normal_alt_BQ": 22,
+   "normal_alt_MQ": 23,
+   "normal_alt_NM": 1,
+   "normal_alt_softclip": 2,
+   "normal_alt_end_dist": 11,
+   "normal_alt_start": 45114770,
+   "alt_start_window_span_bp": 8,
+   "alt_reads_on_reverse_strand_all_samples": 3
+  }
+ }
+}

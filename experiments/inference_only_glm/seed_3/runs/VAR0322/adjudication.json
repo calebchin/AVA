@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "STEP 1 - Load the numbers. Tumor: primary depth 169; ref 164; alt 4 (all A>T); other-base 1; VAF 0.0238. All 4 alt reads are FORWARD strand. Normal: depth 93, alt 0. The entire case rests on 4 reads at ~2.4% VAF, so per the task guidance, weak evidence carries weak weight regardless of direction; here, however, positive artifact signatures are present, which is different from mere absence of evidence.\n\nSTEP 2 - Mapping-level checks (do the reads belong here?). Alt MQ = 60 on all four reads, identical to the ref distribution (mean 60); alt MQ0 = 0; alt MQ<20 = 0. Soft-clip mean = 0, 0 soft-clipped alt reads; duplicate = 0; secondary/supplementary = 0. So this is NOT a mis-mapping, split-read, or PCR-duplicate-stack artifact: the reads are confidently placed and independent molecules. Note, though, that these are placement features that ANY read - real allele or systematic sequencing error - would equally pass.\n\nSTEP 3 - Fragment independence vs phase. Alt fragments: 4 distinct start positions (150918384, 150918391, 150918396, 150918397) = 4 independent molecules. BUT all four starts fall within one 13bp window, so the alt base sits at essentially the same read offset (20-33bp downstream of the start; 19-27bp from the nearest end) on every supporting read. A real ~2.4% allele should be seen on reads starting across the whole start distribution; instead only one narrow phase class yields alt base calls - the geometry of a recurrent, phase-locked context error, not random sampling of a true allele.\n\nSTEP 4 - Strand composition. Ref reads: 65 fwd / 99 rev (~40% forward). Alt reads: 4/0. If alt bases were honest observations of a real allele, strand would be sampled ~40/60; P(all 4 forward) ~ 0.40^4 ~ 2.5%, matching the reported strand-bias Fisher p = 0.027. Zero reverse-strand support when the reverse strand carries ~60% of coverage is the single most classic artifact signature in IGV review.\n\nSTEP 5 - Base quality of the alt bases. Alt BQ mean 16.5 (min 11, max 22); 2/4 alt reads have BQ<20, versus ref BQ median 42 / mean 40.2. Real alleles do not come selectively on low-BQ bases: at BQ 11 the base-caller itself assigns ~8% per-base error probability. Alt support concentrated at BQ <=22 while ref support sits ~42 is a direct base-caller rejection of the alt calls.\n\nSTEP 6 - End proximity and mismatch burden. Alt distance to nearest read end: 19-27bp (mean 22.75); 0/4 within the strict 5bp threshold (so not literally end-clipped), but 4/4 (100%) within the 30bp SOP end window. Since the supporting reads appear to span only ~40-60bp (start offsets 20-33, end distances 19-27), the 30bp statistic is somewhat softened, but every alt base is end-proximal and same-strand. NM on alt reads: 2-4 (mean 3) - mismatch-laden reads, where the alt base is just one more mismatch, consistent with degraded/error-prone reads rather than a clean allele. The 1 'other-base' read among 169 adds local noise.\n\nSTEP 7 - Matched normal. Normal depth 93, alt 0. If the tumor signal were a real ~2.4% VAF variant, the normal would be expected to show ~2 alt reads; P(0 observed) ~ 0.976^93 ~ 10%. The normal is only weakly consistent with a true low-VAF somatic change, and it is fully expected under the tumor-only artifact hypothesis - it does not rescue the call.\n\nSTEP 8 - Weigh the whole picture. Pro-real side: alt MQ 60, 4 independent fragments, no clips/dups, normal 0/93 (weak). Pro-artifact side: complete strand lock (4/0, Fisher p=0.027), alt BQ <=22 on ALL four reads (2/4 below 20 vs ref median 42), 100% end-proximal in one phase window (13bp of starts), NM 2-4. The clean features are all placement features that real reads and context errors pass alike; the base-level features, which actually discriminate real alleles from errors, all point to error. A forward-strand, end-proximal, low-BQ recurrent misincorporation across four phase-matched fragments explains every observation, including the normal's 0/93.\n\nSTEP 9 - Verdict: ARTIFACT. A small residual chance (~10%) remains that this is a genuine subclonal A>T whose four reads randomly came all-forward, low-BQ, and end-proximal, but that requires compounding several low-probability events. Confidence medium: the pattern is highly concordant for artifact, but the absolute evidence base is tiny (n=4; strand significance only p=0.027), so I do not claim high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0322",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 4 fwd / 0 rev (Fisher p=0.027) vs ref 65/99",
+   "alt BQ mean 16.5, 2/4 alt reads BQ<20 (ref median 42)",
+   "all 4/4 alt bases 19-27bp from read end (100% within 30bp SOP window)",
+   "alt NM 2-4 (mean 3) mismatch-laden reads",
+   "tumor alt 4/169 (VAF 0.0238) with fragment starts clustered in 13bp; normal 0/93"
+  ],
+  "justification": "Four alt reads, all forward strand (4/0 fwd/rev) while ref is 65/99; all-forward support happens by chance only ~2.5% of the time (Fisher p=0.027). Alt bases are low quality - mean BQ 16.5, 2/4 reads BQ<20 - versus ref median 42. Every alt base lies 19-27bp from a read end (4/4 within the 30bp SOP window), alt reads carry NM 2-4, and all four fragment starts cluster in a 13bp phase window: a recurrent same-phase, same-strand near-end sequencing error. MQ 60, no soft clips, no duplicates - mapping is clean, but base-level evidence converges on artifact. Normal 0/93 alt is uninformative at n=4. Verdict: artifact.",
+  "key_features": {
+   "tumor_primary_depth": 169,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 164,
+   "tumor_vaf": 0.0238,
+   "tumor_other_base_reads": 1,
+   "alt_strand_fwd_rev": "4/0",
+   "ref_strand_fwd_rev": "65/99",
+   "strand_bias_fisher_p": 0.027,
+   "alt_bq_mean": 16.5,
+   "alt_bq_min": 11,
+   "alt_bq_max": 22,
+   "alt_reads_bq_lt20": 2,
+   "ref_bq_mean": 40.16,
+   "ref_bq_median": 42,
+   "alt_mq_mean": 60,
+   "alt_mq0": 0,
+   "alt_dist_end_min": 19,
+   "alt_dist_end_mean": 22.75,
+   "alt_dist_end_max": 27,
+   "alt_within_5bp": 0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3,
+   "alt_nm_range": "2-4",
+   "alt_softclip_mean_len": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_start_window_bp": 13,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 93,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

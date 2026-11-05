@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "Step 1 - Base-call composition. Tumor: 45 primary reads at chr15:29835375 (47 total; the 2 extras are flagged duplicates), 0 REF, 45 ALT-C, 0 other alleles, no indel/skip debris -> tumor VAF=45/45=1.0. Normal: 63 primary reads, 63 G ref, 0 C alt -> normal VAF=0.0 at 63x. The two samples are completely concordant within themselves and discordant between themselves.\n\nStep 2 - Sequencing-error hypothesis: needs ~45 independent molecules to miscall G as C together. Alt BQ mean 39.9 (median 42, min 22, 0/45 below BQ20) makes this quantitatively absurd; the lone BQ=22 read is unremarkable.\n\nStep 3 - Misalignment/mapping-error hypothesis: every alt read has MQ=60 (min=max, alt MQ0=0, none <20). NM is median 1, mean 1.11, max 2 - the variant base is essentially the only mismatch per read, whereas wrong-locus/homology capture would produce elevated NM and/or soft clipping. Soft-clip=0 on all 45 alt reads; secondary/supplementary=0. Alt reads come from 38 distinct fragment start positions (84.4%), spanning starts 29835239-29835374, with only 2 duplicates - a genuine pileup of independent molecules, not a duplicate stack.\n\nStep 4 - Strand/position effects: alt present on both strands (13 fwd / 32 rev). With zero ref reads in the tumor a Fisher strand-bias p is not computable (NA is expected, not suspicious); the 13:32 split is only a mild skew (~0.02 two-sided under 1:1), not the severe strand-lock of damage artifacts (deamination/oxidation), which also yield low-level signals, never a 100% concordant substitution.\n\nStep 5 - End bias: alt base distance to nearest read end: mean 25.1, median 24, spread 0-65 - mostly internal. Only 5/45 (11.1%) within 5bp, and those reads are high-BQ (end=2 reads BQ 32; the single end=0 read BQ 42); the 67% within-30bp fraction reflects read geometry, not end artifact.\n\nStep 6 - Germline/shared axis (decisive for this judgment): the matched normal at the same base has 63/63 G calls, MQ 60, ref BQ mean 39.1. Alt is entirely absent (0/63). This excludes germline het (~30 alt reads expected), germline hom (~100% alt expected), and any recurring platform/chemistry error at this base, since the normal reads the same locus cleanly. Detection floor at 63x (~1.5-2%) also excludes even low-level shared mosaicism.\n\nStep 7 - The one atypical feature: tumor VAF=1.0 (zero ref reads at 45x) is not the configuration of a fresh heterozygous diploid somatic SNV (~50%). Coherent biological explanation: a clonal SNV plus loss of the wild-type allele (hemizygous/LOH or copy-neutral LOH); note tumor depth (45) is also lower than normal (63), compatible with copy loss here. A technical alternative - tumor-specific failure of ref-haplotype reads to align, leaving only alt reads - would leave debris (soft-clipped/low-MQ/high-NM reads); there is essentially none (2 non-primary reads total, NM<=2, no clips). So the configuration reads as biology, not selective masking.\n\nStep 8 - Weighing. The caution that 'absence of artifact signatures is not positive evidence at very low alt counts' does not apply: support is 45 reads from 38 distinct fragments on both strands at MQ 60 / BQ ~40 with a clean negative normal. Every artifact mechanism testable on these reads is excluded numerically, and the germline/shared axis is excluded by the normal. Residual uncertainty is reserved for the unusual VAF=1.0 configuration and unobservable library/composition effects.\n\nConclusion: REAL somatic SNV, clonal, plausibly accompanied by loss of the reference allele. p_real ~0.9, high confidence in the artifact-vs-real call.",
+ "verdict_object": {
+  "variant_id": "VAR0306",
+  "verdict": "real",
+  "p_real": 0.9,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor 45/45 reads alt (VAF=1.0), 0 ref reads",
+   "normal alt 0/63 reads (depth 63)",
+   "alt MQ=60 on all 45 reads (alt MQ0=0)",
+   "alt BQ mean 39.9, 0 reads with BQ<20",
+   "38/45 distinct alt fragment starts, only 2 duplicates"
+  ],
+  "justification": "The tumor site is uniformly alt: 45/45 reads C, VAF=1.0, zero ref reads. Alt reads are internally clean - all MQ=60 (MQ0=0), mean BQ 39.9 with none <20, NM median 1 (variant is the sole mismatch), zero soft-clips, both strands (13 fwd/32 rev), 38/45 distinct fragment starts, only 2 duplicates, and just 5/45 within 5bp of a read end. No artifact class (sequencing error at VAF 1.0, misalignment given MQ/NM/clip profile, strand or end bias, PCR stack) fits. The normal shows 63/63 G, zero alt, ruling out germline/shared and any platform-intrinsic error at this base. VAF=1.0 implies a clonal SNV with loss of the wild-type allele (LOH) - real biology, not error.",
+  "key_features": {
+   "tumor_depth_primary": 45,
+   "tumor_total_reads_at_site": 47,
+   "tumor_alt_reads": 45,
+   "tumor_ref_reads": 0,
+   "tumor_VAF": 1.0,
+   "tumor_alt_strand_fwd": 13,
+   "tumor_alt_strand_rev": 32,
+   "tumor_alt_mean_BQ": 39.89,
+   "tumor_alt_median_BQ": 42,
+   "tumor_alt_min_BQ": 22,
+   "tumor_alt_reads_BQ_below20": 0,
+   "tumor_alt_mean_MQ": 60,
+   "tumor_alt_min_MQ": 60,
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_distinct_starts": 38,
+   "tumor_alt_distinct_start_frac": 0.844,
+   "tumor_alt_duplicate_reads": 2,
+   "tumor_alt_secondary_supplementary": 0,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_NM_mean": 1.111,
+   "tumor_alt_NM_median": 1,
+   "tumor_alt_NM_max": 2,
+   "tumor_alt_end_within5bp": 5,
+   "tumor_alt_end_within5bp_frac": 0.111,
+   "tumor_alt_end_within30bp_frac": 0.667,
+   "tumor_other_base_reads": 0,
+   "tumor_del_skip_reads": 0,
+   "normal_depth_primary": 63,
+   "normal_total_reads_at_site": 68,
+   "normal_ref_reads": 63,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0,
+   "normal_ref_mean_BQ": 39.05,
+   "normal_ref_mean_MQ": 60
+  }
+ }
+}

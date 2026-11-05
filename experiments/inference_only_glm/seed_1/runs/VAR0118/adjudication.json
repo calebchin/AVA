@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 \u2014 baseline counts. Tumor: alt=7/105 (VAF 6.67%); normal: alt=1/70 (VAF 1.43%). A germline heterozygous site would show ~50% in both samples, so this is either a low-VAF somatic SNV, a low-level shared error, or noise. With only 7 alt reads in tumor and 1 in normal, no single feature is decisive; I look for a coherent artifact pattern. Step 2 \u2014 strand support. All 7 tumor alt reads are reverse-strand (0 fwd / 7 rev), while reference reads cover both strands (27 fwd / 71 rev). The pileup itself is reverse-skewed, so the Fisher p (0.186) is not significant, but given ~28% of coverage on the forward strand, the chance that all 7 alt copies land on reverse reads by chance is (71/98)^7 = ~10%. Single-strand-only alt support is a core artifact signature. Step 3 \u2014 mapping quality. Alt-read mean MQ is 20.1 (two reads at MQ=0, two more <20) vs REF mean MQ 36.8 (median 40). Alt-read MQ depletion is a classic misalignment/false-positive signature: the alt-carrying reads map worse than the surrounding data. Step 4 \u2014 position in read. No alt base is within 5bp of a read end (0/7), tempering the strict end-clipping concern, but the distribution is terminal-shifted: min 8bp, mean 20.9bp, and 6/7 (0.857) within 30bp of an end. Combined with single-strand support, this resembles a read-end/context error pattern. Step 5 \u2014 mismatch burden. Every alt read has NM>=2 (mean 2.43; three reads NM=3) \u2014 uniformly, if mildly, elevated; with the two MQ0 reads it indicates low-complexity/problem sequence around the locus. Step 6 \u2014 fragment-level checks (strongest counters). All 7 alt reads come from distinct start positions; duplicates=0, secondary/supplementary=0, soft-clip=0, all proper pairs. This is not a duplicate stack or one amplified misaligned fragment; these neutral checks keep confidence below high. Step 7 \u2014 the normal. The normal carries 1 alt read (1/70) with the SAME profile as the tumor alt reads: reverse strand, NM=3, alt base only 10bp from the read end (BQ42/MQ40 look clean). A true somatic SNV should be absent from a matched normal; a recurrent strand-specific/context error appears in both samples. The orientation also fits an FFPE-type deamination pattern (single-strand G>A with high base qualities). Step 8 \u2014 what does not help the variant call. Alt BQ is high (median 42, min 37), but systematic context errors often carry high base qualities, so this is not positive evidence of a real SNV. Step 9 \u2014 integration. Against real: (a) 7/7 single-strand support despite ~28% forward coverage; (b) alt MQ depletion (20.1 vs 36.8, 2/7 MQ0); (c) 6/7 alt bases within 30bp of read end; (d) NM>=2 on all alt reads; (e) the allele recurs in the normal with the same read signature. For real: distinct starts, no duplicates/soft-clips, high BQ, non-significant Fisher test. At only 7 alt reads, absence of artifact signatures would not establish reality \u2014 but here positive, mutually coherent artifact signatures are present (one strand, poor mapping, terminal placement, recurrence in normal). Verdict: technical/context artifact, not a true somatic SNV.",
+ "verdict_object": {
+  "variant_id": "VAR0118",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt strand: 7/7 reads reverse (0/7 fwd) vs ref 27 fwd/71 rev",
+   "tumor alt MQ mean 20.1 with 2/7 MQ0 vs ref mean MQ 36.8",
+   "6/7 tumor alt bases within 30bp of read end (min 8bp)",
+   "NM>=2 on all 7 tumor alt reads (mean 2.43)",
+   "normal carries same alt read 1/70 (rev strand, NM=3, 10bp from end)"
+  ],
+  "justification": "Seven tumor alt reads, all reverse-strand, at a locus with clear forward coverage (27 fwd ref reads): P(all-rev by chance) ~10%. Alt reads map worse than reference (mean MQ 20.1 vs 36.8; 2/7 MQ0), every alt read has NM>=2, and 6/7 alt bases fall within 30bp of a read end (min 8bp) \u2014 a terminal, strand-specific error pattern. The matched normal also carries one alt read (1/70) with the same signature (rev strand, NM=3, 10bp from end); a true somatic SNV should be normal-absent. High BQ (median 42) and 7 distinct fragment starts don't rescue: recurrent context artifacts show both. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 105,
+   "tumor_alt_reads": 7,
+   "tumor_vaf": 0.0667,
+   "tumor_alt_fwd_reads": 0,
+   "tumor_alt_rev_reads": 7,
+   "ref_fwd_reads": 27,
+   "ref_rev_reads": 71,
+   "strand_bias_fisher_p": 0.1864,
+   "tumor_alt_mean_bq": 41.29,
+   "tumor_alt_median_bq": 42,
+   "tumor_alt_mean_mq": 20.14,
+   "tumor_alt_mq0": 2,
+   "tumor_alt_mq_below20": 2,
+   "tumor_ref_mean_mq": 36.82,
+   "tumor_alt_dist_end_min": 8,
+   "tumor_alt_dist_end_mean": 20.86,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_within30bp_frac": 0.857,
+   "tumor_alt_nm_mean": 2.429,
+   "tumor_alt_nm_min": 2,
+   "tumor_alt_softclip_total": 0,
+   "tumor_alt_distinct_starts": 7,
+   "tumor_alt_duplicates": 0,
+   "normal_depth_primary": 70,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0143,
+   "normal_alt_nm": 3,
+   "normal_alt_dist_end": 10
+  }
+ }
+}

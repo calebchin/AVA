@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the signal: tumor shows 5 alt reads out of 157 (VAF=0.0318). This is a very low-count candidate, exactly the regime where random sequencing errors accumulate, so per the instructions I cannot treat 'no obvious artifact' as positive evidence; I need positive artifact or real signatures. Step 2 - Mapping class check (reassuring but generic): all 5 alt reads have MQ=60, alt MQ0=0, MQ<20=0; soft-clip=0 on every alt read; duplicate/secondary/supplementary=0; proper-pair=5. This rules out misalignment/soft-clip and flagged-duplicate artifact classes, but these are absence-type features with only 5 reads. Step 3 - Base quality (decisive negative): alt BQ mean=16.4, median=11, min=11, and 3 of 5 alt reads have BQ<20. Critically, the 152 ref bases at this site have BQ min=22 (mean 39.93, median 42). A real variant's alt bases should be a random draw from the site's base-quality distribution; here the alt bases are systematically the WORST-quality bases at the locus (all below the ref minimum). BQ=11 implies ~8% per-base error probability. Step 4 - Strand: alt=5/0 fwd/rev vs ref 60/92; Fisher p=0.01108. Given the site's ~40% forward fraction, 5-of-5 forward alt reads is ~1% likely under a real variant. Classic one-strand error cluster. Step 5 - Position within reads: distances to read end are 8-27bp; none within the strict 5bp threshold, but 5/5 (frac=1.0) fall within the 30bp SOP threshold, and the best-quality alt read (BQ=27) is the most end-proximal (8bp). End-proximal skew is present even without extreme end-clipping. Step 6 - Mismatch burden: alt NM ranges 1-5, mean 3.2, median 4. Several alt reads carry 3-4 additional mismatches besides the candidate base, i.e., error-prone reads; the NM=1/BQ=11 read looks like a lone random error on a mediocre base. Step 7 - Fragment independence: 5 alt reads come from only 4 distinct start positions (frac=0.8); two forward-strand reads share start 87671405 (unflagged redundancy/overlap), so the effective independent support is ~4 fragments or fewer. Step 8 - Normal: 0 alt of 73 reads (VAF=0). This excludes a germline heterozygote (would expect ~35 alt reads) and rules out shared/germline signal, but at a claimed 3% VAF, absence in a 73x normal cannot distinguish real subclonal from artifact. Step 9 - Integration: the pro-real column holds only generic absent-artifact features (MQ 60, no clips, no flagged dups, none within 5bp of ends), which carry little weight at n=5. The pro-artifact column holds multiple POSITIVE signatures: 5/0 strand skew (p=0.011), alt BQ median 11 below the site's ref BQ min of 22, 5/5 alt bases within 30bp of read ends, NM up to 5, and only 4 distinct fragments. This is the read-level picture of a small cluster of random sequencing errors on same-strand, end-proximal, error-prone reads. Verdict: ARTIFACT. Because counts are tiny (5 reads) and the normal is clean, I keep a small probability of a genuine subclonal SNV, expressed as p_real=0.08 with high confidence in the artifact call given the BQ-distribution impossibility.",
+ "verdict_object": {
+  "variant_id": "VAR0030",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "alt BQ median=11 with 3/5 reads BQ<20, below even the ref BQ min=22 (alt bases are the worst-quality bases at the site)",
+   "strand bias: alt 5/0 fwd/rev, Fisher p=0.011",
+   "5/5 alt bases within 30bp of a read end (min distance=8bp)",
+   "alt mismatch burden: NM mean=3.2, max=5",
+   "5 alt reads from only 4 distinct fragment starts (2 share start 87671405)"
+  ],
+  "justification": "Only 5/157 tumor reads (VAF=0.0318) support T, with a classic error-cluster profile: all 5 alt reads are forward-strand (5/0, Fisher p=0.011); alt BQ is poor (median=11, 3/5 BQ<20) and every alt base is below the site's worst ref base (ref min BQ=22), so the variant bases are the lowest-quality bases at the locus; all 5 alt bases sit within 30bp of a read end (min 8bp); alt reads carry extra mismatches (NM mean 3.2, max 5); and 5 reads come from only 4 distinct fragment starts. Normal is 0/73, excluding germline, but cannot rescue a 5-read candidate at 3% VAF. MQ=60 and zero soft-clips are the only positives and are not enough. Verdict: sequencing-error artifact.",
+  "key_features": {
+   "tumor_depth_primary": 157,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0318,
+   "tumor_alt_fwd_rev": "5/0",
+   "strand_bias_fisher_p": 0.01108,
+   "alt_BQ_mean": 16.4,
+   "alt_BQ_median": 11,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 3,
+   "ref_BQ_min": 22,
+   "ref_BQ_mean": 39.93,
+   "alt_MQ_mean": 60,
+   "alt_MQ0": 0,
+   "alt_MQ_lt20": 0,
+   "alt_end_dist_min_bp": 8,
+   "alt_end_dist_median_bp": 26,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 5,
+   "alt_NM_mean": 3.2,
+   "alt_NM_max": 5,
+   "alt_softclip_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_secondary_supplementary": 0,
+   "normal_depth_primary": 73,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

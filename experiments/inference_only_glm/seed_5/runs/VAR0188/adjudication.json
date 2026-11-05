@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scale of evidence: Tumor depth 97 with only 6 alt reads (VAF 0.0619; ref 91; zero other bases/indel evidence); normal 50x with 0 alt reads. At n=6, individual signals are noisy, so I integrate multiple independent artifact signatures rather than trusting any one.\n\nStep 2 \u2014 Strand behavior: All 6 alt reads are REVERSE strand (0 fwd/6 rev); the 91 ref reads are balanced 45/46; strand-bias Fisher p=0.02884. If alt reads sampled strands randomly, P(all one strand at n=6) is ~3%. A complete strand lock is the first artifact flag I would mark in IGV.\n\nStep 3 \u2014 Base quality: Alt bases mean BQ 17.2, median 11, min 11; 4 of 6 alt reads have BQ<20, three at BQ=11 (near the calling-error floor), while ref bases are median 42. The per-read table gives alt BQs of 11, 11, 27, 11, 32, 11 \u2014 only two observations are even plausibly trustworthy, and the BQ=32 one sits on the worst read (NM=6, MQ=40). Effective confident alt support is roughly a single clean base.\n\nStep 4 \u2014 Position within reads: Alt base distance to nearest read end is 9,13,17,23,27,29 (mean 19.7). None within the strict 5bp window, so no extreme end-clustering, but 100% of alt bases fall in the outer 30bp SOP window \u2014 the zone where quality collapses. The BQ=11 bases at distances 23 and 29 are low-quality despite not being at the extreme tip, which points to a systematically error-prone read context rather than simple terminal decay.\n\nStep 5 \u2014 Mapping quality of alt reads: mean 56.7, median 60, min 40; MQ0=0, MQ<20=0. Mapping is largely fine, so this is not a mappability artifact, and the one MQ=40 read is visibly sloppier. Zero soft-clipped alt reads and no del/skip evidence argue against a local-misalignment mechanism.\n\nStep 6 \u2014 Mismatch burden: alt reads carry NM 2-6 (mean 3.5, median 3). Elevated extra mismatches concentrated on the alt reads say these are noisy molecules; combined with median alt BQ 11, this is the profile of random/quality-falloff miscalls, not a cleanly supported allele.\n\nStep 7 \u2014 Fragment independence: 6 alt reads from only 4 distinct start positions; two pairs share starts (21756030 and 21756041). Duplicate/secondary/supplementary flags are 0, but independent-molecule support is effectively ~4, of which only ~1-2 are high quality.\n\nStep 8 \u2014 Normal: 0 alt reads at 50x (ref 25/25 balanced, clean BQ/MQ). No germline or shared signal. However, at a true VAF of ~6%, P(zero alt in 50 reads) is ~7.7%, so normal absence is expected whether or not the variant is real \u2014 it does not counterbalance the artifact signatures. Also, with only 6 tumor alt reads, the mere absence of visible artifact signatures would not be reassuring; here the signatures are actually present.\n\nStep 9 \u2014 Integration: Against real: complete strand lock (0/6 reverse, Fisher p=0.029); median alt BQ 11 with 4/6 reads BQ<20 while ref median is 42; 100% of alt bases within 30bp of a read end; elevated NM (2-6); support from only 4 fragments. For real: MQ ~60, no soft clips, no duplicate flags, alt absent in normal. These pro-real features mainly say 'no mapping artifact', not 'true SNV'. A genuine ~6% subclonal SNV would typically show bilateral strand support and BQ>=30 alt bases; instead everything is one-strand, low-quality, end-proximal, and mismatch-laden.\n\nStep 10 \u2014 Verdict: ARTIFACT. Residual chance it is a genuine low-VAF variant suffering an unlucky strand and base-quality draw: ~15%. Confidence medium \u2014 the low alt count limits certainty, but the artifact signatures are concordant and mutually reinforcing.",
+ "verdict_object": {
+  "variant_id": "VAR0188",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0 fwd / 6 rev vs ref 45/46, Fisher p=0.02884 (complete strand lock)",
+   "alt BQ median 11 with 4/6 reads BQ<20 (ref median 42)",
+   "all 6 alt bases within 30bp of read end (distances 9-29bp, min 9)",
+   "alt NM 2-6 (mean 3.5), worst read MQ=40/NM=6",
+   "6 alt reads from only 4 distinct fragment starts"
+  ],
+  "justification": "Six alt reads at 6.2% VAF. All six are reverse-strand (ref balanced 45/46; Fisher p=0.029) \u2014 a complete strand lock. Alt base qualities are poor (median 11, mean 17.2; 4/6 reads BQ<20 vs ref median 42), leaving only ~1-2 trustworthy alt observations. Every alt base sits within 30bp of a read end (9-29bp), the quality-drop zone, and alt reads carry elevated mismatch loads (NM 2-6), one with MQ=40. Support collapses to 4 distinct fragment starts. Normal is clean (0/50 alt), but that is expected at this VAF and does not offset concordant error signatures. Clean MQ and zero soft-clips only rule out mismapping, not base-calling error. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 97,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 91,
+   "tumor_VAF": 0.0619,
+   "alt_strand_fwd_rev": "0/6",
+   "ref_strand_fwd_rev": "45/46",
+   "strand_bias_fisher_p": 0.02884,
+   "alt_BQ_mean": 17.17,
+   "alt_BQ_median": 11,
+   "alt_BQ_min": 11,
+   "alt_BQ_max": 32,
+   "alt_reads_BQ_lt20": 4,
+   "alt_MQ_mean": 56.67,
+   "alt_MQ_median": 60,
+   "alt_MQ_min": 40,
+   "alt_MQ0_count": 0,
+   "alt_MQ_lt20": 0,
+   "alt_end_dist_min_bp": 9,
+   "alt_end_dist_max_bp": 29,
+   "alt_end_dist_mean_bp": 19.67,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 3.5,
+   "alt_NM_median": 3,
+   "alt_NM_max": 6,
+   "alt_softclip_mean": 0,
+   "softclipped_alt_reads": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_proper_pair": 6,
+   "normal_depth": 50,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

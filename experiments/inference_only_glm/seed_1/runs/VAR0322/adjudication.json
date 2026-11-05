@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Size of the support: tumor shows 4 alt reads out of 169 (VAF 0.0238, plus 1 read calling a third base). This is a very low count, so per the guidance, favorable absences carry little weight, and any visible artifact signature matters a lot. Here, several ARE visible.\n\nStep 2 - Strand: all 4 alt reads are forward-strand, while ref reads split 65 fwd / 99 rev (~40% forward). Under no strand bias, P(all 4 alt reads forward) \u2248 0.027, matching the reported Fisher p=0.027. A real ~2.4% VAF variant should have shown ~2.4 reverse-strand alt reads; we see zero. This is a genuine strand-bias flag, not a fluke-level one, though p=0.027 alone would not be decisive at n=4.\n\nStep 3 - Base quality: alt BQ mean 16.5 (median 16.5, min 11, max 22) vs ref mean 40.16 (median 42). Half the entire alt support (2/4 reads) sits at BQ=11, i.e., ~8% per-base error probability; these are marginal calls. Only the two BQ=22 reads are reasonable, and BQ=22 is still well below the ref-typical 42.\n\nStep 4 - Position within reads: alt bases fall 19-27bp from the nearest read end (mean 22.75); none within the strict 5bp window, but 4/4 (frac=1.0) fall inside the 30bp SOP end zone, and the variant sits only 20-33bp from the read starts. End-proximal placement for 100% of alt reads is a common error-zone signature.\n\nStep 5 - Read noise / alignment: alt reads carry NM=2-4 (mean 3), i.e., multiple additional mismatches per read - these molecules are noisier than the pileup background. No soft-clips, no secondary/supplementary, and MQ=60 on all reads means it is not an MQ0/misalignment-style artifact; the error pattern looks sequencing/context-driven rather than mapping-driven.\n\nStep 6 - Fragment provenance: 4 distinct start positions within a 13bp window (150918384-397), 0 duplicates, 4 proper pairs. So this is not an duplicate/overlap stack; it is 4 independent molecules. For a systematic, context-specific sequencing error (same strand, same end-zone, same cycle neighborhood), 4 independent reads can still fail identically, so this mitigation is weak.\n\nStep 7 - Normal: 0/93 alt reads, all ref, MQ 60. Zero normal support satisfies the somatic requirement only weakly: at a true tumor VAF of 2.4%, expected normal count is ~93*0.024 \u2248 2.2 reads, so P(0 normal alt | truly somatic at this VAF) \u2248 (0.976)^93 \u2248 10%. Thus the empty normal neither rescues nor condemns the call. Note a systematic error present in the tumor library need not reproduce in the normal library at all.\n\nStep 8 - Synthesis: the profile - mono-strand support (4/0, p=0.027), half the support at BQ=11 (mean 16.5 vs 40.2), 100% of alt reads in the end-proximal 30bp zone, elevated NM (2-4), a residual third-base read, and just 4 supporting fragments - is the classic low-level noise/error pattern. A real subclonal SNV would typically show reverse-strand support and higher-quality alt bases across its reads. Integrating everything, systematic sequencing error is markedly more probable than a true A>T somatic event; residual uncertainty is mainly because n=4 is small and a minority of real low-VAF calls can look like this by chance. Verdict: artifact, p_real ~0.20, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0322",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 4 fwd / 0 rev vs ref 65/99 (Fisher p=0.027)",
+   "alt BQ mean 16.5 vs ref 40.2, with 2/4 alt reads at BQ=11",
+   "4/4 alt reads within 30bp of a read end (19-27bp)",
+   "alt reads carry extra mismatches (NM 2-4, mean 3)",
+   "only 4/169 tumor reads (VAF 0.0238) support T; normal alt=0/93"
+  ],
+  "justification": "Only 4/169 tumor reads (VAF 2.4%) support A>T, and the support carries multiple artifact signatures: all 4 alt reads are forward-strand while ref reads split 65/99 (Fisher p=0.027); alt base qualities are poor (mean 16.5 vs ref 40.2, 2/4 reads at BQ=11); every alt read lies in the 30bp end zone (19-27bp from an end), though none within 5bp; alt reads carry extra mismatches (NM 2-4) and 1 non-ref/non-alt base flags local noise. Mitigating: MQ=60 throughout, 4 distinct fragments, no soft-clips/duplicates, and 0/93 normal support. Net: strand-biased, low-quality, end-proximal minority support is best explained as systematic sequencing error, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 169,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 164,
+   "tumor_other_base_reads": 1,
+   "tumor_vaf": 0.0238,
+   "normal_depth_primary": 93,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 65,
+   "ref_strand_rev": 99,
+   "strand_bias_fisher_p": 0.027,
+   "alt_base_quality_mean": 16.5,
+   "alt_base_quality_min": 11,
+   "ref_base_quality_mean": 40.16,
+   "alt_reads_bq_below20": 2,
+   "alt_mapping_quality_mean": 60,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_end_mean": 22.75,
+   "alt_dist_to_end_min": 19,
+   "alt_dist_to_end_max": 27,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3,
+   "alt_nm_range": "2-4",
+   "alt_soft_clipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 4
+  }
+ }
+}

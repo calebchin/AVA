@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Baseline counts: tumor 105x with 7 alt reads (VAF 6.7%); normal 70x with 1 alt read (1.4%). A subclonal ~7% somatic SNV is a plausible hypothesis a priori, but 7 alt reads is thin support, and per instructions the absence of artifact signatures at low alt counts is not positive evidence. I therefore hunt for POSITIVE artifact signatures.\n\nStep 2 - Mapping quality (decisive axis): the 7 tumor alt reads carry MQ 33,27,27,27,27,0,0 (mean 20.1, median 27, max 33), with 2/7 reads at MQ=0, while the 98 ref reads at the same base have mean 36.8 / median 40. A true heterozygous SNV alters one base and cannot systematically drive carrier reads to lower mapping confidence; sampling 7 reads, all <=33 with two at MQ0, from the ref MQ distribution is extremely improbable. The alt reads are therefore a distinct, poorly-anchored read population - the hallmark of misalignment (paralog/repeat/mappability artifact) rather than true allele carriers. The locus itself is alignment-hostile: ref coverage is reverse-skewed (27 fwd / 71 rev) and even ref reads touch MQ0.\n\nStep 3 - Strand: all 7 tumor alt reads are reverse-strand (0 forward) despite 27 forward ref reads; if real at 6.7% VAF, ~2 forward alt reads would be expected. The report's Fisher p=0.1864 is non-significant only because the locus itself is reverse-skewed, so I treat this as a moderate negative - but the normal's lone alt read is ALSO reverse-strand, giving an 8/8 reverse-strand pattern across both samples, consistent with orientation-specific misalignment.\n\nStep 4 - Read position: 6/7 alt reads (85.7%) have the variant within 30bp of a read end (min 8bp; 0 within 5bp). Not terminal clustering, but all support hugs read ends - typical of short, weakly anchored alignments.\n\nStep 5 - Mismatch burden: every alt read has NM>=2 (mean 2.43, range 2-3); no alt read is clean. The normal altr read also has NM=3. This reinforces systematic misalignment rather than clean single-base differences.\n\nStep 6 - Fragment independence: 7 alt reads from 7 distinct start positions, proper pairs, 0 duplicates/secondary/supplementary, 0 soft-clips. This rules out a duplicate/PCR stack and even adapter-edge effects, but 7 independent molecules can still share one systematic mapping error.\n\nStep 7 - Base quality: alt BQ median 42, min 37 - the A bases are confidently called within the molecules that landed here; but with low-MQ reverse-strand provenance, those molecules are most plausibly real reads from elsewhere (paralog) mislocated to this site.\n\nStep 8 - Normal: 1/70 alt (1.4%) is far below germline expectation (~35 reads), so not germline; but a reverse-strand alt echo at this locus in the normal matches the same artifact mechanism (a phred-42 error on one NM=3 read is also within random-error range). Tumor-vs-normal specificity of 7/105 vs 1/70 alone would be compatible with somatic, so this is not the driving feature.\n\nStep 9 - Integration: a real ~7% VAF SNV fails the expected profile on every read-level axis simultaneously: alt MQ should mirror ref (median 40) but shows median 27 / max 33 / 2 MQ0; both strands should be represented but 0/7 are forward; bases should scatter along reads but 85.7% sit within 30bp of an end; some alt reads should be clean (NM 0-1) but all are NM>=2. The artifact narrative coheres as one mechanism (misaligned reverse-strand, low-MQ, end-proximal, multi-mismatch reads) and explains the normal echo. Mitigants - BQ>=37, 7 unique fragment starts, no soft clips, non-significant Fisher p - are characteristic of the paralog-artifact mode too and cannot rescue the MQ deficit.\n\nConclusion: artifact. Residual uncertainty from small alt count and lack of an explicit repeat/paralog annotation in the report; p_real ~0.10, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0118",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt MQ median 27, max 33, with 2/7 reads at MQ=0 vs ref MQ median 40",
+   "0/7 tumor alt reads on forward strand (27 forward ref reads present)",
+   "6/7 (0.857) alt bases within 30bp of a read end (min 8bp)",
+   "NM>=2 on all 7 tumor alt reads (mean 2.43; none clean)",
+   "normal alt=1/70 (VAF 0.0143), one reverse-strand read with NM=3"
+  ],
+  "justification": "Seven tumor alt reads look like a misalignment cohort, not true carriers: MQ median 27 and max 33 with 2/7 reads at MQ=0, versus ref median 40 - a one-base change cannot systematically unmap carrier reads. All 7 alt reads are reverse-strand (expected ~2 forward among 27 fwd ref reads), every alt read has NM>=2 (mean 2.43), and 6/7 (85.7%) sit within 30bp of a read end - a coherent paralog/mapping-error signature. The normal carries one alt read (1/70, 1.4%, reverse-strand, NM=3), too rare for germline and matching the same artifact pattern. High BQ (min 37) and 7 unique fragment starts are real molecules, but mis-anchored ones.",
+  "key_features": {
+   "tumor_depth": 105,
+   "tumor_alt_reads": 7,
+   "tumor_VAF": 0.0667,
+   "normal_depth": 70,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0143,
+   "alt_strand_fwd_rev": "0/7",
+   "ref_strand_fwd_rev": "27/71",
+   "fisher_strand_p": 0.1864,
+   "alt_BQ_mean": 41.29,
+   "alt_BQ_min": 37,
+   "alt_BQ_lt20_reads": 0,
+   "alt_MQ_mean": 20.14,
+   "alt_MQ_median": 27,
+   "alt_MQ_max": 33,
+   "alt_MQ0_reads": 2,
+   "alt_MQ_lt20_reads": 2,
+   "ref_MQ_median": 40,
+   "alt_dist_to_end_mean": 20.86,
+   "alt_dist_to_end_min": 8,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 0.857,
+   "alt_NM_mean": 2.43,
+   "alt_NM_min": 2,
+   "alt_softclip_len_max": 0,
+   "alt_unique_fragment_starts": 7,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_alt_MQ": 40,
+   "normal_alt_NM": 3,
+   "normal_alt_dist_to_end": 10,
+   "normal_alt_strand": "-"
+  }
+ }
+}

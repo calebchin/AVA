@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 \u2014 baseline: tumor depth 81 primary, ref 76 / alt 5, VAF 0.0617; normal depth 59, alt 0 (VAF 0). The candidate is low-support in tumor and absent in the matched normal. Step 2 \u2014 germline/shared: a heterozygous germline allele would give ~50% alt (~29 reads) in the normal; 0/59 rules that out, though a very low-level shared/mosaic signal cannot be fully excluded at this depth (~5% upper bound). Step 3 \u2014 mapping artifacts: completely clean. All alt reads MQ=60 (no MQ0, none <20), NM=1 on every alt read (the variant is the only mismatch), zero soft clips. Misalignment/mappability artifacts are effectively excluded. Step 4 \u2014 duplicate-stack artifacts: 5 alt reads from 5 distinct fragment starts (frac=1), proper pairs, only 1 duplicate flag; no stacked support from few molecules. Step 5 \u2014 random sequencing error: alt base qualities are high (mean 40, median 42, min 32; none <20); five independent, distinct molecules all showing the same alt at such qualities is implausible under random noise, so any artifact would have to be systematic (context/chemistry/prep-damage/late-cycle), not stochastic. Step 6 \u2014 systematic-artifact signatures ARE present. (a) Orientation: all 5 alt reads are reverse (0 forward), while ref reads are 33 fwd / 43 rev (56.6% reverse). Under a real, strand-random allele, 5/5 reverse has probability ~0.57^5 \u2248 6%. The Fisher p (0.076) cannot reach 0.05 at n=5, but the point estimate is wholly one-sided. (b) End-localization: distances to nearest read end = 1, 7, 20, 27, 74; reads are \u2265~150bp (one read sits 74bp from the end), so end distance \u2248 Uniform[0,75] for a true allele, making P(\u226430) \u2248 0.4; observed 4/5 within 30bp (0.8), including one alt base literally 1bp from a read end \u2014 and that terminal read also has the reduced BQ=32 rather than 42. Molecular center-bias (mate overlap) would if anything push distances larger, so the observed end-lean is against real. This single-orientation + terminal-concentrated pattern is the classic signature of a prep/late-cycle systematic error on a set of damaged or similarly processed molecules. Step 7 \u2014 real-side counterweights: the one read with end-distance 74 (mid-read, BQ 42, NM 1, MQ 60) is hard to explain by a pure terminal artifact; support spans 5 distinct fragments, so it is not one clonal molecule; qualities and mapping are flawless; and 0/59 alt in normal is consistent with somatic \u2014 though a tumor-library-specific artifact (e.g., damage, degraded-input bias) also leaves the normal clean, so the normal does not discriminate strongly here. If real, this is a ~6% VAF subclonal SNV. Step 8 \u2014 integration: two semi-independent, individually ns features \u2014 complete one-strand support (~6% under real) and 80% end-proximal placement including a 1bp-terminal read (~1-9% under real) \u2014 jointly depress the real hypothesis by roughly 50-100x, while the pristine BQ/MQ/NM metrics do NOT discriminate a real SNV from a high-quality systematic artifact (damage/context errors are also high-BQ, high-MQ, low-NM). Per the stated caution, at n=5 alt reads the clean QC profile is not positive evidence of reality, and there are actual (if individually borderline) artifact signatures here. Verdict: ARTIFACT; residual probability retained for the mid-read clean molecule and perfect fragment diversity gives p_real \u2248 0.28, medium confidence. In practice this call would be rejected under strand-bias/end-distance filters or sent for orthogonal validation rather than reported.",
+ "verdict_object": {
+  "variant_id": "VAR0099",
+  "verdict": "artifact",
+  "p_real": 0.28,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads 0 fwd / 5 rev: 100% single-strand support",
+   "4/5 alt reads within 30bp of a read end (frac=0.8)",
+   "1 alt read with variant base 1bp from read end (BQ=32)",
+   "total alt support only 5/81 reads (VAF=0.0617)",
+   "normal alt 0/59; alt side clean: 5 distinct fragments, MQ=60, NM=1, no softclips"
+  ],
+  "justification": "All 5 alt reads (VAF 0.0617) are on the reverse strand only, with 4/5 within 30bp of a read end and one alt base at 1bp from the terminus \u2014 the single-orientation, end-clustered pattern typical of systematic prep/late-cycle artifacts, not of real alleles. The ns Fisher p (0.076) offers no protection at n=5. Clean QC (MQ=60, alt BQ mean 40, NM=1, no softclips, 5 distinct fragment starts, 0/59 in normal) excludes misalignment and duplicate-stack artifacts and is why p_real stays ~0.3, but such metrics also fit high-quality damage/context errors. The one mid-read molecule (end=74, BQ=42) is the main pro-real counterweight. Net: judge artifact; orthogonal validation needed to overturn.",
+  "key_features": {
+   "tumor_depth_primary": 81,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0617,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 5,
+   "ref_strand_fwd_rev": "33/43",
+   "strand_bias_fisher_p": 0.076,
+   "alt_dist_end_min": 1,
+   "alt_dist_end_mean": 25.8,
+   "alt_within_5bp_count": 1,
+   "alt_within_5bp_frac": 0.2,
+   "alt_within_30bp_count": 4,
+   "alt_within_30bp_frac": 0.8,
+   "alt_bq_mean": 40,
+   "alt_bq_min": 32,
+   "alt_bq_below20": 0,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_nm_max": 1,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_distinct_fragment_start_frac": 1,
+   "alt_duplicate_flagged": 1,
+   "normal_depth_primary": 59,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

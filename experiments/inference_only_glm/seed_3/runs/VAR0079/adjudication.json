@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Frame the problem: tumor depth 59 with only 3 alt reads (VAF 0.0508). This is the very-low-alt-count regime, so I must infer support not from absence of artifacts but from positive read quality, and I must treat weak statistical tests as underpowered.\n\nStep 2 - Germline check: normal has 54x depth and 0 alt reads, so a germline het (~50% in both samples) is excluded. But with tumor VAF only ~5%, normal absence is expected for BOTH a true subclonal somatic SNV and a tumor-only technical artifact; it therefore carries almost no discriminating weight here (0/54 only excludes normal VAF above ~5.6%).\n\nStep 3 - Base quality, the decisive axis: alt BQ mean 18, median 11; 2 of 3 alt reads have BQ<20 (both BQ=11), versus ref reads with median 42. A Q11 base has ~8% error rate, so a true G at those positions would be miscalled as T with roughly 2-3% probability each. The two BQ=11 alt calls are far more plausibly spontaneous errors than evidence of a real T allele. Ref reads at this same site include at least one BQ=11 base called G, confirming error-prone bases occur here. Only one alt read (BQ=32) is trustworthy on base quality.\n\nStep 4 - Strand: alt is 3/0 (all forward), zero reverse support. The Fisher p=0.5459 is not significant, but at n=3 that test has almost no power; ref strand split is 35/21, so all-alt-forward is disproportionately one-stranded even relative to the reference skew. Qualitative strand-bias flag, not proof.\n\nStep 5 - Position in read: distances to nearest end are 1, 23, 25. One alt read has the variant 1 bp from the read end (within-5bp fraction 0.333) - the classic end-error pattern - and 3/3 alt bases fall within the outer 30 bp (SOP threshold) of a read. Notably, the end-dist=1 read is also the BQ=11, NM=1 read: it would be dismissed on its own.\n\nStep 6 - Mismatch burden: alt NM values are 1, 3, 4 (mean 2.667, median 3). All three alt reads carry extra mismatches, suggesting local misalignment/sequence context trouble; ref reads show no such signal reported. Importantly, there is NO alt read that is simultaneously clean: the best-BQ read (32) has NM=4; the lowest-NM read has BQ=11 and sits 1 bp from the read end.\n\nStep 7 - Alignment and fragment-level checks (these favor 'not a crude artifact'): alt MQ all 60, alt MQ0=0, soft clips 0, duplicates 0, secondary/supplementary 0, 3 distinct fragment start positions (frac 1.0), proper pairs. So this is NOT a duplicate stack or an MQ0/misalignment-mapping artifact.\n\nStep 8 - Quantitative sanity check: if this were a true ~5% subclonal allele, the alt-base BQ distribution should mirror the ref distribution (median ~42); observed alt median is 11. Expected independent high-quality support at VAF 5% over 59x would be ~3 reads; instead the effective credible support collapses to ~1 read (the BQ=32, NM=4 read), with the other two best explained as Q11 errors.\n\nStep 9 - Synthesis: strong artifact signatures (2/3 low BQ, one end-clustered call, all-forward strand, elevated NM) outweigh the neutral/positive features (high MQ, no clipping, distinct fragments, normal absence). Small counts cap certainty - a true very-low-VAF subclonal variant carried mostly by the single BQ=32 read cannot be fully excluded - so I set p_real low (~0.2) rather than near zero. Verdict: artifact, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0079",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt BQ median 11 vs ref median 42; 2/3 alt reads BQ=11 (<20)",
+   "1/3 alt reads have variant 1 bp from read end (within-5bp frac 0.333)",
+   "alt strand 3/0 all forward with no reverse support (Fisher p=0.5459 underpowered at n=3)",
+   "alt NM median 3, max 4 - all 3 alt reads mismatch-laden; best read (BQ=32) has NM=4",
+   "effective credible alt support collapses to ~1 read at tumor depth 59 (VAF 0.0508)"
+  ],
+  "justification": "Only 3 alt reads (VAF 5.1%). Two carry BQ=11 (ref median 42; alt BQ<20 count = 2): Q11 bases misread as T with a few percent probability each, so the T calls likely stem from sequencing error. One of those sits 1 bp from a read end; all 3 alt bases fall within 30 bp of an end, and all 3 reads are forward-strand (Fisher p=0.55 is underpowered at n=3). Alt NM is elevated (median 3, max 4). Counterpoints - MQ 60 throughout, no soft clips, 3 distinct fragment starts, normal 0 alt/54x - argue against a mapping or duplicate artifact but cannot rescue two low-quality base calls. Effective credible support is ~1 read. Verdict: technical artifact.",
+  "key_features": {
+   "tumor_depth": 59,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0508,
+   "alt_fwd": 3,
+   "alt_rev": 0,
+   "strand_bias_fisher_p": 0.5459,
+   "alt_bq_mean": 18,
+   "alt_bq_median": 11,
+   "ref_bq_median": 42,
+   "alt_reads_bq_lt20": 2,
+   "alt_mq_min": 60,
+   "alt_mq0": 0,
+   "alt_dist_to_end_min": 1,
+   "alt_within_5bp": 1,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.667,
+   "alt_nm_median": 3,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 54,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

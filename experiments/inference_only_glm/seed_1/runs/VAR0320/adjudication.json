@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 - Establish support level. Tumor: primary depth 155 at chr16:19289714, ref=154, alt=1, other=0 -> VAF=0.0065. The ENTIRE alt evidence is a single read. Normal: depth 72, ref=72, alt=0.\n\nStep 2 - Germline/shared check. A germline het/hom C>T would be strongly present in the matched normal; normal shows 0 alt reads (0/72), so germline/shared signal is excluded. But at depth 72, a true ~0.65% allele is expected in only ~0.5 normal reads anyway, so 'absent in normal' is expected for BOTH a real ultra-low-VAF somatic allele and a sporadic tumor-only error - it does not discriminate between them.\n\nStep 3 - Screening the alt read for classic artifact signatures. Favorable: BQ=42 (top of scale, no BQ<20), MQ=60 (no MQ0, no MQ<20), soft-clip 0 bp, not duplicate/secondary/supplementary, unique fragment start (19289677), proper pair. So blatant low-base-quality errors, MQ0 mis-mapping, soft-clip-mediated misalignment, and duplicate-stack pileups are excluded.\n\nStep 4 - Features unfavorable to 'real'. (a) One read cannot demonstrate strand concordance: alt fwd/rev = 1/0; the Fisher p=1 is uninformative at n=1, NOT evidence of balanced strands. (b) Position in read: distance to nearest read end = 16 bp - it passes the strict 5 bp test but sits inside the 30 bp SOP end-proximity window; end-region misincorporation cannot be excluded. (c) NM=4 on the lone alt read - a moderately noisy read; the read's mapped span appears short (~54 bp from start 19289677 plus 16 bp past the variant), so 4 mismatches is a substantial fraction and marks this as a non-pristine alignment. (d) Fragment independence: exactly 1 distinct alt fragment start (trivial at n=1) - no corroborating independent molecules.\n\nStep 5 - Error-rate/prior reasoning. Nominal Q42 implies ~6e-5/base, predicting ~0.01 random errors at this exact base across 155 reads; but Q scores systematically under-estimate context- and cycle-dependent errors, and C>T is the most common sporadic misincorporation class. Empirically, isolated one-read 'variants' at VAF<1% in 100-200x short-read data are overwhelmingly errors. The prior for a real somatic SNV at any specific base is itself very low (even high tumor burden ~1e-6..1e-5 SNVs/base), and one non-prejudicial read cannot overcome that prior.\n\nStep 6 - Integration. The single read is clean in coarse QC terms, but the only statistically meaningful fact is one observation at 0.65% VAF. Per the governing principle that absence of visible artifact signatures at very low alt counts is not positive evidence of a real variant, the evidence defaults to artifact class (likely context/sequencing misincorporation; definitely not germline given normal 0/72).\n\nVerdict: artifact. p_real ~0.15 - a real, very-low-VAF subclonal SNV cannot be strictly excluded from one read, so residual probability is small but nonzero. Confidence medium: the reject decision is robust by read-level standards, but n=1 leaves irreducible uncertainty.",
+ "verdict_object": {
+  "variant_id": "VAR0320",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "1 alt read at tumor depth 155 (VAF=0.0065)",
+   "alt strands fwd/rev = 1/0 (no concordance demonstrable)",
+   "lone alt read NM=4 (elevated mismatch burden)",
+   "alt base 16 bp from read end, within 30 bp SOP end-proximity window",
+   "only 1 distinct alt fragment start (n=1)"
+  ],
+  "justification": "A single alt read out of 155 (VAF 0.0065) is below the level at which read-level evidence can establish a real variant: one read cannot show strand concordance (fwd/rev = 1/0), fragment independence (1 distinct start), or position spread. The lone read is moderately noisy (NM = 4) and lies 16 bp from its read end, inside the 30 bp SOP end-proximity window. BQ = 42, MQ = 60, no soft clips, no duplicates exclude coarse quality/mapping/duplicate artifacts, but systematic C>T misincorporations typically carry high base qualities too. Normal alt = 0/72 excludes germline yet does not discriminate real vs error at <1% VAF. At n = 1, absence of artifact signatures is not positive evidence - reject as artifact.",
+  "key_features": {
+   "tumor_depth_primary": 155,
+   "tumor_ref_reads": 154,
+   "tumor_alt_reads": 1,
+   "tumor_vaf": 0.0065,
+   "alt_strand_fwd": 1,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 1.0,
+   "alt_base_quality": 42,
+   "ref_mean_base_quality": 40.1,
+   "alt_mapping_quality": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_nearest_end_bp": 16,
+   "alt_within_5bp_end": 0,
+   "alt_within_30bp_end": 1,
+   "alt_nm_mismatches": 4,
+   "alt_softclip_bp": 0,
+   "alt_distinct_fragment_starts": 1,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 72,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

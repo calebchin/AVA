@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 - Evidence scale. Tumor: depth 61, alt=3 ref=58, VAF=0.0492. A true ~5% subclone would yield ~3 reads at this depth, so the read count alone is compatible with either a real low-VAF event or noise. Critically, there are only 2 distinct fragment start positions among the 3 alt reads (frac 0.667); two reads share start 115405481, so the call rests on roughly 2 independent molecules. Per the stated rule, at very low alt counts a silence of artifact signatures would not be positive evidence - and here I actually see several mild artifact signatures rather than silence.\n\nStep 2 - Strand. Alt is 3/0 fwd/rev vs ref 22/36 (fwd fraction 0.38). If alt reads sampled the ref strand mix, P(all three forward) = 0.38^3 = 0.055; Fisher p = 0.06391. Not formally significant, but a ~1-in-18 directional skew. With n=3 this cannot convict alone, but it adds to a clumpy pattern.\n\nStep 3 - Base quality. Alt BQ values are 32, 32, 11 (mean 25, median 32) vs ref mean 41.31, median 42. The BQ=11 base (~7% error probability) is the weakest vote and sits 14bp from its read end - classic error-prone tail territory. The two BQ=32 votes are acceptable but 10 points below typical ref bases, and one of them comes from a read with NM=4 (alt NM median 1, max 4), i.e., a read already carrying extra mismatches.\n\nStep 4 - Position in read. Distances to nearest end: 14, 14, 23. None within 5bp (good), but all 3 fall in the 30bp SOP end-zone (frac=1.0). Mild end-proximity alone is not damning, but two reads share BOTH a start (115405481) and the same 14bp offset, which suggests a fragment-boundary/cycle-correlated effect rather than independent sampling.\n\nStep 5 - Alignment hygiene. Clean: alt MQ all 60, alt MQ0=0, alt MQ<20=0, soft-clip total 0, duplicate=0, secondary/supplementary=0. No misalignment-driven artifact signature; the single NM=4 read is the only alignment noise.\n\nStep 6 - Normal. Depth 75, alt=0, VAF=0 with healthy ref bases. This excludes germline/shared signal, but it does NOT exclude a tumor-side sequencing error, which would equally be absent from the normal.\n\nStep 7 - Integration. Real-side: normal clean (0/75), uniform MQ60, two BQ=32 votes, strand-bias Fisher p=0.064 not significant. Artifact-side: (a) effective independent support of only ~2 molecules, with 2/3 reads sharing a start (clumping/correlation); (b) 3/0 strand skew (p=0.064, ~1-in-18); (c) alt BQ degraded vs ref (mean 25 vs 41.31) including one BQ=11 tail base; (d) all 3 alt bases within 30bp of a read end (14-23bp); (e) one read NM=4; (f) VAF 4.9% sits in the noise/low-heterogeneity zone. If the two same-start reads represent one effective molecule (unmarked duplicate or correlated error at a consistent fragment boundary/cycle), the call reduces to roughly one clean independent vote (BQ=32, NM=1, 23bp from end) plus one BQ=11 tail vote - barely distinguishable from a chance base error.\n\nDecision. No single smoking gun (no MQ0, no soft clips, no flagged duplicates, Fisher not significant), so the call is close; but every mildly concerning feature - strand, fragment clumping, end-proximity, one poor-quality base, one noisy read - points the same direction, while the strongest real-side evidence is a single clean independent molecule. Weighting the very low alt support cautiously as instructed, I call ARTIFACT with p_real ~0.30 and low confidence: a true ~5% subclonal SNV would present similarly thin evidence, so this verdict could be wrong, but the balance of read-level evidence favors technical error.",
+ "verdict_object": {
+  "variant_id": "VAR0128",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "alt strand 3/0 fwd/rev vs ref 22/36 (Fisher p=0.064): all 3 alt reads forward",
+   "only 2 distinct alt fragment starts among 3 alt reads (two share start 115405481)",
+   "alt BQ mean 25, min 11 vs ref mean 41.3 (1 alt read BQ<20)",
+   "all 3 alt bases within 30bp of read end (dist 14-23bp); none within 5bp",
+   "tumor VAF 0.0492 (3 alt/61); one alt read has NM=4"
+  ],
+  "justification": "Alt support is minimal: 3 reads at VAF 4.9% from only 2 distinct fragment starts (two reads share start 115405481), so the call rests on ~2 molecules. All 3 alt reads are forward-strand (3/0 vs ref 22/36; Fisher p=0.064). Alt base quality is degraded vs ref (mean 25, min 11 vs mean 41.3), and one alt read has NM=4. Every alt base lies within 30bp of a read end (14-23bp). MQ=60, no soft clips/duplicates, and normal alt=0/75 rule out misalignment and germline but not tumor-side error. Mild but directionally consistent artifact signatures on such limited, clumpy support tilt me to artifact.",
+  "key_features": {
+   "tumor_depth": 61,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0492,
+   "distinct_alt_fragment_starts": 2,
+   "distinct_fragment_start_fraction": 0.667,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 22,
+   "ref_strand_rev": 36,
+   "strand_bias_fisher_p": 0.06391,
+   "alt_BQ_mean": 25,
+   "alt_BQ_min": 11,
+   "ref_BQ_mean": 41.31,
+   "alt_reads_BQ_below20": 1,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 14,
+   "alt_dist_to_end_max": 23,
+   "alt_reads_within_30bp_of_end": 3,
+   "alt_reads_within_5bp_of_end": 0,
+   "alt_NM_median": 1,
+   "alt_NM_max": 4,
+   "alt_softclip_total": 0,
+   "alt_duplicate_count": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

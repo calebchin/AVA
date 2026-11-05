@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Locus support: Tumor depth 64 with 4 alt G>T reads (VAF 6.25%); normal depth 72 with 0 alt reads. The normal is clean at this depth, so this is not a germline/shared signal, but 4 alt reads is a very small evidentiary base - per the instructions, I must not treat 'no visible artifact' as positive evidence, and here artifact signatures ARE visible.\n\nStep 2 - Base quality (strongest negative): all 4 alt bases have BQ=11 (mean=median=min=max=11), i.e. 4/4 alt reads have BQ<20, while the 60 ref bases average BQ 40.25 (median 42, min 22). The sequencer itself has very low confidence in exactly the bases supporting the variant (BQ11 ~ ~8% per-base error probability). Real tumor variants almost always carry alt base qualities comparable to surrounding ref bases; this uniform BQ11 is a classic error-prone-context pattern.\n\nStep 3 - Strand: all 4 alt reads are forward (4/0) while ref is near-balanced (35/25). The Fisher p=0.149 is not significant, but with n=4 the test is underpowered; 100% single-strand support adds to the artifact concern. Combined with G>T (a common directional-error signature), this is consistent with a strand/chemistry-linked artifact, though I weigh it as supportive, not decisive, since 4 independent fragments could by chance all be forward (P ~ 0.1-0.15 under the ref strand distribution).\n\nStep 4 - Position in read: alt bases are 12-24bp from read ends (mean 18). None fall within the strict 5bp window, so this is NOT extreme end-clustering, but 4/4 fall within the 30bp SOP window - mild localization toward the lower-quality read flanks, mildly pro-artifact.\n\nStep 5 - Alignment quality of alt reads: mapping quality is mostly fine (three reads MQ60, one MQ37; no MQ0, none MQ<20) and there are zero soft-clipped alt reads with 0 clipping length, arguing against gross misalignment. However, per-read NM is elevated on every alt read (mean 3.25, range 3-4), meaning each alt carrier already carries 3-4 other mismatches - error-prone or locally divergent reads, one of whose extra errors could be the observed G>T. Elevated NM with fine MQ points away from a mapping artifact but toward a sequencing-error-rich read subset.\n\nStep 6 - Fragment independence: 4 distinct start positions (108864447/451/469/480), duplicates=0, secondary/supplementary=0, proper-pair 3/4. So this is not a duplicate/PCR stack; the observations are technically independent. That independence helps a real-variant case in principle, but it means 4 independent fragments all show the same poor-quality, single-strand, mismatch-heavy profile - a coherent error process rather than a duplicate artifact.\n\nStep 7 - Normal comparison: 0/72 alt in the normal. Upper ~95% binomial bound at 0/72 is roughly 3/72 ~ 4.2%, essentially at the tumor VAF of 6.25%; so normal absence is consistent with, but does not positively establish, a true low-VAF somatic variant.\n\nStep 8 - Synthesis: Points for real: absent in normal (72x), 4 distinct fragments, no duplicates/soft-clips, MQ acceptable, no reads within 5bp of ends. Points for artifact: alt BQ uniformly 11 (4/4 below 20) vs ref median 42; 100% forward-strand support (4/0) against balanced ref (35/25); NM 3-4 on all 4 alt reads; 4/4 reads within 30bp of an end; and extremely low alt count (n=4, VAF 6.25%) where such signatures carry extra weight. The concordant low-BQ + single-strand + high-NM + end-flank pattern is the hallmark of a technical/strand-linked error, and the quality evidence directly contradicts what a genuine variant's reads look like. Verdict: artifact. Residual doubt from the clean normal and fragment independence keeps p_real above zero (\u22480.15-0.20); confidence medium given the concordant but small-n signatures.",
+ "verdict_object": {
+  "variant_id": "VAR0092",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt BQ=11 on all 4 reads (4/4 BQ<20; ref median BQ=42)",
+   "alt strand 4/0 all-forward vs balanced ref 35/25",
+   "alt per-read NM=3-4 on all 4 alt reads",
+   "4/4 alt reads within 30bp of read end (12-24bp, mean 18)",
+   "tumor alt n=4 (VAF 6.25%) with normal alt 0/72"
+  ],
+  "justification": "Only 4 alt reads (VAF 6.25%), so 0/72 in the normal cannot confirm a ~6% variant (binomial upper bound ~4-5%). The alt evidence itself is poor: all 4 alt bases have BQ=11 (4/4 below 20) versus ref median 42; all 4 are forward-strand (4/0) against balanced ref (35/25); every alt read carries NM=3-4; and all 4 sit 12-24bp from read ends. No soft-clips, MQ mostly 60, and 4 distinct fragment starts argue against duplicate/GC-bias stacking, but the concordant low-BQ, single-strand, mismatch-heavy pattern is the classic signature of a strand-linked sequencing error, not a true low-VAF SNV. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 64,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 60,
+   "tumor_VAF": 0.0625,
+   "normal_depth_primary": 72,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0,
+   "alt_base_quality_mean": 11,
+   "alt_base_quality_median": 11,
+   "alt_reads_BQ_lt20": 4,
+   "ref_base_quality_mean": 40.25,
+   "ref_base_quality_median": 42,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 35,
+   "ref_strand_rev": 25,
+   "strand_bias_fisher_p": 0.1494,
+   "alt_mapping_quality_min": 37,
+   "alt_mapping_quality_mean": 54.25,
+   "alt_MQ0": 0,
+   "alt_NM_min": 3,
+   "alt_NM_max": 4,
+   "alt_NM_mean": 3.25,
+   "alt_softclipped_reads": 0,
+   "alt_dist_to_end_min": 12,
+   "alt_dist_to_end_mean": 18,
+   "alt_dist_to_end_max": 24,
+   "alt_within_5bp_frac": 0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_distinct_fragments": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

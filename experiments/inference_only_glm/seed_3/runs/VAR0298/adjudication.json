@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of the alt evidence: chr15:29529272 T>G is supported by only 2 non-reference reads out of 35 in the tumor (VAF=0.0571) and 0/42 in the matched normal. At 2 alt reads, every population-level QC metric (strand bias, fragment diversity, end-distribution) has near-zero statistical power, so the verdict must come from a per-read audit of those 2 reads.\n\nSTEP 2 - Per-read audit (decisive):\n- Alt read 1: reverse strand, fragment start 29529218, BQ=37, MQ=40, alt base only 2bp from a read end (inside the strict 5bp end-window), NM=8, no soft-clip. NM=8 means the read disagrees with the reference at 8 positions; a 'variant' embedded in such a heavily mismatched read, and 2bp from the read end, is the classic pattern of a misaligned or degraded read. MQ=40 vs the ref median of 60 adds mild doubt.\n- Alt read 2: forward strand, start 29529256, BQ=11, MQ=60, 15bp from end, NM=1. Superficially clean (single mismatch) but the G call itself has BQ=11 (Phred 11 \u2248 8% error probability) - the worst base call at the site, far below the ref median BQ=42. Single isolated low-BQ calls are the archetypal source of one-read false positives.\nNet: there is NO clean alt read. One read is compromised by misalignment/end-proximity, the other by base-call quality. Two reads failing in DIFFERENT ways is exactly what two independent errors at a noisy position look like; reads from a genuine minor subclone usually resemble the surrounding ref reads.\n\nSTEP 3 - Site-level context: the 33 ref reads are strong (median BQ=42, MQ median 60, min 57) but include one BQ=11 base, and alt mean BQ (24) is far below ref mean (38.33). A same-position ref base at BQ=11 shows this site does generate erroneous calls. In the normal, 2 of 44 reads were excluded (primary=42 vs all=44), hinting site-level filtering/noise.\n\nSTEP 4 - Tests that carry any weight at n=2: no MQ0 alt reads (MQ 40/60), 2 distinct fragment start positions (not a duplicate stack), zero soft-clipping, no strand-bias signal (1 fwd/1 rev, Fisher p=1). These are mildly favorable but nearly uninformative at n=2 - a 1/1 strand split is a coin flip, and 2 reads from 2 start positions is the minimum possible diversity.\n\nSTEP 5 - Normal: alt 0/42, VAF=0. This is the strongest pro-real feature, but it barely discriminates here: if the clone were truly at 5.7% VAF, P(zero alt reads in 42 normal reads) = (1-0.057)^42 \u2248 9%; if the tumor alts are noise, the normal also most likely shows 0. The likelihood ratio is close to 1, so normal negativity cannot rescue two flawed tumor reads.\n\nSTEP 6 - Synthesis: per the low-count caveat, absence of artifact signatures would NOT suffice to call 'real' at n=2 - and here the artifact signatures are actually PRESENT on both (all) supporting reads. This is a technical artifact: one likely misalignment/end-derived base plus one likely base-calling error at an error-prone site. Residual probability that both reads come from a real subclone with coincidentally poor metrics sets p_real \u2248 0.2; confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0298",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support = 2/35 reads (VAF=0.0571)",
+   "alt read 1: NM=8 mismatches with alt base 2bp from read end (MQ=40)",
+   "alt read 2: alt-base BQ=11 vs ref-median BQ=42",
+   "normal alt=0/42 (~9% chance even for a true 5.7% VAF clone)",
+   "ref reads include BQ=11 at same site (error-prone position)"
+  ],
+  "justification": "Only 2/35 tumor reads (VAF 0.057) support T>G and neither is clean: read 1 (BQ 37, MQ 40) has NM=8 mismatches with the alt base 2bp from a read end (misalignment/end-error pattern); read 2 (MQ 60, NM 1) calls the alt at BQ=11 (~8% error) vs ref median BQ 42. At n=2 the 1fwd/1rev split (Fisher p=1) and 2 distinct starts are uninformative. Normal alt=0/42 occurs ~9% of the time even for a true 5.7% clone, so it barely discriminates. A ref base at BQ=11 marks an error-prone site. Both alt reads independently flawed -> sequencing/mapping noise, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 35,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0571,
+   "alt_strand_fwd_rev": [
+    1,
+    1
+   ],
+   "strand_bias_fisher_p": 1.0,
+   "alt_bq_mean": 24,
+   "alt_bq_min": 11,
+   "alt_bq_max": 37,
+   "ref_bq_mean": 38.33,
+   "ref_bq_median": 42,
+   "ref_bq_min": 11,
+   "alt_mq_mean": 50,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_end_distance_values": [
+    2,
+    15
+   ],
+   "alt_end_within_5bp_frac": 0.5,
+   "alt_end_within_30bp_frac": 1.0,
+   "alt_nm_values": [
+    8,
+    1
+   ],
+   "alt_softclip_total": 0,
+   "alt_distinct_start_positions": 2,
+   "alt_duplicates": 0,
+   "normal_depth": 42,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

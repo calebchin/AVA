@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the call. Tumor depth 63 with only 3 alt reads (VAF 0.0476). The entire judgment rests on 3 molecules, so per the task guidance the mere absence of artifact signatures carries almost no weight; I need positive indicators, and they are thin.\n\nStep 2 - Strand balance. All 3 alt reads are reverse strand (0 fwd / 3 rev) while ref reads split 36/24 (~60% forward). If alt reads sampled strands like ref reads, all-three-reverse happens with probability ~0.4^3 = 6.4%. The reported Fisher p=0.0737 is non-significant, but with n=3 the test is nearly powerless; the point pattern is what matters: 100% one-orientation support against a balanced ref background, and ZERO forward-strand corroboration - a primary hallmark the checklist expects for a real somatic call, and the most concerning feature here.\n\nStep 3 - Base qualities. Alt BQ 22/32/42 (median 32, mean 32 vs ref mean 40.2). None below 20, so no catastrophically bad base, but one of the three supporting molecules (BQ=22) is marginal and the alt mean sits well below ref.\n\nStep 4 - Mapping quality. Alt MQ 18/40/40 (mean 32.7 vs ref 57.5). One alt read falls below the common MQ 20 cutoff (MQ=18) while no ref read is that low (ref min 28). MQ0=0, so no unmappable evidence, but 1 of 3 total supporting molecules being questionably mapped is not trivial when the call is only 3 molecules.\n\nStep 5 - Position in read. Distance to nearest end 7/15/16 bp: none within the strict 5bp window, so not textbook terminal end-clipping, but all 3 fall within the 30bp SOP window (frac=1) - every alt base is in the error-prone distal region of its read.\n\nStep 6 - Mismatch burden and bookkeeping. NM 2/3/5: one read with NM=5 suggests local misalignment on that molecule. Soft-clips 0, duplicates 0, secondary/supplementary 0, all proper pairs. Alignment bookkeeping is clean.\n\nStep 7 - Fragment independence. 3 distinct start positions among 3 alt reads (starts 63614820/63614842/63614851) rules out a duplicate stack; these are independent molecules, the strongest pro-real feature. However, all three are reverse strand with starts clustered within ~32bp and the variant 7-16bp from a read end in each, i.e., all three molecules interrogate the same local context in the same orientation - a configuration where an orientation-restricted damage or context-specific read-end error can hit several independent molecules.\n\nStep 8 - Normal. 0 alt / 39. This decisively excludes a heterozygous germline variant (would expect ~19-20 alt reads). But for a ~5% low-level shared/mosaic signal, the chance of seeing zero alt reads in 39x is 0.95^39 ~ 13.5%, so the normal's cleanliness is weaker evidence than it first appears; it mainly establishes non-germline.\n\nStep 9 - Allele plausibility. A C>A transversion at 4.8% VAF with all-reverse support is compatible with an orientation-restricted technical artifact (oxidative-damage-type C>A/G>T in read space) or an isolated read-end error. No FFPE C>T signature is present, but nothing in the pileup positively marks this as a clean consensus event.\n\nStep 10 - Integration and decision. Pro-real: 3/3 distinct fragment starts, alt BQ median 32 (none <20), no soft-clip/dup/secondary burden, MQ0=0, 0/39 in normal (non-germline). Pro-artifact: 0/3 forward-strand support (~6% likelihood under ref strand balance), entire call on 3 reads at 4.8% VAF, 1/3 alt reads with MQ=18 and NM=5, 1/3 with BQ=22, 100% of alt bases within 30bp of a read end (min 7bp), alt MQ mean 32.7 vs ref 57.5. Multiple independent quality axes each carry a mild-to-moderate negative while the only strong positives amount to absence of further problems - exactly the profile the instructions warn about at low alt counts. A genuine ~5% clone sampled 3 times would more likely contribute at least one forward read, and losing one of three supports to sub-threshold MQ erodes the call to roughly two solid molecules. I therefore call ARTIFACT at p_real ~0.30; the fragment independence and the non-significant strand test leave a material minority chance it is real, hence medium confidence rather than high.",
+ "verdict_object": {
+  "variant_id": "VAR0059",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt strand 0 fwd / 3 rev (Fisher p=0.0737, n=3 underpowered)",
+   "tumor alt support only 3 reads of depth 63, VAF=0.0476",
+   "1/3 alt reads MQ=18 with NM=5; 1/3 alt BQ=22",
+   "all 3 alt bases within 30bp of a read end (min 7bp), 0 within 5bp",
+   "normal 0 alt / 39, but 0.95^39 ~ 13% power to detect a 5% signal"
+  ],
+  "justification": "Only 3 alt reads support this C>A (VAF 4.76%, depth 63), and all three are on the reverse strand (0 fwd vs a 36/24 ref split) - the look of an orientation-restricted error or damage event; with n=3 the Fisher p=0.074 is uninformative. Of the three supports, one is weak (MQ=18, NM=5) and one marginal (BQ=22); all three bases lie within 30bp of a read end (min 7bp). Mitigating: 3 distinct fragment starts, no dups/soft-clips/secondary records, and 0 alt reads in the normal (0/39) - but at 3 reads the absence of artifact signatures is not positive evidence, and a 39x normal only has ~13% power to see a 5% signal. Artifact.",
+  "key_features": {
+   "tumor_depth_primary": 63,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0476,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 3,
+   "strand_bias_fisher_p": 0.07366,
+   "alt_bq_mean": 32,
+   "alt_bq_median": 32,
+   "alt_bq_min": 22,
+   "alt_bq_below20": 0,
+   "alt_mq_mean": 32.67,
+   "alt_mq_median": 40,
+   "alt_mq_min": 18,
+   "alt_mq0": 0,
+   "alt_mq_below20": 1,
+   "alt_dist_to_end_min": 7,
+   "alt_dist_to_end_median": 15,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 3.33,
+   "alt_nm_max": 5,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_distinct_start_frac": 1.0,
+   "alt_dups_secondary_supplementary": 0,
+   "normal_depth": 39,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_power_detect_5pct": 0.135
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Frame the decision. Tumor: depth 49, ref 44 / alt 5, VAF 0.102. Normal: depth 25, alt 0. If this were a true germline het, P(0 alt reads in 25x) = 0.5^25 \u2248 3e-8, so germline is excluded. The live question is: real somatic vs tumor-restricted TECHNICAL artifact. Crucially, 'absent in normal' cannot separate these two \u2014 an artifact is also absent in the normal \u2014 so the normal's 0/25 adds no exculpatory weight here.\n\nSTEP 2 \u2014 Per-read cleanliness (pro-real candidates). All 5 alt bases have BQ=42; soft-clip burden 0/5; alt MQ0 = 0; NM 1\u20132 (NM>=1 is expected since the alt base itself counts). These reads are not garbage \u2014 but a systematic/context-specific error (motif misincorporation, local misalignment) produces consistent HIGH-BQ wrong calls, so per-read cleanliness does not distinguish real from artifact at n=5.\n\nSTEP 3 \u2014 Strand composition (decisive negative #1). Ref strand split is 35 fwd / 9 rev, so ~20% of local reads are reverse. ALL 5 alt reads are reverse strand (0 fwd / 5 rev); Fisher strand-bias p=0.00105. Derived view: 0 of the 35 forward reads support G, while 5/14 (~36%) of reverse reads do. A true ~10% VAF allele appears on both strands roughly proportionally (expect ~4-5 forward alt reads); observing exactly 0/35 is the signature of a strand-restricted error. Under the real-variant model, P(all 5 alt on the 20%-minority strand) \u2248 0.2^5 \u2248 3e-4.\n\nSTEP 4 \u2014 Position within read (decisive negative #2). Alt dist-to-end: min 5, median 12, max 25; 1/5 within the strict 5bp cutoff and 5/5 (100%) within the 30bp SOP cutoff. For ~135bp reads only ~45% of positions lie within 30bp of an end, so P(5/5 by chance) \u2248 0.02; joint with the strand restriction \u2248 1e-5\u20131e-4 under a real-variant null. The alt evidence is confined to one strand's read ends \u2014 the classic misincorporation/misalignment geometry.\n\nSTEP 5 \u2014 Molecule independence (supporting negative). 5 distinct start positions means no PCR-duplicate stack, but all five starts (90695049, -054, -055, -063, -067) cram into an 18bp slice of the ~135bp coverage window instead of spreading across it. Only 2/5 alt reads are proper pairs (mates map oddly), and one alt read has MQ=18 (alt MQ<20 = 1). Together this reads as one small, locally coherent cluster of same-orientation, end-proximal fragments \u2014 not five independent chromosomal copies carrying G.\n\nSTEP 6 \u2014 Integration. Pro-real: BQ all 42, zero soft-clips, no MQ0, 5 distinct fragments, 0/25 in normal, VAF plausible for a subclone. Pro-artifact: single-strand exclusivity (Fisher p=0.00105), 0/35 forward reads supporting, 5/5 alt reads end-proximal (one at 5bp), alt starts piled within 18bp, 3/5 improper pairs, one MQ18 read. The pro-real items are generic per-read cleanliness that cannot rescue a 5-read call; the artifact items are specific, mutually coherent, and each individually improbable for a true allele. Best explanation: a strand- and end-restricted sequencing/alignment artifact (e.g., reverse-strand context error or local misalignment). Residual probability it is a real subclonal SNV with an unlucky strand/position distribution: ~8%. Verdict: artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0263",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "alt on 0 fwd / 5 rev reads only (Fisher strand-bias p=0.00105) vs ref 35F/9R",
+   "0/35 forward-strand tumor reads support alt; 5/14 (~36%) of reverse reads do",
+   "5/5 alt reads within 30bp of a read end; min dist-to-end = 5bp",
+   "alt fragment starts confined to an 18bp window (90695049-90695067); only 2/5 proper pairs",
+   "1 alt read MQ=18 (alt MQ<20=1) while ref median MQ=50"
+  ],
+  "justification": "Only 5/49 reads (VAF 0.102) support G, and all 5 are reverse-strand (0 fwd/5 rev) against ref 35F/9R, Fisher p=0.00105; all 35 forward reads call ref, so the alt is strand-restricted (36% of reverse reads vs 0% of forward). All 5 alt reads lie within 30bp of a read end (one at 5bp) and their starts cram into an 18bp window; only 2/5 are proper pairs and one has MQ18. High BQ (all 42), no soft-clips, no MQ0, and 5 distinct fragments are generic and cannot rescue an n=5 call. Normal 0/25 excludes germline but not a tumor-restricted error. Verdict: strand- and end-biased sequencing/misalignment artifact.",
+  "key_features": {
+   "tumor_depth": 49,
+   "tumor_alt_reads": 5,
+   "tumor_ref_reads": 44,
+   "tumor_VAF": 0.102,
+   "alt_strand_fwd_rev": "0/5",
+   "ref_strand_fwd_rev": "35/9",
+   "strand_bias_fisher_p": 0.00105,
+   "forward_reads_supporting_alt": 0,
+   "reverse_reads_supporting_alt_frac": 0.357,
+   "alt_BQ_mean": 42.0,
+   "alt_BQ_min": 42,
+   "alt_MQ_mean": 36.6,
+   "alt_MQ_median": 39,
+   "alt_MQ_min": 18,
+   "alt_MQ_lt20_count": 1,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 5,
+   "alt_dist_to_end_median": 12,
+   "alt_within_5bp_count": 1,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 1.4,
+   "alt_NM_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 5,
+   "alt_start_span_bp": 18,
+   "alt_proper_pair_count": 2,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 25,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

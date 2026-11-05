@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Coverage/context: locus is well covered in both samples (tumor 47 primary reads, normal 48), with zero 'other-base' reads and no deletions/skips at the site, so this is a clean C-vs-T basecall decision.\n\nStep 2 - Are the alt basecalls real? All 4 tumor alt reads carry BQ=42 (n=4, min=max=42; zero BQ<20). A Q42 base is wrong ~6e-5 of the time by the quality model; seeing 4 such 'errors' out of 47 reads is essentially impossible as random noise, so the T observations are genuine basecalls, not sequencing noise.\n\nStep 3 - Are the alt reads correctly placed? Every alt read has MAPQ=60 (min 60, MQ0=0, MQ<20=0), NM=1 (the only mismatch in each alignment is the candidate base itself), soft-clip length 0, and no duplicate/secondary/supplementary flags. A mapping- or misalignment-driven artifact typically shows the opposite (MQ0, clipped reads, extra NM) - here it is absent on all axes.\n\nStep 4 - Fragment independence: the 4 alt reads start at 4 distinct positions (frac=1), all proper pairs. This is not a duplicate stack/PCR family artifact; four independent molecules independently report the same base.\n\nStep 5 - Position and strand: alt-distance-to-end = 37, 31, 14, 9; zero reads within the strict 5bp end zone. Two of four fall within the lenient 30bp SOP zone (closest 9bp) - a mild caveat, but those near-end reads still carry BQ=42 and NM=1, and the other two sit mid-read (37/31bp). Strand split 3 fwd / 1 rev vs ref 23 fwd / 20 rev, Fisher p=0.6174 - no significant strand bias, and the alt is seen on both strands.\n\nStep 6 - Normal control: 0/48 alt reads in the matched normal (VAF=0), with high-quality ref pileup (ref BQ mean 40.75, MAPQ 60). A germline heterozygote would be ~24/48 (P(0 alt) ~1e-15), so germline and even low-level shared signal are excluded; the allele is private to the tumor.\n\nStep 7 - Integration: the tumor signal could represent a subclonal clone or low tumor purity (VAF 8.5%, 4/47). Residual risk: at n=4 alt reads, absence of artifact signatures is only moderately reassuring - subtle systematic errors (e.g., platform-specific low-VAF false positives) can evade every check above, and the 9bp/14bp end distances add a little doubt. But every hard artifact axis I would examine in IGV (BQ, MQ, NM, soft-clip, end-clustering, strand bias, duplicate stacking, normal bleed-through) comes back clean, and Q42/MQ60/NM1 alt reads from 4 distinct fragments with 0 in the normal is the canonical look of a true low-VAF somatic SNV. Net judgement: real, p_real ~0.72, medium confidence (limited by small alt count).",
+ "verdict_object": {
+  "variant_id": "VAR0086",
+  "verdict": "real",
+  "p_real": 0.72,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0 of 48 reads (VAF=0)",
+   "all 4 tumor alt reads BQ=42 and MQ=60 (MQ0=0)",
+   "all 4 alt reads NM=1 with soft-clip=0",
+   "4 distinct fragment starts among 4 alt reads; duplicates=0",
+   "strand-bias Fisher p=0.6174; 0 alt reads within 5bp of read end"
+  ],
+  "justification": "Clean IGV profile: 4 alt reads, all Q42 bases on MAPQ60 alignments, NM=1 per read (the candidate is the only mismatch), zero soft-clipping, four distinct fragment starts, no duplicates, present on both strands (3 fwd / 1 rev, Fisher p=0.617), no read within 5bp of an end. Normal shows 0 alt of 48 reads - germline/shared signal effectively excluded. Tumor VAF 8.5% (4/47) is compatible with subclonal/low-purity disease. Reservations: support is only 4 reads and 2/4 lie within 30bp of a read end (closest 9bp), so absence of artifact signatures is only moderately reassuring at this count, but every hard artifact axis is clean. Verdict: real, medium confidence.",
+  "key_features": {
+   "tumor_depth": 47,
+   "tumor_ref": 43,
+   "tumor_alt": 4,
+   "tumor_vaf": 0.0851,
+   "tumor_other_base": 0,
+   "normal_depth": 48,
+   "normal_ref": 48,
+   "normal_alt": 0,
+   "normal_vaf": 0.0,
+   "alt_mean_bq": 42.0,
+   "alt_min_bq": 42,
+   "alt_reads_bq_lt20": 0,
+   "alt_mean_mq": 60.0,
+   "alt_min_mq": 60,
+   "alt_mq0": 0,
+   "alt_mean_nm": 1.0,
+   "alt_max_nm": 1,
+   "alt_mean_softclip": 0.0,
+   "alt_distinct_start_frac": 1.0,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 1,
+   "ref_strand_fwd": 23,
+   "ref_strand_rev": 20,
+   "strand_bias_fisher_p": 0.6174,
+   "alt_dist_to_end_min": 9,
+   "alt_dist_to_end_mean": 22.75,
+   "alt_within_5bp": 0,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp": 2,
+   "alt_within_30bp_frac": 0.5
+  }
+ }
+}

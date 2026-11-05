@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Alt support level: tumor depth 111 with 10 alt reads (VAF 0.0901), 0 other bases, 0 dels; normal depth 49 with 1 alt read (VAF 0.0204). Not germline (a heterozygote at depth 49 should show ~24 alt reads, not 1). The question is low-VAF real somatic vs technical artifact.\nStep 2 \u2014 Base quality: alt BQ median 42, min 32, none <20. This excludes a simple base-caller/quality error, but BQ says nothing about misalignment.\nStep 3 \u2014 Strand balance: alt is 0 forward / 10 reverse, while ref is 53/48 (balanced). 53 forward-spanning reads show ZERO alt support. Fisher p=0.00139; if a real variant were sampled 50/50 by strand, P(all 10 alt reads reverse) ~ 0.001. This is the classic single-strand artifact signature.\nStep 4 \u2014 Mapping quality: alt reads MQ mean 21.9 / median 27 vs ref MQ mean 49.96 / median 49. Alt MQ spread: 2 reads MQ=0, 1 read MQ=9, 7 reads pinned at exactly MQ=27, only 1 read at MQ~48. The aligner is systematically less confident that the T-bearing reads belong at this locus; NM=1 in every alt read (the alt is the ONLY mismatch) fits reads from a near-identical paralog/repeat winning this position with a single-base difference, not an isolated sequencing error.\nStep 5 \u2014 Read-end clustering: alt distance-to-nearest-end mean 18.8, min 1; 2/10 alt bases within 5bp of a read end (the BQ=32/MQ=27 read with end=1 and the BQ=37/MQ=0 read with end=3) and 7/10 within 30bp. The two worst reads (low MQ + near-end) reinforce the misalignment picture.\nStep 6 \u2014 Fragment support: 10/10 alt reads have distinct start positions (150163178-150163300), 1 duplicate, 0 secondary/supplementary, 0 soft-clip, NM capped at 1. These are the genuinely clean features, but distinct fragments do not cancel complete strand bias plus depressed MAPQ.\nStep 7 \u2014 Normal check: the single normal 'alt' read mirrors the artifact profile exactly - reverse strand, MQ=8 (normal ref MQ mean 47.08), 6bp from read end, NM=1. This shows the same error mechanism acting in the matched normal, which a true tumor-specific 9%-VAF variant would not show, and it is far from germline levels.\nStep 8 \u2014 Integration: two independent, strong artifact signatures (total strand bias p=0.00139; differential MAPQ with 3/10 alt reads MQ<20, 2 MQ0, and near-end clustering) plus an artifact-lookalike read in the normal outweigh high BQ and non-duplicate fragments. At only 10 alt reads, absence of signatures would prove nothing - but here signatures are clearly present. Verdict: technical artifact (misaligned/paralog-derived reverse-strand reads), not a real somatic SNV. p_real ~ 0.08; confidence high on the artifact direction, tempered only by the small alt count.",
+ "verdict_object": {
+  "variant_id": "VAR0201",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "alt strand support 0 fwd / 10 rev vs ref 53/48; Fisher p=0.00139",
+   "alt MAPQ mean 21.9 vs ref 49.96; 2 alt MQ0 + 1 MQ9, 7/10 at MQ=27",
+   "2/10 alt bases within 5bp and 7/10 within 30bp of a read end",
+   "normal's only alt read: MAPQ=8, 6bp from read end, reverse strand",
+   "alt reads otherwise clean (BQ median 42, NM=1, 10 distinct starts) - real-looking except for misalignment signatures"
+  ],
+  "justification": "10 tumor alt reads (VAF 0.0901) but 0/10 on the forward strand while 53 forward reads carry ref (Fisher p=0.00139): complete single-strand support, the classic error signature. Alt reads also map distinctly worse than ref (MQ mean 21.9 vs 49.96; 2 at MQ0, 1 at MQ9, 7 pinned at MQ=27), and 2/10 alt bases sit within 5bp of a read end, 7/10 within 30bp - a paralogous-misalignment pattern, with NM=1 in every alt read consistent with near-identical off-target reads. BQ is high (median 42), so this is not base-caller noise, and 10 distinct starts rule out a duplicate stack. The normal's single alt read shares the artifact profile (MQ=8, 6bp from end, reverse). Net: artifact.",
+  "key_features": {
+   "tumor_depth": 111,
+   "tumor_alt_reads": 10,
+   "tumor_VAF": 0.0901,
+   "alt_strand_fwd_rev": "0/10",
+   "strand_bias_fisher_p": 0.00139,
+   "alt_BQ_median": 42,
+   "alt_BQ_min": 32,
+   "alt_BQ_reads_below20": 0,
+   "alt_MQ_mean": 21.9,
+   "alt_MQ_median": 27,
+   "alt_MQ_min": 0,
+   "alt_MQ0_count": 2,
+   "alt_MQ_below20_count": 3,
+   "ref_MQ_mean": 49.96,
+   "alt_end_within5bp": 2,
+   "alt_end_within30bp": 7,
+   "alt_NM_max": 1,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 10,
+   "alt_duplicate_reads": 1,
+   "normal_depth": 49,
+   "normal_alt_reads": 1,
+   "normal_alt_MQ": 8,
+   "normal_alt_dist_to_end": 6,
+   "normal_alt_strand": "reverse"
+  }
+ }
+}

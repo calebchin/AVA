@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "1) Candidate C>T chr9:73008278; tumor support 8/50 (VAF 0.16), normal 2/56 (VAF 0.036). A real somatic call needs fragment-diverse, two-strand, well-positioned, well-aligned alt support that is absent in the normal; I test each axis.\n2) Fragment diversity (dominant red flag): the 8 tumor alt reads come from only 2 distinct ref_start positions (73008269 x3; 73008271 x5; frac 0.25). Identical starts among multiple reads imply overlapping mates/unmarked duplicates, so unique-molecule alt support is ~2-4 fragments, not 8; the read-level VAF overstates the true allelic fraction.\n3) Strand: alt is 0 fwd / 8 rev while ref is balanced 22/20, Fisher p=0.00638 (~1/157). The strand lock is allele-specific, not a library-wide effect. At n=8 this alone is ~0.8% by chance, so I look for corroboration.\n4) Positionality: alt base sits 6-18bp from a read end (median 8), 0/8 within strict 5bp but 8/8 within the SOP 30bp window. All-reverse plus end-hugging is the classic signature of reads whose alignments run out at a local boundary (repeat/indel/paralog context) rather than independent observations of a true base.\n5) Alignment burden: 3/8 alt reads soft-clipped (9-12bp), and clip length tracks the end distance in the table (end=18/sc=12, end=17/sc=11, end=15/sc=9). Every alt read has NM>=1 (mean 1.375, max 2): all carry at least one extra mismatch.\n6) Base quality: alt mean 28.6/median 29.5 vs ref mean 37.3; two alt bases are BQ=11 (<20). Two alt reads do carry BQ=42, so BQ is weakly mixed, not decisive by itself.\n7) Mapping quality: alt/ref all MQ=60, alt MQ0=0 - superficially clean, but MAPQ cannot flag context-specific misalignment of reads from a similar sequence elsewhere; the start collapse and end clustering carry that signal.\n8) Normal: 2/56 alt reads, both reverse-strand, both ref_start=73008271 - exactly the dominant tumor alt start. One is BQ=11/NM=4/sc=0; the other BQ=27/NM=1/sc=15, and distinct fragment starts=1. A true somatic SNV should be absent from a depth-56 matched normal; seeing the same strand-locked, same-start, clipped pattern in the normal means the same systematic misalignment (or rare shared artifact molecule) operates in both samples, which defeats tumor-private somatic status.\n9) Integration: no single feature (e.g., 8/8 reverse strand at low count) is conclusive alone, but five independent artifact signatures converge: strand lock, fragment-start collapse, end-proximal clustering, clip/mismatch burden, and recurrence in the normal at the same start coordinates. The favorable features (MQ=60, two BQ=42 reads, proper-pair 6/8) are exactly the ones that do not discriminate context artifacts.\n10) Verdict: technical artifact. Residual probability of a true low-VAF somatic SNV with an unlucky small strand-biased library: ~0.08; confidence high on the artifact side.",
+ "verdict_object": {
+  "variant_id": "VAR0146",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt reads from only 2 distinct fragment starts (73008269 x3, 73008271 x5)",
+   "all 8 tumor alt reads reverse-strand (0 fwd / 8 rev), Fisher p=0.00638",
+   "alt allele present in matched normal: 2/56 reads, both starting at exactly 73008271",
+   "all 8 tumor alt reads within 30bp of read end (median 8bp, max 18)",
+   "3/8 tumor alt reads soft-clipped (9-12bp); normal alt reads: 15bp clip, one NM=4/BQ=11"
+  ],
+  "justification": "Eight tumor alt reads collapse to just 2 distinct fragment start positions (73008269 x3, 73008271 x5), so molecule support is tiny despite VAF 0.16. All 8 alt reads are reverse-strand (Fisher p=0.0064) and end-proximal (median 8bp, max 18, 100% within 30bp), with 3/8 soft-clipped (9-12bp) and two BQ=11 bases; every alt read carries NM>=1. The normal repeats the signature: 2 reverse-strand alt reads, both starting at 73008271, one BQ=11/NM=4, one 15bp soft-clipped - a shared systematic misalignment, not tumor-private signal. MQ is uniformly 60, but that does not rescue fragment scarcity, strand skew, end clustering, and normal recurrence. IGV-level call: technical artifact.",
+  "key_features": {
+   "tumor_depth": 50,
+   "tumor_alt_reads": 8,
+   "tumor_vaf": 0.16,
+   "tumor_alt_strand_fwd_rev": "0/8",
+   "tumor_strand_bias_fisher_p": 0.00638,
+   "tumor_alt_distinct_fragment_starts": 2,
+   "tumor_alt_dist_to_end_median_bp": 8,
+   "tumor_alt_dist_to_end_max_bp": 18,
+   "tumor_alt_within_30bp_frac": 1.0,
+   "tumor_alt_softclipped_reads": 3,
+   "tumor_alt_bq_mean": 28.62,
+   "tumor_alt_bq_median": 29.5,
+   "tumor_alt_bq_min": 11,
+   "tumor_alt_bq_lt20_reads": 2,
+   "tumor_alt_mq_all60": 1,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_nm_mean": 1.375,
+   "tumor_alt_nm_min": 1,
+   "normal_depth": 56,
+   "normal_alt_reads": 2,
+   "normal_vaf": 0.0357,
+   "normal_alt_strand_fwd_rev": "0/2",
+   "normal_alt_distinct_fragment_starts": 1,
+   "normal_alt_start_position": 73008271,
+   "normal_alt_bq_min": 11,
+   "normal_alt_nm_max": 4,
+   "normal_alt_softclip_max_bp": 15,
+   "proper_pair_among_tumor_alt": 6,
+   "tumor_alt_duplicate_secondary_supplementary": 0
+  }
+ }
+}

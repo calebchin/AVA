@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "STEP 1 - Tumor support level: 5/70 alt reads (VAF 0.0714). Per the brief, at n=5 the absence of gross per-read artifact signatures is NOT positive evidence, so I must lean on molecular diversity and cross-sample behavior.\nSTEP 2 - Molecular diversity in the tumor: the 5 alt reads come from only 3 distinct fragment starts (28190231 x2, 28190233 x2, 28190234 x1), all confined to a 4-bp window. With 70x depth, ref-read starts are spread over a window of hundreds of bases, so alt reads restricted to starts 231-234 is a strong departure from random sampling of a true low-VAF variant.\nSTEP 3 - Read-end geometry: every tumor alt base lies 15-18 bp from its read end (within-5bp=0 but within-30bp frac=1.0). Not literal end-clipping, but all five reads share one narrow distance band - again the same read configuration, which a real variant should not show.\nSTEP 4 - Per-read cleanliness (pro-real signals): strand 1f/4r with Fisher p=1; alt BQ mean 31, min 22 (all >=20); MQ min 40, no MQ0; NM=1 on all alt reads (variant is the only mismatch); no marked duplicates; alt bases well interior (mean 16.6bp). Reads look individually clean - but this is exactly the weak evidence the brief says not to over-weight at n=5.\nSTEP 5 - Normal evidence (decisive): 2/70 alt (2.9%). For a true somatic SNV at 7% tumor VAF, a matched normal should show ~0 alt reads (even ~3-5% contamination predicts <1 read). One normal alt read is poor (BQ=11, NM=2, extra mismatch); the other has sc=5, MQ=40. Only 1 distinct start - 28190231 - the identical start seen in two tumor alt reads.\nSTEP 6 - Recurring systematic signature: the forward alt reads in tumor (BQ=42, MQ=40, sc=6, start 28190233) and normal (BQ=42, MQ=40, sc=5, start 28190231) share the same profile: soft-clipped, reduced MQ, forward strand. The same configuration recurs across independent libraries, the hallmark of a context-dependent sequencing/mapping error rather than independent somatic molecules.\nSTEP 7 - Statistics: tumor 5/70 vs normal 2/70 gives Fisher exact p~0.45 - the tumor and normal VAFs are statistically indistinguishable. There is no signal that the allele is enriched in tumor beyond normal noise.\nSTEP 8 - Integration: both strands present and clean per-read metrics create residual doubt, but the coherent artifact narrative explains nearly everything: clustered fragment starts over 4bp, uniform 15-18bp end-distance band, recurring soft-clip/MQ40 forward-read signature in both samples, weak alt in normal at the very same start, and tumor~normal VAF. Verdict: TECHNICAL ARTIFACT (systematic context error, possibly with low-level shared signal), not a confident somatic SNV.\nSTEP 9 - Calibrate: p_real=0.15; confidence medium because per-read metrics are clean and n is tiny, leaving some chance this is a real, deeply subclonal/mosaic event.",
+ "verdict_object": {
+  "variant_id": "VAR0111",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt = 5 reads from only 3 distinct starts, all within a 4bp window (28190231-234)",
+   "all 5 tumor alt bases 15-18bp from read end (within-30bp frac=1.0)",
+   "normal alt 2/70 (2.9%): one read BQ=11/NM=2, single start 28190231 shared with tumor alt reads",
+   "forward alt reads carry sc=5-6 + MQ=40 in BOTH tumor and normal (recurring signature)",
+   "5/70 vs 2/70 Fisher p~0.45: tumor VAF not separable from normal noise"
+  ],
+  "justification": "Alt support is thin (5/70, VAF 7.1%) and molecularly non-diverse: five alt reads collapse to three distinct fragment starts confined to a 4-bp window (28190231-234), and every alt base sits 15-18 bp from its read end (within-30bp fraction = 1.0). The normal is not clean: 2/70 alt, one read BQ=11/NM=2, with start 28190231 identical to two tumor alt reads; the forward alt read in each sample shares the same sc=5-6/MQ=40 signature, pointing to a recurring context-dependent error. Tumor vs normal VAFs are statistically indistinguishable (5/70 vs 2/70, Fisher ~0.45). Per-read metrics look superficially clean (BQ>=22, MQ>=40, NM=1, no MQ0/duplicates), but with n=5 that cannot outweigh clustered read configurations plus normal recurrence.",
+  "key_features": {
+   "tumor_depth": 70,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0714,
+   "normal_depth": 70,
+   "normal_alt_reads": 2,
+   "normal_vaf": 0.0286,
+   "tumor_alt_distinct_starts": 3,
+   "tumor_alt_start_span_bp": 4,
+   "tumor_alt_end_dist_min_max": "15-18",
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_bq_mean": 31,
+   "tumor_alt_bq_min": 22,
+   "tumor_alt_bq_below20": 0,
+   "tumor_alt_mq_mean": 52.8,
+   "tumor_alt_mq_min": 40,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_nm_mean": 1,
+   "tumor_alt_nm_max": 1,
+   "tumor_alt_strand_f_rev": "1/4",
+   "tumor_strand_bias_fisher_p": 1.0,
+   "tumor_alt_softclipped_reads": 1,
+   "tumor_alt_max_softclip": 6,
+   "tumor_alt_duplicates": 0,
+   "normal_alt_distinct_starts": 1,
+   "normal_alt_start": 28190231,
+   "normal_alt_bq_min": 11,
+   "normal_alt_nm_max": 2,
+   "normal_alt_softclipped_reads": 1,
+   "forward_alt_read_signature_both_samples": "BQ=42,MQ=40,sc=5-6",
+   "computed_tumor_vs_normal_exact_p_approx": 0.45,
+   "pattern": "read-configuration-clustered, cross-sample recurring systematic error"
+  }
+ }
+}

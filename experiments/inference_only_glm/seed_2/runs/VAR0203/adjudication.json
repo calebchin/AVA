@@ -1,0 +1,35 @@
+{
+ "reasoning_trace": "Step 1 - Quantify support: tumor depth 52, alt=2, VAF=0.0385, no other bases. Two alt molecules is the dominant limitation: every discriminator (strand, position spread, fragment diversity) is nearly powerless at n=2, and the prompt's caution explicitly warns that absence of artifact signatures at such low counts is not positive evidence.\n\nStep 2 - Germline check: normal shows 0 alt reads in 77 (VAF=0). Germline/shared origin is effectively excluded (upper ~95% CI on normal VAF ~3/77\u22483.9%, and there is literally zero normal support). So the only live hypotheses are real somatic subclonal allele vs a systematic sequence-level artifact.\n\nStep 3 - Mapping/placement artifacts: excluded. Both alt reads have MQ=60 (same as ref), alt MQ0=0, alt MQ<20=0, soft-clip length 0 on both, duplicate=0, secondary/supplementary=0, proper pairs, and 2 distinct fragment start positions among 2 alt reads (127384896 and 127384939) i.e. two genuinely independent fragments, not a duplicate stack. No clipping- or mapping-driven support.\n\nStep 4 - Random-error check: both alt bases have BQ=32 (nominal per-base error ~6e-4). Two independent fragments both carrying T at this exact locus cannot plausibly be two independent random errors (expected random T at BQ32 across 52 reads << 1). Therefore the signal is either real or systematic (strand-, position-, or damage-related) \u2014 which shifts scrutiny to the strand and position features.\n\nStep 5 - Systematic-error red flags: (a) strand: alt is 2 fwd / 0 rev while ref is 19/31; the Fisher p=0.1584 is non-significant but the test is almost powerless at n=2 \u2014 the direction still shows all support confined to one strand, which never meets the 'both strands' criterion. (b) position: dist-to-end = [1, 11]; one alt read carries the variant on essentially the terminal base of the read (inside the strict 5bp end-window), and both reads fall within 30bp of an end (frac=1.0). A real allele's alt bases should be spread across read offsets; instead both supporting molecules localize near read ends, the classic substrate for position/context-dependent misincorporation. (c) NM=2 and 3 mismatches on the two alt reads \u2014 mildly elevated mismatch burden, consistent with slightly error-prone reads. (d) The G>T change itself is the oxidative-damage (8-oxoG) artifact class, which characteristically yields a few fragments, strand-limited support, and library-specific presence (hence clean normal).\n\nStep 6 - The case for real: a true ~4% subclonal allele at depth 52 is expected to show ~2 alt reads; 0/2 reverse support has p\u22480.14-0.25 under a real allele; BQ32/MQ60 and a fully clean normal are all consistent. So a real deep-subclonal SNV cannot be excluded \u2014 but at n=2 the clean per-base features carry little evidential weight, whereas the two visible flags (terminal-base placement, single-strand support) are positive (if weak) evidence FOR a systematic artifact.\n\nStep 7 - Integration: the variant clears the 'sloppy' artifact classes (mapping, MQ, clips, duplicates, germline) but fails the minimum-support heuristic most reviewers apply (typically >=3 alt reads, both strands represented, away from read ends). An IGV reviewer would flag this as 'insufficient support / possible strand- or end-specific misincorporation' rather than a confident subclonal call, while acknowledging that a low-VAF true variant remains possible. Net: artifact-lean. p_real\u22480.30, verdict artifact, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0203",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support only 2/52 reads (VAF 0.0385)",
+   "alt strand split 2 fwd / 0 rev (Fisher p=0.1584, uninformative at n=2)",
+   "one alt read 1 bp from read end, 2/2 within 30 bp (end frac=1.0)",
+   "normal alt reads 0/77 depth (excludes germline/shared)",
+   "alt reads otherwise clean: BQ 32, MQ 60, 0 soft clips, 2 distinct fragments, 0 duplicates"
+  ],
+  "justification": "Support is only 2/52 tumor reads (VAF 0.0385). Both alt reads are forward-strand (2/0; Fisher p=0.1584 is underpowered at n=2), and both sit near a read end: one at 1 bp from the terminus, both within 30 bp (frac=1.0). NM=2/3 on alt reads. Mapping is clean (MQ 60, BQ 32, 0 soft clips, 2 distinct fragment starts, 0 duplicates), so this is not a mapping or duplicate artifact, and normal alt=0/77 excludes germline. But with only two independent molecules, clean bases prove little, and the terminal-base, single-strand configuration is the classic pattern of a position/strand-specific misincorporation or damage class (G>T). A real ~4% subclonal variant remains possible but less likely.",
+  "key_features": {
+   "tumor_depth_primary": 52,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0385,
+   "alt_strand_fwd_rev": "2/0",
+   "strand_bias_fisher_p": 0.1584,
+   "alt_base_qual_min": 32,
+   "alt_map_qual_min": 60,
+   "alt_dist_to_end_min": 1,
+   "alt_reads_within_5bp_of_end": 1,
+   "alt_reads_within_30bp_frac": 1.0,
+   "alt_nm_min_max": "2-3",
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 77,
+   "normal_alt_reads": 0
+  }
+ }
+}

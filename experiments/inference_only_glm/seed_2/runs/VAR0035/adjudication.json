@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 - Characterize support: tumor shows 4 alt reads out of 83 (VAF 4.8%); this is low-support, subclonal-level signal, so any judgment must weigh tiny-n sampling noise. Step 2 - Germline/shared exclusion: matched normal has 0 alt reads in 48; a germline heterozygote would show ~24 alt reads, so germline is effectively excluded; however, a tumor-specific systematic error would ALSO leave the normal clean, so normal-zero does not discriminate real-vs-artifact beyond excluding germline. Step 3 - Mapping/duplicate artifact classes: all 4 alt reads have MQ=60 (MQ0=0, MQ<20=0), 0 soft-clip, 0 duplicate/secondary/supplementary, 4 distinct fragment start positions, all proper pairs, NM=1,1,1,5. This rules out misalignment, clip-induced, and PCR-duplicate-stack artifacts. Step 4 - Random-error exclusion: 4 independent fragments calling the same base cannot be independent random errors (BQ-implied error probabilities ~6e-3, 6e-4, 0.08, 2e-4; product ~1e-12). Therefore, if not real, the artifact must be SYSTEMATIC: a strand- and/or end-position-specific error that BQ calibration fails to capture. Step 5 - Evidence for a systematic error mechanism: (i) strand: alt = 0 fwd / 4 rev; the site's ref reads are reverse-skewed (27f/52r) so Fisher p=0.2986 is non-significant and all-reverse has ~19% chance under the site skew, but a purely one-sided pattern is exactly what strand-specific errors produce. (ii) end localization: alt distances to read end = 36/5/21/0; 2/4 within 5bp including one base exactly at the terminal position (worst-case error location), 3/4 within 30bp, mean 15.5 vs ~half-read expected for true alts; caveat: the read starting at 88422637 necessarily covers the site at its edge, so one end-proximal call is geometry-forced, and median 13 is not extreme. (iii) base quality: alt mean 25.5 / median 27 / min 11 (one read BQ<20) vs ref mean 40.09 / median 42; true somatic alts usually carry ref-like BQ; depressed alt BQ fits error-prone bases; caveat: two reads have BQ 32/37. (iv) the most interior alt read (end=36) carries NM=5, so the 'clean interior support' story is weakened. Step 6 - Evidence for real: uniform high MQ, 4 independent fragments (no PCR stack), NM=1 in 3/4 reads, no clips/dups, fully clean normal, strand p non-significant. Step 7 - Integration: mapping/dup/germline hypotheses are excluded, leaving a true ~5% subclone vs a systematic reverse-strand/end-region error. The three error-type signatures (one-sided strand, terminal/edge clustering, depressed BQ) cohere into a single plausible mechanism, while the reassuring features (MQ 60, distinct fragments, normal=0) are NEUTRAL between real and systematic error, only excluding other artifact classes. With only 4 alt reads, and given that several artifact signals are present rather than absent, the balance tilts artifact, though not overwhelmingly (NS strand p, one geometry-forced end read, decent BQ/NM on some reads). Step 8 - Verdict: artifact with meaningful residual doubt; p_real ~0.30, medium confidence. An orthogonal check (deeper coverage, duplex/UMI, or recurrence of the same end/strand error signature) would be needed to overturn this.",
+ "verdict_object": {
+  "variant_id": "VAR0035",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support only 4 reads (VAF 0.0482)",
+   "alt reads 0 fwd / 4 rev (all reverse strand)",
+   "2/4 alt bases within 5bp of read end, one at distance 0 (terminal base)",
+   "alt BQ mean 25.5 / min 11 vs ref BQ mean 40.09",
+   "normal alt 0/48 (excludes germline but not tumor-specific systematic error)"
+  ],
+  "justification": "This is a 4-read, 4.8% VAF call. Classic mapping/duplicate artifacts are excluded: alt MQ all 60 (MQ0=0), no soft clips, no duplicates, 4 distinct fragment start positions, NM=1 in 3/4 reads. But four independent same-base random errors are implausible (~1e-12 from BQ-implied error rates), so if artifact it must be systematic - and the pileup fits one: all 4 alt reads are reverse strand (0/4 fwd; Fisher p=0.2986 partly explained by the site's 27f/52r ref skew), alt bases cluster at read ends (36/5/21/0 bp; 2/4 within 5bp, one exactly terminal; 75% within 30bp), and alt BQ is depressed (mean 25.5, min 11) vs ref 40.09. The interior read carries NM=5. Normal 0/48 excludes germline but is equally expected for a tumor-only systematic error. Coherent error signatures outweigh neutral cleanliness: artifact, p_real 0.30.",
+  "key_features": {
+   "tumor_depth": 83,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0482,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 4,
+   "strand_bias_fisher_p": 0.2986,
+   "ref_reads_forward": 27,
+   "ref_reads_reverse": 52,
+   "alt_bq_mean": 25.5,
+   "alt_bq_median": 27,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "ref_bq_mean": 40.09,
+   "alt_mq_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_mean": 15.5,
+   "alt_dist_to_end_min": 0,
+   "alt_within_5bp_of_end": 2,
+   "alt_within_30bp_of_end": 3,
+   "alt_nm_mean": 2,
+   "alt_nm_max": 5,
+   "alt_reads_nm_eq1": 3,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "normal_depth": 48,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

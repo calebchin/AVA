@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Frame the decision problem. Tumor: depth 49, ref 45, alt 4, VAF 0.0816 (8.2%). Normal: depth 32, ref 31, alt 1, VAF 0.0312. This is a very-low-support candidate: with only 4 alt reads, no single feature can settle it, and per the instructions, a clean-looking call at n=4 is not itself positive evidence. The key question is whether the 4 tumor alt reads carry coherent, direction-independent signal or the classic artifact pattern of one-strand + end-proximal support.\n\nSTEP 2 \u2014 Walk the 4 tumor alt reads individually: (a) + strand, BQ 37, MQ 60, alt base 7bp from read end, NM=1, start 75482331; (b) + strand, BQ 42, MQ 34, 36bp from end, NM=3, start 75482379; (c) + strand, BQ 42, MQ 40, 10bp from end, NM=1, start 75482393; (d) + strand, BQ 42, MQ 40, 1bp from end, NM=1, start 75482408.\n\nSTEP 3 \u2014 Strand composition: alt 4/0 (fwd/rev) while ref reads are split 23/22 (\u224850/50). The reported Fisher p=0.1174 is not conventionally significant, but with n=4 the test has almost no power; the ref/alt asymmetry is exactly what one sees when the 'variant' is visible from only one read direction. This removes the strongest positive evidence for a real SNV (reciprocal-strand support) and is a classic artifact flag.\n\nSTEP 4 \u2014 Position within reads: distances 7/36/10/1. Three of four alt bases lie within ~10bp of a read end (within-5bp fraction 0.25 \u2014 vs a chance expectation of roughly 5\u20138% for ~130bp reads; within-30bp fraction 0.75 vs ~45% expected). One alt base is the terminal base of its read (distance=1) \u2014 a canonical error position. Median 8.5bp is very close to the edge. End-clustering plus one-strand support together is the most common misclassification pattern.\n\nSTEP 5 \u2014 Per-read quality (real-leaning): alt BQ 37\u201342 (mean 40.75, all \u226537); MQ 34\u201360 with one read at 34 but no MQ<20 or MQ0; NM 1,1,1,3; zero soft-clips; duplicate/secondary/supplementary all 0; 4 distinct fragment start positions, all proper pairs. The alt reads are internally clean and molecularly independent \u2014 this is not a duplicate stack or an obvious misalignment. But that only raises the call above a trivially dismissible artifact; at n=4 it is not proof, and the same profile (clean bases near strand-specific read ends) is also what position-specific error/damage processes produce.\n\nSTEP 6 \u2014 Normal evidence: 1/32 alt read. This rules out germline (would be \u224850% in both samples). The single normal alt read is nominally mid-read (52bp from end) with BQ 37 and MQ 39, but NM=6 \u2014 a mismatch-laden read. A read with 6 mismatches has an elevated chance that the base at this locus is one of its errors despite nominal BQ 37 (BQ calibration is unreliable on such reads), and it may stem from misalignment to a similar nearby sequence. So the normal is not a clean zero: its one alt read is explainable as an error, which is mildly artifact-leaning and gives no positive support.\n\nSTEP 7 \u2014 Hypothesis comparison. Real somatic at VAF ~8\u201310% with depth 49 predicts ~4\u20135 alt reads \u2014 observed 4: consistent. A strand-specific/end-biased error process predicts a handful of alt reads concentrated on one strand near read ends \u2014 also consistent, arguably better, given 3/4 reads are within 10bp of an end and 4/4 are forward. The clean BQ/MQ and distinct fragments prevent a confident artifact call, but they do not overturn the two independent artifact signatures.\n\nSTEP 8 \u2014 Verdict: artifact, decided by the one-strand (4/0) plus end-proximal (3/4 within 10bp, one at 1bp) pattern, weakly corroborated by the noisy (NM=6) normal alt read. Confidence is low and p_real ~0.3 because 4 independent, high-BQ reads keep a real subclonal variant plausible; reverse-strand or mid-read alt support (unavailable) would have moved me toward real.",
+ "verdict_object": {
+  "variant_id": "VAR0078",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt strand 4/0 (fwd/rev), Fisher p=0.1174: all 4 alt reads + strand",
+   "alt dist-to-end 7/36/10/1bp: 3/4 within 10bp, one at exactly 1bp, median 8.5",
+   "tumor alt=4/49 (VAF 8.2%): only 4 supporting reads",
+   "normal alt=1/32, that read NM=6 (mismatch-laden)",
+   "only real-leaning features: alt BQ 37-42, MQ 34-60, MQ0=0, 4 distinct starts, dup=0"
+  ],
+  "justification": "Only 4 tumor alt reads (VAF 8.2%), and they carry two artifact signatures at once: all four are + strand (0 reverse; ref reads split 23/22; Fisher p=0.1174 underpowered at n=4), and the alt base is end-proximal in 3/4 reads (7, 10, 1bp; one at the terminal base; median 8.5). The lone normal alt read (1/32) has NM=6, a mismatch-laden read, so its call is not trustworthy evidence of germline or of clean absence. Clean per-read stats (alt BQ 37-42, MQ 34-60, MQ0=0, NM 1-3, no soft-clips, 4 distinct fragments, dup=0) are the only real-leaning features, and at n=4 'no artifacts visible' is not positive proof. One-strand, end-clustered support dominates: artifact.",
+  "key_features": {
+   "tumor_depth": 49,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0816,
+   "tumor_alt_fwd": 4,
+   "tumor_alt_rev": 0,
+   "tumor_ref_fwd": 23,
+   "tumor_ref_rev": 22,
+   "strand_bias_fisher_p": 0.1174,
+   "tumor_alt_min_bq": 37,
+   "tumor_alt_mean_bq": 40.75,
+   "tumor_alt_min_mq": 34,
+   "tumor_alt_mean_mq": 43.5,
+   "tumor_alt_mq0": 0,
+   "alt_dist_to_end_min": 1,
+   "alt_dist_to_end_median": 8.5,
+   "alt_dist_to_end_max": 36,
+   "frac_alt_within_5bp_of_end": 0.25,
+   "frac_alt_within_30bp_of_end": 0.75,
+   "alt_nm_mean": 1.5,
+   "alt_nm_max": 3,
+   "alt_softclip_max_len": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "alt_duplicate_count": 0,
+   "alt_secondary_supplementary_count": 0,
+   "normal_depth": 32,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0312,
+   "normal_alt_bq": 37,
+   "normal_alt_mq": 39,
+   "normal_alt_nm": 6,
+   "normal_alt_dist_to_end": 52
+  }
+ }
+}

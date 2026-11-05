@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 (frame): Distinguish real somatic SNV vs sequencing/mapping artifact vs germline signal using only this pileup.\nStep 2 (normal): Normal has 0 alt reads at 38x (VAF=0; the single 'other-base' read is background). A heterozygous germline SNP would show ~19 alt reads (P(0/38|het)~0.5^38), so germline is excluded. But a clean normal does not separate 'real somatic' from 'tumor-library-specific artifact' \u2014 end-damage/misalignment processes arise per-library.\nStep 3 (support size): Tumor support is only 6/53 (VAF 11.3%) \u2014 a low-alt-count regime where signatures must be weighed but certainty is impossible.\nStep 4 (strand): alt = 6 fwd / 0 rev while ref = 19/28 (~40% fwd): P(6/6 forward)~0.4^6~0.004, Fisher p=0.0077. Complete orientation bias.\nStep 5 (position): alt-base distance to nearest read end = 27,27,13,2,18,16 => 6/6 within the 30bp SOP window (frac=1.0), median 17, one within the strict 5bp window (2 bp). A true variant randomly captured on fragments should show broadly uniform within-read positions; 6/6 near-end support confined to one strand is the canonical signature of orientation-specific fragment-end damage/end-repair or end-misalignment artifacts.\nStep 6 (per-read quality): 2/6 alt reads are low quality (BQ=11,MQ=13; BQ=37,MQ=19). The remaining 4 are clean (BQ 32\u201342, MQ 55\u201360, NM 1\u20132), but the biases persist even after removing the weak reads (4/0 strand; ends 27/27/13/2). Note the read with the alt 2 bp from the end carries BQ=42 \u2014 base-quality calibration is position-naive and overestimates reliability at read tails, so good BQ/MQ does not neutralize strand+end bias.\nStep 7 (fragment checks): 6 distinct fragment starts (frac=1), duplicate=0, secondary/supplementary=0 -> not a PCR-duplicate/amplicon stack; NM 1\u20132 (NM=1 can be the variant itself) and 0 soft-clipped reads -> alt reads are not grossly misaligned. This excludes some artifact mechanisms but not the end/orientation-lesion mechanism.\nStep 8 (integration): TWO independent, COMPLETE biases \u2014 strand 6/0 and position 6/6 within 30 bp of a read end (one at 2 bp) \u2014 in only 6 supporting reads. Under a real, randomly sampled variant the joint probability of this pattern is ~1e-4 or less, whereas an orientation/fragment-end tumor-library artifact explains every observation, including the clean normal. Counter-evidence (4 high-BQ/MQ reads, 6 distinct starts, normal alt=0/38) prevents certainty but does not overcome the dual complete biases.\nStep 9 (verdict): ARTIFACT \u2014 most consistent with an orientation-specific, end-associated artifact in the tumor library; p_real ~0.12, medium confidence given only 6 supporting reads.",
+ "verdict_object": {
+  "variant_id": "VAR0166",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 6/0 fwd/rev (ref 19/28), Fisher p=0.0077 (100% one-strand support)",
+   "6/6 alt reads have the alt base within 30bp of a read end (min 2bp, median 17)",
+   "2/6 alt reads MQ<20 (13, 19); 1 alt read BQ=11",
+   "normal alt = 0/38 reads at depth 38 (VAF=0, excludes germline)",
+   "only 6 total alt reads (VAF 0.1132), so biases are on the entire support"
+  ],
+  "justification": "Six alt reads only (VAF 11.3%), and both anti-artifact axes are completely biased: all six alt reads are forward-strand (6/0; ref 19/28; Fisher p=0.0077) and all six carry the variant base within 30 bp of a read end (median 17 bp; one at 2 bp). Coincident complete strand bias plus complete end-clustering is the signature of an orientation-specific, end-associated library/mapping artifact, not random sampling of a true SNV. Two alt reads are low quality (MQ 13, 19; one BQ 11). Six distinct fragment starts, NM 1\u20132, and no soft-clips exclude a duplicate stack, and normal alt = 0/38 excludes germline but not a tumor-library artifact. Four cleaner reads (BQ 32\u201342, MQ 55\u201360) cannot outweigh the dual complete biases.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 6,
+   "tumor_VAF": 0.1132,
+   "alt_strand_fwd_rev": "6/0",
+   "ref_strand_fwd_rev": "19/28",
+   "strand_bias_fisher_p": 0.00771,
+   "alt_BQ_mean": 34.33,
+   "alt_BQ_median": 39.5,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "alt_MQ_mean": 44.5,
+   "alt_MQ_median": 57.5,
+   "alt_MQ_min": 13,
+   "alt_reads_MQ_lt20": 2,
+   "alt_MQ0": 0,
+   "alt_mean_dist_to_read_end_bp": 17.17,
+   "alt_min_dist_to_read_end_bp": 2,
+   "alt_reads_within_5bp_of_end": 1,
+   "frac_alt_reads_within_30bp_of_end": 1.0,
+   "alt_NM_mean": 1.333,
+   "alt_NM_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 6,
+   "alt_duplicate_reads": 0,
+   "high_quality_alt_reads_BQ32plus_MQ55plus": 4,
+   "normal_depth": 38,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

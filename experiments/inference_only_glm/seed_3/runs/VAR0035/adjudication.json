@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question. Tumor depth 83, alt=4 (VAF 0.0482), other-base=0, no del/skip; normal depth 48, alt=0. A germline het would show ~50% VAF in both samples, so germline is excluded; the decision is real low-VAF somatic SNV vs systematic technical artifact.\n\nStep 2 - Support count. Four alt reads is minimal support. Per adjudication practice, at this count even a completely clean pileup would not be strong positive evidence - and this pileup is not completely clean.\n\nStep 3 - Strand. All 4 alt reads are reverse strand (0 fwd). The ref reads themselves skew reverse (27 fwd / 52 rev), so the Fisher p=0.2986 is uninformative, and P(all 4 alt reverse | ref skew) is ~ (52/79)^4 \u2248 0.19 - a soft flag, not a hard one. Still, zero forward-strand support means no cross-strand corroboration.\n\nStep 4 - Read placement (the strongest artifact signature). Alt dist-to-end values are 36/5/21/0: 2/4 (50%) within the strict 5bp window and 3/4 (75%) within 30bp. For random placement on ~90-100bp reads, ~10% of positions fall within 5bp of an end, so observing 2/4 (including one base at dist=0, i.e., a terminal base on the read starting 88422637, plus one at dist=5 on the read starting 88422581) has only ~5% probability under a genuine uniformly-placed variant. End clustering of this kind is a classic end-of-read error signature.\n\nStep 5 - Base quality. Alt BQ mean 25.5 / median 27 vs ref 40.09 / 42; 1/4 alt reads has BQ=11 (the mid-read read starting 88422616, NM=1) - plausibly a random low-cycle error. Two of four alt reads (BQ 22 and 11) are weakly supported; effective clean support is ~2 reads (BQ 32 and 37), one of which is the terminal-base read.\n\nStep 6 - Misalignment check. All alt reads MQ=60 (alt MQ0=0, MQ<20=0), zero soft-clipping, NM mean 2 with one read at NM=5. Gross misalignment is excluded; the residual artifact class is systematic sequencing error rather than mapping error.\n\nStep 7 - Molecule diversity. 4 distinct fragment start positions (frac=1), 0 duplicates/secondary/supplementary, all proper pairs. This rules out the duplicate-stack artifact class and is the best single point in favor of the variant being technically real. Remaining plausible artifact mechanisms: strand/end/context-specific sequencing errors or low-level nucleotide damage (C>A is the mismatch class produced by oxidative-type lesions).\n\nStep 8 - Normal. alt 0/48. This excludes germline and any substantial shared signal, but if the tumor alt reads are an artifact, a clean normal is exactly what is expected; it does not positively establish somatic reality.\n\nStep 9 - Integration. Under a real ~5% subclone: the observed placement pattern (2/4 within 5bp, one terminal) is a ~5% event and all-reverse a ~19% event - jointly ~1% if independent. An artifact story (strand-restricted, end-enriched systematic error) naturally predicts exactly the observed combination: single-strand support, end clustering, mixed/low BQ, distinct molecules. The genuinely positive features (MQ=60, no clips, 4 distinct fragments, 0/48 normal) mostly exclude artifact classes that were never strongly implicated.\n\nStep 10 - Verdict. The positive artifact signatures (50% end-clustering incl. one terminal base, 1/4 BQ=11, alt BQ 25.5 vs ref 40.1, all-reverse) outweigh the passive positives at this alt depth. Artifact-leaning, but 4 independent fragments and a clean normal keep real above negligible: p_real ~ 0.30, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0035",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads only 4/83 (VAF 0.0482)",
+   "all 4/4 alt reads reverse strand (0 fwd)",
+   "2/4 alt reads within 5bp of read end (dist 5 and 0, one terminal base)",
+   "alt mean BQ 25.5 vs ref 40.09; 1/4 alt reads BQ=11",
+   "normal alt 0/48 cannot distinguish artifact from absent-somatic given 4 distinct alt fragments"
+  ],
+  "justification": "Only 4/83 tumor reads (VAF 0.0482) support C>A, all on reverse strand (alt fwd/rev = 0/4). Half the alt reads (2/4) fall within 5bp of a read end - distances 36/5/21/0, one at a terminal base. Alt mean BQ 25.5 vs ref 40.09, with 1/4 alt BQ=11 and one read NM=5. Ref reads also skew reverse (27/52), so Fisher p=0.2986 is uninformative. Mitigators: all alt MQ=60, zero soft-clip, no duplicates, 4 distinct fragment starts, normal alt 0/48. But with only four molecules, single-strand, end-clustered, partly low-BQ support fits a systematic end-of-read/strand-specific error (C>A damage-type) better than a true subclone.",
+  "key_features": {
+   "tumor_depth": 83,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0482,
+   "normal_depth": 48,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 4,
+   "ref_strand_fwd": 27,
+   "ref_strand_rev": 52,
+   "strand_bias_fisher_p": 0.2986,
+   "alt_BQ_mean": 25.5,
+   "alt_BQ_median": 27,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_mean": 40.09,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_MQ_lt20_count": 0,
+   "alt_dist_to_end_min": 0,
+   "alt_dist_end_within5bp_frac": 0.5,
+   "alt_dist_end_within30bp_frac": 0.75,
+   "alt_NM_mean": 2,
+   "alt_NM_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary_reads": 0
+  }
+ }
+}

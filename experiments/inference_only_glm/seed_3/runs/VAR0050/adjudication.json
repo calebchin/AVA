@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 - Quantify support: Tumor has only 2 alt reads out of 83 (VAF=0.0241); normal has 0 alt reads in 73. Normal VAF=0 excludes germline/shared signal, so this is either a very subclonal somatic SNV or a tumor-only technical error. With alt n=2, the instructions say absence of other artifact signatures is NOT positive evidence.\nStep 2 - Mapping quality: Both alt reads have MQ=60, MQ0=0, MQ<20=0, no soft-clips (0 bp), no duplicates, no secondary/supplementary, and 2 distinct fragment starts (7587536, 7587562). So a mapping error or duplicate-stack artifact is not supported. These are the only clearly 'real-leaning' features.\nStep 3 - Base quality (dominant negative): Both alt bases carry BQ=11 (n=2 mean/median/min/max all 11; 2/2 alt reads with BQ<20), versus ref median BQ=42. BQ=11 corresponds to ~8% per-base error probability as estimated by the sequencer itself; the machine is telling us these two base calls are in the lowest-quality tail (ref BQ min=11 shows a low-Q tail exists in these reads). Two same-substitution (A>T) calls from the low-Q tail at one site fit a systematic context/cycle error model far better than a true variant.\nStep 4 - Position in read: One alt base is only 5 bp from the read end (within-5bp frac=0.5, at the strict end-cluster threshold) and both are within 30 bp of an end (frac=1.0). Low BQ combined with end proximity is the classic sequencing-error signature. Caveat: the alt read lengths here appear short (~52-58 bp estimated from ref_start and dist-to-end), so the 30 bp criterion is weak; the 5 bp hit is the informative one.\nStep 5 - Strand: Both alt reads are forward-strand only (2/0) against a balanced ref pileup (fwd/rev 38/43). Fisher p=0.2292 is not significant, but with n=2 there is no power; zero reverse support in a 2-read event is directionally concerning, and the probability of both reads being forward by chance is only ~25% if errors were strand-random.\nStep 6 - Mismatch burden: Both alt reads have NM=2, i.e., each read carries at least one other mismatch plus the candidate base - consistent with noisy/low-quality reads; mildly elevated, not decisive alone.\nStep 7 - Expected-error sanity check: At this depth (83) with ref median BQ 42 (Q42 ~ 6e-5), random errors would be expected ~0.005 times; observing two identical substitutions, both at BQ=11, both near read ends, both on the plus strand, all pointing the same way, is exactly what a correlated systematic error looks like, whereas a real ~2.4% VAF clone would typically show alt bases with read-typical BQ (~40s here) and mixed strands.\nStep 8 - Integration: The 'real-leaning' features (MQ=60, 2 distinct fragments, no clips/dups, normal 0/73) are weak-to-neutral, and per the guidance, at 2 alt reads they cannot offset the strong positive evidence for artifact: uniform BQ=11 alt bases (2/2 below BQ 20), one read 5 bp from the read end, plus-strand-only support, and NM=2 on both reads. IGV-style visual check: two gray (low-BQ) T bases near read ends in tumor, nothing in normal - reads as sequencing noise.\nConclusion: Verdict = artifact. Residual uncertainty because alt count is tiny (2), MQ and fragment diversity are clean, and normal is 0/73; a true subclonal variant cannot be strictly excluded, so p_real is low (~0.15) and confidence is medium.",
+ "verdict_object": {
+  "variant_id": "VAR0050",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt BQ=11 on both alt reads (2/2 with BQ<20) vs ref median BQ=42",
+   "1 of 2 alt reads only 5bp from read end (both within 30bp; frac within 5bp = 0.5)",
+   "alt reads 2/0 forward-strand only vs ref 38/43",
+   "tumor alt support just 2/83 reads (VAF=0.0241) with NM=2 on both alt reads",
+   "normal alt=0/73 does not rescue the low-quality tumor-only evidence"
+  ],
+  "justification": "Only 2 tumor reads (2/83, VAF=0.0241) support A>T; normal is 0/73, excluding germline. But both alt bases carry BQ=11 (2/2 below BQ 20) vs ref median 42 - the machine's own ~8% error flag - and one read sits just 5 bp from the read end (both within 30 bp). Both alt reads are plus-strand only (2/0 vs ref 38/43) and each has NM=2. Mitigating: MQ=60 on both alt reads, 2 distinct fragment starts, no soft-clips or duplicates. At 2-read depth, clean MQ/fragment signals cannot offset uniform low-BQ, end-proximal, same-strand support: this pattern fits a systematic sequencing error, not a true subclonal SNV. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 83,
+   "tumor_ref_reads": 81,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0241,
+   "alt_base_quality_mean": 11,
+   "alt_base_quality_median": 11,
+   "alt_reads_bq_below20": 2,
+   "ref_base_quality_median": 42,
+   "alt_mapping_quality_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_nearest_read_end_min_bp": 5,
+   "alt_within5bp_end_frac": 0.5,
+   "alt_within30bp_end_frac": 1.0,
+   "alt_nm_mean": 2,
+   "alt_softclip_total_bp": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicate_reads": 0,
+   "alt_strand_fwd_rev": "2/0",
+   "ref_strand_fwd_rev": "38/43",
+   "strand_bias_fisher_p": 0.2292,
+   "normal_depth_primary": 73,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_other_base_reads": 1
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "STEP 1 - Establish overall support. Tumor: 2 alt reads out of 48 (VAF 4.17%). This is extremely thin support for a somatic call; with n=2, most population-level checks (strand bias significance, position spread) are underpowered, so I must rely on per-read quality signatures and remember that at this alt depth the absence of artifact signatures would not even count as positive evidence - here I actually do see artifact signatures. STEP 2 - Per-read examination of the two tumor alt reads. Read A: strand '-', BQ=42, MQ=40, dist-to-end=8, NM=1, no soft-clip - this is a moderately clean read, though the variant sits within 30bp of the read end and MQ=40 is slightly below the local ref median (60). Read B: strand '-', BQ=42, MQ=60, dist-to-end=1, NM=2 - the variant base is the last base of the read (1bp from the read end) and the read carries a second mismatch elsewhere. Terminal-base errors with miscalibrated/optimistic base qualities are a classic sequencing-error mode; the combination of dist-to-end=1 plus extra NM on the same read is a concrete misalignment/edge-error signature, not just an absence of clean signatures. Aggregate: 50% of alt reads within 5bp of a read end and 100% within 30bp - both alt observations cluster toward read ends. STEP 3 - Strand distribution. All tumor alt reads are on the reverse strand (0 fwd / 2 rev) while ref reads split 29/17. Fisher p=0.1516, i.e., not significant, but with only 2 alt reads the test can never reach significance; the direction is nonetheless consistent with strand/position-specific error. Notably, the single normal alt read is ALSO on the negative strand, so all three alt observations across tumor and normal are reverse-strand reads - consistent with a reverse-read-context artifact rather than independent fragments carrying a true allele. STEP 4 - Fragment independence. The 2 tumor alt reads do come from 2 distinct start positions (45114771, 45114778), so this is not a duplicate/PCR stack - a mild point in favor of real, though both reads overlap the locus with nearly the same left edge and both end within ~10bp of the same genomic window... the two observations are not fully independent samples of the locus. STEP 5 - Normal evidence. The normal has 1 alt read (1/43, VAF 2.33%) with degraded metrics: BQ=22, MQ=23 (vs ref mean MQ 55.8), NM=1, and 2bp soft-clip. This read is low-quality noise and would not itself count as confident normal support, but it shows the locus/allele is reproducible as a low-level error signal in matched tissue; tumor vs normal VAF (4.2% vs 2.3%) are comparable-order noises, nothing distinguishes a tumor-restricted signal. A true germline or shared origin is ruled out by low VAF in both; the realistic alternative to 'somatic' is 'sequencing/mapping error appearing by chance in tumor'. STEP 6 - Weighing. Pro-real: BQ=42 on both tumor alt reads, MQ 40/60 with no MQ0, no soft-clips in tumor alts, 2 distinct fragments, strand-bias test technically negative (p=0.15). Pro-artifact: n=2 total support (VAF 4.17%), variant base 1bp from read end in 1 of 2 reads on a read with NM=2, 100% of alt reads within 30bp of an end, all alt observations (tumor AND normal) on the negative strand, borderline MQ=40 on the cleaner read, and a matching (albeit noisy) alt read in the normal. The single clean observation is effectively one read (Read A at dist=8) - one mid-quality read cannot establish a somatic SNV, and half of the total alt evidence is a terminal-base call on a read with an extra mismatch. Per instructions, low alt counts require weighting visible artifact signatures heavily; the dist-to-end=1 + NM=2 + all-reverse-strand pattern is exactly such a signature set. Conclusion: technical artifact (edge/strand-context sequencing or mapping error), with residual uncertainty because Read A alone is clean-ish. p_real ~0.25, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0181",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support = 2 reads (VAF 0.0417)",
+   "1 of 2 tumor alt reads has variant 1bp from read end (frac within 5bp = 0.5, within 30bp = 1.0)",
+   "all tumor alt reads on reverse strand (0 fwd / 2 rev); normal alt read also reverse",
+   "the end-dist=1 alt read carries NM=2 (extra mismatch)",
+   "normal alt read 1/43 (VAF 0.0233) with BQ=22, MQ=23, 2bp soft-clip"
+  ],
+  "justification": "Total tumor evidence is 2 alt reads at 4.2% VAF, both on the reverse strand (0/2 fwd/rev). One of the two has the variant base 1bp from the read end with NM=2 - a classic terminal/misalignment error signature; 100% of alt reads sit within 30bp of a read end. The cleaner read (dist=8, BQ=42, MQ=40, NM=1) alone cannot establish a somatic SNV, and both observations come from near-identical fragment edges, weakening independence. The normal also shows one alt read (2.3%) with degraded metrics (BQ=22, MQ=23, softclip=2), showing the locus yields reverse-strand error reads in both samples. High alt BQ (42) and 2 distinct fragments argue weakly for real, but at n=2 those provide no real reassurance. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 48,
+   "tumor_alt_reads": 2,
+   "tumor_VAF": 0.0417,
+   "tumor_alt_strand_fwd_rev": "0/2",
+   "tumor_strand_bias_fisher_p": 0.1516,
+   "tumor_alt_BQ": "42,42",
+   "tumor_alt_MQ": "40,60",
+   "tumor_alt_dist_to_end": "8,1",
+   "tumor_alt_within_5bp_frac": 0.5,
+   "tumor_alt_within_30bp_frac": 1.0,
+   "tumor_alt_NM": "1,2",
+   "tumor_alt_softclip_bp": 0,
+   "tumor_alt_distinct_fragments": 2,
+   "tumor_alt_duplicates": 0,
+   "normal_depth": 43,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0233,
+   "normal_alt_BQ": 22,
+   "normal_alt_MQ": 23,
+   "normal_alt_dist_to_end": 11,
+   "normal_alt_NM": 1,
+   "normal_alt_softclip_bp": 2,
+   "ref_BQ_min_tumor": 11
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 - Baseline: tumor depth 61 with 5 alt reads (VAF 0.082), no other-base or indel noise; normal depth 64 with 0 alt reads. Step 2 - Germline/shared test: a heterozygous germline variant at 64x would show ~32 alt reads in the normal; observing 0/64 is essentially impossible by chance (P ~ 2^-64), so germline and normal-contamination flow-through are excluded. The VAF pattern (8.2% tumor, 0% normal) is the classic somatic pattern. Step 3 - Random-sequencing-error test: alt base qualities are high (mean 41, median 42, min 37, no BQ<20); an error at Q37-42 has probability ~2e-4 or less, and five independent observations of the same alternate base is vastly beyond chance. Step 4 - Misalignment/mapping test: all 5 alt reads have MQ=60 (no MQ0, none <20), matching the ref reads (min 59); zero soft-clipped alt reads; NM 1-2 (mean 1.8) is ordinary WGS background. A paralog/edge-mapping artifact typically shows reduced MQ, clipping, or an MQ-inferior alt subpopulation - none present. Step 5 - Duplicate/fragment-stack test: 5 distinct fragment start positions among 5 alt reads (fraction 1.0), 0 duplicates, 0 secondary/supplementary, all proper pairs - these are five independent molecules spanning ~127bp of start positions (205905693 to 205905820), not a PCR/optical duplicate stack. This is the key safeguard at low alt counts. Step 6 - Strand-bias test: alt 1 fwd/4 rev; the ref reads show the same library skew (13/43, ~23% fwd); expected ~1.2 fwd alt reads under that skew, observed 1; Fisher p=1. No strand bias. Step 7 - End-position test: end distances 10, 13, 29, 35, 60; 0 reads within the strict 5bp window; 3/5 within the 30bp SOP window is expected for ~150bp reads, and even the closest reads (10bp, 13bp) carry BQ=42, MQ=60. This is not the tight end-cluster pattern of end artifacts. Step 8 - Low-count caveat: with n=5, absence of artifact signatures is weak positive evidence on its own; a rare technical event cannot be fully excluded. But every independent artifact mechanism (error, misalignment, duplicate stack, strand bias, edge effect, germline) is specifically disfavored by a different numeric feature, and the evidence is mutually consistent. Conclusion: real somatic SNV, likely subclonal or diluted by tumor purity/ploidy. p_real ~ 0.85, medium confidence because the alt count is only 5.",
+ "verdict_object": {
+  "variant_id": "VAR0258",
+  "verdict": "real",
+  "p_real": 0.85,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt reads = 0 at depth 64 (excludes germline, P~2^-64 for het)",
+   "all 5 alt reads MQ=60 with BQ 37-42 (no error/MQ signature)",
+   "5 distinct fragment starts among 5 alt reads; 0 duplicates",
+   "strand split 1/4 vs ref 13/43, Fisher p=1 (matches library skew)",
+   "end-distance min 10bp, 0 within 5bp; NM 1-2, 0 soft-clips"
+  ],
+  "justification": "Five alt reads at VAF 0.082 all carry Q37-42 bases at MQ60 with NM 1-2 and zero soft clips - not an error or misalignment signature. They derive from 5 distinct fragment starts (no duplicate stack) and appear on both strands (1/4), with a split matching the ref skew (13/43; Fisher p=1). No alt read sits within 5bp of an end (min 10bp); 3/5 within 30bp is unremarkable. Crucially, the normal shows alt=0 at depth 64, excluding germline/shared signal. With only 5 alt reads, clean metrics are not proof, but every artifact mechanism is specifically disfavored: real, likely subclonal somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 61,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.082,
+   "normal_depth": 64,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0,
+   "alt_BQ_mean": 41,
+   "alt_BQ_min": 37,
+   "alt_MQ_all": 60,
+   "alt_MQ0_count": 0,
+   "alt_strand_fwd": 1,
+   "alt_strand_rev": 4,
+   "strand_bias_fisher_p": 1,
+   "alt_end_dist_min": 10,
+   "alt_within_5bp": 0,
+   "alt_within_30bp_frac": 0.6,
+   "alt_NM_mean": 1.8,
+   "alt_NM_max": 2,
+   "alt_softclip_total": 0,
+   "alt_distinct_starts": 5,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

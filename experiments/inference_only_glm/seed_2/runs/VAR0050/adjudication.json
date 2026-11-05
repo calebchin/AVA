@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Global support: tumor depth 83 with only 2 alt reads (VAF 0.024); normal depth 73 with 0 alt reads and 1 other-base read. This is an extremely low-alt-count candidate, so per the adjudication rules, absence of artifact signatures alone could not validate it \u2014 I must weigh the signatures that ARE present.\n\nStep 2 \u2014 Base quality (strongest signal): both alt bases have BQ=11, versus ref pileup median 42 (mean 38.75). BQ=11 implies ~8% per-base error probability; the basecaller is effectively flagging exactly these two calls as unreliable, and both alt reads fail a BQ<20 filter (2/2). Quality-weighted 'solid' alt support is therefore ~0. Notably, the ref reads at this site include at least one BQ=11 call (ref min=11), indicating this position has noisy base-calling for a subset of reads \u2014 consistent with a context/cycle error cluster rather than two confident independent observations of a true variant base.\n\nStep 3 \u2014 Strand: both alt reads are on the forward strand (2/0) while ref is balanced (38/43 fwd/rev). Fisher p=0.229 is not significant, but with n=2 the test has essentially no power; the direction is still consistent with one-strand noise. Probability of 2/0 by chance given the library balance is ~0.23, so this is suggestive, not decisive on its own.\n\nStep 4 \u2014 Read position: one alt base is only 5 bp from the read end (clearing the strict 5 bp threshold at the boundary), and both alt bases fall within 30 bp of an end (frac=1.0). Errors are enriched near read ends; combined with BQ=11 this compounds the low-call-quality concern.\n\nStep 5 \u2014 Misalignment/other checks: alt MQ=60 (mean of ref 59.75), MQ0=0, soft-clip=0, no secondary/supplementary reads \u2014 mapping is clean, so this is not a mapping artifact. However NM=2 on both alt reads means each read carries one additional mismatch beyond the variant base, mildly consistent with error-prone reads.\n\nStep 6 \u2014 Fragment independence (main pro-real feature): the two alt reads come from 2 distinct fragment start positions (7587536 and 7587562), with 0 duplicates \u2014 so this is not a duplicate stack amplifying a single error. This is the best evidence for the variant, but two independent low-quality bases is still weak.\n\nStep 7 \u2014 Normal: 0 alt in 73 reads. If the variant were truly somatic at VAF 2.4%, expected normal support is ~1.7 reads and P(0 alt reads) ~0.17 \u2014 so normal absence is expected and uninformative at these counts; it neither rescues nor condemns the candidate.\n\nStep 8 \u2014 Integration: mapping-level evidence is clean (MQ, no clipping, no dup), but the sequencing-call evidence is adverse on every axis: BQ=11 on both alt bases (vs ref median 42), both reads same strand, one base within 5 bp of the read end and both within 30 bp, and NM=2 on both. The simplest explanation is two concordant context errors at a noisy site in same-orientation reads. I judge ARTIFACT; residual doubt is moderate (two independent fragments is real evidence), so p_real ~0.15 with medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0050",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt base quality = 11 on both alt reads vs ref median 42",
+   "alt strand split 2/0 (all forward) vs ref 38/43",
+   "1 of 2 alt bases within 5 bp of read end; 2/2 within 30 bp",
+   "NM = 2 on both alt reads (extra mismatch beyond variant)",
+   "only 2 alt reads (VAF 0.024); normal alt 0/73 is uninformative"
+  ],
+  "justification": "Only 2 alt reads (VAF 0.024), and both carry the variant at BQ=11 versus ref median BQ=42 \u2014 the basecaller itself flags these bases as unreliable (~8% error each; 2/2 reads BQ<20), so effective solid support is ~0. Both alt reads are on the forward strand (2/0 vs ref 38/43), one base sits 5 bp from the read end and both within 30 bp, and both reads carry NM=2. Mapping evidence is clean (MQ=60, 0 soft-clip, 2 distinct fragments, 0 duplicates), and the normal shows 0 alt in 73 reads \u2014 but with a true 2.4% VAF the normal would likely show <1 read anyway. Two concordant context errors at a noisy site is the simplest explanation: artifact, not real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 83,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0241,
+   "alt_base_quality_mean": 11,
+   "alt_reads_BQ_lt20": 2,
+   "ref_base_quality_median": 42,
+   "ref_base_quality_min": 11,
+   "alt_strand_fwd_rev": "2/0",
+   "ref_strand_fwd_rev": "38/43",
+   "strand_bias_fisher_p": 0.2292,
+   "alt_dist_to_end_min_bp": 5,
+   "alt_within_5bp_frac": 0.5,
+   "alt_within_30bp_frac": 1.0,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_NM_mean": 2,
+   "alt_softclip_mean": 0,
+   "alt_distinct_fragments": 2,
+   "alt_duplicates": 0,
+   "normal_depth": 73,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

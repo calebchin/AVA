@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Counts. Tumor depth 25: 22 ref, 3 alt (VAF 0.12), no other bases. Normal depth 38: 0 alt. Germline sharing is effectively excluded: P(0 alt | het germline, 38 reads) ~ (0.5)^38 ~ 4e-12, and the normal's ref pileup is healthy (ref BQ mean 39.63, MQ min 40, 31 fwd / 7 rev). So the only live question is real-low-VAF-somatic vs tumor-side technical artifact. Step 2 \u2014 Static per-read qualities of the 3 alt reads look clean: BQ 32/37/37 (none <20), MQ all 60 (no MQ0, none <20), NM=1 each, zero soft-clip, no duplicate/secondary/supplementary flags. Gross misalignment is excluded, but that is where the good news ends. Step 3 \u2014 All three canonical artifact axes fire at once: (a) read-end clustering: distance to nearest read end = 0 for all 3 alt reads, within-5bp fraction = 1.0 (within-30bp = 1.0) \u2014 the variant base is terminal in every supporting read; (b) strand bias: alt 0 fwd / 3 rev, Fisher p=0.01522, wildly out of line with the ref split (18 fwd / 4 rev); (c) fragment collapse: distinct alt start positions = 1 (frac 0.333) \u2014 all three alt reads start at exactly 164755095, all '-' strand, all proper-pair, all NM=1, two with identical BQ. Three reads from one coordinate in one orientation is almost certainly one physical fragment read multiple times (unflagged PCR/optical duplicates or alignment stacking; dup=0 is a tool behavior, not proof of independence). Effective independent alt support = 1 molecule (~4% molecular VAF), not 3. Step 4 \u2014 Geometry: with left edge at 164755095 and '-', the site falls at the terminal base of the read; a single molecule whose terminal base was miscalled G, then duplicated, reproduces this exactly \u2014 same start, same strand, same NM, alt at the read end. MQ/BQ cannot rescue this because duplicated reads inherit the identical call and calibration does not model terminal-context errors. Step 5 \u2014 The guideline that 'absence of artifact signatures at low alt counts is not positive evidence' does not protect this call: artifact signatures here are present and convergent on the same read family, so the low count only reduces power. Step 6 \u2014 Normal 0/38 alt fits both 'real tiny somatic' and 'tumor-specific artifact' equally, so it cannot tip toward real; it merely removes germline. Step 7 \u2014 An IGV reviewer sees three stacked reverse reads, identical start, G at the terminal base, no normal support, and filters it. p_real 0.07 covers the remote chance of three coincidental same-start fragments truly carrying a terminal C>G. Verdict: artifact, high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0236",
+  "verdict": "artifact",
+  "p_real": 0.07,
+  "confidence": "high",
+  "decisive_features": [
+   "alt distance-to-read-end = 0 for all 3 alt reads (3/3 within 5bp)",
+   "alt strand 0 fwd / 3 rev, strand-bias Fisher p=0.01522",
+   "only 1 distinct alt fragment start (3 alt reads all start 164755095; frac 0.333)",
+   "tumor alt support = 3 reads (VAF 0.12 at depth 25; ~1 effective molecule)",
+   "normal alt = 0/38 (VAF 0) \u2014 excludes germline but cannot validate the tumor pattern"
+  ],
+  "justification": "All 3 alt reads are terminal (dist-to-end=0; 3/3 within 5bp), exclusively reverse-strand (0 fwd/3 rev, Fisher p=0.01522), and share a single fragment start (164755095; 1 distinct start, frac 0.333) with NM=1 and identical geometry \u2014 i.e., the '3 alt reads' are one read family, not three independent molecules; true molecular support is ~1 read (~4% VAF). A single terminal-base miscall duplicated across unflagged reads is the parsimonious explanation. Clean MQ (60) and BQ (32-37), NM=1, no soft-clip cannot rescue: duplicated reads inherit the same call and BQ/MQ don't model terminal context errors. Normal 0/38 alt rules out germline sharing only. Artifact.",
+  "key_features": {
+   "tumor_depth": 25,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 22,
+   "tumor_vaf": 0.12,
+   "alt_reads_fwd": 0,
+   "alt_reads_rev": 3,
+   "strand_bias_fisher_p": 0.01522,
+   "alt_bq_mean": 35.33,
+   "alt_bq_median": 37,
+   "alt_bq_min": 32,
+   "alt_reads_bq_lt20": 0,
+   "alt_mq_mean": 60,
+   "alt_mq0": 0,
+   "alt_dist_to_end_mean": 0,
+   "alt_within_5bp": 3,
+   "alt_within_5bp_frac": 1.0,
+   "alt_nm_mean": 1,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 1,
+   "alt_single_start_frac": 0.333,
+   "alt_duplicate_flagged": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 38,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "normal_ref_bq_mean": 39.63,
+   "normal_ref_mq_min": 40
+  }
+ }
+}

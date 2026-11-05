@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question. Tumor: 157x depth, 5 alt reads (VAF=0.0318). Normal: 73x depth, 0 alt reads. Germline heterozygosity is excluded (0/73 in normal; a het site would show ~35 alt reads there), so the question is purely: real low-VAF subclonal SNV vs technical error.\n\nStep 2 - Mapping-based artifact checks (all clean): every alt read is MQ=60, zero MQ0/low-MQ, zero soft clips, zero duplicate/secondary/supplementary flags, all proper pairs. This argues against a MISALIGNMENT-driven artifact and slightly favors real. However, clean mapping does not protect against SEQUENCING-error artifacts.\n\nStep 3 - Base quality (major red flag): alt BQ mean=16.4, median=11, with 3/5 alt reads at BQ=11 (BQ<20). Compare ref BQ median=42. The entire alt signal rests on low-confidence bases; a BQ-11 base carries ~8% per-base error probability, and these same reads are globally noisy (see NM below). Only 2 of 5 alt reads (BQ=22, BQ=27) have credible base quality, and one of those (BQ=27) has NM=4 and sits only 8bp from a read end.\n\nStep 4 - Mismatch burden: alt NM mean=3.2, median=4, max=5. Reads carrying 4-5 mismatches across their length are error-prone; 3/5 alt reads fall in this category. This co-localizes with the low BQ: the alt calls are concentrated in the noisiest reads in the pileup.\n\nStep 5 - Position in read: strict end-clipping is absent (0/5 within 5bp), which alone would be reassuring, but 5/5 alt bases lie within the 30bp SOP window (distances 27, 26, 26, 18, 8; min=8). Combined with decaying base quality toward read ends, this is the classic end-of-read error pattern.\n\nStep 6 - Strand bias: alt 5/0 fwd/rev while ref is 60/92; Fisher p=0.01108. With only 5 alt reads, all-one-strand has ~6% chance alone, so this is suggestive rather than decisive, but it is concordant with the noise signature rather than offsetting it.\n\nStep 7 - Fragment independence: 4 distinct alt start positions among 5 reads; start 87671405 appears twice (unflagged duplicates or overlapping mates), so effective independent molecules is ~4, one of which contributes only BQ11/NM4-quality support. Net credible support is ~1-2 reads.\n\nStep 8 - Integration: the artifact type here would be random error/quality-decay, not misalignment - and that is exactly the signature seen (median alt BQ 11, median NM 4, 100% within 30bp of ends, strand skew p=0.011, ~4 independent fragments, one duplicated start). A genuine 3.2% VAF SNV at 157x depth would typically be supported by bases with BQ comparable to the ref (~42) and two-strand support. Per the stated caution, absence of artifact signs at n=5 would not prove real - but here artifact signs are emphatically PRESENT and mutually concordant.\n\nStep 9 - Verdict: artifact (sequencing error cluster in noisy, end-proximal, single-strand read tails). Residual probability that the two cleaner reads reflect a tiny true subclone keeps p_real around 0.15; confidence capped at medium because n=5 is small.",
+ "verdict_object": {
+  "variant_id": "VAR0030",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "Alt BQ median=11 (3/5 alt reads BQ<20) vs ref BQ median=42",
+   "Complete alt strand skew: 5 fwd / 0 rev, Fisher p=0.01108",
+   "Alt NM median=4 (mean 3.2, max 5): mismatch-heavy supporting reads",
+   "5/5 alt bases within 30bp of read end (distances 8-27bp, min=8)",
+   "Only 4 distinct alt fragment starts (2 reads share start 87671405) at VAF=0.0318"
+  ],
+  "justification": "Mapping is unimpeachable (all alt MQ=60, no soft clips, no flagged dups), so this is not a misalignment artifact - but the base-level evidence is characteristic of sequencing error: alt BQ median 11 vs ref median 42 with 3/5 reads at BQ<20; alt NM median 4 (max 5); all 5 alt bases within 30bp of a read end (one at 8bp); total strand skew 5/0 (Fisher p=0.011). Effective support is ~4 molecules (start 87671405 seen twice), of which only ~1-2 have credible base quality. Normal 0/73 excludes germline but not error. At 3.18% VAF, noisy end-of-read bases fully explain the alt calls.",
+  "key_features": {
+   "tumor_depth_primary": 157,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.0318,
+   "alt_strand_fwd_rev": "5/0",
+   "strand_bias_fisher_p": 0.01108,
+   "alt_BQ_mean": 16.4,
+   "alt_BQ_median": 11,
+   "alt_reads_BQ_lt20": 3,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_min": 8,
+   "alt_dist_to_end_within5bp": 0,
+   "alt_dist_to_end_within30bp_frac": 1.0,
+   "alt_NM_mean": 3.2,
+   "alt_NM_median": 4,
+   "alt_NM_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "reads_sharing_start_87671405": 2,
+   "normal_depth_primary": 73,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

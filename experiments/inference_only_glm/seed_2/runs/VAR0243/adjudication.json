@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scale of the evidence: tumor depth 99 with 4 alt reads (VAF 0.0404); normal depth 57 with 1 alt read (VAF 0.0175). At n=4 alt reads in tumor, the instructions apply: absence of artifact signatures would not be positive evidence \u2014 but here artifact signatures are actually present.\n\nStep 2 \u2014 End clustering (strongest tumor-side signal): alt distance-to-nearest-read-end has mean 3.5, median 1, and 3/4 alt reads within 5bp of a read end. The read table shows three alt reads with the variant base 1bp from a read terminus (end=1) and only one at 11bp. Note two of the three terminal reads have decent BQ (37, 32), but BQ is instrument confidence, not molecular truth \u2014 a damage- or edge-error-derived template can yield confident but wrong terminal base calls. If the T allele were real at ~4% and randomly distributed over covering fragments (99 reads, typical short reads where only ~7% cover the site within 5bp of an end), the chance that all 4 alt calls come from end-proximal coverage is vanishingly small; terminal clustering is exactly what end-associated errors produce.\n\nStep 3 \u2014 Strand behavior: all 4 tumor alt reads are forward (4/0) while ref is 54/41. The Fisher p=0.1396 fails significance, but with n=4 the test has almost no power; the point pattern (100% one-strand support) remains consistent with a strand-limited artifact, especially for a C>T change, which is the classic cytosine-deamination/damage direction.\n\nStep 4 \u2014 Base quality: alt BQ mean 25.5 / median 27 vs ref 38.81 / 42; one of four alt reads has BQ=11 (~8% per-base error rate) and a second is BQ=22. The alt BQ distribution is visibly skewed low relative to ref.\n\nStep 5 \u2014 Mitigating (clean) features: all alt reads MQ=60 (no MQ0, no MQ<20), zero soft-clips, NM low (median 1, mean 1.75, max 4), 4 distinct fragment starts among 4 alt reads, 0 duplicates, 0 secondary/supplementary. These argue against gross misalignment and duplicate-stacking \u2014 but a terminal damage/edge error does not require low MQ, clipping, or duplication to occur, so these cannot rescue the read.\n\nStep 6 \u2014 The normal is the clincher: the single normal alt read has BQ=11, dist-to-end=1, NM=2, strand=+, start=40726636 \u2014 which is the SAME fragment start as one tumor alt read with BQ=11, end=1, strand=+. A recurrent alt call with an identical low-BQ terminal signature at the same start position in both tumor and normal looks like a reproducible systematic error at this locus/context, not a tumor-restricted event. Even taken as an independent event, 1/57 at BQ11 at a read end is precisely the noise a real 4% somatic variant should NOT share.\n\nStep 7 \u2014 Synthesis: C>T change; 75% of alt support within 5bp of read ends; one-strand-only support; depressed alt BQ; and a mirrored low-quality terminal alt read in the normal at the same start. The clean MQ/duplicate metrics are expected to be clean in an end-error/damage artifact and do not offset the positive artifact signatures. Best-case real evidence would rest on 2 reads (BQ 37/32), both 1bp from read ends. Verdict: technical artifact; residual chance of a genuine low-VAF subclonal SNV keeps p_real nonzero but low, and confidence medium given the tiny counts.",
+ "verdict_object": {
+  "variant_id": "VAR0243",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt end-clustering: 3/4 alt reads within 5bp of read end (median dist=1)",
+   "tumor alt strand-locked: 4/0 fwd/rev vs ref 54/41",
+   "normal alt read mirrors tumor artifact signature: same start 40726636, BQ=11, end-dist=1",
+   "alt BQ depressed: mean 25.5 vs ref 38.81; one alt read BQ=11",
+   "very small alt support: 4/99 reads (VAF 0.0404)"
+  ],
+  "justification": "Tumor alt support is only 4/99 reads (4.04%), all forward strand (4/0 vs ref 54/41), with 3/4 alt bases within 5bp of a read end (median dist=1) \u2014 a terminal-clustered C>T pattern typical of damage/edge error. Alt base qualities are depressed (mean 25.5 vs ref 38.81; one read BQ=11). Mapping metrics are clean (MQ all 60, no soft-clips, 4 distinct starts, 0 duplicates), but those also stay clean in end-damage artifacts. Decisively, the normal carries 1 alt read with an identical signature \u2014 BQ=11, dist-to-end=1, same start 40726636 \u2014 mirroring a tumor alt read, indicating a recurring systematic error rather than tumor-restricted signal. At this alt depth, artifact signatures present are convicting.",
+  "key_features": {
+   "tumor_depth_primary": 99,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 95,
+   "tumor_vaf": 0.0404,
+   "tumor_alt_strand_fwd_rev": "4/0",
+   "tumor_ref_strand_fwd_rev": "54/41",
+   "strand_bias_fisher_p": 0.1396,
+   "alt_bq_mean": 25.5,
+   "alt_bq_median": 27,
+   "alt_bq_min": 11,
+   "alt_bq_lt20_reads": 1,
+   "ref_bq_mean": 38.81,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_end_mean": 3.5,
+   "alt_dist_end_median": 1,
+   "alt_within5bp_count": 3,
+   "alt_within5bp_frac": 0.75,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 1.75,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_reads": 0,
+   "normal_depth_primary": 57,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0175,
+   "normal_alt_bq": 11,
+   "normal_alt_dist_end": 1,
+   "normal_alt_nm": 2,
+   "normal_alt_start": 40726636,
+   "normal_alt_start_matches_tumor_alt_read": 1
+  }
+ }
+}

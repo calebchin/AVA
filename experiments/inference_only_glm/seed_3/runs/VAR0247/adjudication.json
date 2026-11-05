@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "I reviewed the pileup for chr14:99883204 G>T (VAR0247) as in IGV, tumor vs matched normal.\n\n1) Scale of evidence: Tumor depth 66, alt=4, VAF=0.0606. This is a 4-read call. Per the explicit guidance, at this alt count the absence of strong artifact signatures cannot be treated as positive evidence; the few reads that define the call must carry the weight.\n\n2) Strand support: alt reads are 4/0 forward/reverse while ref is 32/30 (balanced). The Fisher p=0.1198 is not significant, but that reflects tiny counts, and 4/0 is a total asymmetry: P(4 forward alt reads | ~52% forward background) = 0.52^4 \u2248 7% under the real-variant sampling model. Every bit of alt evidence comes from one read orientation \u2014 the classic one-strand artifact geometry.\n\n3) Alignment noise on alt reads: all 4 alt reads carry NM 3\u20135 (mean 3.75), while the ref pileup is clean (uniform MQ 60, ref BQ mean 35.9). Reads needing 3\u20135 edits to fit the reference are the noisy/misaligned tail of the pool, and it is exactly these reads that supply the alt allele. The alt bases sit 14\u201328bp from the nearest read end in every read (100% within the 30bp SOP end window); the inconsistent distances to the two ends across the four reads imply these alignments contain gaps/indels, consistent with locally messy alignments rather than a cleanly aligned true SNV.\n\n4) Base quality: alt BQ mean 28 vs ref 35.9, with one alt base at BQ=11 (~8% call error) and another at BQ=22. Weighted by quality, effective support is ~2.5\u20133 reads, not 4.\n\n5) Mitigating features: alt MAPQ=60 across the board, no soft clips, no MQ0, 4 distinct fragment start positions (though two starts are just 1bp apart), all proper pairs, no duplicates/secondary/supplementary, and normal alt=0 (0/37). These exclude gross mismapping, a duplicate/PCR stack, and a germline source \u2014 but they do not exclude a sequencing/context error or local misalignment pocket, which is what the strand+NM+end pattern suggests.\n\n6) Integration: the hypothesis 'real subclonal SNV' must accept two independent coincidences (all 4 reads forward; all 4 reads NM\u22653, both rare under random sampling), plus a low-BQ outlier base and end-skewed positions. The artifact hypothesis (orientation-specific context error from locally divergent/misaligned forward-strand reads) explains every anomaly naturally while being fully consistent with normal alt=0. I therefore call it an artifact, with residual probability that it is a genuine 6% subclonal SNV reflected in p_real=0.25 and medium (not high) confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0247",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand support 4 fwd / 0 rev (all 4 alt reads forward) vs ref 32/30",
+   "all 4 alt reads have NM 3-5 (mean 3.75) amid a clean ref pileup",
+   "one alt base BQ=11; alt mean BQ 28 vs ref 35.9",
+   "all 4 alt bases within 30bp of a read end (min distance 14bp)",
+   "tumor VAF 0.0606 on only 4 alt reads; normal alt 0/37"
+  ],
+  "justification": "Four alt reads at 6.1% VAF, and the confidence-building requirements fail: support is 4/0 \u2014 entirely forward-strand against a 32/30-balanced background (Fisher p=0.1198 just reflects the tiny count), every alt read carries NM 3\u20135 (mean 3.75) indicating noisy/divergent alignments, one alt base has BQ=11 (alt mean 28 vs ref 35.9), and all four alt bases sit 14\u201328bp from a read end (100% inside the 30bp SOP window). Mitigating: MQ=60, no soft clips/duplicates, 4 distinct starts, normal 0/37 \u2014 excluding mismapping stacks and germline but not an orientation-specific context/alignment error. Single-strand, mismatch-laden, end-skewed support at trivial depth: technical artifact.",
+  "key_features": {
+   "tumor_depth": 66,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 62,
+   "tumor_vaf": 0.0606,
+   "alt_reads_fwd": 4,
+   "alt_reads_rev": 0,
+   "strand_bias_fisher_p": 0.1198,
+   "alt_basequal_mean": 28,
+   "alt_basequal_min": 11,
+   "alt_reads_BQ_below20": 1,
+   "ref_basequal_mean": 35.87,
+   "alt_mapq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_min_bp": 14,
+   "alt_frac_within30bp_of_end": 1.0,
+   "alt_frac_within5bp_of_end": 0.0,
+   "alt_nm_mean": 3.75,
+   "alt_nm_min": 3,
+   "alt_softclip_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 37,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

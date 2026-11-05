@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Frame the problem. This is a low-support candidate: 6 alt reads out of 114x in tumor (VAF 0.0526) and 1 alt read out of 68x in normal. At n=6 the evidence is thin, so each axis must be weighed carefully and I must not treat 'absence of a signature' as positive evidence \u2014 but here I am judging PRESENCE of signatures.\n\nStep 2 \u2014 Strand balance. Ref reads split 47 fwd / 61 rev (healthy), but ALL 6 alt reads are forward (6/0). Strand-bias Fisher p=0.00861. Independently: if a true ~5% VAF variant sits in a 47:61 strand pool, the chance all 6 alt reads land forward is roughly (47/108)^6 \u2248 0.7%. A real somatic SNV is essentially strand-symmetric; this pileup is strand-locked. This is the single strongest artifact flag. Plausible mechanisms for a strand-locked, terminal C>T: cytosine deamination/damage or terminal misincorporation acting on one library orientation.\n\nStep 3 \u2014 Read position. Distance to nearest read end: 3 of 6 alt reads are at exactly 1bp from a read end (frac within 5bp = 0.5), and all 6 are within 30bp of an end. In whole-genome shotgun data, fragment ends are random, so a true variant's supporting reads should populate mid-read positions; extreme end-clustering at 1bp for half the reads is a classic terminal-misincorporation/misalignment signature. Critically, the three end=1 reads come from three DIFFERENT start positions (95717565, 95717592, 95717595), so this is a recurrent, systematic terminal event across independent molecules, not one bad fragment. The BQs on those terminal reads (37/37/32) do not rescue this: base quality scores calibration does not certify alignment fidelity or damage status at the terminal base, and clipped/trimmed or damaged reads can carry high-BQ terminal mismatches.\n\nStep 4 \u2014 Base quality. Alt BQ median 29.5 vs ref median 42; alt min 11, with 1/6 alt reads below BQ 20. Alt support is quality-degraded relative to the ref background. Not catastrophic on its own, but concordant with error rather than true allele.\n\nStep 5 \u2014 Mapping quality / soft clips. Alt MQ mean 57.8, min 47, no MQ0 and no MQ<20, and zero soft-clipping. These are the cleanest pro-real features and they rule out a gross misalignment stack. However, alt NM is mildly elevated (mean 3.17, max 6) with one read at MQ=47/NM=6, and two alt reads share start 95717624 (likely overlapping mates of one fragment, NM 4 and 6) \u2014 a slight misalignment tinge, though not blatant.\n\nStep 6 \u2014 Fragment redundancy. 5 distinct start positions among 6 alt reads, only 1 flagged duplicate, all proper pairs. The variant is NOT a duplicate-stack artifact; this is the best argument for realness and it keeps the call from being trivial.\n\nStep 7 \u2014 Normal comparison. The normal has exactly 1 alt read (1/68, VAF 0.0147): forward strand, BQ 37, MQ 60, but dist-to-end = 1 \u2014 the IDENTICAL terminal, forward-strand phenotype as the tumor's terminal reads. This is far from germline (not ~50% VAF), so 'shared germline' is not the model; rather it documents that this locus/motif generates terminal C>T errors at roughly the 1/68 rate even in the normal. A locus that exhibits this error mode in the normal is exactly the kind of place where a small number of tumor-side terminal errors masquerade as a 5% subclone.\n\nStep 8 \u2014 Integration. The artifact model (recurrent terminal/strand-specific C>T error plus mild misalignment) explains: strand lock (6/0, p=0.00861), end clustering (3/6 at 1bp, 6/6 within 30bp), degraded BQ (median 29.5 vs 42, min 11), elevated NM/max 6 with one MQ=47, and the matching terminal alt read in the normal. The real-variant model must explain away BOTH the perfect strand lock AND the end clustering on independent fragments, and then can lean only on the 3 non-terminal reads \u2014 which are the lower-quality subset (BQ 27/22/11; one MQ=47/NM=6; two of them sharing one fragment start). The only genuinely pro-real features (high MQ, no soft clips, 5 distinct fragments) do not outweigh three concordant, independent artifact signatures.\n\nStep 9 \u2014 Decision. Verdict: TECHNICAL ARTIFACT. Given n=6 leaves residual uncertainty (MQ floor of 47, no soft clips, 5 molecules), I do not claim certainty: p_real \u2248 0.13, confidence medium. An IGV reviewer would look at this pileup, see six alt reads all pointing one direction and half of them at the ragged 3\u2032 edge of the reads, plus the same terminal error once in the normal, and reject it.",
+ "verdict_object": {
+  "variant_id": "VAR0206",
+  "verdict": "artifact",
+  "p_real": 0.13,
+  "confidence": "medium",
+  "decisive_features": [
+   "strand-bias Fisher p=0.00861 with alt 6 fwd / 0 rev (ref 47/61)",
+   "3 of 6 alt reads 1bp from read end (within-5bp frac=0.5; 6/6 within 30bp)",
+   "alt BQ median 29.5 vs ref 42, min BQ=11",
+   "normal's single alt read (1/68) shows identical terminal, forward-strand signature (end=1)",
+   "alt NM mean 3.17, max 6; one alt read MQ=47"
+  ],
+  "justification": "All 6 tumor alt reads are forward-strand while ref splits 47/61 (Fisher p=0.00861): a genuine 5.3%-VAF SNV would only be strand-locked ~0.7% of the time. Half the alt reads (3/6) carry the variant 1bp from a read end and all 6 within 30bp; the normal's single alt read (1/68) shows the identical terminal, forward-strand signature \u2014 a recurrent end-of-read C>T error, not tumor-restricted signal. Alt BQ is degraded vs ref (median 29.5 vs 42, min 11) and NM elevated (mean 3.17, max 6; one MQ=47). Five distinct fragment starts argue against a duplicate stack, but strand-locked, end-clustered, quality-degraded support at VAF 0.053 makes a technical artifact the best call.",
+  "key_features": {
+   "tumor_depth_primary": 114,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 108,
+   "tumor_VAF": 0.0526,
+   "tumor_alt_strand_fwd_rev": "6/0",
+   "tumor_ref_strand_fwd_rev": "47/61",
+   "strand_bias_fisher_p": 0.00861,
+   "alt_BQ_mean": 27.67,
+   "alt_BQ_median": 29.5,
+   "alt_BQ_min": 11,
+   "ref_BQ_median": 42,
+   "alt_reads_BQ_lt20": 1,
+   "alt_MQ_mean": 57.83,
+   "alt_MQ_min": 47,
+   "alt_MQ0": 0,
+   "alt_dist_to_end_min": 1,
+   "alt_dist_to_end_median": 10.5,
+   "alt_within_5bp_frac": 0.5,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 3.167,
+   "alt_NM_max": 6,
+   "alt_softclip_max": 0,
+   "alt_distinct_start_positions": 5,
+   "alt_duplicate_reads": 1,
+   "normal_depth": 68,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0147,
+   "normal_alt_end_dist": 1,
+   "normal_alt_strand": "fwd",
+   "normal_alt_BQ": 37,
+   "normal_alt_MQ": 60
+  }
+ }
+}

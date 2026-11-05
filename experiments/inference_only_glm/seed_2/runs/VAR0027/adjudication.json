@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1: Characterize the tumor support. chr14:52812075 C>T is supported by only 3 of 55 tumor reads (VAF 0.0545). That is the very-low-alt-count regime where the prompt warns that absence of artifact signatures is not positive evidence. Step 2: Audit each alt read individually. Read3 is clearly weak: BQ=11 (<20), MQ=40, NM=5 - a damaged/misaligned-looking molecule that most pipelines would discount. The credible evidence reduces to 2 reads (reads 1-2, both BQ=37, MQ=60, NM<=2, no soft-clip), i.e. a clean-read VAF of roughly 2/55 (~3.6%). Step 3: Positional structure. The alt base sits very close to read ends in every supporting read: distances 2, 6, 18 (median 6); 1/3 within the strict 5bp window (read at end=2) and 3/3 within 30bp (frac=1.0). For a genuine variant, alt positions should follow the overall coverage distribution; seeing both high-BQ reads at 2bp and 6bp from an end is a classic fragment-end/damage pattern, and C>T is precisely the damage/end-artifact substitution (chemical end damage yields high base qualities while being wrong). Step 4: Other classic artifact axes are negative: no strand bias (2 fwd/1 rev, Fisher p=1, though uninformative at n=3), no MQ0/MQ<20 (min MQ=40), no soft clips, duplicate=0, and 3 distinct fragment starts (frac=1). These favor 'real' but are absence-type evidence with little power at 3 reads. Step 5: Normal comparison. Normal is 0/44 alt with high-quality reads (MQ=60): this excludes germline/heterozygous sharing, but it is weak discrimination between a true 5% subclone and a tumor-specific technical error - 3/55 vs 0/44 is far from statistically decisive (one-sided hypergeometric p~0.17), and tumor-only C>T damage artifacts routinely show a clean normal. Step 6: Integrate. The affirmative artifact evidence (all alt reads end-localized, median 6bp, one terminal at 2bp; one BQ=11/NM=5 read inflating the count) plus the tiny effective support (2 credible reads) outweighs the generic favorable absences (no strand bias, no dups, no soft clips) at this sample size. The normal-clean result and dual high-BQ/MQ60 reads keep this from being a slam dunk, hence p_real ~0.3 rather than near zero. Verdict: artifact (most consistent with low-level fragment-end/terminal-base or damage-driven C>T noise), low-to-medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0027",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt = 3/55 reads (VAF 0.055); only 2 credible after dropping the BQ=11, MQ=40, NM=5 read (clean VAF ~3.6%)",
+   "alt distance to read end median 6bp; 1/3 within 5bp (end=2); 3/3 within 30bp (frac=1.0) - end-localized alt evidence",
+   "normal alt = 0/44 with MQ=60 ref reads (excludes germline but weak vs tumor-specific artifact)",
+   "3 distinct alt fragment starts, duplicate=0 (no duplicate stack; mild point for real)",
+   "strand-bias Fisher p=1 at n=3 (2 fwd/1 rev; uninformative)"
+  ],
+  "justification": "Only 3/55 tumor reads carry T (VAF 0.055), and one is junk (BQ=11, MQ=40, NM=5), leaving two credible reads (~3.6% VAF). Both credible alt reads sit near read ends (2bp and 6bp), and all 3 alt reads lie within 18bp of an end (within-30bp frac=1.0, median 6) - a fragment-end/terminal-base, damage-style C>T signature with implausibly high BQ at end positions. Favorably, the normal shows 0/44 alt, alt starts are distinct (3/3, dup=0), strand balance is fine (p=1), and MQs are high. But at n=3 these 'absences' carry little weight, and 3/55 vs 0/44 is statistically weak separation. Net: most consistent with a low-level end-localized artifact.",
+  "key_features": {
+   "tumor_depth": 55,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 52,
+   "tumor_vaf": 0.0545,
+   "credible_alt_reads_after_bq_nm_filter": 2,
+   "alt_bq_median": 37,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "alt_mq_mean": 53.33,
+   "alt_mq_min": 40,
+   "alt_mq_lt20": 0,
+   "alt_end_dist_median_bp": 6,
+   "alt_end_dist_mean_bp": 8.67,
+   "alt_end_dist_within5bp_frac": 0.333,
+   "alt_end_dist_within30bp_frac": 1.0,
+   "alt_nm_mean": 2.67,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_duplicates": 0,
+   "strand_bias_fisher_p": 1,
+   "normal_depth": 44,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

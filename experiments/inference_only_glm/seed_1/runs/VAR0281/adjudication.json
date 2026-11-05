@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Depth and allele fraction. Tumor depth 92 (ref 88, alt 4, no other bases), VAF 4.35%. At ~4 supporting reads, formal tests are underpowered and the prior tilts toward noise; absence of artifact signatures at such a low count would not be positive evidence, so I weight every visible flag heavily. Step 2 - Germline check. Normal: 55 depths, 0 alt reads. This excludes germline/shared signal, but a tumor-enriched technical artifact (error, damage, systematic mis-call) would also be absent in the normal, so this does not rescue the variant. Step 3 - Strand. All 4 alt reads are forward strand, 0 reverse. Fisher p=0.2995 is not significant because ref itself is strand-skewed (58 fwd / 30 rev) and n=4 gives no power; still, zero reverse-strand support means the alt allele is never confirmed on the opposite strand, a classic C>T/damage or cycle-specific artifact direction. Step 4 - Base quality. Alt BQ mean 24, median 21.5; 2 of 4 alt bases have BQ=11 (~8% per-base error, essentially uninformative). Effective reliable support is only 2 bases: BQ=32 and BQ=42. Step 5 - Mapping. Alt MQ 40-60, no MQ0, none <20; no soft clips, duplicates, or secondary/supplementary reads, so this is not a mis-mapping artifact. Step 6 - Read-end position. End distances are 27, 27, 27, 2: one alt base sits only 2bp from the read end (within strict 5bp threshold) and 100% of alt reads fall within 30bp of an end (SOP threshold met for all 4). End-proximal calls are unreliable due to quality dips and alignment fraying. Step 7 - Read corruption. Alt NM values are 1, 3, 5, 6 (mean 3.75). The best-looking base (BQ=42) sits on a read with NM=6, i.e., a heavily corrupted read whose local base quality cannot be trusted; the other BQ=32 base sits 2bp from the read end. Thus NO alt read is clean: each carries low BQ, high NM, or end-proximity. Step 8 - Fragment independence. Start positions are nominally '4 distinct', but three starts (37507899, 37507900, 37507902) lie within 3bp of each other, all forward, all with the alt at identical 27bp end-distance (same approximate cycle), with NM 3/5/6 and BQ 11/11/42. Three near-coincident reads sharing strand, cycle position, and degraded metrics looks like a correlated/systematic error cluster, not independent molecular evidence. The fourth read is end-proximal (2bp). So the '4 distinct fragments' claim collapses to ~2 weak and largely compromised observations. Step 9 - Integration. Features arguing real: alt absent in normal (0/55), decent MQ, no dup/clip/secondary flags, two bases at BQ>=32. Features arguing artifact: 4/4 forward-strand (0 reverse), half the alt bases at BQ 11, all alt bases within 30bp of read end incl. one at 2bp, NM elevated to 5-6 in two reads, and 3 fragment starts clustered within 3bp at one cycle position. Per-base independence math would favor real, but that math fails once correlated/systematic errors (shared cycle, clustered starts, damaged reads) are involved. Conclusion: artifact. Assign p_real=0.15, medium confidence given the tiny alt count and inability to see caller filters or external annotation.",
+ "verdict_object": {
+  "variant_id": "VAR0281",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand fwd/rev = 4/0 (no reverse-strand confirmation)",
+   "2 of 4 alt bases have BQ=11 (<20)",
+   "alt NM mean=3.75, max=6",
+   "100% of alt reads within 30bp of read end; one base only 2bp from end",
+   "3 alt fragment starts within 3bp (37507899/900/902) at identical 27bp end-distance"
+  ],
+  "justification": "Only 4 alt reads (VAF 4.35%), all forward strand, 0 reverse. Half the alt bases are BQ=11 (~8% error each); the BQ=42 read carries NM=6 and the BQ=32 base sits 2bp from the read end - every alt read carries an artifact signature (low BQ, high NM, or end-proximity). All 4 alt bases fall within 30bp of a read end, and 3 fragment starts cluster within 3bp (37507899/900/902) at an identical 27bp end-distance - a correlated/systematic-error pattern, not independent molecules. Normal shows 0/55 alt, excluding germline but not a tumor-restricted artifact. Not mis-mapping (MQ 40-60, no clips/dups), but no clean supporting read exists. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 92,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 88,
+   "tumor_vaf": 0.0435,
+   "alt_reads_forward": 4,
+   "alt_reads_reverse": 0,
+   "strand_bias_fisher_p": 0.2995,
+   "alt_bq_mean": 24.0,
+   "alt_bq_median": 21.5,
+   "alt_bq_below_20_count": 2,
+   "alt_mq_mean": 52.75,
+   "alt_mq_min": 40,
+   "alt_mq0_count": 0,
+   "alt_end_within_5bp_frac": 0.25,
+   "alt_end_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3.75,
+   "alt_nm_max": 6,
+   "softclipped_alt_reads": 0,
+   "duplicate_alt_reads": 0,
+   "secondary_supplementary_alt_reads": 0,
+   "distinct_alt_start_positions": 4,
+   "start_cluster_span_bp": 3,
+   "normal_depth_primary": 55,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

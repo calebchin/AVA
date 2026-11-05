@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Signal strength: Tumor depth 97 with only 6 alt reads (VAF 0.0619, ~6%). This is a low-alt-count call, so per the guidance I must weight the PRESENCE of artifact signatures heavily and treat absences (no MQ0, no softclips, normal VAF 0) as weakly informative at best.\n\nStep 2 \u2014 Strand balance: Ref reads are balanced (45 fwd/46 rev), but ALL 6 alt reads are on the reverse strand (0 fwd/6 rev; Fisher p=0.02884). A genuinely heterozygous-ish somatic allele at 6% VAF with 91 ref reads distributed on both strands should show alt reads on both strands; a mono-strand alt stack, significant against a balanced ref background, is a classic one-strand error signature (context/damage/mis-orientation artifact).\n\nStep 3 \u2014 Base quality: Alt base quality median 11, mean 17.17, with 4/6 alt reads at BQ<20 (four at BQ=11), versus ref median 42. BQ=11 corresponds to roughly per-base error rates comparable to the allele fraction implied by this call \u2014 i.e., the 'alt' signal is at the level of base-calling noise for most supporting reads. Only 2 of 6 alt reads (BQ 27, 32) have credible bases.\n\nStep 4 \u2014 Read-position distribution: The alt base lies 9\u201329bp from the nearest read end in every alt read (mean 19.67); 6/6 within 30bp of an end, though 0 within 5bp. This is end-ward clustering \u2014 none of the six alt observations come from the well-covered read interior. Combined with the mono-strand pattern, it suggests a position-in-read/orientation-dependent error.\n\nStep 5 \u2014 Alignment quality of alt reads: MQ is actually OK (median 60, min 40; zero MQ<20, zero MQ0) and there are no soft clips, so this is not a gross mis-mapping artifact. However, alt reads carry elevated mismatch burden: NM mean 3.5, range 2\u20136 (up to 6 mismatches in a single alt read, e.g., the BQ=32/MQ=40 read), indicating noisy reads rather than clean alt-supporting molecules.\n\nStep 6 \u2014 Molecular independence: 6 alt reads come from only 4 distinct fragment start positions (21756023, 21756030 x2, 21756040, 21756041 x2). With all-alt reads on the reverse strand, the paired same-start reads likely represent overlapping or near-duplicate observations, so effective independent support is ~4 molecules, not 6. No duplicates/secondary/supplementary flags, but the effective fragment diversity is thin.\n\nStep 7 \u2014 Normal: 0 alt reads in 50x with good BQ/MQ ref background. At the tumor's observed ~6% VAF, the normal would be expected to carry ~3 alt reads; seeing 0 is compatible with somatic status, but at this VAF 0-vs-3 is not statistically decisive, so the normal contributes only weak positive evidence.\n\nStep 8 \u2014 Integration: The evidence for real (alt MQ 60, no softclips, no duplicates, alt absent in normal, alt not literally at read ends) is largely passive/absence-type evidence. The active evidence points to artifact: complete mono-strand alt support against a balanced ref, alt base quality at error level (median 11, 4/6 <20), universal end-ward position (6/6 within 30bp), elevated NM, and only 4 distinct starting fragments. No single feature is fatal \u2014 but they converge on the same artifact mechanism (strand/position-dependent sequencing error), and only ~2 of 6 alt observations have credible base quality. Verdict: technical artifact, likely a reverse-strand context error concentrated toward read ends; a small real component (~2 reads) cannot be fully excluded.",
+ "verdict_object": {
+  "variant_id": "VAR0188",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads all reverse strand: 0 fwd / 6 rev (Fisher p=0.02884) vs ref 45/46",
+   "alt base quality median 11 vs ref median 42; 4/6 alt reads BQ<20",
+   "6/6 alt reads have variant base within 30bp of read end (9-29bp)",
+   "alt reads NM mean 3.5, max 6 (mismatch burden on alt-supporting reads)",
+   "6 alt reads from only 4 distinct fragment start positions"
+  ],
+  "justification": "All 6 alt reads are reverse-strand (0 fwd/6 rev, Fisher p=0.029) while ref is balanced (45/46) \u2014 a mono-strand alt stack. Alt base quality is error-level: median BQ 11 vs ref 42, with 4/6 alt reads BQ<20. Every alt read places the variant base 9-29bp from a read end (6/6 within 30bp), i.e., end-ward clustering. Alt reads show elevated mismatch burden (NM mean 3.5, max 6) and derive from only 4 distinct fragment starts. Mitigating: alt MQ 60, no softclips/duplicates, normal 0/50 alt \u2014 but at ~6% VAF (expected ~3 normal reads) the normal is uninformative. Convergent strand/BQ/position artifact signatures outweigh these absences. Technical artifact.",
+  "key_features": {
+   "tumor_depth": 97,
+   "tumor_alt_reads": 6,
+   "tumor_vaf": 0.0619,
+   "alt_fwd_reads": 0,
+   "alt_rev_reads": 6,
+   "strand_bias_fisher_p": 0.02884,
+   "alt_bq_mean": 17.17,
+   "alt_bq_median": 11,
+   "alt_bq_lt20_reads": 4,
+   "ref_bq_median": 42,
+   "alt_mq_median": 60,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_end_dist_min": 9,
+   "alt_end_dist_max": 29,
+   "alt_end_within5bp": 0,
+   "alt_end_within30bp": 6,
+   "alt_nm_mean": 3.5,
+   "alt_nm_max": 6,
+   "alt_softclip_length_max": 0,
+   "alt_distinct_fragment_starts": 4,
+   "tumor_duplicates": 0,
+   "normal_depth": 50,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

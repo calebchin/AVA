@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Somatic framing: tumor depth 103 with 13 alt reads (VAF 0.1262); normal depth 67 with 0 alt reads. A germline heterozygote would give ~33 alt reads in the normal, and even ~3% mosaicism would give ~2, so germline is excluded and the normal side is technically clean. The entire question is whether the 13 tumor alt reads are a true tumor-restricted SNV or a tumor-library-specific technical artifact.\n\nStep 2 - Mapping quality (weighted most heavily): ref reads have MQ median 60 and minimum 40, but alt reads have MQ median 39 and minimum 9; 10 of 13 alt reads fall BELOW the ref MQ minimum (only 3 alt reads at MQ60; 2 at MQ<20: MQ9 and MQ15). For a true SNV, alt reads are an unbiased subsample of the same locus pileup, so an alt MQ distribution this disjoint from the ref MQ distribution is essentially impossible; it is the canonical signature of reads from a similar (paralogous/repetitive) sequence mismapping to this locus. A single-base mismatch to the reference can shift MAPQ marginally, not drop most alt reads from 60 to the 9-39 range.\n\nStep 3 - Strand: alt is 12 fwd / 1 rev vs ref 50/40 (Fisher p=0.01362). Given the ref forward fraction (~0.56), >=12 of 13 forward happens ~0.5% of the time by chance, so the skew is real, not sampling noise. True SNVs carry no strand signature; cross-mapping and chemical damage do. Critically, the ONLY reverse-strand alt read has MQ 23, so requiring two-strand support leaves no cleanly mapped read.\n\nStep 4 - Read-end placement: 3/13 alt bases sit within 5bp of a read end (distances 4, 4, 3), and two of those are among the weakest bases (BQ 27 and 11, the single BQ<20 read); 10/13 fall within 30bp of an end. Removing the 3 edge reads still leaves 10 reads that are MQ-degraded (median 39) and 9:1 forward-biased, so trimming edges does not rescue the variant.\n\nStep 5 - Alignment burden: zero soft clipping (mean 0, max 0) and modest NM on alt reads (mean 1.69, median 1, max 4) - mild excess mismatching consistent with slight cross-mapping, but not blatant.\n\nStep 6 - Molecule independence (pro-real features): 11 distinct fragment starts among 13 alt reads, only 1 duplicate flag, all 13 proper pairs, no secondary/supplementary - this rules out a small PCR duplicate stack, and the best forward-strand reads (MQ 39-60, BQ 42, end 14-43, NM 1-2) look superficially clean.\n\nStep 7 - Integration: the clean normal (0/67) cannot distinguish a true tumor mutation from a tumor-library-specific artifact; it only excludes germline. The joint profile - alt MQ disjoint from ref MQ (10/13 below the ref minimum, min 9 vs ref min 40), 12:1 strand bias (p=0.0136), and 23% strict end-clustering concentrated on low-BQ reads - is the classic low-VAF mismapping artifact. The pro-real features (11/13 distinct starts, several BQ42 reads, no soft clips) are real but weaker counters, and at only 13 alt reads the lack of additional artifact signatures is not positive evidence. Verdict: TECHNICAL ARTIFACT (probable cross-mapping from a similar sequence rather than a mutation at this locus), p_real ~0.15, medium confidence because the alt count is small and a real SNV in a region with near-paralogs can show some MAPQ erosion.",
+ "verdict_object": {
+  "variant_id": "VAR0074",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "10/13 alt reads have MQ below the ref minimum (alt median MQ 39, min 9 vs ref median 60, min 40)",
+   "alt strand ratio 12 fwd : 1 rev, Fisher p=0.01362; the lone reverse read is MQ23",
+   "3/13 alt bases within 5bp of a read end (ends 4, 4, 3), two with BQ 27 and 11",
+   "only 3/13 alt reads at MQ60; 2 alt reads at MQ<20 (MQ9, MQ15)",
+   "normal alt=0/67 (VAF=0) vs tumor VAF=0.1262 - excludes germline but not tumor-library artifact"
+  ],
+  "justification": "Tumor shows 13 alt reads (VAF 0.126) vs 0/67 alt in the normal, which on its face fits a somatic event. But the alt reads are not a random sample of this locus's reads: 10/13 alt reads have MQ below the ref minimum (median 39 vs 60; two at MQ 9 and 15), impossible for a true SNV and pointing to cross-mapping from a similar sequence. Support is also strand-skewed (12 fwd / 1 rev, p=0.0136), and 3/13 alt bases sit within 5bp of a read end (two with BQ 27/11). The only reverse-strand read has MQ 23. Distinct starts (11/13) and no soft-clips don't offset degraded MQ plus strand bias. Verdict: mismapping artifact, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 103,
+   "tumor_ref_reads": 90,
+   "tumor_alt_reads": 13,
+   "tumor_vaf": 0.1262,
+   "normal_depth": 67,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd": 12,
+   "alt_strand_rev": 1,
+   "strand_bias_fisher_p": 0.01362,
+   "alt_bq_mean": 36.92,
+   "alt_bq_median": 42,
+   "alt_bq_lt20_reads": 1,
+   "alt_mq_mean": 36.77,
+   "alt_mq_median": 39,
+   "alt_mq_min": 9,
+   "alt_mq60_reads": 3,
+   "alt_mq_lt20_reads": 2,
+   "alt_reads_below_ref_min_mq": 10,
+   "ref_mq_median": 60,
+   "ref_mq_min": 40,
+   "alt_end_dist_mean": 21.92,
+   "alt_end_within_5bp": 3,
+   "alt_end_within_5bp_frac": 0.231,
+   "alt_end_within_30bp_frac": 0.769,
+   "alt_nm_mean": 1.692,
+   "alt_nm_max": 4,
+   "softclipped_alt_reads": 0,
+   "distinct_alt_fragment_starts": 11,
+   "duplicate_alt_reads": 1,
+   "proper_pair_alt_reads": 13
+  }
+ }
+}

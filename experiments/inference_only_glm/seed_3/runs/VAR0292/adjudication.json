@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. Tumor: 6 alt / 59 depth (VAF 10.2%). Normal: 1 alt / 65 (VAF 1.5%). A germline het would put ~32 alt reads in the normal, so germline is excluded. The real question is whether the 6-tumor-read support is a true somatic SNV or a technical artifact. With only 6 alt reads, absence of artifact signatures would carry little weight; I look for whether artifact hallmarks are PRESENT (they are, pervasively).\n\nSTEP 2 - Strand. Alt split 6 fwd / 0 rev while ref splits 34/19 (overall fwd rate 0.68). Under a strand-neutral true allele, P(6/6 fwd) ~ 0.68^6 ~ 0.1; the formal Fisher p=0.163 is underpowered at n=6, but all tumor alt support (and the lone normal alt read) is single-strand.\n\nSTEP 3 - Base quality. Alt BQ mean 38.7, median 42, min 32: base-calling is confident in C. So this is not a random base-calling error; it fits a read that genuinely contains C at this offset but may be mis-PLACED at this locus.\n\nSTEP 4 - Mapping quality. Alt MQ mean 26.2 / median 26 (values 15, 3, 50, 25, 27, 37) vs ref MQ mean 58.3 / median 60 (min 40). 2/6 alt reads have MQ<20, including MQ=3 (effectively unmappable). The MQ depression is exclusive to alt reads - a classic signature of reads from homologous/divergent sequence mis-anchored here.\n\nSTEP 5 - Position in read. 6/6 (100%) alt reads have the variant within 30bp of a read end (SOP threshold violated); median dist 7.5bp; one read at dist 0 (variant is that read's first base; leftmost start 105771431) and 6/7/8/14/17 for the rest. All six leftmost starts (105771414-105771431) fall in a 17bp window abutting the variant; no alt read covers the site mid-read. True alleles show uniform positional spread; this is positional clustering.\n\nSTEP 6 - Mismatch burden. All 6 alt reads have NM>=2 (mean 2.5, max 4); zero reads show the NM=1 'single clean mismatch' profile of a true SNV read. Each alt read carries additional mismatches - divergence consistent with a different source sequence.\n\nSTEP 7 - Duplicates/soft-clips. Starts all distinct (6/6), duplicates 0: not a PCR duplicate stack, favoring misalignment over amplification error; soft clips 0, but that does not rescue the call given pervasive low MQ, end clustering, and multi-mismatch reads.\n\nSTEP 8 - Normal. The single (1/65) normal alt read repeats the tumor artifact fingerprint: fwd strand, dist-to-end 3bp, MQ 21 (vs ref median 60), NM 2. Not germline (~32 alt reads expected), but a second instance of a recurring site-specific mis-mapping/error mode rather than 'clean ref' evidence of somatic-ness.\n\nSTEP 9 - Integration. Four independent hallmarks converge: (1) single-strand evidence 6/0; (2) 100% end-proximal alt bases (median 7.5bp, min 0, first-base read, clustered abutting starts); (3) NM>=2 on 100% of alt reads, zero clean reads; (4) alt-specific MQ collapse (median 26 vs 60; two reads <20). The only pro-real features (good BQ min 32, no soft clips, no duplicates) are fully compatible with systematic mis-mapping. No clean-supporting read offsets this. Verdict: technical/mapping artifact; p_real ~0.10 - small n and the underpowered strand test are the only reasons it is not lower.",
+ "verdict_object": {
+  "variant_id": "VAR0292",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt strand split 6/0 (all 6 alt reads forward, 0 reverse)",
+   "100% of alt reads end-proximal: 6/6 within 30bp, median 7.5bp, one at dist 0",
+   "all 6 alt reads NM>=2 (mean 2.5); zero NM=1 clean alt reads",
+   "alt MQ median 26 vs ref 60; 2/6 alt reads MQ<20 (MQ 3 and 15)",
+   "lone normal alt read (1/65) mirrors the artifact signature: fwd, end=3bp, MQ=21, NM=2"
+  ],
+  "justification": "All 6 tumor alt reads are forward-strand (6/0 vs ref 34/19), all sit within 30bp of a read end (median 7.5bp; one read at dist 0, variant as first base), all start clustered 0-17bp upstream (105771414-431), all carry NM>=2 (mean 2.5), and all map poorly (MQ median 26 vs ref 60; MQ=3 and 15 on two reads). No alt read is clean (NM=1, MQ~60, mid-read, reverse-strand), as expected for a true 10% VAF SNV. High alt BQ (min 32) and zero soft clips fit mis-mapped divergent reads, not base-calling error. The single normal alt read (1/65) repeats the fingerprint (fwd, end=3, MQ=21, NM=2). Verdict: alignment/mapping artifact, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 59,
+   "tumor_alt_reads": 6,
+   "tumor_vaf": 0.1017,
+   "alt_fwd_strand_reads": 6,
+   "alt_rev_strand_reads": 0,
+   "fisher_strand_p": 0.1632,
+   "alt_bq_mean": 38.67,
+   "alt_bq_min": 32,
+   "alt_mq_mean": 26.17,
+   "alt_mq_median": 26,
+   "ref_mq_median": 60,
+   "alt_reads_mq_lt20": 2,
+   "alt_end_within5bp_frac": 0.167,
+   "alt_end_within30bp_frac": 1.0,
+   "alt_end_dist_median": 7.5,
+   "alt_end_dist_min": 0,
+   "alt_nm_mean": 2.5,
+   "alt_nm_min": 2,
+   "alt_nm1_reads": 0,
+   "alt_reads_with_softclip": 0,
+   "alt_distinct_fragment_starts": 6,
+   "alt_fragment_start_window_bp": 17,
+   "duplicate_alt_reads": 0,
+   "normal_depth": 65,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0154,
+   "normal_alt_mq": 21,
+   "normal_alt_end_dist": 3,
+   "normal_alt_nm": 2
+  }
+ }
+}

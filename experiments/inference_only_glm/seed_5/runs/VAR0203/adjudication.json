@@ -1,0 +1,39 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. chr11:127384987 G>T, tumor alt=2/52 (VAF 3.85%), normal alt=0/77. This is deep-subclonal-level signal, so the only question is whether the 2 T-supporting reads are true molecules (subclonal SNV) or a systematic error. Germline is essentially excluded already: a germline het would put ~35-40 alt reads in the 77x normal, not 0.\n\nSTEP 2 - Strand. Both alt reads are forward (2/0) while ref is 19/31. Fisher p=0.1584 is n.s., but with n=2 the test is nearly powerless; under a real allele the chance both alt reads land forward is only ~14%. All support on one strand is a soft artifact flag, not decisive alone.\n\nSTEP 3 - Base quality. Alt BQ=32 on both reads. No BQ<20, so not the classic low-quality artifact, but well below the ref mean (40.18). Phred-32 errors are ~1e-3/base, so two independent random errors would be vanishingly rare - but systematic (non-random) artifacts do not obey BQ, so this is neutral-to-mildly-suspicious.\n\nSTEP 4 - Mapping quality. Alt MQ=60/60, MQ0=0, MQ<20=0. Rules out the obvious low-MQ repetitive-region artifact. However, MAPQ is computed from the whole-read alignment and can remain 60 even when only the terminal bases misalign.\n\nSTEP 5 - Read-end placement (strongest signal). Alt distances to nearest read end = {1, 11}: one alt base is essentially the terminal base of its read (within-5bp frac=0.5), and both alt reads are within the 30bp SOP margin (frac=1.0). For a real SNV the alt base position within reads is ~uniform, so both of the only two alt reads landing this close to read tips (one at literally 1 bp) is a well-under-1% coincidence. Conversely, terminal misalignment concentrates artifact alleles exactly there - a wrong final base still aligns (no soft clip) while MAPQ stays high.\n\nSTEP 6 - Per-read mismatches. Both alt reads carry NM>=2 (NM 2 and 3, mean 2.5). Clean true-allele reads typically show background NM; both of the only 2 alt reads being 'messy' fits reads whose alignment slips near an end, producing a coincidental terminal T.\n\nSTEP 7 - Fragment-level checks. 2 distinct fragment starts (127384896, 127384939), proper pairs, 0 duplicates, 0 secondary/supplementary, 0 soft clips. So this is NOT a duplicate stack - two independent molecules - the strongest pro-real feature. But two independent molecules drawn from the same local alignment context can still share a systematic error.\n\nSTEP 8 - Normal. 0/77 alt, normal ref BQ/MQ normal. Excludes germline/shared signal; if error, it is tumor-sample-specific (e.g., oxidative/context damage, alignment of a subset of forward reads).\n\nSTEP 9 - Synthesis. Believing 'real' requires accepting a stack of coincidences: both alt reads forward, one alt base 1 bp from the read tip, both alt bases within 30 bp of an end, both reads with NM>=2, at VAF 3.85%. Under a terminal/local misalignment artifact generating a recurring T on forward reads, every observed feature is expected, and the clean MQ/BQ and 2-fragment independence simply mean the artifact is subtle - exactly the case where the guidance warns that absence/mildness of artifact signatures is not positive evidence at very low alt counts. Net: most likely a terminal-misalignment/technical artifact. Residual ~20-25% chance it is a genuine subclonal SNV; one more well-placed, reverse-strand, NM<=1 alt read would flip this call.",
+ "verdict_object": {
+  "variant_id": "VAR0203",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support is only 2 reads (VAF 0.0385 at tumor depth 52)",
+   "both alt reads forward-strand: 2/0 vs ref 19/31",
+   "one alt base is 1 bp from the read end (within-5bp frac 0.5, within-30bp frac 1.0)",
+   "both alt reads carry NM >= 2 (mean 2.5)",
+   "supporting-quality features are all clean yet weak: alt BQ 32, MQ 60, normal alt 0/77"
+  ],
+  "justification": "Only 2 alt reads support this G>T in the tumor (VAF 0.0385), and both are forward-strand (2/0 vs ref 19/31), mildly against a real allele. More damning: one alt base sits 1 bp from the read end (within-5bp frac 0.5; within-30bp frac 1.0), and both alt reads carry NM 2 and 3 (mean 2.5) - a terminal misalignment signature. Clean features (alt BQ 32, MQ 60, no soft clips, no duplicates, 2 distinct fragments, normal 0/77) rule out germline and a duplicate stack, but at n=2 they do not prove reality; per low-count guidance, absence of gross defects is weak evidence. End-clumped, single-strand, mismatch-laden support points to a technical artifact.",
+  "key_features": {
+   "tumor_depth_primary": 52,
+   "tumor_alt_reads": 2,
+   "tumor_VAF": 0.0385,
+   "normal_alt_reads": 0,
+   "normal_depth": 77,
+   "alt_strand_fwd_rev": "2/0",
+   "strand_bias_fisher_p": 0.1584,
+   "alt_base_quality_mean": 32,
+   "ref_base_quality_mean": 40.18,
+   "alt_mapping_quality_mean": 60,
+   "alt_MQ0_reads": 0,
+   "alt_dist_to_end_min_bp": 1,
+   "alt_within_5bp_frac": 0.5,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 2.5,
+   "alt_NM_max": 3,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary_reads": 0
+  }
+ }
+}

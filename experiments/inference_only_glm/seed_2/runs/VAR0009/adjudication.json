@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Quantify support: tumor depth 77 with only 3 alt reads (VAF=0.039); normal depth 53 with 0 alt reads. The count is formally compatible with a true ~4% subclone, but with n=3 each alt read carries enormous weight, so read quality of those 3 reads is decisive.\n\nStep 2 \u2014 Fragment/mapping hygiene: 3 distinct fragment starts (104169078/081/083), 0 duplicates, 0 secondary/supplementary, 3 proper pairs, alt MQ 53.3 mean (range 40-60), MQ0=0, soft-clips 0. This is NOT a duplicate stack or misalignment artifact; three independent molecules. This initially favors realness and rules out the MQ/clip/paralog artifact class.\n\nStep 3 \u2014 Normal sample: 0/53 alt. This excludes germline heterozygosity (which would show ~25 alt reads) and any shared sample-level artifact. However, for a true 4%-VAF somatic variant the normal is expected to be 0 anyway, so this is only weakly positive.\n\nStep 4 \u2014 Base quality (the core problem): alt BQ mean 19.67, median 11, min 11; 2 of 3 alt calls are Q11 (~8% per-base error) and violate BQ>=20, while the site's ref reads are BQ mean 37.81, median 42. A true variant's alt reads should be a random sample of the site's BQ distribution (mostly Q42); getting 2/3 at Q11 is inconsistent with random sampling and instead matches low-quality tail calls. Only one alt base (Q37) is individually trustworthy.\n\nStep 5 \u2014 Read position: every alt base sits 24-26bp from the nearest read end (within-5bp fraction 0, but within-30bp fraction = 1.0). All support lies in the terminal ~25bp, the classic error-prone quality-decay zone \u2014 which explains the Q11 calls.\n\nStep 6 \u2014 Mismatch burden: all three alt reads have NM 3-5 (mean 3.67). After subtracting the variant itself, each carries 2-4 extra mismatches vs the reference \u2014 dirty, low-complexity reads. Not explained by mapping (MQ high), so these look like poor-quality reads in which random/systematic errors accumulate.\n\nStep 7 \u2014 Strand: alt 3 forward / 0 reverse. Fisher p=0.2433 is non-significant, but with n=3 the test cannot reach significance (all-forward has ~15% probability under the null). Directionally it still coheres with the other features: every alt observation is the same orientation, same side of the read, same low-quality regime.\n\nStep 8 \u2014 Systematic-error plausibility: three independent fragments with clustered starts (within ~6bp), all + strand, all with the variant at the same relative offset (~25bp from end), all with degraded BQ \u2014 this is the exact geometric fingerprint of a cycle/position-specific sequencing error (end-phase/motif error). Quantitatively: Q11 error ~0.08 with maybe ~1/3 of errors to T gives ~2.7% per Q11 base; even a handful of Q11-covered reads yields expected T-errors <<1, and independent-error Poisson (lambda~0.3) gives P(>=3) ~0.4%. Random errors would also spread over strands and read positions; observing concordant 3/3 in one orientation/end instead indicates systematicity.\n\nStep 9 \u2014 Weighing: the pro-real items (0/53 normal, MQ 40-60, 3 distinct fragments, no clips/dups, one Q37 base, non-significant strand p) are largely ABSENCES of artifact classes, not positive evidence \u2014 and the guidance explicitly warns that at n=3 absence of artifact signatures is not evidence of realness. The POSITIVE artifact signatures are present and mutually consistent: alt BQ median 11 (2/3 below Q20), 100% within 30bp of read end, NM>=3 on all alt reads, 3/0 strand skew, all in a 3-read/4%-VAF context.\n\nStep 10 \u2014 Verdict: ARTIFACT. A true subclonal SNV cannot be excluded (small n, clean normal, ok MQ), so p_real is low but not zero. p_real=0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0009",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt base-quality median = 11 with 2/3 alt reads BQ<20 (ref mean BQ 37.81)",
+   "all 3 alt bases lie 24-26bp from a read end (within-30bp fraction = 1.0)",
+   "every alt read carries NM 3-5 (mean 3.67) beyond the variant",
+   "alt strand = 3 forward / 0 reverse",
+   "tumor alt = 3/77 (VAF 0.039); normal alt = 0/53"
+  ],
+  "justification": "Only 3/77 tumor reads (VAF 0.039) support C>T and the support is low-quality: alt base-quality median 11 (2/3 reads BQ<20 vs ref mean 37.8); all 3 alt bases sit 24-26bp from a read end (within-30bp fraction 1.0); every alt read carries NM 3-5; all 3 are forward-strand (3/0; Fisher p=0.24 underpowered at n=3). Mapping is clean (MQ 40-60, MQ0=0, soft-clips 0, no duplicates, 3 distinct fragments) and the normal is 0/53, so this is not misalignment or germline - but the alt signal is confined to dirty, low-quality, end-of-read, one-strand molecules: the fingerprint of a strand/cycle-specific sequencing error, not a subclone whose reads would sample strands, offsets and Q42 bases uniformly. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 77,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.039,
+   "alt_bq_mean": 19.67,
+   "alt_bq_median": 11,
+   "alt_reads_bq_lt20": 2,
+   "ref_bq_mean": 37.81,
+   "alt_mq_mean": 53.33,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_dist_to_end_min_bp": 24,
+   "alt_dist_to_end_max_bp": 26,
+   "alt_frac_within_5bp_of_end": 0.0,
+   "alt_frac_within_30bp_of_end": 1.0,
+   "alt_nm_mean": 3.667,
+   "alt_nm_min": 3,
+   "alt_nm_max": 5,
+   "alt_softclip_total_bp": 0,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.2433,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 53,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

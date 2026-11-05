@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Site overview. Tumor: depth 131, 127 ref / 4 alt (C>T), VAF 0.0305 - a very low-level candidate carried by only 4 reads. Normal: depth 53, 52 ref / 1 alt, VAF 0.0189. Because alt support is tiny, I weigh each alt read individually and treat absence-of-artifact-signatures as weak evidence, per the low-count caveat.\n\nStep 2 - Strand balance. Tumor alt reads: 4 forward / 0 reverse, while ref reads split 65/62 (library itself is balanced). Fisher p=0.1214 is not significant at n=4, but the directional skew is real. Critically, the single normal alt read is ALSO forward-strand (1/0). Two-strand support is a core expectation for a real SNV; every alt-supporting read in BOTH samples sits on the + strand.\n\nStep 3 - Position in read. Alt distances to nearest read end: 2, 4, 8, 18 bp (mean 8). For typical 100-150bp reads, a uniformly distributed variant base averages ~25-35bp from the ends. Here 2/4 alt reads are within the strict 5bp end threshold and 4/4 within 30bp. End-proximal clustering of half the alt support is a classic error/damage signature.\n\nStep 4 - Alignment quality of alt reads. MQ median 60, but one of four alt reads has MQ=18 - 25% of the alt support maps poorly, consistent with a mismapping contribution. Every alt read carries NM=1-2 (mean 1.75), and the two most end-proximal reads (end=2, end=4) each have NM=2 - extra mismatches at fragile read ends. No soft clips, 0 duplicates, 4/4 distinct fragment starts: these exclude a duplicate/PCR stack and clipping artifacts but do not establish somatic truth.\n\nStep 5 - Base quality. Alt BQ mean 39.5 (min 32), essentially matching ref (mean 38.81). Base-calling quality is not the problem; the concern is strand/position/mapping structure.\n\nStep 6 - The normal. The normal shows one alt read: BQ37/MQ60, + strand, dist 8, NM=2, from its own fragment start (72568292, distinct from all tumor alt starts, so independent evidence). For a true tumor-specific somatic SNV the matched normal should show ~0 alt reads; the chance of one BQ-37 alt read from random error at depth 53 is roughly ~1%. Conversely, if the allele is shared (low-level mosaic) at ~2-3%, seeing 1/53 is expected (P(>=1)~0.8 at VAF 3%). Tumor and normal VAF confidence intervals (approx 0.8-7.7% vs 0.05-10.1%) overlap completely - the reads cannot separate the two samples.\n\nStep 7 - Integration. The pro-real observations (solid BQ, 4/4 distinct starts, no soft clips/duplicates, n.s. Fisher p at n=4) are precisely 'absence of artifact' findings that, at alt n=4, carry little positive weight. The affirmative red flags - complete + strand skew in both samples, 2/4 alt reads within 5bp of read ends, 1/4 alt reads at MQ=18, NM=2 on the end-proximal reads, and an alt read in the matched normal - jointly point to either a strand-/end-associated systematic error affecting both libraries, or a low-level shared/mosaic allele. Neither is a tumor-specific somatic SNV.\n\nStep 8 - Verdict. Artifact. A genuine ~3% VAF somatic variant could by chance reproduce this pileup (roughly ~10% strand chance x ~5% end-clustering chance x small normal-error chance), so I retain some real-probability mass (p_real 0.2, medium confidence), but the parsimonious read-level explanation is non-somatic.",
+ "verdict_object": {
+  "variant_id": "VAR0332",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt reads all forward strand: 4/0 vs ref 65/62 (Fisher p=0.121); normal alt read also +",
+   "2/4 tumor alt reads within 5bp of read end (distances 2,4,8,18; mean 8)",
+   "matched normal contains 1 alt read (1/53, VAF 0.0189, BQ37/MQ60/+)",
+   "1/4 tumor alt reads at MQ=18; all alt reads NM=1-2 (mean 1.75)",
+   "only 4 alt reads total (VAF 0.0305), so pro-real features are weak: BQ mean 39.5, 4/4 distinct starts, 0 soft-clip/dupes"
+  ],
+  "justification": "Tumor shows only 4 alt reads (VAF 0.0305, depth 131), all on the forward strand (4/0 vs ref 65/62; Fisher p=0.121), with 2/4 within 5bp of a read end (distances 2,4,8,18) and one alt read at MQ=18. Alt reads carry NM=1-2, highest on end-proximal ones. The matched normal also has 1 alt read (1/53, VAF 0.0189; BQ37/MQ60/+, independent fragment) - unexpected for a somatic variant and consistent with shared/mosaic or systematic error. High alt BQ (mean 39.5) and 4/4 distinct starts rule out duplicate/clipping stacks, but at alt n=4 absence of artifacts is weak evidence. Strand skew + end clustering + normal alt read jointly favor artifact.",
+  "key_features": {
+   "tumor_depth": 131,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0305,
+   "tumor_alt_strand_fwd_rev": "4/0",
+   "tumor_ref_strand_fwd_rev": "65/62",
+   "strand_bias_fisher_p": 0.1214,
+   "alt_BQ_mean": 39.5,
+   "alt_BQ_min": 32,
+   "alt_MQ_median": 60,
+   "alt_MQ_min": 18,
+   "alt_MQ0": 0,
+   "alt_dist_to_end_bp": [
+    2,
+    4,
+    8,
+    18
+   ],
+   "alt_within5bp_frac": 0.5,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 1.75,
+   "alt_NM_max": 2,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicates": 0,
+   "normal_depth": 53,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0189,
+   "normal_alt_strand": "+",
+   "normal_alt_BQ": 37,
+   "normal_alt_MQ": 60,
+   "normal_alt_NM": 2
+  }
+ }
+}

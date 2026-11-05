@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 - Baseline counts: Tumor depth 76x with 4 alt reads (VAF 5.3%); matched normal 57x with 0 alt reads. Normal is clean (ref-only, BQ ~42, MQ all 60), so this is not germline/shared; the question is a true low-VAF subclonal SNV vs a tumor-library-specific artifact. Per the SOP, at alt count = 4 I must demand positive evidence of soundness rather than accept absence of catastrophic artifact signs.\n\nStep 2 - Strand: all 4 alt reads are reverse strand (0 fwd / 4 rev) while ref is balanced (35/37). Fisher p=0.1197 is not formally significant, but with n=4 the test is underpowered; the point pattern is complete confinement to one strand. Under a real randomly-sampled allele, P(0/4 forward) ~ 6%. Combined with everything else, this is the classic single-strand error shape.\n\nStep 3 - Base quality (the most decisive axis): alt BQ median 16.5 / mean 21.5 vs ref median 42; TWO of the four alt bases are BQ=11 and 2/4 alt reads have BQ<20. Among the 72 ref reads at this site, min BQ is 11 (i.e., ~1/72 bases this low), so two BQ=11 alt bases is a massive enrichment over the real-allele expectation (alt BQs should mirror ref BQs). Q11 implies ~8% per-base error, so half the alt support (2 reads) is effectively unreliable; credible support collapses to ~2 reads (BQ=42 and BQ=22).\n\nStep 4 - Read-end positioning: alt base distance to nearest read end = 10, 13, 16, 27 (mean 16.5). Strict threshold is negative (0 within 5bp - a mitigant), but within-30bp fraction = 1.0: every alt base sits in the terminal 30bp. For reverse-strand reads the alignment start encodes the original read's 3' end; three alt reads start at 18745216/18745227/18745233, putting their alt base ~10-27bp from the original 3' tail - exactly where quality decays and systematic context errors accumulate.\n\nStep 5 - Mismatch burden: alt reads NM = 2,3,4,5 (mean 3.5), well above a clean read (typically ~1). The single best-quality alt read (BQ=42) is paradoxically the worst aligned: NM=5 and MQ=40 (all 72 ref reads are MQ=60), so even the strongest support comes from a mismatch-heavy, lower-mapping read. Two BQ=11 reads also carry NM=3-4.\n\nStep 6 - Fragment-level checks that EXCLUDE some artifact classes: 4 distinct fragment start positions, duplicate=0, secondary/supplementary=0, soft-clip=0, all proper pairs. This rules out a duplicate stack and hard misalignment-with-clipping; any artifact here is a systematic low-quality/error process (e.g., end-of-molecule sequencing/per-molecule context errors), not an alignment pileup.\n\nStep 7 - Normal: 0/57 alt. This eliminates germline but cannot distinguish a true somatic allele from a tumor-only technical error, since both are tumor-restricted.\n\nStep 8 - Integration: a real 5% allele at 76x would normally present mixed-strand, high-BQ (Q37-42) alt bases spread across read interiors. Instead: 4/4 reads reverse strand, 4/4 bases within 30bp of read end (10-27bp), 2/4 bases at BQ=11, NM 2-5, one MQ=40. Multiplying the per-feature unlikelihoods under the real hypothesis gives an extremely small joint probability; under the artifact hypothesis this exact profile is the expected signature of near-3'-end low-quality reverse-read systematic errors. Mitigants (distinct fragments, no dups/soft-clips, strict end-threshold negative, normal 0/57, Fisher p=0.12) keep a residual chance that a real subclonal variant happened to be captured by unlucky low-quality reads, but the effective high-quality independent support (~1-2 reads at 76x) is inadequate.\n\nConclusion: ARTIFACT, with p_real ~0.18 and medium confidence (small alt count keeps honest uncertainty; four independent feature classes converge on systematic technical error).",
+ "verdict_object": {
+  "variant_id": "VAR0178",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/4 alt bases have BQ=11 (alt median BQ 16.5 vs ref 42)",
+   "all 4 alt reads reverse-strand (0 fwd vs ref 35/37)",
+   "alt end-distance 10-27bp: within-30bp fraction=1.0, within-5bp=0",
+   "alt NM mean=3.5 (range 2-5); the BQ=42 read is NM=5, MQ=40",
+   "normal alt=0/57 at depth 57 (tumor-restricted, not germline)"
+  ],
+  "justification": "Only 4/76 tumor reads support C>A (VAF 5.3%), with poor per-read evidence: 2/4 alt bases are BQ=11 (alt median 16.5 vs ref median 42), all 4 alt reads are reverse-strand (0 fwd; ref 35/37), all bases sit 10-27bp from a read end (within-30bp fraction 1.0, though 0 within 5bp), and alt reads carry excess mismatches (NM 2-5, mean 3.5); the lone BQ=42 read is the most mismatch-laden (NM=5) and MQ=40. That is the signature of systematic near-read-end, low-quality reverse-read errors. Mitigants: 4 distinct fragment starts, no duplicates/soft-clips, normal alt 0/57 - so it is tumor-restricted, not germline - but credible independent support (~1-2 reads) is inadequate for a real 5%-VAF call at 76x.",
+  "key_features": {
+   "tumor_depth": 76,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0526,
+   "alt_strand_fwd_rev": "0/4",
+   "ref_strand_fwd_rev": "35/37",
+   "strand_bias_fisher_p": 0.1197,
+   "alt_bq_mean": 21.5,
+   "alt_bq_median": 16.5,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 2,
+   "ref_bq_median": 42,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_dist_to_end_min": 10,
+   "alt_dist_to_end_max": 27,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 3.5,
+   "alt_nm_min": 2,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragments": 4,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 57,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

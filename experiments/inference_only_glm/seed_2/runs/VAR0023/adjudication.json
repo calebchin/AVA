@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the call: this is a ~3.8% VAF candidate resting on only 3 tumor alt reads (depth 79). At such counts I cannot rely on absence of artifact signatures as positive evidence; I need positive read-level corroboration, and any artifact signatures carry heavy weight.\n\nStep 2 - Independence of tumor alt support: the 3 alt reads come from only 2 distinct fragment starts (66855944 x1, 66855967 x2), and 1 of the 3 is flagged duplicate. That reduces genuine independent support to ~2 molecules, not 3. Two same-start same-strand reads also suggest unflagged duplicate/molecule overcounting. A real 3-4% clone would typically show more fragment diversity at depth ~79.\n\nStep 3 - Strand behavior: tumor alt is 0 fwd / 3 rev while ref is balanced (42/34). Fisher p=0.098 is not formally significant, but with only 3 alt reads the test is underpowered; the point estimate of strand symmetry is badly violated. The stated criterion 'alt supported on both strands' explicitly fails. The normal's alt reads (1/1, both from start 66855951 - i.e., one fragment read from both ends) give no independent two-strand corroboration either.\n\nStep 4 - Alignment quality of alt reads: no soft clips, no MQ0, MQ>=40 - good. But all 3 tumor alt reads carry NM=4-5 (mean 4.67), a high mismatch burden for single-end short reads, and one alt read has MQ=40 vs ~60 for ref. All 3 alt bases fall within 30bp of a read end (frac=1.0; min distance 13bp) - not terminal (within-5bp=0), but consistently end-shifted. This pattern (multi-mismatch, reverse-strand-only, end-shifted) resembles misalignment/context-driven error rather than a clean variant stack. Alt BQs (32/32/42) are the tumor's strongest legitimate feature.\n\nStep 5 - The normal: 2 alt reads at depth 75 (VAF 0.0267). Both reads share a single fragment start (66855951), so this is ONE molecule; one base is BQ=11 (p_error~8%) just 6bp from the read end, and the other has NM=5. This is textbook random sequencing error, not a shared germline/contaminant allele. However, germline is excluded anyway (~50% VAF expected), so the relevant question is tumor enrichment.\n\nStep 6 - Tumor-vs-normal comparison: 3/79 vs 2/75 alt reads. Fisher-type comparison gives p~0.5; the tumor shows NO significant enrichment over the error-level signal already visible in the normal. A genuinely somatic 3.8% allele with a clean normal would still be hard to prove at this depth, but here the delta is indistinguishable from the normal's own error readout.\n\nStep 7 - Integration: the only features favoring 'real' are decent alt BQ (>=32), MQ>=40, no soft-clips, and no terminal-5bp clustering - and per the guidance, absence of severe artifact signatures is weak positive evidence at n=3. Against that: single-strand support, ~2 independent molecules with a duplicate, high NM on every alt read, end-shifted placement, 1 alt read at MQ 40, a 1-fragment normal signal with a BQ=11 end-base, and no statistically meaningful tumor-vs-normal separation. The artifact hypothesis explains the entire observation set more parsimoniously than a true low-VAF clone.\n\nVerdict: ARTIFACT (probable low-level sequencing/misalignment error), p_real ~0.15, medium confidence - the direction is fairly clear from the accumulated signatures, though the tiny alt counts limit certainty.",
+ "verdict_object": {
+  "variant_id": "VAR0023",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt strand 0 fwd / 3 rev (all reverse)",
+   "only 2 distinct fragment starts among 3 tumor alt reads, with 1 duplicate flag",
+   "tumor alt NM = 4-5 on every alt read (mean 4.67)",
+   "normal alt = 2 reads from a single fragment start; one base BQ=11, 6bp from read end",
+   "tumor VAF 0.038 vs normal VAF 0.0267 (3 vs 2 alt reads - no significant enrichment)"
+  ],
+  "justification": "Tumor support is 3 alt reads, all on one strand (0 fwd/3 rev), from only 2 distinct fragment starts with 1 duplicate - effectively ~2 independent molecules. Every alt read has elevated NM (4-5), all alt bases sit within 30bp of a read end, and one read has MQ 40. The normal shows 2 alt reads from a single fragment, one base BQ=11 6bp from the end - a random-error profile. Critically, tumor VAF 0.038 does not significantly exceed normal VAF 0.0267 (3 vs 2 reads). Decent alt BQ (>=32) and absence of soft clips are the only pro-real features, insufficient at n=3. Best explained by strand-context error/misalignment, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.038,
+   "tumor_alt_strand_fwd_rev": "0/3",
+   "tumor_strand_bias_fisher_p": 0.098,
+   "tumor_alt_distinct_fragment_starts": 2,
+   "tumor_alt_duplicate_reads": 1,
+   "tumor_alt_NM_mean": 4.67,
+   "tumor_alt_NM_range": "4-5",
+   "tumor_alt_BQ_min": 32,
+   "tumor_alt_MQ_min": 40,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_softclip": 0,
+   "tumor_alt_MQ0": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 2,
+   "normal_VAF": 0.0267,
+   "normal_alt_distinct_fragment_starts": 1,
+   "normal_alt_BQ_min": 11,
+   "normal_alt_min_dist_to_end": 6,
+   "normal_alt_NM_range": "1-5",
+   "tumor_vs_normal_alt_counts": "3 vs 2"
+  }
+ }
+}

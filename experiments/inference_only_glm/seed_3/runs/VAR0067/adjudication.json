@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 - Characterize the call per sample. Tumor: primary depth 53 (56 total at site; the 3 non-primary are not part of alt support), 49 ref vs 4 alt, 0 other bases, 0 del/skip - clean biallelic pileup, VAF 0.0755. Normal: depth 57, 57 ref, 0 alt, 0 other, VAF 0.\n\nStep 2 - Exclude germline/shared signal. A heterozygous germline allele would give ~28 alt reads in a 57x normal; we see 0. Even a shared low-level allele of ~5% would have P(0/57) ~5% (rule-of-three upper bound 3/57 = 5.3%), and the tumor VAF (7.55%) lies above that bound. Shared/germline hypotheses are effectively excluded - the remaining question is real somatic vs tumor-specific technical artifact.\n\nStep 3 - Base/mapping quality. All 4 alt bases are BQ=42 (maximum, min=42); ref BQ profile (mean 40.0, min 22) is unremarkable. All alt reads MQ=60; alt MQ0=0, alt MQ<20=0. Weak-base and low-mappability artifact mechanisms are ruled out.\n\nStep 4 - Misalignment check. Every alt read has NM=1: the candidate base is the only mismatch, exactly the signature of a genuine variant; reads misaligned from elsewhere would carry extra mismatches and/or clips. Soft-clip length = 0 on 4/4 alt reads; no secondary/supplementary among alt reads; no other bases or indel evidence at the site in either sample.\n\nStep 5 - Fragment independence. The 4 alt reads have 4 distinct ref_starts (18276394, 18276411, 18276445, 18276451) and only 1 duplicate flag; all proper pairs. Two forward-strand reads cannot be mates in a standard FR library, so these are ~4 independent molecules - not a PCR duplicate stack.\n\nStep 6 - Strand/position artifact scan. Ref splits 24 fwd / 25 rev (balanced) but alt is 4/0 - all forward. This is the one red flag. However, Fisher exact p = 0.1131 is non-significant; at n=4 the chance of all-same-strand under symmetry is ~12% (all-forward ~ (24/49)^4 ~ 5.8%). Distances to nearest read end: 3, 8, 20, 14; only 1/4 within the strict 5bp threshold; all 4 within the SOP 30bp is weakly informative for short reads (for ~75bp reads it happens ~40% of the time by chance). The single 3bp-from-end read is the weakest alt datum.\n\nStep 7 - VAF plausibility. 4/53 gives a Wilson 95% CI of roughly 3-18%, consistent with a small subclone (~7-8% VAF) but also with sampling noise, so count alone cannot decide - hence the low-count caution.\n\nStep 8 - Artifact mechanism priors (chemistry-level, not database-based). Canonical directional damage artifacts are C>T (FFPE deamination) and G>T (oxidation); G>C at 7.5% VAF with maximal qualities and NM=1 does not fit these. A systematic sequencing-context error should register in the normal's 57x data, yet the normal is 0/57 - arguing against any library-wide recurring error.\n\nStep 9 - Integration. For real: allele absent in the normal (0/57), maximal BQ/MQ on every alt read (4/4 at 42/60), NM=1 with zero soft-clipping (no misalignment signature), 4 independent fragments (no duplicate stack), non-significant strand-bias statistic, zero other-base noise. Against real / residual doubt: 4/0 single-direction strand support, one alt base 3bp from a read end, and n=4 alt reads - at this count 'no artifact signatures' is only weak positive evidence. The independence + quality + normal-absence ensemble outweighs a statistically weak strand imbalance. Verdict: genuine low-VAF somatic SNV. p_real ~ 0.72, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0067",
+  "verdict": "real",
+  "p_real": 0.72,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt = 0/57 (VAF=0), allele absent in matched normal",
+   "4 alt reads from 4 distinct fragment starts (only 1 dup flag)",
+   "alt strand 4/0 but Fisher p=0.113 (not significant)",
+   "all 4 alt reads BQ=42 and MQ=60 (max)",
+   "all 4 alt reads NM=1, soft-clip=0 (variant is sole mismatch)"
+  ],
+  "justification": "Four independent molecules (4 distinct start positions, only 1 duplicate flag) support G>C at VAF 7.5% in tumor; the allele is entirely absent in the normal (0/57, VAF=0), excluding germline/shared signal. Every alt read shows maximal BQ=42 and MQ=60, NM=1 (variant is the only mismatch) and zero soft-clipping - no misalignment signature. Only 1/4 alt bases sits within 5bp of a read end. The one red flag is 4/0 forward-strand support; with a balanced 24/25 ref split this occurs >10% of the time by chance at n=4 and Fisher p=0.113 is non-significant. Net: clean, fragment-independent, normal-absent alt evidence beats a statistically weak strand imbalance - real low-VAF somatic, though n=4 caps confidence.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_ref": 49,
+   "tumor_alt": 4,
+   "tumor_VAF": 0.0755,
+   "alt_strand_fwd_rev": "4/0",
+   "strand_bias_fisher_p": 0.1131,
+   "alt_baseQ_min": 42,
+   "alt_mapQ_min": 60,
+   "alt_MQ0": 0,
+   "alt_NM_max": 1,
+   "alt_softclip_max": 0,
+   "alt_dist_to_nearest_end": [
+    3,
+    8,
+    20,
+    14
+   ],
+   "alt_within_5bp": 1,
+   "alt_within_30bp": 4,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_flags": 1,
+   "normal_depth": 57,
+   "normal_alt": 0,
+   "normal_VAF": 0
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "1) Establish the somatic baseline first: tumor alt=3/33 (VAF 9.09%), normal alt=3/44 (VAF 6.82%). A real somatic SNV must show tumor >> normal enrichment; here the VAFs are statistically indistinguishable (3 vs 3 alt reads at comparable depth), so there is no tumor-vs-normal contrast. This alone nearly eliminates 'real somatic'.\n2) Can the normal signal be dismissed as random noise? All 3 normal alt reads have BQ=7 (~20% per-base error probability), MQ 40-41, NM 1-3. Random errors should disperse across wrong alleles and positions; instead all three lowest-quality reads show the SAME A>G and all are reverse-strand. Expected random-error count at depth 44 is ~0.6 (from BQ7 bases) plus ~0.002 from Q35-42 bases; observing 3 identical-allele errors points to a systematic, strand-specific error mechanism at this site, not random noise.\n3) Tumor alt-read decomposition (3 reads, none fully clean): read A BQ=37/MQ=60/NM=1 but end-distance=0 with ref_start=132982236, i.e., the alt base is the FIRST base of the read (terminal-cycle/terminal-alignment, least trustworthy position); read B BQ=22/NM=2/end=15 (mediocre); read C BQ=11 (<20)/NM=2/end=9. Zero alt reads combine high BQ, mid-read position, and low NM.\n4) Strand: tumor alt 0 fwd/3 rev (ref 13/17), normal alt 0 fwd/3 rev (ref 17/24). A genuine variant at 9% VAF should appear on both strands roughly proportional to coverage; identical all-reverse alt restriction in BOTH samples is a shared systematic-error signature. Fisher p=0.261/0.272 lacks power at n=3 and does not rescue this.\n5) Position/mapping: tumor alt end-distances 15/9/0 -> 1/3 within the strict 5bp end threshold, 3/3 within 30bp (SOP end-clustering window); alt MQ 39/40/60 vs ref median 60 (normal alt MQ 40/40/41 vs ref median 60) - alt reads consistently map slightly worse, a mild misalignment flavor, though no MQ0.\n6) Coverage hygiene: 3 distinct fragment starts per sample, duplicates=0, secondary/supplementary=0, soft-clips=0, proper pairs - so this is NOT a duplicate stack or a single-molecule artifact; rather, 3 INDEPENDENT fragments in each sample independently show the same low-level alt, which is exactly how a recurrent context/mapping error behaves.\n7) Germline alternative: VAF 7-9% in both samples is far from heterozygous (~50%, i.e., ~20+ alt reads expected in each), so this is not germline het; 'shared low-level signal' here = systematic technical error rather than inherited allele.\n8) Integration: convergent independent red flags - no tumor/normal enrichment, all-reverse alt in both samples, error-quality BQ=7 normal alt reads, a distance-0 (first-base) alt read and a BQ=11 alt read in the tumor, NM up to 2. Given only 3 tumor alt reads, absence of gross artifacts is not positive evidence; the presence of one shared systematic pattern across both samples is strongly probative. Verdict: TECHNICAL ARTIFACT (strand/context-associated sequencing or mapping error), not a real somatic SNV. p_real=0.14, confidence medium (small counts cap certainty, but the cross-sample convergence is compelling).",
+ "verdict_object": {
+  "variant_id": "VAR0008",
+  "verdict": "artifact",
+  "p_real": 0.14,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=3/44 (VAF 6.82%) vs tumor 3/33 (9.09%): no tumor-vs-normal enrichment",
+   "all 6 alt reads reverse-strand: tumor 0 fwd/3 rev, normal 0 fwd/3 rev",
+   "normal alt reads all BQ=7 (3/3 with BQ<20)",
+   "tumor alt read at end-distance 0 (ref_start 132982236, alt base is read's first base); 1/3 tumor alt reads BQ=11<20",
+   "alt MQ 39-41 vs ref median 60 in both samples"
+  ],
+  "justification": "The matched normal is not clean: 3/44 alt reads (VAF 6.8%) is statistically indistinguishable from the tumor's 3/33 (9.1%), so there is no tumor-vs-normal enrichment defining a somatic call. All 6 alt reads across both samples are reverse-strand (0/3 fwd each) - a shared strand-specific signature. The 3 normal alt reads all carry BQ=7 (error-quality bases), indicating this site recurrently yields A>G errors. Tumor support is independently weak: BQ 22/11/37 (one <20), NM up to 2, alt MQ 39-40 vs ref median 60, and the only BQ37/MQ60 read has its alt base at end-distance 0 (first base of read, start 132982236). Three distinct fragment starts rule out a duplicate stack, confirming a recurrent strand/context artifact rather than a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 33,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0909,
+   "normal_depth": 44,
+   "normal_alt_reads": 3,
+   "normal_VAF": 0.0682,
+   "tumor_alt_BQ_mean": 23.33,
+   "tumor_alt_BQ_lt20_count": 1,
+   "normal_alt_BQ_mean": 7.0,
+   "normal_alt_BQ_lt20_count": 3,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 3,
+   "normal_alt_strand_fwd": 0,
+   "normal_alt_strand_rev": 3,
+   "tumor_strand_bias_fisher_p": 0.2614,
+   "normal_strand_bias_fisher_p": 0.2722,
+   "tumor_alt_end_distances": "15/9/0",
+   "tumor_alt_end_within5bp": 1,
+   "tumor_alt_end_within30bp": 3,
+   "tumor_alt_NM_max": 2,
+   "tumor_alt_MQ_min": 39,
+   "tumor_ref_MQ_median": 60,
+   "normal_alt_MQ_mean": 40.33,
+   "tumor_alt_distinct_fragment_starts": 3,
+   "normal_alt_distinct_fragment_starts": 3,
+   "duplicate_alt_reads": 0,
+   "softclipped_alt_reads": 0
+  }
+ }
+}

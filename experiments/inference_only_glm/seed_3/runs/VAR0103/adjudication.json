@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "STEP 1 - Establish the counts. Tumor: 52x depth, 2 alt reads (G>A), VAF=0.0385, 0 other-base, 0 del/skip. Normal: 43x depth, 0 alt reads, VAF=0. The variant is present only in tumor at low VAF (~4%). STEP 2 - Germline/shared check. A germline heterozygous call would show ~50% VAF in tumor and ~21 alt reads in normal at 43x. Observed: tumor 2/52 and normal 0/43. Even a low-level mosaic germline allele is bounded: 0 alt in 43 normal reads (rule of three gives an upper 95% bound near ~7%), below which the tumor signal is weakly separated; the clean 0/43 normal plus 3.85% tumor VAF strongly disfavors germline/shared signal and reads as subclonal/low-purity somatic. STEP 3 - Random sequencing-error model. Both alt reads have BQ 37 and 42, i.e., per-base error probabilities ~1e-4 to 2e-4. Expected random-error reads among 52 at that quality is ~0.007; seeing 2 such calls has probability on the order of 1e-5 by chance alone. So pure random noise is effectively excluded. STEP 4 - Systematic artifact signatures, one by one. (a) Strand: alt is 1 fwd / 1 rev, ref 25/25, Fisher p=1 -> no strand bias, the single most common artifact signature is absent. (b) Mapping: alt MQ 52-60, mean 56, MQ0=0, MQ<20=0 -> uniquely and confidently placed, no paralog/mis-mapping signal. (c) Misalignment: NM=1 on both alt reads, meaning the alt base is the ONLY mismatch in each read; soft-clip = 0 bp on both -> no soft-clip or multimismatch-driven support. (d) Duplicate stack: duplicate=0, secondary/supplementary=0, and the two alt reads come from 2 distinct fragment start positions (66898855 and 66898885, 30 bp apart) -> two independent library molecules, not one PCR duplicate counted twice. (e) End effects: alt bases sit 16 and 17 bp from the nearest read end; within-5bp fraction = 0, so not end-clustered in the strict sense. Both are within the 30bp SOP window (frac=1), a mild flag, but BQ 37-42 there shows no actual quality falloff, and NM=1 argues against tail-misalignment artifacts. STEP 5 - Integrate with the low-count caveat. With only 2 alt reads, the ABSENCE of artifact signatures is by itself weak positive evidence - I cannot see sequence context (e.g., homopolymer adjacent) or context-specific systematic error from this report. However, the two independent molecules are on OPPOSITE strands with DISTINCT start sites, near-maximal base and mapping quality, and single-mismatch reads. For a technical artifact to explain this, two independent, high-quality, oppositely oriented fragments would each have to suffer the same systematic error at the same base - a narrow and unlikely scenario that leaves no other trace (no MQ drop, no clipping, no NM elevation, no duplicate correlation). STEP 6 - Conclusion. Every artifact mechanism I can test from this report is negative; the normal excludes germline; the error-rate model excludes random noise. The residual risk is an unseen context-specific systematic error plus the sheer n=2 limitation. I weigh this as a real but low-VAF somatic SNV at p~0.8, with medium rather than high confidence strictly because only two informative reads exist.",
+ "verdict_object": {
+  "variant_id": "VAR0103",
+  "verdict": "real",
+  "p_real": 0.8,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt balanced on both strands: 1 fwd / 1 rev, Fisher p=1",
+   "normal alt=0 of 43 reads (tumor VAF=0.0385, 2/52)",
+   "alt BQ mean 39.5 (min 37); alt MQ mean 56 (min 52, MQ0=0)",
+   "both alt reads NM=1 with 0 soft-clip bp (alt is the sole mismatch)",
+   "2 alt reads from 2 distinct fragment starts (66898855, 66898885); duplicate=0"
+  ],
+  "justification": "Two alt reads at 3.85% VAF, but every per-read check is clean: one forward + one reverse read (Fisher p=1), distinct fragment starts 66898855 vs 66898885 (no duplicate stack), BQ 37-42 (mean 39.5), MQ 52-60 with MQ0=0, NM=1 on both (alt is the only mismatch), zero soft-clipping. Alt bases sit 16-17bp from read ends: outside the 5bp end-cluster zone (frac=0), a mild flag within 30bp, but BQ and NM show no tail degradation. Normal shows 0 alt in 43 reads (VAF=0), excluding germline/shared signal. At BQ>=37, two independent, oppositely stranded observations are very unlikely to be random or duplicate-stack artifacts; n=2 limits certainty.",
+  "key_features": {
+   "tumor_depth": 52,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0385,
+   "normal_depth": 43,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strands_fwd_rev": "1/1",
+   "strand_bias_fisher_p": 1.0,
+   "alt_bq_mean": 39.5,
+   "alt_bq_min": 37,
+   "alt_reads_bq_lt20": 0,
+   "alt_mq_mean": 56,
+   "alt_mq_min": 52,
+   "alt_mq0": 0,
+   "alt_nm_mean": 1,
+   "alt_softclip_bp": 0,
+   "alt_dist_to_end_min_bp": 16,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "distinct_alt_fragment_starts": 2,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 2
+  }
+ }
+}

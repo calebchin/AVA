@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "I review the pileup like an IGV session, feature by feature.\n\n1) Normal sample first (somatic/germline separation): the matched normal has depth 51 with alt reads = 0 (VAF 0). If this were germline heterozygous, I'd expect ~25 alt reads at this depth; if it shared the tumor's ~10.9% VAF, P(0/51 | VAF\u22480.109) \u2248 0.003. So the allele is essentially absent in the normal \u2014 this cleanly argues against germline/shared DNA signal. Also normal ref reads look healthy (BQ mean 36.35, MQ median 60), so the 0/51 is not a dropout artifact of poor normal data.\n\n2) Tumor support level: 5/46 alt reads, VAF 0.109 \u2014 low support, so I apply the stated caveat that absence of artifact signatures is weak positive evidence at n=5. The question becomes whether any positive artifact signatures exist in the alt reads; I find mostly none.\n\n3) Fragment-level support: the 5 alt reads come from 5 distinct fragment start positions (70853973/75/78/84/93 area, frac=1.0), all proper pairs, 0 duplicates, 0 secondary/supplementary. This is NOT a duplicate stack or a single collapsed fragment \u2014 the alt signal spans 5 independent molecules.\n\n4) Misalignment signatures: soft-clip length on alt reads = 0 (no clipped alt reads at all), alt MQ distribution is 40\u201360 (mean 47, no MQ0, no MQ<20). NM on alt reads is 1\u20134 (mean 2.4) \u2014 slightly above reference-like but nothing screaming misalignment, and paired with zero clipping it does not look like a paralog/homology error.\n\n5) End-clustering: distance to nearest read end is 9\u201331 bp (mean 23.2); zero alt bases within 5 bp of an end. Frac within 30 bp = 0.6 is a mild caution, but strict end-clustering (a classic polymerase/context error signature) is absent.\n\n6) Base quality: alt BQ 11/11/22/22/22 (mean 17.6, median 22) vs ref mean 37.2. Two of five alt bases are BQ=11 (~8% per-base error each). Under independent per-base error, the chance of 5 independent molecules all showing T here is tiny (\u2248 (0.08)^2\u00d7(0.006)^3 order), so BQ alone cannot explain the alt count \u2014 but it does mean 40% of the support rests on low-quality bases, which tempers confidence.\n\n7) Strand: alt = 5/0 (all forward). Flag-worthy in isolation, BUT ref reads are 30/11 forward-biased at this site (35 fwd vs 11 rev overall), and the Fisher p=0.3172 is not significant; P(all 5 forward by chance | ~73% forward library) \u2248 0.21. So true strand bias is not statistically supported here; both strands of alt evidence would be nicer, but I cannot count this as a strong artifact signature.\n\n8) Integration: the canonical artifact drivers \u2014 duplicate stack, soft-clip/misalignment, MQ0, low-MQ, strict end clustering, significant strand bias, alt in normal \u2014 are all absent or unsupported, and the normal exclusion (0/51) is clean at depth 51. The residuals are low alt count (5), 2/5 alt bases at BQ 11, all-forward support, and mild within-30bp proximity. These fit a real low-VAF subclonal SNV whose thin support happens to fall on the forward-biased library fraction, better than any specific artifact mechanism I can construct from these data.\n\nConclusion: real somatic SNV, but with only 5 alt reads and two low-BQ bases I would not go above medium confidence; p_real \u2248 0.72.",
+ "verdict_object": {
+  "variant_id": "VAR0047",
+  "verdict": "real",
+  "p_real": 0.72,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt = 0/51 (VAF 0; P(0|0.109 VAF) \u2248 0.003)",
+   "5 alt reads from 5 distinct fragment starts (frac 1.0), 0 duplicates",
+   "alt soft-clip = 0 bp and alt MQ<20 = 0 (alt MQ 40-60)",
+   "zero alt bases within 5bp of read end (min dist 9bp)",
+   "all 5 alt reads forward (5/0) with Fisher p=0.3172 ns; 2/5 alt BQ=11 (mean 17.6)"
+  ],
+  "justification": "Tumor shows 5/46 alt reads (VAF 0.109) while the matched normal is 0/51 (VAF 0) \u2014 P(no alt read in normal at ~10.9% VAF) \u2248 0.003, excluding germline/shared signal. Alt support spans 5 distinct fragment starts (frac 1.0) with 0 duplicates, no secondary/supplementary, zero soft-clipping, alt MQ 40-60 (no MQ0/MQ<20), and no alt base within 5bp of a read end (min 9bp): the classic misalignment/stack/end-error signatures are absent. Cautions: all 5 alt reads are forward-strand (Fisher p=0.317, ns given ref 30/11 skew) and 2/5 alt bases are BQ=11 (mean 17.6), so evidence is thin. On balance, no constructible artifact mechanism; low-VAF real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 46,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.1087,
+   "normal_depth_primary": 51,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "alt_strand_fwd_rev": "5/0",
+   "ref_strand_fwd_rev": "30/11",
+   "strand_bias_fisher_p": 0.3172,
+   "alt_bq_mean": 17.6,
+   "alt_bq_median": 22,
+   "alt_bq_min": 11,
+   "alt_reads_bq_below20": 2,
+   "ref_bq_mean": 37.2,
+   "alt_mq_mean": 47,
+   "alt_mq_min": 40,
+   "alt_mq_lt20": 0,
+   "alt_mq0": 0,
+   "alt_end_dist_min": 9,
+   "alt_end_dist_median": 25,
+   "alt_end_within5bp_frac": 0,
+   "alt_end_within30bp_frac": 0.6,
+   "alt_nm_mean": 2.4,
+   "alt_nm_max": 4,
+   "alt_softclip_reads": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_starts_frac": 1.0,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

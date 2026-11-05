@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scale of evidence. Tumor depth 133 with only 5 alt reads (VAF 3.76%). At such low alt counts each read carries enormous weight, and per the brief, absence of artifact signatures would not be positive evidence. But here artifact signatures ARE present, so I weigh them heavily.\n\nStep 2 \u2014 Strand behavior. All 5 tumor alt reads are on the reverse strand (0 fwd / 5 rev), while ref reads are well balanced (72 fwd / 56 rev). Fisher strand-bias p = 0.01851. With fair strand sampling, 5/5 same-strand alt reads has probability roughly 0.05-0.06; the exact test says ~1.9%. This is a genuine, significant strand bias \u2014 a classic artifact flag. Even after excluding the two low-MQ alt reads, the remaining 3 credible reads are still 100% reverse-strand, so no unbiased support exists at any filtering level.\n\nStep 3 \u2014 Mapping quality. Alt MQ distribution (mean 25.4, median 39, min 0) is far below ref reads (mean 55.23, median 60, min 27). Specifically, alt reads have MQ = 9, 40, 39, 39, 0: one MQ0 read (aligner says it maps as well elsewhere) and one MQ9 read, i.e., 2/5 (40%) of all alt support has MQ<20. Dropping those leaves 3 reads = effective VAF ~2.3%, essentially at the noise floor.\n\nStep 4 \u2014 Base quality. Alt BQs are 32-42 (mean 37), so the sequencer calls these bases confidently. But mapping artifacts routinely carry high BQ \u2014 BQ cannot rescue the low-MQ reads and does not counter the strand evidence.\n\nStep 5 \u2014 Position within read. Alt base distances to the nearest read end: 4, 7, 19, 18, 14 (mean 12.4). One read within the strict 5bp threshold, and 5/5 (100%) within the 30bp SOP threshold. Every single alt observation \u2014 tumor and normal \u2014 is end-proximal. For a real variant spread across ~100+ bp reads, seeing 5/5 within 30bp of an end is unlikely; combined with reverse-strand-only, this is the geometry of end-of-read misalignment.\n\nStep 6 \u2014 Mismatch/soft-clip burden. Alt NM 1-2 (mean 1.6), zero soft-clipping. This is mild and the one feature that does not scream 'foreign sequence', but reverse-strand low-MQ misalignment typically leaves small NM footprints, so it does not exonerate.\n\nStep 7 \u2014 Fragment independence. 5/5 distinct start positions (starts 150016347-150016435), no duplicates, no secondary/supplementary. This rules out a PCR-duplicate stack and shows independent molecules \u2014 the best pro-real feature \u2014 but distinct molecules can still all be mismapped from the same source region by the aligner.\n\nStep 8 \u2014 Normal comparison. Normal depth 47; 1 alt read, VAF 2.1%. A true somatic SNV should show ~0 alt reads in the matched normal at 47x. The lone normal alt read is itself low-MQ (15, vs normal ref mean 54.7), NM=1, sitting 31bp from its end. It looks like the same site-specific, low-MQ misalignment phenomenon operating in the normal sample. It is far too rare (1/47) to be germline, so 'shared germline' is excluded \u2014 but its presence undermines tumor specificity: the mechanism generating the alt allele is active in both samples.\n\nStep 9 \u2014 Integration. Pro-real: independent fragment starts, good alt BQ, three reads with MQ 39-40, NM<=2, no soft-clips. Pro-artifact: 5/5 alt on one strand with Fisher p=0.019, 40% of alt reads unmappable (MQ0/MQ9), 100% of alt reads end-proximal (1 within 5bp), alt mirrored in the normal on a low-MQ read, and a total VAF of 3.76% that drops to ~2.3% after any sensible MQ filter. Under a 'real somatic' model, the joint probability of all-same-strand plus all-end-proximal alt placement is very small; under 'reverse-strand misalignment from a homologous/repetitive source', it is exactly what is expected. The convergent pattern outweighs the fragment-independence point.\n\nStep 10 \u2014 Verdict. Call ARTIFACT (systematic reverse-strand, end-proximal mapping artifact, present in both tumor and normal). Residual uncertainty is real because 3 reads do look superficially clean and counts are tiny \u2014 hence probability of real ~0.15 with medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0319",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt reads all reverse-strand: 0 fwd / 5 rev (Fisher p=0.01851)",
+   "2/5 tumor alt reads have MQ<20, including one MQ=0 and one MQ=9",
+   "5/5 tumor alt bases within 30bp of a read end (1 within 5bp; mean dist 12.4)",
+   "matched normal also shows the alt: 1 read with MQ=15 (VAF 0.0213, depth 47)",
+   "tumor VAF only 3.76% (5/133), falling to ~2.3% after excluding low-MQ alt reads"
+  ],
+  "justification": "Tumor support is only 5/133 (VAF 3.76%) and degrades under scrutiny: all 5 alt reads are reverse-strand (ref balanced 72/56, Fisher p=0.019), 2/5 map poorly (MQ 9 and 0), and every alt base sits within 30bp of a read end (one within 5bp). The matched normal contains its own alt read (MQ=15): a true somatic should give ~0 normal alt at 47x, so this mirrors a systematic reverse-strand, end-proximal misalignment acting in both samples. The 3 remaining MQ 39-40 reads still show the same strand/end pattern, so no unbiased support survives filtering; distinct starts rule out only the duplicate-stack mode, not mismapping. Calling artifact.",
+  "key_features": {
+   "tumor_depth": 133,
+   "tumor_alt_reads": 5,
+   "tumor_ref_reads": 128,
+   "tumor_vaf": 0.0376,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 5,
+   "strand_bias_fisher_p": 0.01851,
+   "tumor_alt_bq_mean": 37,
+   "tumor_alt_bq_min": 32,
+   "tumor_alt_mq_mean": 25.4,
+   "tumor_ref_mq_mean": 55.23,
+   "tumor_alt_mq0": 1,
+   "tumor_alt_mq_lt20": 2,
+   "tumor_alt_dist_to_end_mean": 12.4,
+   "tumor_alt_dist_to_end_min": 4,
+   "tumor_alt_within5bp": 1,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_nm_mean": 1.6,
+   "tumor_alt_softclipped": 0,
+   "tumor_alt_distinct_starts": 5,
+   "tumor_alt_duplicates": 0,
+   "effective_alt_reads_mq_ge20": 3,
+   "normal_depth": 47,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0213,
+   "normal_alt_mq": 15,
+   "normal_alt_dist_to_end": 31,
+   "normal_alt_nm": 1
+  }
+ }
+}

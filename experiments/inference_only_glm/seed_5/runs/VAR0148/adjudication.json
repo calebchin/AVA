@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Basic support. Tumor: depth 47, alt=5, VAF=0.1064. Normal: depth 41, alt=1, VAF=0.0244. Five alt reads is very low absolute support, so I weigh every artifact signature heavily and cannot treat 'no obvious artifact' as positive evidence.\n\nStep 2 \u2014 Strand behavior (strongest signal). Tumor alt reads are 5 forward / 0 reverse while ref reads are well balanced (18/24). Fisher p=0.02194. Under the real-subclone hypothesis, alt reads are random molecules and should follow the ref strand distribution (~43% forward); P(all 5 forward) \u2248 0.43^5 \u2248 1.5%. Reverse-strand alt support is 0 in BOTH samples (0/24 tumor ref, 0/20 normal ref). Equivalently, forward-molecule alt fraction is 5/23 \u2248 21.7% in tumor vs 1/21 \u2248 4.8% in normal, reverse ~0%. A genuine subclone contributes equally to both strands (observed reverse \u2248 0), so the entire alt signal is one-orientation \u2014 the classic lesion/damage- or strand-specific-error signature.\n\nStep 3 \u2014 Tumor vs normal rates. Overall alt rates are 5/47 (10.6%) vs 1/43 (2.4%); a quick 2x2 comparison gives p \u2248 0.2, so the alt is NOT statistically confined to the tumor \u2014 the pattern is consistent with a shared error-prone context slightly elevated in the tumor, not with a tumor-private variant cleanly absent from normal.\n\nStep 4 \u2014 Position in read. Alt distances to nearest read end: 1, 18, 26, 28, 48 (mean 24.2, median 26). For ~140-150bp reads, uniform positioning would average ~35-37; observed mean is end-skewed, with 4/5 within 30bp (frac=0.8) and one read (start=110954572) whose alt base is 1bp from the read start (terminal base, BQ=32) \u2014 terminal/edge bases are error-prone even at decent BQ. End clustering is a canonical artifact signature.\n\nStep 5 \u2014 Normal alt read. The single normal alt read is forward-strand, dist-to-end=2, BQ=37: exactly the random/end-error profile. A true 10.6% somatic variant should yield ~0 normal alt reads; seeing one end-proximate forward read supports background C>T noise at this site rather than somatic leakage or germline (germline would be ~50% VAF, decisively excluded by normal VAF=0.0244).\n\nStep 6 \u2014 Features that initially look 'real' and why they don't rescue. Five distinct fragment starts (5/5, no duplicates/secondary/supplementary) rule out a duplicate stack; NM median=1 (4/5 reads have exactly one mismatch, i.e., the variant itself) argues against gross misalignment/paralog; no soft clips; BQ mean 35 (min 22); MQ 40-44 with MQ0=0. However, a per-molecule damage-type artifact (e.g., strand-specific C>T lesion) also produces NM\u22481 reads from independent molecules \u2014 these features are weak discriminators against the leading artifact model, not positive proof of a real variant.\n\nStep 7 \u2014 Secondary wrinkle. All 5 alt reads have MQ 40-44 while ref reads have median 51 (mean 50.1, range 27-60). Alt reads appear systematically drawn from a slightly lower-MappingQ slice; P(5/5 \u226444 sampling from the ref distribution) is small (~1-3%). Subtle, direction: artifact.\n\nStep 8 \u2014 Integration. Three concordant artifact signatures (perfect strand confinement at p=0.022; end-clustering with a terminal-base read; normal alt read showing the same forward, end-proximate error profile) versus generic real-variant features (distinct fragments, NM=1, no soft-clip, MQ0=0) that are equally expected under a damage-type artifact. A real ~10% subclone would need coincidences: all 5 alt reads on one strand (~2%) plus a coincidental normal end-error read. The artifact story explains all observations with fewer coincidences. Verdict: TECHNICAL ARTIFACT; residual doubt from the small count, borderline Fisher p, and clean NM pattern \u2192 p_real \u2248 0.15, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0148",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 5fwd/0rev vs ref 18/24, Fisher p=0.022",
+   "alt dist-to-end: min=1bp (terminal base), 4/5 within 30bp (frac=0.8)",
+   "normal alt=1 read: forward strand, dist-to-end=2",
+   "reverse-strand alt = 0/24 tumor ref and 0/20 normal ref",
+   "alt MQ all 40-44 vs ref median MQ=51"
+  ],
+  "justification": "All 5 tumor alt reads are forward-strand (5/0 vs ref 18/24, Fisher p=0.022); a real ~10% subclone puts alt reads on both strands, so P(all forward)\u22481.5% and reverse alt is 0 in both samples. Alt bases are end-skewed (dists 1/18/26/28/48; within-30bp frac=0.8) with one terminal-base read (dist=1, BQ=32). The normal's single alt read is forward and 2bp from an end \u2014 the random-error profile, giving a forward-specific C>T signature (5/23 tumor fwd vs 1/21 normal fwd; rates 5/47 vs 1/43 not significantly different). Real-looking features (5 distinct starts, NM median 1, no soft-clips, MQ0=0) fit per-molecule damage artifacts equally. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 47,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.1064,
+   "alt_strand_fwd_rev": "5/0",
+   "ref_strand_fwd_rev": "18/24",
+   "strand_bias_fisher_p": 0.02194,
+   "tumor_fwd_molecule_alt_frac": 0.217,
+   "normal_fwd_molecule_alt_frac": 0.048,
+   "alt_BQ_mean": 35,
+   "alt_BQ_min": 22,
+   "alt_MQ_range": "40-44",
+   "alt_MQ0": 0,
+   "ref_MQ_median": 51,
+   "alt_dist_to_end_mean": 24.2,
+   "alt_dist_to_end_median": 26,
+   "alt_dist_to_end_min": 1,
+   "alt_within_5bp_of_end": 1,
+   "alt_within_30bp_of_end": 4,
+   "alt_within_30bp_frac": 0.8,
+   "alt_NM_median": 1,
+   "alt_NM_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_duplicates": 0,
+   "normal_depth_primary": 41,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0244,
+   "normal_alt_dist_to_end": 2,
+   "normal_alt_strand": "fwd",
+   "tumor_normal_alt_count_fisher_p_approx": 0.2
+  }
+ }
+}

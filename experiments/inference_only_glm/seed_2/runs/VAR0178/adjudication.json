@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "FRAME. Candidate C>A at chr3:18745244; tumor support 4/76 reads (VAF 0.0526), normal support 0/57. First, the normal rules out germline/shared signal: a heterozygous germline allele would give ~25-28 alt reads in 57x (observed 0), and ref BQ/MQ in the normal are otherwise excellent (BQ>=32, MQ=60). But absence in the normal does NOT exclude a tumor-prep- or tumor-specific technical artifact, which is exactly the class I must evaluate.\n\nSTEP 1 - Support level and the low-count caveat. Only 4 alt reads. Per the judging guidance, at this depth of evidence an absence of artifact signatures would not be positive evidence of reality, so I look for positive artifact signatures - and there are several co-occurring ones here.\n\nSTEP 2 - Strand. Ref reads split 35 fwd/37 rev (fully balanced), but alt reads are 0 fwd / 4 rev: every single alt read is on the reverse strand. Fisher p=0.1197 is not formally significant, but with n=4 the test has little power; under symmetric behavior P(four consecutive reverse-strand alt reads) \u2248 (41/76)(40/75)(39/74)(38/73) \u2248 0.08. So seeing 0 forward alts is an ~8% event under a real allele, and expected (~1) under a strand-specific artifact. I also note the orientation: C>A seen only in reverse-strand reads corresponds to G>T on the original fragment strand - the classic orientation of oxidized-guanine/damage-type artifacts (I cannot confirm the chemistry from the pileup, but the geometry is in the damage-artifact direction and is a hallmark IGV reviewers flag).\n\nSTEP 3 - Base quality. Alt BQ median 16.5 vs ref median 42/mean 40.18; two of the four alt bases are BQ=11 (~8% per-base error each) and a third is BQ=22. Two of the four calls are near noise; the only high-confidence alt base (BQ=42) sits on the least trustworthy read (see step 4). Effective high-quality corroboration is ~1-2 read-bases.\n\nSTEP 4 - Read quality/mapping. Alt MQ mean 55, min 40; 3/4 reads at MQ=60, so no MQ0-style mismapping. However, the BQ=42 alt read has MQ=40 AND NM=5 - the highest mismatch load - i.e., the sole strong alt evidence comes from the read most likely misaligned from a related/diverged sequence, so its A is not independent evidence for this locus.\n\nSTEP 5 - Alignment burden. Every alt read carries NM 2-5 (mean 3.5): the alt-read population uniformly differs from the reference at several positions, consistent with arrival from a related locus, damaged templates, or an error-prone strand. No comparator NM for ref reads is provided, and n=4 limits inference, but a uniformly elevated NM in the Alt set with zero soft clips is a moderate flag.\n\nSTEP 6 - Hygiene/features that cut the other way. Soft-clip burden 0; duplicates 0; secondary/supplementary 0; proper pairs 4/4; and 4 DISTINCT fragment start positions (18745183, 18745216, 18745227, 18745233) - so this is not a duplicate stack or one collapsed molecule; that is the strongest pro-real observation. Also, none of the alt bases fall within the strict 5bp window of a read end (min distance 10bp, mean 16.5).\n\nSTEP 7 - End-distance calibration. All 4 alt reads fall within the SOP 30bp window (distances 10/13/16/27). A read1 layout (start 18745183, 61bp upstream, alt 13bp from the distal end) implies ~74bp reads, for which roughly 80% of random pileup positions already fall within 30bp of an end; with n=4 the 100% within-30bp observation is only a modest enrichment, and the within-5bp=0 is mildly reassuring. So this feature alone is weak; I do not let it dominate.\n\nSTEP 8 - Balance of evidence. Against reality: complete one-strand (reverse-only) alt support with balanced ref (expected 0/4 under real \u2248 8%); 2/4 alt bases at BQ=11; uniform NM 2-5 in alt reads; the sole high-BQ alt read is MQ=40/NM=5; all alt bases within 30bp of a read end; C>A in a damage-artifact-compatible orientation; and only borderline total support (VAF 5.3%, effectively ~2 credible alt read-bases). For reality: 4 independent fragments, no duplicates/clips, alt MQ>=40 (mostly 60), none within 5bp of an end, normal clean at 57x. Rough posterior: weighting the strand + BQ + NM co-occurrence (near-1 under a strand-specific artifact, but each individually modest under a real ~5% allele), I land at P(real) \u2248 0.25.\n\nSTEP 9 - Verdict. ARTIFACT, medium confidence: at n=4 a true subclonal SNV cannot be fully excluded (hence not high confidence), but the integrated pattern - single-strand, low-BQ, elevated-NM, end-skewed C>A support - is better explained by a systematic strand-specific/technical artifact than a real variant.",
+ "verdict_object": {
+  "variant_id": "VAR0178",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads 0 fwd / 4 rev vs ref 35/37 balanced (Fisher p=0.1197)",
+   "alt BQ median 16.5; 2 of 4 alt bases at BQ=11 (ref mean 40.18)",
+   "all 4 alt reads carry NM 2-5 (mean 3.5); sole high-BQ alt read has MQ=40 with NM=5",
+   "4/4 alt reads within 30bp of a read end (distances 10-27bp)",
+   "tumor alt=4/76 (VAF 0.0526); normal alt=0/57"
+  ],
+  "justification": "Only 4 alt reads (VAF 5.3%), and all 4 are reverse-strand (fwd=0) against a balanced ref pileup (35/37) - one-strand-only support. Alt base quality is poor: BQ=11 on 2 of 4 reads, median 16.5 vs ref 40.2. Every alt read carries extra mismatches (NM 2-5, mean 3.5), and the sole high-BQ alt read is the worst mapper (MQ=40 with NM=5), so its A is likely misalignment. All alt bases sit within 30bp of a read end (10-27bp). Mitigants - 4 distinct fragment starts, no duplicates/soft-clips, MQ>=40, normal alt 0/57 - are weak at n=4: absence of artifact signatures in tiny counts is not reassuring. Single-strand, low-BQ, elevated-NM, end-skewed C>A fits a strand-specific artifact better than a clean subclonal SNV.",
+  "key_features": {
+   "tumor_depth_primary": 76,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0526,
+   "alt_reads_fwd": 0,
+   "alt_reads_rev": 4,
+   "strand_bias_fisher_p": 0.1197,
+   "ref_reads_fwd": 35,
+   "ref_reads_rev": 37,
+   "alt_bq_mean": 21.5,
+   "alt_bq_median": 16.5,
+   "alt_bq_min": 11,
+   "alt_bq_lt20_count": 2,
+   "ref_bq_mean": 40.18,
+   "alt_mq_mean": 55,
+   "alt_mq_min": 40,
+   "alt_mq0_count": 0,
+   "alt_mq_lt20_count": 0,
+   "alt_dist_to_end_min": 10,
+   "alt_dist_to_end_median": 14.5,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 3.5,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 57,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

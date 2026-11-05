@@ -1,0 +1,69 @@
+{
+ "reasoning_trace": "STEP 1 - Quantify the claim. Tumor: 3 alt / 53 depth (VAF 5.7%); normal: 1 alt / 30 (3.3%). If real, this is a low-VAF subclonal SNV, so I need the 3 tumor alt reads to be individually trustworthy, strand-balanced, well-distributed in the read, and the normal to be clean.\n\nSTEP 2 - Alt base quality. Tumor alt BQs are 32, 11, 11 (median 11; 2/3 reads BQ<20) vs ref median BQ 37. A Q11 base has ~8% error probability with random direction, so two of my three alt observations are individually untrustworthy; effective quality-adjusted support is ~1-1.5 reads - far too thin for a 5.7% VAF call.\n\nSTEP 3 - Strand structure. Tumor ref reads are balanced (26 fwd / 24 rev), so the library itself is not strand-skewed, yet all 3 alt reads are forward (3/0). Fisher p=0.2424 is not significant, but with n=3 the test has almost no power; the direction is the classic strand-locked artifact shape. Critically, the normal's single alt read is ALSO forward: across both samples alt is 4/4 on the plus strand. A true SNV does not care about strand.\n\nSTEP 4 - Position in read. Alt bases sit 9, 12, 12bp from the nearest read end: none within the strict 5bp window (not a hard end-effect), but 100% (3/3) within the 30bp SOP end zone - exactly the region where BQ decays and context-specific errors accumulate, which matches the Q11 bases in Step 2.\n\nSTEP 5 - Alignment health. Alt MQ uniform 40 (no MQ0), zero soft-clip, zero duplicate/secondary/supplementary, and all 3 alt reads come from 3 distinct fragment starts (77793760/61/65) - so this is NOT a duplicate stack or misalignment artifact, which is the strongest point in favor of reality. But NM is elevated on every alt read (2, 3, 3; normal alt NM=3 as well), and the three starts are clustered within a 5bp window; the normal's alt read starts nearby (77793769). Repeatedly seeing the same substitution from the same narrow start/strand/position context is itself a systematic-error motif.\n\nSTEP 6 - Normal comparison. The normal alt read (1/30, BQ=11, MQ=36, NM=3, fwd strand, 18bp from end) has the SAME low-quality near-end profile as the tumor's two Q11 alt reads. The allele is therefore not absent from the normal: tumor 5.7% vs normal 3.3% is a difference of 3 reads vs 1 read, fully consistent with the same baseline error mode appearing in both libraries. Meanwhile there is no germline signal (a het would be ~15/30 reads in normal).\n\nSTEP 7 - Synthesis. Pro-real: 3 distinct fragment starts, MQ=40, no clipping, one alt read at BQ=32 is fairly solid. Pro-artifact: majority of alt support is Q11; 4/4 alt reads strand-locked forward across both samples; 100% of alt reads have the base within 30bp of a read end (9-12bp); NM 2-3 on every alt read; and an identically bad alt read in the matched normal. On balance this reads as a recurrent low-frequency sequencing/context error on forward-strand near-end bases rather than a true 5.7% VAF somatic SNV. I cannot fully exclude a real subclonal variant (the BQ=32 read and independent starts keep p_real off zero), so verdict = artifact, p_real = 0.2, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0140",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt BQ median=11 with 2/3 alt reads BQ<20 (32/11/11) vs ref median BQ=37",
+   "alt reads 3 fwd/0 rev in tumor and 4/4 fwd including normal's alt read",
+   "normal shows alt 1/30 (VAF 3.3%) with same bad profile: BQ=11, NM=3",
+   "alt base 9-12bp from read end: 3/3 (100%) within 30bp SOP end zone",
+   "alt NM=2-3 on all tumor alt reads (normal alt NM=3), though 3 distinct starts and MQ=40"
+  ],
+  "justification": "Only 3/53 tumor reads (VAF 5.7%) support the alt, and the evidence itself is weak: median alt BQ=11 with 2/3 reads at Q11 (~8% error each) vs ref median BQ=37. All alt reads are forward-strand (3/0; Fisher p=0.24 is underpowered at n=3), and the normal's single alt read is also forward - 4/4 strand-locked. Every alt base lies 9-12bp from a read end (100% within the 30bp end zone), and NM is 2-3 on every alt read. The matched normal shows the same low-quality error profile (1/30, BQ=11, NM=3), so the allele is not absent in the normal. Mitigating: 3 distinct fragment starts, MQ=40, no soft-clip/duplicates - hence p_real 0.2, not 0.05.",
+  "key_features": {
+   "tumor_depth_primary": 53,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0566,
+   "tumor_alt_strand_fwd_rev": [
+    3,
+    0
+   ],
+   "tumor_ref_strand_fwd_rev": [
+    26,
+    24
+   ],
+   "tumor_strand_bias_fisher_p": 0.2424,
+   "tumor_alt_bq_median": 11,
+   "tumor_alt_bq_mean": 18.0,
+   "tumor_alt_bq_values": [
+    32,
+    11,
+    11
+   ],
+   "tumor_alt_reads_bq_lt20": 2,
+   "tumor_ref_bq_median": 37,
+   "tumor_alt_mq_min": 40,
+   "tumor_alt_mq0_count": 0,
+   "tumor_alt_dist_to_end_mean": 11.0,
+   "tumor_alt_dist_to_end_range": [
+    9,
+    12
+   ],
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_nm_mean": 2.667,
+   "tumor_alt_nm_range": [
+    2,
+    3
+   ],
+   "tumor_alt_softclip_max": 0,
+   "tumor_alt_distinct_starts": 3,
+   "tumor_alt_duplicates_secondary_supplementary": 0,
+   "normal_depth_primary": 30,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0333,
+   "normal_alt_bq": 11,
+   "normal_alt_mq": 36,
+   "normal_alt_nm": 3,
+   "normal_alt_strand_fwd": 1,
+   "normal_alt_dist_to_end": 18,
+   "combined_alt_reads_fwd_rev": [
+    4,
+    0
+   ]
+  }
+ }
+}

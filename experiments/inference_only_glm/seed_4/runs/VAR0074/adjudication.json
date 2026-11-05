@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "1) Somatic baseline: tumor has 13/103 reads supporting C>T (VAF=0.1262); the matched normal has 0/67 alt reads (VAF=0). A germline variant would show ~33 alt reads in the normal; a shared systematic error would also likely recur in 67x of normal. Upper bound on normal VAF is roughly 3/67 (~4.5%), well below the tumor's 12.6% -> germline essentially excluded; tumor-only evidence remains to be judged real-vs-artifact.\n2) Fragment diversity: 13 alt reads come from 11 distinct start positions (frac=0.846), only 1 duplicate, no secondary/supplementary reads -> this is NOT a PCR-duplicate stack, the most common way to fake low-VAF alt support. This is hard positive evidence for real support.\n3) Base quality: alt BQ median 42, mean 36.9, only 1 of 13 reads BQ<20 (the BQ=11 read). A random sequencing error at Q42 has ~1e-4 probability; 12 reads at Q27-42 is inconsistent with random error. (Note: chemical damage-type C>T artifacts also carry high BQ, so BQ alone does not exclude those.)\n4) Misalignment check: zero soft-clipped alt reads; NM median=1, mean=1.69, max=4 (only the one messy MQ=15 read has NM=4) -> no chimeric/misalignment burden.\n5) Mapping quality: alt MQ median 39 vs ref MQ median 60; 8/13 alt reads MQ<40 and 2 reads MQ<20 (MQ=9, MQ=15), but MQ0=0 and 3 reads at MQ=60. Allele-specific MQ depression is a moderate concern (possible repeat/paralog context), but paired with low NM and no clipping it does not look like gross mismapping; it can also reflect a haplotype-effect.\n6) Strand balance: alt 12 fwd / 1 rev while ref is 50/40; Fisher p=0.01362. This is the single largest artifact flag; one-sided binomial under a strand-symmetric model is ~0.2-1%, so possible-but-unlikely by chance at n=13. It would also fit a one-strand damage/motif artifact. However, the normal's forward strands show 0 alt among 33 forward ref reads -> a systematic context error shared by the pipeline is strongly disfavored (~1e-5); only a tumor-specific damage process would remain, which typically appears genome-wide (not assessable here) and usually at multiple loci.\n7) End-distance: 3/13 alt reads within 5bp (distances 4,4,3) is mildly elevated (expected ~10-15% for these read lengths), and two of those three are low-BQ (27, 11); the third is the MQ=15/NM=4 read. The 10/13-within-30bp figure is NOT an artifact signal here, since inferred read lengths (~60-90bp) make 60-90% of positions lie within 30bp of an end anyway.\n8) Discount test: removing the ~4 least credible reads (BQ11/end4; BQ27/end4; BQ37/MQ15/end3/NM4; BQ42/MQ9/NM3) still leaves ~9 reads with BQ 32-42, MQ 23-60, end distances 14-43, NM<=2, and distinct starts - a cohesive core of independent fragments. Note the strand skew persists in this core (8-9 fwd vs 1 rev), which is the residual risk and why confidence stays moderate.\n9) Synthesis: solid alt base quality, fragment diversity spanning 11 distinct starts, clean alignment metrics (no soft-clip, NM median 1, MQ0=0), and complete absence from a 67x normal outweigh one moderately significant strand-bias flag and mild MQ depression. VAF=0.1262 is also consistent with a subclonal somatic SNV. Verdict: real, with residual doubt driven by 12F:1R skew and alt MQ median 39.",
+ "verdict_object": {
+  "variant_id": "VAR0074",
+  "verdict": "real",
+  "p_real": 0.65,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0/67 (VAF=0) at 67x",
+   "11 distinct fragment starts among 13 alt reads (frac=0.846)",
+   "alt BQ median 42; only 1 alt read BQ<20",
+   "alt strand skew 12 fwd : 1 rev, Fisher p=0.01362",
+   "alt MQ median 39 vs ref 60; 2 alt reads MQ<20"
+  ],
+  "justification": "Tumor: 13/103 reads support C>T (VAF 0.1262); normal: 0/67 - germline effectively excluded. Alt evidence is fragment-diverse (11 distinct starts among 13), high quality (BQ median 42; only 1 read <20), no soft-clips, NM median 1 - inconsistent with duplicate stacks, misalignment, or random error. Flags: 12:1 forward-strand skew (Fisher p=0.01362), alt MQ median 39 vs ref 60, 2 reads MQ<20, 3 reads 3-4bp from read ends. But 10/13-within-30bp is expected for ~60-90bp reads, the weakest ~4 reads discount, and normal forward reads show 0 alt / 33, disfavoring a systematic context error. Strand skew is the residual risk; moderate confidence.",
+  "key_features": {
+   "tumor_depth_primary": 103,
+   "tumor_alt_reads": 13,
+   "tumor_vaf": 0.1262,
+   "normal_depth": 67,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd": 12,
+   "alt_strand_rev": 1,
+   "strand_bias_fisher_p": 0.01362,
+   "alt_bq_median": 42,
+   "alt_bq_mean": 36.92,
+   "alt_bq_min": 11,
+   "alt_bq_lt20_count": 1,
+   "alt_mq_median": 39,
+   "ref_mq_median": 60,
+   "alt_mq_lt20_count": 2,
+   "alt_mq0_count": 0,
+   "alt_end_within5bp_count": 3,
+   "alt_end_within5bp_frac": 0.231,
+   "alt_end_within30bp_frac": 0.769,
+   "alt_nm_median": 1,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_frac": 0.846,
+   "alt_duplicate_reads": 1,
+   "secondary_supplementary": 0
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Frame the question. The candidate is A>T at chr5:161359373 with tumor alt support of only 3 reads out of 72 (VAF=4.2%) and a completely clean matched normal (0/58). With n=3 alt reads, absence of artifact signatures is weak positive evidence, so I must weigh what IS present, not just what is absent.\n\nSTEP 2 \u2014 What the normal tells me. Normal: ref=57, alt=0, other=1, depth 58, ref BQ mean 40, MQ 60. A germline het would show ~50% alt in the normal; even mosaicism/shared signal would show some. So germline/shared is effectively excluded. IMPORTANT: normal absence does NOT separate 'real low-VAF somatic' from 'tumor-specific technical (sequencing/chemistry) error' \u2014 both predict an alt-free normal. So the normal is neutral for the key question; the discriminating power must come from the tumor read-level signatures.\n\nSTEP 3 \u2014 Count/statistics. 3/72 = 4.17%. Against pure random error (ref bases ~Q41 -> ~1e-4/reads) this is formally significant, but the alt bases themselves carry BQ 11/22/27 \u2014 the machine flags these calls as unreliable, and a systematic/contextual error mode does not obey BQ calibration. Recurrence of an error in 3 molecules is plausible under that model.\n\nSTEP 4 \u2014 Base quality differential. Alt BQ mean 20 / median 22 vs ref mean 40.84 / median 42 \u2014 a ~20-point gap. For a genuine variant, alt-base BQs mirror the ref distribution; here 1 of 3 alt reads is BQ=11 (error prob ~8%), making that read's allele call nearly uninformative. Effective credible support is ~2 reads (BQ 22, 27) \u2014 very weak for a somatic call.\n\nSTEP 5 \u2014 Strand. Alt = 3 forward / 0 reverse; ref = 37/32 (balanced). Fisher p=0.2488 is non-significant, but n=3 has little power; P(all 3 forward | ~53% forward baseline) ~ 15%. A strand-restricted error process explains 3/0 naturally; a real variant explains it only via a ~15% coincidence.\n\nSTEP 6 \u2014 Position in read. Distances to nearest end: 42, 13, 7. None within the strict 5bp window, but 2/3 fall in the 30bp SOP end-zone, and those two near-end reads are exactly the ones with only middling BQ (22, 27) \u2014 the classic low-quality end-of-read error profile. The third read (dist 42, BQ 11, mid-read) is anomalous in a different way: a Q11 base mid-read is itself an unreliable call.\n\nSTEP 7 \u2014 Alignment-quality features (all clean). Alt MQ=60 for all (min=60, MQ0=0), soft-clip=0 on all alt reads, no duplicates/secondary/supplementary, 3 distinct fragment start start positions (frac=1), all proper pairs, NM 2-3 (mildly elevated but unremarkable for WGS). This effectively excludes a MAPPING artifact (no low-MQ, no clips) and a duplicate-stack artifact (independent fragments).\n\nSTEP 8 \u2014 Integration. The features that separate 'real low-VAF SNV' from 'tumor-local sequencing error' are: BQ differential (strong lean artifact), strand restriction (mild lean artifact), end-proximity (mild lean artifact). The features that are clean (MQ60, distinct fragments, no clips/dups, normal 0/58) argue against mapping/duplicate/germline artifacts but are equally compatible with a chemistry/context sequencing error. At n=3, three independently mild-to-moderate artifact signatures collectively outweigh the neutral positives.\n\nSTEP 9 \u2014 Verdict. Artifact, with low confidence: the counts are tiny, Fisher p is non-significant, and there is no hard artifact proof (no MQ0, no dup stack, no strict end-clustering). p_real ~0.30.\n\nKEY UNCERTAINTY: if this is real, it would be a low-VAF (~4-8%) subclonal SNV whose only 3 covering fragments happened to land on poor-quality, end-proximal, forward-strand positions \u2014 possible but requires three mild coincidences; the error model needs none.",
+ "verdict_object": {
+  "variant_id": "VAR0119",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt support only 3/72 reads (VAF=4.2%)",
+   "alt base-quality mean 20 vs ref 40.8, one alt read BQ=11 (effective support ~2 reads)",
+   "all 3 alt reads forward-strand (3/0) vs ref 37/32",
+   "2/3 alt bases within 30bp of a read end (dist 7 and 13)",
+   "normal alt 0/58 \u2014 excludes germline but not a tumor-only sequencing error"
+  ],
+  "justification": "Only 3/72 tumor reads (VAF 4.2%) support T. The normal is clean (0/58), which rules out germline but not a tumor-specific sequencing error \u2014 the operative distinction. Discriminating features lean artifact: alt bases are low-quality (mean BQ 20 vs ref 40.8; one read BQ 11, leaving ~2 mediocre reads of real support), all three alt reads are forward-strand while ref splits 37/32, and 2/3 alt bases sit in the 30bp end-zone (dist 7, 13) with middling quality \u2014 a classic end-of-read error profile, with mildly elevated NM 2-3. Mapping is clean (MQ 60, no clips/dups, 3 distinct starts; Fisher p=0.25 ns), so confidence is low, but at n=3 weak, strand-skewed, end-proximal, BQ-poor support favors a technical artifact over a real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 72,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0417,
+   "normal_depth": 58,
+   "normal_alt_reads": 0,
+   "alt_base_quality_mean": 20,
+   "alt_base_quality_median": 22,
+   "ref_base_quality_mean": 40.84,
+   "alt_reads_with_BQ_below20": 1,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 37,
+   "ref_strand_rev": 32,
+   "strand_bias_fisher_p": 0.2488,
+   "alt_dist_to_end_values": [
+    42,
+    13,
+    7
+   ],
+   "alt_median_dist_to_end": 13,
+   "alt_reads_within_5bp_of_end": 0,
+   "alt_reads_within_30bp_of_end": 2,
+   "alt_mapq_min": 60,
+   "alt_MQ0_count": 0,
+   "alt_softclip_mean": 0,
+   "alt_NM_mean": 2.333,
+   "alt_NM_range": [
+    2,
+    3
+   ],
+   "alt_distinct_start_positions": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

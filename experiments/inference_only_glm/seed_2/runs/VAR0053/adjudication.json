@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Basic counts. Tumor depth 89 with 5 alt reads (VAF 5.6%), normal depth 75 with 1 alt read (1.4%). A low-VAF subclonal SNV is a priori possible, so I must weigh read-level quality of those 5 alt reads rather than count alone.\n\nStep 2 - Strand balance. Tumor ref reads split 31 fwd / 53 rev (37% forward). If the 5 alt reads were randomly sampled from the same fragment population, P(all 5 forward) \u2248 0.37^5 \u2248 0.7%, matching the reported Fisher p=0.00908. A real 5%-VAF SNV would show both strands; 5/0 forward is a classic strand-bias artifact signature.\n\nStep 3 - Base quality. Every tumor alt base has BQ exactly 11, and 5/5 alt reads are BQ<20, while ref bases average 38.99 (median 42). Real variant-supporting bases from Q40-quality libraries essentially never sit uniformly at Q11; uniform floor-quality alt bases indicate systematic base-call errors in a low-quality cycle/position.\n\nStep 4 - Position in read. Alt bases sit 21-24 bp from the nearest read end: none within the strict 5 bp window, but 5/5 within the 30 bp SOP window. Reconstructing from ref_start values (31034138-31034149) and the variant at 31034174, the alt base falls ~25-36 bp into short (~50 bp) forward reads, i.e., in the degraded 3' tail - exactly where BQ=11 arises. Critically, alt fragment starts are confined to an 11 bp window; fragments that place the variant mid-read (most of the 84 ref reads) show no alt. A true variant would be recovered across the whole start range covering the locus.\n\nStep 5 - Mismatch burden. Alt reads average NM 2.6, with two reads at NM=4 - extra mismatches beyond the candidate base, consistent with degraded read ends rather than clean variant reads.\n\nStep 6 - Mapping/alignment features. Alt MQ uniformly 60, no MQ0, zero soft clips, no secondary/supplementary - misalignment is excluded. Duplicates excluded (5 distinct start positions, dup=0), so this is not a duplicate-stack artifact. But MQ60 and distinct fragments do not rescue a variant whose evidence is entirely confined to low-quality read tails.\n\nStep 7 - Normal comparison. The normal's single alt read (BQ22, MQ60, + strand, 27 bp from end, NM=4) repeats the same pattern as the tumor alt reads: one strand, near read end, elevated NM. This indicates a recurring systematic error mode at this sequence context present in both samples, not an inherited allele (1/75 is far too weak for germline) and not tumor-specific support.\n\nStep 8 - Integration. Pro-real features (MQ60, 5 distinct fragments, no soft clips, near absence in normal) address mapping/duplicate artifact classes, which are already not the operative mechanism here. The concordant pro-artifact features - 5/0 strand bias (p=0.00908), uniform BQ=11 on all 5 alt bases, all 5 alt bases within 21-24 bp of the read end with starts crowded into an 11 bp window, NM up to 4, and the same signature on the normal's lone alt read - form a coherent systematic sequencing-error picture. At only 5 alt reads, absence of artifact signatures would itself be weak evidence; here artifact signatures are strongly present and mutually consistent.\n\nConclusion: technical artifact (strand- and position-specific base-call error near read ends), not a real somatic SNV. p_real low (~0.05), confidence high in the artifact call.",
+ "verdict_object": {
+  "variant_id": "VAR0053",
+  "verdict": "artifact",
+  "p_real": 0.05,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor strand bias: alt 5 fwd / 0 rev vs ref 31/53, Fisher p=0.00908",
+   "alt base quality uniformly BQ=11 on all 5 tumor reads (5/5 BQ<20; ref mean 38.99)",
+   "alt base sits 21-24 bp from read end in 5/5 reads (all within 30 bp SOP window, 0 within 5 bp)",
+   "alt fragment starts confined to an 11 bp window (31034138-31034149)",
+   "normal's single alt read repeats the artifact pattern: + strand, NM=4, 27 bp from end"
+  ],
+  "justification": "All five tumor alt reads share one artifact signature: 5/0 forward-strand bias (Fisher p=0.00908 vs ref 31/53), uniform BQ=11 on every alt base (all 5 BQ<20; ref mean 38.99), and the variant base lies only 21-24 bp from the read end (5/5 within 30 bp). Alt fragment starts crowd into an 11 bp window (31034138-149), so alt appears only at the offset where quality collapses. NM reaches 4 in two reads; the normal's single alt read repeats the pattern (+ strand, NM=4, 27 bp from end), marking a systematic error also present in normal. MQ=60, 5 distinct fragments, and zero soft clips exclude misalignment/duplicate causes, but the base-call evidence condemns it: artifact, not somatic SNV.",
+  "key_features": {
+   "tumor_depth": 89,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.0562,
+   "tumor_alt_strand_fwd_rev": "5/0",
+   "tumor_strand_bias_fisher_p": 0.00908,
+   "tumor_alt_BQ_mean": 11,
+   "tumor_alt_reads_BQ_below20": 5,
+   "tumor_ref_BQ_mean": 38.99,
+   "alt_dist_to_end_min_max_bp": "21-24",
+   "alt_reads_within_30bp_frac": 1.0,
+   "alt_reads_within_5bp_frac": 0.0,
+   "alt_NM_mean": 2.6,
+   "alt_NM_max": 4,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_reads": 0,
+   "alt_softclipped_reads": 0,
+   "distinct_fragment_starts": 5,
+   "duplicate_reads": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0135,
+   "normal_alt_NM": 4,
+   "normal_alt_dist_to_end_bp": 27
+  }
+ }
+}

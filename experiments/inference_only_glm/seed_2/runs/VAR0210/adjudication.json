@@ -1,0 +1,54 @@
+{
+ "reasoning_trace": "\nSTEP 1 \u2014 Scale of support. Tumor depth 42, alt=3, VAF=0.0714. This is a low-alt-count call (3 reads), so per the instructions I cannot treat failure to show gross artifact signs as positive evidence \u2014 and here the artifact signs are not absent, they are present and convergent.\n\nSTEP 2 \u2014 Base quality of the alt bases (strongest single discriminator). The three alt bases have BQ=11, 11, 37 (median 11; 2/3 reads BQ<20), while the 39 ref bases average 40.03 with median 42 (min 11). A genuine variant's alt bases should be drawn from the pileup's normal quality distribution \u2014 overwhelmingly ~Q42 here. Observing 2 of 3 alt bases at Q11 is wildly improbable under a real-variant model (low-BQ bases are a small minority of this pileup, since ref mean stays ~40 despite min 11), but is exactly what error accumulation looks like: sequencing errors concentrate in low-quality base calls. So 2 of the 3 alt supports are probable miscalls, leaving only ONE well-measured alt base (BQ=37).\n\nSTEP 3 \u2014 Quality of the one surviving read. That best read (BQ=37) carries NM=5 (the highest of the alt set; others are 2 and 3) and MQ=44 while nearly every other read at the site maps at MQ=60. Elevated mismatch burden + reduced mapping quality marks a damaged or misaligned fragment; even the strongest alt evidence is not clean.\n\nSTEP 4 \u2014 Strand behavior. All 3 alt reads are forward (3 fwd/0 rev) while ref reads split 16 fwd/23 rev (~41% forward). Under a strand-agnostic real model with 3 alt reads, the chance of all-forward is ~0.41^3 \u2248 0.07 \u2014 improbable though not impossible, and the Fisher p=0.084 does not reach significance only because n=3. Combined with a C>T change supported exclusively on one strand, this matches the classic profile of strand-/damage-associated noise (e.g., deamination-type C>T artifacts).\n\nSTEP 5 \u2014 Position within reads. Distances to nearest end: 15, 25, 31 bp. None within 5 bp (good), but 2/3 fall inside the 30bp SOP window \u2014 a mild end-tilt, non-decisive on its own.\n\nSTEP 6 \u2014 Fragment independence. The 3 alt reads come from 3 distinct start positions, with 0 duplicates, 0 secondary/supplementary, all proper pairs, and 0 soft-clip bases. So this is NOT a duplicate/PCR stack. But independent molecules do not rescue the call: recurrent context-specific errors recur across independent fragments at the same reference base, and that is precisely the pattern here \u2014 several cleanly mapped reads each carrying a mis-called low-quality base at one position.\n\nSTEP 7 \u2014 Matched normal. Normal shows 0/53 alt (VAF=0), so the site is not germline/shared. This is the best pro-real feature and the main reason p_real is not lower. However, it does not exclude a tumor-run/library-specific error, which is common (the artifact need not reproduce in the normal batch).\n\nSTEP 8 \u2014 Integration. Under a real 7%-VAF variant, the observed profile (2/3 alt bases at Q11, all-forward skew, and the sole solid alt base sitting in the one read with NM=5 and MQ=44) requires several individually unlikely events to coincide (~0.04-0.07 each); the artifact model naturally generates this exact configuration (low-BQ, single-strand, recurrent across fragments) with no coincidence needed. The pileup background itself is clean (other=0, no del/skip), so the excess signal is confined to these 3 reads.\n\nSTEP 9 \u2014 Verdict. Artifact is the more parsimonious explanation: the effective evidence is one questionable read, not three. p_real \u2248 0.25, confidence medium. If anything were salvaged, only the BQ=37 read would count, and it carries NM=5/MQ=44 \u2014 far below the standard for calling a somatic SNV blind.\n",
+ "verdict_object": {
+  "variant_id": "VAR0210",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt base quality: 2/3 alt reads BQ=11 (median alt BQ 11 vs ref median 42)",
+   "strand skew: alt 3 fwd / 0 rev vs ref 16 fwd / 23 rev (Fisher p=0.084)",
+   "the single solid alt base (BQ=37) sits in a read with NM=5 and MQ=44",
+   "2/3 alt bases lie within 30bp of a read end (dist 15 and 25)",
+   "matched normal: 0/53 alt reads, so no germline/shared signal (the one pro-real fact)"
+  ],
+  "justification": "Alt support is only 3/42 reads (VAF 0.071) and is poor-quality support: median alt BQ 11 with 2/3 alt reads BQ<20 (ref median 42), and all three alt reads are forward-strand (3/0 vs ref 16/23). The lone well-measured alt base (BQ 37) sits in a read with NM=5 and MQ=44 \u2014 a damaged/misaligned fragment, not clean support. Two of three alt bases lie within 30bp of a read end (15, 25bp). The alt reads do come from 3 distinct fragments with no dups/soft-clips, and the site is 0/53 in the normal, but at n=3 that cannot overcome the convergent low-BQ plus single-strand signature of a recurrent sequencing/mapping error. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 42,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0714,
+   "alt_strand_fwd_rev": "3/0",
+   "ref_strand_fwd_rev": "16/23",
+   "strand_bias_fisher_p": 0.08441,
+   "alt_bq_mean": 19.67,
+   "alt_bq_median": 11,
+   "alt_bq_min": 11,
+   "alt_bq_max": 37,
+   "alt_reads_bq_lt20": 2,
+   "ref_bq_mean": 40.03,
+   "ref_bq_median": 42,
+   "alt_mq_mean": 54.67,
+   "alt_mq_min": 44,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_dist_to_end_list": [
+    15,
+    25,
+    31
+   ],
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 2,
+   "alt_nm_mean": 3.33,
+   "alt_nm_max": 5,
+   "alt_softclip_total": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 3,
+   "normal_depth": 53,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

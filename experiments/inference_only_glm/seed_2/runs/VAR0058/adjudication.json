@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Baseline counts. Tumor depth 62 with 56 G (ref) and 6 T (alt), zero other bases/indels; VAF=0.0968. Normal depth 54 with 54 ref, 0 alt. The tumor alt count (6) is low, so I weigh every artifact axis carefully, per the low-count caveat.\n\nStep 2 \u2014 Statistical signal vs sequencing error. Even assuming a generous per-base error rate of 1%, P(>=6 T out of 62 reads) ~ 4e-5; at 0.5% it is far smaller. So the alt pileup is far above random base-calling error, independent of any caller output.\n\nStep 3 \u2014 Strand behavior. Alt reads are 4 forward / 2 reverse; ref are 33/23. Fisher strand-bias p=1. A classic strand-dependent artifact (e.g., one-directional error or end-repair bias) shows near-total confinement to one strand; this does not.\n\nStep 4 \u2014 Base qualities. Alt BQ mean 37.83, median 39.5, min 32, max 42; zero alt reads with BQ<20. Alt BQ is essentially indistinguishable from ref (mean 39.2). No low-quality supporting bases.\n\nStep 5 \u2014 Mapping quality. All 6 alt reads MQ=60; alt MQ0=0, alt MQ<20=0. Ref reads likewise (min 55). No mappability red flag (no repeat/MQ0 signature).\n\nStep 6 \u2014 Read-position/end analysis. Dist-to-end values: 35, 32, 20, 19, 13, 0. Start-position arithmetic shows ~110bp reads; for such reads the chance-level fraction within 30bp of an end is ~0.6, so the observed 0.667 is unremarkable. The one worry is a single read with dist-to-end=0: the variant is literally its first aligned base. That read still has BQ=32, MQ=60, NM=1; a typical end artifact comes with low BQ and/or clusters with other evidence of misalignment, which is absent. Discounting that read entirely still leaves 5 concordant alt reads on both strands.\n\nStep 7 \u2014 Misalignment/complexity. NM=1 on every one of the 6 alt reads: thevariant base is the ONLY mismatch on each supporting read. Reads misplacing from a paralog/related locus almost always carry several extra mismatches. Soft-clip burden 0 on all alt reads; del/skip=0. Very clean.\n\nStep 8 \u2014 Fragment independence. 6 distinct fragment start positions for 6 alt reads (fraction 1), no duplicates, no secondary/supplementary, all proper pairs; starts span 72677934\u201372678008. The alt signal is not one PCR fragment amplified and read 6 times (the classic low-VAF duplicate-stack artifact).\n\nStep 9 \u2014 Normal comparison. Normal: 0 alt of 54 high-quality ref reads (MQ 60, ref BQ mean 39.9, balanced 27/27 strands). A heterozygous germline variant is excluded outright (0.5^54 ~ 0); even a shared ~10% mosaic allele is excluded at P(0/54 | 0.1) = 0.9^54 ~ 0.004. The alt is effectively tumor-specific.\n\nStep 10 \u2014 Damage-artifact plausibility. Canonical FFPE/damage artifacts are C>T or G>A; this G>T transversion does not fit that signature, and it recurs across 6 independent fragments with NM=1 rather than appearing as isolated terminal damage events.\n\nStep 11 \u2014 Integration. Every major artifact axis is clean (strand balance p=1, MQ 60, BQ >= 32, NM=1, no soft-clips, no duplicates, 6 distinct starts, normal 0/54). Negatives: only 6 alt reads, and 1/6 sits at read position 0 (within-5bp fraction 0.167) \u2014 at this depth the absence of artifact signatures is weaker positive evidence than it would be at higher counts, so I stop short of high confidence. Verdict: real somatic SNV, likely subclonal (~10% VAF); p_real ~0.82, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0058",
+  "verdict": "real",
+  "p_real": 0.82,
+  "confidence": "medium",
+  "decisive_features": [
+   "NM=1 on all 6/6 tumor alt reads (alt base is the only mismatch)",
+   "alt MQ=60 on 6/6 reads, alt MQ0=0",
+   "alt strand split 4 fwd / 2 rev, strand-bias Fisher p=1",
+   "normal alt=0 of 54 reads (VAF=0)",
+   "6 distinct fragment starts among 6 alt reads, duplicates=0"
+  ],
+  "justification": "Six alt reads at VAF 9.7%: all MQ=60 (MQ0=0), BQ 32-42 (mean 37.8), NM=1 each (variant is the sole mismatch), zero soft-clips, 4 fwd/2 rev (Fisher p=1), and 6 distinct fragment starts with no duplicates - a clean, strand-balanced, misalignment-free profile. Sole blemish: 1/6 read has the alt at offset 0 (BQ=32), within-5bp fraction 0.167; within-30bp 0.667 is chance-level for ~110bp reads. Even discarding that read leaves 5 concordant both-strand reads. Normal is 0/54 (MQ60), excluding germline (0.5^54) and shared ~10% signal (0.9^54~0.004). G>T is not a classic damage artifact. Real subclonal somatic SNV.",
+  "key_features": {
+   "tumor_depth": 62,
+   "tumor_ref": 56,
+   "tumor_alt": 6,
+   "tumor_VAF": 0.0968,
+   "normal_depth": 54,
+   "normal_alt": 0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 2,
+   "strand_bias_fisher_p": 1,
+   "alt_BQ_mean": 37.83,
+   "alt_BQ_min": 32,
+   "alt_BQ_median": 39.5,
+   "alt_MQ_mean": 60,
+   "alt_MQ0": 0,
+   "alt_NM_max": 1,
+   "alt_softclip_max": 0,
+   "alt_dist_to_end_min": 0,
+   "alt_end_within5bp_frac": 0.167,
+   "alt_end_within30bp_frac": 0.667,
+   "alt_distinct_fragment_starts": 6,
+   "alt_duplicates": 0,
+   "ref_BQ_mean": 39.21,
+   "ref_MQ_min": 55
+  }
+ }
+}

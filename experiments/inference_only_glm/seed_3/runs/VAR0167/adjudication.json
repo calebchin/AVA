@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scale of the signal. Tumor: 78x depth, 7 alt reads, VAF 9.1%; plus 1 'other-base' read indicating background noise. Normal: 44x, 1 alt read (VAF 2.3%). This is a low-alt-count candidate, so per the SOP I must not treat the mere absence of blatant artifact signatures as positive evidence; I weigh which specific weaknesses exist.\n\nStep 2 \u2014 Fragment independence (strongest structural check). The 7 tumor alt reads come from 7 distinct start positions (132378811\u2026132378869, spread over ~58bp), all proper pairs, 0 duplicates, 0 secondary/supplementary. There is no duplicate stack or single-fragment-family phenomenon, which is how PCR-duplicate/oligo artifacts present. This is the best feature in the file.\n\nStep 3 \u2014 Misalignment checks. Alt soft-clip length is 0 for all 7 alt reads. NM: median 1, i.e., 5 of 7 alt reads carry ONLY the variant mismatch; only read #5 (NM=4) and #7 (NM=2) suggest locally messy alignments. Alt MQ median 54 vs ref median 60 \u2014 mildly lower, with one MQ0 alt read; not a wholesale MQ collapse (which mapping artifacts typically show).\n\nStep 4 \u2014 Strand. Alt = 6 fwd / 1 rev; Fisher p=0.1133, not significant, but with n=7 the test is weak and the 6:1 skew is on the unusual side (~8% under a symmetric 9% VAF; I estimated P(\u22656 of 7 forward) \u2248 0.085). Importantly, alt IS seen on the reverse strand and that read is solid: BQ=27, MQ=60, NM=1. Not strand-locked, but slightly erodes confidence.\n\nStep 5 \u2014 Base quality. Alt BQ mean 23.1 / median 22 vs ref 36 / 39.5. Reads #5 (BQ=11, 3bp from end, NM=4) and #7 (BQ=11, MQ=0, NM=2) are almost certainly artifactual alt observations and I discount them. The remaining 5 reads (BQ 22\u201337, MQ 31\u201360, NM=1) are individually believable.\n\nStep 6 \u2014 Positional bias. 1/7 alt bases within 5bp of a read end, but 5/7 within 30bp (frac 0.714). For ~122bp reads with fragment starts spread over a 58bp window, a substantial fraction of spanning reads necessarily have the site near an end (rough expectation ~50%), so observed 71% is a mild excess, not a smoking gun; only one read is strictly end-clipped (3bp).\n\nStep 7 \u2014 Normal evidence. The single normal alt read is clean and high-quality: BQ=42, MQ=36, 36bp from the nearest end, NM=1. A random miscall at BQ42 is unlikely in isolation; this read keeps germline-mosaicism / shared low-level context-error / mapping-artifact scenarios alive. However, 1 alt read at 44x is within the tolerable normal-noise band used in read-level adjudication, and the tumor:normal alt counts (7/78 vs 1/44) are not statistically distinct (Fisher-style reasoning gives p\u22480.15), so the normal read is ambiguous rather than disqualifying.\n\nStep 8 \u2014 Integration. Supporting real: independent fragments (7 distinct starts, 0 dup), both strands with a solid reverse read, NM=1 pattern on 5/7 reads, no soft-clipping, ~5 clean alt reads \u21d2 credible subclonal VAF ~6% after discounting junk. Supporting artifact: 6:1 strand skew, 2 low-BQ alt reads (one MQ0), 71% end-proximal, depressed alt BQ/MQ medians, and one clean alt read in the normal. At only 7 alt reads the evidence is thin in both directions; the deciding weight for me goes to fragment independence plus the NM=1/both-strand pattern, which artifacts rarely replicate, versus a single normal read, which real low-VAF somatic calls commonly show as noise. Verdict: real, but weakly held.\n\nStep 9 \u2014 Probability assignment. I set p_real = 0.60: above coin-flip because the artifact signatures present are scattered and mild (no strand-lock, no duplicate stack, no clip-driven evidence), but far from confident because the normal read is high-quality and the tumor tail (BQ=11 reads, MQ0 read, end clustering) is exactly what recurrent context/mapping artifacts look like. Confidence: low.",
+ "verdict_object": {
+  "variant_id": "VAR0167",
+  "verdict": "real",
+  "p_real": 0.6,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt 7/78 (VAF 0.0909) from 7 distinct fragment starts, 0 duplicates",
+   "alt on both strands 6 fwd/1 rev, Fisher p=0.1133 (ns)",
+   "alt MQ median 54 with only 1 MQ0; NM median 1; 0 soft-clipped alt reads",
+   "2/7 alt bases BQ<20 and 5/7 within 30bp of read end (weak-quality tail)",
+   "normal alt 1/44 with BQ=42 (low-level shared/error signal possible)"
+  ],
+  "justification": "Seven alt reads derive from 7 distinct fragment starts (0 duplicates, 0 soft-clips), appear on both strands (6+/1-; Fisher p=0.113, ns), and 5/7 carry only the variant mismatch (NM=1) with alt MQ median 54 - the signature of independent molecules, not a misalignment/duplicate stack. Discounting the two junk reads (BQ=11; one MQ0/NM=2, one 3bp-from-end/NM=4) leaves ~5/78 (~6% VAF) of clean support, some at mid-read positions (ends 41/40/14). Against: alt BQ mean 23 vs ref 36, 5/7 within 30bp of read ends, and one high-quality (BQ42) alt read in the normal (1/44) - low-level shared or error signal cannot be excluded. Marginal low-VAF call: lean real, weakly.",
+  "key_features": {
+   "tumor_depth": 78,
+   "tumor_alt_reads": 7,
+   "tumor_VAF": 0.0909,
+   "tumor_alt_strand_fwd_rev": "6/1",
+   "tumor_strand_bias_fisher_p": 0.1133,
+   "tumor_alt_BQ_mean": 23.14,
+   "tumor_alt_BQ_median": 22,
+   "tumor_alt_reads_BQ_lt20": 2,
+   "tumor_ref_BQ_median": 39.5,
+   "tumor_alt_MQ_median": 54,
+   "tumor_alt_MQ0_reads": 1,
+   "tumor_alt_MQ_lt20_reads": 1,
+   "tumor_alt_dist_to_end_median": 14,
+   "tumor_alt_within_5bp": 1,
+   "tumor_alt_within_30bp_frac": 0.714,
+   "tumor_alt_NM_median": 1,
+   "tumor_alt_NM_max": 4,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_fragment_starts": 7,
+   "tumor_alt_duplicates": 0,
+   "tumor_other_base_reads": 1,
+   "normal_depth": 44,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0227,
+   "normal_alt_BQ": 42,
+   "normal_alt_MQ": 36,
+   "normal_alt_dist_to_end": 36,
+   "normal_alt_NM": 1,
+   "estimated_clean_tumor_support": "5/78 (~0.064 VAF)"
+  }
+ }
+}

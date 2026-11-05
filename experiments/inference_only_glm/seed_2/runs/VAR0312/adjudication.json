@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1 - Establish the basic counts. Tumor: 144 primary reads at chr14:81846098, 141 REF / 3 ALT (C>T), 0 other bases, no del/skip: the pileup itself is clean, VAF=0.0208. Normal: 60 primary reads, 0 ALT. Step 2 - Germline check. A heterozygous germline SNP at ~50% VAF would give ~30 alt reads in a 60x normal; observing 0/60 makes the germline hypothesis essentially impossible (P ~ 1e-18). So the candidate is either a genuine very-low-VAF somatic variant or a tumor-sample-specific technical artifact, not shared signal. Step 3 - Strand behavior. All 3 alt reads are on the reverse strand (0 fwd / 3 rev) while ref reads are balanced (72/69). This is a flag worth noting, but with n=3 the probability of 0/3 by chance alone is ~12.5%, and the report's own Fisher test gives p=0.2448 (not significant). So strand evidence is suspicious in flavor but statistically unproven. Step 4 - Base quality. Alt BQs are 37/37/42 (mean 38.67, none <20) versus ref median 42. Three independent molecules calling the same base at BQ>=37 is very hard to explain by random sequencer error (per-base error at Q37 ~2e-4); this argues against a low-quality-error artifact. Step 5 - Mapping / alignment quality. Alt MQs are 60/60/40, alt MQ0=0, alt MQ<20=0, NM=2 on every alt read, and zero soft-clipped alt reads. This rules out the classic misalignment/soft-clip-end artifact and paralog/mapping noise mechanisms. Step 6 - Molecular independence and read position. The three alt reads come from 3 distinct fragment start positions (81845996, 81846071, 81846083) with proper-pair flags, so this is not a single erroring molecule amplified into a duplicate stack (only 1 read carries a duplicate flag). Distance to nearest read end: 46, 26, 14 - no read has the variant within the strict 5bp end zone, but 2/3 are within the 30bp SOP zone (14bp and 26bp), a mild position-in-read concern. Step 7 - Integrate. The strongest artifact mechanisms for a clean-looking 3-read call (duplicate-amplified single-molecule error; misaligned reads with clips/tail NM; low-BQ errors; germline sharing) are all excluded or absent. What remains is a per-molecule damage/context artifact (e.g., strand-limited chemical damage, which can indeed mimic single-strand support for C>T) versus a genuine subclonal ~2% somatic SNV. Both remain live with only 3 alt reads; per the caution, absence of visible artifact signatures alone is not proof of real signal, and two soft negatives exist (all-reverse support, 2/3 within 30bp of read end with one read at 14bp/MQ40). Overall: the positive evidence (normal-negative at 60x, 3 independent molecules, BQ>=37, MQ>=40, NM=2, no soft-clipping), which is hard to produce artifactually, slightly outweighs the two chance-plausible negatives. Verdict: lean REAL as a subclonal low-VAF somatic SNV, but with low confidence given only 3 supporting reads.",
+ "verdict_object": {
+  "variant_id": "VAR0312",
+  "verdict": "real",
+  "p_real": 0.6,
+  "confidence": "low",
+  "decisive_features": [
+   "normal alt=0/60 at depth 60 (no germline/shared signal)",
+   "tumor alt=3/144 reads, VAF=0.0208, all 3 on reverse strand (0 fwd/3 rev, Fisher p=0.2448)",
+   "alt BQ min=37, mean=38.67 (no BQ<20)",
+   "3 distinct alt fragment starts; NM=2 and softclip=0 on all alt reads; alt MQ0=0, MQ min=40",
+   "2/3 alt reads within 30bp of read end (min 14bp); 0 within 5bp"
+  ],
+  "justification": "Thin evidence: only 3 alt reads at 2.08% VAF in 144x tumor. Supporting real: alt absent in the 60x normal (0/60; a germline het would show ~30), the 3 alt reads come from 3 distinct fragment starts (independent molecules, not a duplicate-amplified error), with high BQ (min 37), decent MQ (60/60/40, no MQ0), NM=2 and zero soft-clips, so no misalignment signature. Soft concerns: all 3 alt reads are reverse-strand (0 fwd; Fisher p=0.2448, not significant; 0/3 happens ~12.5% by chance) and 2/3 fall within 30bp of a read end (14, 26bp), though none within 5bp. Those negatives are chance-plausible at n=3; the per-molecule, high-BQ support that survives is weakly convincing. Net: lean real with low confidence.",
+  "key_features": {
+   "tumor_depth": 144,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0208,
+   "normal_depth": 60,
+   "normal_alt_reads": 0,
+   "strand_bias_fisher_p": 0.2448,
+   "alt_strand_fwd_rev": "0/3",
+   "alt_bq_mean": 38.67,
+   "alt_bq_min": 37,
+   "alt_mq_mean": 53.33,
+   "alt_mq_min": 40,
+   "alt_mq0_reads": 0,
+   "alt_nm_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_end_dist_min_bp": 14,
+   "alt_end_within5bp_frac": 0.0,
+   "alt_end_within30bp_frac": 0.667,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_flag_reads": 1
+  }
+ }
+}

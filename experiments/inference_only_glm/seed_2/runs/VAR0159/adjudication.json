@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "STEP 1 - Baseline context. Tumor depth=76 with 4 alt reads (VAF=0.0526). This is a very low alt count, so per instructions I treat 'no visible artifact signatures' as weak-negative rather than positive evidence; the question is whether any artifact signature IS present.\n\nSTEP 2 - Normal. Matched normal shows 0 alt reads of 52 (VAF=0). A germline heterozygote would show ~50% VAF (~25 reads); even a shared low-level artifact source would plausibly leak some reads. A clean 0/52 supports tumor specificity.\n\nSTEP 3 - Mapping. All 4 alt reads MQ=60, alt MQ0=0, alt MQ<20=0, all proper-pair, no secondary/supplementary. Ref is also uniformly MQ60. This rules out low-mappability/mismapping artifacts.\n\nSTEP 4 - Base quality. Alt BQ median=32, mean=29.5, min=22; 0 reads with BQ<20. No low-BQ tail typical of random sequencing error. One read (BQ=22, NM=3) is slightly weaker but still passes BQ>=20.\n\nSTEP 5 - Read position. Alt distances to nearest end: 35, 35, 32, 8 (mean 27.5). Zero within 5bp; only 1/4 within the 30bp SOP threshold. No end-clustering, and the alt base occurs at varied read positions across reads, which argues against a single position-specific systematic error.\n\nSTEP 6 - Alignment burden. Alt NM: 1, 1, 2, 3 (mean 1.75); zero soft-clip bases on all 4 alt reads; no del/skip at the site. A local misalignment (e.g., nearby indel slippage) would typically elevate NM or clipping; not seen.\n\nSTEP 7 - Molecule independence. 4 alt reads from 3 distinct start positions; duplicate=0. Two reads share start 188956592 but differ in NM (2 vs 3) and BQ (32 vs 22), so they are not exact duplicates; effective independent evidence is ~3-4 molecules. Not a duplicate stack.\n\nSTEP 8 - Strand. Alt is 4/0 fwd/rev while ref is 42/30. Given the ref forward fraction (0.583), P(all 4 alt reads forward by chance) ~ 0.583^4 ~ 0.12. Fisher p=0.1485, non-significant, but the test is underpowered at n=4. This is the one genuinely suspicious feature. Note also that one read lies only 8bp from an end, a minor flag.\n\nSTEP 9 - Integration. Every concrete artifact signature checked (low MQ, low BQ, end clustering, soft clips, elevated NM, duplicate stack, normal leakage) is absent; support spans 3 fragment starts and mid-read positions, and the matched normal is 0/52. The only negatives are strand mono-support (4/0, ns) and the small molecule count at 5.3% VAF. On balance this reads like a genuine subclonal somatic SNV, but with only 4 alt reads I cannot be confident; I set p_real ~0.65 with low confidence.\n\nVERDICT: real (low confidence).",
+ "verdict_object": {
+  "variant_id": "VAR0159",
+  "verdict": "real",
+  "p_real": 0.65,
+  "confidence": "low",
+  "decisive_features": [
+   "normal alt=0 of 52 reads (VAF=0)",
+   "all 4 alt reads MQ=60, MQ0=0",
+   "alt BQ median=32, min=22, 0 reads BQ<20",
+   "0/4 alt within 5bp of read end; 3 distinct fragment starts",
+   "alt strand 4/0 fwd/rev, Fisher p=0.1485"
+  ],
+  "justification": "Four alt reads at VAF 0.0526 carry a clean technical profile: all MQ=60, BQ median 32 (min 22, none <20), NM mean 1.75, zero soft-clips, no duplicate/secondary flags, all proper pairs. Alt bases sit mid-read (0 within 5bp; 3 of 4 at >=32bp from ends) across 3 distinct start positions, while the matched normal shows 0/52 alt reads. The main caveat is 4/0 forward-strand support (Fisher p=0.1485; P~0.12 under ref-strand proportions) plus one read 8bp from an end with BQ=22/NM=3, and only ~3-4 independent molecules. No misalignment or duplicate-stack signature is present; on balance this resembles a low-VAF subclonal real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 76,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0526,
+   "alt_strand_fwd_rev": "4/0",
+   "strand_bias_fisher_p": 0.1485,
+   "alt_bq_mean": 29.5,
+   "alt_bq_median": 32,
+   "alt_bq_min": 22,
+   "alt_reads_bq_lt20": 0,
+   "ref_bq_mean": 39.28,
+   "alt_mq_min": 60,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_dist_end_min": 8,
+   "alt_within5bp": 0,
+   "alt_within30bp": 1,
+   "alt_nm_mean": 1.75,
+   "alt_nm_max": 3,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_flagged_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pair": 4,
+   "normal_depth": 52,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

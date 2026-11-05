@@ -1,0 +1,61 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Quantify the support. Tumor: depth primary=50, ref=47, alt=2, other-base=1 => VAF=0.0408. Normal: depth=59, alt=0. The entire somatic claim rests on 2 reads. At ~4% VAF, 50x depth yields ~2 expected alt reads, so the count alone doesn't exclude a true subclonal SNV \u2014 but 2 reads is below the minimum independent evidence most adjudication SOPs require, and per the task guidance, absence of artifact signatures is NOT positive evidence at this count.\n\nStep 2 \u2014 Test independence of the two alt reads. Read table: read1 strand+, BQ=11, MQ=60, end-dist=22, NM=2, start=67605840; read2 strand+, BQ=27, MQ=58, end-dist=21, NM=5, start=67605841. Both are forward-strand, their fragment starts differ by only 1 bp, and the variant therefore sits at the same ~21-22 bp offset from the read start \u2014 i.e., the same sequencing cycle in both reads. These two observations share strand, start, cycle and local sequence context; the effective independent support is closer to ONE fragment-region observation than two.\n\nStep 3 \u2014 Quality of the alt bases. Alt BQ mean=19 (reads: 11 and 27) vs ref BQ mean=39.53 (median 42); one alt read has BQ<20. The alt bases are called at roughly half the confidence of the ref bases \u2014 a classic low-level miscall signature.\n\nStep 4 \u2014 Alignment quality of alt reads. MQ clean (58/60, MQ0=0, MQ<20=0) and soft-clip=0 \u2014 the strongest mitigating features. But NM values are 2 and 5 (mean 3.5): one alt read carries 5 mismatches, well above the ref-read norm, indicating a globally mismatching/misaligned read whose single T could be part of that mismatch pattern.\n\nStep 5 \u2014 Position within reads. Neither alt base is within 5 bp of an end (strict-clean), but both are in the 30 bp SOP end-zone (21 and 22 bp from the read start; frac within 30bp = 1.0). Because both reads share the same 1-bp-shifted start geometry, this is effectively one end-proximal configuration, not two independent near-end observations.\n\nStep 6 \u2014 Local background noise. 1 of 50 tumor reads shows a third ('other') base at the site (~2%), showing this locus does generate stray miscalls in the tumor sample.\n\nStep 7 \u2014 Strand bias. Reported Fisher p=0.4949, but with alt n=2 the test has essentially no power; alt 2 fwd / 0 rev vs ref 25/22 can't be distinguished from chance \u2014 it neither convicts nor exonerates, but it adds zero confidence.\n\nStep 8 \u2014 Tumor vs normal. Normal alt=0/59 rules out germline/heterozygous origin. However, 2 alt in 53 tumor reads vs 0 in 63 normal reads gives a conditional one-sided Fisher p of only ~0.2 \u2014 with true 4% VAF you'd expect (0.96)^59 ~ 9% chance of missing all 59 normal reads, so 'normal-clean' is weak support, and a low-rate tumor-sample-specific error (same strand, same cycle, e.g., chemistry/deamination-type C>T) is fully compatible with the data.\n\nStep 9 \u2014 Weigh everything. Mitigating: MQ 58-60, soft-clip 0, duplicate=0, 2 distinct starts, normal 0/59. Aggravating: only 2 alt reads; both same strand with starts 1 bp apart (correlated, same-cycle evidence); alt BQ 19/11 vs ref 39.53; one alt read NM=5; both alt bases in the 30 bp end-zone; 1 other-base read showing local noise; C>T at very low VAF is the canonical artifact direction; tumor-vs-normal counts don't significantly exceed an error background.\n\nStep 10 \u2014 Verdict. The two supporting reads are near-redundant and each carries a QC flag (BQ=11 on one, NM=5 on the other; both in the end-zone). The clean MQs and absent soft-clips keep a genuine subclonal SNV possible but not probable. I judge this a technical artifact with a modest residual chance of being real: p_real ~ 0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0161",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support = 2 reads (VAF 0.0408 at depth 50)",
+   "alt strand = 2 fwd / 0 rev; fragment starts 1 bp apart (67605840 vs 67605841) \u2014 same-cycle, near-redundant evidence",
+   "alt BQ mean 19 (min 11) vs ref BQ mean 39.53 (1 alt read BQ<20)",
+   "alt NM = 2 and 5 (mean 3.5); alt dist-to-end 21-22 bp with within-30bp frac = 1.0",
+   "tumor 2 alt / 50 vs normal 0 alt / 59 \u2014 not significant vs error background (one-sided p ~0.2)"
+  ],
+  "justification": "Two alt reads (VAF 0.0408) are the entire evidence base, and they are near-redundant: both forward-strand, fragment starts 1 bp apart (67605840/67605841), variant at the same ~21-22 bp offset (within-30bp-of-end frac = 1.0), i.e. same sequencing cycle. Alt base quality is half the ref's (mean 19, min 11 vs 39.53); one alt read has NM=5. Mitigations \u2014 MQ 58-60, soft-clip 0, duplicate=0, normal alt=0/59 \u2014 are weak at n=2, and 2/50 vs 0/59 is statistically just a low random error rate (one-sided p ~0.2); the site even shows 1 other-base read (~2% noise). Correlated, low-quality, end-zone C>T support: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 50,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0408,
+   "tumor_other_base_reads": 1,
+   "alt_reads_fwd_rev": [
+    2,
+    0
+   ],
+   "ref_reads_fwd_rev": [
+    25,
+    22
+   ],
+   "strand_bias_fisher_p_reported": 0.4949,
+   "alt_bq_mean": 19,
+   "alt_bq_min": 11,
+   "alt_bq_max": 27,
+   "ref_bq_mean": 39.53,
+   "alt_reads_bq_below_20": 1,
+   "alt_mq_min": 58,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_nearest_end_bp": [
+    21,
+    22
+   ],
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 2,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_per_read": [
+    2,
+    5
+   ],
+   "alt_nm_mean": 3.5,
+   "alt_softclip_total_bp": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_fragment_start_positions": [
+    67605840,
+    67605841
+   ],
+   "alt_flagged_duplicates": 0,
+   "normal_depth": 59,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

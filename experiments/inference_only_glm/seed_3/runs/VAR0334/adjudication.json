@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "STEP 1 - Support level. Tumor: depth 170, alt=3, VAF=0.0176, no other-base or indel noise. Very-low-support candidate; per the review rules I cannot treat the absence of severe artifact signatures as positive evidence at n=3.\n\nSTEP 2 - Germline/shared. Normal: 75x, alt=0 (ref BQ mean 41, MQ 60). A germline heterozygote would show ~35+ alt reads at 75x; P(0 alt | het) ~ 0.5^75 ~ 0, so germline is effectively excluded. However, an artifact is likewise absent in the normal, so 'absent in normal' only excludes germline/shared - it does not separate a true somatic variant from a tumor-side artifact at 1.8% VAF.\n\nSTEP 3 - Random-error hypothesis. Alt base qualities are 32, 22, 27 -> per-base error probs ~6e-4, 6e-3, 2e-3; product ~8e-9. Even crediting any 3 of 170 reads (~8e5 triples), coincidental triple identical G>A errors are expected ~6e-3 times. Random iid base error cannot explain this call; the signal is either a real subclonal variant or a SYSTEMATIC artifact (strand/chemistry/context) - the class that BQ/MQ thresholds do not catch.\n\nSTEP 4 - Strand behavior. Alt = 0 fwd / 3 rev while ref = 90/77 (rev fraction 0.45). P(3/3 rev | unbiased) ~ 0.09, and Fisher p=0.1021 is non-significant only because n=3 gives almost no power - the test cannot rescue the pattern. Complete one-strand restriction across 3 independent molecules is the canonical single-strand/damage artifact shape: weak-to-moderate evidence against real.\n\nSTEP 5 - End clustering + base quality. Strict rule (within 5bp): 0/3, fine. But all three alt bases sit 12-17bp from the same read end and within-30bp (SOP) fraction = 1.0, with tightly packed distances 12/15/17. A real variant's alt bases spread over the read span. Corroborating: alt BQ mean 27, max 32 vs ref mean 40.56, median 42 - the alt bases occupy a degraded (end-cycle) quality zone the surrounding ref bases do not. The conjunction (same strand + same ~15bp end band + reduced BQ) is characteristic of end/cycle-associated systematic error.\n\nSTEP 6 - Misalignment/duplication check. All alt and ref reads MQ=60 (alt MQ0=0), zero soft-clipped reads, NM 1-4 (one read NM=4, modest), 0 duplicates, 0 secondary/supplementary, 3/3 proper pairs. This excludes misalignment-driven and duplicate-stack artifacts.\n\nSTEP 7 - Fragment independence. Alt reads come from 3 distinct fragment start positions (85048632, 85048641, 85048669) - three independent template molecules, not one amplified molecule. The strand+end+BQ concordance therefore recurs across independent molecules, pointing to a locus/context-dependent systematic error rather than one bad fragment.\n\nSTEP 8 - Integration. Excluded: germline, random error, misalignment, duplicate stack. Remaining contest: (a) a real ~1.8%-VAF subclonal SNV that by chance shows 3/3 one-strand AND all within the 30bp end band AND all with degraded BQ (jointly ~1e-2 under truth), vs (b) a systematic single-strand, end-associated artifact whose typical signature is exactly this sparse, one-sided, end-parked read pattern. The conjunction favors artifact; real probability stays material (maybe ~0.3) because n=3 Fisher power is nil and the MQ/NM/fragment-independence evidence is clean.\n\nDECISION: artifact; p_real ~0.30; confidence low, since each artifact signature is individually weak and total alt support is minimal.",
+ "verdict_object": {
+  "variant_id": "VAR0334",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt = 3/170 reads (VAF 0.0176), all 3 reverse strand (0 fwd) vs ref 90/77",
+   "all 3 alt bases 12-17bp from one read end; within-30bp fraction = 1.0 (strict within-5bp = 0.0)",
+   "alt BQ mean 27 (min 22, max 32) vs ref BQ mean 40.56, median 42",
+   "iid random error excluded: product of alt per-base error probs ~8e-9",
+   "normal alt 0/75; alt MQ 60, NM 1-4, 3 distinct fragment starts, 0 duplicates"
+  ],
+  "justification": "Only 3/170 reads (VAF 0.0176) support G>A, all three on the reverse strand while ref reads split 90/77: the classic single-strand/damage signature (Fisher p=0.1021 is non-significant only because n=3 removes power). All three alt bases fall 12-17bp from one read end (within-30bp frac=1.0) with depressed BQ (mean 27, min 22) versus ref median 42; iid random error is excluded (per-base error product ~8e-9), leaving a systematic strand/end artifact as the best alternative. Clean features (MQ=60, no soft-clips, NM 1-4, 0 duplicates, 3 distinct fragment starts, normal 0/75) exclude misalignment, duplication and germline but not chemistry artifacts. The strand+end+BQ conjunction at 1.8% VAF favors artifact over a subclonal SNV.",
+  "key_features": {
+   "tumor_depth_primary": 170,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0176,
+   "tumor_alt_reads_fwd": 0,
+   "tumor_alt_reads_rev": 3,
+   "tumor_ref_reads_fwd": 90,
+   "tumor_ref_reads_rev": 77,
+   "strand_bias_fisher_p": 0.1021,
+   "alt_base_quality_mean": 27,
+   "alt_base_quality_min": 22,
+   "alt_base_quality_max": 32,
+   "alt_reads_bq_below20": 0,
+   "ref_base_quality_mean": 40.56,
+   "ref_base_quality_median": 42,
+   "alt_mapping_quality_mean": 60,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_end_mean": 14.67,
+   "alt_dist_to_end_min": 12,
+   "alt_dist_to_end_max": 17,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.333,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary_reads": 0,
+   "normal_depth_primary": 75,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

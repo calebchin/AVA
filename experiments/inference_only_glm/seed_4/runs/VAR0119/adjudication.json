@@ -1,0 +1,47 @@
+{
+ "variant_id": "VAR0119",
+ "reasoning_trace": "1) Count and VAF: tumor has only 3 alt reads out of depth 72 (VAF 4.2%); normal has 0/58 alt. Normal zero excludes germline (a germline het would be ~50% VAF in both samples), and it also excludes a shared/systematic error appearing in both samples. So the question reduces to: real subclonal low-VAF SNV vs tumor-specific low-level error. 2) Base quality - the strongest discriminator here: alt BQs are 11/22/27 (mean 20), while the 69 ref reads have BQ mean 40.8 with min 32. All three alt base calls sit below the effective ref quality floor. For a genuine variant, the allele base is called by the same basecaller as the ref base and should be drawn from the same BQ distribution (i.e., mostly >30, like the ref reads). Basecallers assign low quality where the signal is ambiguous, and actual errors concentrate there; observing 3/3 alt bases sub-32 (one at BQ=11, i.e. ~8% per-base error probability) is the classic 'alt BQ << ref BQ' artifact signature. 3) Strand: all 3 alt reads are forward (3/0) while ref reads are balanced (37/32). Fisher p=0.2488 is not significant, but with n=3 the test is underpowered; under an unbiased real allele the chance all 3 land forward is roughly (40/72)^3 ~ 0.15-0.2. No strand provides independent confirmation of the call. 4) Read position: distances to read end are 42/13/7 - 0 within 5 bp (no extreme end-clipping) but 2/3 within 30 bp. Not the extreme end artifact pattern, but the near-end reads carry little independent weight. 5) Alignment properties are clean: MQ 60 on all alt reads, NM 2-3, zero soft-clips, no duplicate/secondary/supplementary, 3 distinct fragment starts among 3 alt reads. This rules out mismapping, local misalignment, and duplicate-stack mechanisms, and the alt reads do carry moderate per-read mismatch counts (NM 2-3 vs an error-prone profile). 6) Synthesis: the 'loud' mapping-type artifact mechanisms are absent, but per the low-count caveat, absence of visible artifact signatures at 3 alt reads is not positive evidence of a real variant. The positive evidence for real is essentially just '3 reads that look clean by MQ/fragment metrics'; against real are: 3/72 VAF, single-strand-only support, and alt BQ (11/22/27, mean 20) dramatically below the ref distribution (mean 40.8, min 32) - which most directly implicates basecalling error at this site, plausibly a strand/context-specific systematic error. On balance the evidence tilts toward artifact (p_real ~0.28), but the call is genuinely borderline given clean MQ, distinct fragments, and normal VAF 0.",
+ "verdict_object": {
+  "variant_id": "VAR0119",
+  "verdict": "artifact",
+  "p_real": 0.28,
+  "confidence": "low",
+  "decisive_features": [
+   "alt BQ mean 20 (11/22/27, min 11) vs ref BQ mean 40.8 (min 32, n=69)",
+   "all 3 alt reads forward strand only (3/0 vs ref 37/32)",
+   "tumor alt support only 3/72 reads (VAF 0.0417)",
+   "2/3 alt reads within 30bp of read end (distances 7/13/42)",
+   "normal alt 0/58 (VAF 0), excluding germline/shared error"
+  ],
+  "justification": "Only 3 alt reads (3/72, VAF 4.2%) support A>T. Their base qualities (11/22/27, mean 20) all fall below the ref floor (69 ref reads: mean 40.8, min 32) - the hallmark of error-driven miscalls rather than a true allele. All 3 alt reads are single-strand (3 fwd/0 rev vs ref 37/32; Fisher p=0.25 underpowered), so no second-strand confirmation, and 2/3 sit within 30 bp of a read end (7/13 bp). Mapping is clean (MQ 60, NM 2-3, no soft-clips, 3 distinct fragment starts) and normal shows 0/58 alt, excluding germline and shared systematic error. But with evidence this thin, a tumor-specific strand/context-dependent error explains the pattern at least as well as a subclonal SNV.",
+  "key_features": {
+   "tumor_depth": 72,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0417,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd_rev": "37/32",
+   "strand_bias_fisher_p": 0.2488,
+   "alt_bq_mean": 20,
+   "alt_bq_min": 11,
+   "alt_bq_max": 27,
+   "ref_bq_mean": 40.84,
+   "ref_bq_min": 32,
+   "alt_reads_bq_lt20": 1,
+   "alt_mq_mean": 60,
+   "alt_mq0": 0,
+   "alt_nm_mean": 2.333,
+   "alt_softclip_total": 0,
+   "alt_dist_to_end_min": 7,
+   "alt_dist_to_end_median": 13,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 0.667,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicates": 0,
+   "normal_depth": 58,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "normal_other_base_reads": 1
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "Step 1 - Framing. Two live hypotheses: (a) a true somatic T>G present in a minor tumor subclone (tumor VAF ~9.6%), (b) a technical artifact (recurrent systematic sequencing error at this base, or misalignment from a paralogous/repetitive source, or a duplicate/OCR stack). Germline/shared is a third: it would demand roughly 50% alt in the normal (~28 of 57 reads), far from the observed 1/57, so germline is effectively excluded up front.\n\nStep 2 - Is the tumor alt signal even real signal? Five alt G calls among 47 ref-covering bases, at alt BQ 37-42 (per-base error ~1e-4), predicts an expected random-error contribution of roughly 47 x 1e-4 = 0.005 reads. Observing 5 systematic G calls is orders of magnitude above that, so this is either a true allele or a systematic artifact, not base-call noise. It forces a real read-level adjudication rather than trivial dismissal.\n\nStep 3 - Audit of the 5 tumor alt reads. Base quality: mean 40, median 42, min 37, none below 20 - high-confidence calls. Alignment cleanliness: NM=1 on every alt read (mean=median=min=max=1), i.e., the T>G is the ONLY mismatch in each read; zero soft-clips; no other-base, del or skip evidence. If these reads truly came from a diverged paralog or repeat, they would typically carry extra mismatches (NM>1); NM=1 says the source sequence is otherwise reference-identical, which is what a true allele at this locus looks like. Position within read: mean 35.6 bp from nearest end, median 32, min 13; 0 reads within the strict 5bp end-zone; 2/5 within the 30bp SOP zone - two reads mildly edge-adjacent but no end pileup. Fragment independence: 5/5 distinct start positions (13115551, 13115557, 13115602, 13115628, 13115630), all proper pairs, 0 duplicates, 0 secondary/supplementary - five independent molecules, not a duplicate stack.\n\nStep 4 - The two genuine concerns. (i) Strand: all 5 alt reads are forward-strand while ref splits 25/22; the Fisher p=0.06496 is above 0.05 (not formally significant), but the direction is completely one-sided; P(5/5 forward | a roughly 53%-forward read pool) is about 0.53^5 = 4%, an unlucky-looking draw if the variant is real. (ii) Mapping quality: alt reads uniformly at MQ 23-25 (median 25) vs ref median 44 (mean 36.06, tail down to 3). A uniform ~20-point MQ deficit across all alt reads normally smells like paralog/repeat-adjacent misalignment. However, MQ is a property of the whole-read alignment, not of the base: at a locus with a near-identical competing placement, a read carrying one extra mismatch (the variant) loses alignment score while perfectly matching ref reads do not, which deterministically downgrades alt-read MQ into the observed 23-25 range while NM stays 1. The combination of NM=1, MQ uniformly above 20, MQ0=0 and MQ<20=0 fits a true variant in mappability-marginal context better than reads pulled from a diverged source (which should show NM>1 and/or MQ near 0). Consistent with some local ambiguity, the site also carries non-primary reads excluded from the counts (53 vs 52 primary in tumor; 59 vs 57 in normal) and a ref-MQ tail down to 3.\n\nStep 5 - Normal. The normal shows 1 alt read in 57 (VAF 0.0175). Critically, that read has MAPQ=0 - the aligner flags it as ambiguously placed - while the 56 ref-matching reads sit at median MQ 44.5. A single MAPQ0 read is exactly the alt-like noise a repeat-adjacent locus produces, so the normal is effectively alt-free (0/57 trustworthy). A germline heterozygote would give ~28/57; even a few percent contamination would produce better-mapped alt reads. Tumor 5/52 (9.6%) vs normal 1/57 (1.75%), with the tumor reads independently supported, has the somatic shape.\n\nStep 6 - Weighing and call. Real-side evidence: NM=1 on all alt reads, BQ>=37, 5 distinct fragment starts, zero soft-clips, no end-clustering at 5bp, MQ>=20 with MQ0=0 and MQ<20=0, and a normal that is clean once its lone MAPQ0 read is discounted. Artifact-side: total forward-strand skew (residual ~4% coincidence even granting p=0.065) and the systematic alt-MQ dip, which I explain causally above but cannot fully exclude as paralog-derived; plus only 5 alt reads total, so each read carries heavy evidentiary weight and the tumor-vs-normal contrast (5 vs 1) is itself not statistically strong. The artifact hypotheses each require something the data argue against: a diverged source (NM=1 forbids), a duplicate stack (5 distinct starts forbid), or a germline/paralog background in the normal (the near-clean, MAPQ0-only normal and the 5.6x tumor:normal alt-fraction ratio argue against). The all-forward strand draw remains the largest single doubt. Call: real somatic SNV with meaningful residual uncertainty; p_real 0.66; would recommend orthogonal confirmation (deep panel/amplicon with both-strand support) before acting on it.",
+ "verdict_object": {
+  "variant_id": "VAR0253",
+  "verdict": "real",
+  "p_real": 0.66,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt=5 reads all forward-strand (5+/0- vs ref 25/22), Fisher p=0.06496",
+   "alt NM=1 on all 5 tumor reads (T>G is the sole mismatch)",
+   "normal alt=1 read at MAPQ=0 (BQ 42); tumor VAF 0.0962 vs normal 0.0175",
+   "5/5 distinct alt fragment starts, 0 duplicates, 0 soft-clipped alt reads",
+   "tumor alt MAPQ 23-25 vs ref median 44 (alt MQ0=0, alt MQ<20=0)"
+  ],
+  "justification": "Five tumor alt reads are clean and independent: BQ 37-42, NM=1 on every read (the T>G is the sole mismatch), zero soft-clips, and 5 distinct fragment starts with no duplicates - random error at BQ~40 predicts ~0.005 alt reads among 47 ref bases, so this is systematic signal. The lone normal alt read is MAPQ=0, an ambiguously placed read, leaving the normal effectively 0/57; a germline het would show ~28/57. Tumor:normal alt fractions, 9.6% vs 1.75%, fit a subclonal somatic event. Residual doubt: all 5 alt reads are forward-strand (ref 25/22; Fisher p=0.065) and map at MQ 23-25 vs ref median 44, but the perfect NM=1 alignments and MQ>=20 argue against a diverged paralog source. Real; validate orthogonally.",
+  "key_features": {
+   "tumor_depth_primary": 52,
+   "tumor_ref_reads": 47,
+   "tumor_alt_reads": 5,
+   "tumor_other_base": 0,
+   "tumor_VAF": 0.0962,
+   "tumor_alt_strand_fwd_rev": "5/0",
+   "tumor_ref_strand_fwd_rev": "25/22",
+   "strand_bias_fisher_p": 0.06496,
+   "tumor_alt_BQ_mean": 40,
+   "tumor_alt_BQ_min": 37,
+   "tumor_ref_BQ_mean": 41.26,
+   "tumor_alt_MQ_mean": 24.4,
+   "tumor_alt_MQ_median": 25,
+   "tumor_ref_MQ_median": 44,
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_MQ_lt20": 0,
+   "alt_dist_to_read_end_mean": 35.6,
+   "alt_dist_to_read_end_min": 13,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 2,
+   "alt_NM_mean": 1,
+   "alt_softclip_mean_len": 0,
+   "alt_distinct_start_positions": 5,
+   "alt_frac_distinct_starts": 1.0,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 57,
+   "normal_ref_reads": 56,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0175,
+   "normal_alt_MQ": 0,
+   "normal_alt_BQ": 42,
+   "normal_ref_MQ_median": 44.5
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of evidence: alt support is only 3/45 tumor reads (VAF=0.0667). This is the low-alt regime where single-read/low-read calls are dominated by technical artifacts; per guidance, absence of artifact signatures would not be positive evidence here \u2014 but artifact signatures ARE present, which is informative. STEP 2 - Position-in-read (the critical feature): alt distances to nearest read end are 7, 7, 0. Every alt base sits within 7bp of a read end (within-30bp frac=1.0, SOP end-zone saturated), and one alt base is the literal terminal base of its read (dist=0, BQ=27, the lowest of the three). For randomly placed fragments, the chance that ALL 3 alt observations land within ~7bp of a read end is roughly (2*7/read_len)^3 ~ 10^-3 \u2014 this end-clustering is the canonical read-end/misalignment error pattern that ReadPosition-style filters are built to catch. STEP 3 - Molecular diversity: the 3 alt reads collapse to only 2 distinct fragment starts (50509422 x2, 50509429 x1). The two reads at 50509422 share strand, MQ=40 and dist=7, consistent with an unflagged duplicate/optical-duplicate pair (two reverse reads cannot be FR mates), so effective independent molecular support is ~2 molecules, one of which rests entirely on a terminal-base observation. STEP 4 - Strand: all 3 alt reads are reverse (0/3). Ref itself skews reverse (15/27), so Fisher p=0.5402 is not significant, and with n=3 the test is powerless \u2014 not damning alone, but adds to a coherent same-strand tail-error picture. STEP 5 - Mapping quality: alt MQ uniformly 40 vs ref median 60 \u2014 alt reads map measurably worse than local background; not MQ0, but a mild caution consistent with harder alignment at read ends. STEP 6 - Features arguing against gross artifact: NM=1 on all 3 alt reads (the variant is the ONLY mismatch, so no multi-mismatch misalignment within reads), zero soft-clips, no duplicate/secondary/supplementary flags, proper-pair=3, alt BQ 27-42 with none <20. These exclude chimeric/repetitive-context misalignment but do NOT exclude single-base end errors or low-level damage/sequencing error, which typically show exactly NM=1 and acceptable BQ. STEP 7 - Normal: alt=0/46 (VAF=0) with clean ref stats \u2014 excludes germline het/hom signal, but is expected under BOTH hypotheses (true low-VAF somatic variant OR tumor-private error), so it does not adjudicate. STEP 8 - Integration: effectively ~2 independent molecules, both end-localized (7bp, terminal base), single-strand, lower-MQ, in the 3-read/6.7% VAF regime. The joint probability of this configuration for a genuine variant is very low, whereas it matches the standard tail-error + unflagged-duplicate profile. Residual chance it is real (a genuinely subclonal variant) exists but is minor. Verdict: artifact, p_real ~0.25.",
+ "verdict_object": {
+  "variant_id": "VAR0157",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "1 of 3 alt bases at 0bp from read end (terminal base)",
+   "all 3 alt bases within 7bp of read end (within-30bp frac=1.0)",
+   "only 2 distinct fragment starts among 3 alt reads",
+   "alt strand 0 fwd / 3 rev (all reverse)",
+   "alt MQ uniformly 40 vs ref median 60"
+  ],
+  "justification": "Alt support is only 3/45 reads (VAF 0.067) with classic tail-error signatures: all three alt bases lie within 7bp of a read end, one being the literal terminal base (dist=0, BQ=27); all 3 alt reads are reverse strand; and the 3 reads collapse to just 2 distinct fragment starts (50509422 x2), implying ~2 independent molecules, likely one unflagged duplicate. Alt MQ is uniformly 40 vs ref median 60. Mitigants \u2014 NM=1 (no extra mismatches), no soft-clips/flagged duplicates, BQ >=27, and normal alt=0/46 excluding germline \u2014 rule out gross misalignment but not single-base end errors. Effectively 2 end-clustered molecules on one strand: artifact is the better call.",
+  "key_features": {
+   "tumor_depth": 45,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0667,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 3,
+   "strand_bias_fisher_p": 0.5402,
+   "alt_BQ_min": 27,
+   "alt_BQ_median": 42,
+   "alt_BQ_below20_count": 0,
+   "alt_MQ_uniform": 40,
+   "alt_MQ0_count": 0,
+   "ref_MQ_median": 60,
+   "alt_dist_to_end_min": 0,
+   "alt_dist_to_end_max": 7,
+   "alt_within_5bp_count": 1,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 1,
+   "alt_softclip_bases": 0,
+   "alt_distinct_start_positions": 2,
+   "alt_flagged_duplicates": 0,
+   "alt_proper_pairs": 3,
+   "normal_depth": 46,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

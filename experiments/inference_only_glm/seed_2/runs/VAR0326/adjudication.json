@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1: Establish what the alt evidence actually consists of. The entire tumor alt support is ONE read out of a 172x pileup (alt=1, ref=171, VAF=0.0058). All downstream per-read metrics (BQ, MQ, end-distance, NM, soft-clip, fragment starts) therefore describe a single molecule, and any 'fraction' derived from them is trivial rather than a population measurement.\n\nStep 2: Check the artifact signatures I would look for at the read level. (a) Strand bias: alt is 1 forward / 0 reverse. The Fisher p=0.4942 is uninformative because with n=1 a strand-bias test has no power; the real point is that I cannot DEMONSTRATE strand consistency, only fail to find inconsistency. (b) Base quality: alt BQ=42, which appears to be the pileup's cap (ref median is also 42). A capped, at-ceiling BQ on a single read is compatible both with a correct call and with a systematically generated error (e.g., damage/context-driven C>T singletons commonly carry high BQs). (c) Mapping: alt MQ=60, MQ0=0, no soft-clip, no secondary/supplementary, read base sits 49bp from the read end (0 reads within 5bp or within 30bp of ends). Mapping-end artifact classes are all absent. (d) Misalignment burden: alt read NM=2. This read carries a second mismatch besides the candidate base, i.e., it is a molecule with at least two divergences from reference, a mildly error-enriched profile, though NM=2 is not per se damning. (e) Fragment-level corroboration: distinct alt fragment start positions = 1. With one alt read there is zero cross-fragment replication, and duplicate=0/proper-pair=1 cannot exclude a one-off problem molecule; there is simply nothing to replicate. (f) Duplicate stack: excluded only in the sense that there are no duplicate-flagged reads at all - but again, n=1.\n\nStep 3: Check the germline/shared hypothesis. Normal is 0 alt / 68 reads (VAF=0, ref strands 42/26, all ref MQ=60). A heterozygous germline site would show ~30-40 alt reads in the normal; it shows none. Germline is excluded, leaving either a genuine tumor-restricted subclonal SNV or a tumor-sample technical error on one molecule.\n\nStep 4: Weigh the statistics honestly. If the alt base were a purely random BQ-calibrated misread, the expectation at Q42 over 172 reads is tiny (~10^-2 expected alt reads), which superficially favors 'real'. But this argument assumes error calibration that systematic, context-specific errors (C>T transitions are the canonical damage/chemistry artifact species) do not satisfy, and the alt read already carries NM=2, marking it as an error-bearing molecule. Conversely, a real variant would need a true VAF of ~0.6-1% (present in only ~1-2% of cells); such a low-level clone is indistinguishable from single-read noise at 172x depth, and essentially no somatic truth/resolution standard resolves SNVs below ~2-5% VAF at this coverage.\n\nStep 5: Apply the stated adjudication rule. At very low alt-read counts, the ABSENCE of visible artifact signatures is NOT positive evidence of a real variant; I can only say 'the one read that could have shown an artifact did not,' which is exactly what an undetected one-off error also looks like. The decisive structural facts are: alt count=1, one fragment, one strand, no independent replication in tumor or normal, variant class C>T, and sub-resolvable 0.58% VAF.\n\nStep 6: Decision. The clean per-read profile (BQ42/MQ60/49bp-from-end/no-clip) prevents me from being certain, but positive evidence for a real somatic SNV requires corroboration the pileup cannot provide with a single fragment. I call this an artifact (unresolvable single-read noise), not a confirmed somatic variant, and set p_real ~0.30 with medium confidence: I lean artifact ~70% but acknowledge a plausible minority chance that a real <1% VAF subclonal SNV produced this exact pileup.",
+ "verdict_object": {
+  "variant_id": "VAR0326",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support = 1 read of 172 (VAF 0.0058)",
+   "alt reads drawn from 1 distinct fragment start",
+   "alt seen on one strand only (fwd=1, rev=0)",
+   "alt read NM=2 (carries a second mismatch)",
+   "normal shows 0 alt / 68 reads (VAF=0)"
+  ],
+  "justification": "All alt evidence is a single read: 1/172, VAF 0.58%, one distinct fragment start, one strand only (fwd=1/rev=0), with strand-bias p=0.4942 uninformative at n=1. The read itself is clean (BQ=42 at cap, MQ=60, 49bp from read end, soft-clip=0, no duplicate/secondary flags), but with one molecule there is no strand consistency, no cross-fragment replication, and no duplicate-stack exclusion to verify - absence of artifact signatures in n=1 is not positive evidence. The alt read's NM=2 (a second mismatch) marks an error-bearing molecule, and a C>T singleton is the classic one-off mis-call/damage species. Normal is 0/68 alt, excluding germline but not tumor-only error. A 0.58% VAF SNV is below what 172x can resolve; the better adjudication is artifact/unresolvable noise.",
+  "key_features": {
+   "tumor_depth": 172,
+   "tumor_alt_reads": 1,
+   "tumor_ref_reads": 171,
+   "tumor_vaf": 0.0058,
+   "alt_strand_fwd": 1,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.4942,
+   "alt_base_quality": 42,
+   "alt_mapping_quality": 60,
+   "alt_dist_to_read_end": 49,
+   "alt_reads_within_30bp_of_end": 0,
+   "alt_NM": 2,
+   "alt_softclip_len": 0,
+   "alt_distinct_fragment_starts": 1,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 68,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

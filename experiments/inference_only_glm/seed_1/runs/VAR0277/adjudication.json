@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP 1 - Expectation for a true somatic SNV at tumor VAF ~0.31: ~24 alt reads whose MQ distribution matches the ref reads (median ~60), high BQ, balanced strands, alt bases spread along reads, NM ~0-1 beyond the variant base, mostly proper pairs, many distinct fragment starts, and essentially ZERO alt evidence in the matched normal.\nSTEP 2 - Tumor checks that PASS: strand balance alt 10F/14R with Fisher p=0.807 (no strand bias); alt BQ mean 40.33, median 42, zero reads BQ<20; fragment diversity 19/24 distinct start positions with only 1 duplicate; zero soft-clipping; only 2/24 alt bases within 5bp of a read end. Superficially this looks like a real-somatic pileup.\nSTEP 3 - Tumor checks that FAIL: (a) mapping quality - alt median MQ=31 vs ref median MQ=60, alt mean 23.67, 7/24 alt reads MQ<20 including 3 at MQ0, and only 1/24 alt reads reaches MQ>=40; the aligner distinctly distrusts the alt-carrying fragments while placing ref reads at MQ 60. (b) Mismatch burden - NM 1-4 (mean 2.458, median 2) on alt reads with soft-clip=0, i.e. the aligner kept these reads aligned while accumulating 2-4 extra mismatches: the classic signature of fragments from a diverged homologous sequence (paralog/repeat) mis-mapping here. (c) Concordance - only 3/24 alt reads are proper pairs, so the mates of alt reads map elsewhere - again mis-mapping, not a point mutation.\nSTEP 4 - The matched normal is decisive: 8/56 reads (VAF 0.1429) carry the alt G with BQ 32-42 and 7 distinct fragment starts. Random base error is far below 1%, so this is real, systematic G-support in the NORMAL. A clonal somatic SNV with tumor VAF 0.31 must be near-absent in the normal; that requirement is violated outright. A clean germline het would give ~0.5 in BOTH samples - 0.31 vs 0.14 is neither, and the two samples' alt fractions are inconsistent.\nSTEP 5 - The normal alt reads carry the SAME artifact fingerprint as the tumor alt reads: 7/8 reverse-strand, 3/8 MQ<20 (median MQ 26), median 13.5bp from read end with 75% within 30bp, NM mean 2.875, zero soft-clips. Together with Step 3, this says: a subset of fragments from a homologous-but-diverged / poorly mappable locus mis-aligns to chr5:84428650 in BOTH samples, carrying its own base (hence full BQ and strand-diverse support from 19 'distinct' mis-placed fragments) plus 2-4 other mismatches, reduced MQ and discordant mates; the apparent VAF then varies with which fragments happen to align (tumor 0.31, normal 0.14).\nSTEP 6 - Residual chance that a true somatic SNV coexists with this artifact background: scan of the tumor alt table shows no separable high-confidence subpopulation - only 1/24 alt reads at MQ>=40 - so there is no read-level evidence for a real component beneath the noise. The low-count caveat applies to the normal (only 8 alt reads), but here the normal alt reads POSITIVELY exhibit artifact signatures rather than merely lacking clean ones, and their count/BQ is far too high for error.\nSTEP 7 - Verdict: mapping/misalignment artifact (paralogous read recruitment, possibly with germline-shared signal), not a real somatic SNV. p_real is kept small but nonzero (~0.10) because the tumor-side strand balance, BQ, and fragment diversity superficially mimic realness, but every read-quality metric on the alt reads and the normal evidence converge in the other direction.",
+ "verdict_object": {
+  "variant_id": "VAR0277",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt=8/56 (VAF=0.1429) with alt BQ min=32 and 7 distinct starts - alt allele present in matched normal, not absent",
+   "tumor alt median MQ=31 vs ref median MQ=60; alt MQ<20=7/24 including 3 reads at MQ0; only 1/24 alt reads MQ>=40",
+   "tumor alt proper-pair=3/24 - alt-carrying fragments map discordantly",
+   "alt NM mean 2.458 (tumor) / 2.875 (normal) with 0 soft-clips - systematic multi-mismatch misalignment",
+   "tumor VAF 0.3077 vs normal 0.1429 - inconsistent alt fractions, fitting neither somatic (~0) nor germline het (~0.5)"
+  ],
+  "justification": "Tumor surface stats look friendly (strand-bias p=0.807, alt BQ median 42, 19/24 distinct fragment starts, no soft-clips), but every read-quality metric on the alt reads fails: median MQ 31 vs ref 60, 7/24 alt reads MQ<20 (3 at MQ0), only 1/24 at MQ>=40, NM 2-4 (mean 2.458) with zero clipping, and just 3/24 proper pairs. Decisively, the matched normal shows 8/56 alt reads (VAF 0.1429) with BQ>=32, 7/8 reverse-strand, median 13.5bp from read ends - genuine G-supporting fragments, far too many for base-calling error. A somatic SNV at tumor VAF 0.31 must be absent in normal; instead 0.31-vs-0.14 alt fractions with low-MQ, multi-mismatch, discordant alt reads in both samples indicate a diverged/paralogous source mis-mapping to this locus. Artifact.",
+  "key_features": {
+   "tumor_depth": 78,
+   "tumor_alt_reads": 24,
+   "tumor_VAF": 0.3077,
+   "tumor_alt_fwd_frac": 0.417,
+   "tumor_strand_bias_fisher_p": 0.807,
+   "tumor_alt_BQ_mean": 40.33,
+   "tumor_alt_BQ_lt20_count": 0,
+   "tumor_alt_MQ_mean": 23.67,
+   "tumor_alt_MQ_median": 31,
+   "tumor_ref_MQ_median": 60,
+   "tumor_alt_MQ0_count": 3,
+   "tumor_alt_MQ_lt20_count": 7,
+   "tumor_alt_MQ_ge40_count": 1,
+   "tumor_alt_end_within5bp_frac": 0.083,
+   "tumor_alt_end_within30bp_frac": 0.667,
+   "tumor_alt_NM_mean": 2.458,
+   "tumor_alt_softclipped_count": 0,
+   "tumor_alt_distinct_starts": 19,
+   "tumor_alt_duplicate_count": 1,
+   "tumor_alt_proper_pair_count": 3,
+   "normal_depth": 56,
+   "normal_alt_reads": 8,
+   "normal_VAF": 0.1429,
+   "normal_alt_rev_frac": 0.875,
+   "normal_alt_BQ_min": 32,
+   "normal_alt_MQ_median": 26,
+   "normal_alt_MQ_lt20_count": 3,
+   "normal_alt_end_median": 13.5,
+   "normal_alt_end_within30bp_frac": 0.75,
+   "normal_alt_NM_mean": 2.875,
+   "normal_alt_distinct_starts": 7
+  }
+ }
+}

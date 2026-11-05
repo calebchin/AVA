@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1: Characterize the tumor signal. 15/53 alt reads (VAF 0.283). Strand breakdown 6 fwd/9 rev with Fisher p=0.372 \u2014 no strand bias, which removes the single most common artifact signature. Base qualities on alt reads are excellent (median 42, min 32, zero below 20), i.e., the A calls are confident, not error-prone. Fragment provenance is strong: 12 of 15 alt reads come from distinct start positions, with 0 duplicates, 0 secondary/supplementary \u2014 these are ~12 independent molecules, not a PCR stack. Only 1/15 alt reads lies within 5 bp of a read end (frac 0.067); the 0.867 'within 30bp' number is largely uninformative given the read geometry (max observed dist-to-end 37 implies ~75bp reads, where ~80% of positions fall within 30bp of an end), so position-in-read is only mildly concerning. NM on alt reads is mildly elevated (mean 1.93, median 2, max 3) with small soft clips (3/15), but nothing approaching a misalignment pileup. Step 2: Confront the red flag \u2014 mapping quality. Ref reads are uniformly well-mapped (min MQ 40, mean 57.5), while 6/15 alt reads have MQ<20 (values 0,1,6,10,11,11), an allele-specific MQ skew. This is a genuine warning sign of mis-mapped/paralog reads carrying 'A'. However, the skew splits the alt support into two components rather than invalidating it: ~6 low-MQ 'junk' reads AND ~9 reads with MQ 24-60 (median-quality 24/29/34 plus 42,44,49,60) that are strand-balanced (roughly 4-5 each way), BQ 42/32, NM 1-3, and come from ~8 distinct coordinates. Excluding the 6 low-MQ reads, the clean core still yields alt ~9/~47 (VAF ~0.19) \u2014 squarely in somatic range. Step 3: Evaluate the normal. 3 alt reads in 45 (6.7%). Decompose them: two reads share the same fragment start (127619572, MQ 52/47 \u2014 likely one molecule/mates) and one read is MQ=0 with an 11bp soft-clip \u2014 an obvious junk read. So the independent, decently-mapped normal evidence is ~1 fragment, plus shared junk. Pure random base errors at BQ42 cannot explain 2 well-mapped reads, but a ~2-10% tumor-in-normal contamination fraction can (0.067 \u2248 0.19-0.283 \u00d7 contamination), and/or the same locus-level mis-mapping noise seen in tumor. Step 4: Test the competing models. (a) Pure locus-driven mis-mapping artifact: the same genome and aligner should produce comparable junk-alt rates in both samples tracking depth (~1.2x); observed alt fragments are 12 vs 2 (~6x) and decent-MQ alt reads 9 vs ~1-2 (~4-8x). Tumor 15/53 vs normal 3/45 alt is a ~4x enrichment (Fisher p\u22480.01-0.02) that a shared, purely technical artifact does not naturally produce; it would need an unobserved tumor-specific mechanism (e.g., rearrangement-driven mis-mapping). (b) Real somatic SNV at ~20-28% VAF sitting at a mappability-compromised locus: elegantly explains EVERYTHING \u2014 high-BQ, strand-balanced, fragment-diverse alt core; ~11-13% inflation of tumor VAF by mis-mapped reads (the MQ skew); 1 junk normal alt read plus at most 1 contamination/noise fragment in the normal. Model (b) requires no unobserved events beyond generic local mappability noise, which is directly evidenced (6 low-MQ tumor alt reads, 1 MQ0 soft-clipped normal alt read). Step 5: Weighing. The artifact case rests mainly on the MQ skew plus modest normal alt presence; the real case rests on multiple independent, hard-to-fake-by-mis-mapping features (both strands, 12 distinct fragments, BQ 42, no dups, 4-6x tumor/normal enrichment, and an internally clean high-MQ subset). Per the instruction to integrate rather than let one feature dominate, the MQ skew here inflates a real signal rather than constituting the whole signal. Residual uncertainty is real: this is a low-VAF call at a locus attracted to mis-mapped reads, and validation (MQ>=20 recount) is warranted. Final: real somatic SNV, moderate probability.",
+ "verdict_object": {
+  "variant_id": "VAR0098",
+  "verdict": "real",
+  "p_real": 0.64,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand-balanced 6 fwd/9 rev, Fisher p=0.372 (no strand bias)",
+   "12/15 tumor alt reads from distinct fragment starts; 0 duplicates/secondary",
+   "alt BQ median 42, min 32, 0 reads BQ<20",
+   "6/15 alt reads MQ<20 (MQ0=1) vs ref min MQ 40: 9 alt reads retain MQ 24-60 after removing mappability junk",
+   "tumor 15/53 (0.283) vs normal 3/45 (0.067): normal alt = 1 fragment (2 reads share start 127619572) + 1 MQ0/11bp-softclip junk read"
+  ],
+  "justification": "Tumor alt support is strand-balanced (6F/9R, p=0.372), high base-quality (median 42, min 32), and spans 12 distinct fragment starts with no duplicates \u2014 independent molecules, typical of a real low-VAF SNV. The red flag is allele-specific mapping-quality skew: 6/15 alt reads MQ<20 (incl. MQ=0,1) while all ref reads have MQ>=40. But this inflates rather than replaces the signal: a clean core of 9 alt reads with MQ 24-60 covers both strands and ~8 fragments, giving VAF ~0.19. Normal carries only 3/45 alt reads (6.7%): effectively one fragment (two reads share start 127619572) plus one MQ0 + 11bp-soft-clipped junk read \u2014 consistent with noise/tumor contamination, not germline. A pure mis-mapping artifact should hit normal at near-tumor rates; observed 4-6x enrichment argues real. Call real; validate with MQ>=20 recount.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 15,
+   "tumor_vaf": 0.283,
+   "normal_depth": 45,
+   "normal_alt_reads": 3,
+   "normal_vaf": 0.0667,
+   "alt_strand_fwd_rev": "6/9",
+   "strand_bias_fisher_p": 0.3718,
+   "alt_bq_median": 42,
+   "alt_bq_min": 32,
+   "alt_reads_bq_lt20": 0,
+   "alt_mq_median": 29,
+   "ref_mq_median": 60,
+   "ref_mq_min": 40,
+   "alt_reads_mq_lt20": 6,
+   "alt_mq0_count": 1,
+   "alt_reads_mq_ge24": 9,
+   "alt_distinct_fragment_starts": 12,
+   "alt_fragment_start_frac": 0.8,
+   "alt_duplicates": 0,
+   "alt_within_5bp_of_end_frac": 0.067,
+   "alt_within_30bp_of_end_frac": 0.867,
+   "alt_nm_mean": 1.933,
+   "alt_nm_median": 2,
+   "alt_softclipped_reads": 3,
+   "normal_alt_mq_lt20": 1,
+   "normal_alt_mq0": 1,
+   "normal_alt_distinct_starts": 2,
+   "normal_alt_nm_median": 3,
+   "normal_alt_max_softclip_bp": 11,
+   "tumor_normal_vaf_ratio": 4.24
+  }
+ }
+}

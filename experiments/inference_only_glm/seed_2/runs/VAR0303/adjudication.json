@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Frame the candidate: G>C at chr7:149979189, tumor alt=7/177 (VAF 3.95%), normal alt=1/80 (1.25%). Germline/shared is effectively excluded: a heterozygous shared allele would give ~40 reads in the normal, and the single normal alt read is in the noise class (MQ=8), i.e., 0 well-mapped normal alt reads. So the contest is real-somatic vs. tumor-specific technical artifact.\n\nStep 2 \u2014 Audit the tumor's 7 alt reads individually: read1 (\u2212, BQ32, MQ39, dist-to-end 0, NM1) and read2 (\u2212, BQ32, MQ45, dist 1, NM1) support the alt at literally the last 1-2 bases of the read \u2014 the classic edge/base-call error position (BQ miscalibration at read extremes). read4 (MQ8) and read6 (MQ3) are misalignment-prone low-map reads; they should carry almost no weight even though BQ/NM look tidy. read7 (MQ60) has the worst base quality (22) and NM=5, a visibly messy read. That leaves only read3 (+, BQ37, MQ27, dist 18, NM2) and read5 (\u2212, BQ42, MQ40, dist 32, NM2) as unambiguous support: 2 independent fragments, one per strand \u2014 ~1.1% residual VAF after QC discounting.\n\nStep 3 \u2014 Check the skew pattern, which is the decisive artifact logic: for a true variant, alt reads are a random molecular sample and their quality profile should mirror the ref profile. Instead all three axes are degraded: MQ mean 31.7 vs ref 57.4 (median 60), with 2/7 alt <20; BQ mean 34.9 vs ref 40.4; end-position 2/7 within 1bp (28.6% within 5bp vs ~7% expected for ~151bp reads) and 6/7 (85.7%) within 30bp. One alt read is BQ22/NM5. This concordant multi-axis degradation is the expected footprint of a heterogeneous technical source (edge errors + misaligned reads) and very unlikely (<~1% joint) for a real 4% allele.\n\nStep 4 \u2014 Context: this locus demonstrably produces C-bearing weakly-mapped reads \u2014 the ONLY normal alt read is MQ=8, and ref MQ stats (mean 57.4 vs median 60, min 0) indicate a low-MQ tail here. The two terminal tumor alt reads have decent MQ/NM, consistent with edge-effect misincorporation rather than misalignment, but still belong to a standard discount class.\n\nStep 5 \u2014 What argues for real: no significant strand bias (Fisher p=0.1264; alt 2f/5r vs ref 102f/68r); 6/7 distinct fragment starts, 0 duplicates/secondary/supplementary (not a PCR stack); zero soft-clipping; alt BQ decent (median 37, 6/7 \u226532); MQ0=0; residual clean reads on both strands. A small true subclonal variant at VAF ~2\u20134% often presents with exactly this noisy composition, and the tumor-vs-normal rate difference (7/177 vs 1/80, Fisher p\u22480.26) is not statistically significant, so it cannot establish tumor-restricted biology.\n\nStep 6 \u2014 Balance and decision: individually, the anomalies (terminal p\u22480.09; low-MQ enrichment p\u22480.03\u20130.06) are modest, but jointly the three-axis skew plus only 2 surviving clean fragments (~1.1%) at a demonstrably noise-prone locus falls at/under the read-level somatic evidence floor, and per the brief, favorable absence-of-bland-signatures at n=7 is weak positive evidence. Calling ARTIFACT with p_real=0.35, medium confidence. I would flip to real-low-confidence if the alt reads' MQ/BQ/end profile matched the ref profile or if \u22654 clean both-strand fragments remained.",
+ "verdict_object": {
+  "variant_id": "VAR0303",
+  "verdict": "artifact",
+  "p_real": 0.35,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/7 alt bases sit within 1bp of the read end (dist 0 and 1), 6/7 within 30bp (85.7%)",
+   "2/7 alt reads have MQ<20 (MQ 3 and 8) vs ref MQ median 60",
+   "Alt-read quality skew: MQ mean 31.7 vs ref 57.4; BQ mean 34.9 vs ref 40.4 (worst BQ 22 with NM=5)",
+   "Normal alt support = 1/80 read and it is MQ=8 noise-class (0 well-mapped normal alt reads)",
+   "Only 2 clean alt fragments survive QC (one per strand) \u2248 1.1% effective VAF"
+  ],
+  "justification": "Germline is excluded: the normal has 1 alt read in 80 and it is MQ=8 noise-class, so the allele is absent among well-mapped normal reads. But the tumor alt set is systematically degraded relative to the 170 ref reads on three axes: MQ mean 31.7 vs 57.4 with 2/7 reads <20 (MQ 3, 8); end clustering with 2/7 bases at distance 0\u20131 from the read end and 6/7 within 30bp; BQ mean 34.9 vs 40.4 with one BQ-22/NM-5 read. Only 2 clean fragments (~1.1% VAF), one per strand, survive. Strand balance (Fisher p=0.126) and 6/7 distinct starts keep doubt alive, but a true 4% variant should not show this concentrated quality skew \u2014 artifact.",
+  "key_features": {
+   "tumor_depth_primary": 177,
+   "tumor_alt_reads": 7,
+   "tumor_VAF": 0.0395,
+   "normal_depth_primary": 80,
+   "normal_alt_reads": 1,
+   "normal_alt_MQ": 8,
+   "strand_bias_fisher_p": 0.1264,
+   "alt_strand_fwd_rev": "2/5",
+   "alt_MQ_mean": 31.71,
+   "alt_MQ_median": 39,
+   "alt_MQ_lt20_count": 2,
+   "ref_MQ_mean": 57.36,
+   "ref_MQ_median": 60,
+   "alt_BQ_mean": 34.86,
+   "alt_BQ_median": 37,
+   "alt_BQ_min": 22,
+   "ref_BQ_mean": 40.37,
+   "alt_end_within5bp_frac": 0.286,
+   "alt_end_within30bp_frac": 0.857,
+   "alt_distinct_start_frac": 0.857,
+   "alt_duplicates": 0,
+   "alt_softclipped_reads": 0,
+   "max_alt_NM": 5,
+   "clean_alt_reads_remaining": 2,
+   "clean_alt_effective_VAF": 0.011,
+   "tumor_vs_normal_alt_fisher_p_approx": 0.26,
+   "normal_shared_germline_expected_alt": 40
+  }
+ }
+}

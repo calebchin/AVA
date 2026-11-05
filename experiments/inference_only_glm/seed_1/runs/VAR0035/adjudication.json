@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1 - Quantify support: Tumor depth 83, alt reads = 4, VAF = 0.0482. This is very low alt support, so every individual alt read carries decisive weight; per the task guidance, absence of artifact signatures would NOT prove reality, and here I must check whether each of the 4 reads is actually clean. Normal: depth 48, alt = 0. This excludes a germline heterozygote (would expect ~24 alt reads in normal) but cannot distinguish a subclonal somatic variant from a tumor-specific artifact.\n\nStep 2 - Mapping/duplicate/clip checks (artifact-excluding features): all 4 alt reads have MQ=60, zero MQ0, zero MQ<20 -> no mappability red flag. Zero duplicates/secondary/supplementary, 4 distinct fragment start positions (frac=1), proper-pair=4 -> NOT a duplicate/PCR stack; the alt reads are independent fragments. Zero soft-clipped alt reads -> no local misalignment signature at the site.\n\nStep 3 - Strand: all 4 alt reads are reverse strand (0 fwd / 4 rev). The reference itself is reverse-skewed (27/52), so Fisher p=0.2986, not significant alone and underpowered at n=4. Still, complete absence of forward-strand alt support is a classic artifact direction and adds weight when combined with other flags.\n\nStep 4 - Base quality: alt mean 25.5 vs ref mean 40.1. Per-read alt BQs: 22, 32, 11, 37. One alt read has BQ=11 (<20); only 2/4 alt reads have BQ>=30. Degraded alt BQ relative to reference is an artifact signature.\n\nStep 5 - Position-in-read: alt distances to nearest read end = 36, 5, 21, 0. 2/4 (50%) within the strict 5bp threshold and 3/4 (75%) within the 30bp SOP threshold. Critically, the read starting at 88422637 (BQ=37) has the variant at its literal first base (end=0) -- a first/last-cycle error pattern -- and the BQ=32 read has it 5bp from the end.\n\nStep 6 - Mismatch burden: NM values are 1, 1, 1, 5. One read shows NM=5 (local misalignment signal); the other three are unremarkable.\n\nStep 7 - Per-read synthesis: read1 (BQ=22, end=36, NM=5) = mediocre BQ plus mismatch burden; read2 (BQ=32, end=5) = decent BQ but at read end; read3 (BQ=11, end=21) = poor BQ; read4 (BQ=37, end=0) = good BQ but the alt is the first base of the read. Effectively ZERO fully clean supporting reads; at most two borderline reads.\n\nStep 8 - Integration: A real ~5% VAF subclonal SNV would typically show at least a couple of clean, mid-read, both-strand-supporting reads. Instead the support is entirely single-strand, half end-clustered (including one position-0 read), BQ-degraded in half the reads, with one high-NM read. The MQ=60 / distinct-fragments / no-clip features rule out the gross artifact classes (dup stack, mappability, misalignment), but the remaining pattern -- low-VAF, single-strand, end-clustered, low-BQ C>A -- is the textbook profile of a low-level technical/damage-type artifact. The normal's 0/48 excludes germline but not a tumor-only artifact. Conclusion: TECHNICAL ARTIFACT. p_real ~0.15; medium confidence because n=4 alt reads caps statistical power and a true tiny subclone cannot be fully excluded.",
+ "verdict_object": {
+  "variant_id": "VAR0035",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/4 alt reads within 5bp of a read end (one at distance 0); 3/4 within 30bp",
+   "all 4 alt reads reverse strand (0 fwd / 4 rev); Fisher p=0.2986",
+   "alt BQ mean 25.5 vs ref 40.1; one alt read BQ=11 (<20)",
+   "one alt read NM=5 mismatch burden; 0 fully clean alt reads",
+   "tumor alt=4/83 (VAF 0.0482) vs normal alt=0/48"
+  ],
+  "justification": "Only 4/83 reads (VAF 4.8%) support C>A, and each carries a flag: all 4 alt reads are reverse-strand (0 fwd; Fisher p=0.30, underpowered at n=4); 2/4 sit within 5bp of a read end (one at distance 0, i.e. the alt is the read's first base) and 3/4 within 30bp; alt BQ is degraded (mean 25.5 vs ref 40.1; one read BQ=11); one read has NM=5. Effectively no fully clean alt read. Mitigants -- MQ=60, no soft-clips/duplicates, 4 distinct fragments, alt absent in normal (0/48) -- exclude germline and duplicate/mapping stacks but cannot rescue evidence this thin. Concordant end-clustering, single-strand support, and low BQ mark this as a low-level technical artifact.",
+  "key_features": {
+   "tumor_depth_primary": 83,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0482,
+   "normal_depth": 48,
+   "normal_alt_reads": 0,
+   "alt_reads_fwd": 0,
+   "alt_reads_rev": 4,
+   "strand_bias_fisher_p": 0.2986,
+   "alt_bq_mean": 25.5,
+   "ref_bq_mean": 40.09,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "alt_dist_to_end_within5bp": 2,
+   "alt_dist_to_end_within30bp": 3,
+   "alt_mq_mean": 60,
+   "alt_mq0_reads": 0,
+   "alt_nm_max": 5,
+   "alt_nm_mean": 2,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_distinct_fragment_starts": 4
+  }
+ }
+}

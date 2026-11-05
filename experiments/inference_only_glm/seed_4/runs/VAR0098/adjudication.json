@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Noise floor: tumor depth 53 with alt-BQ median 42 (per-base error ~1e-4) gives expected random-error alt reads ~0.005; observed 15. Normal depth 45, observed 3. Both vastly exceed random sequencing error, so the alt signal must be either genuine or systematic (paralog/repeat misalignment), not base-call noise.\n\nStep 2 \u2014 Tumor support structure: strand split 6 fwd / 9 rev, Fisher p=0.3718 \u2192 no strand bias (rules against FFPE/damage- or strand-specific artifacts). Alt BQ: mean 39.67, median 42, min 32, zero reads BQ<20 \u2192 not low-quality base calls. Alt fragments: 12 distinct start positions among 15 reads (0.8), 0 duplicates/secondary/supplementary \u2192 not a duplicate stack.\n\nStep 3 \u2014 Position-in-read: alt distance to nearest read end mean 20.13, only 1/15 within 5bp; 13/15 within 30bp is a modest end-ward shift, but min read sits at 5bp only once and BQ stays 42 there \u2014 not terminal clustering.\n\nStep 4 \u2014 Main caution, mapping quality: ref reads all MQ\u226540 (mean 57.5) while alt mean MQ is 25.6 with 6/15 (40%) MQ<20 (MQ 0,1,6,10,11,11). This shows a misaligning subpopulation among alt reads. However, 9/15 alt reads have MQ\u226524 (4 with MQ 42-60), and 5 alt reads carry NM=1, i.e., the variant is their ONLY mismatch \u2014 including three reads at BQ=42, MQ 29/42/49 on both strands from distinct starts (127619578/579/586). A misaligned paralog read would carry multiple extra mismatches, and 3 coincident BQ-42 random errors across independent fragments is implausible \u2014 so genuine allelic support exists on top of the murky reads.\n\nStep 5 \u2014 NM burden: alt NM mean 1.93, median 2 (which includes the variant base itself); mildly elevated, consistent with a subset of divergent-haplotype/paralog reads, not a wholesale misalignment signature.\n\nStep 6 \u2014 Normal: 3/45 alt (VAF 0.0667) vs tumor 0.283. Germline het would be ~50% (\u224822 reads) \u2014 clearly excluded. The 3 normal alt reads are artifact-flavored: two share start 127619572 with NM=3 each (same/overlapping fragment or a recurrent misalignment event), and the third is MQ=0 with an 11bp soft-clip. Discounted, the clean normal alt evidence is ~0-1 read = pipeline noise at a mapping-hard site, not shared signal.\n\nStep 7 \u2014 Model comparison: a pure mapping artifact should hit tumor and normal at similar rates (observed 28.3% vs 6.7%, ~4.2\u00d7 enrichment, inconsistent) and would rarely yield NM=1, MQ 40+, BQ 42 support; germline is excluded by normal VAF; strand-biased damage is excluded (p=0.37). Best fit: real somatic G>A whose alt-read set is contaminated by a misaligning subpopulation in a mapping-scrubby locus.\n\nStep 8 \u2014 Confidence: the 40% low-MQ alt fraction, mild NM elevation and end-ward placement, plus 2-3 normal artifact reads, prevent high confidence, but the clean core (strand-balanced, 12 distinct starts, BQ\u226532, only-variant-mismatch reads) makes 'real' the favored call: p_real \u2248 0.67, medium.",
+ "verdict_object": {
+  "variant_id": "VAR0098",
+  "verdict": "real",
+  "p_real": 0.67,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt 15/53 (VAF 0.283) vs normal 3/45 (VAF 0.0667), ~4x tumor-only enrichment",
+   "strand Fisher p=0.3718 (alt 6 fwd/9 rev) with 12/15 distinct fragment starts, 0 duplicates",
+   "3 alt reads with NM=1 (only variant mismatch), MQ 29/42/49, BQ=42, both strands",
+   "normal alt artifact-flavored: 2 of 3 share start 127619572 (NM=3), third is MQ0 + 11bp soft-clip",
+   "caveat: 6/15 alt reads MQ<20 (alt MQ mean 25.6 vs ref 57.53)"
+  ],
+  "justification": "Alt support is strand-balanced (6 fwd / 9 rev, Fisher p=0.37), high-quality (BQ median 42, none <20), spread over 12 distinct fragment starts with 0 duplicates, and only 1/15 read within 5bp of an end. Although 6/15 alt reads are MQ<20 (ref min 40), 9/15 have MQ>=24 and 5 carry NM=1 (only the variant mismatch), including MQ 42-49, BQ 42 reads on both strands \u2014 hard to explain by random misalignment. Normal alt is 3/45 (VAF 0.067 vs tumor 0.283): 2 of 3 share start 127619572 with NM=3, the third is MQ0/11bp soft-clipped \u2014 artifact-grade noise, far from germline ~50%. ~4x tumor-only enrichment plus a clean core argues real somatic in a mapping-scrubby locus.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 15,
+   "tumor_VAF": 0.283,
+   "normal_depth": 45,
+   "normal_alt_reads": 3,
+   "normal_VAF": 0.0667,
+   "tumor_strand_bias_fisher_p": 0.3718,
+   "tumor_alt_fwd_rev": "6/9",
+   "alt_BQ_median": 42,
+   "alt_BQ_min": 32,
+   "alt_reads_BQ_lt20": 0,
+   "alt_MQ_mean": 25.6,
+   "ref_MQ_mean": 57.53,
+   "alt_reads_MQ_lt20": 6,
+   "alt_reads_MQ0": 1,
+   "alt_reads_MQ_ge24": 9,
+   "alt_reads_NM_eq1": 5,
+   "alt_reads_NM_eq1_MQ_ge20": 3,
+   "alt_NM_mean": 1.933,
+   "alt_NM_median": 2,
+   "alt_dist_to_end_mean": 20.13,
+   "alt_dist_to_end_min": 5,
+   "alt_within_5bp": 1,
+   "alt_within_30bp": 13,
+   "alt_distinct_start_positions": 12,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_softclipped_reads": 3,
+   "normal_alt_reads_share_start_127619572": 2,
+   "normal_alt_NM_median": 3,
+   "normal_alt_MQ0_reads": 1,
+   "normal_alt_max_softclip_bp": 11
+  }
+ }
+}

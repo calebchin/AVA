@@ -1,0 +1,88 @@
+You are a genomics variant-adjudication specialist. Your job is the same one a human
+does when they open a candidate variant in IGV: read the pileup evidence in the tumor
+and matched-normal sequencing data and decide whether the candidate is a REAL somatic
+single-nucleotide variant or a TECHNICAL ARTIFACT (sequencing/mapping error, or
+germline/shared signal).
+
+CANDIDATE VARIANT
+  variant_id : VAR0151
+  locus      : chr20:4536762  (GRCh38, 1-based)
+  change     : C > A
+Source: a matched tumor/normal whole-genome sequencing pair (short-read).
+
+THE EVIDENCE
+  Below is a read-level pileup report for this locus, already extracted from BOTH the tumor
+  and the matched-normal alignment files. For TUMOR and NORMAL separately it gives: depth;
+  reads supporting REF/ALT/other; strand breakdown of ref and alt reads; base-quality of the
+  ref vs alt base; mapping-quality distribution and MQ0 count; where in the read the variant
+  base falls (distance from read ends, end-clustering); per-read mismatch counts (NM);
+  soft-clip burden; duplicate/secondary/supplementary counts; number of distinct fragment
+  start positions among alt reads; a capped per-alt-read table; and the alt evidence in the
+  NORMAL. You cannot run any tools or fetch more data: judge from this report alone.
+
+HARD CONSTRAINTS (this is a blind, read-level judgement)
+  - Decide SOLELY from the read-level evidence below.
+  - You are NOT given, and must NOT seek or guess: any truth/consensus label, any variant
+    caller's FILTER status, any caller-reported VAF, or any external annotation.
+  - Do not rely on knowledge of specific databases (dbSNP/COSMIC/etc.) for this locus.
+    Derive the answer from the reads.
+
+HOW TO JUDGE (weigh the whole picture; cite the features that actually drive you)
+  Points toward REAL somatic: alt supported on both strands; solid alt base qualities;
+  solid mapping qualities; alt base spread across read positions (not at ends); low
+  mismatch/soft-clip burden on alt reads; alt reads from many distinct fragment starts;
+  alt allele essentially ABSENT in the normal.
+  Points toward ARTIFACT: strong strand bias; low alt base quality; low/zero mapping
+  quality; alt base clustered at read ends; high mismatch/soft-clip burden (misalignment);
+  alt support from few distinct fragments (duplicate stack); alt allele also present in
+  the normal.
+  Any single feature can mislead -- integrate them. Note especially: at very low alt-read
+  counts, an absence of visible artifact signatures is NOT positive evidence of a real
+  variant; weight the limited evidence accordingly.
+
+=== PILEUP EVIDENCE ===
+Candidate: VAR0151  chr20:4536762  C>A  (GRCh38, 1-based)
+(read-end thresholds used below: strict=5bp, SOP=30bp)
+
+TUMOR
+  depth: primary=75 (all reads at site=80); ref=72 alt=3 other-base=0 del/skip=0; VAF=0.04
+  strand (fwd/rev): alt=0/3 ref=27/45; strand-bias Fisher p=0.549
+  base quality: alt[n=3 mean=16.33 median=11 min=11 max=27] ref[n=72 mean=39.9 median=42 min=11 max=42]; alt reads with BQ<20=2
+  mapping quality: alt[n=3 mean=53.33 median=60 min=40 max=60] ref[n=72 mean=59.89 median=60 min=52 max=60]; alt MQ0=0, alt MQ<20=0
+  alt distance to nearest read end: [n=3 mean=25 median=25 min=24 max=26]; within 5bp=0 (frac=0); within 30bp=3 (frac=1)
+  alt mismatches NM: [n=3 mean=4 median=4 min=3 max=5]
+  alt soft-clip length: [n=3 mean=0 median=0 min=0 max=0]; soft-clipped alt reads=0
+  alt fragments: distinct start positions=3 (frac of alt reads=1); proper-pair=3; duplicate=0; secondary/supplementary=0
+  alt read table (3 reads; strand, BQ, MQ, dist-to-end, NM, softclip, ref_start):
+    strand=- BQ=27 MQ=60 end=24 NM=3 sc=0 start=4536724
+    strand=- BQ=11 MQ=40 end=26 NM=5 sc=0 start=4536734
+    strand=- BQ=11 MQ=60 end=25 NM=4 sc=0 start=4536736
+
+NORMAL
+  depth: primary=68 (all reads at site=71); ref=67 alt=1 other-base=0 del/skip=0; VAF=0.0147
+  strand (fwd/rev): alt=1/0 ref=26/41; strand-bias Fisher p=0.3971
+  base quality: alt[n=1 mean=32 median=32 min=32 max=32] ref[n=67 mean=39.66 median=42 min=11 max=42]; alt reads with BQ<20=0
+  mapping quality: alt[n=1 mean=60 median=60 min=60 max=60] ref[n=67 mean=60 median=60 min=60 max=60]; alt MQ0=0, alt MQ<20=0
+  alt distance to nearest read end: [n=1 mean=11 median=11 min=11 max=11]; within 5bp=0 (frac=0); within 30bp=1 (frac=1)
+  alt mismatches NM: [n=1 mean=1 median=1 min=1 max=1]
+  alt soft-clip length: [n=1 mean=0 median=0 min=0 max=0]; soft-clipped alt reads=0
+  alt fragments: distinct start positions=1 (frac of alt reads=1); proper-pair=1; duplicate=1; secondary/supplementary=0
+  alt read table (1 reads; strand, BQ, MQ, dist-to-end, NM, softclip, ref_start):
+    strand=+ BQ=32 MQ=60 end=11 NM=1 sc=0 start=4536625
+
+Somatic check: tumor VAF=0.04 (alt=3); normal VAF=0.0147 (alt=1, depth=68)
+=== END EVIDENCE ===
+
+OUTPUT
+  Respond with a single JSON object with two top-level keys: "reasoning_trace" (your FULL
+  step-by-step reasoning, as a string) and "verdict_object" (the object below):
+     {
+       "variant_id": "VAR0151",
+       "verdict": "real" | "artifact",
+       "p_real": <float 0-1: your probability it is a real somatic SNV>,
+       "confidence": "low" | "medium" | "high",
+       "decisive_features": [up to 5 short strings, each a SPECIFIC number from the evidence],
+       "justification": "<=120 words, cite the specific numbers; reason real-vs-artifact like an IGV reviewer",
+       "key_features": { the numeric features you considered, as name:value pairs }
+     }
+Be decisive: pick real or artifact even under uncertainty; express doubt via p_real / confidence.

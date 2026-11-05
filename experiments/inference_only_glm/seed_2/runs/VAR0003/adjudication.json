@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "Step 1 - Scope: chr7:71152318 C>A; tumor primary depth 48 with 3 alt reads (VAF 0.0625); normal depth 49 with 0 alt reads (VAF 0). A germline het would show ~24/49 alt in the normal, so germline/shared signal is excluded; the real question is a true subclonal somatic SNV vs a tumor-library artifact.\n\nStep 2 - Strand: ref reads split 24 fwd / 21 rev (~50/50), but every alt read is reverse (0 fwd / 3 rev). Under a real variant sampling strands like the ref, P(all 3 reverse) ~ (21/45)^3 ~ 0.10, consistent with the reported two-sided Fisher p=0.234 (one-sided ~0.12): not statistically significant, but a ~1-in-10 outcome for a true variant. Complete one-strand restriction of a low-VAF C>A call is exactly the signature expected from strand-specific damage/chemistry artifacts (e.g., a damaged G on one physical strand read as T, surfacing as apparent C>A only on reads of that orientation) or strand-asymmetric context errors. Weighted moderately against real.\n\nStep 3 - Base quality: alt BQ mean 26.7 / median 32 vs ref mean 39.6 / median 42; one of the 3 alt reads has BQ=11 (per-base error ~8%, unreliable support), leaving only 2 solid-BQ alt reads (32, 37). At BQ>=32 the random-error expectation across ~45 ref reads is far below 1, so the two high-quality alt reads are unlikely to be pure noise - but correlated artifacts (damage, motif/context error) produce exactly this pattern.\n\nStep 4 - Alignment: alt MQ 60/60/50, MQ0=0, no MQ<20; soft-clip 0 on all alt reads; duplicates 0; secondary/supplementary 0; proper-pair 3/3. Alt NM = 1, 1, 4: two reads perfectly clean (their only mismatch is the alt base) but one has 3 extra mismatches (NM=4) plus reduced MQ=50 - misalignment/noise-prone support. These features are neutral-to-mildly pro-real.\n\nStep 5 - Read position: alt base sits 17/21/25 bp from the nearest read end; 0 within the strict 5bp cut, but 3/3 within the 30bp SOP cut, and the alt fragments start 32-45bp upstream of the site, putting the alt base in the terminal third of each read. Mildly end-leaning, not strictly end-clipped; mild concern only.\n\nStep 6 - Fragment structure: 3 distinct start positions for 3 alt reads (frac=1.0) means three independent molecules, not a PCR duplicate stack - the strongest pro-real feature. However, the three alt starts (71152273, 71152280, 71152286) all fall within a ~13bp window, all on the reverse strand, with the site at a similar in-read offset - unusually tight co-clustering for independent fragments (on the order of ~1% by chance), which fits a geometry-dependent systematic artifact better than a true variant, though n=3 limits this inference.\n\nStep 7 - Normal: 0/49 alt reads with clean ref BQ/MQ. This excludes germline and shared signal, but a tumor-library-specific artifact would equally be absent from an independently prepared normal, so normal-cleanliness does not neutralize the strand/quality flags (it mainly kills the germline hypothesis, which the 6% VAF already made implausible).\n\nStep 8 - Integration: effective clean support is only ~1-2 fragments out of 3 alt reads (one low-BQ read, one NM=4/MQ=50 read). A real ~6% VAF subclone can look this sparse at 48x, but the combination - 100% reverse-strand restriction, the C>A class, alt BQ below ref with an outlier BQ=11 read, an NM=4/MQ=50 outlier, all three alt bases in the terminal third of their reads, and tightly clustered same-strand fragment starts - matches the expected artifact signature better than a true SNV. Per the stated principle, absence of artifact signatures at very low alt counts would not prove realness; here partial artifact signatures are actually present. Verdict: ARTIFACT, p_real ~ 0.30, confidence low (three alt reads leave every test underpowered).",
+ "verdict_object": {
+  "variant_id": "VAR0003",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt: 3 of 48 reads (VAF 0.0625), all reverse strand (0 fwd / 3 rev)",
+   "ref strand split 24 fwd / 21 rev; Fisher strand-bias p=0.234",
+   "1/3 alt reads BQ=11; alt BQ mean 26.7 vs ref BQ mean 39.6",
+   "1/3 alt reads NM=4 with MQ=50 (only ~2 clean alt fragments)",
+   "normal alt 0/49; 3 alt fragment starts cluster within a 13bp window (71152273/280/286)"
+  ],
+  "justification": "Only 3/48 tumor reads (VAF 0.0625) support C>A, and all 3 are reverse-strand (0 fwd/3 rev) while ref splits 24/21 - orientation-restricted support typical of strand-specific damage/context artifacts (Fisher p=0.234 underpowered at n=3; P(all reverse|real)~0.10). Alt BQ lags ref (mean 26.7 vs 39.6) with one read at BQ=11 and one at NM=4/MQ=50, leaving ~2 clean alt fragments. Three distinct starts exclude a duplicate stack, but they cluster within 13bp, all reverse, with the alt base 17-25bp from read ends (3/3 within the 30bp SOP cut). Normal is 0/49 - excludes germline but not a tumor-library artifact. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 48,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0625,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 3,
+   "tumor_ref_strand_fwd": 24,
+   "tumor_ref_strand_rev": 21,
+   "strand_bias_fisher_p_two_sided": 0.234,
+   "alt_BQ_mean": 26.67,
+   "alt_BQ_median": 32,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_below20": 1,
+   "ref_BQ_mean": 39.64,
+   "alt_MQ_mean": 56.67,
+   "alt_MQ_min": 50,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_nearest_end_min_bp": 17,
+   "alt_dist_to_nearest_end_mean_bp": 21,
+   "alt_reads_within_5bp_of_end": 0,
+   "alt_reads_within_30bp_of_end": 3,
+   "alt_NM_mean": 2,
+   "alt_NM_max": 4,
+   "alt_softclip_max_len": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_start_positions_min_gap_bp": 6,
+   "alt_start_window_span_bp": 13,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_proper_pairs": 3,
+   "normal_depth_primary": 49,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

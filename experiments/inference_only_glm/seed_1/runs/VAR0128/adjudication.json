@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "Step 1 - Establish raw support. Tumor: 3 alt reads out of 61 primary depth, VAF=0.0492. This is a very-low-alt-count call. Per the adjudication rules, at this alt depth the absence of artifact signatures is not positive evidence; I need affirmative proof of realness, and the burden is on the 3 alt reads.\n\nStep 2 - Molecular (fragment) support. distinct start positions=2 among 3 alt reads (frac=0.667): reads 2 and 3 share start 115405481, so they derive from the same fragment/overlap or an unflagged duplicate stack. Effective independent support is ~2 molecules, not 3. duplicate flag=0 doesn't restore independence.\n\nStep 3 - Strand distribution. All 3 alt reads are forward strand (3/0); the ref pileup is 22/36 (only ~38% of reads are forward). Chance of all 3 alt reads landing on that strand is 0.38^3 ~ 5%, and the Fisher strand-bias p=0.0639 is borderline. The variant appears exclusively on the strand that is under-represented in the pileup - a classic error/damage signature, and with only ~2 molecules it is effectively single-strand evidence.\n\nStep 4 - Base quality. Alt BQ: mean 25, median 32, min 11 (one read has BQ=11, ~8% per-base error probability), max 32; ref median is 42. No alt base reaches ref-level quality; one is clearly poor. The alt is supported only by mediocre or bad base calls - not the uniform high BQ expected of a genuine SNV.\n\nStep 5 - Placement and mismatch burden. Dist-to-end = 23, 14, 14: none within the strict 5bp window (good), but 3/3 within the 30bp SOP window, i.e., all shifted toward read ends, two of them at 14bp. NM values are 1, 4, 1: the read with end=14 and start=115405481 carries NM=4, a local mismatch cluster consistent with a noisy/misassembled segment; the same-start read with BQ=11 is also flagged. After removing these, the single cleanest piece of evidence is read 1 (BQ=32, NM=1, dist=23, own start) - one molecule.\n\nStep 6 - Mapping and alignment. All alt reads MQ=60, MQ0=0; soft-clip=0; secondary/supplementary=0. This rules out a mapping/alignment artifact - if this is artifact, it is base-level error or strand damage, not misalignment. This is the strongest pro-real feature, but by itself it only says the reads map well, not that the base call is correct.\n\nStep 7 - Normal. 0 alt reads in 75 at the locus. This strongly excludes a germline heterozygote (expected ~37 alt reads) and any shared signal. However, stochastic sequencing errors need not appear in the normal at all, so this supports 'not germline' but does not support 'real somatic' versus 'random tumor-only error/deamination-damage event'.\n\nStep 8 - Expectation vs observation. A genuine ~5% subclonal SNV at depth 61 would typically present ~3-6 independent fragments on both strands with ref-like BQ (~40+). Observed: 2 fragments, 1 strand, max BQ 32, one BQ=11, one NM=4 read, all bases end-proximal (14-23bp). The observed pattern deviates from the real-variant expectation on essentially every quality axis except mapping.\n\nStep 9 - Integration. Pro-real: MQ=60 across the board, no soft-clips/duplicates, one adequate read, alt absent in normal. Pro-artifact: ~2 independent molecules only, all on a single strand, BQ deficit on every alt base, NM=4 outlier, mild end-clustering (3/3 within 30bp). The independent positive evidence reduces to a single mediocre molecule; the low-VAF, low-BQ, single-strand pattern is the standard profile of residual sequencing noise or oxidative-style damage that survives a caller's minimum thresholds.\n\nConclusion: ARTIFACT. p_real ~0.2; confidence medium because with n=3 alt reads neither label can be proven, but the integrated evidence clearly favors artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0128",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt=3 reads but only 2 distinct fragment starts (frac 0.667): ~2 independent molecules",
+   "alt strand 3 fwd/0 rev vs ref 22/36 (Fisher p=0.064): single-strand support",
+   "alt BQ median 32, max 32, min 11 vs ref median 42",
+   "one alt read NM=4 (mismatch cluster); others NM=1",
+   "all 3 alt bases 14-23bp from read end (3/3 within 30bp SOP window)"
+  ],
+  "justification": "Only 3 alt reads (VAF 0.049) at depth 61, collapsing to 2 distinct fragment starts (two reads share start 115405481), so true molecular support is ~2 fragments, all forward strand (3/0 vs ref 22/36, Fisher p=0.064). Alt BQ (median 32, max 32, one BQ=11) never reaches ref median 42, and one alt read has NM=4. All three alt bases lie 14-23bp from a read end (3/3 within 30bp). Mapping is clean (MQ=60, no clips/dups) and normal shows 0/75 alt, excluding germline - but not a random error. A real ~5% subclone should show more molecules, both strands, ref-level BQ. Call: low-level sequencing noise (artifact).",
+  "key_features": {
+   "tumor_depth_primary": 61,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0492,
+   "alt_distinct_fragment_starts": 2,
+   "alt_frac_reads_per_start": 0.667,
+   "alt_strand_fwd_rev": "3/0",
+   "ref_strand_fwd_rev": "22/36",
+   "strand_bias_fisher_p": 0.06391,
+   "alt_BQ_mean": 25,
+   "alt_BQ_median": 32,
+   "alt_BQ_min": 11,
+   "alt_BQ_max": 32,
+   "ref_BQ_median": 42,
+   "alt_reads_BQ_lt20": 1,
+   "alt_MQ_mean": 60,
+   "alt_MQ0": 0,
+   "alt_dist_to_end_values": [
+    23,
+    14,
+    14
+   ],
+   "alt_within_5bp_end": 0,
+   "alt_within_30bp_end": "3/3",
+   "alt_NM_values": [
+    1,
+    4,
+    1
+   ],
+   "alt_softclip_total_bp": 0,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

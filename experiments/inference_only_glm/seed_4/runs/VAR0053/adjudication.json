@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1: Count the support. Tumor depth 89 with only 5 alt reads (VAF 5.6%); normal depth 75 with 1 alt read (1.35%). Low alt count means I must check whether the 5 tumor alt reads look coherent and error-free, or share an artifact fingerprint. Step 2: Strand behavior. Reference reads split 31 forward / 53 reverse (~35% forward), but all 5 alt reads are forward-only (5/0), Fisher p=0.00908. If a true ~5.6% VAF variant were sprinkled across reads at random, observing 5-of-5 on the minority strand is unlikely (~0.35^5 \u2248 0.005 under random assignment). This is a textbook strand-bias flag against a real SNV. Step 3: Base quality. Every alt base has BQ=11 (mean=median=min=max=11; 5/5 below BQ20), while ref bases average ~39 (median 42). BQ11 encodes ~8% per-base error probability, so these specific base calls are intrinsically unreliable. Alt support resting entirely on the lowest-quality bases in the pileup is a strong artifact signature. Step 4: Position in read. All 5 alt bases sit 21-24bp from a read end; 0% within the strict 5bp window but 100% within the 30bp SOP end-window. The alt evidence is confined to a narrow band near read ends on one strand - classic end-effect/context error topology rather than random distribution. Step 5: Misalignment indicators. Alt-read NM averages 2.6 with two reads at NM=4 (elevated vs a clean single-mismatch expectation); no soft-clipping and MQ=60 across the board, so mapping itself is fine and this is not a mis-mapped paralog/repeat signal, but the elevated NM plus BQ11 suggests local end-degradation errors. Step 6: Fragment redundancy. 5 distinct start positions (no duplicate/secondary/supplementary), so not a PCR-duplicate stack - but the 5 starts span only 31034138-31034149 (12bp), i.e., five fragments reading the same problematic end-context of a narrow window, limiting true independence. Step 7: Normal comparison. The single normal alt read (BQ=22, NM=4, dist-to-end 27) matches a sporadic random sequencing error at ~1% rate; it neither confirms germline presence nor rescues the tumor signal. Step 8: Integration. A real variant could survive one flaw (e.g., modest end-proximity), but here ALL five alt reads simultaneously carry strand confinement, uniformly minimal BQ, end-proximal placement, and elevated NM - a convergent systematic-error fingerprint. The few positives (MQ=60, no clipping, no duplicates, distinct starts) are non-specific and are exactly what this kind of chemistry/context error also shows. Conclusion: the alt evidence is a forward-strand, low-BQ, read-end sequencing artifact, not a somatic C>T. I hold residual uncertainty only because n=5 is small, so I stop short of high confidence but firmly favor artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0053",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "Tumor alt strand split 5/0 (all forward) vs ref 31/53, Fisher p=0.00908",
+   "All 5 tumor alt bases BQ=11 (5/5 BQ<20) vs ref median BQ=42",
+   "100% of alt bases within 30bp of read end (21-24bp; frac=1.0)",
+   "Alt-read NM mean 2.6 with two reads at NM=4",
+   "Normal alt=1/75 (VAF 0.0135), BQ=22, NM=4 - sporadic error"
+  ],
+  "justification": "Against ~89x tumor depth, only 5 alt reads (VAF 0.0562) support C>T, and all five share one artifact fingerprint: exclusively forward strand (5/0 vs ref 31/53, Fisher p=0.00908), uniform BQ=11 (5/5 reads BQ<20; ref median 42), alt base 21-24bp from a read end in every read (100% in the 30bp end window), and elevated mismatch burden (NM mean 2.6; two reads NM=4). A real 5.6%-VAF variant would fall on the ~65%-reverse reference background; 0/5 reverse is p~0.009. MQ=60, no soft-clips, and 5 distinct (but 12bp-clustered) starts don't offset this. The lone normal alt read (BQ=22, NM=4) is a sporadic error. Verdict: systematic end-context sequencing error, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 89,
+   "tumor_alt_reads": 5,
+   "tumor_ref_reads": 84,
+   "tumor_vaf": 0.0562,
+   "tumor_alt_strand_fwd_rev": "5/0",
+   "tumor_ref_strand_fwd_rev": "31/53",
+   "strand_bias_fisher_p": 0.00908,
+   "tumor_alt_bq_mean": 11,
+   "tumor_alt_bq_min_max": "11/11",
+   "tumor_alt_bq_below20_count": 5,
+   "tumor_ref_bq_median": 42,
+   "tumor_alt_mq_mean": 60,
+   "tumor_alt_mq0_count": 0,
+   "alt_dist_to_end_min_max": "21/24",
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.6,
+   "alt_nm_max": 4,
+   "alt_softclip_mean": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_duplicate_secondary_supplementary": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0135,
+   "normal_alt_bq": 22,
+   "normal_alt_nm": 4
+  }
+ }
+}

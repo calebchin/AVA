@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Frame the question. Tumor depth 75, alt=7 (VAF 0.0933); normal depth 24 with alt=0. First, germline/shared is excluded: a heterozygous germline variant at this normal depth would show ~12 alt reads; P(0/24 | VAF~0.5) ~ 6e-8. So the live contest is real-somatic vs technical artifact.\n\nStep 2 - Screen the classic artifact mechanisms. Mapping artifact: excluded - all 7 alt reads have MQ=60 (alt MQ0=0, MQ<20=0), zero soft-clip length, and NM=1 on every alt read (the variant base is the only mismatch, so no collateral misalignment errors). Duplicate/composite stack: excluded - 7/7 alt reads from distinct fragment start positions (35201131-35201210), duplicate=0, secondary/supplementary=0. Random base-call noise: effectively excluded - 6/7 alt BQ=42 (min 37); expected BQ-driven miscalls across 75 reads are ~0.004, not 7.\n\nStep 3 - The discriminating problem: read strand. Alt reads are 0 forward / 7 reverse, while ref reads are balanced (38 fwd / 30 rev). That means 38 forward reads cover the locus and every one of them calls REF, while all 7 alt calls come exclusively from the reverse orientation. Fisher strand-bias p=0.00519. A strand-neutral true allele at 9.3% VAF should split ~3.5/3.5 between orientations and would appear ~3 times among the 38 forward reads (P(0/38) ~ 2.5%); P(all 7 alt reads on one strand) ~ 0.5% - a 1-in-200 event under any strand-neutral truth. True somatic variants are read-orientation-neutral even in damaged/FFPE material (damage hits one genome strand per molecule, but a true variant sits in both duplex strands), so this orientation skew is an affirmative artifact signature, not just absent evidence.\n\nStep 4 - Position-in-read corroborates. Alt distances to nearest read end: 0, 11, 21, 23, 25, 37, 62 - median 23, mean 25.6 vs ~35-37 expected for uniform read positions. 5/7 (0.714) fall within the 30bp SOP margin and 1/7 within 5bp; the dist-0 read (start 35201210) has the variant as its first aligned base and carries the only sub-42 BQ (37) - a textbook boundary-read artifact profile. Mild-to-moderate end clustering, all in the same (reverse) orientation as the strand skew.\n\nStep 5 - Cross-check the alternative artifact story. A systematic reverse-read chemistry error at this locus should also hit the normal's 11 reverse reads (~2-3 expected alt); the normal shows 0/24, which mildly disfavors a shared systematic error and is consistent with either tumor-library single-strand damage or a real variant. But this does not rescue the candidate - it only shifts which artifact flavor fits.\n\nStep 6 - Integration. The five pristine metrics (BQ~42, MQ60, NM=1, no soft clips, 7 distinct fragments) are exactly the features that a strand-limited systematic/damage artifact ALSO exhibits, so they carry little weight in the real-vs-artifact discrimination; they mainly rule out misalignment and duplicate artifacts. Per the stated guidance, at n=7 alt reads the absence of further artifact signatures is not positive evidence. The two affirmative artifact signals - total strand restriction with ample forward coverage (p=0.00519) and end proximity including one dist-0 read - carry the weight. Verdict: strand-limited technical artifact. Residual uncertainty because counts are tiny and every other metric is clean.",
+ "verdict_object": {
+  "variant_id": "VAR0215",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads 0/7 forward-strand vs ref 38/30; Fisher strand-bias p=0.00519",
+   "38 forward reads cover the locus and all call REF (expected ~3 alt reads if strand-neutral)",
+   "5/7 alt bases within 30bp of a read end (frac=0.714); median end-distance 23",
+   "1 alt read at end-distance 0 (variant = first aligned base) with the only sub-42 BQ (37)",
+   "total alt n=7 (VAF 0.0933) - too few for clean-but-limited evidence to outweigh strand skew; normal 0/24 excludes germline"
+  ],
+  "justification": "Seven alt reads, all reverse-strand (0/7 fwd) while 38 forward reads call REF: a strand-neutral 9.3% allele splits ~3.5/3.5, and P(7/7 on one strand) ~ 0.005 (Fisher p=0.00519). End proximity compounds it: 5/7 alt bases within 30bp of a read end (median 23), one at distance 0 carrying the only sub-42 BQ (37). Everything else is pristine - MQ=60 all, NM=1 all, no soft clips, 7 distinct starts, 0 dups, normal 0/24 - but those features merely exclude misalignment/duplicate/germline explanations, not a strand-limited sequencing/damage artifact, and at n=7 clean-but-limited evidence cannot offset a 1-in-200 orientation pattern. Verdict: strand-limited technical artifact.",
+  "key_features": {
+   "tumor_depth": 75,
+   "tumor_alt_reads": 7,
+   "tumor_vaf": 0.0933,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 7,
+   "ref_reads_forward": 38,
+   "ref_reads_reverse": 30,
+   "strand_bias_fisher_p": 0.00519,
+   "alt_bq_mean": 41.29,
+   "alt_bq_min": 37,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_nm_max": 1,
+   "alt_softclip_max_len": 0,
+   "alt_end_dist_median": 23,
+   "alt_end_dist_min": 0,
+   "alt_within5bp_frac": 0.143,
+   "alt_within30bp_frac": 0.714,
+   "alt_distinct_start_positions": 7,
+   "alt_duplicate_count": 0,
+   "alt_reads_in_normal": 0,
+   "normal_depth": 24,
+   "normal_vaf": 0.0
+  }
+ }
+}

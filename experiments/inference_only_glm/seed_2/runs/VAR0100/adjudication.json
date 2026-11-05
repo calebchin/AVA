@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question: real somatic SNV vs technical artifact (sequencing/mapping error) vs germline/shared signal. Step 2 - Germline check: normal shows 0/70 alt reads. A true heterozygous germline variant would give ~35 alt reads at depth 70; P(0 observed | het) ~ (0.5)^70 ~ 1e-21. Germline/shared signal is effectively excluded on the reads themselves (not by annotation). Step 3 - Support size: tumor is only 4/62 alt (VAF 0.0645). Per the guidance, at n=4 the ABSENCE of artifact signatures is weak positive evidence; every borderline feature must be weighed. No 'other' bases, no del/skip: the four alt calls are unanimous G, so this is not random noise. Step 4 - Misalignment/mapping-error family: no MQ0, no alt MQ<20, but 3 of 4 alt reads sit at MQ40 while ref median is 60 - the alt reads form a less-confidently-mapped subset. NM=1 on all four alt reads (no excess mismatches) and zero soft-clips argue against broad misalignment, but a localized cycle/orientation-specific error also yields NM=1. Step 5 - Duplicate-stack family: 4 distinct start positions (4764213, 4764236, 4764240, 4764246), duplicate=0, secondary/supplementary=0 -> 4 independent fragments. This family is excluded. Step 6 - Strand: alt 4 fwd / 0 rev while ref is 28/30 balanced; Fisher p=0.1136, formally non-significant, but at n=4 the test is underpowered and all-four-on-one-strand happens only ~11% of the time by chance - the point pattern should not be dismissed. Step 7 - End-distance (decisive): the alt base is EXACTLY 7 bp from the nearest read end on all four reads (min=max=7); 0/4 fall within the strict 5bp window but 4/4 fall within 30bp (frac=1.0). Under the real-variant model, alt reads are a random sample of covering reads, so their end distances should mirror the ref reads - and the ref BQ profile (median 42, mean 38.1) indicates the site sits in the central, high-quality part of most ref reads. Four independent fragments all placing the variant at precisely 7bp from the end, despite starts spread 4764213-4764246, implies their termini coincide at ~one genomic coordinate - a systematic read boundary, not chance. Same strand + same end offset means all four errors occur at the same read cycle: the classic signature of a cycle-specific/orientation-specific (e.g., read1-vs-read2) systematic error, or a strand-specific damage-type error (e.g., adenine deamination read as G, giving A>G exclusively on one strand). Both predict NM=1, no soft-clip, and high base qualities on the wrong calls - all observed. Step 8 - Base quality: alt BQ min=7 (1/4 below 20); the two BQ42 calls do NOT protect against systematic errors, because BQ is calibrated for per-base random error, not recurring context/cycle/damage errors. Step 9 - Normal evidence re-weighed: 0/70 in normal excludes germline and shows the base is clean in a separate library, but a tumor-run/tumor-library-specific artifact will not recur in the normal, so normal-absence does not discriminate real-somatic from tumor-run artifact. Step 10 - Synthesis: the coherent cluster of anomalies (4/0 strand with all-identical 7bp end offset and frac-within-30=1.0, plus the MQ40 alt subset) is hard to explain jointly by chance under the real model, while the clean features (NM=1, no clips, 4 distinct fragments, normal 0/70) only exclude the coarse artifact families. Verdict: TECHNICAL ARTIFACT, with genuine residual uncertainty because n=4, the strand test is non-significant strictly, and the strict 5bp end criterion passes -> p_real ~ 0.30, low confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0100",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "alt strand 4 fwd / 0 rev vs ref 28/30 (Fisher p=0.1136)",
+   "alt dist-to-end = 7 bp on all 4 alt reads; within-30bp frac = 1.0",
+   "normal alt = 0/70 at depth 70",
+   "alt MQ median 40 vs ref median 60 (3/4 alt reads at MQ40)",
+   "1/4 alt base BQ = 7; alt BQ mean 29.5 vs ref 38.1"
+  ],
+  "justification": "Germline is excluded: 0/70 alt in normal. But only 4 alt reads (VAF 0.0645), and they carry two coherent artifact signatures: all 4 on the forward strand (ref 28/30; p=0.1136) and the alt base exactly 7 bp from the read end on every alt read (within-30bp frac=1.0) - four distinct starts with coinciding termini, the hallmark of a cycle/orientation-specific systematic error rather than chance. Alt MQ median 40 vs ref 60 and one BQ7 alt base add milder strikes. NM=1, zero soft clips, no duplicates, and normal 0/70 only exclude duplicate/misalignment/germline families, not a tumor-run systematic error. Verdict: artifact, low confidence at n=4.",
+  "key_features": {
+   "tumor_depth": 62,
+   "tumor_ref_reads": 58,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0645,
+   "alt_fwd": 4,
+   "alt_rev": 0,
+   "ref_fwd": 28,
+   "ref_rev": 30,
+   "strand_bias_fisher_p": 0.1136,
+   "alt_bq_mean": 29.5,
+   "alt_bq_median": 34.5,
+   "alt_bq_min": 7,
+   "ref_bq_mean": 38.1,
+   "ref_bq_median": 42,
+   "alt_mq_mean": 45,
+   "alt_mq_median": 40,
+   "alt_mq_min": 40,
+   "ref_mq_median": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_min": 7,
+   "alt_dist_to_end_max": 7,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_max": 1,
+   "alt_softclip_max": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_count": 0,
+   "normal_depth": 70,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

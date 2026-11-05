@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP 1 - Setting the scale. Tumor depth 44 with 4 alt reads (VAF 9.1%); normal depth 33 with 0 alt reads. At n=4 alt support this is a statistically fragile call, and per the adjudication rules the ABSENCE of artifact signatures is not positive evidence - so I must weight the positive and negative signals carefully rather than defaulting to 'looks clean.'\n\nSTEP 2 - Normal comparison. Normal shows alt=0/33 (VAF=0). This firmly excludes a heterozygous germline variant (~16/33 expected) and any shared library/contamination signal. It leaves two hypotheses: a true tumor-specific somatic variant, or a tumor-sample-specific technical artifact (damage, library-specific misalignment). The clean normal alone cannot separate these, because many artifacts are sample/library specific.\n\nSTEP 3 - Strand composition of alt evidence. All 4 alt reads are on the reverse strand: 0 forward / 4 reverse, versus ref at 24 fwd / 16 rev (~60% forward). Fisher one-sided p=0.03569. Under a real-variant model, alt reads should inherit strand ~60/40, so P(all 4 reverse) is only ~3%. Complete absence of forward-strand alt support despite 24 forward reference reads is the most systematic deviation in this pileup and points to a strand-asymmetric mechanism rather than a strand-random process. The A>C change on reverse reads is also the reverse-complement class of G>T, the classic oxidative-damage (8-oxoG-type) artifact, which is characteristically strand-restricted.\n\nSTEP 4 - Position of the variant base within reads. Distances to nearest read end = [0, 10, 28, 30]. One read (start 22192341) has the alt base essentially AT the read terminus (dist=0, BQ=42), a classic position for end artifacts / end damage; 4/4 alt reads fall within the 30bp SOP end threshold (frac=1.0), i.e. full end-clustering. Under roughly uniform read coverage of the site, all four alt reads hugging read ends is unlikely (~2-3%). This reinforces the strand-bias flag: the alt evidence as a whole sits in the terminal, artifact-prone zone of reverse reads.\n\nSTEP 5 - Base quality. Alt BQ mean 39.5, median 42, min 32; no alt BQ<20. This argues against random base-caller error (4 independent high-Q errors at the same base would be improbable), but confident base calls do NOT refute mapping artifacts or chemical damage artifacts, which produce confidently-called wrong bases.\n\nSTEP 6 - Mapping quality. Alt MQ 33-40 (median 36) vs ref median 43 (mean 45.02); alt MQ0=0 and no alt MQ<20. The ~7-unit MQ gap on alt reads suggests a mild relative mappability problem for exactly the reads supporting the alt - a subtle misalignment flavor, not a gross one.\n\nSTEP 7 - Misalignment burden. NM is uniformly 2 on all four alt reads: each alt read carries exactly ONE additional mismatch besides the variant, shared across all supporting reads - consistent with a common systematic alignment feature on the alt reads. However: soft-clip length 0 everywhere, 0 soft-clipped alt reads, no del/skip and no other-base observation at the site, no duplicate/secondary/supplementary reads. So there is no gross misalignment signature - the misalignment story, if any, is subtle.\n\nSTEP 8 - Fragment-level independence. 4 distinct fragment start positions among 4 alt reads (frac=1.0), all proper pairs, 0 duplicates. The alt support is not a duplicate stack; these are 4 independent molecules. This is the strongest pro-real feature, but it equally supports a fragment-independent systematic artifact (damage hits independent molecules too).\n\nSTEP 9 - Integration. Pro-real: normal 0/33; 4 distinct fragment starts; high BQ (min 32); no soft clips/indels; no gross MQ failures. Pro-artifact: complete strand skew (0 fwd / 4 rev, p=0.036); one alt base at the exact read terminus (dist=0) and 4/4 within 30bp of an end; alt MQ modestly below ref; uniform NM=2 implying a shared extra mismatch. The pro-artifact signals form one coherent mechanistic story (strand-restricted, end-zone, slightly mappability-impaired reads - e.g., oxidative-damage-type or orientation-specific misalignment), while the pro-real signals are largely 'nothing else looks wrong' statements, which the rules tell me not to inflate at n=4. The strand+position coherence is what I would flag in IGV when eyeballing four reverse-strand reads piling up next to read ends over a clean normal.\n\nSTEP 10 - Verdict. I call ARTIFACT. Because the normal is clean, the fragments are independent, and BQs are high, I keep real as a live minority possibility (a true subclonal variant could have been strand-unlucky, ~3% chance); p_real=0.30 with medium confidence. Split-strand support in even 1-2 more reads would have flipped this call.",
+ "verdict_object": {
+  "variant_id": "VAR0250",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "0/4 alt reads on forward strand vs 24 forward ref reads (Fisher p=0.036)",
+   "4/4 alt reads within 30bp of a read end; one at dist=0 (exact terminus)",
+   "alt MQ median 36 vs ref MQ median 43",
+   "NM=2 on all 4 alt reads (uniform extra mismatch)",
+   "normal alt=0/33 (VAF=0) vs tumor VAF=0.0909"
+  ],
+  "justification": "At only 4 alt reads (VAF 9.1%), all supporting reads sit on the reverse strand (0 fwd / 4 rev; Fisher p=0.036) despite 24 forward reads showing reference only - the classic strand-biased artifact pattern; A>C on reverse reads also matches the oxidative-damage (G>T/A>C) artifact class. Alt bases cluster near read ends: one read has the variant at the exact terminus (dist=0) and all 4 lie within 30bp of an end. Alt MQ (median 36) trails ref (43), and every alt read carries an extra mismatch (NM=2). Counterweights: clean normal (0/33), 4 distinct fragment starts, high BQ (median 42, min 32), no soft clips. At n=4 this coherent strand+position artifact signature outweighs the clean-normal reassurance.",
+  "key_features": {
+   "tumor_depth": 44,
+   "tumor_ref_reads": 40,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0909,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 4,
+   "strand_bias_fisher_p": 0.03569,
+   "alt_BQ_mean": 39.5,
+   "alt_BQ_median": 42,
+   "alt_BQ_min": 32,
+   "alt_BQ_below20": 0,
+   "alt_MQ_mean": 36.25,
+   "alt_MQ_median": 36,
+   "alt_MQ_min": 33,
+   "ref_MQ_median": 43,
+   "alt_MQ0": 0,
+   "alt_MQ_below20": 0,
+   "alt_min_dist_to_end": 0,
+   "alt_reads_within_5bp_of_end": 1,
+   "alt_reads_within_30bp_of_end": 4,
+   "alt_NM_mean": 2,
+   "alt_softclip_bp": 0,
+   "softclipped_alt_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 33,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0,
+   "site_other_base_reads": 0,
+   "site_del_skip_reads": 0
+  }
+ }
+}

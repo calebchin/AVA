@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Baseline counts: tumor depth 25 with only 3 alt reads (VAF 0.12), so this is a minimal-support candidate. Per the judging rules, at n=3 alt reads an absence of artifact signatures would itself carry little weight, so I look for POSITIVE artifact signatures - and here several are present. Step 2 - Normal first: 0/38 alt reads, so germline/shared signal is excluded; the remaining question is real somatic vs tumor-side technical artifact. Step 3 - Artifact scan. (a) Strand: alt reads are 0 forward / 3 reverse, while ref reads are 18 fwd / 4 rev (Fisher p=0.01522). All of the reverse-strand depth at the site is consumed by alt support; a real 12%-VAF SNV has no reason to appear exclusively on the minority strand. (b) Read position: all 3 alt reads have dist-to-end=0, i.e., 3/3 (100%) have the alt base at the terminal base of the read, vs the 30bp SOP threshold showing 100% end-clustered. The read table makes this concrete: every alt read is strand='-' starting at 0-based 164755095, which IS the variant coordinate, so on minus-strand reads the C>G call is the very last sequenced cycle of reads that barely overlap the locus - the classic terminal-base misincorporation/end-damage pattern. There is no mechanism by which a true SNV would be observed only in reads whose alignment begins exactly at the variant. (c) Fragment independence: distinct start positions among alt reads = 1 (all three start=164755095). Three unflagged reads with identical start AND strand at depth 25 most likely derive from the same fragment/molecule (unmarked duplicates), collapsing the effective molecular support to ~1 fragment, not 3 independent observations. (d) Base/mapping quality: alt BQ 32-37 and MQ=60 with alt MQ0=0 are clean, and NM=1 with zero soft-clips means the alt reads show no extra misalignment. But this only rules out gross mis-mapping/mis-alignment; it does not rescue a terminal-cycle error, which can carry decent assigned quality. (e) No flagged duplicates (0) and proper-pair=3 do not override the identical start coordinates. Step 4 - Real-variant expectation check: a real heterozygous somatic SNV at ~12% VAF in a 25x pileup should yield ~3 reads spread across both strands, across interior read positions, and across multiple fragment starts. Getting all three reads on one strand, at the read terminus, from one start coordinate is essentially incompatible with that expectation and is exactly the signature of a single-molecule end artifact. Step 5 - Weighing: normal absence (0/38) is the only feature favoring 'real', and per the rules absence-of-normal-alt tells us nothing about whether the 3 tumor reads are genuine. The concordant strand bias + 100% end-clustering + 1 fragment start dominate. Verdict: technical artifact. Residual uncertainty stems from the tiny alt count (coincidence possible), hence p_real ~0.10 with medium confidence rather than high.",
+ "verdict_object": {
+  "variant_id": "VAR0236",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0 fwd/3 rev vs ref 18/4, strand-bias Fisher p=0.01522",
+   "all 3 alt reads have dist-to-read-end=0 (3/3 within 5bp; 100% end-clustered)",
+   "only 1 distinct alt fragment start: all 3 alt reads start=164755095",
+   "tumor alt n=3 of depth 25 (VAF=0.12) - minimal support",
+   "normal alt=0 of depth 38 (excludes germline but not a tumor-side artifact)"
+  ],
+  "justification": "Only 3/25 tumor reads support G (VAF 0.12), and all three share one artifact fingerprint: 0 fwd/3 rev (ref 18/4; Fisher p=0.0152), alt base at the very read terminus in 3/3 reads (dist-to-end=0, 100% within 5bp), and a single fragment start (all start=164755095) - three reads from one molecule/terminal cycle, not independent observations. Clean BQ (32-37), MQ=60, NM=1, and zero soft-clips merely exclude gross misalignment, not terminal misincorporation. Normal 0/38 excludes germline but cannot validate a 3-read, one-fragment tumor pile. A true 12%-VAF SNV would show mixed strands, interior positions, multiple starts. Verdict: technical artifact.",
+  "key_features": {
+   "tumor_depth": 25,
+   "tumor_ref_reads": 22,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.12,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 3,
+   "ref_reads_forward": 18,
+   "ref_reads_reverse": 4,
+   "strand_bias_fisher_p": 0.01522,
+   "alt_base_quality_mean": 35.33,
+   "alt_base_quality_min": 32,
+   "alt_base_quality_below20": 0,
+   "alt_mapping_quality_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_read_end_mean": 0,
+   "alt_within_5bp_frac": 1.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 1,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 1,
+   "alt_shared_start_coord": 164755095,
+   "tumor_flagged_duplicates": 0,
+   "normal_depth": 38,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

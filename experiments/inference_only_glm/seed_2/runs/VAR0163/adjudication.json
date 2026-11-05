@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1 - Support level: tumor depth 51 with alt=1 (VAF 0.0196); normal depth 54 with alt=0. This is a SINGLE-READ call. Per the adjudication rules, at very low alt counts the absence of visible artifact signatures is not positive evidence; every downstream observation must be weighted as one read's worth of evidence, not a cohort.\n\nStep 2 - Normal comparison: 0/54 alt in the normal rules out germline and shared mapping artifacts. However, it does NOT discriminate 'real variant' vs 'one-off sequencing error': independent Poisson error processes in tumor and normal routinely produce a singleton alt in exactly one sample. So the clean normal supports 'somatic vs germline' but not 'real vs error'.\n\nStep 3 - Quality of the sole alt read: (a) BQ=22 vs ref mean 40.7 / median 42: the alt base sits ~19 phred below local consensus; Q22 implies ~0.6% nominal per-base error, 10x worse than the surrounding Q42 bases. (b) MQ=53 vs ref mean 59.6: maps slightly worse than peers, consistent with a somewhat repetitive/awkward context. (c) NM=3: the read carries 3 mismatches to the reference beyond the C>T call (~4 non-reference bases total); clean uniquely aligned short reads typically show NM 0-2, so this read is noisy or partially misaligned, elevating error risk for every base on it, including the candidate. (d) Distance to end = 22bp: not terminal (0 within strict 5bp) but flagged under the SOP 30bp threshold; mild negative since error rates rise toward read ends.\n\nStep 4 - Strand and chemistry: alt observed on one strand only (1 fwd / 0 rev). With n=1 you cannot compute strand bias (Fisher p=1 is vacuous), but a lone plus-strand C>T is the canonical single-read error / FFPE deamination pattern.\n\nStep 5 - Molecular independence: distinct fragment start positions = 1. The entire evidence base is exactly one molecule; no independent confirmation exists. No dups/secondary/supplementary/soft-clip - neutral, not reassuring.\n\nStep 6 - Likelihood integration: if real at VAF~2%, expected alt reads ~1, so observing 1 is consistent. If not real, 51 reads each carrying a small C>T error probability (~tenths of a percent, higher on this degraded read) yields expected erroneous singletons ~0.2-0.3, and observing exactly 1 has probability ~0.2. The likelihoods are comparable, so the decision rests on priors plus read-quality evidence - and that evidence (BQ 22 << ref 40.7; NM=3; MQ 53 < 60; single strand; 22bp from end inside the 30bp flag zone; 1 fragment) all characterizes a degraded singleton read.\n\nStep 7 - Verdict: a singleton alt whose only read shows multiple mildly degraded features, with no molecular independence, is more parsimoniously a random sequencing/mapping error than a true subclonal SNV. I call ARTIFACT with p_real ~0.25 and medium confidence (at n=1 discrimination is inherently limited).",
+ "verdict_object": {
+  "variant_id": "VAR0163",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support = 1/51 reads (VAF 0.0196)",
+   "alt base quality = 22 vs ref mean 40.7",
+   "alt read NM = 3 (elevated mismatch burden)",
+   "alt observed on one strand only: 1 fwd / 0 rev",
+   "alt from 1 distinct fragment start; normal 0/54 alt"
+  ],
+  "justification": "Tumor: 1 of 51 reads supports T (VAF 0.0196); normal: 0 of 54, so no germline/shared signal. But the sole alt read is unconvincing: BQ 22 vs ref mean 40.7, MQ 53 vs ref 60, NM=3 total mismatches, 22bp from the read end (SOP 30bp flag zone), and seen on one strand only (1 fwd/0 rev) - compatible with a single-strand C>T error/deamination artifact. Support comes from 1 distinct fragment start, so no independent molecular confirmation. At n=1, absence of strand bias or clipping is uninformative, not reassuring. A Q22 call (~0.6% nominal error) on an already-mismatched (NM=3) read most plausibly is a random sequencing error, not a true subclonal SNV.",
+  "key_features": {
+   "tumor_depth_primary": 51,
+   "tumor_ref_reads": 50,
+   "tumor_alt_reads": 1,
+   "tumor_VAF": 0.0196,
+   "tumor_alt_strand_fwd_rev": "1/0",
+   "tumor_ref_strand_fwd_rev": "28/22",
+   "strand_bias_fisher_p": 1.0,
+   "alt_base_quality": 22,
+   "ref_base_quality_mean": 40.7,
+   "alt_mapping_quality": 53,
+   "ref_mapping_quality_mean": 59.6,
+   "alt_NM_mismatches": 3,
+   "alt_dist_to_read_end_bp": 22,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_distinct_fragment_starts": 1,
+   "alt_softclip_len": 0,
+   "alt_duplicate_reads": 0,
+   "normal_depth_primary": 54,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

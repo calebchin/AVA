@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "STEP 1 - Support level: Tumor alt = 2/62 reads (VAF 0.0323); normal alt = 1/58 (VAF 0.0172). A true somatic SNV should be ~0% in the matched normal; a germline variant should be ~50% with high base quality. Neither pattern fits: we have a trickle of alt bases in BOTH samples. STEP 2 - Base quality fingerprint (most decisive feature): every alt base observed has BQ=11 (tumor n=2 mean/median/min/max all =11; normal n=1 BQ=11; all flagged BQ<20), while ref bases average 39.5 (median 42). Q11 implies ~8% per-base error, i.e., roughly a 2-3% per-read chance of specifically miscalling A as G. Across ~120 reads at this locus that predicts ~2-4 Q11 A>G miscalls - exactly the 2 tumor + 1 normal observations seen. No alt observation carries the high BQ a real variant-supporting base would have. STEP 3 - Strand: ref reads are strand-balanced (tumor 24 fwd/36 rev; normal 23/34), yet ALL three alt observations are forward-strand (tumor 2/0, normal 1/0). If miscalls were strand-symmetric, P(3/3 forward)~0.125; formal Fisher p=0.17 is not significant at n=2, but the direction suggests a strand-tilted error process rather than genuine duplex-supported allele. STEP 4 - Read position: alt bases sit 15 and 20 bp from the nearest read end - not end-clustered under the strict 5 bp rule, but both within the outer 30 bp, consistent with quality decay toward read ends. STEP 5 - Read noise: the two tumor alt reads carry NM=5 and NM=3 (mean 4) in a locus where nothing else flags misalignment; the Q11 G call inside an already-noisy read (NM=5, start 130438440) is plausibly one of its errors. Soft clips = 0. STEP 6 - Mapping/PCR integrity: all reads MQ=60, no MQ0, no duplicates, secondary/supplementary=0, proper pairs, 2 distinct fragment starts in tumor - so misalignment and duplicate-stacked fragments are excluded. But these favorable features speak to mapping cleanliness, not base-call accuracy; they cannot rescue Q11 alt bases. STEP 7 - Normal evidence: the normal alt read shares the same artifact fingerprint (forward strand, BQ=11), so the allele is NOT 'essentially absent in the normal'; tumor-in-normal DNA leakage would not confine itself to BQ11 calls, whereas a recurrent context/strand-specific miscall would. STEP 8 - Integration: at 2 alt reads the absence of dramatic artifact signatures would not be positive evidence anyway; here the signatures are present and concordant (low BQ on 3/3 alt observations, normal presence, strand skew, noisy alt read). Residual chance of a true low-VAF allele: small. Conclusion: sequencing-error artifact at the random-error floor, not a real somatic SNV.",
+ "verdict_object": {
+  "variant_id": "VAR0240",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt BQ=11 in 2/2 alt reads vs ref median BQ=42",
+   "normal also shows alt at BQ=11 (1/58 reads, VAF=0.0172)",
+   "tumor alt = 2/62 reads (VAF=0.0323), near the expected Q11 miscall floor",
+   "all 3 alt observations forward-strand vs ref 24/36 split (Fisher p=0.1719)",
+   "one tumor alt read carries NM=5 mismatches"
+  ],
+  "justification": "Only 2/62 tumor reads support G (VAF 0.0323), and both alt bases are BQ=11 while 60 ref bases average 39.5 - every alt observation sits in the machine's noise range. The normal likewise shows 1/58 alt at BQ=11, so the allele is not absent in normal; ~120 reads at Q11 predict ~2-3 A>G miscalls, matching what is seen. All three alt observations are forward-strand against a 24/36 ref split, and one alt read carries NM=5. MQ=60 everywhere, no soft clips, 2 distinct fragment starts: mapping is clean, so this is base-level noise, not misalignment - a recurrent low-quality, strand-tilted miscall present in both samples.",
+  "key_features": {
+   "tumor_depth": 62,
+   "tumor_alt_reads": 2,
+   "tumor_VAF": 0.0323,
+   "tumor_alt_BQ_mean": 11,
+   "tumor_alt_BQ_all_lt20": 2,
+   "tumor_ref_BQ_median": 42,
+   "tumor_alt_fwd_rev": "2/0",
+   "tumor_strand_bias_Fisher_p": 0.1719,
+   "tumor_alt_dist_to_end_min": 15,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_NM_max": 5,
+   "tumor_alt_softclip_max": 0,
+   "tumor_alt_distinct_fragment_starts": 2,
+   "tumor_alt_MQ": 60,
+   "tumor_duplicates_secondary_supplementary": 0,
+   "normal_depth": 58,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0172,
+   "normal_alt_BQ": 11,
+   "normal_alt_fwd_rev": "1/0",
+   "normal_alt_NM": 2,
+   "alt_BQ11_observations_total": 3,
+   "expected_AtoG_Q11_miscalls_over_120_reads": "2-3"
+  }
+ }
+}

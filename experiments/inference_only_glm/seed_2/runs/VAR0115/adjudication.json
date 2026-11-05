@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "STEP 1 - Quantify the candidate. Tumor: 8/68 primary reads support T>A (VAF=0.1176), all 8 alt reads listed, ref=60, no other-base/del evidence. Normal: 1/63 (VAF=0.0159). A germline heterozygote would show ~50% VAF in BOTH samples; 12% vs 1.6% is incompatible with germline, so the question is real low-VAF somatic vs a recurrent technical artifact (mapping error, duplicate/PCR stack, or context-specific sequencing error).\n\nSTEP 2 - Artifact-signature scan of the 8 tumor alt reads.\n(a) Strand: alt 5 fwd / 3 rev vs ref 35/25, Fisher p=1 - no strand bias; damage-type artifacts (FFPE deamination, oxidative damage) typically show strand asymmetry and characteristic classes (C>T, C>A); a balanced 5/3 split on an T>A change does not fit those.\n(b) Base quality: alt BQ mean 40.12, median 42, min 32, zero reads with BQ<20 - all 8 alt calls are high-confidence base calls, unlike random sequencing noise which concentrates at low BQ.\n(c) Mapping quality: this is the one real caveat. Alt MQ mean 25.12, median 27, 3/8 reads at MQ<20 (two MQ=9, one MQ=15) vs ref median 60. However: (i) alt MQ0=0 - no outright mismapped reads; (ii) the locus itself is only moderately mappable (normal ref MQ mean 47.56, median 49; tumor ref mean 53.42, so many REF reads also fall below 60); (iii) NM on alt reads is 1-2 (mean 1.25) and only 1 read is soft-clipped (5bp). If the alt reads were mismapped paralogs, we would expect elevated NM and clipping; instead 6/8 alt reads differ from reference ONLY at the variant (NM=1). Low MAPQ here reads as regional mappability discount, not read-level misalignment.\n(d) Read position: 5/8 alt bases within 30bp of a read end (SOP threshold) and 1 read at distance 0. For ~100-150bp reads, random placement gives ~40% within 30bp; with n=8, 5/8 is within binomial expectation (P(X>=5; n=8, p~0.4) ~0.17), so this is NOT significant end-clustering. The distance-0 read (BQ=32, MQ=60) is individually the weakest alt read; the other 7 are mid-read, BQ=42, NM<=2.\n(e) Fragment independence: 8/8 alt reads from distinct start positions (55767406...55767454, spread over ~48bp; variant falls at varied offsets 0-48, not one cycle/position), proper-pair=8, duplicate=0, secondary/supplementary=0. This excludes the classic duplicate-stack/PCR-artifact explanation, which would collapsesalt support to 1-2 fragments.\n\nSTEP 3 - Normal comparison and background modeling. The normal's single alt read (strand +, BQ=42, MQ=27, NM=1, end-dist=21) has the same signature family as tumor alt reads, so it could be the same low-level local noise rather than the somatic allele. Model the null: if the per-read alt rate were homogeneous across samples (rate ~1.6-3% from the normal itself), the probability of seeing >=8 alt reads in 68 tumor reads is ~1e-5 to ~1e-3; a 2x2 tumor-vs-normal comparison (8/68 vs 1/63) gives an enrichment of ~7x at Fisher-style p ~0.03-0.05. Tumor-in-normal contamination is also implausible: to yield 1.6% normal VAF at an 11.8% tumor VAF the normal would need ~13% tumor DNA.\n\nSTEP 4 - Integration. Positive evidence: 8 independent fragments, both strands, zero strand bias (p=1), high BQ (median 42, min 32), NM mostly 1 (no hidden linked mismatches), minimal soft-clip, and ~7x enrichment over the normal's background at similar depth (68 vs 63). Negative evidence: alt MQ depressed (mean 25 vs ref median 60, 3/8 <20), 5/8 within 30bp of an end, one variant at read end, one alt read in the normal. The negative features are individually weak (no MQ0, non-significant end clustering, NM/clip clean) and at n=8 each has limited statistical weight, while the fragment-level and sample-level enrichment evidence is the more powerful discriminator.\n\nSTEP 5 - Verdict. Real subclonal somatic SNV (VAF ~12%), with residual uncertainty for mapping noise in a modestly mappable region; p_real ~0.72, medium confidence (alt count is modest, so caveats keep this from high).",
+ "verdict_object": {
+  "variant_id": "VAR0115",
+  "verdict": "real",
+  "p_real": 0.72,
+  "confidence": "medium",
+  "decisive_features": [
+   "8/8 alt reads from distinct fragment start positions, duplicate=0 (no PCR/duplicate stack)",
+   "alt strand 5 fwd / 3 rev, strand-bias Fisher p=1 (no strand bias)",
+   "tumor alt 8/68 (VAF 0.1176) vs normal alt 1/63 (VAF 0.0159): ~7x enrichment at similar depth",
+   "alt BQ median 42, min 32; zero alt reads with BQ<20; alt NM mean 1.25 (max 2)",
+   "caveat: 3/8 alt reads MQ<20 (9, 9, 15) vs ref MQ median 60, and 5/8 alt bases within 30bp of a read end (1 at distance 0)"
+  ],
+  "justification": "IGV-style read: 8 alt reads on both strands (5/3, Fisher p=1), every one from a distinct fragment start (8/8, duplicate=0), strong base qualities (median 42, min 32), NM mean 1.25 so most alt reads mismatch reference only at the variant, and only one 5bp soft-clip - no duplicate-stack, strand, or misalignment signature. Tumor support 8/68 (11.8%) is ~7x the normal background (1/63, 1.6%) at similar depth; germline would be ~50% in both. Caveats tempering confidence: 3/8 alt reads map at MQ 9-15 vs ref median 60 (though no MQ0, NM is clean, and locus-wide MQ is reduced, e.g. normal ref median 49), 5/8 alt bases lie within 30bp of a read end (one at distance 0), and one normal read shares the alt signature. Net: real subclonal somatic SNV with mapping-noise caveats.",
+  "key_features": {
+   "tumor_depth": 68,
+   "tumor_alt_reads": 8,
+   "tumor_vaf": 0.1176,
+   "alt_reads_fwd_rev": "5/3",
+   "strand_bias_fisher_p": 1.0,
+   "alt_bq_mean": 40.12,
+   "alt_bq_median": 42,
+   "alt_bq_min": 32,
+   "alt_bq_lt20_count": 0,
+   "alt_mq_mean": 25.12,
+   "alt_mq_median": 27,
+   "alt_mq_min": 9,
+   "alt_mq0_count": 0,
+   "alt_mq_lt20_count": 3,
+   "ref_mq_median_tumor": 60,
+   "normal_ref_mq_mean": 47.56,
+   "normal_ref_mq_median": 49,
+   "alt_dist_end_mean": 23.62,
+   "alt_dist_end_min": 0,
+   "alt_within5bp_end_frac": 0.125,
+   "alt_within30bp_end_frac": 0.625,
+   "alt_nm_mean": 1.25,
+   "alt_nm_max": 2,
+   "alt_softclipped_reads": 1,
+   "alt_softclip_max_bp": 5,
+   "distinct_alt_fragment_starts": 8,
+   "distinct_start_frac": 1.0,
+   "duplicate_reads": 0,
+   "secondary_supplementary_reads": 0,
+   "normal_depth": 63,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0159,
+   "tumor_to_normal_alt_ratio": 8.0,
+   "normal_alt_read_mq": 27
+  }
+ }
+}

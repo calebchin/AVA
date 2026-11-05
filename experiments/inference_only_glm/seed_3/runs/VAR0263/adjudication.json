@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1 - Quantify support: Tumor depth 49, ref 44, alt 5, VAF 0.102. This is a very low-count candidate; per the task guidance, weakly supported alt evidence must be judged strictly, and any positive artifact signature carries heavy weight. Normal depth 25 with alt=0: a true germline heterozygous variant would show ~12/25 alt reads, so germline/shared origin is excluded. However, absence in the normal cannot distinguish a true somatic variant from a tumor-library-specific artifact.\n\nStep 2 - Strand breakdown: The reference pileup itself is strand-skewed toward forward reads (ref 35 fwd / 9 rev). Despite that, all 5 alt reads are reverse strand (alt 0 fwd / 5 rev), Fisher strand-bias p=0.00105. If alt reads reflected the site's strand composition (~20% reverse), the chance of 5/5 reverse is ~1e-3 or less. This is total, orientation-specific strand bias - a canonical artifact signature.\n\nStep 3 - Read-end proximity: The 5 alt bases sit 5, 9, 12, 16, 25 bp from the nearest read end; 1/5 within the strict 5 bp threshold and 5/5 (frac=1.0) within the SOP 30 bp threshold. All five alt reads are reverse-strand with start positions 90695049-90695067 (an 18 bp window), so the variant lands in the terminal 5-25 bases of every alt read, approached from the same side. This is systematic position/end clustering, exactly the geometry of terminal misalignment or context-specific sequencing errors.\n\nStep 4 - Mapping quality: Alt MQ mean 36.6 / median 39 / min 18 vs ref MQ mean 46.18 / median 50 / min 1. One alt read has MQ=18 (<20), none MQ0. The alt reads are systematically the worst-mapping reads at this locus (plus ref MQ min=1 shows some local mappability noise), consistent with alignment ambiguity in this region.\n\nStep 5 - Mismatch and clip burden: Alt NM 1-2 (mean 1.4), i.e., 2/5 alt reads carry an extra mismatch beyond the allele; no soft clips, no deletions/skips, 0 other bases. So no gross misalignment, but the mild extra-mismatch burden reinforces a low-level sequence-context error rather than a clean variant.\n\nStep 6 - Fragment independence: 5 distinct fragment start positions (frac 1.0), no duplicates/secondary/supplementary; only 2/5 flagged proper pair. This rules out a duplicate-stack artifact, but a systematic per-orientation/position error affects independent molecules, so distinct starts do not rescue the call.\n\nStep 7 - Base quality: Alt BQ uniformly 42. Important caveat: alignment-induced context errors typically carry high base qualities, so perfect BQ is not exculpatory when strand, position, and MQ all point the other way.\n\nStep 8 - Integration: Pro-artifact: total strand bias (0/5, p=0.00105), 100% of alt bases within 30 bp of a read end (one at 5 bp), alt MQ deficit (36.6 vs 46.2, one MQ=18), extra mismatch in 2/5 reads, terminal reverse-read geometry. Pro-real: BQ=42 on all alts, 5 distinct fragments, no soft clips, normal alt 0/25. The pro-real features mostly exclude specific artifact mechanisms (PCR duplicates, germline) rather than affirm realness; a real subclonal variant would have had to land on the minority strand 5/5 times (p ~1e-3). The concordant artifact pattern far outweighs the mitigants at n=5 and VAF 0.102.\n\nConclusion: TECHNICAL ARTIFACT (orientation- and end-specific misalignment/context error). Doubt remains because counts are tiny and BQ/fragment metrics are clean, so confidence is medium rather than high, and p_real is low but not near zero.",
+ "verdict_object": {
+  "variant_id": "VAR0263",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand bias: 0 fwd / 5 rev (Fisher p=0.00105)",
+   "5/5 alt bases within 30bp of read end (dist 5-25bp; one at 5bp; strict within-5bp frac=0.2)",
+   "alt MQ mean 36.6 vs ref 46.2, with one alt MQ=18 (<20)",
+   "2/5 alt reads carry an extra mismatch (NM=2; NM mean 1.4)",
+   "all 5 alt reads reverse-strand, starts clustered in an 18bp window (90695049-90695067), proper-pair only 2/5"
+  ],
+  "justification": "Five alt reads are all reverse-strand (0 fwd / 5 rev, Fisher p=0.00105) against a 35F/9R reference pileup - the classic shape of an orientation-specific artifact. Every alt base lies within 30 bp of a read end (5-25 bp; one at 5 bp) = SOP end-clustering. Alt reads map worse than ref (MQ mean 36.6 vs 46.2; one MQ=18) and 2/5 carry an extra mismatch (NM=2). Mitigants - uniform BQ=42, 5 distinct fragment starts, no soft clips, normal alt 0/25 - exclude a duplicate stack and germline sharing, but not a tumor-library context/misalignment error; high BQ is expected for alignment errors. At n=5 (VAF 0.102), the concordant strand + end + MQ pattern outweighs the clean base qualities. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 49,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.102,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 5,
+   "strand_bias_fisher_p": 0.00105,
+   "ref_strand_fwd": 35,
+   "ref_strand_rev": 9,
+   "alt_bq_mean": 42,
+   "alt_bq_min": 42,
+   "alt_mq_mean": 36.6,
+   "alt_mq_median": 39,
+   "alt_mq_min": 18,
+   "alt_mq_lt20_count": 1,
+   "alt_mq0_count": 0,
+   "ref_mq_mean": 46.18,
+   "alt_dist_to_end_min": 5,
+   "alt_dist_to_end_max": 25,
+   "alt_within5bp_frac": 0.2,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 1.4,
+   "alt_nm_max": 2,
+   "alt_reads_with_extra_mismatch": 2,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 5,
+   "alt_duplicate_count": 0,
+   "alt_proper_pair_count": 2,
+   "normal_depth": 25,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

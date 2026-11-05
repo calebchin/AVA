@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP-BY-STEP ADJUDICATION\n\n1) Claim under test: a low-VAF (8/167 = 4.79%) tumor-only G>A. The normal shows 0/53 alt, so germline/shared signal is essentially excluded (a germline het would show ~25 alt reads in 53). The real question is subclonal-somatic vs technical artifact.\n\n2) Strand composition of alt support: alt = 0 forward / 8 reverse, while ref reads split almost evenly (75 fwd / 84 rev). A real, strand-neutral variant at ~5% VAF would be expected to place roughly half of its alt reads on each strand; observing 8/8 on one strand has chance probability ~2^-7 = 0.0078, matching the reported Fisher p=0.00869. This is a classic, strong strand-bias artifact signature. It is only 8 reads, so 'bad luck' is possible (0.8%), but it is the single most alarming feature in the report.\n\n3) Position-within-read: alt base distances to nearest read end are 2, 6, 7, 7, 21, 24, 29, 30 (mean 15.75, median 14). Four of eight alt bases lie within 7bp of a read end, one within the strict 5bp cutoff (dist=2), and 8/8 fall within the 30bp SOP cutoff (frac=1.00). Even allowing that short reads inflate this, the distribution is strongly end-skewed for the alt bases specifically. Combined with step 2, the bias is directional on TWO axes at once: strand AND terminal position \u2014 the joint signature of a strand-specific, end-localized error process, not of random per-base misreads.\n\n4) Independence check: 8 alt reads come from 8 distinct fragment start positions (frac=1), with 0 duplicates and 0 secondary/supplementary. This rules out a duplicate/optical stack and means 8 independent molecules were sequenced. Random per-base sequencing error across 8 independent fragments is implausible (BQ 27-37 implies ~10^-3 per-base error); therefore the alt observation can only be explained by either (a) a true allele present on these molecules or (b) a systematic, context/position-dependent error \u2014 and steps 2-3 argue the systematic-error geometry (one strand, near ends).\n\n5) Base quality: alt BQ mean 29.4 / median 32 vs ref mean 39.3 / median 42. Median 32 is individually acceptable, but the mean is dragged down by one read at BQ=11 (the only alt read with BQ<20), and the systematic end-proximity pattern in step 3 is exactly the setting where BQ under-calls terminal errors even after recalibration. Mild negative.\n\n6) Mapping quality: alt MQ 27-52 (median 40), MQ0=0, MQ<20=0; no soft clips on any alt read; all proper pairs. This argues AGAINST chimeric/paralog misalignment as the artifact mechanism, but it does NOT rescue the variant: strand-restricted terminal substitution errors (the geometry in steps 2-3) do not require low MQ or soft clipping. The near-absence of coarse misalignment signs is expected for this artifact class.\n\n7) Mismatch burden: alt reads carry NM 1-4, mean 2.5; 4/8 reads have NM>=3 and two reads show NM=4. Without a ref-read NM baseline this is suggestive rather than decisive, but a noisier alt-read population is consistent with reads spanning a terminal/error-prone context.\n\n8) Other bases/del:splits: 0 elsewhere \u2014 the artifact is clean and single-allele, typical of a reproducible strand/context error (e.g., strand-confined damage or context error) rather than random noise.\n\n9) What the normal adds: 0/53 alt excludes germline, but the normal carries no power to detect a true ~5% VAF artifact-source signal (it is not an artifact-suppression test), and its depth (53) is low. So 'normal is clean' is consistent with BOTH hypotheses and gives little positive lift to 'real'.\n\n10) Integration and weighting: The 'real-somatic' column has only absence-of-gross-artifact features (distinct fragments, no clipping, decent MQ, median BQ 32) \u2014 and the brief itself warns that at n=8 alt reads, absence of artifact signatures is not positive evidence. The 'artifact' column has coherent, directional, quantitative signals: complete strand bias (0/8 fwd, p=0.00869), end-shifted alt bases (4/8 within 7bp of an end, 1 at 2bp, 8/8 within 30bp), depressed BQ (mean 29.4, one read at 11), and elevated NM (mean 2.5, max 4). The two-axis (strand + position) concentration is the parsimonious explanation covering ALL observations; a true subclone would need two independent coincidences (all-reverse strand draw AND end-skewed placement) plus the BQ/NM oddities.\n\n11) Residual doubt: with only 8 alt reads at 4.8% VAF, a genuine tiny subclone is not impossible, and one alt read (BQ=37, MQ=52, NM=1) looks genuinely clean. This holds p_real above zero, but well below 0.5.\n\nCONCLUSION: artifact, strand-restricted/terminal sequencing error. p_real ~0.15, medium confidence (limited alt count prevents high confidence).",
+ "verdict_object": {
+  "variant_id": "VAR0255",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "Alt reads 0 forward / 8 reverse; Fisher strand-bias p=0.00869 (ref splits 75/84)",
+   "Alt base-to-end distances 2,6,7,7,21,24,29,30: 4/8 within 7bp, 1 within strict 5bp",
+   "8/8 alt bases within 30bp of a read end (SOP frac=1.00), mean 15.75",
+   "Alt BQ mean 29.4 vs ref 39.3; one alt read at BQ=11",
+   "Alt NM mean 2.5 (max 4); 4/8 alt reads NM>=3 with no soft-clip/MQ explanation"
+  ],
+  "justification": "All 8 alt reads are reverse-strand (0 forward) against a balanced ref 75/84 \u2014 Fisher p=0.00869, a classic strand-bias artifact signal. Alt bases sit at read termini: distances 2-30 (median 14), one within the strict 5bp cutoff, 8/8 within the 30bp SOP cutoff. Alt BQ is depressed (mean 29.4 vs ref 39.3; one read at BQ=11) and NM is elevated (mean 2.5, max 4; 4/8 reads >=3). Non-directional checks look clean (MQ 27-52, no MQ0, no soft clips, 8 distinct fragments, 0 duplicates) and the normal shows 0/53 alt, excluding germline \u2014 but the strand-confined, end-shifted, noisier alt pileup at 4.8% VAF is the signature of a strand-specific terminal sequencing error, not a true somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 167,
+   "tumor_alt_reads": 8,
+   "tumor_VAF": 0.0479,
+   "alt_reads_forward": 0,
+   "alt_reads_reverse": 8,
+   "ref_reads_forward_reverse": "75/84",
+   "strand_bias_Fisher_p": 0.00869,
+   "alt_BQ_mean": 29.38,
+   "alt_BQ_median": 32,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_mean": 39.3,
+   "alt_MQ_mean": 39.88,
+   "alt_MQ_median": 40,
+   "alt_MQ_min": 27,
+   "alt_MQ0": 0,
+   "alt_end_dist_mean": 15.75,
+   "alt_end_dist_median": 14,
+   "alt_end_dist_min": 2,
+   "alt_within5bp_frac": 0.125,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 2.5,
+   "alt_NM_max": 4,
+   "alt_reads_NM_ge3": 4,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 8,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 53,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

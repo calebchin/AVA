@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 0 - Framing: blind adjudication of chr2:240185712 A>G from pileup stats only. Tumor: 79x, 6 alt reads, VAF 7.59%. Normal: 56x, 1 alt read, VAF 1.79%. The choice is between a genuine ~7.6% subclonal somatic SNV and a recurring technical/strand-restricted error; germline/shared signal must also be excluded.\n\nSTEP 1 - Normal scan: the only normal alt read is forward-strand, BQ=11 (Q11 ~ 8% per-base error probability - noise-level), alt base 6bp from the read end, NM=1, own distinct start. One such read at 56x is fully consistent with a random miscall, so the normal counts as 'alt effectively absent' - no germline/shared claim possible. Important nuance: that lone normal read carries the SAME qualitative signature as the tumor alt reads (forward strand, end-proximal, low BQ), which is what a shared low-level per-base systematic error looks like at low rate.\n\nSTEP 2 - Tumor support structure (pro-real side): 6 alt reads from 6 distinct start positions; duplicates=0; secondary/supplementary=0; soft-clipped alt reads=0; NM mean 1.667, max 3. This excludes the two coarsest artifact mechanisms - a duplicate/duplicate-stack false positive and a clip/misalignment-driven false positive - and the mismatch burden is mild, not misalignment-like. This is the strongest evidence FOR real.\n\nSTEP 3 - Per-read quality (anti-real side): alt BQ {27,32,32,11,22,27}: mean 25.2, median 27, vs ref mean 37.1, median 42 - the alt calls run ~12 phred below the local baseline and one alt base is BQ=11. Alt MQ {60,60,54,60,29,3}: mean 44.3 vs ref mean 55.8; one alt read at MQ=3 and one at MQ=29. The locus itself has some mapping noise (ref MQ min=2), so one mediocre alt read is not damning by itself, but an MQ=3 alt read is essentially non-informative.\n\nSTEP 4 - Strand structure (decisive detail): alt is 5 fwd / 1 rev, Fisher p=0.079 - nominally not significant. BUT the only reverse-strand alt read IS the MQ=3, NM=2 read. Discount that junk read and credible support is forward-strand only (effectively 5+/0-, recomputed one-sided p ~ 0.05-0.08). The ref strand split is 29/44, roughly balanced with a slight reverse excess - the opposite of what the alt shows - so strand balance fails once the non-informative read is removed. Forward-restricted A>G is also the classic footprint of a strand-specific substitution error/damage mode (A-tpl deamination reads as G), though that is interpretive, not proven here.\n\nSTEP 5 - Position within read: all 6 alt bases fall within 30bp of a read end (SOP frac=1.0); 2/6 are within 5bp (both exactly 3bp); mean 11, median 9.5 - everything sits in the outer 3-28bp of reads. Caveat: implied read lengths look short (~60-73bp), so the within-30bp metric may be near-automatic and weakly informative; the load-bearing facts are the 2/6 at <=5bp and the overall end-hugging. The depressed alt BQ co-linear with end placement means the alt evidence is concentrated in exactly the read zone where per-base error rates peak.\n\nSTEP 6 - Error-floor math: ordinary random sequencing error cannot explain 6 alt reads at this site (even with end-inflated error rates, expected alt reads from chance is well under 2 among these end-proximal placements). So the signal is real and recurring - the binary question is whether the recurrence is a systematic (strand/position-restricted) error or a true subclonal clone.\n\nSTEP 7 - Model discrimination: a real clone predicts (i) strand split mirroring ref, (ii) BQ/MQ distributions like ref, (iii) alt positions spread like general coverage. We observe the opposite on (i) and (ii) and are end-hugging on (iii) (partially untestable without ref-position stats, and n=6 inflates surprises). The systematic-error model explains forward skew, end-proximity, quality degradation, the junk reverse read, and the normal's single forward/near-end/BQ11 read all at once. Net: systematic error is the better fit.\n\nSTEP 8 - Residual doubt that keeps p_real > 0: 6 independent fragments, zero soft-clip/duplicate/secondary burden, nominally NS strand-bias p, mild NM (max 3). This is not a garbage MQ0/clip artifact; a genuine low-VAF variant with unlucky read placement remains possible.\n\nSTEP 9 - Apply the stated caution: at this very low alt-read count (6), absence of artifact signatures would not have validated the variant - and here artifact signatures are partially PRESENT (effective forward-only support once the MQ3 read is discounted, 2/6 at <=3bp from read end, one BQ=11 and one MQ=3 alt read). Low-count status cuts further against real, since the affirmative real-somatic markers (balanced strands, ref-like BQ/MQ, positional spread) are missing or subverted.\n\nCONCLUSION: artifact-leaning. Verdict = artifact, p_real ~ 0.30, confidence medium - a genuine but poorly supported read-level call, with the forward-only credible support, end-hugging alt placement, degraded alt BQ/MQ, and the normal's mirror-image noise read driving the call.",
+ "verdict_object": {
+  "variant_id": "VAR0290",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 5 fwd / 1 rev, and the lone reverse alt read has MQ=3 (credible support effectively forward-only)",
+   "2/6 alt reads have the alt base exactly 3bp from read end; 6/6 within 30bp",
+   "alt BQ mean 25.2 vs ref 37.1, with one alt base at BQ=11",
+   "alt MQ mean 44.3 vs ref 55.8, with one alt read MQ=3 and one MQ=29",
+   "normal's single alt read shares the same signature: forward strand, BQ=11, 6bp from read end"
+  ],
+  "justification": "Only 6 tumor alt reads (VAF 7.6%), and after discounting the sole reverse-strand read (MQ=3, NM=2), credible support is effectively forward-only - i.e., strand balance fails against a 29/44-balanced reference pileup. Alt bases hug read ends (2/6 at exactly 3bp; 6/6 within 30bp) with degraded metrics vs ref (BQ 25.2 vs 37.1 incl. one BQ=11; MQ 44.3 vs 55.8 incl. MQ=3 and MQ=29) - a typical end-restricted substitution-error pattern. The normal's lone alt read independently reproduces that signature (fwd, BQ=11, 6bp from end), favoring shared systematic error over somatic. Counterweights: 6 distinct fragment starts, no soft-clips/duplicates, Fisher p=0.079 - hence p_real stays well above 0, but below 0.5.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_alt_reads": 6,
+   "tumor_VAF": 0.0759,
+   "tumor_alt_fwd_rev": "5/1",
+   "strand_bias_fisher_p": 0.079,
+   "alt_BQ_mean": 25.17,
+   "ref_BQ_mean": 37.1,
+   "alt_BQ_min": 11,
+   "alt_BQ_lt20_reads": 1,
+   "alt_MQ_mean": 44.33,
+   "ref_MQ_mean": 55.77,
+   "alt_MQ_min": 3,
+   "alt_MQ_lt20_reads": 1,
+   "alt_reads_within5bp_of_end": 2,
+   "alt_reads_within30bp_of_end": 6,
+   "alt_NM_mean": 1.667,
+   "alt_NM_max": 3,
+   "alt_softclip_reads": 0,
+   "alt_distinct_start_positions": 6,
+   "alt_duplicates": 0,
+   "normal_depth": 56,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0179,
+   "normal_alt_BQ": 11,
+   "normal_alt_dist_to_end": 6
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1: Quantify the event. Tumor: 3 alt reads out of 124 (VAF 2.4%); normal: 0/49 alt. At n=3, background Illumina error alone (~0.5-1%/base) predicts roughly 0.6-1.2 error reads at this depth, so 3 reads is above pure random error, but far below what would make the call comfortable. Absence in the normal (0/49) is consistent with somatic and mildly against germline, but at a 2.4% VAF one read in 49 could easily be missed, so the normal check is weak evidence either way.\n\nStep 2: Mapping quality of alt reads. This is the strongest signal. Ref reads map cleanly (median MQ=60, mean 53.95). Alt reads map at MQ=22, 29, and 0 (mean 17); one of the three alt reads has MQ=0, meaning the aligner considers its placement non-unique. A true single-base substitution barely changes the alignment score, so genuine variant reads should still map ~60 just like ref reads. Three of three alt reads instead map poorly -> they likely come from a homologous/paralagous region or are otherwise misaligned, and the 'T>C' they carry may simply be reference sequence elsewhere. This is the classic mis-mapping artifact signature read by a reviewer in IGV.\n\nStep 3: Mismatch burden. Alt reads carry NM=2-4 (mean 3) with no soft clips. Extra mismatches on every alt read, combined with the degraded MQ, reinforces that these reads are not confidently placed at this locus rather than carrying one clean candidate base.\n\nStep 4: Strand composition. All 3 alt reads are forward-strand (3 fwd / 0 rev) while ref is 63/58. The Fisher p=0.247 is not significant, but with n=3 the test has almost no power; the extreme 3/0 pattern still supports a systematic (strand- or fragment-specific) origin rather than random base errors.\n\nStep 5: Mitigating features. Base qualities are decent (alt mean 35.33, min 27, none <20, so not an obviously low-quality error); the alt base sits 10-27bp from read ends (0 within 5bp, so not end-clustering); the 3 alt reads come from 3 distinct fragment start positions (97951005/97951013/97951024) with no duplicates, secondary or supplementary records, so it is not a PCR-duplicate stack; soft-clip burden is zero. These features argue against the most crude artifacts, and IGV-style review would leave some doubt.\n\nStep 6: Integration. The mitigating features (distinct fragments, decent BQ, no end-clipping, absent in normal) show this is not a trivial duplicate/error artifact, but they do not offset the positive artifact signatures: uniformly degraded MQ on alt reads including one MQ0, elevated NM (2-4) on every alt read, and one-strand-only support. A real somatic SNV at this locus would almost certainly appear on alt reads that map at ~60 like the 121 ref reads. Per the guidance, at n=3 the absence of worse features cannot flip the judgment when clear misalignment signatures are present. Decision: technical artifact (mis-mapping / paralog), with residual uncertainty reflected in p_real well below 0.5 and medium confidence given the tiny alt count.",
+ "verdict_object": {
+  "variant_id": "VAR0338",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt mapping qualities 22/29/0 (mean 17) vs ref median MQ 60",
+   "1 of 3 alt reads has MQ=0 (non-unique placement)",
+   "alt NM 2-4 (mean 3) with zero soft clips -> misalignment burden",
+   "all 3 alt reads forward strand (3 fwd/0 rev; Fisher p=0.247 underpowered)",
+   "only 3/124 alt reads (VAF 2.4%); normal 0/49"
+  ],
+  "justification": "Only 3/124 alt reads (VAF 2.4%), all forward-strand (3/0; Fisher n=3 underpowered). Decisive: alt reads map at MQ 22/29/0 (mean 17) versus ref median 60 - one alt read is MQ0, i.e., non-uniquely placed. Alt NM=2-4 (mean 3) on every alt read indicates extra mismatches/misalignment, no soft clips. True single-base variant reads should retain high MQ like the 121 ref reads; instead all three alt reads are poorly placed - the classic paralog/mis-mapping artifact signature. Mitigants (decent alt BQ mean 35.3, 10-27bp from read ends, 3 distinct fragment starts, no duplicates, normal 0/49) argue against a duplicate/error stack but do not rescue misalignment. Verdict: technical artifact.",
+  "key_features": {
+   "tumor_depth_primary": 124,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 121,
+   "tumor_vaf": 0.0242,
+   "alt_strand_fwd_rev": "3/0",
+   "strand_bias_fisher_p": 0.247,
+   "alt_base_quality_mean": 35.33,
+   "alt_base_quality_min": 27,
+   "alt_reads_bq_below20": 0,
+   "alt_mapping_quality_mean": 17,
+   "alt_mapping_quality_median": 22,
+   "alt_mapping_quality_min_max": "0/29",
+   "alt_mq0_reads": 1,
+   "ref_mapping_quality_median": 60,
+   "alt_NM_mean": 3,
+   "alt_NM_range": "2-4",
+   "alt_softclip_total": 0,
+   "alt_dist_to_end_min": 10,
+   "alt_dist_to_end_within5bp_frac": 0.0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 49,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

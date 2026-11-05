@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - What the pileup shows.\nTUMOR: 33 primary reads, 29 ref-C, 4 alt-T, no other allele, VAF=0.1212. NORMAL: 60 reads, all ref, alt=0. The coarsest gates are therefore already informative: a germline/shared/contamination explanation is refuted by the allele being absent at 0/60 in the matched normal (60x, all ref bases mean BQ 40.4, all MQ 60).\n\nStep 2 - Eliminate the cheap artifact explanations.\n(a) Random sequencing/misincorporation error: the 4 alt observations sit on 4 DIFFERENT fragments (4 distinct start positions, frac=1; duplicate=0; secondary/supplementary=0), each with BQ 32-42. Independent molecules do not share the same base-call error; a BQ>=32 base errs at ~1e-3.2, and the joint probability across 4 independent fragments is negligible. Ruled out.\n(b) Duplicate/PCR stacking masquerading as support: excluded - 4 distinct fragment starts, 0 duplicate flags, all proper pairs.\n(c) Germline or shared signal: excluded by normal 0/60.\n\nStep 3 - Remaining systematic-artifact candidates.\n(d) Misalignment (C>T brought in by reads that truly belong elsewhere): ARGUES AGAINST - all 4 alt reads carry MQ 40-60 (alt MQ0=0, alt MQ<20=0), soft-clip length 0 on all four, zero clipped reads overall. ARGUES MILDLY FOR - NM is 4-6 on every alt read, and 2 of 4 alt reads sit at MQ=40 while ref reads average MQ 59.31 (median 60), so alt reads are slightly less confidently placed. No ref-read NM baseline is supplied, so I cannot distinguish 'locus with common nearby polymorphisms inflating NM on all reads' from 'the alt reads are the misplaced ones'; I weight this moderately, not decisively.\n(e) Strand-specific damage / orientation-bias artifact (classic for C>T): CONSISTENT WITH - all 4 alt reads on the forward strand while ref reads are balanced 14/15. NOT significant on its own: Fisher p=0.1081, and with n=4 a 4/0 split happens ~6-10% of the time by chance. Also, damage bases carry normal BQ, so BQ cannot discriminate this; however, quantitatively a deamination artifact would need ~12% of the molecules covering this single cytosine to be damaged - far above typical focal per-cytosine damage rates - making a 12% focal damage VAF implausible.\n\nStep 4 - Position bias.\nAll 4 alt bases fall within the outer 30bp of their reads (mean 16, median 15.5, min 9, max 24); none within the strict 5bp window. Two reads are only 9-10bp from an end, where error/misalignment risk rises - though BQ there is still 32-37 and there is no terminal clipping. Under a real variant with random read placement, the joint chance of 4/4 alt reads within 30bp of an end AND 4/0 strand is on the order of 0.3-1% (read-length dependent) - improbable but not vanishing. Importantly, these are correlated symptoms on the same 4 reads (one fragment-orientation/position pattern), not many independent anomalies. This, plus single-strand support and NM 4-6, is the strongest anti-real material in the file.\n\nStep 5 - Integration, honoring the low-count caution.\nThe instruction that 'absence of artifact signatures is not positive evidence at low alt counts' matters at n=4; here, however, there is actual positive evidence beyond absence of artifacts: 4 independent fragments with high BQ (32-42) and MQ (40-60), zero clipping, and complete absence from a 60x normal. Each systematic-artifact class also has its own quantitative strain: random error is impossible across independent BQ>=32 molecules; misalignment conflicts with MQ>=40 and zero soft-clips (leaving only elevated NM as a weak, unverifiable hint without a ref-NM baseline); focal 12% damage is chemically implausible. What remains against 'real' is a coherent but small-probability random draw (strand 4/0 + outer-30bp confinement at n=4, joint ~0.3-1%).\n\nStep 6 - Verdict.\nI judge the candidate more likely a genuine low-VAF subclonal somatic SNV than an artifact: the real hypothesis requires one moderately unlucky sampling/positionality draw, whereas every artifact mechanism strains against specific numbers in this report (fragment independence, BQ/MQ floors, zero clipping, clean normal). The margin is small and support is minimal (n=4, all one strand, all end-proximal), so I set p_real ~0.6 with low confidence and state the counterweights explicitly: 4/0 strand split (Fisher p=0.1081), alt_within_30bp frac=1.0 (min dist 9bp), alt NM 4-6.",
+ "verdict_object": {
+  "variant_id": "VAR0252",
+  "verdict": "real",
+  "p_real": 0.6,
+  "confidence": "low",
+  "decisive_features": [
+   "normal alt reads 0/60 (normal VAF = 0)",
+   "4 alt reads from 4 distinct fragment starts, duplicates = 0 (frac = 1)",
+   "alt BQ mean 37, min 32 (0 alt reads BQ<20)",
+   "alt MQ min 40, MQ0 = 0; soft-clipped alt reads = 0",
+   "all 4 alt reads forward strand vs ref 14/15 (Fisher p = 0.1081); alt_within_30bp frac = 1.0 (min 9bp)"
+  ],
+  "justification": "Thin support (4/33, VAF 0.12) but it clears the standard artifact gates: 4 alt reads on 4 distinct fragment starts (0 duplicates), BQ 32-42, MQ 40-60, zero soft-clips, and the allele is absent from the matched normal (0/60). A random base-call error cannot recur on 4 independent BQ>=32 molecules; germline is refuted by the normal; systematic misalignment is undermined by zero MQ0/MQ<20 and zero clipping. The real concerns: all 4 alt reads are forward-strand only (ref 14/15; Fisher p=0.108, nonsignificant) and all 4 fall in the outer 30bp of their reads (min 9bp), with elevated NM 4-6 and no ref-NM baseline. That joint bias is ~0.3-1% likely by chance, and each artifact alternative is quantitatively strained (12% focal damage implausible). Net lean real, low confidence at n=4.",
+  "key_features": {
+   "tumor_depth_primary": 33,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.1212,
+   "alt_strand_fwd_rev": "4/0",
+   "ref_strand_fwd_rev": "14/15",
+   "strand_bias_fisher_p": 0.1081,
+   "alt_bq_mean": 37,
+   "alt_bq_min": 32,
+   "alt_reads_bq_lt20": 0,
+   "alt_mq_mean": 48.75,
+   "alt_mq_min": 40,
+   "alt_mq0_reads": 0,
+   "alt_mq_lt20_reads": 0,
+   "alt_nm_mean": 5,
+   "alt_nm_range": "4-6",
+   "alt_softclip_len_mean": 0,
+   "alt_softclipped_reads": 0,
+   "alt_dist_to_end_mean": 16,
+   "alt_dist_to_end_min": 9,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 60,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

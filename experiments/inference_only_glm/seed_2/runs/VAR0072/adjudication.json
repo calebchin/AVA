@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 - Framing. Tumor: 67 primary reads, 64 ref C, 3 alt T, 0 other bases, VAF 4.48%. Normal: 36 reads, 0 alt, 2 'other-base' reads. With only 3 alt reads this sits squarely in the regime the guidance warns about: absence of artifact signatures is NOT positive evidence, and each alt read must individually survive scrutiny. The quality of the 3 supporting reads, not the depth, decides this call.\n\nStep 2 - Strand behavior. Alt = 3 forward / 0 reverse, while ref splits 23 fwd / 41 rev (~36% forward). If alt reads were strand-random, P(all 3 forward) ~ 0.36^3 ~ 0.047; the reported Fisher p=0.054 is borderline-nonsignificant but same direction. Alone, borderline; combined with the quality/position pattern below, it becomes a meaningful strand-bias signature.\n\nStep 3 - Alt base quality. Alt BQ: mean 14.67, median 11, values 11/11/22; 2 of 3 alt reads have BQ<20, vs ref median BQ 42 (mean 36.8). BQ=11 implies ~8% probability the base call itself is wrong (~1-in-12 odds per read). Two of the three alt calls are individually unreliable; only the BQ=22 read is a passable base call - and that read is flagged next.\n\nStep 4 - Position in read. Distances to nearest end: 6, 16, 20 (mean 14). None within the strict 5bp window - a genuine mitigator - but 3/3 fall within the 30bp SOP window (frac=1.0), and the two BQ=11 calls sit 6bp and 16bp from an end, exactly where quality collapses and context-dependent miscalls cluster. The BQ/position correlation is internally consistent with end-of-read error rather than a true allele.\n\nStep 5 - Misalignment. NM on alt reads: 1, 2, 5 (mean 2.67). The BQ=22 read also carries NM=5 and the lowest MQ (40 vs 60 on everything else), so its T call is discountable as possibly misaligned/damaged; the other two reads align cleanly (NM 1-2) but carry the weak BQ=11 bases. Soft-clip burden zero on all alt reads - a real mitigating feature.\n\nStep 6 - Molecule independence. Three alt reads from 3 distinct fragment start positions (6135259/6135267/6135285), proper pairs, 0 duplicates, 0 secondary/supplementary. This is not a duplicate stack - the strongest pro-real feature - but independent molecules can share systematic error modes (same strand, same end-region chemistry), so it does not rescue weak base calls.\n\nStep 7 - Normal comparison. Normal alt=0 in 36 reads: this discriminates somatic-vs-germline but not real-vs-artifact. Notably the normal has 2/36 reads (~5.6%) calling 'other' bases at this locus (ref BQ min 11), i.e., the site is measurably noisy even in the normal - supportive of a locally error-prone context.\n\nStep 8 - Quantitative sanity check. Per-read T-miscall odds at BQ=11 are ~0.08 x ~1/3 ~ 0.027; two such reads cost ~7e-4 even treating errors as independent, and sequencing errors are actually correlated (strand, cycle region, context), which is exactly the observed pattern: three forward-strand, end-adjacent (all within 30bp), low-quality, partly mismatched calls. For the real-variant story, the conjunction that must all be true is: a genuine ~4.5% VAF subclone whose 3 sampled reads are all forward-strand, 2/3 at BQ=11, all end-clustered, and whose best-quality member appears misaligned (NM=5, MQ=40). Every layer is independently improbable.\n\nStep 9 - Verdict. Pro-real: 3 distinct fragment starts, 0 soft clips, normal alt=0/36. Pro-artifact: 3/0 strand (p~0.05), 2/3 reads at BQ=11 vs ref median 42, 3/3 within 30bp of read end (min 6bp), NM=5/MQ=40 on one read, and a demonstrably noisy locus. The artifact signature is concordant across independent axes (strand x quality x position x alignment), outweighing the merely structural pro-real points. Call ARTIFACT, p_real=0.18, confidence medium (low read count makes any call soft, but the coherent low-quality pattern is fairly clear).",
+ "verdict_object": {
+  "variant_id": "VAR0072",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt n=3 reads, VAF 4.48%",
+   "alt strand 3/0 all forward (ref 23/41; Fisher p=0.054)",
+   "2/3 alt reads BQ=11 vs ref median BQ 42",
+   "3/3 alt reads within 30bp of read end (min 6bp)",
+   "one alt read NM=5 and MQ=40"
+  ],
+  "justification": "Only 3 alt reads (VAF 4.5%) and all show a coherent error pattern: 3/0 forward-strand (ref 23/41; Fisher p=0.054), two at BQ=11 (~8% per-base error) vs ref median 42, all three within 30bp of read ends (min 6bp), and one read NM=5/MQ=40. Per-base error odds at BQ=11 make C>T miscalls plausible; strand-restricted, end-adjacent, low-quality support is a classic systematic artifact, and with n=3 low soft-clip/dup burden is not exculpatory. The normal's 2/36 'other-base' reads also mark a noisy site. Three distinct starts and normal alt 0/36 are the only pro-real features and do not overcome the quality/strand/end concordance. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 67,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0448,
+   "alt_fwd_reads": 3,
+   "alt_rev_reads": 0,
+   "strand_bias_fisher_p": 0.05427,
+   "alt_BQ_mean": 14.67,
+   "alt_BQ_median": 11,
+   "alt_reads_BQ_lt20": 2,
+   "ref_BQ_median": 42,
+   "alt_MQ_min": 40,
+   "alt_MQ0": 0,
+   "alt_end_dist_min": 6,
+   "alt_end_dist_median": 16,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_max": 5,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 36,
+   "normal_alt_reads": 0,
+   "normal_other_base_reads": 2
+  }
+ }
+}

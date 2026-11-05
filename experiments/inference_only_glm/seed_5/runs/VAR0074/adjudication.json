@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1 - What the two samples say jointly. Tumor shows 13 alt reads at 103x (VAF 12.6%); matched normal shows 67x with ZERO alt reads. A germline heterozygote would put ~33 T reads in the normal; P(0/67 | 50% VAF) ~ 1e-20, so germline/shared is excluded. Any artifact story must therefore be tumor-specific (systematic context error, tumor-specific cross-mapping, or duplicate stack), not a general alignment failure - and the normal's ref reads map well (mean MQ 57.5), so the locus itself is mappable.\n\nStep 2 - Rule out duplicate/fragment artifacts. 13 alt reads come from 11 distinct fragment start positions (frac 0.846), only 1 duplicate flag, 0 secondary/supplementary. This is genuine independent molecule support, not a PCR stack. It also rules out a single-cycle systematic sequencer error: the alt base falls at many different read positions (distance-to-end 3-43, median 26), so the T is not tied to one read cycle.\n\nStep 3 - Base and alignment quality. Alt BQs are strong: median 42, 8/13 reads at BQ=42, only 1 read at BQ=11; ref median 42. No soft-clipped alt reads, no MQ0, no del/skip, no other-base noise. Against that: alt reads map visibly worse than ref (median 39 vs 60; MQ values 9, 15, 23, 29, 30, 36; 2 reads MQ<20) and carry mild excess mismatches (NM mean 1.69, 7/13 with NM>=2, max 4). A single clean SNV should not depress MAPQ, so this deficit needs an explanation: either cross-mapped reads from a similar locus, or alt reads from a haplotype carrying 1-3 linked nearby variants (which legitimately lowers MAPQ and raises NM while keeping unique placement - note no MQ0, no soft clips, no indel noise, which is what cross-mapping near a somatic rearrangement would typically leave behind).\n\nStep 4 - The main red flag: strand. 12/13 alt reads are forward (ref strand split 50/40), Fisher p=0.0136. A true ~50/50 split would yield >=12/13 on one strand only ~0.5-1% of the time; this is a genuine warning, not noise. However, cross-strand support is not absent - there is one reverse alt read (BQ 37, end-dist 33, MQ 23) - and the skew is borderline-moderate at n=13 rather than the near-absolute 1-strand pattern typical of strand-specific systematic errors.\n\nStep 5 - Integration and the low-count caveat. At 13 alt reads, absence of artifact signatures is not itself proof. But here the positive evidence is substantive, not just absent-negative: complete normal absence (0/67), 11 independent fragments, a core of ~8 reads with BQ=42 and mid-read placement (end-dist 14-33) and NM 1-2, and zero hallmarks of the classic artifact modes (no duplicate stack, no soft clips, no MQ0, no position clustering of the systematic-error kind, no normal support). The residual concerns - 12:1 strand skew, partial MQ/NM deficit, 3/13 reads within 5bp of an end (two of those being the weakest reads: BQ 11/end 4, BQ 37/MQ 15/NM 4) - plausibly reflect a few noisy reads plus small-sample strand luck, and are fully compatible with the linked-haplotype explanation. Net real-vs-artifact odds favor real, but the strand skew keeps this below high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0074",
+  "verdict": "real",
+  "p_real": 0.68,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0/67 reads (matched-normal VAF=0, excludes germline)",
+   "11 distinct alt-fragment starts among 13 alt reads (dup=1, not a duplicate stack)",
+   "8/13 alt reads at BQ=42; alt soft-clip count=0; alt MQ0=0",
+   "strand skew 12 fwd / 1 rev (Fisher p=0.01362) - the main artifact flag",
+   "alt MQ median 39 vs ref 60 (MQ 9 and 15 reads; NM up to 4) - partial mappability concern"
+  ],
+  "justification": "13 alt reads (12.6% VAF) with 0/67 alt in the normal: germline is impossible (~33 normal alt reads expected), so only somatic or tumor-specific artifact remains. Support spans 11 independent fragments, alt BQ median 42, alt bases at varied read positions (median 26bp from end), no soft clips, no MQ0 - incompatible with duplicate stacks, single-cycle systematic errors, or gross misalignment. Flags: 12/13 alt forward (p=0.0136) and alt MQ median 39 vs ref 60 with NM up to 4; these fit a haplotype carrying linked nearby variants, and lack of MQ0/soft-clip debris argues against cross-mapping. Net: real somatic SNV, moderated by strand skew.",
+  "key_features": {
+   "tumor_depth_primary": 103,
+   "tumor_alt_reads": 13,
+   "tumor_vaf": 0.1262,
+   "tumor_ref_reads": 90,
+   "normal_depth_primary": 67,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd_rev": "12/1",
+   "ref_strand_fwd_rev": "50/40",
+   "strand_bias_fisher_p": 0.01362,
+   "alt_bq_mean": 36.92,
+   "alt_bq_median": 42,
+   "alt_reads_bq_lt20": 1,
+   "alt_mq_mean": 36.77,
+   "alt_mq_median": 39,
+   "ref_mq_mean": 59.53,
+   "alt_reads_mq_lt20": 2,
+   "alt_mq0_reads": 0,
+   "alt_dist_to_end_median": 26,
+   "alt_within5bp_frac": 0.231,
+   "alt_within30bp_frac": 0.769,
+   "alt_nm_mean": 1.692,
+   "alt_nm_max": 4,
+   "alt_reads_softclipped": 0,
+   "alt_distinct_fragment_starts": 11,
+   "alt_fragment_frac": 0.846,
+   "duplicate_alt_reads": 1,
+   "secondary_supplementary_alt_reads": 0,
+   "other_base_reads": 0,
+   "del_skip_reads": 0
+  }
+ }
+}

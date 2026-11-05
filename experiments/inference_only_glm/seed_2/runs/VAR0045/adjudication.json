@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Quantify the alt support: tumor shows only 5 alt reads out of 95 (VAF 5.3%). This is near the short-read error floor, so per the guidance, neutral features (good MQ, no soft-clips, absence in normal) cannot carry the call; positive artifact signatures carry extra weight. Step 2 - Strand: all 5 alt reads are FORWARD (5/0), Fisher p=0.00752, while the local ref background is actually reverse-skewed (32 fwd/58 rev). A true ~5% VAF clone should sample both strands; all-forward support running opposite to the background strand skew is the canonical orientation/strand artifact pattern. Chance of a 5/0 split under the background is ~1%, which is suspicious but not alone decisive - so I checked for corroborating artifact signatures. Step 3 - Base quality: alt BQ mean 17.6, median 22, max 22, with 2/5 reads at BQ=11 (~8% per-base error probability); ref bases have median BQ 42. A true variant base inherits chemistry quality from its read position and should sit near ~40 here; alt bases at BQ 11-22 indicate error-prone bases. Step 4 - Position in read: distances to nearest read end are 12, 11, 11, 21, 28 (median 12). None within 5bp, but 5/5 (100%) within 30bp. The alt base is end-localized exactly where BQ decays - coherent with the low BQs and a classic end-of-read error zone; strict end-clustering alone would be weaker, but 100% within the SOP 30bp window skews artifact. Step 5 - Alignment: MQ 49-60 with no MQ0 and zero soft-clipping argue against a mapping artifact, so the mechanism is most consistent with a sequence-context/strand error rather than misalignment; still, one alt read has BQ=11, NM=5, MQ=49 - clearly low-quality support. Step 6 - Fragment support: 4 distinct starts among 5 alt reads (2 share start 95038085), no duplicate/secondary flags - not a duplicate stack, so ~4 independent observations of a strand-biased, end-localized, low-BQ error. Step 7 - Normal: 0/35 alt. This rules out germline/shared signal but does not distinguish a true subclonal somatic variant from a tumor-liberation-specific technical artifact. Step 8 - Integration: the pro-real column contains only neutral evidence (normal absence, decent MQ, fragment diversity, min end-distance 11bp); the anti-artifact column contains converging positive signatures - complete strand bias opposite the background, alt BQ ~17.6 vs ref 42 with 40% of alt reads at BQ=11, and 100% end-proximal placement. The high-BQ (22) alt reads are also all forward and 11-21bp from read ends, fitting a recurring strand-specific end context error. Verdict: artifact. Residual uncertainty: at 5 alt reads the 5/0 strand split alone occurs by chance ~1% of the time, hence p_real is small but not zero.",
+ "verdict_object": {
+  "variant_id": "VAR0045",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 5/0 fwd/rev, Fisher p=0.00752 (ref background 32/58)",
+   "2/5 alt reads BQ=11; alt BQ mean 17.6 vs ref median 42",
+   "5/5 alt reads within 30bp of read end (median 12bp)",
+   "alt absent in normal: 0/35, VAF 0",
+   "alt NM up to 5 (mean 2.6); 4 distinct fragment starts"
+  ],
+  "justification": "Only 5 alt reads (VAF 5.3%), so neutral features cannot carry the call. Mapping is clean (MQ 49-60, no MQ0, no soft-clips) and the allele is absent from the normal (0/35), excluding germline. But positive artifact signatures converge: strand split 5/0 (Fisher p=0.00752) against a reverse-skewed ref background (32/58); alt BQ mean 17.6 with 2/5 reads at BQ=11 vs ref median 42; and 100% of alt bases within 30bp of a read end (median 12), where quality - and errors - concentrate. Good MQ argues against misalignment, consistent with a strand-specific end-localized sequencing error rather than a true 5% clone. I judge this a technical artifact; the 5/0 split alone retains ~1% chance of occurring for a real call, keeping p_real low but nonzero.",
+  "key_features": {
+   "tumor_depth": 95,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0526,
+   "alt_strand_fwd": 5,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.00752,
+   "alt_bq_mean": 17.6,
+   "alt_bq_median": 22,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 2,
+   "ref_bq_median": 42,
+   "alt_mq_mean": 57.8,
+   "alt_mq_min": 49,
+   "alt_mq0_count": 0,
+   "alt_end_dist_min_bp": 11,
+   "alt_end_dist_median_bp": 12,
+   "alt_frac_within_5bp": 0.0,
+   "alt_frac_within_30bp": 1.0,
+   "alt_nm_mean": 2.6,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicates": 0,
+   "normal_depth": 35,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

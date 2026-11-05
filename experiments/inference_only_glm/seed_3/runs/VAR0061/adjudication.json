@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scope: VAR0061 is T>C at chr5:175899578, called from 5/79 tumor reads (VAF 6.3%) with the matched normal sequenced to 65x. The only alt support anywhere is the tumor's 5 reads; normal alt=0.\n\nStep 2 \u2014 Germline/shared check: normal depth 65 with zero alt reads. A heterozygous germline allele would give ~30+ alt reads there; P(0 alt | het germline, 65x) ~ (0.5)^65 ~ 1e-20. Even low-level shared mosaicism should leak some reads at 65x. So the allele is effectively absent in the normal, strongly favoring somatic over germline.\n\nStep 3 \u2014 Sequencing-error plausibility: all 5 alt bases are high-quality (BQ mean 40, median 42, min 37; none <20). At BQ~40 the per-base error probability is ~1e-4; with 79x depth, expected random miscalls at this exact base are <<1, yet 5 reads share the same alternate base. Random error is not a credible explanation; any residual artifact would have to be systematic, so I checked for systematic signatures.\n\nStep 4 \u2014 Mapping: every alt read has MQ=60 (mean 60, min 60, MQ0=0, none <20), no secondary/supplementary reads. Repeat/mappability-driven misalignment is not supported.\n\nStep 5 \u2014 Misalignment within reads: alt reads have NM mean 1.2 (max 2), zero soft-clipping, all proper pairs. One alt read sits 8bp from a read end and one 13bp (2/5 within the 30bp SOP window), but 0/5 within the strict 5bp window and the median distance is 32bp (range 8-63) \u2014 no end-clustering pattern typical of edge artifact.\n\nStep 6 \u2014 Strand bias: alt is 4 fwd / 1 rev against ref 36/38 (ref fwd fraction 0.49). The observed split is compatible with random sampling (Fisher p=0.3589, not significant). No strand-asymmetric artifact signature; also, a T>C change is not the classic C>T deamination-damage direction.\n\nStep 7 \u2014 Fragment independence: 5 alt reads from 5 distinct fragment start positions (frac 1.0). One read carries a duplicate flag, but since all 5 start positions are distinct this is not a duplicate stack inflating a single molecule \u2014 the 5 reads represent 5 independent observations of the allele.\n\nStep 8 \u2014 Calibration and caveats: alt support is only 5 reads at 6.3% VAF. Per the stated principle, absence of visible artifact signatures at this count is not strong positive evidence by itself \u2014 a low-level position-specific systematic error cannot be excluded with certainty from 5 reads. But every artifact axis that is testable here (BQ, MQ, NM, soft-clip, end-distance, strand, fragment independence, normal absence) is clean, and the normal's 0/65 firmly excludes germline. The most likely explanation is a genuine subclonal (or low-purity-signal) somatic SNV. Residual uncertainty from the thin support justifies medium rather than high confidence, p_real ~0.88.\n\nStep 9 \u2014 Verdict: REAL somatic SNV.",
+ "verdict_object": {
+  "variant_id": "VAR0061",
+  "verdict": "real",
+  "p_real": 0.88,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0/65 (VAF=0)",
+   "alt BQ min=37 (mean 40)",
+   "alt MQ=60 on all 5 reads (MQ0=0)",
+   "5/5 distinct alt fragment starts",
+   "strand-bias Fisher p=0.3589"
+  ],
+  "justification": "Five tumor alt reads at 6.3% VAF with the allele completely absent in the 65x normal (0 alt) rules out germline/shared signal. Each alt read is high quality: BQ >=37, MQ=60, NM<=2, no soft clips; BQ~40 makes 5 coincident random miscalls implausible. Strand split 4+/1- vs ref 36/38 shows no significant bias (Fisher p=0.36). Alt bases sit median 32bp from read ends (0/5 within 5bp; only 2/5 within 30bp, ends 8 and 13) with no end clustering. All 5 alt reads come from distinct fragment starts (1 dup flag but non-redundant starts), so support is not a duplicate stack. No artifact axis is positive; only the thin alt count (n=5) tempers confidence.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_alt": 5,
+   "tumor_VAF": 0.0633,
+   "normal_depth": 65,
+   "normal_alt": 0,
+   "alt_BQ_mean": 40,
+   "alt_BQ_min": 37,
+   "alt_BQ_below20": 0,
+   "alt_MQ_min": 60,
+   "alt_MQ0": 0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 1,
+   "strand_bias_fisher_p": 0.3589,
+   "alt_end_dist_median": 32,
+   "alt_end_dist_min": 8,
+   "alt_end_within5bp": 0,
+   "alt_end_within30bp": 2,
+   "alt_NM_mean": 1.2,
+   "alt_NM_max": 2,
+   "alt_softclip_max": 0,
+   "alt_distinct_frag_starts": 5,
+   "alt_duplicate_flagged": 1,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

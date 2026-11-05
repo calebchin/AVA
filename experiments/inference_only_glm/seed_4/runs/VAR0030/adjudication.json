@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Step 1 - baseline: chr1:87671432 A>T shows tumor alt 5/157 (VAF 0.0318) against normal 0/73. Low-VAF calls are exactly where sequencing artifacts hide, so artifact signatures must be actively sought; absence of one signature is not proof.\nStep 2 - germline/normal: normal alt=0/73 rules out germline heterozygosity (would expect ~36 alt reads). But for a true 3.2% clone the expected alt in normal is 73*0.032 ~ 2.3, P(0) ~ 0.10, so 'absent in normal' is only weakly supportive and cannot separate a real low-VAF subclone from tumor-only systematic error.\nStep 3 - strand: ref splits 60 fwd/92 rev (~39% fwd), yet alt is 5 fwd/0 rev, Fisher p=0.01108. 100% single-strand support while ref demonstrably covers both strands is a classic artifact signature at significant p.\nStep 4 - base quality (strongest flag): alt BQ mean 16.4, median 11, with 3/5 reads at BQ<20 (11/11/11), max 27. Ref BQ mean 39.9, median 42, and importantly MIN 22. The alt-supporting bases are literally the lowest-quality bases in the entire pileup while every ref base is >=BQ22 - true variant molecules do not carry systematically untrusted bases.\nStep 5 - read position: alt dist-to-end mean 21, median 26, min 8; 0/5 within strict 5bp but 5/5 within 30bp. Back-computing from starts (e.g., start 87671399 gives offset ~33 and end-dist 27, implying ~60bp reads), alt bases sit at the degraded 3' tail where BQ collapses to ~11. No strict end-clustering, but complete near-end skew.\nStep 6 - alt read health: MQ uniformly 60, alt MQ0=0, zero soft-clipped reads, zero duplicate/secondary/supplementary - mapping-error and clip-misalignment artifacts are excluded. However NM is elevated: mean 3.2, median 4, with 3/5 alt reads at NM 4-5 - error-rich reads, consistent with degraded tail sequence. Only ~1-2 observations are comparatively clean (BQ22/NM2; BQ27/NM4 but 8bp from end).\nStep 7 - molecule support: distinct fragment starts = 4 of 5 reads (two share start 87671405, one of them the BQ11/NM4 read), so ~4-5 independent fragments - not a single duplicate stack, but effectively 1-2 clean supporting observations.\nStep 8 - integration: favorable features (MQ 60, no clips/dups, 0/73 in normal, 4 distinct starts) are neutral or weak at n=5. The artifact signatures (all-forward strand, p=0.011; median alt BQ 11 vs ref min BQ 22; 5/5 alt bases within 30bp of a read end including one at 8bp; alt NM median 4) form one coherent mechanistic story: forward-strand reads mis-calling T at their low-quality 3' ends. Verdict: technical artifact. p_real kept at 0.15 because a genuine ~3% subclone cannot be fully excluded from 5 reads, but every measurable artifact axis points the same way; confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0030",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 5 fwd/0 rev vs ref 60/92, Fisher p=0.01108",
+   "alt BQ median 11, 3/5 reads BQ<20, vs ref min BQ 22",
+   "5/5 alt bases within 30bp of read end (min 8bp)",
+   "alt NM mean 3.2, median 4 (3/5 reads NM>=4)",
+   "tumor alt 5/157 (VAF 0.0318); normal alt 0/73"
+  ],
+  "justification": "Tumor alt=5/157 (VAF 3.2%), all forward-strand (5/0) vs ref 60/92, Fisher p=0.011. Alt base quality is poor: median BQ 11, 3/5 reads BQ<20, while the minimum ref BQ is 22 - the alt-supporting bases are the worst bases in the pileup. All 5 alt bases sit within 30bp of a read end (min 8bp), i.e., at the degraded 3' tail inferred from read starts/offsets. Alt NM is elevated (mean 3.2; 3/5 reads NM>=4). Normal alt=0/73 only weakly informs. MQ=60, no soft-clips/duplicates, 4 distinct starts are the sole pro-real points, insufficient at n=5. Systematic forward-strand low-BQ end error best explains the T calls -> artifact.",
+  "key_features": {
+   "tumor_depth": 157,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0318,
+   "normal_depth": 73,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 5,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.01108,
+   "alt_bq_mean": 16.4,
+   "alt_bq_median": 11,
+   "alt_bq_min": 11,
+   "alt_bq_max": 27,
+   "alt_reads_bq_lt20": 3,
+   "ref_bq_mean": 39.93,
+   "ref_bq_min": 22,
+   "alt_mq_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_mean": 21,
+   "alt_dist_to_end_median": 26,
+   "alt_dist_to_end_min": 8,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm_mean": 3.2,
+   "alt_nm_median": 4,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_count": 0,
+   "alt_secondary_supplementary_count": 0,
+   "alt_distinct_fragment_starts": 4
+  }
+ }
+}

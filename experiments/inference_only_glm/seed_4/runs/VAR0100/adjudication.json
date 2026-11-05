@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Scale of evidence: tumor depth 62, alt=4 (VAF=0.0645). With only 4 alt reads, absence of artifact signatures is NOT positive evidence of a real variant; I must weigh positive signals, and discount the 'clean' flags accordingly.\nStep 2 - Framing: normal is 0/70 (alt VAF=0), which excludes germline/shared signal, but a technical error confined to the tumor run (read-end mismapping, context error, low-BQ base substitution) would ALSO be absent from the normal. So 0/70 in the normal does not separate real-somatic from tumor-specific artifact; the decision hinges on the geometry of the 4 alt reads.\nStep 3 - Strand: alt is 4/0 fwd/rev while ref is balanced 28/30. I re-derived the Fisher test: the two-sided p=0.1136 equals exactly the probability of this most-extreme outcome (4/0) plus its mirror (0/4) under the hypergeometric - i.e., we are looking at the maximally strand-biased result possible at n=4. A true ~6% variant should recruit alt reads on both strands like the ref pool does; full one-strand support with p power-limited is a genuine red flag, not exculpatory.\nStep 4 - Read position: dist-to-end is exactly 7 in all four alt reads (min=median=max=7). Within the strict 5bp window: 0/4, but within the SOP 30bp window: 4/4 (frac=1.0). With distinct starts 4764213/4764236/4764240/4764246, this implies four forward reads from a 'staircase' of starts all terminating at the same right-end coordinate, with the variant base 7bp upstream in every one. Under a real low-VAF SNV, alt reads are random draws over strand and read position; the joint probability of 4/4-forward AND 4/4 at an identical 7bp end-distance is negligible, but a systematic read-end/context error produces exactly this locked pattern.\nStep 5 - Base quality: alt median BQ 34.5 vs ref 42; one alt base is BQ=7 (~20% per-base error), so that read is weak; effectively 3 credible alt reads, and all 3 share the same 4/0-strand, 7bp-from-end pattern.\nStep 6 - Misalignment grossness: alt MQ 40-60 (median 40, MQ0=0, MQ<20=0), NM=1 on every alt read (i.e., only the variant itself, no excess mismatches), soft-clip=0, no other bases or indels, proper pairs, 0 duplicate/secondary/supplementary, 4/4 distinct fragment starts. This rules out gross misalignment and a PCR duplicate-stack artifact, and is consistent with a 'clean-looking' but coordinate-locked end-proximity error made only by reads ending at one position.\nStep 7 - Integration: positive artifact signatures (full forward-strand lock at the maximum bias achievable at n=4; 100% clustering at exactly 7bp from the read end / implied shared end coordinate; one BQ=7 base, all at only 4 alt reads and 6.45% VAF) outweigh the neutral real-variant signals (absent in normal, distinct fragments, low NM). At this alt count, the coherent, non-random alt-read geometry is the most diagnostic information in the file, and it points to technical artifact. Residual possibility of a real subclonal SNV keeps p_real around 0.32, not near 0.",
+ "verdict_object": {
+  "variant_id": "VAR0100",
+  "verdict": "artifact",
+  "p_real": 0.32,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 4/0 all-forward vs ref 28/30 (max bias possible at n=4)",
+   "all 4 alt reads exactly 7bp from read end; within-30bp frac=1.0",
+   "1 of 4 alt bases BQ=7; alt median BQ 34.5 vs ref 42",
+   "tumor alt 4/62 (VAF=0.0645)",
+   "alt reads share one right-end coordinate (starts 4764213/4764236/4764240/4764246 + end-dist 7)"
+  ],
+  "justification": "Only 4/62 reads (VAF 6.45%) support G, all forward-strand (4/0 vs ref 28/30); Fisher p=0.1136 is the maximally biased outcome possible at n=4, reflecting no power, not no bias. All four alt reads sit exactly 7bp from the read end (within-30bp frac=1.0), and with distinct starts 4764213/4764236/4764240/4764246 they share one right-end coordinate - a strand- and position-locked pattern a true subclonal SNV essentially never shows. One alt base has BQ=7 (~20% error), leaving 3 credible reads with the same locked pattern. Normal 0/70 excludes germline but not a tumor-run artifact; MQ 40-60, NM=1, no soft-clips, and 4 distinct fragments rule out gross misalignment and duplicate stacks but fit a subtle end-context error. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 62,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0645,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 28,
+   "ref_strand_rev": 30,
+   "strand_bias_fisher_p": 0.1136,
+   "alt_BQ_median": 34.5,
+   "alt_BQ_min": 7,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_median": 42,
+   "alt_MQ_median": 40,
+   "ref_MQ_median": 60,
+   "alt_MQ0": 0,
+   "alt_MQ_lt20": 0,
+   "alt_dist_from_end_median": 7,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_max": 1,
+   "alt_softclip_total": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicates_secondary_supplementary": 0,
+   "normal_depth": 70,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "reasoning_trace": "STEP 1 - Inventory. Tumor: depth 38, ref=33, alt=5 (VAF 0.1316), no other-base calls, no del/skip. Normal: depth 20, ref=20, alt=0 (VAF 0). This is a low-alt-count candidate (n=5), so I must weigh both what IS present and what is absent.\n\nSTEP 2 - Germline/shared check. Normal has 0 alt reads out of depth 20. A germline heterozygote at 20x would show ~10 alt reads; P(0/20 | het) is ~1e-6, so heterozygous germline is effectively excluded. A shared 13%-VAF mosaic cannot be fully excluded (P(0 alt in 20 reads | VAF 0.13) = 0.87^20 ~ 6%), but the normal evidence does not support any shared signal.\n\nSTEP 3 - Duplicate/amplification artifact check. All 5 alt reads come from distinct fragment start positions (5/5), duplicate=0, secondary/supplementary=0. This is NOT a duplicate stack; the reads are independent molecules. This rules out the commonest false-positive mechanism (one bad fragment amplified and counted 5 times).\n\nSTEP 4 - Random-error check. Alt base qualities are strong: mean 40, median 42, min 37, zero reads with BQ<20. Independent random misincorporations at BQ~40 (per-base error ~1e-4) occurring on 5 separate molecules are statistically implausible; these bases were called with confidence.\n\nSTEP 5 - Misalignment check. If the 'G' were a mapping artifact (divergent haplotype/paralog), I would expect soft clipping and elevated NM. Instead: soft-clip length 0 on all 5 alt reads, NM mean 1.4 (min 1, max 2; NM=1 means the only mismatch is the variant base itself), no secondary/supplementary alignments. Misalignment burden is minimal. Also, T>G is not the classic damage signature (cytosine deamination gives C>T / read-end bias; here within-5bp-of-end fraction is 0).\n\nSTEP 6 - Flags to weigh. (a) ONE alt read has MQ=0 (the other alt MQs are 60, 60, 41, 23) - that read should be discounted, and it is the ONLY reverse-strand alt read, so effectively all 4 remaining alt reads are forward-strand. (b) Strand-bias Fisher p=0.038 (alt 4fwd/1rev vs ref 9fwd/24rev). Note the ref reads are themselves strand-skewed at this locus (only 27% forward), and with n=5 the strand test is underpowered; post-discount the alt is 4/0, which is a genuine residual concern. (c) All alt bases fall within 30bp of a read end (mean dist 16.8, median 13, min 10) - mildly end-proximal, but none within the strict 5bp window, so not end-clustered in the classic sense.\n\nSTEP 7 - Synthesis. Positive evidence: 5 independent molecules, high BQ, low NM, zero soft clips, proper pairs, complete absence of alt in the normal. Negative/flag evidence: one MQ0 read, nominal strand skew (p=0.038), everything within 30bp of an end, and only 5 alt reads total. Mechanistically, mapping-artifact, duplicate-stack, contamination (normal 0/20), and random-error explanations are all disfavored by the data; a strand-specific low-level damage artifact cannot be fully excluded for T>G but has no supporting signature. The balance favors a real low-VAF somatic SNV. I account for the low alt count by not pushing p_real as high as I would for 15-20 alt reads with this same profile.",
+ "verdict_object": {
+  "variant_id": "VAR0251",
+  "verdict": "real",
+  "p_real": 0.66,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0 of 20 reads (VAF 0)",
+   "alt BQ mean 40, min 37, zero reads BQ<20",
+   "5/5 alt reads from distinct fragment starts, duplicates=0",
+   "alt strand 4fwd/1rev vs ref 9fwd/24rev, Fisher p=0.038",
+   "1 of 5 alt reads MQ=0 (also the only reverse-strand alt read)"
+  ],
+  "justification": "Five alt reads at 13% VAF, each an independent molecule (5 distinct starts, dup=0), with high base quality (mean 40, min 37), minimal mismatch burden (NM 1-2; 1 = only the variant base), and no soft-clipping - the opposite of a misalignment or duplicate-stack artifact. Germline is excluded by 0/20 alt in the normal (P~1e-6 for a het). Flags: one alt read is MQ0 and is the sole reverse-strand read, effectively leaving 4/4 alt on the forward strand vs a ref strand skew of 9fwd/24rev, Fisher p=0.038; alt bases sit within 30bp of read ends (min 10bp) though none within 5bp. Net: a real low-VAF somatic SNV, held back mostly by one-sided strand support at low count.",
+  "key_features": {
+   "tumor_depth": 38,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.1316,
+   "alt_strand_fwd_rev": "4/1",
+   "ref_strand_fwd_rev": "9/24",
+   "strand_bias_fisher_p": 0.038,
+   "alt_bq_mean": 40,
+   "alt_bq_min": 37,
+   "alt_mq_min": 0,
+   "alt_mq_mean": 36.8,
+   "alt_mq0_count": 1,
+   "alt_dist_to_end_min": 10,
+   "alt_dist_to_end_mean": 16.8,
+   "alt_within_5bp_frac": 0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 1.4,
+   "alt_nm_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 5,
+   "alt_duplicates": 0,
+   "normal_depth": 20,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

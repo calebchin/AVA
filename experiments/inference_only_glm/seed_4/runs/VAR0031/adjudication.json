@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of evidence: Tumor depth=38 with alt=3 (VAF=0.0789). This is the minimal-support regime where adjudication is possible. Per the rubric, at n=3 the ABSENCE of artifact signatures would not be positive evidence - and here artifact signatures ARE present, so they get heavy weight.\n\nSTEP 2 - Features favoring REAL: (a) Both strands support alt (fwd=2, rev=1); strand-bias Fisher p=0.5619 - no strand bias. (b) Alt base qualities 32/42/32 (min=32, none <20). (c) Alt mapping qualities 40/43/55 (mean=46, no MQ0, none <20). (d) 3 distinct fragment start positions among 3 alt reads - not a duplicate stack; duplicate=0, secondary/supplementary=0, soft-clip=0 on all tumor alt reads. All these pass, but each is a weak generic signal at n=3.\n\nSTEP 3 - Features AGAINST real (decisive): (a) End proximity: alt distance to nearest read end = [13, 7, 1]. One alt base sits 1bp from the read end; frac within 5bp = 0.333; frac within 30bp = 1.0 - every alt base is end-proximal. (b) The 1bp-from-end read is the same read carrying NM=3 (the only alt read with elevated mismatch burden) - a classic tail-misalignment/local-sequencing-error profile; discounting it leaves only 2 credible alt reads (VAF 5.3%). (c) Positional clustering: the three alt fragment starts are 73231706, 73231712, 73231718 - a 12bp window immediately upstream of the locus, so the alt base falls within the first ~2-15bp of EVERY supporting read. Ref reads (35) are positionally dispersed; the chance of 3/3 alt reads landing in the terminal ~15% band under a genuine variant is roughly (0.15)^3 ~ 0.3%. This start-site/end-clustering bias is an independent quantitative red flag, not just one outlier read.\n\nSTEP 4 - Normal comparator: normal depth=39, alt=1 (VAF=0.0263) plus one 'other-base' read. The single alt read is unambiguous junk: BQ=11 (<20), MQ=13 (<20), softclip=11bp. After quality filtering the locus is effectively hom-ref in the normal, which argues against germline/shared signal - but it also demonstrates that this local context generates error-type reads in this dataset, consistent with elevated site-specific noise.\n\nSTEP 5 - Integration: The somatic-vs-germline axis is fine (normal clean after filtering). The decision is real-vs-artifact within the tumor, and the discriminating evidence sits on the artifact side: an alt base 1bp from a read end on a read with NM=3, all three alt bases within 30bp of a read end, plus all-support-reads positional/end clustering (~0.3% likelihood under a true-variant model). The positive features (dual strand, BQ>=32, MQ>=40, 3 independent fragments, no soft clips) are exactly the features that do not discriminate at n=3. Verdict: technical artifact (read-start context error / misalignment), p_real ~0.2; kept above ~0.1 only because support is dual-strand from 3 independent fragments with acceptable BQ/MQ.",
+ "verdict_object": {
+  "variant_id": "VAR0031",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt=3/38 reads (VAF=0.0789): minimal support",
+   "1/3 tumor alt bases 1bp from read end (within-5bp frac=0.333)",
+   "the end=1bp alt read carries NM=3 (max mismatch burden)",
+   "all 3 alt fragments start within a 12bp upstream window (73231706-73231718); within-30bp frac=1.0",
+   "normal alt read is junk: BQ=11, MQ=13, softclip=11"
+  ],
+  "justification": "Tumor: 3/38 alt reads (VAF 0.0789) with clean strand balance (2/1, Fisher p=0.56), BQ>=32, MQ>=40, and 3 distinct fragments - but n=3 makes these weak. Incriminating specifics: one alt base sits 1bp from its read end on a read with NM=3; all three alt bases are within 30bp of a read end; and all three alt fragments start within a 12bp window just upstream (73231706-73231718), so the alt base occupies the first ~2-15bp of every supporting read - positional bias unlikely (~0.3%) for a true variant. The normal's single alt read (BQ=11, MQ=13, softclip=11) is noise: argues against germline, but shows an error-prone context. Discounting the end read leaves only 2 credible reads. Artifact.",
+  "key_features": {
+   "tumor_depth": 38,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 35,
+   "tumor_VAF": 0.0789,
+   "tumor_alt_strand_fwd": 2,
+   "tumor_alt_strand_rev": 1,
+   "strand_bias_fisher_p": 0.5619,
+   "tumor_alt_BQ_min": 32,
+   "tumor_alt_BQ_mean": 35.33,
+   "tumor_alt_MQ_min": 40,
+   "tumor_alt_MQ_mean": 46.0,
+   "tumor_alt_dist_to_end_min": 1,
+   "tumor_alt_dist_to_end_mean": 7.0,
+   "tumor_alt_within5bp": 1,
+   "tumor_alt_within5bp_frac": 0.333,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_NM_mean": 1.667,
+   "tumor_alt_NM_max": 3,
+   "tumor_alt_softclip_max": 0,
+   "tumor_alt_distinct_starts": 3,
+   "alt_fragment_start_span_bp": 12,
+   "tumor_alt_duplicates_secondary_supp": 0,
+   "normal_depth": 39,
+   "normal_alt_reads": 1,
+   "normal_other_base_reads": 1,
+   "normal_VAF": 0.0263,
+   "normal_alt_BQ": 11,
+   "normal_alt_MQ": 13,
+   "normal_alt_softclip": 11,
+   "credible_alt_reads_after_discounting": 2
+  }
+ }
+}

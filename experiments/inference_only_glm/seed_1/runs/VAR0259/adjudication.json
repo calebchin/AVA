@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Narrow the hypothesis space. The matched normal has 0 alt reads at depth 95 (VAF=0.0). A shared/germline allele (expected ~50% VAF) would give ~47 alt reads among 95; P(0 | germline) ~ 0.5^95 is effectively zero, so germline/shared is excluded outright. Also, a static alignment/context artifact that hits any library at ~95x would almost certainly appear in the normal too \u2014 its total absence means whatever is at this base is specific to the tumor library. The contest is therefore: rare true subclonal somatic SNV (VAF 4/77 = 0.052) vs tumor-side sequencing/mapping noise concentrated at this exact site.\n\nSTEP 2 \u2014 Can this be plain iid error? Alt base qualities are 32, 37, 37, 11, i.e., per-observation error ~6e-4, ~2e-4, ~2e-4, ~0.08; expected random T miscalls at this site ~0.08 reads. Observing 4 (enough to become a candidate) far exceeds iid expectation, so a systematic process (a true allele OR a systematic error mode) must be operating. The BQ=11 read can plausibly be one chance error; discount it, leaving 3 alt reads at BQ 32-37 \u2014 a recurrence of identical G>T at claimed Q>=32 needs a mechanism, and the rest of the read features must reveal which.\n\nSTEP 3 \u2014 Artifact-flavored features. (a) STRAND: all 4 alt reads are forward-strand (4/0) while ref is 38/35; under strand-neutral sampling P(4/0) ~ 0.52^4 ~ 7-8%. Fisher p=0.1214 is non-significant, but at n=4 the test is nearly powerless \u2014 the point pattern is exactly the single-strand error-mode signature. (b) END CLUSTERING: all 4 alt bases lie within 30bp of a read end (within-30bp frac = 1.0), one only 2bp from an end (within-5bp frac 0.25); the depressed alt BQ (mean 29.25 vs ref 40.29) is the same terminal-quality-falloff story. (c) MISMATCH BURDEN: alt NM = 1,4,4,3 \u2014 three of four alt reads carry >=3 extra mismatches vs reference, far above the ~0-1 expected for on-target reads; the alt subset is enriched for reads that disagree with local reference \u2014 divergent/misaligned or error-rich molecules. (d) MAPQ SKEW: alt MQ = 60,60,40,40 vs ref median 60 (no MQ0, though). (e) SITE CONTEXT: tumor all-reads-at-site=84 vs primary=77 (7 non-primary) vs normal 96 vs 95 (1) \u2014 mild local alignment/flagging trouble in the tumor. (f) One alt read is duplicate-flagged. (g) G>T is a transversion, so no classic FFPE (C>T/G>A) deamination rescue; iid genome-wide recurrence also cannot concentrate all events on one strand AND within 22bp of ends.\n\nSTEP 4 \u2014 Real-flavored features. Alt entirely absent in the normal (0/95) \u2014 the best specificity evidence; 4 distinct fragment start positions among 4 alt reads (frac=1.0) \u2014 not a duplicate stack; proper-pair=4 (no chimeric mates); 0 soft-clip; no MQ0 and alt MQ min 40; 3/4 alt BQs solid (32/37/37); 5.2% VAF is a plausible subclonal/low-purity value.\n\nSTEP 5 \u2014 Integration. The affirmative real-support criteria of my rubric \u2014 BOTH strands, position spread away from ends, low mismatch burden \u2014 all FAIL, and the positive case reduces to 'clean normal + 3 ordinary-looking reads', which at n=4 is weak positive evidence by construction (absence of clean-looking artifact cannot confirm a variant, and here artifact signs ARE present). The negative case has a coherent joint mechanism: a small, single-strand, read-terminal, multi-mismatch, MQ-skewed tumor-only read subset producing a recurrent T, invisible to the normal because it is library/tumor-specific. Distinct starts and no soft clips fit that error pocket as well as they fit a real allele.\n\nSTEP 6 \u2014 Caveat: the per-read ref_start coordinates do not reconcile cleanly with the reported end distances under any single read length (e.g., start 54913589 with end=2 vs start 54913649 with end=11), so local CIGAR/length detail is unclear; I take the computed summary metrics at face value, and this internal inconsistency itself hints the local alignments are not trivial.\n\nCONCLUSION: artifact-leaning. p_real ~ 0.30 with medium confidence \u2014 4 alt reads can never support high confidence in either direction, but this exact constellation (4/0 strand, 4/4 within 30bp of ends, one BQ=11, NM up to 4, MQ 40 skew) is far more probable under a tumor-side systematic noise mode than under a true 5% subclonal SNV, whose probability of producing this pattern is only a few percent.",
+ "verdict_object": {
+  "variant_id": "VAR0259",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 4 fwd / 0 rev vs ref 38/35 (Fisher p=0.1214 underpowered at n=4)",
+   "all 4 alt bases within 30bp of a read end (frac=1.0); min distance 2bp",
+   "one alt read BQ=11; alt BQ mean 29.25 vs ref 40.29",
+   "alt NM mean 3, max 4 (3/4 alt reads carry >=3 mismatches)",
+   "only n_alt=4 (VAF 0.0519), 1 duplicate-flagged; normal alt 0/95"
+  ],
+  "justification": "Only 4 alt reads (VAF 0.0519), all forward-strand (4/0 vs ref 38/35) \u2014 the both-strands test fails; Fisher p=0.1214 just reflects low power. Every alt base sits within 30bp of a read end (one 2bp), alt BQ mean 29.25 vs ref 40.29 with one BQ=11 read, and alt NM reaches 4 (mean 3) with 2/4 reads at MQ=40 vs ref median 60 \u2014 a terminal, single-strand, error-rich, MQ-skewed read subset. Tumor also shows 7 non-primary reads at the site (normal: 1). Counters \u2014 normal alt 0/95, 4 distinct starts, no soft clips \u2014 exclude germline and duplicate stacks but not tumor-specific noise. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 77,
+   "tumor_depth_all_reads": 84,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 73,
+   "tumor_vaf": 0.0519,
+   "alt_reads_forward": 4,
+   "alt_reads_reverse": 0,
+   "ref_reads_forward": 38,
+   "ref_reads_reverse": 35,
+   "strand_bias_fisher_p": 0.1214,
+   "alt_base_qual_mean": 29.25,
+   "alt_base_qual_median": 34.5,
+   "alt_base_qual_min": 11,
+   "alt_reads_bq_below_20": 1,
+   "ref_base_qual_mean": 40.29,
+   "alt_mapq_mean": 50,
+   "alt_mapq_min": 40,
+   "alt_mapq0_reads": 0,
+   "ref_mapq_median": 60,
+   "alt_dist_to_end_min_bp": 2,
+   "alt_dist_to_end_median_bp": 15.5,
+   "alt_bases_within_5bp_of_end": 1,
+   "alt_bases_within_30bp_of_end": 4,
+   "alt_nm_mean": 3,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragments": 4,
+   "alt_duplicate_flagged": 1,
+   "alt_proper_pairs": 4,
+   "tumor_nonprimary_reads_at_site": 7,
+   "normal_depth": 95,
+   "normal_depth_all_reads": 96,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

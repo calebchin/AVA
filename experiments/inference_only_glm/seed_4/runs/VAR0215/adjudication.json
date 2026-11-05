@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. A real low-VAF somatic SNV should show: alt reads split across both strands roughly like ref reads, alt bases spread over read interiors, clean BQ/MQ, many independent fragments, near-zero normal support. A per-molecule sequencing artifact should show: strand confinement, end-proximity clustering, and/or low count from few molecules.\n\nSTEP 2 - Tumor quantification. 7 alt reads / 75 depth (VAF 0.0933). That count is plausible for either a genuine ~9% subclonal variant or a low-level systematic error; count alone is neutral.\n\nSTEP 3 - Strand. The decisive anomaly: alt = 0 forward / 7 reverse, while ref = 38 fwd / 30 rev. Ref reverse fraction is 30/68 = 0.44, so if real, P(all 7 alt reads reverse) = 0.44^7 = 0.003, consistent with the reported Fisher p=0.00519. Even stronger: 38 forward reads cover the site and should carry ~3-4 alt bases at 9.3% VAF, yet carry zero (P(zero) ~ 0.9^38 ~ 0.02). This is maximal strand confinement on a site with ample forward coverage - the classic one-strand error pattern, not a coverage artifact.\n\nSTEP 4 - Position in read. Distances to nearest read end: 0, 11, 21, 23, 25, 37, 62. Only 3 reads are comfortably interior; 5/7 (0.714) fall within the SOP 30bp end zone and one read (start 35201210) has the variant base exactly at a read terminus (dist=0). Three reads with starts 35201185/87/89 place the variant 21-25bp from an alignment end. End-adjacent skew plus one terminal-base call is a second independent artifact signature (first/last-cycle errors, context-specific strand errors).\n\nSTEP 5 - Counterweights checked. Alt BQ mean 41.29 (min 37, none <20) and MQ all 60 (MQ0=0) argue against miscalibration/misalignment; NM=1 on every alt read means the variant is the only mismatch; 0 soft-clipped bases; 7 alt reads from 7 distinct fragment starts, all proper pairs, 0 duplicates/secondary. These rules out duplicate-stack, soft-clip misalignment, and low-quality-call artifacts - but they are generic per-read qualities that cannot explain why every alt molecule is reverse-strand AND end-skewed.\n\nSTEP 6 - Normal. 0/24 alt reads. This cleanly excludes germline heterozygosity (~50% VAF would yield ~12 alt reads). However it only weakly supports 'real somatic': at 9.3% tumor VAF, P(0 alt in 24 normal reads) = 0.907^24 ~ 10%, and a tumor-only sequencing artifact also predicts normal=0, so the normal does not discriminate real vs artifact.\n\nSTEP 7 - Integration. The prompt warns that at n=7 the absence of artifact signatures is not positive evidence; here artifact signatures are POSITIVELY present and agreeing: perfect strand confinement (p=0.005) AND 71% end-proximity AND a terminal-base call. Under the real-variant hypothesis both features must be near-coincidences (joint odds a few in a thousand), while under a strand/position-specific systematic error they are expected. High BQ/MQ/distinct fragments are the profile an artifact can also have, so they do not offset the two aligned signatures.\n\nSTEP 8 - Verdict. Artifact. p_real ~ 0.15 (residual doubt: small n=7, pristine BQ/MQ, and the ~10% normal-zero chance), confidence medium because pattern certainty is high but counts are low.",
+ "verdict_object": {
+  "variant_id": "VAR0215",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0 fwd / 7 rev vs ref 38/30; Fisher p=0.00519",
+   "5/7 alt reads within 30bp of read end (frac 0.714); min dist=0",
+   "38 forward reads cover the site yet 0 forward alt at VAF 0.0933",
+   "alt BQ min 37, MQ all 60, NM<=1, 0 soft-clip, 7 distinct starts",
+   "normal alt 0/24 (VAF 0)"
+  ],
+  "justification": "Classic strand-confined artifact signature: all 7 alt reads are reverse (0/7 fwd/rev) against a balanced ref (38/30), Fisher p=0.00519; forward reads cover the site (38 fwd ref) yet carry 0 alt at a nominal 9.3% VAF. Read-position also skews artifact-ward: 5/7 alt reads within 30bp of a read end (frac 0.714), one with the variant exactly at distance 0 (start 35201210). High BQ (min 37), MQ=60, NM=1, no soft clips, and 7 distinct fragment starts only exclude misalignment and duplicate-stack artifacts - they do not rescue strand confinement. Normal 0/24 fits either a ~9% somatic variant (~10% chance of zero) or a tumor-only artifact. Net read: technical artifact.",
+  "key_features": {
+   "tumor_depth": 75,
+   "alt_reads": 7,
+   "tumor_vaf": 0.0933,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 7,
+   "strand_bias_fisher_p": 0.00519,
+   "alt_bq_mean": 41.29,
+   "alt_bq_min": 37,
+   "alt_mq_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_min": 0,
+   "alt_dist_to_end_median": 23,
+   "alt_within_5bp_of_end": 1,
+   "alt_within_30bp_of_end": 5,
+   "alt_within_30bp_frac": 0.714,
+   "alt_nm_mean": 1,
+   "alt_nm_max": 1,
+   "alt_softclip_total": 0,
+   "alt_distinct_starts": 7,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 24,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "derived_p_all_alt_reverse_if_real": 0.003,
+   "derived_p_zero_normal_alt_if_vaf0.093": 0.1
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Tumor burden: only 6 alt reads vs 108 ref at 114x (VAF 5.3%). At this alt count every individual alt read matters, so I audit each one.\n\n1) Strand: all 6 alt reads are FORWARD, while ref splits 47/61 across strands. Fisher p=0.00861. All-forward probability under the ref strand split is roughly (47/108)^6 ~ 0.6%; a true heterozygous-like somatic allele should light both strands. Strong artifact flag.\n\n2) Read position: alt distance-to-end median 10.5; 3/6 alt reads are within 5bp of a read end and, per the table, three are at end=1 (the terminal base). The remaining three sit at 20-24bp. All six are within 30bp of an end (frac=1.0), so there is NO comfortably mid-read alt support under the SOP criterion. Terminal-base concentration is a classic end/trimming or context-specific misincorporation signature. Notably, all three tumor end=1 reads (starts 95717565/95717592/95717595) and the normal's single alt read (start 95717588) would terminate at the same coordinate (~95717650) with the variant as the last base - consistent with a shared trimming boundary or systematic terminal error, not independent biological signal.\n\n3) Base quality: alt BQ mean 27.7 vs ref 39.8; min 11; one alt read BQ<20. The three terminal-base reads carry decent BQ (37/37/32), but terminal position confounds that; the mid-read alt reads (end=20-24) all have poor BQ (27/22/11). So the mid-read 'support' is low-quality.\n\n4) Misalignment burden: mapping quality itself is fine (alt MQ 47-60, no MQ0/MQ<20, zero soft clips), but alt reads carry elevated NM (mean 3.17, max 6); the mid-read alt reads have NM 4/6/4, unlike typical clean ref reads. These reads are error-prone across their length. Also two alt reads share start 95717624 (both fwd, end=24; duplicate=1 flagged), collapsing effective independent alt fragments to ~5, and the shared ones are the worst-quality reads.\n\n5) Normal check: normal has 1/68 (1.5%) alt read - forward, BQ37, MQ60, but end=1 and NM=2, i.e., the identical terminal-base signature as the tumor's end=1 cluster. A real somatic SNV should be absent from matched normal; this read is parsimoniously the same recurrent read-end error appearing again, not leakage of a true clone.\n\n6) Integration: real-somatic points are limited to good mapping quality, no soft-clips, and ~5 distinct fragment starts. But every single alt observation has an artifact hallmark: either the variant is the read's final base (tumor 3/6 + normal 1/1) or it is mid-read with BQ<=27 and NM>=4, on one shared duplicated start. Combined with significant strand bias and a matching terminal-base error in the normal, there is effectively zero clean alt support. Verdict: TECHNICAL ARTIFACT - a locus/terminal-base systematic error recurring at a common read boundary in both libraries, with strand- and position-clustering and mismatch-heavy weak-quality mid-read reads.",
+ "verdict_object": {
+  "variant_id": "VAR0206",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt strand 6/0 all forward vs ref 47/61, Fisher p=0.00861",
+   "3/6 tumor alt reads within 5bp of read end (three at end=1); 6/6 within 30bp",
+   "alt NM mean 3.17, max 6; mid-read alt reads have BQ 27/22/11 with NM 4/6/4",
+   "2 alt reads share start 95717624 (duplicate=1), alt fragments only 5 distinct starts",
+   "normal's single alt read (1/68) is also forward at end=1 - same terminal-base error signature"
+  ],
+  "justification": "All 6 tumor alt reads are on the forward strand (ref 47/61; Fisher p=0.0086) - significant strand bias. Half (3/6) place the variant within 5bp of a read end (three at end=1), and all 6 are within 30bp of an end, leaving no clean mid-read support. The mid-read alt reads are weak: BQ 27/22/11, NM 4/6/4, two sharing start 95717624 (duplicate). Alt BQ mean 27.7 (min 11) vs ref 39.8. The normal's only alt read (1/68) shows the identical terminal-base signature (fwd, end=1), indicating a recurrent read-end/context error rather than tumor-specific signal. Good MQ (47-60) and no soft-clips argue against gross misalignment but not the strand/end/BQ/NM error pattern. Artifact.",
+  "key_features": {
+   "tumor_depth_primary": 114,
+   "tumor_ref_alt_reads": "108/6",
+   "tumor_vaf": 0.0526,
+   "tumor_alt_strand_fwd_rev": "6/0",
+   "strand_bias_fisher_p": 0.00861,
+   "tumor_alt_bq_mean": 27.67,
+   "tumor_alt_bq_min": 11,
+   "tumor_alt_reads_bq_lt20": 1,
+   "tumor_alt_mq_mean": 57.83,
+   "tumor_alt_mq_min": 47,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_dist_end_median": 10.5,
+   "tumor_alt_within5bp": 3,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_reads_at_end1": 3,
+   "tumor_alt_nm_mean": 3.167,
+   "tumor_alt_nm_max": 6,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_starts": 5,
+   "tumor_alt_duplicate_reads": 1,
+   "tumor_alt_shared_start_reads": 2,
+   "normal_depth": 68,
+   "normal_ref_alt_reads": "67/1",
+   "normal_vaf": 0.0147,
+   "normal_alt_strand": "fwd",
+   "normal_alt_end_distance": 1,
+   "normal_alt_nm": 2,
+   "normal_alt_bq": 37
+  }
+ }
+}

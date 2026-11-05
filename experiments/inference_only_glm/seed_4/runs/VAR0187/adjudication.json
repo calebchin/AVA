@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1 - Somatic gate (is the alt tumor-restricted?): The first and most decisive test for a somatic SNV is absence of the alt allele in the matched normal. Here the normal itself carries alt evidence: 3 alt reads out of 47 (VAF=0.0638), roughly twice the tumor's alt fraction (1/33, VAF=0.0303). A true tumor somatic variant is never better represented in the matched normal than in the tumor. This VAF ordering alone essentially disqualifies the candidate as somatic.\n\nStep 2 - Quality of the tumor's single alt read: The lone alt read has BQ=11 vs a ref median of 42 (Q11 ~ 8% per-base error chance), MQ=40 vs ref MQ=60, and NM=7 - the read carries seven mismatches elsewhere, so this call sits on a globally noisy/misaligned fragment. The alt base is 26bp from the read end (inside the 30bp SOP margin, outside the strict 5bp end zone), and behind it is exactly 1 distinct fragment start. With n_alt=1 in the tumor, an absence of artifact signatures would not be positive evidence anyway - and here we actually see artifact signatures (low BQ, high NM, sub-reference MQ).\n\nStep 3 - Normal alt reads: 3 reads from 3 distinct fragment starts (not a duplicate stack), MQ=60, NM=1-4, 12-28bp from ends - mapping/placement is nominal. But BQs are 11, 11, 22 (2/3 below Q20) and all three are reverse strand. Across both libraries, all 4 alt reads are reverse strand and 0 are forward. The critical pattern: every alt call, in both tumor and normal, is a low-quality base call (Q11 typical), while all high-quality (Q42) calls are ref - the alt allele exists only inside error-prone calls, which is the signature of a recurrent/systematic sequencing error, not a true allele.\n\nStep 4 - Genotype sanity: germline heterozygous would give ~50% VAF in both samples; nothing explains ~6% in the normal vs ~3% in the tumor with this quality skew except a systematic low-frequency base-calling artifact (or at most shared non-somatic minor signal). A tumor subclonal SNV should be enriched (or exclusive) in the tumor; here it is stronger in the normal.\n\nStep 5 - Integration: red flags - alt present and 2x enriched in normal; single-read tumor support; alt BQ 11 vs ref 42 (tumor) and 11/11/22 (normal); tumor alt NM=7 and MQ=40; 4/4 alt reads reverse-strand, 0 forward. No defining feature of a real somatic SNV (tumor-exclusive, both-strand support, alt BQ comparable to ref, clean low-NM alt reads) is met. Verdict: artifact (systematic sequencing error / non-somatic shared signal). p_real ~0.02; confidence high.",
+ "verdict_object": {
+  "variant_id": "VAR0187",
+  "verdict": "artifact",
+  "p_real": 0.02,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt 3/47 (VAF 0.0638) exceeds tumor alt 1/33 (VAF 0.0303)",
+   "tumor alt read BQ=11 vs ref median BQ=42",
+   "tumor alt read NM=7 and MQ=40 vs ref MQ=60",
+   "all 4 alt reads (tumor+normal) reverse strand, 0 forward",
+   "normal alt BQ=11/11/22 (2/3 reads below Q20)"
+  ],
+  "justification": "The alt allele is present in the matched normal - 3/47 reads (VAF 6.4%) - at roughly twice the tumor's fraction (1/33, VAF 3.0%), the opposite of a tumor-restricted signal. The single tumor alt read is poor: BQ=11 (ref median 42), MQ=40 (ref 60), and NM=7, i.e. the G>A call sits on a noisy, misaligned fragment. Normal alt reads also carry low BQ (11/11/22; 2/3 <Q20), and all 4 alt reads across both samples are reverse strand (0 forward). Recurrent low-quality, reverse-strand alt calls in the normal indicate a systematic sequencing error rather than a true allele; germline is excluded by the ~6% VAF.",
+  "key_features": {
+   "tumor_depth_primary": 33,
+   "tumor_alt_reads": 1,
+   "tumor_VAF": 0.0303,
+   "normal_depth_primary": 47,
+   "normal_alt_reads": 3,
+   "normal_VAF": 0.0638,
+   "tumor_alt_BQ": 11,
+   "tumor_ref_BQ_median": 42,
+   "normal_alt_BQ_min": 11,
+   "normal_alt_reads_BQ_below20": 2,
+   "tumor_alt_NM": 7,
+   "normal_alt_NM_mean": 2.67,
+   "tumor_alt_MQ": 40,
+   "ref_MQ_median": 60,
+   "alt_reads_forward_total": 0,
+   "alt_reads_reverse_total": 4,
+   "tumor_alt_dist_to_end_bp": 26,
+   "tumor_alt_distinct_starts": 1,
+   "normal_alt_distinct_starts": 3
+  }
+ }
+}

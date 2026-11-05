@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Baseline expectation. A real somatic SNV at ~8% VAF in a 61x tumor pileup should look like: ~5 alt reads spread over BOTH strands, decent base qualities and mapping qualities, alt bases distributed across read positions, support from independent fragment starts, and absence in the normal. I test each axis.\n\nStep 2 \u2014 Normal. Normal shows 0 alt reads at depth 29 (VAF=0), with healthy ref reads (BQ mean 38.9, MQ median 60). This rules out germline/shared signal, but it carries little POSITIVE weight: a strand-specific or end-associated sequencing error in one library is also absent from the other library. Somatic-vs-artifact must be decided on the tumor pileup itself.\n\nStep 3 \u2014 Strand symmetry. All 5 tumor alt reads are on the reverse strand (0 fwd / 5 rev), while ref splits 31/25. Under a strand-balanced true variant, P(all 5 alt reads reverse | 25:31 ref split) is ~0.3%; the observed strand-bias Fisher p=0.02395 is significant. Strong strand bias is present.\n\nStep 4 \u2014 Position within read. Alt distance to nearest read end = 2, 2, 2, 10, 11: median 2, 3/5 within the strict 5bp end zone, 5/5 within 30bp. Error rates spike at read ends; the three highest-quality alt reads all sit exactly 2bp from an end \u2014 the classic end-associated systematic-error zone.\n\nStep 5 \u2014 Fragment independence. Only 3 distinct start positions among 5 alt reads; reads 3-5 share the identical start 13889229, same strand, and identical end-distance 2 \u2014 near-identical/overlapping molecules, i.e., an unflagged duplicate stack (flagged duplicate=0 notwithstanding). Effective independent alt evidence is ~3 molecules, not 5.\n\nStep 6 \u2014 Per-read quality, molecule by molecule. Molecule 1 (start 13889221): BQ=7 \u2014 the alt call is essentially unsupported. Molecule 2 (start 13889226): MQ=12 with a 6bp soft-clip \u2014 a misalignment candidate. Molecule 3 (start 13889229, x3 reads): BQ 32/37/37 and MQ 60 look good in isolation, but it is a single fragment whose alt base lies 2bp from the read end, and one of its three reads carries NM=3.\n\nStep 7 \u2014 Integration. The ref side is healthy (both strands, BQ mean 39.8, MQ median 60), so the locus is well mappable; it is specifically the ALT evidence that is degenerate. Every artifact hallmark is hit: significant strand bias (0/5 fwd, p=0.024), end clustering (median dist 2, 3/5 within 5bp), fragment collapse (3 reads from one start), plus a BQ=7 read, an MQ=12 soft-clipped read, and NM up to 3. The only pro-real feature, normal alt=0/29, is expected for a tumor-specific technical error too and cannot offset this convergence. At n=5 alt reads, absence of artifacts would be weak evidence anyway \u2014 but here artifacts are explicitly present and mutually reinforcing.\n\nConclusion: technical artifact (strand-restricted, end-associated error amplified by duplicate-like stacking), not a real somatic SNV. p_real ~0.10, high confidence in the artifact call.",
+ "verdict_object": {
+  "variant_id": "VAR0230",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "high",
+  "decisive_features": [
+   "alt strand: 0 fwd / 5 rev (strand-bias Fisher p=0.02395)",
+   "alt dist-to-end median=2bp; 3/5 alt reads within 5bp of read end",
+   "only 3 distinct alt fragment starts; 3 reads share start 13889229",
+   "min alt BQ=7 and min alt MQ=12 with one 6bp soft-clipped alt read",
+   "independent alt support is effectively 1 molecule with alt base 2bp from read end"
+  ],
+  "justification": "All 5 tumor alt reads are reverse-strand (0 fwd/5 rev; Fisher p=0.02395) while ref splits 31/25 \u2014 ~0.3% chance under strand-balanced truth. The alt base hugs read ends: distances 2,2,2,10,11; 3/5 within 5bp, 5/5 within 30bp. The three best reads (BQ 32/37/37, MQ 60) share one fragment start (13889229) and end-distance 2 \u2014 effectively a single molecule (unflagged duplicate stack). The two remaining independent molecules are poor: BQ=7, and MQ=12 with a 6bp soft-clip; NM reaches 3. Normal: 0/29 alt, but tumor-only errors are also normal-negative. Convergent strand-bias + end-clustering + fragment-collapse signatures -> technical artifact, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 61,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.082,
+   "alt_reads_fwd": 0,
+   "alt_reads_rev": 5,
+   "strand_bias_fisher_p": 0.02395,
+   "alt_bq_mean": 27,
+   "alt_bq_min": 7,
+   "alt_mq_mean": 46.4,
+   "alt_mq_min": 12,
+   "alt_mq0": 0,
+   "alt_dist_to_end_median": 2,
+   "alt_dist_to_end_min": 2,
+   "alt_dist_to_end_max": 11,
+   "alt_within_5bp_end_frac": 0.6,
+   "alt_within_30bp_end_frac": 1.0,
+   "alt_nm_mean": 1.4,
+   "alt_nm_max": 3,
+   "alt_softclip_reads": 1,
+   "alt_softclip_max": 6,
+   "alt_distinct_fragment_starts": 3,
+   "reads_sharing_start_13889229": 3,
+   "alt_flagged_duplicates": 0,
+   "normal_depth_primary": 29,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Scale of the call. Tumor alt support is only 4 reads out of 79 (VAF 5.1%); no other bases, no indels. This is the regime where the brief's caution applies: weak positive evidence cannot carry the call, and every artifact signature counts.\n\nStep 2 \u2014 Germline exclusion. Normal shows alt=0 at depth 63. A true germline het would show ~30 alt reads here, so 'shared/germline' is out. But that only narrows the choice to 'true subclonal somatic' vs 'tumor-library artifact'; a library-specific low-frequency artifact would also be absent from a separately prepared normal, so 0/63 does not by itself validate the variant.\n\nStep 3 \u2014 Strand. Alt reads are 4 forward / 0 reverse while ref is 53/22. The reported Fisher p=0.5716 is uninformative at n=4 (all-forward itself has ~25% probability under the ref strand ratio), so the non-significant p-value does not exonerate the raw 4/0 split, which is the classic single-strand artifact look in IGV.\n\nStep 4 \u2014 Base quality (the strongest discriminator here). Alt BQs are 22/22/11/11 (mean 16.5; 2/4 reads below BQ20), while the 75 ref bases at this site have mean BQ 39.27, median 42, min 22. If this were a true 5% clone, the 4 alt molecules would be a random sample of the read pool and their base qualities should look like the ref reads' qualities. Instead every alt BQ is below the ref mean and two are below the ref minimum. Bases called at stated Q11 carry ~8% error each \u2014 those two alt calls are essentially unreliable, and the BQ profile of alt reads matching the low tail is the signature of error-driven calls, not true molecules.\n\nStep 5 \u2014 Position in read. All four alt bases fall 16-26 bp from a read end (0/4 within 5 bp but 4/4 within the 30 bp SOP threshold), i.e., in the quality-degraded terminal stretch. This coherently explains the Q11 bases and is the standard end-effect artifact geometry; a true variant's alt positions should be uniform along the read.\n\nStep 6 \u2014 Per-read quality of alt evidence. One alt read is degraded across the board (NM=5, BQ=11, MQ=42) and another is NM=3, BQ=11; at most two reads (BQ=22, NM=2, MQ=60) are defensible, and even those are end-proximal. At stated qualities, random G-to-T miscalls would contribute only ~0.2 expected alt reads, so 4 observations imply a correlated/recurrent error source (context/damage-type misincorporation) rather than true molecules carrying normal-quality evidence.\n\nStep 7 \u2014 Fragments. There are 4 distinct start positions with essentially no duplicate stack (duplicate flag on 1 read) \u2014 nominally favorable \u2014 but the four starts (183067792, 183067797, 183067804, 183067807) span only 15 bp. With ~40 forward reads spread over roughly a 150 bp start window, the probability that four independent samples all land in one 15 bp window is below ~1%; that is a correlated subpopulation, not an independent molecular sample.\n\nStep 8 \u2014 Alignment cleanliness. MQ all >=42, alt MQ0=0, zero soft clips, proper pairs: gross misalignment/duplicate-stack artifacts are ruled out. So if artifact, it is a base-level recurrent error/damage process, not a mapping problem \u2014 consistent with everything above.\n\nStep 9 \u2014 Integration. Pro-real facts: not germline (normal 0/63), no misalignment, mostly distinct fragments, decent MQ. Pro-artifact facts: single-strand 4/0 support, alt BQs (mean 16.5, min 11) inconsistent with the site's ref BQ pool, 100% end-proximity (16-26 bp), one worthless read (NM=5/BQ=11/MQ=42), tightly clustered fragment starts, and only 4 supporting reads total. The artifact features are multiple, independent, and mutually coherent, while the pro-real features are largely negatives. Verdict: artifact (recurrent low-frequency sequencing/damage-type error in the tumor library); residual ~15% chance this is a genuine subclonal SNV that sampled unluckily.",
+ "verdict_object": {
+  "variant_id": "VAR0222",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 4 fwd / 0 rev vs ref 53 fwd / 22 rev (Fisher p=0.5716 uninformative at n=4)",
+   "alt base quality 22/22/11/11 (mean 16.5) all below ref max (ref mean 39.27, min 22); 2/4 alt reads BQ<20",
+   "all 4 alt bases 16-26 bp from a read end (4/4 within 30 bp SOP threshold)",
+   "worst alt read NM=5, BQ=11, MQ=42 (ref reads all MQ=60)",
+   "4 alt fragment starts span only 15 bp (183067792-183067807) at VAF 4/79=5.1%; normal alt 0/63"
+  ],
+  "justification": "Low-count call: 4 alt reads at VAF 5.1% (4/79), absent in normal (0/63), so germline is excluded \u2014 but the alt evidence itself is poor. All four supporting reads are forward-strand (ref 53/22; the p=0.57 test is uninformative at n=4). Alt base qualities (22/22/11/11, mean 16.5) fall entirely below the ref BQ distribution (mean 39.3, min 22); a true 5% clone's reads would sample the site's high-quality pool. All four alt bases sit 16-26 bp from a read end, half at BQ~11, one read is degraded overall (NM=5, MQ=42), and the four fragment starts span only 15 bp \u2014 a correlated, not independent, sample. Single-strand, low-quality, end-proximal support is the classic recurrent error/damage artifact; the normal's cleanness only rules out germline, not a tumor-library artifact.",
+  "key_features": {
+   "tumor_depth": 79,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0506,
+   "normal_depth": 63,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.5716,
+   "alt_bq_mean": 16.5,
+   "alt_bq_min": 11,
+   "alt_bq_reads_below20": 2,
+   "ref_bq_mean": 39.27,
+   "ref_bq_min": 22,
+   "alt_mq_min": 42,
+   "alt_mq0_count": 0,
+   "alt_end_dist_min_bp": 16,
+   "alt_end_dist_within5bp_count": 0,
+   "alt_end_dist_within30bp_count": 4,
+   "alt_nm_max": 5,
+   "alt_nm_mean": 3,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "alt_start_span_bp": 15,
+   "alt_duplicate_reads": 1
+  }
+ }
+}

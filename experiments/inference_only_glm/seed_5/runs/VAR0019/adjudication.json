@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the call. Tumor: 45 reads, 7 alt (G>T), 38 ref, VAF 15.6%, no other bases. Normal: 32 reads, 0 alt. A heterozygous germline variant would show ~16 alt reads in normal, so 0/32 excludes germline/shared signal; the binary question is genuine low-VAF tumor SNV vs tumor-side technical artifact.\n\nSTEP 2 - Checks that look favorable at first pass. Alt base qualities are uniformly high (min 37, mean 39.1, max 42; no BQ<20): not a base-calling error stack. All 7 alt reads come from distinct fragment start positions, with 0 duplicates, 0 secondary/supplementary, 0 soft-clips: not a duplicate/clip-driven stack. Strand split alt 1 fwd / 6 rev vs ref 15/23: skewed but Fisher p=0.3929, not individually significant.\n\nSTEP 3 - Mapping-quality signature (decisive). Ref reads: mean MQ 56.5, median 60 (n=38), i.e., the bulk of coverage at this locus is uniquely and confidently placed. Alt reads: mean MQ 18, median 27, max 33; 3/7 at MQ0 and 3/7 at MQ<20. A true SNV's alt reads are an allele-blind random sample of the pileup and should mirror the ref MQ distribution; drawing 7/7 reads with MQ<=33 from a distribution whose median is 60 is roughly a 1e-6 event under any ref-MQ composition consistent with mean 56.5/median 60/min 21. The alt allele is carried exclusively by poorly-mapped reads: the classic allele-specific misalignment / paralog-origin signature.\n\nSTEP 4 - Positional corroboration. Alt base distance to nearest read end: median 11bp, mean 16.1; 1/7 within 5bp (strict) but 6/7 within 30bp (SOP). The per-read table shows 4 alt reads whose alignments start at 23941263/23941265/23941266/23941271, so the alt base sits only 3-11bp from an alignment edge - reads barely overlapping the locus in a marginal overhang, exactly where aligners misplace bases. Three of these four marginal reads are precisely the MQ0 reads. This coheres with reads from a nearby repeat/paralog aligning here with unanchored overhangs.\n\nSTEP 5 - Mismatch burden. All 7 alt reads have NM>=1; NM=1 is attributable to the variant base itself, but the three best remaining reads (MQ 27-33, mid-read positions 18-43bp) each have NM=2, i.e., one extra mismatch apiece - consistent with mismapped homologous sequence. Zero soft-clips slightly softens the misalignment story but does not offset steps 3-4.\n\nSTEP 6 - Cleaned support. Applying standard hard filters (MQ>=20 and >5bp from read end) leaves only reads 1-3: MQ 27/33/33, BQ 37, end distances 21/43/18, NM=2 each, all reverse-strand (read 7, MQ 33, fails only the end filter at 3bp). The encouraging '7 alt reads' collapses to ~3 weak, internally similar reads (~7% effective VAF).\n\nSTEP 7 - Integration. Pro-real: BQ 37-42, 7 distinct fragment starts, no dups/soft-clips, strand-bias p=0.39, normal 0/32. Pro-artifact: allele-wide MQ collapse (all 7 <=33, 43% MQ0) against ref median 60; alt concentrated in alignment-edge overhangs with 4/7 reads starting <=12bp from the locus; NM>=1 on every alt read; only ~3 mediocre reads survive filtering. The MQ skew is effectively impossible under the random-sampling property of a genuine heterozygous SNV, whereas every observed artifact feature (low MQ, edge clustering, extra mismatches) follows naturally from mismapped reads from a homologous/repetitive locus carrying the alternate base. Normal 0/32 excludes germline but does not rescue a tumor-specific misalignment artifact; an artifact-rate asymmetry of 7/45 vs 0/32 is fully compatible with stochastic library/fragmentation differences (and the small alt count means absence in normal is weak evidence either way, per the low-count caveat).\n\nSTEP 8 - Verdict. With only 7 alt reads I cannot be categorical, but the quantitative mapping evidence points strongly one way. Call: ARTIFACT (mismapping/paralog-type), p_real ~0.12, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0019",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "3/7 alt reads at MQ=0; all 7 alt reads MQ<=33 vs ref median MQ 60",
+   "alt mean MQ 18 vs ref mean MQ 56.5 (allele-specific mapping collapse)",
+   "alt base median 11bp from read end; 6/7 within 30bp, 1/7 within 5bp",
+   "4/7 alt reads start <=12bp from locus (marginal overhang alignments)",
+   "post-filter support only 3 reads (MQ>=20, >5bp from end), each NM=2; normal 0/32"
+  ],
+  "justification": "Alt support rides entirely on badly mapped reads: all 7 alt reads have MQ<=33 (mean 18; 3 at MQ0) versus ref median 60 - for a true SNV, alt reads should mirror the ref MQ distribution (P(7/7 low-MQ) ~1e-6). Four alt reads start <=12bp upstream and the alt base sits median 11bp from a read end (6/7 within 30bp; 1 within 5bp) - marginal, misalignment-prone placements; the 3 MQ0 reads have end distances 8-11. Even cleaned support is 3 reads (MQ>=20, >5bp from end), all NM=2 and reverse-strand. High BQ (37-42), 7 distinct starts, no soft clips, and normal 0/32 temper slightly, but the allele-specific mapping-bias signature dominates: misalignment/paralog artifact.",
+  "key_features": {
+   "tumor_depth": 45,
+   "tumor_ref_reads": 38,
+   "tumor_alt_reads": 7,
+   "tumor_vaf": 0.1556,
+   "alt_strand_fwd_rev": "1/6",
+   "strand_bias_fisher_p": 0.3929,
+   "alt_bq_mean": 39.14,
+   "alt_bq_median": 37,
+   "alt_bq_min": 37,
+   "alt_mq_mean": 18,
+   "alt_mq_median": 27,
+   "alt_mq_max": 33,
+   "alt_mq0_count": 3,
+   "alt_mq_lt20_count": 3,
+   "ref_mq_mean": 56.53,
+   "ref_mq_median": 60,
+   "alt_end_dist_mean": 16.14,
+   "alt_end_dist_median": 11,
+   "alt_within5bp_count": 1,
+   "alt_within30bp_count": 6,
+   "alt_nm_min": 1,
+   "alt_nm_mean": 1.429,
+   "alt_reads_with_nm2": 3,
+   "alt_softclip_total": 0,
+   "alt_distinct_start_positions": 7,
+   "alt_duplicate_secondary_supplementary": 0,
+   "cleaned_support_mq20_and_end_gt5": 3,
+   "cleaned_support_vaf": 0.067,
+   "normal_depth": 32,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "prob_all7_alt_reads_mq_le33_if_real": "approx 1e-6"
+  }
+ }
+}

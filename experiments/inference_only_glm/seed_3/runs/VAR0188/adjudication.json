@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 0 - Framing and stakes. Candidate G>A at chr19:21756072 with tumor VAF 0.0619 (6 alt reads / 97) and normal 0/50. With only 6 supporting reads I am in the low-count regime where I must actively hunt for artifact signatures; at n=6 the ABSENCE of a signature is weak evidence, but the PRESENCE of one is meaningful. STEP 1 - Reference baseline is clean: ref reads split 45 fwd / 46 rev (balanced), BQ mean 38.8 / median 42, MQ all 60. A genuine allele should be sampled like these ref reads. STEP 2 - Strand composition of the alt: all 6 alt reads are reverse-strand (0/6 fwd/rev), Fisher p=0.02884 vs the 45/46 ref balance. One-sided binomial ~1.6% (two-sided ~3%). A strand-restricted G>A is the mechanistic mirror of C>U deamination on the template minus strand (C damage reads as A in the reverse read where the plus-strand ref is G) - the classic chemistry/damage artifact signature - or of reverse-read late-cycle error. This is the single most damning feature. STEP 3 - Base quality of alt bases: mean 17.17, median 11, max 32; 4 of 6 alt reads have exactly BQ=11 (~8% per-base error). Four near-noise A-calls among ~94 high-quality G observations is precisely the rate at which low-quality bases paint a false low-VAF signal, while ref bases at the same site average 38.8/median 42. Support quality is inverted vs the reference: 2/3 of alt support comes from bases the sequencer flags as unreliable. STEP 4 - Position within reads: alt-to-end distance min 9, mean 19.67, max 29; none within 5bp (strict end-check clean) but 6/6 (frac=1.0) within 30bp (SOP end-check fully tripped). The alt never appears in the read interior; it occupies the outer third of reads - on reverse reads the late-cycle/low-BQ error zone, consistent with the BQ=11 cluster. STEP 5 - Per-read error burden: alt NM mean 3.5, median 3, max 6 - extra mismatches beyond the variant in an otherwise clean region (all ref MQ=60). One alt read is the worst of all: MQ=40, NM=6 despite BQ=32. Soft clips = 0 and alt MQ0=0 / MQ<20=0, so the reads are correctly PLACED; this is a base-level error pattern (chemistry/damage/read-edge), not a mapping artifact. STEP 6 - Fragment independence: 6 alt reads from only 4 distinct fragment starts (frac 0.667); starts 21756030 x2 (BQ11 + BQ27) and 21756041 x2 (BQ11 + BQ32/MQ40/NM6) are same-strand same-start pairs consistent with unmarked duplicates/overlapping mates, and all 4 starts cram into an 18bp window (21756023-21756041). Effective independent observations ~4, and the two best-quality alt bases (BQ27, BQ32) are each tied to a shared-start partner - only ~2 weakly-independent marginally-decent observations remain. STEP 7 - Normal: 0/50 alt with clean ref (BQ mean 39.18, MQ ~60): excludes germline (a het would show ~25 alt reads) and even 6%-level sharing would be expected ~3 times at 50x (0.94^50=0.045). This is the one genuinely pro-real datum, but it separates somatic-vs-germline, not real-vs-error. STEP 8 - Honest pro-real inventory: (a) two alt bases with BQ>=27; (b) no alt base within 5bp of an end; (c) zero soft clips; (d) zero duplicate/secondary/supplementary flags; (e) MQ=60 on 5/6 alt reads; (f) alt across 4 fragment starts. At n=6 these are largely absences rather than positive confirmations, and the decent-quality observations are not independent of the error reads (shared starts; one is MQ40/NM6). STEP 9 - Integration: convergent, mechanistically coherent artifact signatures - perfect strand restriction (6/6 reverse, p=0.029), degraded alt base quality (median 11 vs 42; 4/6 BQ<20), full 30bp read-end clustering (6/6, min 9bp), elevated alt-read mismatch burden (NM mean 3.5, max 6), and fragment under-independence (4 starts, 18bp span) - versus a thin real story of two marginal quality observations on ~4 templates plus a clean normal. A true allele would have to be sampled exclusively from reverse-strand, edge/late-cycle, low-quality, mismatch-rich reads while the 91 ref reads are balanced and high-quality - implausible. An IGV reviewer would tag this pileup 'strand bias + low BQ near read ends' and reject it. DECISION: ARTIFACT. Residual p_real 0.15 covers the possibility that the single BQ27 fragment reflects a genuine very-low-frequency allele drowned in error signal. Confidence medium: direction is decisive but N=6 limits certainty.",
+ "verdict_object": {
+  "variant_id": "VAR0188",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads 0 fwd / 6 rev vs ref 45/46 (strand-bias Fisher p=0.02884)",
+   "alt BQ median 11 vs ref median 42; 4/6 alt reads BQ<20",
+   "6/6 (100%) alt bases within 30bp of read end; min distance 9bp",
+   "alt-read NM mean 3.5 (max 6); one alt read MQ=40",
+   "only 4 distinct fragment starts among 6 alt reads (frac 0.667)"
+  ],
+  "justification": "Only 6/97 reads carry the alt (VAF 0.062), and all 6 are reverse-strand while ref splits 45/46 (Fisher p=0.029) - all-reverse G>A is the mirror of a C>U deamination/edge-error artifact. Alt bases are degraded: median BQ 11 vs ref median 42, 4/6 alt BQ<20. All 6 alt bases sit within 30bp of a read end (min 9bp), the error-prone zone. Alt reads are mismatch-rich (NM mean 3.5, max 6; one MQ=40/NM=6). Only 4 distinct fragment starts back 6 alt reads. Normal is clean (0/50 alt), ruling out germline but not error. Zero soft clips and MQ=60 on 5/6 don't offset the converging signature. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 97,
+   "tumor_alt_reads": 6,
+   "tumor_ref_reads": 91,
+   "tumor_vaf": 0.0619,
+   "alt_reads_fwd": 0,
+   "alt_reads_rev": 6,
+   "strand_bias_fisher_p": 0.02884,
+   "alt_bq_mean": 17.17,
+   "alt_bq_median": 11,
+   "alt_bq_lt20_count": 4,
+   "ref_bq_mean": 38.8,
+   "ref_bq_median": 42,
+   "alt_mq_mean": 56.67,
+   "alt_mq_min": 40,
+   "alt_mq0_count": 0,
+   "alt_end_dist_min": 9,
+   "alt_end_dist_mean": 19.67,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3.5,
+   "alt_nm_max": 6,
+   "alt_softclip_mean": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_fragment_independence_frac": 0.667,
+   "alt_duplicate_flags": 0,
+   "normal_depth": 50,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

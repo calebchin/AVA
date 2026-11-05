@@ -1,0 +1,58 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Is the signal above random error? Tumor depth 55 with 10 alt reads (VAF 0.183), zero other bases, zero del/skip. The alt base qualities are 37-42 (mean 41), i.e. per-base miscall probability ~1e-4; at this depth random base-calling error would produce ~0.005 alt reads, not 10. So this is either a real variant, germline/shared, or a systematic artifact; I now test the artifact mechanisms individually.\n\nSTEP 2 \u2014 Germline/shared signal: the matched normal at 56x has 0 alt reads in 56 ref reads, and the normal pileup itself is high quality (ref BQ mean 40.84, MQ 60, ref strands 25/31 balanced), so the absence is informative rather than a coverage artifact. A germline heterozygote would show ~28/56; even a 5% shared allele would be missed only with probability 0.95^56 ~ 5.5% (rule of three: normal VAF upper bound ~5%). The allele is tumor-restricted: not germline.\n\nSTEP 3 \u2014 Mapping/misalignment: all 10 alt reads have MQ=60, alt MQ0=0, alt MQ<20=0; every alt read has NM=1, i.e. exactly one mismatch, the variant itself, with zero extra mismatches, and zero soft-clipping. The alt reads are not borrowed from a paralog or a locally misaligned region.\n\nSTEP 4 \u2014 Base quality: alt BQ min 37, median 42, indistinguishable from ref (mean 40.22); zero alt reads BQ<20. No degraded/error-prone base signature.\n\nSTEP 5 \u2014 Strand: alt appears on both strands, 3 fwd / 7 rev, Fisher strand-bias p=0.1644 (not significant; a 7:3 split at n=10 has two-sided binomial p~0.34). A single-strand or strand-specific context artifact is excluded; the mild imbalance is unremarkable.\n\nSTEP 6 \u2014 Position in read: alt distance-to-nearest-end mean 35, median 36, max 65; 7/10 alt reads carry the variant >30bp from the ends; only 1/10 within 5bp. No dominant end-effect. Caveat: the sole within-5bp read sits at distance 1 on the plus strand (start 57308569), and all three plus-strand alt reads are within 20bp of an end (distances 1, 6, 20) \u2014 plus-strand support is endpoint-skewed, so the robust evidence is the seven mid-read reverse-strand reads.\n\nSTEP 7 \u2014 Molecule independence: 10 alt reads from 10 distinct fragment start positions (fraction 1.0), duplicate=0, secondary/supplementary=0, proper-pair=10, starts spread ~57308513-57308615. This is ten independent molecules, not a duplicate-stacked single-error molecule; a PCR-stage polymerase error would collapse to few starts or duplicate flags.\n\nSTEP 8 \u2014 Chemistry/damage: T>C on both strands is not a classic FFPE (C>T) or oxidative-damage (G>T) signature, and there is no strand restriction. NM=1 across all alts also rules out a region-wide misalignment pileup.\n\nSTEP 9 \u2014 Synthesis and calibration: every canonical artifact axis is not just absent but actively favorable at n=10 (MQ=60, BQ>=37, NM=1, zero soft-clip, 10/10 unique fragments, both strands, NS strand bias), and the allele is 0/56 in a clean matched normal. The blemishes \u2014 one alt base at distance 1 from a read end, plus-strand alt reads end-skewed, modest alt count (n=10, VAF ~0.18, possibly subclonal) \u2014 lower but do not overturn my estimate. A systematic SNV artifact that simultaneously evades strand-bias, BQ, MQ, NM, soft-clip, end-clustering and fragment-start checks while being absent from the normal is implausible. Verdict: real somatic SNV; p_real 0.9, high confidence.\n",
+ "verdict_object": {
+  "variant_id": "VAR0034",
+  "verdict": "real",
+  "p_real": 0.9,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt reads = 0/56 (normal VAF 0.0)",
+   "tumor alt = 10/55 (VAF 0.18) on both strands, 3 fwd / 7 rev, strand-bias Fisher p=0.1644",
+   "all 10 alt reads MQ=60, BQ 37-42, NM=1, soft-clip=0",
+   "10/10 alt reads from distinct fragment starts, duplicate=0",
+   "alt end-distance median 36; only 1/10 alt reads within 5bp of a read end"
+  ],
+  "justification": "Tumor carries 10/55 alt reads (VAF 0.18) on both strands (3 fwd/7 rev; Fisher p=0.164), all ten with MQ=60, BQ 37-42, NM=1 (only the variant mismatch) and zero soft-clips. The alt base sits mid-read in 7/10 (median end-distance 36); just one read is within 5bp of an end. All ten alt reads come from distinct fragments (no duplicate stack). The normal shows 0/56 alt reads with clean ref data (BQ mean 40.8, MQ 60), so the allele is truly absent; germline excluded (normal VAF <= ~5%). No strand, end, MQ, misalignment or fragment signature; only modest n=10 and one end-adjacent read temper it. Real somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 55,
+   "tumor_ref_reads": 45,
+   "tumor_alt_reads": 10,
+   "tumor_other_bases": 0,
+   "tumor_vaf": 0.1818,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 7,
+   "strand_bias_fisher_p": 0.1644,
+   "alt_bq_mean": 41,
+   "alt_bq_median": 42,
+   "alt_bq_min": 37,
+   "alt_bq_lt20_reads": 0,
+   "alt_mq_mean": 60,
+   "alt_mq_min": 60,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_dist_to_end_mean": 35,
+   "alt_dist_to_end_median": 36,
+   "alt_dist_to_end_min": 1,
+   "alt_within5bp_frac": 0.1,
+   "alt_within30bp_frac": 0.3,
+   "alt_nm_mean": 1,
+   "alt_nm_max": 1,
+   "alt_softclip_mean": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_frac": 1.0,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "tumor_alt_proper_pairs": 10,
+   "normal_depth": 56,
+   "normal_ref_reads": 56,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "normal_ref_bq_mean": 40.84,
+   "normal_ref_mq_mean": 60,
+   "normal_alt_strand_fwd_rev": [
+    0,
+    0
+   ]
+  }
+ }
+}

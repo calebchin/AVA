@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Baseline counts. Tumor depth=139, ref=135, alt=4, no other bases; VAF=2.88%. Normal depth=48, ref=47, alt=1, VAF=2.08%. Both VAFs sit in the 2-3% noise zone; a clonal heterozygous somatic SNV would sit near 0.5, and even a ~3%-VAF subclone demands clean, independent alt reads \u2014 which are in short supply here (only 4). Per the review rules, at this alt count 'no visible artifact' would not be positive evidence \u2014 but I do see artifact signatures.\n\nStep 2 \u2014 Inspect each tumor alt read. Read 1 (+, BQ=37, MQ=49): dist-to-end=0, i.e. the alt base is the TERMINAL base of the read \u2014 a classic edge-error/terminal-mismatch configuration; one read in this state must never carry a call. Read 4 (+, start 57956009): BQ=11 (~8% per-base error by its own quality), MQ=18 (borderline mappability), and a 15bp soft-clip (local misalignment) \u2014 disqualified on three axes at once. Reads 2 and 3 (+, BQ=37/MQ=50/end=13/NM=2; \u2212, BQ=42/MQ=40/end=8/NM=2): the only two reads an IGV reviewer would accept, and even they each carry a second mismatch (NM=2) and sit 13bp and 8bp from read ends. Net credible alt support: ~2 reads.\n\nStep 3 \u2014 Positional clustering. All 4 tumor alt reads fall within 30bp of a read end (frac=1.0), 1 within 5bp (frac=0.25), minimum distance 0. Alt bases are concentrated exactly where sequencing error rates peak (SOP-style end-distance filtering would exclude every alt read), while the 135 ref reads show no such constraint.\n\nStep 4 \u2014 Strand and fragment structure. Alt strands 3+/1\u2212 with Fisher p=0.62: no strand bias; the 4 alt reads come from 4 distinct start positions with no duplicates/secondary/supplementary. This is the strongest pro-real feature, but with n=4 it has little discriminative power: four independent molecules each undergoing an independent error at the same error-prone terminal-context base yields the same signature.\n\nStep 5 \u2014 The normal. The alt allele is NOT absent in the matched normal: 1/48 (2.1%) carries G from an independent fragment (start 57955987, so not a shared molecule), BQ=42, MQ=40 \u2014 superficially clean qualities, but the base sits only 5bp from the read end (at the strict 5bp threshold) and the read has NM=2 (\u22651 additional mismatch), fitting a positional/context error rather than a true allele.\n\nStep 6 \u2014 Tumor-vs-normal enrichment. A somatic call requires tumor-specific excess. 4/139 (2.88%) vs 1/48 (2.08%) differ by a single read and are far from significant; a ~1% context/edge error rate predicts ~1.4 alt reads in 139 tumor reads and ~0.5 in 48 normal reads \u2014 both observations straddle those noise expectations. There is no demonstrable tumor signal above the normal's error floor.\n\nStep 7 \u2014 Interpretations. Germline: rejected \u2014 2% in the normal is incompatible with a germline allele (~50% het). True subclonal somatic at ~3%: cannot be absolutely excluded at n=139, but it is indistinguishable from noise given that half the tumor alt support is frankly artifact-flavored, all alt reads are end-proximal, and the normal carries the same allele at a comparable rate. Most parsimonious explanation: sparse, independent read-end/context sequencing errors in both libraries.\n\nStep 8 \u2014 Verdict. Against: VAF 2.9% far below the reliably callable range, 100% of alt reads within 30bp of read ends, one terminal-base read, one BQ=11/MQ=18/soft-clip=15 read, alt present in the normal (1/48) with no tumor enrichment. For: strand balance (p=0.62) and 4 distinct fragment starts \u2014 the only pro-real features, and 4 reads cannot substantiate them. I would reject this in IGV: artifact. p_real=0.15, confidence medium because the small absolute alt count leaves a very-low-level subclonal event formally unexcludable, but every measurable feature leans artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0311",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt only 4/139 reads (VAF 2.88%)",
+   "normal also carries alt: 1/48 reads (VAF 2.08%) \u2014 no tumor enrichment",
+   "2/4 tumor alt reads disqualified: dist-to-end=0, and BQ=11/MQ=18/soft-clip=15",
+   "all 4 tumor alt reads within 30bp of a read end (frac=1.0, min dist 0)",
+   "normal alt read only 5bp from read end with NM=2"
+  ],
+  "justification": "Tumor alt support is only 4/139 (VAF 2.9%), and two of those reads are artifact-flavored: one has the alt base exactly at the read end (distance 0) and another has BQ=11, MQ=18 with a 15bp soft-clip. All four tumor alt reads lie within 30bp of a read end (frac=1.0). The normal also shows the alt allele (1/48, VAF 2.1%) from a read 5bp from its end with NM=2, so 4/139 vs 1/48 is non-significant \u2014 there is no tumor-specific excess, unlike a genuine somatic SNV. Only two moderately clean alt reads remain, both NM=2 and near read ends. This pattern fits sparse read-end/context sequencing errors in both samples, not a real somatic change.",
+  "key_features": {
+   "tumor_depth": 139,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0288,
+   "normal_depth": 48,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0208,
+   "tumor_alt_strand_fwd_rev": "3/1",
+   "strand_bias_fisher_p": 0.6205,
+   "tumor_alt_bq_median": 37,
+   "tumor_alt_bq_min": 11,
+   "tumor_alt_mq_median": 44.5,
+   "tumor_alt_mq_min": 18,
+   "tumor_alt_min_end_dist": 0,
+   "tumor_alt_end_within5_count": 1,
+   "tumor_alt_end_within30_frac": 1.0,
+   "tumor_alt_nm_mean": 1.5,
+   "tumor_alt_softclipped_reads": 1,
+   "tumor_alt_max_softclip": 15,
+   "tumor_alt_distinct_starts": 4,
+   "tumor_alt_duplicates": 0,
+   "normal_alt_bq": 42,
+   "normal_alt_mq": 40,
+   "normal_alt_end_dist": 5,
+   "normal_alt_nm": 2
+  }
+ }
+}

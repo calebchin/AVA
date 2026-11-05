@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Counts and calibration. Tumor: depth 49, ref 45, alt 4, no other bases/indels, VAF 0.0816. Normal: depth 32, ref 31, alt 1, VAF 0.0312. With only 4 tumor alt reads, per the guidance, absence of artifact signatures cannot be counted as positive evidence of a real variant; I weight positive artifact signals most heavily.\n\nStep 2 - Strand composition. Tumor alt reads are 4 forward / 0 reverse while ref is 23/22 (balanced). Fisher p=0.1174 is formally nonsignificant but with n=4 power is minimal; under a ~50/50 library, the chance of 4/4-forward alt support is (1/2)^4 = 6.25%. The single normal alt read is ALSO forward-strand. Complete forward-only alt support in both samples against balanced ref coverage is the most concerning pattern in this report, consistent with a context/edge error that preferentially hits forward reads.\n\nStep 3 - Position in reads. Alt end distances are 1, 7, 10, 36 (mean 13.5, median 8.5): 1/4 within the strict 5bp window and 3/4 within the 30bp SOP window. The read starting at 75482408 carries the alt as its final base (end=1) - a terminal-base call cannot be corroborated by downstream bases and is a classic end/edge-error pattern (its BQ=37 is not independently trustworthy). A second read has the alt only 7bp from the end. Only 2 of 4 alt reads (10, 36bp) place the variant mid-read.\n\nStep 4 - Base/mapping quality. Alt BQ mean 40.75 (min 37); alt MQ mean 43.5 (min 34), MQ0=0, none <20. These axes look fine, though read #2 (start 75482379) pairs MQ=34 with NM=3, the weakest of the four. The ref pool contains some noise (MQ min 0, BQ min 11) but alt reads are clean here - again weak reassurance at n=4.\n\nStep 5 - Misalignment/damage signatures. Alt NM = 1,1,1,3 (mild); soft clips all 0; no secondary/supplementary. The classic misalignment complex (high NM + softclip + low MQ) is absent, but with 4 reads this is absence-of-bad-features, not positive evidence.\n\nStep 6 - Fragment redundancy. 4 distinct start positions (75482331/2379/2393/2408), proper-pair=4, duplicates=0 - independent molecules, so this is NOT a duplicate stack; it is the strongest pro-real feature.\n\nStep 7 - Normal evidence. The lone normal alt read (1/32) is forward, BQ 37, MQ 39, mid-read (end=52) but NM=6: a globally mismatched read whose single alt base is most parsimoniously a random sequencing error, not an allele - while the locus otherwise reads cleanly in normal (ref BQ mean 36.45, MQ mean 38.7). A real ~8% VAF clone should give 0/32 in a clean matched normal. Conversely, if the locus has a ~3% per-forward-read error mechanism, tumor depth 49 predicts ~1.5 alt reads vs 4 observed (P(>=4) ~ 7%) - only a mild excess, so the tumor does not decisively out-signal the normal.\n\nStep 8 - Hypotheses. (a) Real subclonal SNV at ~8% VAF: fits counts alone but is not explained by the all-forward skew and 2/4 end-proximal placement; requires the normal alt to be error (plausible via the NM=6 read). (b) Germline/shared: VAFs of ~8% tumor and ~3% normal are far from heterozygous ~50% in both - excluded. (c) Technical artifact: a forward-read-specific end/context sequencing error (or low-level mapping artifact with preserved MQ) reproduces sparse forward alt in both tissues at roughly proportional depths.\n\nStep 9 - Verdict integration. Pro-real: independent fragment starts, high alt BQ/MQ, low NM, no softclip - but these are largely non-negative features at n=4. Anti-real: 100% forward strand skew in BOTH samples, one alt at the terminal read base plus 3/4 within 30bp of an end, a mismatch-laden (NM=6) normal alt read, and a VAF pattern (8% tumor / 3% normal) that is messy for a tumor-specific allele but natural for a shared systematic error. Net: the positive artifact signatures outweigh neutral clean axes. Verdict: artifact, p_real 0.30; small read counts (4 tumor / 1 normal alt reads) limit precision, so confidence is low.",
+ "verdict_object": {
+  "variant_id": "VAR0078",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt strand 4/0 fwd/rev vs ref 23/22 (all-alt-forward, Fisher p=0.1174)",
+   "tumor alt end distances 1/7/10/36: one alt at the terminal read base, 3/4 within 30bp",
+   "normal alt = 1/32 reads and that read has NM=6 (globally mismatched read)",
+   "tumor VAF 0.0816 from only 4 alt reads at depth 49 (minimal support)",
+   "4 distinct alt fragment starts, duplicates=0 (no dup-stack; the one clean pro-real feature)"
+  ],
+  "justification": "Only 4 tumor alt reads (VAF 0.0816), all four forward-strand against a 23/22 ref split - a complete strand skew typical of read-edge/context errors. Alt end distances 1/7/10/36 include one variant at the terminal base and 3/4 within 30bp of an end. BQ (min 37), MQ (min 34, no MQ0), low NM, and 4 distinct fragment starts rule out duplicate/misalignment stacks, but with n=4 these absences carry little weight. The lone normal alt read (1/32) has NM=6, consistent with random error. Germline is excluded by ~8%/~3% VAFs. Net: sparse, strand-skewed, end-proximal support -> artifact.",
+  "key_features": {
+   "tumor_depth": 49,
+   "tumor_ref_reads": 45,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0816,
+   "tumor_alt_strand_fwd_rev": "4/0",
+   "tumor_ref_strand_fwd_rev": "23/22",
+   "strand_bias_fisher_p": 0.1174,
+   "tumor_alt_BQ_mean": 40.75,
+   "tumor_alt_BQ_min": 37,
+   "tumor_alt_MQ_mean": 43.5,
+   "tumor_alt_MQ_min": 34,
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_dist_to_end": "1/7/10/36",
+   "tumor_alt_dist_end_mean": 13.5,
+   "tumor_alt_dist_end_median": 8.5,
+   "tumor_alt_within_5bp": 1,
+   "tumor_alt_within_30bp_frac": 0.75,
+   "tumor_alt_NM_per_read": "1/1/1/3",
+   "tumor_alt_NM_mean": 1.5,
+   "tumor_alt_softclip": 0,
+   "tumor_alt_distinct_starts": 4,
+   "tumor_alt_duplicates": 0,
+   "tumor_alt_secondary_supplementary": 0,
+   "normal_depth": 32,
+   "normal_ref_reads": 31,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0312,
+   "normal_alt_strand": "+",
+   "normal_alt_BQ": 37,
+   "normal_alt_MQ": 39,
+   "normal_alt_dist_to_end": 52,
+   "normal_alt_NM": 6
+  }
+ }
+}

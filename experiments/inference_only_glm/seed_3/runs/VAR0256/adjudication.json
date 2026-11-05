@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Overall signal size: Tumor shows only 9 alt reads out of 121 (VAF 0.075) plus 1 'other' base; this is a very low-level candidate where artifact signatures carry the decision. Step 2 - Strand bias: alt is 1 forward / 8 reverse (Fisher p=0.0158) while ref is well balanced (60/51). A true somatic SNV at ~7-10% VAF should appear on both strands; near-single-strand support is a classic artifact sign. Note the lone forward-strand alt read has BQ=11, so essentially all credible alt reads are one strand. Step 3 - Base quality: alt BQ mean 21.9 / median 22 vs ref mean 32.4 / median 37; 4 of 9 alt reads have BQ<20 (7, 7, 7, 11). Nearly half the supporting bases are low-confidence calls, whereas ref bases are high-quality. Step 4 - Read-position clustering: alt bases sit close to read ends (median distance 8 bp; 3/9 within 5 bp strict; 9/9 within 30 bp). Reads #7, #8, #9 have end-distances of 2, 2, 1 bp - end-of-read bases are prone to caller and alignment errors even at nominal Q32-37. Step 5 - Mapping/misalignment: alt MQ is mostly 60 (good), but one alt read has MQ=6 with a 10 bp soft-clip (effectively junk), one MQ=39, one MQ=45; 1 alt read is soft-clipped. On the plus side, NM=1 on all 9 tumor alt reads, meaning the alt base is the only mismatch - reads are not broadly misaligned - and there are 7 distinct fragment starts with 0 duplicates, so this is not a pure duplicate stack. Step 6 - Critical check, the normal: alt is present at 3/30 (VAF 0.1), which is >= the tumor VAF (0.075). For a genuine tumor-specific SNV the normal should show ~0 support, certainly far below tumor. The normal alt reads also look artifact-like: 2/3 with BQ<20 (7, 11), one read with NM=4 and 9 bp soft-clip, MQs 24-31. A normal-side error signal as large as the tumor's points to a recurrent sequence-context/mapping error at this locus rather than tumor-specific mutation, and it also excludes a germline het (which would be ~50% in both). Step 7 - Independent-fragment accounting: among 9 tumor alt reads, two pairs share start positions (157746341 x2, 157746347 x2 - likely overlapping mates of the same fragments), and discounting the MQ=6/soft-clipped read and the BQ7-11 reads leaves only ~2-3 genuinely convincing alt observations (e.g., BQ32/MQ45/end8 and BQ22/MQ60/end1). Effective support is at the noise level. Step 8 - Integration: concordant artifact signatures on multiple independent axes (significant strand bias, depressed alt BQ, end clustering, junk read with MQ6/soft-clip, and alt visible in the normal at VAF >= tumor) decisively outweigh the mild positives (NM=1, MQ60 majority, 7 distinct starts). Verdict: artifact; p_real ~0.08 with high confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0256",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt strand ratio 1 fwd/8 rev, Fisher p=0.0158",
+   "tumor alt BQ median 22 vs ref 37; 4/9 alt reads BQ<20",
+   "3/9 tumor alt bases within 5bp of read end; 9/9 within 30bp (median 8)",
+   "normal alt 3/30 (VAF 0.1) >= tumor VAF 0.075, with 2/3 normal alt BQ<20",
+   "1 tumor alt read MQ=6 with 10bp soft-clip; normal alt read NM=4 with 9bp soft-clip"
+  ],
+  "justification": "Alt support is weak and artifact-shaped: 9/121 tumor reads (VAF 0.075) with severe strand imbalance (1 fwd vs 8 rev, Fisher p=0.0158) while ref is balanced (60/51). Alt base qualities are poor (median 22 vs ref 37; 4/9 under Q20) and cluster at read ends (3/9 within 5bp; 9/9 within 30bp, median 8). One alt read has MQ=6 and a 10bp soft-clip. Critically, the normal shows alt at 3/30 (VAF 0.1 >= tumor 0.075) with 2/3 alt BQ<20 and one read NM=4/soft-clip 9 - a normal error signal matching the tumor's, which a true somatic SNV would not produce. Best explained as a recurrent sequencing/mapping error at this locus, not a real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 121,
+   "tumor_alt_reads": 9,
+   "tumor_VAF": 0.075,
+   "tumor_alt_strand_fwd_rev": "1/8",
+   "strand_bias_fisher_p": 0.0158,
+   "tumor_alt_BQ_mean": 21.89,
+   "tumor_alt_BQ_median": 22,
+   "tumor_alt_BQ_below20": 4,
+   "tumor_ref_BQ_median": 37,
+   "tumor_alt_MQ_mean": 50,
+   "tumor_alt_MQ_min": 6,
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_end_within5bp_frac": 0.333,
+   "tumor_alt_end_within30bp_frac": 1.0,
+   "tumor_alt_NM_mean": 1,
+   "tumor_alt_softclipped_reads": 1,
+   "tumor_alt_distinct_starts": 7,
+   "tumor_alt_duplicates": 0,
+   "normal_depth": 30,
+   "normal_alt_reads": 3,
+   "normal_VAF": 0.1,
+   "normal_alt_BQ_median": 11,
+   "normal_alt_BQ_below20": 2,
+   "normal_alt_NM_max": 4,
+   "normal_alt_softclip_max": 9,
+   "normal_alt_MQ_min": 24
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1: Quantify support. Tumor primary depth 32, alt=4 (A>T, VAF=0.125); normal depth 22 with alt=0 (one 'other' base, likely a low-BQ error since normal ref BQ min=11). With 0 alt reads in 22 normal reads, a germline het (~50% alt) is essentially excluded (0.5^22 ~ 2e-7), so the real question is true low-VAF somatic vs. tumor-only error. Step 2: Strand. All 4 alt reads are forward-strand, reverse support is 0, Fisher p=0.0035. Ref reads are 5 fwd/23 rev, so only ~28% of all reads at the site are forward; observing 4/4 alt reads forward (exp ~1.1) is a clear over-representation. Stratified VAFs are inconsistent: forward VAF 4/9 = 44% vs reverse VAF 0/23 = 0%. A genuine 12.5%-VAF clone would essentially always show some reverse-strand alt reads at n=4. Step 3: Base quality. Every alt base is BQ=11 (all 4 below BQ20; mean=median=min=max=11) while ref bases have median BQ=37. BQ11 corresponds to ~8% per-base error probability, so four such calls are exactly what a localized low-quality error context produces; a real allele's supporting bases rarely sit uniformly at Q11 against Q37 reference support. Note the site also shows occasional ref bases at BQ11 (ref min=11, normal ref min=11), i.e., a low-quality read window exists here. Step 4: Position in read. Alt base distances to nearest read end: 1, 25, 22, 26 (mean 18.5). One call is only 1 bp from the read end and 4/4 are within 30 bp; three cluster 22-26 bp from ends, the classic edge-cycle low-quality zone. Step 5: Alignment quality of alt reads. No soft-clips, no MQ0, and MQ 40-60 (mean 51.75, slightly below ref's uniform 60) - so this is not an obvious mismapping. However, NM on alt reads is 1, 4, 2, 6 (mean 3.25); two reads carry 4-6 extra mismatches, a multi-error/low-integrity-fragment signature that independently discredits their base calls. Step 6: Fragment independence. 3 distinct start positions among 4 alt reads (one stack of 2 at start 99761171), 0 duplicates/secondary/supplementary - so it is not a single PCR/duplicate artifact, but evidence is from at most 3 molecules. Step 7: Integration. Real-somatic counterpoints: normal VAF=0, 3 distinct fragments, no clipping, MQ>40. But at alt count 4 the decisive pattern is convergent artifact signatures: total absence of reverse-strand support (p=0.0035), uniformly minimal base quality (4/4 at BQ11), end-proximal placement (4/4 within 30 bp, one at 1 bp), and inflated per-read mismatch counts (up to NM=6). This is the profile of a low-quality forward-strand edge/error cluster, not an IGV-convincing somatic SNV. Verdict: artifact; residual probability that all these independent red flags co-occur on a true variant is small (p_real ~ 0.06), confidence high.",
+ "verdict_object": {
+  "variant_id": "VAR0108",
+  "verdict": "artifact",
+  "p_real": 0.06,
+  "confidence": "high",
+  "decisive_features": [
+   "alt strand split 4 fwd/0 rev, Fisher p=0.0035",
+   "all 4 alt bases at BQ=11 vs ref median BQ=37",
+   "all 4 alt bases within 30bp of a read end; one at 1bp",
+   "alt reads carry NM up to 6 (mean 3.25)",
+   "only 3 distinct alt fragment starts for 4 reads"
+  ],
+  "justification": "All four alt reads are forward-strand with zero reverse support (Fisher p=0.0035), and every alt base sits at BQ=11 while ref median is 37 - an ~8% per-base error rate that could generate all 4 calls. Three alt bases lie 22-26 bp from a read end and one is 1 bp from the end; 4/4 fall within 30 bp. Alt reads show elevated mismatch burden (NM=4 and 6 in two reads). Fragment support is thin (3 distinct starts) but not a single duplicate stack; alt MQ is only mildly reduced (40-60). Normal shows 0/22 alt, excluding germline, but the convergent BQ/strand/end/NM signatures mark this as a low-quality edge error cluster, not a true 12.5%-VAF somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 32,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.125,
+   "normal_depth": 22,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd_rev": "4/0",
+   "strand_bias_fisher_p": 0.0035,
+   "forward_vaf_vs_reverse_vaf": "0.444 vs 0.0",
+   "alt_basequality_mean": 11,
+   "alt_basequality_min_max": "11-11",
+   "alt_reads_bq_below_20": 4,
+   "ref_basequality_median": 37,
+   "alt_mapq_mean": 51.75,
+   "alt_mapq_min": 40,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_mean": 18.5,
+   "alt_dist_to_end_min": 1,
+   "alt_within_5bp_of_end": 1,
+   "alt_within_30bp_of_end": 4,
+   "alt_nm_mean": 3.25,
+   "alt_nm_max": 6,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

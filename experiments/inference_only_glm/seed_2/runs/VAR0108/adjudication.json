@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Baseline counts: Tumor depth 32 primary with 4 alt reads (VAF 12.5%), 0 other-base, 0 del/skip; normal depth 22 with 0 alt and 1 other-base. This is a low-support candidate, so per the guidance I must weigh limited alt counts cautiously and look for concordant artifact signatures rather than treat 'no obvious artifact' as proof.\n\nStep 2 - Strand behavior: alt reads are 4 forward / 0 reverse, while ref reads are 5 forward / 23 reverse; strand-bias Fisher p=0.0035. Conditional on the tumor's ~9/32 forward fraction, four independent alt reads all landing forward has probability ~ (9/32)^4 \u2248 0.006. Effective VAF is strand-dependent (~4/9 \u2248 44% on forward, 0/23 on reverse), which is the classic signature of a one-strand sequencing/mapping artifact rather than a true SNV.\n\nStep 3 - Base quality: all 4 alt bases are BQ=11 (mean=median=min=max=11), i.e. the sequencer itself assigns ~8% per-call error, versus ref median BQ=37 (ref BQ<20 count = 0/28 read-bases summarized as 4 alt-only). Four uniformly marginal base calls at a 32x site are exactly what localized chemistry/end errors produce; a true somatic SNV at 12.5% VAF would typically show alt BQ comparable to ref.\n\nStep 4 - Read-position: distance-to-end among alt reads is min=1 (one read sits at the literal read edge), 1/4 within the strict 5bp threshold, and 4/4 within the 30bp SOP threshold (frac=1.0). End-proximal position dovetails with the uniformly low BQ \u2014 the alt evidence comes from the least reliable portion of the reads.\n\nStep 5 - Alignment quality: alt MQ mean 51.75 (min 40, two reads at 40 and 47) vs ref uniformly MQ 60; alt MQ0=0 and MQ<20=0, so no catastrophic mismapping \u2014 this is the one feature mildly favoring the variant. But alt reads carry excess mismatch burden: NM mean 3.25, median 3, max 6 (one read NM=6), consistent with reads struggling to align in this local context, which can generate both the low BQ and the singleton mismatches.\n\nStep 6 - Molecular independence: 0 soft-clipped alt reads, 0 duplicate-flagged, 0 secondary/supplementary \u2014 good. However, two of the four alt reads share start position 99761171 (both forward), leaving only 3 distinct fragment starts (frac 0.75); effectively ~3 independent molecules, one of which is the 1bp-from-end read.\n\nStep 7 - Normal: 0/22 alt bases (1 other-base call, i.e. an isolated random error, not the alt allele). This excludes germline heterozygosity (which would predict ~11 alt reads at depth 22) but does NOT discriminate somatic-real from somatic-artifact, since an artifact is also absent in the normal. So normal absence is necessary-but-not-sufficient support.\n\nStep 8 - Integration: pro-real evidence is 'absent in normal (0/22)', 'no soft clips/duplicates/zero-MQ', 'MQ mostly decent'. Pro-artifact evidence is a coherent, multi-feature concordant pattern: (a) absolute strand bias (4/0 vs 5/23, p=0.0035), (b) uniformly minimal BQ=11 on all alt reads, (c) end-localization (one at 1bp; 4/4 within 30bp), (d) elevated NM (mean 3.25, max 6), (e) reduced independence (3 fragment starts, two reads same start) with alt-MQ dips to 40-47 vs ref 60. At n=4 alt reads, the absence of alt in the normal carries little weight, and the artifact signatures are not subtle or partial \u2014 they are the full textbook profile of a strand-specific, end-of-read sequencing error.\n\nStep 9 - Verdict: technical artifact. Residual uncertainty (~8%) that a true SNV could, by bad luck, appear strand-biased and low-BQ, but the joint pattern makes a real somatic SNV improbable. p_real = 0.08, confidence high.",
+ "verdict_object": {
+  "variant_id": "VAR0108",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "strand-bias Fisher p=0.0035; alt 4/0 fwd/rev vs ref 5/23",
+   "all 4 alt reads have BQ=11 (4/4 with BQ<20; ref median BQ=37)",
+   "1 alt read 1bp from read end; 4/4 within 30bp",
+   "alt NM mean 3.25, max 6; alt MQ dips to 40-47 vs ref all MQ=60",
+   "only 3 distinct alt fragment starts among 4 reads (two share start 99761171)"
+  ],
+  "justification": "All 4 tumor alt reads are forward-strand while 23/28 ref reads are reverse (Fisher p=0.0035) \u2014 classic one-strand artifact. Every alt base is BQ=11 (~8% per-call error) vs ref median BQ=37. Alt reads hug read ends (one at 1bp; 4/4 within 30bp) and carry excess mismatches (NM mean 3.25, max 6), with two reads sharing start 99761171 \u2014 only 3 fragment starts. Alt MQ dips to 40-47 vs uniform ref MQ 60. Normal shows 0/22 alt, excluding germline, but that does not rescue 4 low-quality, strand-biased, end-localized reads. Coherent error signature, not a credible somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 32,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.125,
+   "alt_strand_fwd_rev": "4/0",
+   "ref_strand_fwd_rev": "5/23",
+   "strand_bias_fisher_p": 0.0035,
+   "alt_BQ_mean": 11,
+   "alt_BQ_min": 11,
+   "alt_BQ_all_lt20": 4,
+   "ref_BQ_median": 37,
+   "alt_MQ_mean": 51.75,
+   "alt_MQ_min": 40,
+   "alt_MQ0": 0,
+   "ref_MQ_median": 60,
+   "alt_end_dist_min": 1,
+   "alt_within5bp": 1,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 3.25,
+   "alt_NM_max": 6,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_secondary_supp": 0,
+   "normal_depth_primary": 22,
+   "normal_alt_reads": 0,
+   "normal_other_base": 1
+  }
+ }
+}

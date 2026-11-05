@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the claim: tumor depth 66 with only 4 alt reads (VAF 0.0606). This is at the reliability floor for short-read WGS; a handful of reads must carry the call, so I hold a cautious prior and check for artifact signatures. Step 2 - Germline triage: the matched normal is 0 alt / 37 ref (VAF=0); a heterozygous germline allele would show ~18 alt reads, homozygous ~37. Germline/shared signal is excluded. The live hypotheses are (a) true subclonal somatic SNV or (b) tumor-side technical artifact (strand/context sequencing error or small misalignment cluster). Step 3 - Strand balance: reference reads split 32 fwd / 30 rev (~50:50), but ALL 4 alt reads are forward (4/0). Under a strand-neutral model P(4/4 forward) ~ (32/62)^4 ~ 0.07. The reported Fisher p=0.1198 is not significant, but with only 4 alt reads power is minimal; zero reverse-strand corroboration despite ~33x of reverse coverage (30 ref reverse reads, none with T) is the classic one-sided-artifact pattern. Step 4 - Base quality: alt BQ mean 28, median 29.5 - acceptable - but min=11 and one alt read has BQ<20; a BQ=11 base carries ~8% intrinsic error, so effectively only ~3 genuinely confident alt observations remain. Ref BQ mean 35.87, so alt quality is mildly degraded. Step 5 - Mapping quality: all alt reads MQ=60, alt MQ0=0, no ref-MQ depression - mapping is confidently placed; no MQ-based misalignment flag, which weakens a pure misalignment explanation but does not rescue the strand/context signals. Step 6 - Position within read: alt bases sit 14-28 bp from the nearest read end; within-5bp count = 0, so this is not the strict end-of-read artifact zone. However within-30bp = 4/4 (frac=1): for roughly uniform positions on ~100bp reads one expects ~60% inside 30bp (P~0.13 for 4/4), so terminal-region clustering on a single strand adds a mild position-bias flag. Step 7 - Mismatch burden: alt NM mean 3.75, range 3-5 - EVERY alt read carries >=3 mismatches, one has 5. This is well above what a clean pileup shows and marks these particular forward reads as error-prone/misaligned, consistent with a context-specific error recurring across noisy same-strand reads. Step 8 - Alignment hygiene: 0 soft-clipped alt reads, 0 duplicates, 0 secondary/supplementary - no clipped-misalignment stack and no marked duplicate amplification. Step 9 - Fragment independence: 4 distinct start positions (frac=1) - not a duplicate stack - but note starts 99883165 and 99883166 differ by 1 bp on the same strand; effective independent molecules may be closer to 3. Step 10 - Integration: normal absence (0/37) clears germline but not a tumor-library artifact. The confirming pattern for a real variant (alt reads on BOTH strands, uniform solid BQ, low/background NM, position spread) is absent; instead several mild-to-moderate artifact flags cohere: 4/0 one-sided strand support, uniformly elevated NM (3.75), one BQ=11 base, 100% of alt bases within 30bp of a read end, and marginal count (4 reads, possibly <4 independent molecules) against MQ=60/no-softclip/4-distinct-starts as the main exculpatory features. Per the low-count caveat, absence of gross signatures would not prove realness - and here artifact signatures ARE visibly present. Verdict: artifact, p_real ~0.30, medium confidence (a true low-VAF subclonal SNV cannot be fully excluded on 4 reads).",
+ "verdict_object": {
+  "variant_id": "VAR0247",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand support 4/0 all-forward vs ref 32/30 (Fisher p=0.1198)",
+   "alt NM mean 3.75, every alt read NM 3-5 (max 5)",
+   "tumor alt count only 4 (VAF 0.0606), with 1 alt read BQ=11 (<20)",
+   "4/4 alt bases within 30bp of read end (min dist 14, none within 5bp)",
+   "normal alt 0 of 37 reads (VAF=0) - germline excluded"
+  ],
+  "justification": "Only 4 reads support this G>T at VAF 6.1% in 66x tumor coverage. All four are forward-strand (4/0) against a balanced reference (32/30) - a one-sided pattern, though Fisher p=0.1198. Every alt read carries elevated mismatch burden (NM 3-5, mean 3.75), one alt base has BQ=11, and all four alt bases fall within 30bp of a read end. Mitigating: MQ=60 on all alt reads, no soft-clips, 4 distinct fragment starts, and zero alt reads in the 37x normal. But normal absence only rules out germline, not a tumor-library error. One-sided strand support plus uniformly mismatch-laden alt reads at very low count reads like a strand/context-specific sequencing artifact; a true subclonal SNV cannot be fully excluded on 4 reads, hence p_real ~0.3.",
+  "key_features": {
+   "tumor_depth": 66,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 62,
+   "tumor_vaf": 0.0606,
+   "alt_fwd_reads": 4,
+   "alt_rev_reads": 0,
+   "ref_fwd_reads": 32,
+   "ref_rev_reads": 30,
+   "strand_bias_fisher_p": 0.1198,
+   "alt_bq_mean": 28,
+   "alt_bq_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "ref_bq_mean": 35.87,
+   "alt_mq_mean": 60,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_end_dist_mean": 20.5,
+   "alt_end_dist_min": 14,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end_frac": 1.0,
+   "alt_nm_mean": 3.75,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 37,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

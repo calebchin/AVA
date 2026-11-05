@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 - Framing: tumor depth 32 with only 4 alt reads (VAF 0.125). This is a low-alt-count call, so I judge conservatively: with n=4, a LACK of artifact signatures would not reassure me, but here I actually see several affirmative artifact signatures. Step 2 - Normal: 0/22 alt (plus 1 other-base read, consistent with random sequencer error). The clean normal is the only pro-real feature, and it only excludes germline/shared signal; it does nothing to exclude a systematic error occurring only in these specific tumor reads. Step 3 - Strand: alt is 4/0 fwd/rev while ref is 5/23 (~18% forward). Fisher p=0.0035. A true allele drawn from this balanced library would land on the forward strand all 4 times with probability ~0.2%; complete strand lock is a classic single-strand artifact signature (context/end error). Step 4 - Base quality: every alt base is BQ=11 (4/4 below 20) while ref averages 33.07 (median 37). The base caller itself is unconfident in ALL 4 alt calls; true somatic alleles almost always carry ref-like BQ. At Q11, per-base miscall rates are several percent, so a recurring same-base error confined to low-quality positions indicates a systematic error, not random noise and not a true allele. Step 5 - Position in read: alt distance-to-nearest-read-end = 1, 22, 25, 26; 4/4 within the 30bp SOP end-zone, 1/4 within 5bp. The alt is concentrated in terminal read sequence where error rates peak, and the alt 1bp from the read end coincides with the BQ=11 floor. Step 6 - Alignment: MQ is decent (alt 40-60, alt MQ0=0) and there is zero soft-clipping, which argues against a mismapping-driven artifact; however alt reads carry extra mismatches (NM mean 3.25, max 6) versus a clean ref pileup, consistent with noisy, error-prone reads rather than clean alternate alleles. Step 7 - Molecule support: the 4 alt reads come from only 3 distinct fragment starts (two share start 99761175's neighbor, start=99761171), so independent-molecule support is at most 3, with no duplicates to explain it. Step 8 - Integration: pro-real = absent in normal (0/22) and acceptable alt MQ. Anti-real = concordant cluster of strand lock (4/0, p=0.0035), uniformly minimal BQ (all 11), terminal clustering (4/4 within 30bp, one 1bp from end), elevated NM (up to 6), and thin fragment support (3 starts for 4 reads). No read-level feature positively corroborates a true allele; per the low-count caveat this pattern is exactly the systematic single-strand, read-end error class that callers filter out. Verdict: TECHNICAL ARTIFACT. p_real ~0.10; confidence medium rather than high only because n=4 leaves nonzero sampling chance and alt MQs are clean.",
+ "verdict_object": {
+  "variant_id": "VAR0108",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand locked to forward: 4/0 vs ref 5/23, Fisher p=0.0035",
+   "all 4 alt bases BQ=11 vs ref mean BQ 33.1 (4/4 BQ<20)",
+   "4/4 alt reads within 30bp of a read end; 1 read just 1bp from the end",
+   "alt reads carry extra mismatches: NM mean 3.25, max 6",
+   "4 alt reads from only 3 distinct fragment starts (VAF 0.125 on 4 reads)"
+  ],
+  "justification": "Tumor shows only 4 alt reads (VAF 0.125) and every artifact axis lights up: all 4 are forward-strand (ref 5/23 fwd; Fisher p=0.0035); all 4 alt bases are BQ=11 vs ref mean 33.1; all 4 sit within 30bp of a read end (one 1bp from the end); alt reads carry extra mismatches (NM up to 6); and the 4 reads come from just 3 distinct fragment starts. Alt MQ (40-60, no MQ0) is the only clean feature, but base-level context errors require no misalignment. The clean normal (0/22) only excludes germline. This is a systematic single-strand, read-end sequencing error, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 32,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.125,
+   "alt_strand_fwd_rev": "4/0",
+   "ref_strand_fwd_rev": "5/23",
+   "strand_bias_fisher_p": 0.0035,
+   "alt_bq_mean": 11,
+   "alt_bq_reads_below20": 4,
+   "ref_bq_mean": 33.07,
+   "alt_mq_min": 40,
+   "alt_mq0": 0,
+   "alt_end_within5bp": 1,
+   "alt_end_within30bp": 4,
+   "alt_end_min_bp": 1,
+   "alt_nm_mean": 3.25,
+   "alt_nm_max": 6,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicates": 0,
+   "normal_depth": 22,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

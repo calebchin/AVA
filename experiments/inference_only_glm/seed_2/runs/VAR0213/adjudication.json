@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "STEP 1 \u2014 Frame the question. The candidate is a low-VAF C>T (3 alt reads of 90 in tumor). At alt counts this small, the call hinges almost entirely on the per-read quality of those 3 observations, plus whether the allele is cleanly absent from the normal. STEP 2 \u2014 Audit each tumor alt read from the table. (a) Read 1: strand+, BQ=32, MQ=60, NM=1, but dist-to-end=1 \u2014 the alt base is literally the terminal base of the read, the single most error-prone position; its only mismatch IS the alt call. (b) Read 2: strand+, BQ=11 (~8% per-base error rate), dist-to-end=29, NM=7 \u2014 a read carrying 7 mismatches, i.e., heavily damaged or misaligned; the alt base is plausibly just one of its errors. (c) Read 3: strand+, BQ=11, dist-to-end=9, NM=3 \u2014 again low-quality base near the end with extra mismatches. So 2/3 alt bases are BQ=11, 3/3 fall within 30bp of a read end, one is at position 1 from the end, and NM is elevated (mean 3.67). STEP 3 \u2014 Strand support. All 3 alt reads are forward-strand while ref is balanced (46 fwd / 41 rev). Fisher p=0.2476 is formally non-significant only because n=3 gives no power; perfect forward confinement (and the normal's single alt read is also forward) is consistent with a strand-restricted error process. STEP 4 \u2014 Rule out which artifact classes. Alt MQ=60 for all reads (MQ0=0), zero soft-clipping, no duplicates/secondary/supplementary, and 3 distinct fragment starts among 3 alt reads: classic mapping and duplicate-stack artifacts are excluded. But those same facts do NOT protect against the artifact class the evidence actually points to \u2014 low-BQ, near-end base-call errors and/or C>T-type damage artifacts, which is exactly the signature seen. STEP 5 \u2014 Normal comparison. The normal shows the same C>T at 1/74 (alt not absent), on a single forward read with BQ=27 but NM=6 \u2014 the same messy, mismatch-heavy profile. A genuine somatic SNV should be absent from a matched normal; here the normal carries the allele as background error noise, and the tumor excess is only 3 vs 1 reads. Quantitatively, with ~90x depth and C>T being the dominant sequencing/damage error class, 2-3 low-quality near-end C>T calls at one locus is unremarkable noise. STEP 6 \u2014 Integration and counterfactual. A real subclonal ~3% SNV could in principle produce this, but it would require all 3 informative reads to coincidentally be low-quality, near-end, single-strand reads \u2014 i.e., no single clean, internal, high-BQ, independently-fragmented alt observation supports the variant. Weighing the coherent artifact signatures (2/3 BQ=11, 3/3 within 30bp of an end, one terminal base, NM up to 7, 3/3 forward, present in normal with NM=6) against weak mitigating evidence (MQ=60, 3 distinct fragments), this is best explained as technical error. Verdict: ARTIFACT, p_real ~0.12, medium confidence (small counts cap certainty).",
+ "verdict_object": {
+  "variant_id": "VAR0213",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt reads 3/3 on forward strand (ref 46/41)",
+   "2/3 tumor alt bases at BQ=11 (median alt BQ=11)",
+   "tumor alt dist-to-end = 1/9/29 bp; 1 read has alt 1bp from read end",
+   "tumor alt NM mean=3.67, max=7 (misalignment/damaged reads)",
+   "normal alt present 1/74 on single forward read with NM=6"
+  ],
+  "justification": "Tumor alt support is only 3/90 reads, all forward-strand, all within 30bp of a read end (distances 1/9/29; one alt base is terminal), with 2/3 alt bases at BQ=11 and NM up to 7 \u2014 a coherent low-quality, near-end error profile. The only individually passable read (BQ=32, NM=1) carries the alt 1bp from the read end. The normal shows the same allele 1/74 on another mismatch-heavy read (NM=6), so the site has background C>T error noise and the tumor excess is just 3 vs 1. MQ=60, no soft-clips, and 3 distinct fragments exclude mapping/dup artifacts but not base-call/damage errors. Verdict: artifact, p_real=0.12.",
+  "key_features": {
+   "tumor_depth": 90,
+   "tumor_alt_reads": 3,
+   "tumor_alt_fraction_from_counts": 0.0333,
+   "normal_depth": 74,
+   "normal_alt_reads": 1,
+   "normal_alt_fraction_from_counts": 0.0135,
+   "tumor_alt_fwd_frac": 1.0,
+   "tumor_strand_bias_fisher_p": 0.2476,
+   "tumor_alt_bq_mean": 18,
+   "tumor_alt_bq_median": 11,
+   "tumor_alt_bq_lt20_count": 2,
+   "tumor_alt_mq_mean": 60,
+   "tumor_alt_mq0_count": 0,
+   "tumor_alt_dist_to_end_values": [
+    1,
+    9,
+    29
+   ],
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_nm_mean": 3.667,
+   "tumor_alt_nm_max": 7,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_frag_starts": 3,
+   "normal_alt_strand": "+",
+   "normal_alt_bq": 27,
+   "normal_alt_nm": 6,
+   "normal_alt_dist_to_end": 23
+  }
+ }
+}

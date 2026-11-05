@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 - Frame the decision: G>T at chr18:44569722 is seen in the tumor at very low level (2/128 reads, VAF 1.56%) and is entirely absent in the matched normal (0/74). Germline is effectively excluded: a true heterozygote in the normal at 74x should show ~37 alt reads, and the normal pileup looks clean (ref BQ mean 40.3, MQ 60, strands 38/36), so there is no allele-dropout evidence explaining the normal absence. The real question is genuine subclonal somatic vs low-level sequencing/mapping artifact.\n\nStep 2 - Support size: only n=2 alt reads. Per the stated rule, at this count the ABSENCE of artifact signatures would carry little positive weight; here artifact signatures are actually PRESENT, which pushes further toward artifact.\n\nStep 3 - Strand: alt is 2 forward / 0 reverse, while ref is 59/67. Fisher p=0.2251 is non-significant, but with n=2 the test is nearly powerless - under random stranding, P(both alts land on one strand) is roughly 20-25%. Directionally negative, not decisive alone.\n\nStep 4 - Base quality: alt bases are Q27 and Q11 (mean 19) vs ref mean 40.73 (min 22). Mean alt BQ is under half of ref BQ; one of the two alt calls is Q11 (~8% per-base error), i.e., that 'T' is plausibly a miscall. After discounting, effective clean alt support is a single read (Q27 ~0.2% error) - and that read itself carries NM=5.\n\nStep 5 - Mapping quality: alt MQ 57/60 vs ref all 60, alt MQ0=0, alt MQ<20=0. The reads map confidently, so mapping location is not the smoking gun - but confident mapping does not validate poor base calls.\n\nStep 6 - Read position: alt bases sit 24 and 33bp from the nearest read end; 0 within 5bp, 1 within 30bp (SOP). No severe end-clustering; a mild negative at most.\n\nStep 7 - Mismatch burden: both alt reads have NM 5 and 6 (mean 5.5), zero soft-clips. For short-read WGS, well-mapped reads typically show NM ~0-2; 5-6 mismatches marks both alt reads as outlier, error-prone reads. Ref reads are uniform MQ60 in an otherwise tidy pileup, so the two most mismatch-laden reads at the site being exactly the two alt reads is a classic misalignment/damaged-template signature.\n\nStep 8 - Fragment independence: no duplicate/secondary/supplementary reads; two distinct start positions (44569688, 44569697, 9bp apart), both proper pairs. This is the strongest pro-real feature. But two independent molecules sharing the same erroneous base is exactly what a position-specific systematic error (e.g., damage-driven G>T) produces; it does not discriminate error from variant when per-read quality is poor.\n\nStep 9 - Normal: 0/74 alt. This is purely negative for germline/shared signal; it cannot by itself validate two thin tumor reads.\n\nStep 10 - Synthesis (IGV read): the entire variant call rests on two same-strand, mismatch-laden (NM 5-6) reads, one carrying a Q11 base; alt BQ mean 19 vs 40.7 for ref; one alt base within 30bp of a read end. High alt MQ (57-60), zero soft-clips, two distinct fragments, and normal absence keep p_real from collapsing toward zero, but with effective clean support of one read the balance favors artifact. p_real ~0.3; verdict artifact, medium confidence (tiny sample size precludes high confidence).",
+ "verdict_object": {
+  "variant_id": "VAR0317",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt support = 2/128 reads (VAF 1.56%)",
+   "one of 2 alt bases BQ=11; alt mean BQ 19 vs ref 40.73",
+   "alt NM = 5 and 6 (mean 5.5) vs clean MQ60 ref pileup",
+   "alt strand 2/0 (both forward) vs ref 59/67",
+   "normal alt = 0/74 (absent, so choice is real-vs-error, and error profile wins)"
+  ],
+  "justification": "At 128x only 2/128 reads support G>T (VAF 1.56%), and the support is tainted: both alt reads are on the forward strand (alt 2/0 vs ref 59/67), one alt base is Q11 (~8% error) with alt mean BQ 19 vs ref 40.7, and both alt reads carry NM 5-6 - the most mismatch-laden reads at the site, a misalignment/error-prone-template signature; one alt base sits only 24bp from a read end. Redeeming features (alt MQ 57-60, 0 soft-clips, 2 distinct fragment starts, 0/74 alt in normal) are thin at n=2, and independent molecules routinely share position-specific errors. Effective clean support is a single read: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 128,
+   "tumor_alt_reads": 2,
+   "tumor_ref_reads": 126,
+   "tumor_vaf": 0.0156,
+   "alt_strand_fwd_rev": "2/0",
+   "ref_strand_fwd_rev": "59/67",
+   "strand_bias_fisher_p": 0.2251,
+   "alt_bq_mean": 19,
+   "alt_bq_min": 11,
+   "alt_bq_max": 27,
+   "ref_bq_mean": 40.73,
+   "alt_reads_bq_lt20": 1,
+   "alt_mq_mean": 58.5,
+   "alt_mq_min": 57,
+   "alt_mq0": 0,
+   "ref_mq_mean": 60,
+   "alt_dist_to_end_min": 24,
+   "alt_dist_to_end_max": 33,
+   "alt_within_5bp_count": 0,
+   "alt_within_30bp_count": 1,
+   "alt_nm_mean": 5.5,
+   "alt_nm_min": 5,
+   "alt_nm_max": 6,
+   "alt_softclip_reads": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "effective_clean_alt_reads_after_BQ_discount": 1,
+   "normal_depth": 74,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "normal_ref_bq_mean": 40.3
+  }
+ }
+}

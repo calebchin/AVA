@@ -1,0 +1,53 @@
+{
+ "reasoning_trace": "Step 0 - Naive read: tumor 8/50 alt (VAF 0.16) vs normal 2/56 (VAF 0.036), everything MQ=60, NM=1-2. Superficially a plausible low-VAF somatic SNV, but the depth of read-level structure says otherwise.\n\nStep 1 - Strand composition: tumor ref is well balanced (22 fwd / 20 rev), so both strands cover the locus. Yet alt is 0 fwd / 8 rev, strand-bias Fisher p=0.00638. The normal alt is likewise 0 fwd / 2 rev. A true C>T SNV should appear on both strands; an allele seen exclusively on reverse-strand reads in BOTH samples is a classic strand-limited artifact signature (reverse-strand-specific error or reverse-strand mapping effect).\n\nStep 2 - Molecular independence: the 8 tumor alt reads come from only 2 distinct fragment start positions (4 reads at start=73008269, 4 at start=73008271), all reverse strand. Eight reads sharing exactly two left coordinates is a PCR/amp stack (duplicate flag was not raised, but identical start coordinates are themselves the duplicate tell). Effective independent alt support collapses from 8 reads to ~2 molecules; against ~50 fragments of depth, a 2-molecule signal is noise-level, and the apparent 16% VAF is inflated.\n\nStep 3 - Read geometry: no alt base falls within 5bp of an end (strict-end artifact absent), but distances are tightly end-ward: median 8bp, min 6bp, 5/8 reads at 6-8bp, all 8 within 30bp. Bases close to read ends carry elevated per-base error probability.\n\nStep 4 - Base quality: alt BQ mean 28.62 vs ref 37.31. Two tumor alt reads are BQ=11 (one in each start-position group), and one of the two normal alt reads is also BQ=11. A real SNV's alt base should have the same quality distribution as ref; systematically low-Q alt calls at the same locus across samples is what context-specific errors look like.\n\nStep 5 - Misalignment indicators: favorable to the variant, all MQ=60, no MQ0, and NM only 1-2 on tumor alt reads, so nothing indicates gross mis-mapping. However, 3/8 tumor alt reads carry 9-12bp soft clips and one normal alt read is soft-clipped 15bp with NM=4 - local alignment trouble clustering within the alt set.\n\nStep 6 - The normal sample: the 2 normal alt reads are the SAME read species as tumor alt reads - reverse strand, start=73008271, BQ 27/11, NM 1/4, distances 21/6. Germline het would give ~50% VAF; tumor contamination would not reproduce two specific erroneous read species; a recurring strand- and start-specific sequencing error reproduces exactly this pattern (same starts, same strand, one low-BQ member in each sample). The naive tumor>>normal VAF ratio check is defeated by this recurrence.\n\nStep 7 - Quantitative sanity: with ref strands 22/20, the chance of 0 forward alt reads among 8 reads of a real 16%-VAF allele is ~(20/42)^8, on the order of 0.2-0.5%; adding the collapse to two start positions makes independent-molecule support for a real allele untenable.\n\nStep 8 - Integration and verdict: evidence FOR real = uniform MQ=60, low NM (1-2), median alt BQ 29.5, no strict <5bp end clustering, tumor\u226bnormal VAF. Evidence AGAINST = complete strand bias in both samples (0/8, 0/2), only 2 distinct alt fragment starts (effective 2 molecules), end-ward median distance with 5/8 reads at 6-8bp, depressed alt BQ with BQ=11 reads in both samples, soft clips on 3/8 tumor alt reads, and identical alt read species recurring in the normal. The against-column consists of independent, mutually reinforcing artifact mechanisms; the for-column is largely the absence of gross breakage, which at only 8 alt reads cannot rescue a signal failing independence, strand, and recurrence checks. VERDICT: ARTIFACT (strand/start-specific sequencing error with mild misalignment contributors). Residual p_real ~0.08 allows for the small chance a true subclonal allele coexists with/behind this error stack; confidence high.",
+ "verdict_object": {
+  "variant_id": "VAR0146",
+  "verdict": "artifact",
+  "p_real": 0.08,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt strand bias 0 fwd/8 rev (Fisher p=0.00638); normal alt also 0 fwd/2 rev",
+   "8 tumor alt reads from only 2 distinct fragment start positions (73008269x4, 73008271x4) = ~2 independent molecules",
+   "normal alt = 2/56 reads, both strand=- and both start=73008271 - same alt read species as tumor",
+   "tumor alt BQ mean 28.62 vs ref 37.31; BQ=11 alt reads in both tumor (2) and normal (1)",
+   "3/8 tumor alt reads soft-clipped 9-12bp; alt dist-to-end median 8bp with 5/8 reads at 6-8bp"
+  ],
+  "justification": "Tumor alt support looks like a 16%-VAF SNV until read-level inspection: all 8 alt reads are reverse-strand (Fisher p=0.0064) and derive from only 2 distinct fragment start positions (73008269x4, 73008271x4), i.e., ~2 independent molecules rather than 8. The same alt read species appears in the normal: 2/56 reads, both reverse-strand starting at 73008271, one BQ=11/NM=4, one soft-clipped 15bp - a recurring context-specific error, not a somatic allele (germline would give ~50% VAF). Alt base quality is depressed (28.6 vs ref 37.3; two tumor BQ=11); 3/8 tumor alt reads carry 9-12bp soft clips; 5/8 alt bases sit 6-8bp from read ends. Verdict: strand/start-specific sequencing artifact.",
+  "key_features": {
+   "tumor_depth": 50,
+   "tumor_alt_reads": 8,
+   "tumor_VAF": 0.16,
+   "tumor_alt_fwd_rev": "0/8",
+   "tumor_strand_bias_fisher_p": 0.00638,
+   "tumor_ref_fwd_rev": "22/20",
+   "tumor_alt_BQ_mean": 28.62,
+   "tumor_ref_BQ_mean": 37.31,
+   "tumor_alt_BQ_lt20_count": 2,
+   "tumor_alt_MQ_mean": 60,
+   "tumor_alt_MQ0": 0,
+   "tumor_alt_dist_end_mean": 10.75,
+   "tumor_alt_dist_end_median": 8,
+   "tumor_alt_dist_end_min": 6,
+   "tumor_alt_within5bp": 0,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_NM_mean": 1.375,
+   "tumor_alt_NM_max": 2,
+   "tumor_alt_softclipped_reads": 3,
+   "tumor_alt_softclip_max": 12,
+   "tumor_alt_distinct_start_positions": 2,
+   "tumor_alt_reads_start_73008269": 4,
+   "tumor_alt_reads_start_73008271": 4,
+   "tumor_alt_duplicates_flagged": 0,
+   "normal_depth": 56,
+   "normal_alt_reads": 2,
+   "normal_VAF": 0.0357,
+   "normal_alt_fwd_rev": "0/2",
+   "normal_alt_distinct_start_positions": 1,
+   "normal_alt_start": 73008271,
+   "normal_alt_BQ_min": 11,
+   "normal_alt_NM_max": 4,
+   "normal_alt_softclip_max": 15,
+   "normal_alt_MQ_min": 51
+  }
+ }
+}

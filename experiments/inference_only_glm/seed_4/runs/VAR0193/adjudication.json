@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question: is chr10:105325197 A>G a true tumor-specific SNV, or a technical artifact (sequencing error, misalignment, duplicate stack), or germline/shared? Judge only from the pileup report.\n\nSTEP 2 - Normal first (germline/shared exclusion): matched normal has depth 66 with 0 alt reads (VAF=0). A germline heterozygote would show ~30+ alt reads here; even a mosaic/shared allele at just 10% fraction would give ~6-7 expected alt reads, and P(0 alt in 66) ~ (0.9)^66 ~ 1e-3. The normal is unambiguously homozygous reference. This excludes germline and shared-signal explanations; any call must be tumor-restricted.\n\nSTEP 3 - Tumor support level: 6 alt / 52 primary reads, VAF=0.115. That is low but not in the unreadable noise regime (e.g., 1-2 alt reads at extreme depth); it is compatible with a subclonal or low-purity clone. 6 supporting molecules is few, so per the instructions I do not treat 'no visible artifact signature' as strongly positive on its own - but this case has actual positive indicators, not just absence of red flags.\n\nSTEP 4 - Misalignment / mapping artifact: all 6 alt reads have MQ=60 (alt MQ0=0, alt MQ<20=0), zero soft clipping on all 6, and NM=1 on every one of them - i.e., the variant base is the ONLY mismatch on each alt read. Mapping artifacts almost always travel with elevated NM, soft clips, or depressed MQ. None of that is present; the alt reads are otherwise indistinguishable from clean reference reads. Strongly against a mapping/alignment artifact.\n\nSTEP 5 - Strand bias: alt is on both strands, 4 fwd / 2 rev, Fisher p=0.175 (not significant). Notably the REF pileup itself is strand-skewed (15/31), so the sample has a global orientation imbalance; the alt is actually closer to balanced than the background. Against a strand-restricted damage or end-repair artifact.\n\nSTEP 6 - Base quality: alt BQ mean 35.3, median 37, min 22, and 0 alt reads below Q20. A single Q22 base is unremarkable; error rate at Q22 is ~0.6% per base, which cannot generate 6 concordant G molecules on its own.\n\nSTEP 7 - Duplicate/fragment diversity: 6 distinct start positions among 6 alt reads (frac=1.0), spread across ~140 bp of the genome (105325058 to 105325196), all proper pairs, 0 duplicate/secondary/supplementary. This is not a PCR/optical duplicate stack being misread as variant support; six independent fragments/starting molecules carry the allele.\n\nSTEP 8 - Read-end effects (the one genuine caution): distances to nearest read end are [5, 22, 37, 20, 13, 0]; 2/6 within the strict 5bp threshold, including one alt base at distance 0 (the literal terminal base of its read), and 5/6 within 30bp (frac 0.833). End-proximal mismatches can be artifacts. However: for ~100-150bp reads a random base has only ~0.1-0.15 probability of landing within 5bp of an end, so 2/6 is not improbable by chance; the terminal-base read has BQ=32, MQ=60, NM=1 and no soft clip, which is not an adapter read-through signature; and the other four supports (distances 13-37) are mid-read. Even if I discarded the two end-proximal reads entirely, 4 mid-read, both-strand, NM=1, MQ60, distinct-fragment molecules would still support the allele, and the normal still has zero alt in 66x.\n\nSTEP 9 - Chemistry artifacts: A>G is not the canonical FFPE C>T damage signature (nor its strand complement G>A), nor the C>A oxidative-damage signature, and the support is split across strands rather than confined to one.\n\nSTEP 10 - Synthesis: every checkable artifact axis is clean (MQ, NM, soft clips, BQ, fragments, strand balance, normal absence); the residual concerns are small alt count (n=6) and the two end-proximal supports (one terminal). Neither forms a systematic artifact pattern, and the germline/shared possibility is quantitatively excluded by 0/66 in the normal. Verdict: real somatic SNV. Confidence medium rather than high only because alt support is just 6 reads and one alt base sits at a read terminus.",
+ "verdict_object": {
+  "variant_id": "VAR0193",
+  "verdict": "real",
+  "p_real": 0.82,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt reads = 0 of 66 (VAF=0; P(0|shared) ~ 1e-3 or less)",
+   "all 6 alt reads MQ=60, soft-clip=0, NM=1 (only mismatch is the variant base)",
+   "alt on both strands 4 fwd / 2 rev, strand-bias Fisher p=0.175",
+   "6/6 alt reads from distinct fragment start positions, 0 duplicates",
+   "2/6 alt bases within 5bp of a read end, one at distance 0 (terminal base; the main caution)"
+  ],
+  "justification": "Normal shows zero alt reads in 66 (VAF=0), which quantitatively excludes a germline or shared allele - a het would show ~30+ alt reads there. Tumor alt support is 6/52 (VAF 0.115) on both strands (4/2, Fisher p=0.175; note ref itself is strand-skewed 15/31, so imbalance is global, not alt-specific). All six alt reads: MQ=60, no soft clips, NM=1, meaning the variant is the only mismatch on each read - inconsistent with misalignment. Six distinct fragment starts (105325058-105325196), no duplicates - not a PCR stack. Alt BQ mean 35.3, min 22, none below 20. Caveats: alt count is small and 2/6 alt bases sit within 5bp of a read end (one at distance 0, a terminal base). Net: dispersed, clean, tumor-restricted support - real somatic SNV, moderate confidence.",
+  "key_features": {
+   "tumor_depth_primary": 52,
+   "tumor_ref_reads": 46,
+   "tumor_alt_reads": 6,
+   "tumor_vaf": 0.1154,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 2,
+   "ref_strand_fwd": 15,
+   "ref_strand_rev": 31,
+   "strand_bias_fisher_p": 0.1751,
+   "alt_base_quality_mean": 35.33,
+   "alt_base_quality_min": 22,
+   "alt_reads_bq_below_20": 0,
+   "alt_mapping_quality_min": 60,
+   "alt_mq0_reads": 0,
+   "alt_nm_mean": 1.0,
+   "alt_nm_max": 1,
+   "alt_softclip_total": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 6,
+   "alt_duplicate_secondary_supplementary": 0,
+   "alt_min_dist_to_read_end": 0,
+   "alt_within_5bp_of_end": 2,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 0.833,
+   "normal_depth_primary": 66,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "p_zero_alt_in_normal_if_10pct_shared": 0.0009,
+   "p_zero_alt_in_normal_if_germline_het": 1e-20
+  }
+ }
+}

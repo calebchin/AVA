@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "STEP 1 - Quantify support. Tumor: 3 alt reads out of depth 38 (VAF=0.0789). This is a very low alt count, so per the adjudication guidance even clean-looking reads cannot carry a 'real' call alone, and every artifact signature must be weighed hard. STEP 2 - Strand. Alt reads are 2 fwd / 1 rev, Fisher p=0.5619: no strand bias. Mildly real-leaning, but with n=3 almost any split (2/1) is consistent with chance, so this carries little weight. STEP 3 - Base quality. Alt BQ 32/42/32 (min 32, none <20): acceptable, consistent with a true base call on good sequence. STEP 4 - Mapping quality. Alt reads MQ 40/43/55 (mean 46) vs ref median 60 (ref min 33). No MQ0 or MQ<20, but alt-carrying reads map ~14 MQ worse than the local standard, hinting at reduced confidence alignment on the support set. STEP 5 - Position in read (the decisive axis). Alt base distance to nearest read end: 1, 7, 13 bp (mean 7). 1/3 within the strict 5bp window; 3/3 within the 30bp SOP window. On ~full-length reads amid 35 ref reads that span the site normally, having all three alt bases within 13bp of a read boundary is a strong statistical anomaly and a classic read-edge/misalignment signature. STEP 6 - Mismatch burden. Alt NM = 1, 1, 3 (mean 1.667). The worst read has the variant base literally 1bp from the read end AND NM=3 (two extra non-reference mismatches): the textbook 'terminal tail' misalignment pattern, not an isolated SNV on an otherwise clean read. STEP 7 - Duplicates/fragments. 3 distinct start positions among 3 alt reads, no DUP/secondary/supplementary flags, no soft clips in tumor alt reads - so it is NOT a simple duplicate stack. But note the start positions (73231706, 73231712, 73231718): all three reads begin immediately upstream of the site, so every G call occurs at a read boundary - systematic, boundary-driven error rather than allele reads sampling the full read length. STEP 8 - Normal. Normal depth 39 with 1 alt read plus 1 other-base read. The lone normal alt read is BQ=11 (below 20), MQ=13 (below 20), soft-clip=11bp - an obviously misaligned junk read; it carries no credible allele. This (a) rules out germline/shared signal, and (b) shows this locus independently generates spurious non-reference calls in low-quality reads, i.e., a baseline error propensity at the position. STEP 9 - Integrate. Real-leaning: both strands (p=0.56), BQ>=32, no soft clips, 3 distinct fragments, normal effectively 0. Artifact-leaning: 3/3 alt bases at read edges (mean 7bp, one at 1bp with NM=3), alt reads mapping below ref standard (mean 46 vs 60), and the same site producing a junk G-call in the normal. At n=3 the real-leaning features are too weak to outvote the convergent end-clustering + tail-misalignment signal, which is quantitatively extreme (p of 3 random reads all within 13bp of an end is <<1%). Also, tumor VAF 7.9% would imply a very subclonal event, consistent with noise rather than a coherent clone. CONCLUSION: technical (mapping/read-edge) artifact, not a real somatic SNV. Residual doubt only from the tiny alt count; p_real ~0.18, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0031",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "all 3 tumor alt bases within 13bp of a read end (mean 7bp; 3/3 within the 30bp SOP window)",
+   "worst alt read: variant base 1bp from read end with NM=3",
+   "alt mapping quality mean 46 (min 40) vs ref median 60",
+   "normal alt read is junk: BQ=11, MQ=13, 11bp soft-clip",
+   "tumor alt support only 3 reads (VAF=0.0789) from starts 73231706/73231712/73231718, all at read boundaries"
+  ],
+  "justification": "Tumor support is only 3 reads (VAF 0.079). All three alt bases sit within 13bp of a read end (mean 7bp; 3/3 inside the 30bp SOP window; one 1bp from the tip with NM=3) - the signature of terminal misalignment, not of an allele whose bases should spread like the 35 ref reads. Alt reads also map worse than ref (MQ 40-55, mean 46, vs ref median 60). The normal's lone G read is junk (BQ=11, MQ=13, 11bp soft-clip), showing this locus generates spurious G calls in bad reads while ruling out a germline allele. Both-strand support (p=0.56), BQ>=32 and 3 distinct starts lean real but are too weak at n=3. Verdict: read-edge/mapping artifact.",
+  "key_features": {
+   "tumor_depth": 38,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0789,
+   "tumor_alt_strands_fwd_rev": "2/1",
+   "strand_bias_Fisher_p": 0.5619,
+   "tumor_alt_BQ_min": 32,
+   "tumor_alt_MQ_mean": 46,
+   "tumor_alt_MQ_min": 40,
+   "ref_MQ_median": 60,
+   "alt_end_dist_min_bp": 1,
+   "alt_end_dist_mean_bp": 7,
+   "alt_within_5bp_fraction": 0.333,
+   "alt_within_30bp_fraction": 1.0,
+   "alt_NM_mean": 1.667,
+   "alt_NM_max": 3,
+   "alt_softclip_max_bp": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 39,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0263,
+   "normal_alt_BQ": 11,
+   "normal_alt_MQ": 13,
+   "normal_alt_softclip_bp": 11
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "1) Signal size and pileup cleanliness: Tumor primary depth 66 with 62 ref-G and exactly 4 alt-T reads; other-base=0, del/skip=0. The only non-reference observation is a single clean substitution class, and VAF = 4/66 = 6.06% - a low but biologically plausible subclonal/low-purity level, not a noise trickle. 2) Matched normal arms the somatic argument: 37 primary reads, 37 ref, 0 alt. A germline heterozygote would be essentially certain to show alt reads at 37x (P(0 alt | 50%) = 0.5^37 ~ 7e-12), and homozygous germline is impossible since the normal is 100% ref. Germline/shared origin is effectively excluded; the 3/37 rule gives an upper bound on hidden normal VAF of ~8%, but the standard criterion (no alt in normal) is met. 3) Mapping evidence: all 4 alt reads are MQ=60 (mean=median=min=max=60), alt MQ0=0, alt MQ<20=0, and the 62 ref reads are uniformly MQ~60, so the locus is uniquely mappable for everything covering it; a repeat/paralog misalignment artifact would typically show MQ0/MQ-low clustering and usually some alt signal in the normal - neither present. Soft-clip burden on alt reads = 0, duplicate/secondary/supplementary = 0, so no clipped-read or realignment evidence at all. 4) Fragment independence: the 4 alt reads come from 4 distinct fragment start positions (99883165, 99883166, 99883182, 99883189), frac=1.0, proper-pair=4 - four independent template molecules, not a PCR duplicate stack masquerading as a variant at 66x. 5) Base quality: alt BQ mean 28, median 29.5, range 11-42; only 1 of 4 alt bases is <20 (the BQ=11 one). Implied per-base error probabilities are ~4e-5 (BQ42), ~6e-3 (BQ22), ~8e-2 (BQ11), ~2e-4 (BQ37); the BQ=11 base is individually unreliable, but the remaining 3 alt bases alone still give ~4.5% VAF. 6) Error model: with 66 reads at these BQs, expected random miscalls at this site are ~0.1; observing 4 has a Poisson tail of ~4e-6. The excess therefore needs either a real minor clone or a systematic artifact, and the classic systematic fingerprints are all quiet: MQ 60 everywhere, zero soft clips/secondary/supplementary/duplicates, no other-base pileup, and a non-significant strand skew (Fisher p=0.1198; a 4/0 split against a balanced 32/30 ref background happens ~12% of the time by chance). 7) Damage-artifact check: G>T is the 8-oxoG/oxidation signature, so I weighed it: oxidation artifacts usually run <=1-2% VAF (here ~6%, 3-6x higher), affect both orientations rather than giving a meaningful strand asymmetry, and a shared extraction/damage artifact would be expected to leak into the normal, which instead shows 0/37 (P(0/37 | 6% rate) ~ 0.94^37 ~ 10%, mildly against). 8) Position along reads: alt bases sit 14-28bp from the nearest read end (mean 20.5, median 20) with zero inside the strict 5bp end-zone; all 4 fall within the loose 30bp SOP window, which is nearly automatic for reads with 5' offsets of ~15-40bp, but the distances are spread (14/19/21/28 across four different read offsets), i.e., not hard edge-clustering, and BQ does not degrade toward the ends - I discount this flag. 9) NM: alt reads carry NM 3-5 (mean 3.75), mildly elevated; with MQ=60, no soft clips and 4 distinct fragments this reads as moderately noisy molecules (+1 mismatch from the alt itself) rather than misalignment, which would show far higher NM plus MQ/clip signatures. Honest reservations: tiny alt count (n=4, so absence of artifact signatures is only weak positive evidence), the all-forward 4/0 skew, one BQ=11 base, and NM ~3.75. 10) Integration: germline excluded by 0/37 in normal; random error cannot produce 4/66; systematic artifacts lack every fingerprint; oxidation artifact is too weak to explain 6% at one site. What remains is a structurally clean, low-support alt signal from 4 independent fragments absent from the matched normal - a REAL somatic SNV with moderate confidence limited by n=4.",
+ "verdict_object": {
+  "variant_id": "VAR0247",
+  "verdict": "real",
+  "p_real": 0.7,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal: 0 alt reads of 37 depth (normal VAF 0)",
+   "all 4 tumor alt reads at MQ=60 (alt MQ0=0, MQ<20=0)",
+   "4 of 4 alt reads from distinct fragment start positions, duplicate=0",
+   "0 of 4 alt bases within 5bp of read end (min distance 14bp)",
+   "alt strand 4 fwd/0 rev only reaches Fisher p=0.12 (n.s.); 1 of 4 alt reads BQ=11"
+  ],
+  "justification": "Tumor at 66x shows 4 T-supporting reads (VAF 6.1%) and no other-base signal; the matched normal has zero alt reads (0/37), excluding germline sharing (a het germline allele would show ~18/37; P(0)=7e-12). Artifact axes are clean: all 4 alt reads MQ=60 with 0 soft clips, 0 duplicate/secondary reads, and 4 distinct fragment start positions - not a duplicate stack or misalignment. Alt bases sit 14-28bp from read ends (0 within 5bp) at BQ median 29.5; random-error expectation at this site is ~0.1 miscalls vs 4 observed. Residual caveats: tiny alt count (4), all-forward 4/0 skew (Fisher p=0.12, n.s.), one BQ=11 base, NM 3-5 - consistent with a genuine low-support somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 66,
+   "tumor_ref_reads": 62,
+   "tumor_alt_reads": 4,
+   "tumor_vaf": 0.0606,
+   "alt_strand_fwd_rev": "4/0",
+   "ref_strand_fwd_rev": "32/30",
+   "strand_bias_fisher_p": 0.1198,
+   "alt_bq_mean": 28,
+   "alt_bq_median": 29.5,
+   "alt_bq_min": 11,
+   "alt_bq_max": 42,
+   "alt_reads_bq_lt20": 1,
+   "ref_bq_mean": 35.87,
+   "alt_mq_mean": 60,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_min": 14,
+   "alt_dist_to_end_mean": 20.5,
+   "alt_frac_within_5bp_end": 0,
+   "alt_frac_within_30bp_end": 1,
+   "alt_nm_mean": 3.75,
+   "alt_nm_max": 5,
+   "soft_clipped_alt_reads": 0,
+   "distinct_alt_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary_reads": 0,
+   "normal_depth_primary": 37,
+   "normal_ref_reads": 37,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

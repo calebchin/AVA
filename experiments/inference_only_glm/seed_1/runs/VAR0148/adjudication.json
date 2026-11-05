@@ -1,0 +1,41 @@
+{
+ "reasoning_trace": "Step 1 - Allele burden: tumor alt=5/47 primary reads (VAF=0.106); normal alt=1/41 (VAF=0.024). A germline het would show ~50% in the normal, so the question is low-VAF somatic vs artifact. Five alt reads is a very small support set: per the brief, lack of artifact signatures on 5 reads carries limited positive weight.\n\nStep 2 - Fragment support: the 5 tumor alt reads come from 5 distinct start positions, all proper pairs, duplicate=0, secondary/supplementary=0. This excludes a duplicate-stack artifact. But deamination/chemistry-type artifacts are per-molecule, so distinct fragments are equally expected under an artifact - not discriminative here.\n\nStep 3 - Alignment quality: alt MQ 40-44 (no MQ0/MQ<20), NM 1-2, zero soft-clip -> misalignment/paralog artifacts effectively excluded. However all 5 alt MQs (40,40,40,40,44) sit below the ref median (51, mean 50.1): a random 5-read draw from the ref MQ distribution would rarely be uniformly <=44 - a mild skew. Base qualities are acceptable (alt BQ median 37, min 22, none <20).\n\nStep 4 - Read position: alt distances to nearest end are 18,48,28,26,1. One alt read is 1bp from a read end with BQ22 (the weakest read - down-weight); 4/5 fall within 30bp of an end (SOP threshold), mildly end-skewed but not a hard end-cluster.\n\nStep 5 - Strand/orientation (the decisive axis): tumor alt = 5 forward / 0 reverse while ref = 18 fwd / 24 rev (balanced); Fisher p=0.02194. Given the ref strand balance, a strand-neutral true variant shows all-5-forward with probability ~(18/42)^5 = 1.5%. The normal's single alt read is ALSO forward: 6/6 alt observations across both samples sit on forward reads (~0.6-1.5% likelihood under truth). Since ref coverage is balanced, coverage geometry cannot explain the absent reverse alt reads. Alt offsets within reads vary (roughly 2 to 132bp), so this is not a cycle-specific error; it is orientation-specific - the classic signature of orientation/damage-limited artifacts (C>T deamination-type, e.g., FFPE-style first-in-pair bias), which characteristically produce otherwise clean-looking reads (good BQ/MQ, distinct molecules, low NM).\n\nStep 6 - Normal comparison: normal alt=1/41, and that read is 2bp from its 3' read end - a terminal-error signature, so I treat it as coincidental noise rather than true alt support ('essentially absent'). Even so, it is forward-strand like every tumor alt read, preserving the orientation-limited picture.\n\nStep 7 - Integration: the evidence excludes duplicate and misalignment artifact classes (5 distinct fragments, MQ>=40, NM<=2, no soft clips), but those same features are exactly what damage/orientation-bias artifacts look like, so at n=5 they are weak positive evidence for real. The one axis with real discriminative power - strand - is anomalous: p=0.02194, 6/6 alt observations forward against balanced ref, on a low-VAF C>T change. Adding the depressed alt MQ tail (40-44 vs ref median 51), one end-adjacent alt read (1bp, BQ22), and a terminal alt read in the normal, the alt evidence is more consistent with an orientation-limited technical artifact than a true subclonal SNV.\n\nStep 8 - Decision: artifact. Residual uncertainty: at n=5 the all-forward draw is a ~1-2% event under truth, not a near-impossibility, and every other per-read statistic is clean - hence p_real=0.30 and confidence=medium rather than high.",
+ "verdict_object": {
+  "variant_id": "VAR0148",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "Tumor alt strand 5 fwd/0 rev vs ref 18/24, Fisher p=0.02194",
+   "All 6 alt reads (tumor 5 + normal 1) on forward strand",
+   "Tumor alt MQ uniformly 40-44 vs ref median 51",
+   "Normal alt = 1/41 read, 2bp from read end (VAF 0.0244)",
+   "1 of 5 tumor alt reads 1bp from read end (BQ=22)"
+  ],
+  "justification": "Tumor alt support is only 5/47 (VAF 0.106), and all 5 alt reads are forward-strand against balanced ref (18 fwd/24 rev): Fisher p=0.02194. The normal's lone alt read (1/41) is also forward and 2bp from its 3' end. Six-of-six alt observations being orientation-limited (~1.5% likelihood under a strand-neutral true variant) is the signature of damage/orientation-bias artifacts, which characteristically look otherwise clean: alt BQ median 37, MQ 40-44, NM<=2, no soft clips, 5 distinct fragment starts - weak positive evidence at n=5. Duplicate/misalignment mechanisms are excluded (distinct fragments, MQ>=40, no soft-clip), but the orientation-limited C>T pattern points to artifact.",
+  "key_features": {
+   "tumor_depth": 47,
+   "tumor_alt_reads": 5,
+   "tumor_VAF": 0.1064,
+   "tumor_alt_strand_fwd_rev": "5/0",
+   "tumor_ref_strand_fwd_rev": "18/24",
+   "strand_bias_fisher_p": 0.02194,
+   "alt_baseQ_median": 37,
+   "alt_baseQ_min": 22,
+   "alt_mapQ_range": "40-44",
+   "ref_mapQ_median": 51,
+   "alt_reads_within_5bp_of_end": 1,
+   "alt_reads_within_30bp_of_end": 4,
+   "min_alt_dist_to_end_bp": 1,
+   "alt_NM_mean": 1.2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 5,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 41,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0244,
+   "normal_alt_dist_to_end_bp": 2,
+   "forward_alt_reads_both_samples": 6
+  }
+ }
+}

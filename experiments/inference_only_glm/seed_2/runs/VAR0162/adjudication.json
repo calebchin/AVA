@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - Frame the decision. The candidate is very low-level: tumor depth 66, alt=4/66 (VAF 0.0606), normal 0/74. Per the low-alt-count rule, absence of artifact signatures alone would not establish a real somatic SNV; I need the alt evidence itself to look clean, and it does not. Step 2 - Normal sample. Alt=0/74, ref BQ mean 39.6: the allele is genuinely absent in the matched normal. This excludes germline/heterozygous-shared signal (a germline het would show ~35-40/74) and rules out normal contamination, but with only 4 tumor alt reads it adds almost no discriminative weight between 'true 6% subclone' and 'tumor-only sequencing error'. Step 3 - Strand. Alt support is 4 forward / 0 reverse, while ref reads are 23/39 (a ~37% forward fragment mix). A true 6%-VAF variant should sample both strands; observing 4/4 forward has only ~2% probability by chance (Fisher p=0.02435). Step 4 - Base quality. All four alt bases have BQ exactly 11 (mean=median=min=max=11), i.e. all 4 reads fall below BQ20, while ref bases average 38.19 (median 42). Q11 implies roughly an 8% per-base error probability, and C>T is the most common sequencing error transition. Ref BQ min=11 shows a localized low-quality subset of reads exists at this locus - exactly the stratum that supplies the alt. Four independent fragments all carrying the alt via Q11 bases is the signature of a low-quality systematic base error, not a true variant (true alt bases typically carry quality comparable to the surrounding ref bases, here ~40). Step 5 - Position in read. Alt distances to the nearest read end are 14/26/30/14 bp: 0 reads within the strict 5bp window, but 4/4 (frac=1.0) within the 30bp SOP window. Not classic hard end-clipping, but fully consistent with quality-degraded read tails (~15-30bp in), matching the uniform BQ=11. Step 6 - Rule out other artifact families. Alt MQ is uniformly 60 (MQ0=0, MQ<20=0), NM is only 2-4, soft clips=0, duplicate/secondary/supplementary=0, and the 4 alt reads come from 4 distinct fragment starts. This cleanly excludes mismapping/misalignment and duplicate-stack artifacts - but the remaining compatible artifact class (strand-limited, low-quality base-calling/C>T context error) is precisely what steps 3-5 show. Step 7 - Integrate. Three independent artifact axes fire simultaneously: complete strand bias (4/0, p=0.024), uniformly minimal base quality (BQ=11 x4 vs ref 38.2), and 100% of alt bases in the outer 30bp of reads, all on a candidate with just 4 supporting reads at 6.1% VAF. The pro-real evidence (absent in normal, good MQ, distinct fragments) is generic and weak at this read count. To still call this real I would have to believe the four variant-carrying reads were, by chance, exactly the four forward-strand Q11 tail bases among 66 - a compound coincidence. Residual probability of a genuine subclonal SNV masquerading this way is small, ~0.10. Verdict: TECHNICAL ARTIFACT, confidence medium (small alt count caps certainty).",
+ "verdict_object": {
+  "variant_id": "VAR0162",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand support 4 fwd / 0 rev vs ref 23/39 (Fisher p=0.02435)",
+   "alt BQ=11 on all 4 reads (all <BQ20) vs ref mean 38.19",
+   "4/4 alt bases within 30bp of read end (14/26/30/14 bp)",
+   "tumor support only 4/66 reads, VAF=0.061",
+   "normal alt=0/74 excludes germline but is uninformative at n=4"
+  ],
+  "justification": "Artifact. All 4 alt reads are forward-strand (4/0 vs ref 23/39; Fisher p=0.024) and every alt base has BQ=11 (all <BQ20) versus ref mean 38.2 - a ~8% per-base error level, and C>T is the most common error transition. All 4 alt bases sit in the outer 30bp of reads (14/26/30/14 bp), matching a quality-degraded tail; ref BQ min=11 confirms a localized low-Q read subset exists. MQ 60, NM<=4, no soft clips, 4 distinct fragment starts exclude misalignment and duplicate-stack artifacts, while normal absence (0/74) adds little at 4-read support. Three convergent artifact signatures (strand, base quality, end-proximity) on only 4/66 reads indicate a low-level systematic sequencing error, not a real 6%-VAF somatic SNV.",
+  "key_features": {
+   "tumor_depth": 66,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 62,
+   "tumor_vaf": 0.0606,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.02435,
+   "alt_base_quality_mean": 11,
+   "alt_base_quality_median": 11,
+   "alt_reads_with_bq_lt20": 4,
+   "ref_base_quality_mean": 38.19,
+   "ref_base_quality_median": 42,
+   "ref_base_quality_min": 11,
+   "alt_mapping_quality_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_reads_mq_lt20": 0,
+   "alt_nm_mean": 3.0,
+   "alt_nm_min": 2,
+   "alt_nm_max": 4,
+   "alt_softclip_length": 0,
+   "alt_duplicates": 0,
+   "alt_distinct_fragment_starts": 4,
+   "alt_min_dist_to_read_end": 14,
+   "alt_mean_dist_to_read_end": 21.0,
+   "frac_alt_within_5bp_of_end": 0.0,
+   "frac_alt_within_30bp_of_end": 1.0,
+   "normal_depth": 74,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

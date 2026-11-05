@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "1) Baseline: tumor depth 153 primary (161 total), 8 alt reads (all A, 0 other bases, 0 deletions), VAF 5.23%. Normal: depth 80, 1 alt read. So the candidate stands entirely on 8 tumor reads \u2014 a low-information case where one systematic signature outweighs several clean-but-nondiscriminating QC checks. 2) Walk the standard artifact modalities: (a) Strand: alt 3 fwd/5 rev vs ref 72/73, Fisher p=0.7196 \u2192 no strand bias; rules out single-strand/damage-type artifacts. (b) Base quality: alt 27-42, median 37, none <20 \u2192 no low-Q base-call artifact. (c) Mapping: all alt reads MQ=60, MQ0=0, soft-clip 0/8, NM mean 1.125 (7/8 reads carry only the variant itself; max 2) \u2192 alt reads are otherwise-perfect alignments; rules out misalignment/soft-clip artifacts. (d) Duplicates: 8 alt reads = 8 distinct fragment start positions, 0 dup/secondary/supplementary, all proper pairs \u2192 not a duplicate stack. (e) Germline/shared: normal alt is 1/80 (1.25%) at BQ=11 (below Q20) \u2192 a sporadic error, not a genuine allele; true germline or mosaic would show multiple high-BQ normal reads. 3) The one hard QC failure: read position. Alt dist-to-end = 4,4,6,7,8,12,23,29 \u2192 median 7.5, mean 11.6, min 4; 2/8 within 5bp and 8/8 within the 30bp SOP window (frac=1.0). With ~150bp reads and roughly uniform fragment starts, only ~40% of covering reads would have the variant within 30bp of an end (expected ~3 of 8); observing 8/8 has probability ~0.4^8 \u2248 0.007, and mean 11.6 vs ~37 expected under uniform positioning. Every piece of alt evidence comes from the terminal ~30bp of fragments. 4) Why this discriminates: the clean features above (strand balance, high BQ, MQ60, NM\u22481, distinct starts) are equally expected under a real variant AND under a position/cycle-dependent systematic sequencing error, which recurs on independent fragments on both strands with confident base qualities and single-mismatch reads. Those features exclude artifact CLASSES but do not confirm reality; end-position distribution is the feature that separates real from terminal-context error, and it is maximally abnormal here. Supportive detail: tumor and normal each contain an alt read with the identical fragment context (strand '-', start 89392018, dist-to-end 8) \u2014 the same fragment-boundary context erroring in both samples, the signature of a recurrent position-dependent error (could be coincidence, but reinforces). 5) Symmetric caution: with only 8 alt reads, absence of artifact signatures would not prove reality \u2014 and here we do not have absence; we have the clearest artifact signature available (100% terminal localization, 2 reads within 5bp of an end). Chance (~1%) or a skewed local fragmentation start-density could in principle explain it, and the otherwise-spotless QC profile keeps me from high confidence. 6) Verdict: artifact \u2014 a terminal read-position/context systematic error mimicking a 5.2% VAF variant. p_real \u2248 0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0296",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt within 30bp of read end: 8/8 reads (frac=1.0, SOP end-bias window)",
+   "alt dist-to-end median 7.5bp, min 4bp; 2/8 within 5bp of an end",
+   "no strand bias (3 fwd/5 rev, Fisher p=0.7196) \u2014 excludes strand artifacts but not positional ones",
+   "normal alt = 1/80 reads at BQ=11 \u2192 sporadic error, not germline/share",
+   "alt reads otherwise clean (BQ median 37, MQ all 60, NM mean 1.125, 8 distinct starts) \u2014 fits systematic context error, not misalignment"
+  ],
+  "justification": "8 tumor alt reads (VAF 5.23%). Conventional artifact modalities are all absent: no strand bias (3+/5-, Fisher p=0.72), high BQ (median 37, min 27), MQ=60 all reads, zero soft clips, NM mean 1.125, 8/8 distinct fragment starts, no duplicates. But read position fails decisively: alt dist-to-end = 4,4,6,7,8,12,23,29 (median 7.5) \u2014 8/8 reads have the variant within the 30bp SOP window (expected ~40%, p\u22480.007) and 2/8 within 5bp. A true 5% VAF SNV would place the variant interior in most of its 8 reads; a cycle/terminal-context systematic error looks exactly like this \u2014 clean, both-strand, high-BQ, single-mismatch reads localized to fragment ends. Normal's 1/80 alt read is BQ=11, a sporadic error, not germline. End-bias dominates: artifact.",
+  "key_features": {
+   "tumor_depth_primary": 153,
+   "tumor_alt_reads": 8,
+   "tumor_ref_reads": 145,
+   "tumor_vaf": 0.0523,
+   "normal_depth_primary": 80,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0125,
+   "normal_alt_bq": 11,
+   "alt_bq_median": 37,
+   "alt_bq_min": 27,
+   "alt_reads_bq_below20": 0,
+   "alt_mq_min": 60,
+   "alt_reads_mq0": 0,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 5,
+   "strand_bias_fisher_p": 0.7196,
+   "alt_dist_to_end_median": 7.5,
+   "alt_dist_to_end_mean": 11.62,
+   "alt_dist_to_end_min": 4,
+   "alt_dist_to_end_max": 29,
+   "alt_reads_within_5bp": 2,
+   "alt_within_5bp_frac": 0.25,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 1.125,
+   "alt_nm_max": 2,
+   "softclipped_alt_reads": 0,
+   "alt_distinct_start_positions": 8,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

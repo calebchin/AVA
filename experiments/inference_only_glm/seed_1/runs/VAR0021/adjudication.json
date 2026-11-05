@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - Frame hypotheses. Two live hypotheses: (a) real somatic SNV at low VAF in the tumor; (b) technical artifact. Germline/shared is effectively excluded up front: the matched normal is 34x with 0 alt reads on either strand (a heterozygous germline allele would show ~15-17 alt reads). So the decision is tumor-real vs tumor-sequencing-error. Step 2 - Size of the tumor signal. Depth 47, alt=3, VAF=0.064: minimal support. Per adjudication guidance, at n=3 the case must be carried by the quality of those 3 reads, and absence of artifact signatures would not itself be positive evidence.\nStep 3 - Alt base quality is the strongest red flag. Alt BQ: mean 21.33, median 11, min 11, max 42; 2 of 3 alt reads carry BQ=11 (<20). The 44 ref reads at the same site are overwhelmingly high-quality (median 42, mean 38.32, min 11), so only roughly 5-10% of local bases sit in the BQ~11 tail; the chance that 2 of 3 genuinely variant-supporting bases land there is a few percent. Under the error hypothesis, miscalls concentrate exactly at low-BQ positions. This skews strongly toward error.\nStep 4 - Position-in-read clustering reinforces a tail-error story. All three alt bases sit 8, 8, and 11 bp from the nearest read end (mean 9; within-5bp=0 so the strict threshold passes, but within-30bp=3/3). Base quality and accuracy decay in exactly this terminal zone; two BQ=11 calls at end-distance 8 are textbook end-decay miscalls. Under a real variant, alt bases should scatter across read offsets like ref bases (only ~1/5 within 11bp of an end); all three landing there is unlikely (~1-2%).\nStep 5 - Strand and read-level error burden. Alt strand = 3/0 (all forward) vs ref 18/26; Fisher p=0.082 is not formally significant, but with n=3 the test has almost no power and the direction matches an error cluster; two error-like reads have near-identical starts (3563067, 3563070). Alt NM = 2,2,3: mildly elevated mismatch burden, typical of error-prone reads. Soft clips = 0, so this is not a misalignment/CIGAR artifact; distinct starts=3 and duplicates=0 also exclude a duplicate stack.\nStep 6 - What argues against mapping-type artifacts and for a residual real chance. All reads MQ=60 (alt MQ0=0, alt MQ<20=0), no secondary/supplementary, no soft clips, no duplicates, and the normal shows 0 alt (with only 1 random 'other-base' read at 1/34, confirming background miscalls occur at this site). So any artifact here would be per-base miscall in degraded read tails, not misalignment. The one counter-datum for 'real' is the third alt read: BQ=42, MQ=60, own distinct fragment, NM=2. If that single read is the only true variant molecule, the true VAF is ~1/47 (~2%) - subclonal and below a confident adjudication standard; the reported 6.4% VAF would then be inflated by the two error reads.\nStep 7 - Integrate. The joint pattern (median alt BQ 11 vs ref 42; 2/3 alt BQ<20; all alt bases 8-11bp from read ends; 3/0 forward-only with borderline Fisher p; NM 2-3; total alt support only 3) is the signature of low-quality end-of-read miscalls plus at most one genuine molecule, not a well-supported somatic SNV. Clean mapping metrics rule out other artifact mechanisms but cannot rescue base quality. I estimate p_real ~0.2: mostly error-driven support, with a minority chance that the BQ42 read reflects a true ~2% subclonal variant that would still fail confident adjudication. Verdict: artifact, medium confidence given the small read count and the single clean alt read.",
+ "verdict_object": {
+  "variant_id": "VAR0021",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/3 alt reads BQ=11; alt median BQ 11 vs ref median 42",
+   "all 3 alt bases 8-11bp from read end; within-30bp frac=1.0",
+   "alt strand 3 fwd / 0 rev (Fisher p=0.082)",
+   "tumor alt=3 of 47 (VAF=0.064); normal alt=0 of 34",
+   "only 1/3 alt reads has BQ>=42; alt NM median=2"
+  ],
+  "justification": "Only 3 tumor alt reads (VAF=0.064), and 2 of 3 carry BQ=11 (alt median 11 vs ref median 42), all 8-11bp from a read end (within-30bp frac=1.0), all forward strand (3/0; Fisher p=0.082) with NM 2-3 and two near-identical starts (3563067/3563070). This is the classic tail-of-read low-quality miscall cluster, not misalignment: MQ=60, zero soft-clips, no duplicates, 3 distinct fragments. Normal is clean (0/34 alt), excluding germline. Only one alt read is high-quality (BQ=42), leaving effective support ~1 read (VAF~2%). The evidence fits end-decay errors far better than a real somatic SNV; residual chance the BQ42 read is a true subclonal molecule.",
+  "key_features": {
+   "tumor_depth": 47,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0638,
+   "tumor_ref_reads": 44,
+   "normal_depth": 34,
+   "normal_alt_reads": 0,
+   "normal_other_base_reads": 1,
+   "alt_BQ_mean": 21.33,
+   "alt_BQ_median": 11,
+   "alt_BQ_lt20_count": 2,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "alt_dist_to_end_mean": 9,
+   "alt_dist_to_end_median": 8,
+   "alt_dist_to_end_max": 11,
+   "alt_within_5bp": 0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 18,
+   "ref_strand_rev": 26,
+   "strand_bias_fisher_p": 0.08202,
+   "alt_NM_median": 2,
+   "alt_NM_max": 3,
+   "alt_softclip_total": 0,
+   "alt_distinct_fragments": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0
+  }
+ }
+}

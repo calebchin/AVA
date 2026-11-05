@@ -1,0 +1,38 @@
+{
+ "reasoning_trace": "Step 1 - Frame the hypothesis space. (a) Germline/shared: excluded by the matched normal (alt=0 at depth 38; a heterozygous germline SNV would show ~19 alt reads). The single 'other-base=1' in the normal is a stray error at a different allele, not alt support. (b) PCR duplicate stack: excluded (6/6 alt reads have distinct fragment starts; duplicate/secondary/supplementary=0). So the real contest is: true subclonal somatic SNV vs tumor-only technical artifact. Note the tumor VAF is 11.3% (6/53) - the low-alt-count regime, where per the adjudication rules 'clean-looking' reads are weak positive evidence and artifact signatures carry extra weight.\n\nStep 2 - Strand evidence (dominant signal). Alt reads are 6 forward / 0 reverse, while ref is 19 fwd / 28 rev; one-sided Fisher p=0.00771. Under a real SNV, alt reads should mirror the library's strand balance (~40% fwd per the ref ratio): P(6/6 fwd) ~ 0.4%; even a 50/50 model gives ~1.6%. This is not explainable by poor reverse-read quality - ref reverse reads are fine (median BQ 37, median MQ 60), and 28 high-quality reverse reads all show T, whereas at 11% VAF ~3 reverse alt reads were expected (P(0) ~ 0.035 on its own). Complete one-strand support at p<0.01 is the classic tumor-specific strand artifact signature.\n\nStep 3 - Per-read quality triage. Of the 6 alt reads: read E has BQ=11 AND MQ=13; read F has MQ=19; read D is MQ60/BQ42 but sits 2bp from the read end (the only strict-threshold end event). Truly clean support is ~3-4 reads (ends 27/27/13, MQ 55-60, BQ 32-42, NM 1-2) - and every one of them is forward-strand. So the 'solid' evidence itself is single-stranded.\n\nStep 4 - Mapping/end structure. 2/6 alt reads have MQ<20 (13, 19) vs ref median MQ 60 (ref min 7 shows some background, but alt over-represents low-MQ ~2-fold vs a ~4% background rate; P(>=2/6) ~ 3% under real). All 6 alt bases lie within 30bp of a read end (frac=1.0), mean distance 17bp; alone this is weak-to-moderate, but it coheres with a strand-restricted error.\n\nStep 5 - Discriminate artifact mechanisms. NM mean 1.33 (max 2), zero soft-clips, alt MQ median 57.5: these argue AGAINST gross misplacement (paralog/repeat), which typically drags MQ down broadly and raises NM. The best-fitting artifact model is a strand-specific local/context sequencing error that recurs across independent fragments - which exactly matches: all-forward support, varying end offsets (2-27), several high-BQ calls, 6 distinct start positions, absent in normal.\n\nStep 6 - Counter-evidence honestly weighed. Favoring real: normal alt 0/38, no duplicates, 4/6 alt BQ>=32, 3/6 MQ>=55, median alt BQ 39.5, low NM, plausible subclonal VAF. For this to be real, the 6/6 forward pattern (<2% by chance) would have to coincide with 2/6 poorly mapped reads (~3%) - a compound coincidence.\n\nStep 7 - Calibration. Strand bias is the single strongest discriminator in this rubric, and here it is statistically corroborated by low-MQ alt reads and end-proximity; the 'real' signals (fragment independence, decent BQ/MQ) are largely neutral w.r.t. the leading artifact model. Residual uncertainty comes from small counts and the genuinely clean subset of reads. p_real ~ 0.15, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0166",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 6 fwd / 0 rev vs ref 19/28 (Fisher p=0.00771)",
+   "2/6 alt reads with MQ<20 (min MQ=13) vs ref median MQ=60",
+   "1/6 alt reads with BQ=11 (same read has MQ=13)",
+   "all 6 alt bases within 30bp of a read end (min distance=2bp)",
+   "normal alt=0/38 with 6/6 distinct alt fragment starts in tumor"
+  ],
+  "justification": "Germline excluded (normal alt 0/38) and duplicate stack excluded (6/6 distinct fragment starts), leaving true subclonal SNV vs tumor-specific artifact. Artifact dominates: all 6 alt reads are forward-strand vs ref 19/28 (Fisher p=0.00771); 2/6 alt reads have MQ<20 (13, 19), one also BQ=11; all 6 alt bases sit within 30bp of a read end (one at 2bp). Only 3-4 reads are clean support - all on one strand - and 0/28 high-quality reverse reads carry the alt (P~0.035 under a real ~11% VAF). NM<=2 and zero soft-clips argue against gross misplacement, fitting a strand-specific context-error artifact. Clean BQs on the remaining reads keep p_real ~0.15.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 6,
+   "tumor_VAF": 0.1132,
+   "alt_strand_fwd_rev": "6/0",
+   "strand_bias_fisher_p": 0.00771,
+   "ref_strand_fwd_rev": "19/28",
+   "alt_min_MQ": 13,
+   "alt_reads_MQ_lt20": 2,
+   "alt_min_BQ": 11,
+   "alt_reads_BQ_lt20": 1,
+   "frac_alt_within_30bp_of_end": 1.0,
+   "alt_min_dist_to_end_bp": 2,
+   "mean_alt_NM": 1.333,
+   "alt_softclipped_reads": 0,
+   "distinct_alt_fragment_starts": 6,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 38,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Support level. Tumor depth 38 with only 3 alt reads (VAF 7.9%). At n=3 alt reads, the guidance applies directly: absence of artifact signatures cannot carry a 'real' call, and I must specifically ask whether any artifact signatures ARE present. They are (steps 3-4).\n\nStep 2 - Germline/contamination check. Normal: 0/52 alt reads. Heterozygous germline would show ~26 alt reads in the normal; low-level contamination would likely yield >=1 alt read among 52. Germline and cross-sample contamination are effectively excluded. This is consistent with somatic, but equally consistent with a tumor-library-specific error.\n\nStep 3 - Strand balance. All 3 alt reads are forward (3 fwd / 0 rev); ref splits 12 fwd / 23 rev (~34% forward). If alt reads followed a 50/50 expectation, P(all 3 forward)=0.125; against the ref-strand mixture, ~0.34^3 ~ 0.04. The reported Fisher p=0.054 is borderline (not <0.05), but 'all alt on one strand' with n=3 is the single most classic low-VAF artifact signature.\n\nStep 4 - End proximity. Distances to nearest read end: 7, 8, 41 bp (median 8 bp). Strict 5bp threshold: 0/3. SOP 30bp threshold: 2/3 flagged (frac 0.667). Two alt reads carry the variant only 7-8 bp from a read end. Those two bases have high BQ (42, 37), so it is not naive low-quality end decay, but a recurring high-BQ, end-proximal substitution error is a known artifact mode; the third (mid-read) read has the lowest alt BQ (22).\n\nStep 5 - Base quality. Alt BQ mean 33.7, median 37, min 22; 0 reads <20. Adequate, not strong; one of three molecules is weak (BQ 22).\n\nStep 6 - Mapping. All alt reads MQ=60; alt MQ0=0, alt MQ<20=0. Rules out mismapping/wrong-locus artifacts.\n\nStep 7 - Alignment burden. Alt NM 1-2 (mean 1.33), 0 soft-clipped bases, 0 secondary/supplementary. Alt reads are clean apart from the variant itself - argues against clip/misalignment artifacts.\n\nStep 8 - Fragment independence. 3 distinct start positions among 3 alt reads (frac 1.0), 0 duplicates, 3 proper pairs. Support is 3 independent molecules, not a duplicate stack. This is the best 'real-leaning' feature, but it does NOT separate a true variant from a per-molecule recurring sequencing error (errors hit independent molecules too).\n\nStep 9 - Which hypotheses survive? Excluded: duplicate stacking (step 8), mismapping (step 6), misalignment/clips (step 7), germline/contamination (step 2). Remaining: (a) genuine subclonal SNV at ~8% VAF vs (b) strand-specific/base-caller error. Under (a), 3/38 tumor and 0/52 normal are plausible, but the all-forward skew has only ~4-13% probability and 2/3 alt reads land within 30 bp of an end (median 8 bp); a 3'-end-biased high-BQ error process naturally produces forward, near-end G calls.\n\nStep 10 - Verdict. Integrated review fails this call: tiny alt count (3), complete strand skew (3/0, Fisher p=0.054), and SOP end clustering (2/3 within 30 bp, median 8 bp) coincide in the same three molecules. The clean MQ/NM/fragment metrics only exclude OTHER artifact classes; they do not rescue the base-error hypothesis. p_real ~0.35, confidence low: no smoking gun exists (3 independent starts, MQ 60, and one borderline-p keep a true subclonal SNV possible), but the coinciding strand and end biases on only three reads are exactly what an IGV reviewer rejects.",
+ "verdict_object": {
+  "variant_id": "VAR0117",
+  "verdict": "artifact",
+  "p_real": 0.35,
+  "confidence": "low",
+  "decisive_features": [
+   "alt strand 3 fwd / 0 rev vs ref 12/23 (Fisher p=0.054)",
+   "2/3 alt reads within 30bp of read end: 7 and 8 bp (median end distance 8)",
+   "tumor alt = 3/38 reads (VAF 0.079)",
+   "normal alt = 0/52 reads",
+   "3 distinct alt start positions, alt MQ all 60, 0 duplicates"
+  ],
+  "justification": "Only 3/38 tumor reads (VAF 7.9%) support G, and all 3 are forward-strand (ref 12/23; Fisher p=0.054) - the classic all-one-strand low-count pattern. 2/3 alt reads carry the variant just 7-8 bp from a read end (within-30bp frac 0.667; median end distance 8 bp), meeting the SOP end-clustering flag; one alt base is BQ 22. Clean features (alt MQ=60 all, NM<=2, 0 soft-clips, 3 distinct fragment starts, 0 duplicates; normal 0/52) exclude duplicate, mismapping, misalignment, germline, and contamination causes, but not a strand-specific base-caller error recurring on independent molecules. With strand skew and end clustering coinciding on only three molecules, this fails IGV-level review: artifact (low confidence; orthogonal validation would be needed).",
+  "key_features": {
+   "tumor_depth_primary": 38,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 35,
+   "tumor_vaf": 0.079,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 12,
+   "ref_strand_rev": 23,
+   "strand_bias_fisher_p": 0.054,
+   "alt_bq_mean": 33.67,
+   "alt_bq_median": 37,
+   "alt_bq_min": 22,
+   "alt_bq_lt20_count": 0,
+   "alt_mq_mean": 60,
+   "alt_mq_min": 60,
+   "alt_mq0": 0,
+   "alt_end_within5bp": 0,
+   "alt_end_within30bp": 2,
+   "alt_end_within30bp_frac": 0.667,
+   "alt_end_min_bp": 7,
+   "alt_end_median_bp": 8,
+   "alt_end_max_bp": 41,
+   "alt_nm_mean": 1.33,
+   "alt_nm_max": 2,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth": 52,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of support. Tumor depth 38x with alt=2 reads (VAF 0.0526); normal depth 28x with alt=1 (VAF 0.0357). A genuine ~5%-VAF somatic SNV is resting on just 2 informative tumor reads, below any threshold at which 'no visible artifact signature' could be taken as reassuring. So I must weigh the signature features that ARE present, not the absence of gross ones.\n\nSTEP 2 - What the tumor alts look like on paper. Both alt reads: MQ=60 (no MQ0, no MQ<20), BQ 22 and 27 (mean 24.5, none BQ<20), zero soft-clip, not duplicate/secondary/supplementary, 2 distinct fragment starts, proper pairs; Fisher strand-bias p=0.1494 (nominally non-significant). A naive pass would call this a clean 2-read stack.\n\nSTEP 3 - Each 'clean' feature carries an asterisk. (a) Strand: both alts are minus-strand (fwd/rev 0/2) while ref is 23/13; with n=2 the Fisher test is underpowered, but the direction points at a strand-specific error process. (b) Position: the variant base sits 3 bp from a read end on one alt read (inside the strict 5 bp flag) and 10 bp on the other - 2/2 within the 30 bp end zone; neither alt read supports the variant mid-read. (c) Alignment content: every alt read has NM=3, i.e. two further mismatches besides the candidate; MQ=60 plus elevated NM plus end-proximal placement is the classic profile of terminal misincorporation/misalignment, not a variant read that merely happens to sit near an end. (d) Effective independence: the two alt fragments start at 70449429 and 70449436, only 7 bp apart, so the variant lies at alignment offset ~4 and ~11 - both reads sample the identical terminal window of the alignment. Two fragments, but effectively a single observation of one problematic read tail.\n\nSTEP 4 - The normal is the decider. A real somatic SNV should be absent from the matched normal; here the normal has 1 alt read /28 (VAF 0.0357). One could dismiss a single read as chance noise - except it reproduces the tumor alt signature exactly: minus-strand, NM=3, variant 7 bp from the read end, fragment start 70449432 inside the same crowded window, and BQ=11 (sub-20, a genuinely weak base call). So the 'alt essentially absent in normal' criterion fails literally; and even discounting that single low-quality base, it demonstrates a T>G error mode running at this locus in the normal as well - the signal is not tumor-restricted.\n\nSTEP 5 - Model comparison. ARTIFACT MODEL: a systematic, strand-specific, read-end-enriched T>G misincorporation (or terminal misalignment) recurring at a few-percent rate. It predicts minus-strand-only alts (observed 3/3 across tumor+normal), near-end placement (3/3 within 30 bp; strict 5 bp hit in tumor, normal alt at 7 bp), uniformly elevated NM (3/3 at NM=3), similar low VAF in both samples (5.3% vs 3.6%), and intact MQ=60 / no soft-clips (observed) because the reads align well overall - only their terminal base calls are wrong. REAL-SNV MODEL must treat all of this as coincidence: both tumor alts landing on the 36%-fraction minus strand (P roughly 0.13), 2/2 in the read-end zone, NM=3 on every alt read, plus a matched-signature alt read in the normal. Each coincidence is individually plausible; jointly they are far less likely than one systematic-error explanation.\n\nSTEP 6 - Considered and set aside. No duplicate stack (2 distinct fragment starts), no MQ0, no soft-clips - so this is not gross misalignment or a PCR-duplicate artifact; but the absence of those grosser signatures does not exclude the actual mechanism here, a systematic terminal base-call error. The lone ref read with MQ=3 in the tumor is background and irrelevant. Alt BQs 22/27 are not terrible; the problem is context (strand, end proximity, NM pattern, normal recurrence), not per-base quality.\n\nSTEP 7 - Verdict. TECHNICAL ARTIFACT. p_real 0.12: a small residual for a genuine low-VAF subclonal SNV whose only 2 reads happen to be near-end/minus-strand plus a coincidental normal error read. Confidence medium: counts are tiny in both samples, so nothing here can support a 'high' call, but every observed feature is coherently explained by the single systematic-error model.",
+ "verdict_object": {
+  "variant_id": "VAR0073",
+  "verdict": "artifact",
+  "p_real": 0.12,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt=2/38 reads (VAF 5.3%), both minus-strand (fwd/rev 0/2; Fisher p=0.1494)",
+   "alt base within 3-10 bp of a read end on every alt read (tumor within30bp=2/2; one at 3 bp)",
+   "NM=3 on every alt read in both samples (tumor 2/2, normal 1/1)",
+   "normal alt present: 1/28 (VAF 3.6%) at BQ=11, same minus-strand/near-end/NM=3 error signature",
+   "two tumor alt fragment starts only 7 bp apart (70449429, 70449436); variant at alignment offset 4-11 in all alts"
+  ],
+  "justification": "Only 2 of 38 tumor reads (VAF 5.3%) support T>G, both minus-strand (0 fwd/2 rev; Fisher p=0.149), both within 30 bp of a read end (one just 3 bp), each with NM=3 and fragment starts only 7 bp apart (70449429/70449436) - effectively one observation of the same problematic read tail, not independent mid-read confirmation. The normal alt read (1/28, VAF 3.6%) matches this error signature exactly: minus-strand, NM=3, 7 bp from end, BQ=11 - so the allele is not absent in the normal and the locus is demonstrably error-prone. A systematic strand-specific, read-end T>G misincorporation explains both samples; a real 5%-VAF SNV requires multiple coincidences. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 38,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0526,
+   "tumor_alt_fwd_rev": "0/2",
+   "tumor_strand_bias_fisher_p": 0.1494,
+   "tumor_alt_bq_mean": 24.5,
+   "tumor_alt_bq_min": 22,
+   "tumor_alt_bq_below20": 0,
+   "tumor_alt_mq_min": 60,
+   "tumor_alt_min_dist_to_end_bp": 3,
+   "tumor_alt_within5bp_frac": 0.5,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_nm_all_reads": 3,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_frag_starts": 2,
+   "tumor_alt_frag_start_gap_bp": 7,
+   "tumor_alt_duplicates": 0,
+   "normal_depth": 28,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0357,
+   "normal_alt_fwd_rev": "0/1",
+   "normal_alt_bq": 11,
+   "normal_alt_nm": 3,
+   "normal_alt_dist_to_end_bp": 7,
+   "alt_reads_minus_strand_across_samples": 3,
+   "alt_reads_with_nm3_across_samples": 3
+  }
+ }
+}

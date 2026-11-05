@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of the claim. Tumor support is 3 alt reads out of 85 (VAF 0.0353). At n=3, the guidance is explicit: absence of artifact signatures is not positive evidence. So the question is whether there are POSITIVE artifact signatures - and there are several. STEP 2 - Base-quality structure (the strongest signal). Tumor alt BQ: mean 18, median 11, with 2 of 3 reads at BQ=11 (expected per-base error ~8% at Q11). Meanwhile all 82 ref bases have BQ >= 22 (mean 40.2, median 42). Under a true-allele model, the 3 alt-supporting reads are a random draw from the same per-read quality distribution as the rest of the pileup; the chance that 2 of 3 land at BQ 11 when 0 of 82 ref reads fall below 20 is essentially nil (<~4e-4 even assuming a 1.2% low-Q fraction). Errors concentrate precisely on low-BQ, end-proximal calls, so this quality structure is what a misincorporation artifact looks like. Discounting the two Q11 reads as probable errors, only ONE clean (BQ=32) alt read remains in the tumor. STEP 3 - Normal comparison. The allele is NOT absent from the normal: 1/57 (VAF 0.0175) at BQ=32, MQ=60, NM=3, reverse strand. After discounting, the effective evidence is 1 high-quality alt read in tumor vs 1 high-quality alt read in normal - a 1:1 ratio with zero tumor-specific enrichment. A somatic call requires tumor specificity; a shared low-level signal in both libraries is the signature of a site-specific systematic error (same library/chemistry/motif in both samples), and germline is excluded by VAF ~2-3% (vs ~50% for het germline). STEP 4 - Strand structure. Tumor alt = 0 fwd / 3 rev (Fisher p=0.2437 is underpowered at n=3, so it cannot exonerate); the normal's single alt read is also reverse-strand. Across both independent libraries, 4 of 4 alt observations are reverse-strand while ref is balanced (tumor 40/42, normal 31/25). P(4/4 same strand) ~ 0.125 by chance, and the cross-sample strand lock is the classic fingerprint of a strand-specific systematic error rather than sampling noise. STEP 5 - Read position. All 3 tumor alt bases fall within 30bp of a read end (min 9bp, on a Q11 read); 0/3 in the strict 5bp window. Soft end-adjacency, combined with Q11 on 2/3 reads, fits the end-error mode. NM on alt reads is 3-5 (mean 4): mildly elevated, weakly consistent with noisy reads (no ref-read NM distribution given, so limited weight). STEP 6 - What does NOT indict. All alt reads MQ=60 with alt MQ0=0; soft-clip=0; duplicate/secondary/supplementary=0; 3 alt reads come from 3 distinct fragment starts (independent molecules). These exclude duplicate-stack and misalignment-driven artifacts - but they offer no protection against per-molecule base misincorporation errors, which is the artifact mode the BQ/strand/position pattern points to. STEP 7 - Integration. The two Q11 reads are very likely errors; the residual evidence is one clean tumor read vs one clean normal read on the same (reverse) strand, i.e., symmetrical noise with no tumor enrichment. The pro-real features (MQ 60, distinct fragments, one BQ32 read) are all 'absence of artifact' observations that cannot carry a call at n=3. A tiny true subclone plus ~1-2% normal cross-contamination cannot be strictly excluded (that is the residual ~0.15), but the convergent artifact signatures dominate. VERDICT: technical artifact (strand-specific/base-level sequencing error, not germline, not misalignment). p_real=0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0172",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt BQ median=11 with 2/3 reads at BQ=11 while all 82 ref bases have BQ>=22",
+   "alt allele present in matched normal: 1/57 reads (VAF 0.0175) at BQ=32",
+   "4/4 alt reads across tumor+normal are reverse-strand (tumor alt 0 fwd/3 rev vs ref 40/42)",
+   "all 3 tumor alt bases within 30bp of a read end; min dist-to-end=9bp",
+   "tumor alt support only 3/85 (VAF 0.0353) with alt NM 3-5 (mean 4)"
+  ],
+  "justification": "Only 3/85 tumor reads support alt (VAF 0.0353), and 2 of 3 have BQ=11 while none of 82 ref bases drops below BQ=22 - true-allele support should not sit entirely in the low-quality tail, so both Q11 reads are likely misincorporations. Discounting them, the call is 1 clean tumor alt read (BQ=32) vs 1 clean normal alt read (BQ=32, VAF 0.0175): no tumor specificity. All 4 alt observations across tumor+normal are reverse-strand (ref 40/42), a strand-locked pattern typical of systematic error. All tumor alt bases lie within 30bp of an end (min 9bp), NM 3-5. MQ=60, zero soft-clips/duplicates, 3 distinct starts exclude misalignment/duplicate artifacts but not per-molecule base errors.",
+  "key_features": {
+   "tumor_depth": 85,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0353,
+   "tumor_alt_bq_mean": 18,
+   "tumor_alt_bq_median": 11,
+   "tumor_alt_bq_below20_count": 2,
+   "tumor_ref_bq_min": 22,
+   "tumor_ref_bq_median": 42,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 3,
+   "tumor_strand_bias_fisher_p": 0.2437,
+   "tumor_alt_mq_mean": 60,
+   "tumor_alt_mq0_count": 0,
+   "tumor_alt_dist_to_end_min": 9,
+   "tumor_alt_within30bp_frac": 1.0,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_nm_mean": 4,
+   "tumor_alt_softclip_total": 0,
+   "tumor_alt_distinct_starts": 3,
+   "tumor_alt_duplicate_count": 0,
+   "normal_depth": 57,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0175,
+   "normal_alt_bq": 32,
+   "normal_alt_mq": 60,
+   "normal_alt_nm": 3,
+   "cross_sample_alt_reads_reverse": 4,
+   "cross_sample_alt_reads_forward": 0
+  }
+ }
+}

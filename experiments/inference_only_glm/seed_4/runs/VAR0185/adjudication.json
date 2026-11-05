@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Quantity of support and state plausibility. Tumor: 6 alt / 36 ref out of depth 42, VAF=0.1429. Normal: 0 alt in 64 reads (VAF=0). A germline het would predict ~30+ alt reads in the normal; seeing exactly 0/64 essentially excludes germline/shared signal. So the question reduces to tumor-real vs technical artifact. Step 2 - Quality of the alt reads. All 6 alt reads have MQ=60 (alt MQ0=0, MQ<20=0), BQ mean 37.0 / median 39.5 / min 27, and no alt read with BQ<20. Random base-caller error at BQ~37 is ~2e-4/base, so 6 concordant A calls among 42 reads cannot be caller noise. Step 3 - Misalignment check. NM=1 on every alt read (min=max=mean=1): the variant base is the ONLY mismatch in each alt read, no read carries a pile of nearby mismatches; soft-clip length 0 on all 6; ref reads equally MQ=60. This argues against mismapping from a paralog/repeat, which typically shows MQ0/lower MQ, NM>>1, or soft clips. Step 4 - Positional/stranded structure. Dist-to-end: 0/6 within strict 5bp (min 8bp), so no tight end clustering; however 5/6 (0.833) fall within the loose 30bp SOP window and positions are 8-36bp (mean 23.5) - mildly end-ward but scattered across both ends of the reads, not a tail-anchored artifact pattern, and BQ stays high at those positions. The one clearly abnormal flag: strand split is 6/0 all-forward for alt vs 15/21 fwd/rev for ref; Fisher p=0.02069. Under a truly 14.3% allele fraction, 6 forward-supporting reads and 0/21 reverse reads has similar ~2-4% probability by chance, so this is consistent with ONE moderate strand-imbalance flag rather than multiple independent artifact signatures. Step 5 - Fragment independence. 6 distinct start positions (72429903...72430025, spread ~122bp) among 6 alt reads -> 6 independent molecules, no duplicate stack, no duplicate/secondary/supplementary reads. This kills the 'single PCR molecule counted 6 times' explanation. Step 6 - Mechanistic artifact scenarios. Classic damage artifacts (C>T deamination, G>T oxoG) don't fit a T>A transversion on the plus strand; a strand-specific prep error would still usually leave lower BQ or positional extremes, which are absent. Step 7 - Integration. Five orthogonal cleanliness metrics (BQ, MQ, NM, soft-clip, fragment diversity) plus 0/64 in the normal vs a single borderline strand-bias signal (p=0.021). Per the stated caution, low alt count (n=6) means clean stats are not strong positive proof, so confidence is tempered, but an artifact that produces 6 high-BQ high-MQ NM=1 calls from 6 distinct fragments in the tumor and none in the normal is far less parsimonious than a real ~14% VAF somatic SNV with coincidental strand skew. Verdict: real, moderate probability, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0185",
+  "verdict": "real",
+  "p_real": 0.68,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt=0/64 (VAF=0) excludes germline",
+   "alt strand split 6/0 fwd/rev vs ref 15/21, Fisher p=0.02069 (sole artifact signature)",
+   "all 6 alt reads MQ=60; BQ mean 37, min 27, no BQ<20",
+   "NM=1 on all 6 alt reads; soft clips 0 (no misalignment burden)",
+   "6 distinct alt fragment starts, 0 duplicates; 0/6 alt within 5bp of read end (min dist 8bp)"
+  ],
+  "justification": "Six independent tumor fragments (starts 72429903-72430025, 0 duplicates) support A with MQ=60, BQ mean 37 (min 27), and NM=1 - the alt base is the only mismatch, arguing against mismapping; soft clips 0. The A is absent from the normal (0/64), excluding germline. The only artifact signature is strand imbalance: 6/0 fwd/rev vs 15/21 for ref (Fisher p=0.0207), i.e. 0/21 reverse reads carry A - about a 2-4% chance event at a 14.3% VAF. No strict end clustering (0/6 within 5bp, min distance 8) though 5/6 sit within the loose 30bp window. T>A is not a classic damage artifact; high BQ/MQ and six distinct starts make a clean-stats single-strand artifact unlikely. Verdict: real, moderate confidence.",
+  "key_features": {
+   "tumor_depth_primary": 42,
+   "tumor_ref_reads": 36,
+   "tumor_alt_reads": 6,
+   "tumor_vaf": 0.1429,
+   "tumor_alt_strand_fwd_rev": "6/0",
+   "tumor_ref_strand_fwd_rev": "15/21",
+   "tumor_strand_bias_fisher_p": 0.02069,
+   "tumor_alt_bq_mean": 37.0,
+   "tumor_alt_bq_min": 27,
+   "tumor_alt_bq_below20": 0,
+   "tumor_alt_mq_mean": 60,
+   "tumor_alt_mq0": 0,
+   "tumor_alt_dist_to_end_mean": 23.5,
+   "tumor_alt_dist_to_end_min": 8,
+   "tumor_alt_within5bp_frac": 0.0,
+   "tumor_alt_within30bp_frac": 0.833,
+   "tumor_alt_nm_mean": 1.0,
+   "tumor_alt_nm_max": 1,
+   "tumor_alt_softclip": 0,
+   "tumor_alt_distinct_starts": 6,
+   "tumor_alt_duplicates": 0,
+   "tumor_alt_secondary_supplementary": 0,
+   "normal_depth_primary": 64,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0
+  }
+ }
+}

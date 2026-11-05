@@ -1,0 +1,46 @@
+{
+ "reasoning_trace": "Step 1 - Base counts: tumor shows 5 alt reads out of depth 61 (VAF 0.082, ref 56); normal shows 0 alt out of 29. The normal excludes a germline heterozygote (0/29 vs expected ~50%), so the question is real low-VAF somatic vs technical artifact. Step 2 - Strand behavior: all 5 alt reads are on the reverse strand (0 fwd / 5 rev) while ref reads are balanced (31 fwd / 25 rev); strand-bias Fisher p=0.02395. A real 8% VAF SNV has a ~1/32 chance of drawing 5/5 on one strand; this alone is suspicious but at n=5 is not decisive. Step 3 - Placement in reads: alt distance to nearest read end has median 2bp (min 2, max 11); 3/5 (60%) within the strict 5bp threshold and 5/5 (100%) within the SOP 30bp threshold. Every single alt observation puts the variant base at or near a soft alignment edge - the canonical end-of-read misalignment pattern. Step 4 - Fragment independence: 5 alt reads come from only 3 distinct start positions (13889221, 13889226, 13889229), with three reads sharing start=13889229 on the same strand plus near-identical end/NM values - a duplicate-like stack despite dup flag 0. Effective independent evidence is ~3 fragments, not 5. Step 5 - Quality audit of the ~3 independent fragments: fragment 1 (start 13889221) has BQ=7 (ref median BQ=42); fragment 2 (start 13889226) has MQ=12 and a 6bp soft-clip; fragment 3 (start 13889229, possibly duplicated) has good BQ(32-37)/MQ(60) but places the base 2bp from the read end. So effectively every independent alt observation carries a quality, mapping, or end-placement red flag. Step 6 - Mitigating vs aggravating: NM is mostly 1 (mean 1.4) and there are no MQ0 reads, so gross mismapping is limited; alt median BQ=32 and MQ=60 for 3/5 reads are acceptable; normal VAF=0 supports somatic. But per the stated low-count caveat, absence of severe signatures is not positive evidence, and here severe signatures (strand monopoly, end clustering, BQ=7, MQ=12+softclip, fragment redundancy) are actually present and mutually reinforcing. Step 7 - Verdict: the convergent pattern - single-strand support, base clustered at read edges, one low-BQ/one low-MQ soft-clipped read, and only ~3 independent fragments - is characteristic of an edge/misalignment artifact (or at minimum is far too degraded to certify as a real SNV). Calling artifact with p_real ~0.18, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0230",
+  "verdict": "artifact",
+  "p_real": 0.18,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand 0 fwd / 5 rev (all reverse) with Fisher p=0.024 vs balanced ref 31/25",
+   "alt dist-to-read-end median = 2bp; 3/5 within 5bp; 5/5 within 30bp",
+   "5 alt reads from only 3 distinct fragment starts (3 reads share start=13889229)",
+   "1 alt read BQ=7; 1 alt read MQ=12 with 6bp soft-clip",
+   "normal alt = 0/29 (excludes germline het but not low-level artifact)"
+  ],
+  "justification": "Five alt reads in the tumor, but every one is reverse-strand (0 fwd / 5 rev, Fisher p=0.024) while ref is balanced (31/25). The alt base hugs read ends: median 2bp, 3/5 within 5bp, 5/5 within 30bp - the soft-edge pattern of end misalignment. Independent support is thin: 5 reads from only 3 distinct fragment starts, three sharing start=13889229 (duplicate-like stack). Of the ~3 independent fragments, one has BQ=7, one has MQ=12 with a 6bp soft-clip, and the 'clean' fragments put the base 2bp from the read end. Normal is 0/29 alt - excludes germline heterozygote but not a low-level artifact. Convergent artifact signatures outweigh weak, redundant alt support; artifact.",
+  "key_features": {
+   "tumor_depth": 61,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.082,
+   "normal_depth": 29,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd_rev": "0/5",
+   "strand_bias_fisher_p": 0.02395,
+   "ref_strand_fwd_rev": "31/25",
+   "alt_bq_median": 32,
+   "alt_bq_min": 7,
+   "alt_bq_below20_count": 1,
+   "ref_bq_median": 42,
+   "alt_mq_median": 60,
+   "alt_mq_min": 12,
+   "alt_mq_below20_count": 1,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_median": 2,
+   "alt_dist_to_end_max": 11,
+   "alt_within5bp_frac": 0.6,
+   "alt_within30bp_frac": 1.0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_nm_median": 1,
+   "alt_nm_max": 3,
+   "softclipped_alt_reads": 1,
+   "alt_max_softclip_bp": 6,
+   "duplicate_alt_reads_flagged": 0,
+   "secondary_supplementary_alt_reads": 0
+  }
+ }
+}

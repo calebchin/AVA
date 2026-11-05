@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 - Overall support: Tumor shows 6 alt reads out of depth 110 (VAF 0.0545), i.e., a very low-alt-count call where each artifact signature carries extra weight. Normal shows only 1 alt read at depth 86 (VAF 0.0116), so the signal is tumor-enriched, which superficially favors somatic. Step 2 - Strand behavior: All 6 tumor alt reads are on the reverse strand (0 fwd / 6 rev) while the 104 ref reads are perfectly balanced (52/52); strand-bias Fisher p=0.0284. A true 5.5% VAF variant sampled at ~6 reads would land on both strands with high probability (~97%), so all-reverse support is a first red flag. Step 3 - Read position: Distance to nearest read end for alt reads: mean 13.33, median 11, range 3-25; 6/6 alt bases fall within 30bp of a read end and 1 within 5bp. The entire alt signal is confined to one strand's read tails - the classic geometry of end-decay sequencing errors, not a variant distributed across the fragment. Step 4 - Base quality: Alt BQ mean 22.5 (min 11, two reads at BQ=11, i.e., ~8% per-base error each) vs ref mean 40.03. Half of the alt observations (BQ 11, 11, 22, 22) are in the quality range where random C>A errors are expected. Step 5 - Background noise on alt reads: NM mean 2.33 (min 1, max 3); three of six alt reads carry NM=3, meaning multiple additional mismatches - consistent with damaged/noisy reads rather than clean variant-bearing molecules. No soft-clipping and all MQ=60, so mapping is not the problem; the errors look sequence/position based. Step 6 - Fragment independence: 6 alt reads from only 5 distinct start positions; two reads share start 30647172 (same strand, both 7bp from end, BQ 11 vs 42), likely a duplicate/overlapping fragment, reducing independent molecules to ~4-5. Step 7 - Normal comparison: The normal's single alt read is reverse-strand, BQ=11, NM=3, 17bp from end - reproducing exactly the tumor artifact signature. With BQ=11 (~8% error) across 86 reads, ~1 C>A error is expected background; the shared signature argues for a systematic reverse-strand/end C>A error mode rather than true mosaic/germline signal. Step 8 - Synthesis: The only features favoring real are MQ=60, no soft clips, and tumor-vs-normal read count difference (6 vs 1) - but 6 errors vs 1 error is exactly what a low-rate systematic error process predicts given ~110x vs 86x. The decisive evidence - perfect single-strand restriction (p=0.0284), 6/6 alt bases in the terminal 30bp, BQ=11 in 2/6 alt reads, NM 2-3, ~5 independent fragments, and a normal error with identical signature - points to technical artifact. Verdict: ARTIFACT. Residual uncertainty comes from small counts (6 reads) so p_real is not zero; ~0.15 with medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0155",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand bias 0 fwd/6 rev vs ref 52/52, Fisher p=0.0284",
+   "6/6 alt reads within 30bp of read end (mean 13.3bp, min 3bp, one within 5bp)",
+   "alt BQ mean 22.5 vs ref 40.0, with 2/6 alt reads at BQ=11",
+   "alt NM 1-3 (mean 2.33); normal's 1 alt read has identical signature (BQ=11, NM=3, reverse)",
+   "6 alt reads from only 5 distinct fragment starts (2 share start 30647172)"
+  ],
+  "justification": "All 6 tumor alt reads are reverse-strand (ref 52/52, Fisher p=0.0284) and every alt base sits within 25bp of a read end (mean 13.3, one within 5bp) - a strand- and end-restricted signal typical of read-tail errors. Alt base qualities are weak (mean 22.5 vs ref 40; two reads at BQ=11) and alt reads carry extra mismatches (NM 1-3, mean 2.33), with only 5 distinct fragment starts (two reads share start 30647172). The normal's sole alt read (1/86, BQ=11, NM=3, reverse, 17bp from end) reproduces the same artifact signature. MQ=60 and zero soft-clips exclude mapping artifacts, but the picture reads as recurrent strand-end C>A noise, not a true 5.5% clone.",
+  "key_features": {
+   "tumor_depth": 110,
+   "tumor_alt_reads": 6,
+   "tumor_vaf": 0.0545,
+   "tumor_alt_strand_fwd_rev": "0/6",
+   "strand_bias_fisher_p": 0.0284,
+   "ref_strand_fwd_rev": "52/52",
+   "alt_bq_mean": 22.5,
+   "ref_bq_mean": 40.03,
+   "alt_reads_bq_below20": 2,
+   "alt_mq_min": 60,
+   "alt_dist_to_end_mean": 13.33,
+   "alt_dist_to_end_max": 25,
+   "alt_reads_within_30bp": 6,
+   "alt_reads_within_5bp": 1,
+   "alt_nm_mean": 2.33,
+   "alt_nm_max": 3,
+   "alt_softclip_max": 0,
+   "distinct_alt_fragment_starts": 5,
+   "alt_reads_duplicate_or_shared_start": 2,
+   "normal_depth": 86,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0116,
+   "normal_alt_bq": 11,
+   "normal_alt_nm": 3,
+   "normal_alt_dist_to_end": 17,
+   "normal_alt_mq": 60
+  }
+ }
+}

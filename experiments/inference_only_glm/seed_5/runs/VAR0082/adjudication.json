@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Frame the question. Tumor: 5 alt reads out of depth 31 (VAF 0.1613). Normal: 0 alt reads out of 36. A heterozygous germline variant at depth 36 would show ~17-18 alt reads in the normal; we see 0, so germline/shared is excluded. The decision is binary: true subclonal somatic SNV vs tumor-only technical artifact.\n\nStep 2 \u2014 Alt-read count check. Only 5 alt reads support the candidate. At this count the evidence ceiling is low; per the instructions, weak-but-clean evidence would not justify a confident 'real' call. Here the evidence is not fully clean.\n\nStep 3 \u2014 Strand balance (strongest signal). Alt strand split is 5 forward / 0 reverse; ref splits 8 fwd / 18 rev (fwd fraction ~31%). A real variant's alt reads should sample strands like the ref; P(5/5 forward) \u2248 (8/26)^5 \u2248 0.003 under the locus strand composition. Reported Fisher p=0.00757. Complete one-strand support is a classic artifact signature; for a true variant this is a roughly 1%-likelihood coincidence.\n\nStep 4 \u2014 Base quality. Alt mean BQ 21 (median 27) vs ref mean 30.96 (median 32); 2 of 5 alt reads have BQ=7 \u2014 the base caller is essentially undecided on 40% of the alt support. Real alt bases typically match ref BQ levels. Effective confident alt support drops to 3 reads (BQ 27-32), all forward-strand.\n\nStep 5 \u2014 Alignment messiness on alt reads. Mapping quality is uniformly 60 (alt MQ0=0), which rules out gross mismapping. However, all 5 alt reads carry NM=3-4 (elevated mismatch burden), and 2 of 5 are soft-clipped (4bp and 9bp). The BQ=7 read with 9bp of soft-clip and the BQ=7/NM=4 read are doubly suspect \u2014 consistent with a locally error-prone/misaligned context rather than a clean allele.\n\nStep 6 \u2014 Position within read and fragment diversity. Alt bases sit 12-25bp from the nearest read end; 0 within the strict 5bp window, so no hard end-clustering (weak point in favor of real, though all 5 fall inside the 30bp SOP window). Alt reads come from 4 distinct fragment start positions, but 2 reads share start 32260541 (one BQ=7/sc=9, one BQ=32/sc=4) \u2014 not flagged duplicates, but it partially doubles up support; independent credible evidence is ~3 forward reads.\n\nStep 7 \u2014 Normal. Normal is clean: 0/36 alt, ref BQ mean 35.7, MQ 60. This excludes germline and any detectable low-level shared signal, but it cannot distinguish a low-VAF somatic variant from a tumor-only artifact \u2014 it provides no positive confirmation.\n\nStep 8 \u2014 Integration. Points for real: MQ=60 throughout, absent in normal, no strict end-clustering, mostly distinct fragments, proper pairs, plausible subclonal VAF. Points for artifact: significant one-strand limitation (Fisher p=0.00757, 5/0), 40% of alt support at BQ=7, soft-clip burden on 2/5 alt reads, NM 3-4 on every alt read, and a duplicated fragment start. At 5 alt reads, the concordant artifact flags dominate; a real subclonal SNV would rarely be captured exclusively on one strand with two near-unusable base calls and two soft-clipped carriers.\n\nStep 9 \u2014 Conclusion. Most likely a strand-limited sequencing/context artifact rather than a genuine somatic SNV, with residual (~20%) probability that a true subclonal variant happened to land on one strand in a small sample. Verdict: artifact; p_real ~0.2; confidence medium (thin alt count limits certainty in either direction).",
+ "verdict_object": {
+  "variant_id": "VAR0082",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 5 fwd / 0 rev, strand-bias Fisher p=0.00757 (ref 8/18)",
+   "2 of 5 alt reads have BQ<20 (both BQ=7) vs alt mean BQ 21",
+   "2 of 5 alt reads soft-clipped (4bp and 9bp); all 5 alt reads NM=3-4",
+   "only 4 distinct alt fragment starts; 2 alt reads share start 32260541",
+   "normal alt=0 of depth 36 (germline excluded; leaves somatic-vs-artifact only)"
+  ],
+  "justification": "Tumor shows 5 alt reads (VAF 0.1613), all MQ=60, none within 5bp of a read end, and the normal has 0/36 alt \u2014 germline is excluded, so the call hinges on alt-read quality. All 5 alt reads are forward-strand (Fisher p=0.00757) while ref splits 8/18; real variants rarely show complete one-strand support. 2/5 alt reads carry BQ=7, 2/5 are soft-clipped (4-9bp), all have NM=3-4, and only 4 distinct fragment starts with 2 reads sharing start 32260541 \u2014 credible support is ~3 forward reads. The concordant artifact signatures (strand bias + low BQ + soft-clips + elevated NM) outweigh clean MQ and the empty normal; residual chance a true subclonal SNV landed on one strand by chance.",
+  "key_features": {
+   "tumor_depth_primary": 31,
+   "tumor_alt_reads": 5,
+   "tumor_ref_reads": 26,
+   "tumor_vaf": 0.1613,
+   "alt_strand_fwd_rev": "5/0",
+   "ref_strand_fwd_rev": "8/18",
+   "strand_bias_fisher_p": 0.00757,
+   "alt_mean_bq": 21,
+   "alt_median_bq": 27,
+   "alt_min_bq": 7,
+   "alt_reads_bq_lt20": 2,
+   "ref_mean_bq": 30.96,
+   "alt_mean_mq": 60,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_dist_to_end_min": 12,
+   "alt_dist_to_end_max": 25,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 3.4,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 2,
+   "alt_softclip_max": 9,
+   "alt_distinct_fragment_starts": 4,
+   "alt_reads_sharing_start_32260541": 2,
+   "tumor_duplicate_secondary_supp": 0,
+   "tumor_proper_pair_alt": 5,
+   "normal_depth": 36,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0,
+   "normal_ref_mean_bq": 35.66,
+   "normal_ref_mean_mq": 60
+  }
+ }
+}

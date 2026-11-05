@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 0 - Frame: decide real somatic SNV vs artifact/germline from reads alone at chr14:52812075 C>T (tumor depth 55, alt 3, VAF 0.0545; normal depth 44, alt 0).\n\nStep 1 - Normal first: a true germline het C>T would show ~22/44 alt reads in the matched normal; observed 0/44 with ref reads at MQ=60 (median BQ 42). This effectively excludes a germline/shared signal. With 0 alt reads the 95% upper bound on normal VAF is ~6.6% ((1-v)^44=0.05), so a very low shared level cannot be fully excluded, but 0/44 still carries roughly 10x likelihood against a normal VAF equal to the tumor's ~4-5% (0.95^44 \u2248 0.10). Net: the signal is tumor-restricted if real.\n\nStep 2 - Decompose the 3 tumor alt reads (critical at this count): read1 (strand -, BQ=37, MQ=60, dist-to-end=2, NM=1, softclip=0, start 52812005) is a high-quality call whose only caveat is that the base sits 2bp from the read end; but NM=1 (no accumulated mismatches) and MQ=60 argue against tail misalignment. read2 (strand +, BQ=37, MQ=60, dist=6, NM=2, start 52812016) is clean. read3 (strand +, BQ=11, MQ=40, dist=18, NM=5, start 52812040) is degraded (Q11 \u2248 8% base error, elevated mismatch burden, reduced MQ); its T is unreliable and I discount it. Effective support: 2 independent Q37 molecules on opposite strands -> effective VAF 2/55 = 3.6% (nominal 5.45%).\n\nStep 3 - Artifact checklist: strand bias: alt 2 fwd/1 rev vs ref 28/24, Fisher p=1 (none), and the two clean reads sit on opposite strands (damage/strand-specific artifacts are usually asymmetric). Fragment independence: 3/3 distinct start positions, duplicate=0, secondary/supplementary=0 - not a duplicate stack. Mapping: alt MQ 60/60/40, alt MQ0=0, alt MQ<20=0. Misalignment: soft-clipped alt reads=0; NM=1-2 on the clean reads. End clustering: dist-to-end 2/6/18; 'all 3 within 30bp' sounds alarming, but for ~72bp reads the nearest-end distance is ~uniform on [0,36], so P(3/3 within 30) \u2248 0.57 even with no end bias - not real evidence of clustering. The only strict flag is the single read at 2bp from an end, which is otherwise the cleanest read.\n\nStep 4 - Stochastic error math: Q37 base error \u2248 2e-4; two independent Q37 miscalls of the same base in the same direction across ~99 ref bases (tumor+normal) has expected count ~0.02 (Poisson ~2e-4) - negligible. A systematic context/mapping error should also fire in the 44x normal; it does not (0/44).\n\nStep 5 - Residual risks: with only 3 alt reads (2 reliable), absence of artifact signatures is only weakly positive evidence per the low-count caveat; a sample-level artifact (contamination, damage) would look exactly like this and is invisible at read level; if the 2bp-from-end read is a subtle tail misalignment, support drops to one clean read (unadjudicable). These cap confidence.\n\nStep 6 - Synthesis: two independent high-BQ/high-MQ, low-NM, distinct-start, opposite-strand alt observations absent from a clean 44x normal argue against both random and most systematic artifacts and exclude germline. Residual uncertainty from tiny count, one degenerate read, and one end-proximal read. Verdict: real, low-VAF somatic SNV (likely subclonal ~4%); p_real \u2248 0.65, confidence low.",
+ "verdict_object": {
+  "variant_id": "VAR0027",
+  "verdict": "real",
+  "p_real": 0.65,
+  "confidence": "low",
+  "decisive_features": [
+   "normal alt 0/44 (VAF=0): excludes germline het (~22/44 expected)",
+   "3/55 alt reads; 2 clean reads BQ=37, MQ=60, NM=1-2 on opposite strands",
+   "no strand bias: alt 2 fwd/1 rev, Fisher p=1",
+   "3/3 distinct alt fragment starts, duplicate=0, soft-clipped alt reads=0, alt MQ0=0",
+   "1 alt read degraded (BQ=11, NM=5, MQ=40); 1 alt base 2bp from read end; all 3 alt bases within 30bp of ends"
+  ],
+  "justification": "Only 3/55 alt reads (VAF 5.4%): read 3 (BQ=11, NM=5, MQ=40) is degraded and unreliable; reads 1-2 are clean (BQ=37, MQ=60, NM=1-2, softclip=0), distinct fragments, opposite strands (2 fwd/1 rev, Fisher p=1). Two independent Q37 T calls from separate molecules are negligible as random error (~2e-4/base), and normal 0/44 excludes germline (~22/44 expected het) and weakens shared/systematic artifacts (0.95^44 = 0.10). No duplicate stack, no soft clips, alt MQ0=0. Caveats: one alt base 2bp from read end, all 3 alt bases within 30bp of ends, effective VAF 2/55 = 3.6%. Best call: real low-VAF somatic SNV; low confidence at n=3.",
+  "key_features": {
+   "tumor_depth": 55,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.0545,
+   "normal_depth": 44,
+   "normal_alt_reads": 0,
+   "alt_strand_fwd": 2,
+   "alt_strand_rev": 1,
+   "strand_bias_fisher_p": 1,
+   "alt_BQ_mean": 28.33,
+   "alt_BQ_median": 37,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "alt_MQ_mean": 53.33,
+   "alt_MQ_min": 40,
+   "alt_MQ0": 0,
+   "alt_end_dist_min": 2,
+   "alt_end_dist_median": 6,
+   "alt_end_dist_max": 18,
+   "alt_within_5bp": 1,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 1.0,
+   "alt_NM_mean": 2.67,
+   "alt_NM_max": 5,
+   "alt_softclip_reads": 0,
+   "alt_distinct_starts": 3,
+   "alt_duplicates": 0,
+   "alt_secondary_supplementary": 0,
+   "clean_alt_reads_BQ37_MQ60": 2,
+   "effective_alt_reads": 2,
+   "effective_VAF": 0.036
+  }
+ }
+}

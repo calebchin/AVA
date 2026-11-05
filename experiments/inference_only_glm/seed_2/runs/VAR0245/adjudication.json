@@ -1,0 +1,45 @@
+{
+ "reasoning_trace": "Step 1 \u2014 Inventory: Tumor depth 56 with exactly 1 alt (G>T) read and 55 ref reads (VAF 0.0179). Normal depth 79 with 0 alt reads. The call rests entirely on a single read.\n\nStep 2 \u2014 Germline check: Normal shows 0/79 alt reads, so shared/germline signal is excluded. But with only one alt read in the tumor, an absence in the normal is what BOTH a true low-VAF somatic variant and a one-off sequencing error would look like; this has little discriminating power here.\n\nStep 3 \u2014 Base quality of the alt base: BQ=11. Phred 11 implies ~8% probability the base call itself is wrong, versus ref calls at median BQ 42 (~0.006% error). The alt read therefore sits in the worst quality tail \u2014 and the ref distribution's min is also 11, showing Q11 calls occur at this locus, i.e., one low-quality call said T (the alt) while another low-quality call said G. This is the profile of noisy base-calling, not a confident variant allele.\n\nStep 4 \u2014 Error-model quantification: At Q11, P(error)\u22488%; an error has roughly a ~1/3 chance of being specifically a T-at-G miscall, so ~2-3% per read. In 56 reads the expected number of spurious T calls is \u22481.5. Observing exactly 1 is unremarkable under pure sequencing-error expectation \u2014 no true variant need be invoked.\n\nStep 5 \u2014 Position within read: the alt base is 28bp from the nearest read end: not terminal (within-5bp frac=0), but inside the 30bp SOP end-proximal window (frac=1). Combined with BQ 11, this matches the usual quality-falloff zone near read ends where miscalls concentrate.\n\nStep 6 \u2014 Strand: alt=1 forward / 0 reverse. With n=1, two-strand support is impossible; the Fisher p=0.4821 is arithmetically meaningless at this count and must NOT be read as evidence of strand balance.\n\nStep 7 \u2014 Mapping/alignment checks: alt MQ=60, MQ0=0, MQ<20=0; NM=1 (consistent with the variant base being the read's only mismatch, i.e., no extra misalignment); softclip=0; no duplicate/secondary/supplementary on the alt read; distinct alt fragment starts=1 (trivially, n=1). So misalignment and duplicate-stack artifacts are excluded \u2014 but fragment diversity cannot be demonstrated with one read either.\n\nStep 8 \u2014 The counter-hypothesis for 'real': a true variant at ~2% VAF in 56x could yield exactly one alt read. But under that model the sole supporting read would carry typical BQ ~40 with ~95% probability; the joint observation (only supporting read happens to be Q11, end-proximal, single-strand, single fragment) is far more probable under the miscall model. Per the stated caution, at very low alt counts absence of artifact signatures is not positive evidence \u2014 and here there IS an artifact signature: the alt base's own BQ=11.\n\nStep 9 \u2014 Conclusion: This is a single, low-base-quality, single-strand, end-proximal base call whose frequency matches the site's expected error rate, in a clean-mapping pileup with a fully absent normal allele. Weighing everything, the alt is best explained as a random base-calling error, not a real somatic SNV. p_real \u2248 0.07; confidence high for the artifact verdict.",
+ "verdict_object": {
+  "variant_id": "VAR0245",
+  "verdict": "artifact",
+  "p_real": 0.07,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt support = 1 of 56 reads (VAF=0.0179)",
+   "alt base quality = 11 vs ref median 42 (ref min also 11: low-Q call tail at this locus)",
+   "alt strand = 1 fwd / 0 rev \u2014 two-strand support impossible at n=1 (Fisher p=0.4821 uninformative)",
+   "alt base 28bp from read end, inside the 30bp SOP end-proximal window (within-5bp frac=0)",
+   "alt mapping clean (MQ=60, MQ0=0, NM=1, softclip=0, duplicates=0) while normal alt = 0/79 \u2014 misalignment and germline both excluded, leaving base-calling error as the explanation"
+  ],
+  "justification": "The call is a single alt read out of 56 (VAF 0.0179) whose base carries BQ=11 (~8% inherent error probability) against ref calls at median BQ 42; the ref min is also 11, showing a low-quality call tail at this site. The alt base is 28bp from the read end within the 30bp end-proximal window, the classic miscall zone. Mapping is clean (MQ 60, MQ0=0, NM=1 with no extra mismatches, softclip 0, no duplicates), so misalignment is excluded \u2014 but with one read on one strand (fwd=1/rev=0) and 1 distinct fragment start, two-strand and multi-fragment support cannot exist; Fisher p=0.48 is uninformative at n=1. Normal has 0 alt/79, excluding germline but not a tumor error: Q11 predicts ~1-2 spurious T calls per 56 reads. Artifact.",
+  "key_features": {
+   "tumor_depth_primary": 56,
+   "tumor_alt_reads": 1,
+   "tumor_ref_reads": 55,
+   "tumor_vaf": 0.0179,
+   "alt_base_quality": 11,
+   "ref_base_quality_median": 42,
+   "ref_base_quality_min": 11,
+   "alt_reads_bq_lt20": 1,
+   "alt_strand_fwd": 1,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.4821,
+   "alt_mapping_quality": 60,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 0,
+   "alt_dist_to_end_bp": 28,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 1,
+   "alt_nm": 1,
+   "alt_softclip_len": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 1,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "normal_depth_primary": 79,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

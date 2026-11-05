@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. Tumor: 70x depth, 65 ref / 5 alt, VAF 7.1%. Matched normal: 70x, 68 ref / 2 alt, VAF 2.9%. Is this a real ~7% subclonal somatic SNV, or a technical/shared low-level signal? At 5 alt reads, per instructions, absence of artifact signatures is weak positive evidence, so I weight the shared/normal signal heavily.\n\nSTEP 2 - Tumor read-level quality. Strand: alt 1 fwd / 4 rev, but the ref itself is reverse-heavy (21/44), so alt skew tracks the library orientation; Fisher p=1 = no alt-specific strand bias (though with n=5 this test has almost no power). Base quality: alt mean 31, median 32, min 22; no alt BQ<20 - acceptable but two of five alt reads sit at BQ=22, well below ref median 42. Mapping quality: alt min 40, mean 52.8, no MQ0 - acceptable, but one alt read has MQ=40 (vs ref median 60) combined with a 6bp soft-clip, flagging possible local misalignment on 1/5 alt reads. NM: all 5 alt reads have NM=1, i.e., the variant is their only mismatch - individually clean alignments. Position in read: alt base 15-18bp from nearest read end; 0/5 within the strict 5bp margin (good) but 5/5 within the 30bp SOP margin - the variant sits in the outer edge zone of every alt read.\n\nSTEP 3 - Fragment diversity in tumor. Only 3 distinct start positions for 5 alt reads (frac 0.6); two same-start same-strand reads at 28190231 could be unflagged/optical duplicates, so independent molecule support is roughly 3-4, not 5. Not a single-fragment duplicate stack, but thin.\n\nSTEP 4 - Normal. 2 alt reads, both from a single start (28190231), possibly the two mates of one fragment; one read has BQ=11 (poor) with NM=2, the other MQ=40 with 5bp soft-clip. Normal alt support is weak in quality but present in count: 2/70 (2.9%) is roughly an order of magnitude above a typical per-base error rate (~0.1-0.3%), whereas a true 7% tumor somatic with a clean 70x normal should leave ~0-1 error reads in the normal.\n\nSTEP 5 - The decisive statistical comparison. Tumor 5/70 vs normal 2/70: two-sided Fisher exact p = 0.44. The tumor's alt fraction is statistically indistinguishable from the matched normal's. A somatic call rests on tumor-specific enrichment, and there is none; the 7 alt reads spread across BOTH samples at similar fractions is the signature of a recurrent site-specific error or shared low-level non-somatic signal, not a tumor-restricted variant.\n\nSTEP 6 - Spatial clustering. All seven alt reads across BOTH samples start within a 4bp window (28190231-28190234) and carry the variant only 15-23bp from a read end. The alt signal is confined to one narrow slice of the fragment population (a specific read-start/offset regime) rather than being distributed over the ~70 independent molecules spanning the locus - the clumped, position-in-read-specific pattern typical of a systematic sequencing/mapping error at this site. Chance clustering of 7 low-count alt reads across two libraries into the same 4bp start window is unconvincing.\n\nSTEP 7 - Integration. Pro-real: NM=1 on all tumor alt reads, no strand bias, no MQ0, BQ 22-42, 3 distinct starts, not within 5bp of ends. But these are all 'absence of artifact' features that carry little weight at n=5, and two alt reads are mediocre (BQ=22) and one is soft-clipped at MQ=40. Anti-artifact... rather, anti-real: alt present in normal (2/70), no significant tumor-vs-normal enrichment (p=0.44), alt confined to a narrow start/offset cluster, weak-quality normal alt reads (BQ=11, NM=2, soft-clip, single start).\n\nSTEP 8 - Conclusion. The balanced read-level picture favors a technical/shared artifact over a real somatic SNV. I cannot fully exclude a genuine ~7% subclonal SNV whose normal alt reads are coincidental errors and whose alt molecules happen to share read starts, so p_real is not driven to zero: p_real ~ 0.30, confidence medium, verdict artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0111",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt present in normal: 2/70 (VAF 0.0286)",
+   "tumor 5/70 vs normal 2/70: two-sided Fisher p=0.44, no significant tumor enrichment",
+   "all 7 alt reads (tumor+normal) start within a 4bp window: starts 28190231-28190234",
+   "tumor alt 5/5 within 30bp SOP end-margin (15-18bp from read end)",
+   "normal alt read BQ=11 with NM=2; tumor distinct starts only 3/5"
+  ],
+  "justification": "Tumor alt support is thin (5/70, VAF 7.1%) and barely exceeds the matched normal (2/70, 2.9%): two-sided Fisher p=0.44, so the tumor shows no significant enrichment over shared noise. Normal alt reads exist and matter - one BQ=11 with NM=2, both from a single start (28190231) - while all seven alt reads (tumor+normal) start within a 4bp window (28190231-28190234), variant only 15-23bp from a read end: a clumped, position-in-read pattern typical of a systematic error. Tumor alt reads look individually clean (NM=1, BQ 22-42, MQ 40-60, strand p=1), but at n=5 clean-looking reads are not positive evidence. Effective fragment support ~3-4 molecules; one alt read is MQ=40 with 6bp soft-clip. Call: artifact.",
+  "key_features": {
+   "tumor_depth": 70,
+   "tumor_ref_reads": 65,
+   "tumor_alt_reads": 5,
+   "tumor_vaf": 0.0714,
+   "normal_depth": 70,
+   "normal_ref_reads": 68,
+   "normal_alt_reads": 2,
+   "normal_vaf": 0.0286,
+   "tumor_vs_normal_fisher_p": 0.44,
+   "tumor_alt_strand_fwd_rev": "1/4",
+   "tumor_strand_bias_fisher_p": 1.0,
+   "tumor_alt_bq_mean": 31,
+   "tumor_alt_bq_min": 22,
+   "tumor_alt_bq_lt20_reads": 0,
+   "tumor_alt_mq_mean": 52.8,
+   "tumor_alt_mq_min": 40,
+   "tumor_alt_mq0_reads": 0,
+   "tumor_alt_nm_mean": 1.0,
+   "tumor_alt_softclipped_reads": 1,
+   "tumor_alt_dist_to_end_min_bp": 15,
+   "tumor_alt_within_5bp": 0,
+   "tumor_alt_within_30bp": 5,
+   "tumor_alt_distinct_starts": 3,
+   "normal_alt_bq_min": 11,
+   "normal_alt_bq_lt20_reads": 1,
+   "normal_alt_nm_max": 2,
+   "normal_alt_softclipped_reads": 1,
+   "normal_alt_distinct_starts": 1,
+   "alt_read_start_cluster_window_bp": 4
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1 - Frame the problem. This is a low-level C>T call: 5 alt reads out of 101 (VAF 0.0495) in tumor, 0/59 in the matched normal. At n=5 I am explicitly warned that absence of artifact signatures is NOT positive evidence, so I hunt for positive artifact signatures first and weigh any real-variant evidence second.\n\nStep 2 - Strand. Ref reads are near-balanced (51 fwd / 45 rev, ~53% forward). All 5 alt reads are forward (5/0). If alt reads sampled the ref strand balance, P(5/5 forward) = 0.53^5 ~ 4.2%. The Fisher p=0.064 is non-significant, but that test is badly underpowered at n=5; the observed 5/0 split against a ~53% forward background is itself roughly a 4% event. Single-strand-only support is the most classic sequencer-error signature.\n\nStep 3 - Base quality. Alt BQ: mean 15.2, median 11, with 4/5 reads BQ<20, vs ref median 42. BQ11 implies ~8% per-base error probability, so four of the five alt bases are individually low-confidence calls; a true allele's supporting reads would be expected to carry ref-grade BQ (~42). The single higher-quality alt read (BQ=32) has NM=3, i.e., it is itself a noisy read. The alt evidence is dominated by low-confidence bases on noisy reads.\n\nStep 4 - Position within reads. No alt base is within 5bp of an end (0/5), but 4/5 fall within 30bp (mean 21.4bp, frac 0.8 at the SOP threshold). With fragment starts staggered 2502974-2503004, the error sits in the terminal ~12-37bp of every read - a typical position-dependent error zone, though not the extreme 5bp-end case.\n\nStep 5 - Read noise. Alt NM mean 2.4, median 3, min 1, max 3: every alt read carries at least one extra mismatch. I lack the ref-read NM distribution, so this is qualitative, but clean true-SNV reads should otherwise match reference (NM ~0-1); NM>=2-3 on most alt reads again points to noisy reads co-segregating the call.\n\nStep 6 - Artifact modes I can EXCLUDE: mapping quality uniformly MQ=60 (no alt MQ<20, no MQ0) rules out low-complexity misalignment; zero soft-clipped alt reads; zero duplicates/secondary/supplementary; 5 alt reads from 5 distinct staggered starts, all proper pairs, rules out a duplicate/PCR-stack artifact. These clean features eliminate alignment-type artifacts but say nothing about chemistry/base-calling errors.\n\nStep 7 - Matching normal. Normal is 0/59 alt: a germline heterozygote is ruled out (~50% expected). For a true 5% VAF clone, P(0 alts in 59 reads) ~ 0.95^59 ~ 5%, so the normal is only marginally consistent with subclonal-real and is equally consistent with absence; it mainly secures that this is not shared signal.\n\nStep 8 - Integration. Four independent error signatures line up in a 5-read call: single-strand-only support (5/0, ~4% under ref balance), alt BQ median 11 vs ref 42 (4/5 reads), 80% of alt bases in the terminal 30bp, and NM>=1 on every alt read. A real subclonal SNV can show mild strand skew at n=5, but it would not typically show an 11-vs-42 BQ deficit or uniformly elevated per-read mismatch counts. This concordance is the configuration I read as a systematic sequencing/chemistry error in IGV.\n\nStep 9 - Verdict: artifact. p_real ~0.15: the clean alignment features and a tiny minority chance that BQ/strand skew arose by chance keep some probability of a genuine subclonal SNV, but the weight of evidence is technical artifact. Confidence medium given the small alt count.",
+ "verdict_object": {
+  "variant_id": "VAR0134",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand split 5/0 (0 of 5 alt reads on reverse) vs ref 51/45",
+   "alt base-quality median 11 with 4/5 alt reads BQ<20 (ref median 42)",
+   "4/5 alt reads within 30bp of a read end (frac=0.8)",
+   "alt-read mismatch burden NM mean 2.4 (all 5 alt reads NM>=1)",
+   "alt depth only 5 reads, tumor VAF 0.0495"
+  ],
+  "justification": "Alt support is only 5 reads (VAF 0.0495). Three classic error signatures line up: (1) all 5 alt reads on the forward strand (5/0 vs ref 51/45; P(5/5)~4% under ref balance); (2) alt base quality median 11 with 4/5 reads BQ<20 vs ref median 42 - these bases carry ~8% per-base error odds; (3) 4/5 alt bases sit within 30bp of a read end, and every alt read has NM>=1 (mean 2.4), i.e., noisy reads. MQ=60, zero soft clips, 5 distinct staggered starts, and 0/59 alt in normal exclude misalignment, duplicate-stack, and germline explanations, but not chemistry or strand-specific error. Per small-n caution, absence of gross artifacts is not reassuring; I call this artifact.",
+  "key_features": {
+   "tumor_depth": 101,
+   "alt_reads": 5,
+   "tumor_VAF": 0.0495,
+   "alt_fwd_reads": 5,
+   "alt_rev_reads": 0,
+   "strand_bias_fisher_p": 0.06365,
+   "alt_BQ_mean": 15.2,
+   "alt_BQ_median": 11,
+   "alt_reads_BQ_lt20": 4,
+   "ref_BQ_median": 42,
+   "alt_MQ_mean": 60,
+   "alt_MQ0_count": 0,
+   "frac_alt_within_30bp_of_end": 0.8,
+   "frac_alt_within_5bp_of_end": 0.0,
+   "alt_NM_mean": 2.4,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_starts": 5,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 59,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}

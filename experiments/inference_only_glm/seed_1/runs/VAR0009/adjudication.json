@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "STEP 1 - Scale of the claim. The tumor has only 3 alt reads out of depth 77 (VAF 0.039); the normal has 0/53. With 3 alt observations, my default stance is skepticism: per the rubric, absence of artifact signatures at such low counts is NOT positive evidence, so I look for positive signs of coherence that distinguish systematic error from independent real molecules.\n\nSTEP 2 - Normal. 0 alt / 53 reads cleanly excludes a germline heterozygote or shared signal (a true het would give ~26 alt reads in the normal). But the normal cannot arbitrate 'real somatic' vs 'technical artifact' - a systematic sequencing/mapping error is also tumor-and-normal-agnostic in the sense that it simply didn't occur in the normal's reads here. So the normal buys me 'not germline' and nothing more.\n\nSTEP 3 - Base quality (strongest discriminator). Alt BQ: n=3, mean 19.67, median 11 (reads with BQ 37, 11, 11); 2/3 alt bases are BQ<20. Ref BQ at the same site: median 42, mean 37.81. A real allele's supporting bases should have a base-quality distribution similar to the ref pile at that site; here the alt calls sit squarely in the low-quality tail. BQ11 implies ~8% per-base error probability each, but more importantly, if alt status were independent of quality, drawing 2-of-3 alt bases at BQ~11 when the site is normally high-Q is itself unlikely (~5%). The alt calls are concentrated among low-quality base calls - the classic signature of error-driven support.\n\nSTEP 4 - Per-base quality math, with the systematic-error caveat. Naively, expected 'true' alt bases = 0.92+0.92+~1.0 \u2248 2.84 of 3, which would look tolerable. But BQ assumes errors are independent random events; it does not model systematic, context-dependent mis-calls. So I check for coherence that betrays a systematic effect.\n\nSTEP 5 - Strand. All 3 alt reads are forward (3/0 vs ref 38/36); Fisher p=0.2433 is not significant only because the alt count is tiny. Conditional on a real allele sampled at random, P(3/3 same-strand) \u2248 0.125. Not decisive alone, but it contributes to a coherent one-orientation error picture rather than contradicting it.\n\nSTEP 6 - Read geometry. Alt offsets from read start: 108-078=30, 108-081=27, 108-083=25; dist-to-nearest-end 26/26/24 implies ~55bp reads, so the bases are near mid-read. Therefore: within-5bp=0 (no hard end-clipping - good), and within-30bp=1.0 is trivially saturated for ~55bp reads and carries NO evidence either way. However, the three alt reads start within a 6bp window (104169078/081/083) and cover essentially the same ~55bp interval - three forward-strand molecules that are near-identical in extent, all calling C>T. Under a real 3.9%-VAF allele, alt fragments should be a uniform random subset of the ~77 covering fragments (starts spread over ~50bp, both strands); P(3 random fragments all being forward AND starting within 6bp) is roughly ~0.5-1%. Under a systematic, strand-specific, context-specific C>T mis-call (C>T is the archetypal chemistry/damage error class), this coherence is expected by construction.\n\nSTEP 7 - Mismatch burden. Alt NM: mean 3.67, range 3-5. For ~55bp reads that is a substantial mismatch load; error contexts typically produce clusters of mismatches within the same reads. Notably the ONLY well-quality alt base (BQ 37) belongs to the read with NM=5 and MQ=40 (the lowest alt MQ, below ref median 60): even the 'best' alt observation is the weakest-aligned, most mismatch-laden read. Subtracting that, the solid-quality support effectively collapses to well under 1 clean read.\n\nSTEP 8 - Mapping/technical hygiene. Alt MQ 40-60, MQ0=0, MQ<20=0; no soft-clipped alt reads; no duplicates/secondary/supplementary; all proper pairs. So this is NOT a mapping-placement or duplicate-stack artifact - the artifact mechanism, if any, is a sequence-context/base-call error, not misalignment. Three distinct fragment start positions technically holds (frac=1), but they span only 6bp, which blunts that reassurance.\n\nSTEP 9 - Integration. Pro-real: absent in normal (0/53), 3 distinct starts, MQ>=40, no dups/clips, no within-5bp end clustering. Pro-artifact: alt BQ median 11 vs ref median 42 with 2/3 alt bases BQ<20; only clean-quality read is also the dirtiest-aligning read (NM=5, MQ=40); 3/3 forward strand; NM 3-5 mismatch burden; alt starts packed into a 6bp window; C>T error-prone transition. The low-BQ alt bases plus one-strand, same-window, elevated-NM coherence is exactly what a localized strand-specific C>T error context produces, and is improbable (<~1%) for 3 independent real alt molecules. Quality-weighted support is effectively ~1 marginal read.\n\nSTEP 10 - Verdict. Technical artifact. p_real=0.2 (residual credit for the BQ37 base and clean normal); confidence medium because with n=3 alt reads all statistics are sparse, but every coherent quality/geometry feature points the same way. Evidence that would flip me: a reverse-strand, BQ>=35, low-NM alt read from a distant start, or duplex/orientation-bias confirmation.",
+ "verdict_object": {
+  "variant_id": "VAR0009",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt BQ median 11 vs ref BQ median 42 (2/3 alt bases BQ<20)",
+   "alt strand 3 fwd / 0 rev (Fisher p=0.2433, NS only due to n=3)",
+   "only high-quality alt base (BQ 37) is on the read with NM=5, MQ=40",
+   "3 alt starts packed in a 6bp window (104169078/081/083), NM 3-5",
+   "normal alt=0/53 excludes germline but cannot exclude artifact; tumor alt=3/77, VAF=0.039"
+  ],
+  "justification": "Support is only 3/77 tumor reads (VAF 0.039) with an error-like quality profile: alt base-quality median 11 vs ref median 42, 2/3 alt bases BQ<20, and the single BQ37 base sits on the read with NM=5 and MQ=40. All three alt reads are forward-strand (3/0, Fisher p=0.2433), carry NM 3-5, and start within a 6bp window (104169078/081/083) over near-identical ~55bp spans - coherence expected from a localized strand-specific C>T error context, not independent real molecules. MQ (40-60), duplicates/soft-clips (0), and end-distance (0 within 5bp; within-30bp metric saturated for ~55bp reads) are unremarkable. Normal 0/53 excludes germline but not artifact. Verdict: technical artifact; quality-weighted support is ~1 marginal read.",
+  "key_features": {
+   "tumor_depth_primary": 77,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.039,
+   "alt_base_quality_mean": 19.67,
+   "alt_base_quality_median": 11,
+   "alt_reads_bq_below20": 2,
+   "ref_base_quality_median": 42,
+   "alt_mapping_quality_mean": 53.33,
+   "alt_mapping_quality_min": 40,
+   "alt_mq0_count": 0,
+   "alt_reads_forward": 3,
+   "alt_reads_reverse": 0,
+   "strand_bias_fisher_p": 0.2433,
+   "alt_min_dist_to_read_end_bp": 24,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 3,
+   "alt_nm_mean": 3.667,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_distinct_start_positions": 3,
+   "alt_start_span_bp": 6,
+   "normal_depth": 53,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

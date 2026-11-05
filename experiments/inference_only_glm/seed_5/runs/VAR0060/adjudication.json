@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Framing. Three hypotheses: (a) real somatic SNV, (b) germline/shared signal, (c) technical artifact (mapping/assembly vs sequencing error). The normal data decides (b); the intrinsic quality profile of the alt reads decides (a) vs (c).\n\nSTEP 2 - Germline/shared exclusion. Normal depth 66 with 0 alt reads (0/66). A heterozygous germline variant would give ~33 alt reads; 0/66 excludes germline decisively. This steers me to the 'somatic OR tumor-read-specific error' fork only - it does not itself distinguish a real low-VAF somatic variant from a tumor-only sequencing artifact.\n\nSTEP 3 - Size of tumor evidence. Alt = 3 of 50 primary reads (VAF 0.06), the minimum support tier. Per the brief, absence of artifact signatures at n=3 is not positive evidence - and here the alt reads are not artifact-clean (below).\n\nSTEP 4 - Central anomaly: base-quality contrast. Alt base BQs are 11/22/22 (mean 18.3, median 22, one read BQ<20), while ALL 47 ref bases at this locus are BQ>=32 (min 32, median 42). Base-caller confidence is allele-independent, so under 'real' the alt-bearing molecules are a random sample and their BQs should mirror the locus profile (>=32-ish). Instead 3 of 3 alt molecules fall in a bad-quality tail that never appears among 47 ref molecules (empirically a <=6-10% fragment fraction, so <=~1e-2, plausibly far lower). Under a sequencing-error artifact, errors concentrate exactly in low-BQ/chemically degraded contexts - the observed pattern is the signature of that.\n\nSTEP 5 - Corroborating signatures of a correlated error. (i) Strand: all 3 alt reads reverse, 0 forward. Alone this is weak - chance is (28/47)^3 ~ 0.26 under real and Fisher p=0.2788 is non-significant - but it is directionally consistent with a strand-specific molecule/context error. (ii) Position: the strict test passes (0 within 5bp; min dist 15bp) but all 3 alts sit within 30bp of an end (frac_within_30bp = 1.0; distances 15/24/26), i.e., confined to the error-prone outer window. (iii) NM: alt reads carry 1/3/3 mismatches - 2 of 3 have NM=3, a modest mismatch burden typical of degraded or subtly misaligned molecules (no ref NM baseline supplied, so moderate weight). (iv) No soft clips, so no gross misalignment.\n\nSTEP 6 - Artifact modes excluded by the data. All alt reads MQ=60 (MQ0=0, MQ<20=0); 3 distinct fragment start positions among 3 alt reads (fraction 1.0; starts 37614524/37614529/37614542 = 3 independent molecules); 0 duplicates, 0 secondary/supplementary, 0 soft-clipped, proper pairs; normal 0/66. These exclude duplicate-stack, gross misalignment/MQ0, and germline mechanisms. The only surviving artifact mechanism is a correlated base-level sequencing error - and the sick-read profile of steps 4-5 fits exactly that mechanism.\n\nSTEP 7 - Error-model cross-check. Under random independent misreads, two BQ~22 reads (error to one specific base ~0.2% each) plus one BQ11 read (8%) all calling the same wrong base is ~2e-6 for this trio - random error cannot explain the call; if not real, it must be a correlated error, whose correlates (same strand, near-end placement, low BQ, extra mismatches) are all present. If real, alt reads should look like the other 47 reads (BQ>=32); they do not.\n\nSTEP 8 - Counterweights (why not confidently artifact). The two BQ=22 alts sit on independent fragments at MQ60 with no gross flags (no MQ drop, no clips, no duplicate stack, not within 5bp of an end); strand skew is statistically non-significant and ~26% likely under real given the 19f/28r ref split; 0/66 in the normal is fully compatible with a genuine subclonal/low-purity tumor at VAF 0.06 whose molecules happen to be lower quality. So real keeps meaningful mass.\n\nSTEP 9 - Integration. The real-supporting features are generic exculpations (good MQ, independent fragments, normal absence) that mainly kill OTHER artifact classes; the artifact-supporting features are specific to the alt molecules themselves (uniform low BQ vs ref BQ>=32, 0/3 strand, NM=3 x2, all within 30bp of ends). Read-intrinsic anomalies outweigh generic exculpations. Preponderance favors a strand/end-context base-error artifact.\n\nSTEP 10 - Verdict: ARTIFACT. p_real ~0.30; confidence low (n=3, genuinely mixed picture). Would flip me: alt BQ>=30 on all three reads, any forward-strand mid-read BQ30 alt support, or a higher-depth recapitulation with balanced strands (toward real); same sick-read profile at higher depth would confirm artifact.",
+ "verdict_object": {
+  "variant_id": "VAR0060",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "low",
+  "decisive_features": [
+   "alt BQ mean 18.3 (11/22/22) vs all 47 ref bases BQ>=32",
+   "all 3 alt reads on reverse strand (0 fwd / 3 rev)",
+   "all 3 alt reads within 30bp of a read end (min dist 15bp; frac=1.0)",
+   "NM=3 in 2 of 3 alt reads (mean NM 2.33)",
+   "3 distinct alt fragment starts at MQ=60; normal alt=0/66"
+  ],
+  "justification": "Only 3/50 tumor reads (VAF 0.06) support the alt - all reverse strand - with base qualities 11/22/22 (mean 18.3) while all 47 ref bases are BQ>=32 (median 42). Two of three alt reads carry NM=3 and all sit 15-26bp from a read end (within-30bp fraction 1.0): low-BQ, mismatch-loaded, end-proximal molecules are precisely where correlated sequencing errors concentrate. Independent random error cannot yield three same-base calls (~1e-6), so a strand/end-context error is the coherent artifact story. MQ=60 on all three, 3 distinct fragment starts, zero clip/dup, and 0/66 alt in the normal exclude mapping, duplicate-stack and germline causes, but they cannot repair poor per-read base quality. Calling artifact; ~30% chance it is a genuine low-VAF somatic SNV.",
+  "key_features": {
+   "tumor_depth_primary": 50,
+   "tumor_ref_reads": 47,
+   "tumor_alt_reads": 3,
+   "tumor_VAF": 0.06,
+   "alt_BQ_mean": 18.33,
+   "alt_BQ_median": 22,
+   "alt_BQ_min": 11,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_mean": 39.77,
+   "ref_BQ_min": 32,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 3,
+   "strand_bias_fisher_p": 0.2788,
+   "alt_MQ_min": 60,
+   "alt_MQ0": 0,
+   "alt_NM_mean": 2.333,
+   "alt_reads_NM_eq3": 2,
+   "alt_dist_to_end_min": 15,
+   "alt_dist_to_end_max": 26,
+   "frac_alt_within_5bp_of_end": 0.0,
+   "frac_alt_within_30bp_of_end": 1.0,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_fragment_start_fraction": 1.0,
+   "normal_depth_primary": 66,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0
+  }
+ }
+}
