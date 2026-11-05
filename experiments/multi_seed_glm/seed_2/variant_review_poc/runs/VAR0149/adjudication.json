@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unmodified on chr1:201176477 T>G (tumor + normal, full pileup saved to evidence.json). TUMOR: depth 56, ref 53, alt 3, VAF 5.36%, other bases 0, no del/skip. NORMAL: depth 67, ref 67, alt 0 (VAF 0.0). Step 2 -- Assessed artifact signatures one by one. (a) Strand bias: alt 2 fwd / 1 rev vs ref 33/20; Fisher p = 1.0 -> no strand bias, alt seen on both strands. (b) Base quality: alt BQ 42/42/37 (median 42, min 37, none <20), comparable to ref reads (median 42) -> not a low-Q miscall. (c) Mapping quality: alt MAPQ 60 x3, MAPQ0 = 0, none <20; ref MAPQ median 60 -> no mismapping signal from the aligner. (d) End clustering: 0/3 alt bases within 5 bp of a read end; distances 17/27/38 (2/3 within the SOP 30 bp window, but all well inside the read interior at aln-frac 0.21/0.38/0.82) -> not end-clipped artifact. (e) Misalignment burden: alt reads all NM = 1 (the variant itself is the only mismatch), softclip 0 on all 3, no indels within +/-10 bp of the site on any alt read. My extended copy shows tumor ref-read NM distribution 49x0 / 3x1 / 1x2 (mean 0.094), so NM=1 is not unusual background. (f) Duplicate/fragment stack: 0 duplicates, 0 secondary/supplementary, 3/3 distinct fragment starts with distinct mates (start 201176353 mate 201176090; 201176438 mate 201176753; 201176459 mate 201176814), insert sizes 414/420/501, all proper pairs -> support from three independent molecules, not one fragment amplified. (g) Normal: 0/67 alt reads at the site (normal ref NM dist 60x0/5x1/2+1x others), so no germline/shared signal and no detectable normal contamination. Step 3 -- Local context (my +/-10 bp window): tumor shows only two isolated single-read mismatches nearby (1 A at 201176467, 1 T at 201176468) and the site sits at the boundary of a T-run into a G-run; the normal shows scattered 1-3 read miscalls in the adjacent G-run, i.e. some baseline local noise, but importantly 0 G calls at the exact site in normal. A T>G at a homopolymer edge is a context where alignment artifacts can occur, yet the alt reads here are MAPQ 60 / NM=1 / no indels / no softclips, which argues against a homopolymer realignment error. Step 4 -- Statistical check on random error: at calibrated BQ>=37 the per-base error rate is ~2e-4, so the expected number of random G calls among the 53 ref reads is ~0.01; the probability of observing 3 or more is ~2e-7. Even allowing an order-of-magnitude BQ miscalibration, 3 independent-molecule, high-Q, both-strand calls at 5.4% VAF is far above random-error expectation. Step 5 -- Integration and caution: with only 3 alt reads, the ABSENCE of artifact signatures is weak positive evidence by itself (the task warns about this); the VAF is low and could in principle represent very-low-level artifact not visible at read level. However every measurable artifact channel (strand bias, low BQ, low MQ, end clustering, misalignment/duplication stack) is clean, the alt support comes from three independent fragments on both strands, and the normal shows zero support at 67x. Weighting the clean profile plus the random-error improbability against the small n, I judge this REAL somatic at modest confidence: p_real 0.6, confidence low due to the 3-read ceiling.",
+  "verdict_object": {
+    "variant_id": "VAR0149",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt = 0/67 reads (VAF 0.0) at the site -> not germline/shared",
+      "tumor alt 3/56 (VAF 5.36%) on both strands, 2 fwd / 1 rev, Fisher strand-bias p = 1.0",
+      "alt BQ median 42, min 37, none <20; alt MAPQ 60 x3 with MAPQ0 = 0",
+      "all 3 alt reads NM = 1 (only the variant), softclip 0, 0/3 within 5 bp of read end",
+      "3/3 distinct fragment starts with distinct mates, 0 duplicates, vs P(>=3 random BQ>=37 miscalls in 53 ref reads) ~ 2e-7"
+    ],
+    "justification": "IGV-style view: 3 alt G reads out of 56 (VAF 5.36%), 0/67 in the matched normal. Each alt call is high-quality: BQ 42/42/37, MAPQ 60, NM=1 on every alt read (the variant is the only mismatch; tumor ref-read NM mean 0.094), no softclips, no indels within +/-10 bp, no duplicates, and three distinct fragment starts with different mates. Supports sit at read fractions 0.21/0.38/0.82 and on both strands (Fisher p=1.0), so neither strand bias nor end clustering. Given BQ>=37 the chance of 3 random G miscalls in 53 ref reads is ~2e-7, so this is not base-caller noise; MAPQ/NM/indel checks argue against homopolymer-edge misalignment at this T-run->G-run boundary. Caveat: n=3, and absence of artifact signatures is weak evidence at this count. Clean independent-molecule support with total normal absence favors real; p_real 0.6, confidence low.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0536,
+      "normal_depth": 67,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 17,
+      "alt_nm_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "tumor_ref_nm_mean": 0.094,
+      "derived_p_ge3_random_miscalls": 2e-07,
+      "alt_insert_sizes": "414/420/501",
+      "alt_aln_frac": "0.212/0.376/0.82"
+    }
+  }
+}

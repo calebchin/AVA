@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (unmodified) on the extracted evidence in my working directory: tumor depth=70, ref=65, alt=5 (VAF 7.1%); normal depth=70, ref=68, alt=2 (VAF 2.9%). The alt allele is therefore present in BOTH samples, which alone raises serious doubt for a tumor-specific somatic SNV.\n\nStep 2: Custom round 1 (custom_view.py, my own copy derived from the shared extractor logic, using bam_access handles): the tumor alt reads are short reads (reference span 47-75bp) whose alignment left edges all fall at 0-based chr1:28190231-28190234, i.e., the variant base sits 15-18bp from the left alignment edge, which for the 4/5 reverse-strand alt reads equals 15-18bp from the sequencing 3' END. All 5 tumor alt reads (and both normal alt reads) fall within 30bp of a read end (extractor alt_frac_near_end_30 = 1.0 in both samples, end_dist 15-18 tumor / 18,23 normal).\n\nStep 3: Quantified the clustering (custom_view5.py). Of 65 tumor ref reads at the site, only 17 (26%) have left edges at/after 0-based 28190231; the probability that 5/5 independently drawn alt reads all land in that family is ~1.2e-3. Reference context is GGGATTACAGGC [G] TGAGCCACCATG (not forward-strand CpG). The tumor alt reads come from 5 distinct fragments (not a duplicate stack: dup=0, MQ mostly 60, no MQ0, one 3bp 3' soft clip), so this is not a duplicate pileup - yet 100% of the alt evidence is trapped in one narrow read-geometry window.\n\nStep 4: Decisive within-molecule check (custom_view3/4.py): the tumor fragment K00139:315:HKKFGBBXX:3:1208:20782:19248 is discordant at the site - its two overlapping mates BOTH span chr1:28190250, one showing G (forward... actually R1, BQ=42, NM=0 - no mismatches at all) and one showing A (R2, BQ=42, NM=1). A single DNA molecule cannot carry both alleles; at least one of these two BQ42 calls is a sequencing error at this exact reference position. This is a directly observed, high-quality miscall at the locus - it proves the site is miscall-prone and removes the force of 'the normal alt read at BQ42 looks clean': a clean-looking A base here can demonstrably be an error.\n\nStep 5: Normal replicates the same signature: both normal alt reads (2/70, VAF 2.9%) sit at the same left-edge family (0-based start 28190231, offset 18 from the left edge / 3' end), one at BQ11 with NM=2 (extra mismatch 8bp away = double-error read), the other BQ42 NM=1. Under a real 7%-VAF somatic variant, the expected normal alt count is ~0 (local Poisson p ~2e-2 or worse at the observed 2/70), and contamination of a matched normal with 40% tumor would be required to explain 2.9%, which is implausible.\n\nStep 6: Local noise floor (custom_view3.py): within +/-60bp of the site, NO other position in either sample has >=3 non-consensus reads - the site is quiet everywhere except exactly where the alt stacks up, and it stacks up in both samples with the same read-geometry signature. This is the signature of a position- and read-geometry-dependent sequencing error (G>A miscalls near read ends, several at BQ22 or with soft/clipped edges), affecting both libraries, not of clonal tumor DNA.\n\nStep 7: Features arguing the OTHER way were weighed and found insufficient: 5 distinct tumor fragments, proper pairs, no duplicates/secondary/supplementary, NM=1 (the alt base is the only mismatch in each read) - but NM=1 is equally expected of an isolated single-base error, and all other artifact axes (in-normal presence, end clustering, family confinement, demonstrated high-BQ miscall) point toward artifact.\n\nConclusion: the same low-level G>A signal with identical read-geometry clustering in tumor and normal, plus a within-fragment G/A contradiction at BQ42, identifies this as a recurrent technical artifact rather than a real somatic SNV. Verdict: artifact, p_real = 0.10, confidence medium (alt count is small, 5 reads, so a coexisting low-VAF true variant cannot be strictly excluded).",
+  "verdict_object": {
+    "variant_id": "VAR0111",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt allele present in the NORMAL: 2/70 reads (VAF 2.9%), expected ~0 for a somatic SNV",
+      "5/5 tumor alt reads confined to one 3bp alignment-start family (0-based starts 28190231-234; only 26% of ref reads) - p ~1.2e-3 under the ref start distribution",
+      "tumor fragment 20782:19248 discordant at the site: overlapping mates read G (BQ42, NM=0) vs A (BQ42, NM=1) - a directly observed high-BQ sequencing error at this exact position",
+      "all 5 tumor alt reads 15-18bp from a read end (4/5 reverse-strand 3' ends), incl. two at BQ22; one at least with 6bp 3' soft clip",
+      "site is uniquely error-prone: no other position within +/-60bp in either sample has >=3 non-consensus reads, yet this site shows 5 alt (tumor) and 2 alt (normal)"
+    ],
+    "justification": "Tumor 5/70 alt (VAF 7.1%) but the normal also shows 2/70 (2.9%) with the identical signature: every alt read in both samples has its left alignment edge at 0-based 28190231-234, placing the variant base 15-18bp from read ends (100% within 30bp), and 5/5 tumor alt reads in a family holding only 26% of ref reads (p~1.2e-3). A tumor fragment is internally discordant: overlapping mates show G (BQ42, NM=0) vs A (BQ42, NM=1) - one molecule, contradictory alleles, proving a high-quality miscall at this exact site. Local noise floor is empty elsewhere in +/-60bp. Recurrent, read-geometry-clustered G>A errors in both samples: artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_ref_count": 65,
+      "tumor_alt_count": 5,
+      "tumor_vaf_from_reads": 0.0714,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 4,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_reads_within_30bp_of_end": 5,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_distinct_fragments_by_name": 5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_discordant_mate_fragments": 1,
+      "normal_depth": 70,
+      "normal_alt_count": 2,
+      "normal_vaf_from_reads": 0.0286,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_nm_max": 2.0,
+      "normal_alt_reads_within_30bp_of_end": 2,
+      "p_all_5_tumor_alt_in_start_family": 0.0012,
+      "ref_reads_start_ge_28190231_tumor_frac": 0.262,
+      "neighbor_noise_positions_pm60bp_any_sample": 0
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 0. Task: judge chr12:115906968 A>G in a matched tumor/normal WGS pair from read-level evidence only; no labels, no callers, no web/DB.\n\nSTEP 1. Ran the provided extractor (shared read-only script, unmodified) and got: TUMOR depth 25, ref 20, alt 4, VAF 0.1667, strand f/r 2/2 (Fisher SB p=0.615), alt BQ median 37 min 32, alt MQ median 39.5 min 35, zero MQ0, no duplicates/secondary/supplementary, 0 soft-clipped alt reads, 4/4 distinct fragment starts, NM median 1.5 max 2. NORMAL depth 27, ref 26, alt 1, VAF 0.037, that single alt read has BQ 11 while normal ref median BQ is 42.\n\nSTEP 2. I wrote two extra-view scripts in my own workdir against the read-only bam_access helper (no edits to shared scripts, no other files touched): (a) VAR0279_extra.py - neighborhood scan of +/-25 bp and per-alt-read geometry; (b) VAR0279_fragcheck.py - fragment identity (qname/mate/proper-pair) of every alt read and the site-wide end-distance distribution.\n\nSTEP 3. Reconciled a discrepancy: my first naive base-indexing pass saw 5 G reads in tumor; two of the alt-looking reads (ref starts 115906914/915 1-based 914/915) plus a 5th read (1S52M, NM=6, BQ22 at site) resolved via get_aligned_pairs to a true base of G,G,A: the soft-clipped read at end-distance 2 is REF. So alt=4 is correct; the true pileup is 20 A / 4 G / 1 other in tumor, 26 A / 1 G in normal.\n\nSTEP 4. Fragment independence: the four tumor alt reads are four different qnames/fragments (starts 115906876 mate 115906834 tlen -136; 115906892 with a far-away non-proper mate; 115906915 mate 115906663 tlen -319; 115906916 mate 115906727 tlen +410). The adjacent starts 914/915 are opposite strands of different fragments, not mates. So alt support comes from 4 independent molecules, 2 forward / 2 reverse.\n\nSTEP 5. Artifact signatures check: strand balance good (2/2, p 0.61). Alt base qualities 32/37/37/42 - well above typical machine-error territory and consistent with the site's ref quality (median 42). Mapping qualities 35-60, no MQ0 alt reads. NM only 1/1/2/2 and zero soft clips on alt reads, so no misalignment burden on the alt reads themselves (contrast: one nearby REF read is 1S52M NM=6, showing the region has some alignment turbulence available to create artifacts). Neighborhood scan: at every offset within +/-25 bp the ALT letter is the majority base for G-rich context positions and the minority base at only two offsets, each with exactly 1 read - no local cluster of A>G errors.\n\nSTEP 6. Residual concerns: 3 of 4 alt reads have the variant within 14 bp of a read end (site-wide frac_left<=14 is 0.16 of reads, so alt reads are enriched toward ends) and one sits 1 bp from the end (BQ 32, MQ 60); one alt read (MQ 35) is improperly paired with a mate far away - a misplacement of unknown provenance. And the tumor VAF is only 0.167 (4/25), subclonal-looking rather than clonal, though at this depth 4-6 reads are exactly what an ~17% subclone gives.\n\nSTEP 7. Normal: the only alt support is 1 read with BQ 11 (normal ref median BQ 42), i.e. a sequencing error, not a germline allele; a germline heterozygous site would show ~13 G reads here. So no shared/germline signal.\n\nSTEP 8. Integration: positive somatic evidence (both strands, high base quality, good mapq, 4 independent fragments, no soft-clip/NM burden, absent in the normal apart from one BQ-11 error read) outweighs the negatives (end proximity in 3/4 reads, one discordant-mate read, small total count). The BQ-32 read 1 bp from the end is the weakest molecule, but the other three are clean and independent. Absence of artifact signatures at n=4 is weak evidence by itself, but here it is combined with genuinely positive signals. Verdict: real somatic SNV, moderate confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0279",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/25 (VAF 0.1667) on both strands 2 fwd / 2 rev, strand-bias Fisher p=0.615",
+      "alt base qualities 32/37/37/42 (median 37) with 0 reads below BQ20",
+      "4/4 alt reads from distinct fragments, 0 duplicates/secondary/supplementary, 0 soft-clipped",
+      "normal alt = 1 read only, at BQ 11 vs normal ref median BQ 42 (sequencing error, no germline support)",
+      "residual doubt: 3/4 alt reads within 14 bp of a read end (1 read just 1 bp from the end) and one MQ35 alt read improperly paired (tlen 0)"
+    ],
+    "justification": "Tumor pileup 25x: 20 A, 4 G (VAF 0.167), one other. The 4 alt reads come from 4 distinct fragments (different qnames/mates; starts 914/915 are opposite-strand distinct fragments), split 2 forward / 2 reverse (Fisher p 0.615 - no strand bias), with alt BQ 32-42 and alt MQ 35-60 (0 MQ0), NM 1-2, zero soft clips and zero duplicates. The single normal alt read has BQ 11 vs normal ref median BQ 42, so it is a sequencing error, not germline signal (germline het would be ~13 reads). Negatives: 3/4 alt reads sit within 14 bp of a read end (one 1 bp from the end, BQ 32) and one alt read is improperly paired with a distant mate (tlen 0); a neighboring REF read (1S52M, NM 6) shows the region has some alignment turbulence. These temper, but do not outweigh, the concordant multi-fragment, both-strand, high-quality support absent in the normal.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_ref_count": 20,
+      "tumor_alt_count": 4,
+      "tumor_other_count": 1,
+      "tumor_vaf_from_reads": 0.1667,
+      "tumor_alt_strand_fwd_rev": "2/2",
+      "tumor_strand_bias_fisher_p": 0.61462,
+      "tumor_alt_baseq_median_min": "37/32",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median_min": "39.5/35",
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median_max": "1.5/2",
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supplementary": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_14bp_of_end": 3,
+      "tumor_alt_proper_pairs": 3,
+      "tumor_site_frac_reads_left_end_le14": 0.16,
+      "neighborhood_alt_letter_minortiy_positions_max_count": 1,
+      "tumor_neighborhood_ref_read_cigar": "1S52M (NM=6, BQ22 at site, base A=REF)",
+      "normal_depth": 27,
+      "normal_ref_count": 26,
+      "normal_alt_count": 1,
+      "normal_vaf_from_reads": 0.037,
+      "normal_sole_alt_baseq": 11,
+      "normal_ref_baseq_median": 42
+    }
+  }
+}

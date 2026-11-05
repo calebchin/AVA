@@ -1,0 +1,42 @@
+{
+  "variant_id": "VAR0198",
+  "reasoning_trace": "Candidate: chr15:54556870 G>A, judged purely from read-level pileup evidence in tumor and matched normal.\n\nStep 1 -- Ran the shared extractor (extract_pileup_features.py) exactly as specified. Tumor: depth 45 primary reads, G=40, A=5, no other bases, no del/skip -> read-level VAF 5/45 = 0.1111. Normal: depth 59, G=59, A=0, other=0 -> alt completely absent in the matched normal.\n\nStep 2 -- Checked artifact signatures in the tumor alt reads. (a) Strand balance: 3 forward / 2 reverse among alt reads; Fisher strand-bias p = 1.0, i.e. no strand bias at all (ref reads are 25F/15R). (b) Base quality: all 5 alt bases at BQ 42 (mean/median/min/max = 42); zero alt bases with BQ<20, comparable to ref bases (median 42, min 11). (c) Mapping quality: all 5 alt reads at MQ 60; zero MQ0, zero MQ<20. (d) Read-end bias: no alt base within 5bp of a read end (0/5); end distances mean 38.6, median 40, min 14, max 68 (2/5 within 30bp, which is unremarkable for read lengths used here). (e) Misalignment burden: alt NM median 1.0, max 2.0; zero soft-clipped alt reads; no duplicate, secondary or supplementary supporting reads. (f) Fragment support: 5 distinct fragment start positions among 5 alt reads (frac 1.0), i.e. no duplicate/PCR stack. All classic artifact signatures are absent.\n\nStep 3 -- Custom checks (my own copy-level script VAR0198_extra.py, written in my directory): I added two views the shared tool does not give. First, fragment identity at QNAME level in a +/-60bp window: the 5 tumor alt reads carry 5 distinct QNAMEs (each seen once), so they are 5 independent DNA molecules, not mate-pair double counting of fewer fragments. Second, a local-misalignment check: I built the per-position majority consensus from the 40 tumor REF reads across the window and counted positions where each alt read diverges from it. Alt reads diverge at only 0-1 positions outside the variant itself (at 54556858 G vs consensus A in one read; 54556905 G vs T in another), whereas the ref reads themselves diverge from that consensus at mean 0.12 positions and up to 2 -- so the alt reads are no noisier than the background and there is no localized error cluster suggestive of misalignment. Normal check: 59 reads, all G, zero A, zero other base; ref-read divergence from consensus similarly low (mean 0.17), so the site is a clean, well-mapped reference context.\n\nStep 4 -- Germline/leakage consideration: with normal depth 59 and 0 alt reads, a germline heterozygote would be expected to show ~29-30 alt reads (binomial P(0 alt | true alt fraction 0.5, n=59) is ~9e-19); this cannot be germline. Sequencing error in tumor alone is also implausible to concentrate 5 reads at this base at Q42 across independent fragments and both strands.\n\nStep 5 -- Caveat the instructions ask me to weigh: at only 5 alt reads, absence of artifact signatures is not strong positive proof. The tumor VAF (11.1%) is compatible with a subclonal or low-purity somatic SNV, and every negative control (normal: 0/59) and quality dimension is clean. I integrate this as real, with p_real capped below high confidence because the supporting read count is small.\n\nFinal verdict: REAL somatic SNV, p_real 0.85, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0198",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/45 (VAF 0.1111) vs normal alt 0/59",
+      "alt strand balance 3 fwd / 2 rev, Fisher SB p=1.0",
+      "all 5 alt bases BQ 42 and all 5 alt reads MQ 60, 0 MQ0",
+      "5/5 alt reads from distinct fragment start positions, 0 duplicates/secondary",
+      "alt reads diverge from ref-consensus at only 0-1 positions per read (ref background mean 0.12); 0 within 5bp of read end"
+    ],
+    "justification": "Tumor pileup: 45 reads, 5 supporting A, VAF 11.1%, with no other bases or indel signal. The 5 alt reads show every quality signature of true support: balanced 3F/2R strands (SB p=1.0), uniform BQ 42 and MQ 60, no read within 5bp of an end (min end distance 14), NM median 1, no soft-clipping, no duplicates/secondary alignment, and 5 distinct fragment start positions (QNAME-verified, so 5 independent molecules). In the +/-60bp window the alt reads diverge from the ref-read consensus at 0-1 positions apiece, matching the ref background (mean 0.12), ruling out a local misalignment cluster. The matched normal is 0/59 alt at depth 59, excluding germline/leakage (P(0/59) under heterozygosity ~1e-18). Only 5 alt reads support it, so I hold confidence at medium despite the clean profile.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.1111,
+      "tumor_alt_fwd_rev": "3/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 14,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "derived_alt_distinct_qnames_60bp_window": 5,
+      "derived_alt_read_max_divergence_vs_ref_consensus": 1,
+      "derived_ref_mean_divergence_vs_consensus": 0.12
+    }
+  }
+}

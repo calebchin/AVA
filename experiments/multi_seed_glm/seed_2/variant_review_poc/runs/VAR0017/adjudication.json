@@ -1,0 +1,56 @@
+{
+  "reasoning_trace": "STEP 1 -- Candidate VAR0017: chr13:21192501 A>G. Ran the shared extractor as instructed: TUMOR depth 35, ref 33, alt 2, read-VAF 5.71%, alt on both strands (1 fwd / 1 rev), strand-bias Fisher p=1.0, alt BQ median/min 42/42, alt MQ median 53 (46 and 60), MQ0=0, no alt read within 5bp of a read end (end dist 8 and 22 bp), no soft-clipping (0/2), no duplicates, no secondary/supplementary, 2 distinct fragment starts. NORMAL depth 29 (28 with base called): 0 alt reads, 0 G bases anywhere; ref strand balance 15/13. So the variant is tumor-specific by the pileup, and tumor depth/strand context are healthy.\n\nSTEP 2 -- Low-count caution. Only 2 alt molecules at 2/35. By the task's rule, absence of artifact signatures is not positive evidence; I therefore derived additional read-level tests with a private copy of the extractor (changes noted in evidence.json: qname/fragment identity, mate-coverage check, +/-30bp neighborhood scan, 61bp window consensus and base histograms, full-read mismatch/indel maps, odd-read profiling).\n\nSTEP 3 -- Are the 2 alt reads one molecule duplicated? No: qnames differ (lane 3 tile 1105 vs lane 1 tile 2220), so they are independent molecules from different flowcell lanes -- optical duplication and PCR-duplicate stacking are effectively excluded (dup flagged 0). Neither fragment's mate overlaps the site (mates span 21192761-21192818 and 21192401-21192499), so there is no discordant mate-pair evidence contradicting the alt. One read is forward read1, the other reverse read2 -- both strands covered.\n\nSTEP 4 -- Could the reads be misaligned (paralog/repeat artifact)? Full-read mismatch maps: read 95M, MQ46, NM=2 shows exactly ZERO mismatches outside the two adjacent sites (21192500 C>T BQ32, 21192501 A>G BQ42) over its 95 aligned bases; the second read 91M1I14M, MQ60 carries the same two mismatches plus one inserted C (BQ42) inserted before a C in a GCC context ~8bp downstream (its NM=3 is fully accounted for). A read misplaced from a divergent paralog would show mismatch scatter and reduced MQ; NM is exactly the event count and MQ is 46-60. No soft-clips. The 61bp window consensus is identical in tumor and normal (AAAGTGCT...TCTTTTTTTT), and the G-heavy interleaved reference positions are simply reference sequence, not variant signal -- no nearby variant or repeat-block pileup distortion.\n\nSTEP 5 -- The linked adjacent mismatch. Both alt molecules carry not just A>G but also C>T at the immediately preceding base 21192500 (BQ 32 and 42): an identical 2bp CA>TG haplotype on two independent molecules. Tumor base patterns at 21192500/21192501: CA 30, TG 2, TA 1, AA 1, del:A 1. The one read with T alone is MQ30/NM5/BQ11/53M debris; the AA and deleted reads are similarly poor (BQ22, 37M16S). Normal: CA 28, CC 1 -- a single A>C (BQ low-tier) noise read; zero G and zero TG in 28-29 normal reads. Sequencing errors cannot reproduce an identical two-base change on two independent molecules across lanes and strands (per-base error at BQ42 ~ 1e-4); random-error significance of 2/35 tumor vs 0/29 normal is weak (Fisher/hypergeometric P(X>=2)=0.295), but the coherence of the haplotype is what two random errors cannot produce.\n\nSTEP 6 -- Interpretation and verdict. The G base at 21192501 is carried by two independent, well-behaved molecules (BQ42 both, MQ 46/60, no clipping, no strand bias, both strands), absent from 28/29 usable normal reads: not a germline/shared signal, not a per-base sequencing error, and not a mapping/scatter artifact. The honest caveat is that the event as seen in reads is a 2bp CA>TG dinucleotide change (the A>G candidate is its second base), on only 2 molecules -- so confidence must be low and p_real well below certainty. Weighing the exclusions (duplication, strand bias, end-clustering, misalignment scatter, germline) against the low count and the MNP entanglement, I call it REAL with p_real 0.7, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0017",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "low",
+    "decisive_features": [
+      "TUMOR alt=2/35 (VAF 5.71%) vs NORMAL alt=0/29, 0 G bases in the normal",
+      "2 alt reads are 2 distinct fragments from different lanes (qnames ...,3:1105 vs ...,1:2220), dup=0, Fisher strand p=1.0 (1 fwd / 1 rev)",
+      "alt BQ median/min = 42/42 and MQ 46/60, MQ0=0, no alt within 5bp of read end (endDist 8/22), softclip 0",
+      "alt read 95M MQ46 NM=2: zero mismatches outside the variant site; read 2: 91M1I14M NM=3 = same 2bp + one inserted C (BQ42)",
+      "BOTH alt reads carry a linked adjacent T at 21192500 (2bp CA>TG haplotype); patterns CA 30 / TG 2 in tumor vs CA 28 / CC 1 in normal"
+    ],
+    "justification": "Two independent tumor molecules (different lanes, opposite strands) carry G at chr13:21192501 with BQ 42 and MQ 46/60; the normal has 0 G in 29 reads, excluding germline. Duplication (dup=0), strand bias (Fisher p=1.0), end-clustering (0/2 within 5bp), and soft-clip misalignment (0/2) are absent. Full-read maps show no mismatch scatter (NM exactly 2 and 3), arguing against paralog misplacement. Caveat: both molecules also carry a linked C>T at 21192500, so the read-level event is a 2bp CA>TG of which A>G is the second base, on only 2/35 reads (VAF 5.71%); random-error significance is weak (P(X>=2)=0.295) and the one T-alone read is debris (BQ11/MQ30). Not a per-base error, not a mapping artifact: likely a low-VAF somatic dinucleotide variant. Real, low confidence.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_ref": 33,
+      "tumor_alt": 2,
+      "tumor_vaf_from_reads": 0.0571,
+      "normal_depth": 29,
+      "normal_alt": 0,
+      "normal_g_bases": 0,
+      "alt_strand_fwd_rev": "1/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/42",
+      "alt_mapq_per_read": "46, 60",
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_per_read": "8, 22",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_qnames": 2,
+      "alt_reads_same_molecule": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_read1_cigar": "95M NM=2",
+      "alt_read2_cigar": "91M1I14M NM=3",
+      "linked_T_at_21192500_in_both_alt_reads": 2,
+      "tumor_base_patterns_21192500_01": {
+        "CA": 30,
+        "TG": 2,
+        "TA": 1,
+        "AA": 1,
+        "del:A": 1
+      },
+      "normal_base_patterns_21192500_01": {
+        "CA": 28,
+        "CC": 1
+      },
+      "reads_with_G_without_linked_T": 0,
+      "fisher_2x2_tumor2_normal0_one_sided_p": 0.295,
+      "tumor_only_odd_reads": 3,
+      "odd_reads_all_low_quality": 1
+    }
+  }
+}

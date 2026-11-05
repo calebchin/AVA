@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor on chr13:80705452 C>T. TUMOR: depth 30, 27 ref / 3 alt (VAF 0.10), no other bases. NORMAL: depth 30, 30 ref / 0 alt. Alt read count is tiny (3), so I treated absence of artifact signatures as weak evidence and looked for positive signatures of artifact.\n2) Copied the extractor to VAR0114_extractor.py in my workdir, but built a separate custom view (VAR0114_custom.py) using bam_access to print per-read mismatch maps from the MD tag, CIGARs, mate starts, and the ref-read NM distribution. Changes vs shared script: reports EVERY nonref read (not capped), plus per-read mismatch positions/bases/qualities within 75bp, low-BQ counts per read, ref-read NM stats, and mate/fragment info; also prints CIGAR and mate start. The evidence.json deliverable is the shared extractor's output, unchanged.\n3) The three alt reads are not a duplicate stack: 3 distinct fragment starts (80705331, 80705402, 80705407), dup=0, all primary, all MQ60, proper pairs. Two forward, one reverse, so no hard strand lock (Fisher SBp=0.586). End distance 11-12bp (not within the strict 5bp end zone, though all within the 30bp SOP window). These features alone would look benign.\n4) Decisive custom finding: every one of the 3 alt reads carries the SAME cluster of mismatches within 13bp of the candidate -> read has A vs ref G at 80705441 (BQ 42), the candidate T vs ref C at 80705452 (BQ 42/11/42), and A vs ref G at 80705454 (BQ 42); the reverse-strand alt read additionally has C vs ref G at 80705449 (BQ 11). All three transitions are cytosine-deamination-class substitutions (C>T in reference orientation / G>A on the reads) clustered on the same short stretch. That is the canonical damage/FFPE signature, not three independent somatic SNVs.\n5) Corroboration: ref reads in the tumor are essentially clean (n=29, NM median 1, mean 0.97) and none of them carries the 80705441/80705454 G>A changes, and the normal (30 reads, NM mean 0.67) shows neither the candidate nor the flanking changes. If this were a real co-inherited tumor haplotype (MNV), the flanking G>A positions would show their own VAF and would bleed into ref reads at some background error rate; instead the flanking mismatches exist ONLY on exactly the reads that carry the candidate. For the 3 flanking+candidate changes to all be real and private to one subclone, three independent ~10% VAF somatic SNVs would have to land within 13bp on only 3 molecules of one 150bp window - not credible.\n6) Residual weaknesses in the alt evidence: 1 of 3 alt reads has base quality 11 at the candidate (and the 80705449 G>C on that read is also BQ 11), NM on alt reads is 3-4 vs ref median 1, all 3 alt reads fall within 30bp of a read end (11-12bp). Mild, but consistent with the damage story.\n7) Integration: at VAF 0.10 with only 3 supporting reads, the positive artifact signature (identical flanking C->T/G->A deamination-class mismatch cluster shared by 100% of alt reads and 0% of ref/normal reads) outweighs the benign-looking fragment diversity. I judge it a technical artifact of cytosine deamination/damage affecting those molecules, not a real somatic C>T. p_real set low (0.07) because the alt base qualities are largely 42 and fragment starts differ, so a single-true-molecule scenario is not strictly impossible, but nothing independent supports it. Confidence: medium (small counts, but the signature is specific).",
+  "verdict_object": {
+    "variant_id": "VAR0114",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads share an identical mismatch cluster: G>A at chr13:80705441, candidate C>T at 80705452, G>A at 80705454 (one read also G>C at 80705449)",
+      "0/29 tumor ref reads and 0/30 normal reads carry the flanking 80705441/80705454 changes (tumor ref NM median 1, mean 0.97)",
+      "tumor alt=3 (VAF 0.10) vs normal alt=0/30",
+      "1 of 3 alt reads has base quality 11 at the candidate; alt NM 3-4 vs ref median 1",
+      "all 3 alt reads within 30bp of a read end (end_dist 11-12bp), though distinct fragment starts 3/3 and dup=0"
+    ],
+    "justification": "Tumor depth 30: 27 ref, 3 alt (VAF 0.10); normal 0/30 alt. The alt reads are not duplicates (3 distinct starts, dup 0, all MQ60, Fisher SBp 0.586), but my custom MD-tag view shows every alt read carries the same 13bp cluster of deamination-class substitutions - G>A at 80705441 and 80705454 flanking the C>T - while 0/29 clean ref reads (NM median 1) and 0/30 normal reads have those flanking changes. Three somatic SNVs confined to exactly 3 molecules in one 13bp window is not credible; this is cytosine-deamination damage, worsened by one alt read with BQ 11 at the site and NM 3-4. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 30,
+      "tumor_alt_count": 3,
+      "tumor_vaf_from_reads": 0.1,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 0.58621,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_readend_dist_min": 11.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_ref_nm_median": 1,
+      "tumor_ref_nm_mean": 0.97,
+      "tumor_ref_count": 27,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "flank_80705441_GtoA_on_alt_reads": 3,
+      "flank_80705441_GtoA_on_ref_reads": 0,
+      "flank_80705454_GtoA_on_alt_reads": 3,
+      "flank_80705454_GtoA_on_ref_reads": 0,
+      "flank_80705449_GtoC_on_alt_reads": 1,
+      "normal_primary_depth": 30,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_ref_nm_mean": 0.67
+    }
+  }
+}

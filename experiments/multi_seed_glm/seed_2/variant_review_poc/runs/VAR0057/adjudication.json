@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged for chr4:114651204 A>T (output -> evidence.json). Tumor: depth 83, ref 79, alt 4 (read VAF 4.8%); alt all forward strand (SBp=0.121), alt BQ median 16.5 / min 11 vs ref BQ median 42, 2/4 alt BQ<20; alt MQ median 60 but one read at 40, MQ0=0; 0/4 alt within 5bp of an end but 4/4 within 30bp (end_dist 11-21, mean 16); alt NM median 4, max 7; softclip 0; 3 distinct fragment starts among 4 alt reads; no dup/secondary/supplementary. Normal: 0 alt in 63 reads (VAF 0.0).\n\nSTEP 2 -- Because 4 low-support reads can be uninformative alone, I copied the extractor (VAR0057_extractor.py) and wrote a custom derived-feature scan (VAR0057_context_scan.py -> context_scan_VAR0057.json): a +/-40bp window around the locus in which I derive the reference sequence by majority vote from the pileup itself (no external FASTA/annotation) and tabulate every mismatched base in every primary read by substitution class, base quality, distance to nearest read end, read cycle (read1/read2), strand and fragment start. This asks whether the candidate's alt reads look like a real allele or like the local sequencing-error population.\n\nSTEP 3 -- Derived findings (tumor window 114651164-114651244): A>T is the most common mismatch class (8 records, median BQ 11.0, 5/8 with BQ<20, median end_dist 16, 8/8 forward strand) -- exactly the profile of the candidate's 4 alt reads. Crucially, 3 of the 4 candidate alt reads (fragment/aligned starts 114651182, 114651187 and 114651192, all read2-forward) ALSO carry an A>T mismatch at the immediately adjacent base 114651203, and one of them (start 114651187, the MAPQ40 read) carries A>T at THREE nearby bases (114651203, 114651204, 114651210). Real alt-supporting reads at a 4.8%-VAF somatic SNV should scatter over read1/read2 and should not re-show the same substitution at the two neighbouring bases in the same molecules.\n\nSTEP 4 -- Normal (same window): the identical error class is present -- 5 A>T mismatches, all BQ 11, median end_dist 14, 5/5 read2, at positions 114651113, 114651114, 114651203, 114651232, 114651256 -- while the candidate base itself shows 0/63 ref-supporting alt reads. So the A>T-at-low-BQ-near-read-end signal is a systematic library/machine error mode in this data, not a tumor-specific allele, and the matched normal's clean count at the exact base does not rescue the call.\n\nSTEP 5 -- Integration: every artifact signature in the task rubric is present for the 4 alt reads (single strand 4/0; low alt BQ 16.5/11 vs 42; end clustering 4/4 within 30bp; elevated NM up to 7; one MAPQ40 read; all four from read2 on the same strand), and the decisive context test shows the same reads carrying the same substitution at adjacent bases plus the same error class in the normal. The few benign-looking features (MQ median 60, 3/4 distinct starts, no soft-clips, no duplicates) are consistent with ordinary errors in otherwise well-aligned reads. Verdict: ARTIFACT (technical), with low probability of a real somatic SNV; confidence high because the 3-fragment overlap across adjacent positions and the recurrence of the error class in the normal are near-dispositive.",
+  "verdict_object": {
+    "variant_id": "VAR0057",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "3/4 tumor alt reads (starts 114651182/114651187/114651192, all read2-forward) also carry A>T at adjacent base 114651203; one read carries A>T at 114651203, 114651204 and 114651210",
+      "alt BQ median 16.5 / min 11 (2/4 BQ<20) vs ref BQ median 42 in tumor",
+      "8/8 A>T mismatches in tumor +/-40bp window are forward-strand, median BQ 11.0, median end_dist 16bp; 4/4 alt reads within 30bp of a read end (end_dist 11-21)",
+      "all 4 alt reads are read2 on the forward strand (strand 4/0, SBp=0.121); alt NM median 4.0, max 7.0, one read MAPQ 40",
+      "matched normal: 0/63 alt at the locus, yet 5 A>T mismatches with BQ=11 near read ends at 5 other window positions -- same error class in normal"
+    ],
+    "justification": "Tumor shows only 4/83 alt reads (VAF 4.8%), all forward strand, all read2, BQ median 16.5 (min 11) vs ref 42, clustered 11-21bp from read ends, NM up to 7, one read MAPQ 40. My custom +/-40bp window scan shows A>T is the dominant local error class (8 records, median BQ 11, 8/8 forward-strand, near read ends), and 3 of the 4 alt reads carry the same A>T at the adjacent base 114651203 -- one at three nearby bases. The matched normal has 0/63 alt here but the identical low-BQ near-end A>T error class at 5 other positions. This is a systematic misincorporation/misalignment error mode, not a real somatic allele.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0482,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.12125,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_read_with_mapq40": 1,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_end_dist_mean": 16.0,
+      "alt_nm_median": 4.0,
+      "alt_nm_max": 7.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_dup_reads": 0,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "derived_alt_reads_read2_fwd": 4,
+      "derived_alt_reads_with_AT_at_114651203": 3,
+      "derived_tumor_window_AT_mismatches": 8,
+      "derived_tumor_window_AT_median_bq": 11.0,
+      "derived_tumor_window_AT_median_end_dist": 16.0,
+      "derived_normal_window_AT_mismatches": 5,
+      "derived_normal_window_AT_median_bq": 11.0
+    }
+  }
+}

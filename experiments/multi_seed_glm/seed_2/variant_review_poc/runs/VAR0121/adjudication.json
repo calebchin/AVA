@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication for chr8:69281065 T>A (GRCh38, 1-based). Step 1: ran the shared extractor as specified; it reported tumor depth 47 (38 ref T, 9 alt A, VAF 0.1915) and normal depth 51 (51 ref T, 0 alt, VAF 0.0). Step 2: because pileup columns can be misread by one base, I made a modified working copy (VAR0121_extractor.py) and additionally probed the alignments directly through bam_access with pysam.fetch + get_reference_positions(), placing each query base at its exact reference coordinate. This independently confirmed the site: tumor T=38/A=9 and normal T=51/A=0 at exactly ref coordinate 69281064 (0-based) = chr8:69281065 (1-based), so the candidate's ref/alt identity and coordinate are internally consistent and there is no off-by-one. Step 3: inspected the +/-10bp neighborhood for neighboring-variant or misalignment context: tumor 69281064 G47/T1, 69281066 G47, 69281067 G47; normal 69281064 G53, 69281066 G50, 69281067 G50. Flanks are clean homozygous reference with a single stray base in one tumor read; no local cluster of mismatches, no indels or CIGAR shifts (extractor del_or_skip_count=0), i.e. no indication that a misaligned pileup is manufacturing the signal. Step 4: ran the standard artifact checklist on the 9 tumor alt reads. (a) Strand: 6 forward / 3 reverse, ref reads 22/16, Fisher strand-bias p=0.7205 -> no strand bias. (b) Base quality: alt median 37 (mean 33.6), 8 of 9 alt reads BQ>=22, only 1 read with BQ<20 (BQ=11). (c) Mapping quality: alt median 60, min 40, zero MQ0, zero MQ<20; comparable to ref MAPQ (median 60). (d) Position within read: zero alt reads within 5bp of a read end; median end distance 21bp; 7/9 fall within the wide 30bp window, but the per-read table shows staggered distances (8,13,17,18,21,22,23,41,74) rather than end-pileup. (e) Misalignment burden: alt NM median 1 (8/9 reads NM=1, one read NM=5 combined with BQ=11/MQ=40 - the weakest single read); zero soft-clipped alt reads. (f) Fragment support: 9 distinct fragment starts among 9 alt reads, 0 duplicates, 0 secondary/supplementary, 9/9 proper pairs, starts staggered across 69280924-69281051 - so this is not a duplicate stack or a single fragment doubled by PCR. (g) Normal: 0 alt reads out of 51 high-quality (median ref BQ 42, median ref MAPQ 60) normal reads; no strand-split whisper of the allele. Step 5: interpretation. The candidate looks exactly like a heterozygous subclonal tumor SNV: ~19% VAF, supported on both strands, on 9 independent fragments with good base and mapping qualities, no end-clustering, no soft-clip or indel signatures, and completely absent (0/51) in the matched normal. The 0/51 normal read-out argues against a germline/shared signal and the MQ/MQ0 and distinct-start numbers argue against a mapping or duplicate artifact. Caveats weighed: at only 9 alt reads, silence of artifact signatures is weak positive evidence by itself, and one alt read (BQ=11, MQ=40, NM=5) is low quality and likely a sequencing-error confounder; dropping it would leave 8 alt reads (VAF ~0.17) with the same clean pattern, so that read does not change the conclusion. No web/db/annotation was consulted and no label or caller filter was used.",
+  "verdict_object": {
+    "variant_id": "VAR0121",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/51 (VAF 0.0) at matched-normal depth 51",
+      "tumor alt 9 reads on both strands (fwd/rev 6/3, strand-bias Fisher p=0.72)",
+      "9 distinct fragment starts among 9 alt reads; 0 duplicate/secondary/supplementary",
+      "alt MAPQ median 60 (min 40, MQ0=0) and alt BQ median 37 with 0 of 9 reads within 5bp of read end",
+      "alt NM median 1 (8/9 reads NM=1) and 0 soft-clipped alt reads"
+    ],
+    "justification": "Tumor: 9 T>A-supporting reads at VAF 0.19 (38 ref), present on both strands (6 fwd / 3 rev, Fisher p=0.72), from 9 distinct fragment starts with 0 duplicates/secondary/soft-clip. Alt bases are high quality: BQ median 37, MAPQ median 60 (min 40, no MQ0), none within 5bp of a read end (median end distance 21), and NM median 1. The single weak read (BQ 11, MQ 40, NM 5) is outweighed by the other 8, which retain all clean signatures. Normal: 0/51 alt reads at median ref BQ 42 and MAPQ 60, rejecting germline/shared. The flanking pileup is homozygously clean, with no indels (del_or_skip=0) or neighboring mismatch cluster, so the signal is not a misalignment artifact. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_ref_count": 38,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1915,
+      "tumor_alt_fwd": 6,
+      "tumor_alt_rev": 3,
+      "tumor_strand_bias_fisher_p": 0.72045,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.0,
+      "tumor_alt_median_end_dist": 21.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_gt_2": 1,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 9,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_del_or_skip_count": 0,
+      "normal_depth": 51,
+      "normal_ref_count": 51,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "neighborhood_clean_tumor": "flanks homozygous ref; max stray 1 read at 69281064",
+      "neighborhood_clean_normal": "flanks homozygous ref; no stray bases"
+    }
+  }
+}

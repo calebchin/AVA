@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Primary extractor run (shared script, unmodified) on chr14:90695175 T>G. TUMOR: depth 49, ref 44, alt 5, VAF 0.102, other bases 0, no indel/skip pileup. NORMAL: depth 25, ref 25, alt 0 (VAF 0.0). First-order profile: alt BQ uniformly 42 (all 5 reads), alt MQ median 39 (range 18-47), 0 MQ0 but 1 read MQ<20, no softclips, 0 duplicates, 0 secondary/supplementary, 5/5 distinct fragment starts, NM median 1.0 max 2.0, 1/5 bases within 5bp of a read end but 5/5 within 30bp (mean end-dist 13.4). Strand: 5/5 alt reads on the reverse strand vs ref 35 fwd / 9 rev; Fisher strand-bias p = 0.00105. STEP 2 -- Custom copy of the extractor (VAR0263_extractor.py, in my workdir; changes: added ref-read baselines for end_dist/NM/MQ/BQ, per-read reference-relative mismatch-offset localization via the MD tag, a +/-60bp neighborhood non-ref burden scan, and mate/fragment fields; removed nothing). Results: (a) REF-read baselines, tumor: end_dist mean 28.25 median 26, NM mean 3.46 median 4.0 max 5, MQ median 50 -- so the 5 alt bases (end_dist 5-25, mean 13.4) sit significantly closer to read ends than the local read population, and the locus carries an elevated mismatch background (median NM 4 in ref reads, in BOTH tumor and normal: this position is locally divergent/ambiguously mappable). (b) Mismatch localization: in 3/5 alt reads the variant base is the ONLY mismatch in the read (offsets [0]); one read carries one extra difference at ref-relative offset +22 (the fourth has NM=2 with the MD tag confirming the variant base as its only base substitution, i.e. the other difference is an indel elsewhere) -- alt reads are not part of an end-error cloud. (c) Neighborhood +/-60bp: zero positions with >=3 BQ>=20 non-ref reads in either sample -- no clustered local error region. STEP 3 -- Paired-end/fragment comparators (pair_baseline.py): tumor alt |TLEN| = 848, 960, 973, 744, 751 -- ALL five alt fragments are severe insert-size outliers versus the local ref-fragment distribution (|TLEN| 16-538, median ~430, N=44, max 538). 3/5 alt reads flagged non-proper pair; even the 2 flagged 'proper' alt reads have |TLEN| 744/751 vs ref max 538. Alt reads' mates start 700-960bp away. Normal: 25/25 ref reads proper, |TLEN| 288-549 -- same sane local fragment geometry; 0/25 alt. STEP 4 -- Weighing. Points for ARTIFACT: (1) absolute strand bias 5/5 reverse with Fisher p=0.00105 against the ref-strand background; (2) a homogeneous mechanical signature: every alt read is a long-insert outlier fragment (744-973bp, all far outside the local 16-538bp range) and 3/5 are flagged non-proper -- consistent with a set of fragments from a repetitive/paralogous context or aberrant insert-size class, not the local locus; (3) all 5 alt bases lie within 30bp of a read END (mean 13.4bp vs ref mean 28.3bp), 1 within 5bp -- end-of-read error zone; (4) alt MQ depressed vs ref (median 39 vs 50, one read MQ=18) at a locus with a high mismatch background (ref median NM=4 in both samples), i.e. a mapping-ambiguity-prone site; (5) very low absolute support (5 reads, VAF 0.102, depth 49) and 0/25 in the normal. Points for REAL: 5 distinct fragment starts (not a duplicate stack), BQ 42 on all alt bases, alt base is the sole mismatch in 3/5 reads, no softclips, no neighborhood error hotspot, alt absent from normal. However, distinct-starts/high-BQ/clean-NM are all equally expected for a well-quality-filtered misalignment artifact; they are not affirmatively somatic evidence. The task guidance warns not to read absence of artifact signatures as positive evidence at low alt counts -- here the artifact signatures are PRESENT, plural, and mutually coherent. STEP 5 -- Decision: the strand bias, insert-size-outlier fragment class, and end-clustering together explain the 5 alt reads by one mechanism (long-insert fragments, reverse orientation, variant-call near a read end at a locally divergent position); a real subclonal SNV at ~10% VAF is very unlikely to present 5/5 same-strand, out-of-distribution insert sizes (strand alone p=0.001). Verdict: ARTIFACT. Because the alt count is small (5) and the normal covers only 25x with 0 alt (which cannot by itself distinguish somatic from low-level artifact), confidence is medium: p_real = 0.15.",
+  "verdict_object": {
+    "variant_id": "VAR0263",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: 5/5 alt reads reverse strand vs ref 35 fwd/9 rev, Fisher p=0.00105",
+      "all 5 alt fragments are insert-size outliers (|TLEN| 744-973 bp) vs local ref fragments 16-538 bp (median ~430); 3/5 non-proper pairs",
+      "end clustering: all 5 alt bases within 30 bp of a read end (mean 13.4 bp) vs ref mean 28.25 bp; 1/5 within 5 bp",
+      "alt MQ depressed (median 39, one read MQ=18) vs ref median 50, at a locus with ref median NM=4 in both tumor and normal",
+      "low support: 5 alt reads (VAF 0.102, depth 49); alt absent in normal (0/25)"
+    ],
+    "justification": "Tumor: 5/49 alt reads (VAF 0.102), all five on the reverse strand (Fisher p=0.00105), and every one an insert-size outlier (|TLEN| 744-973 bp) versus local ref fragments (16-538 bp, median ~430); 3/5 non-proper. Each alt base sits within 30 bp of a read end (mean 13.4 bp vs ref 28.25 bp; one within 5 bp); alt MQ median 39 (one MQ 18) versus ref 50, at a locally divergent site (ref median NM=4 in both samples). Distinct starts (5/5), BQ 42, and sole-mismatch reads are equally explained by a clean misalignment artifact. Three mutually coherent artifact signatures dominate; normal 0/25 reads. Verdict: artifact, p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.102,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/5",
+      "ref_strand_fwd_rev": "35/9",
+      "strand_bias_fisher_p": 0.00105,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 39.0,
+      "alt_mapq_min": 18.0,
+      "alt_mapq_lt20": 1,
+      "alt_readend_dist_mean": 13.4,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "ref_readend_dist_mean": 28.25,
+      "alt_fragment_abs_tlen_min_max": "744/973",
+      "ref_fragment_abs_tlen_min_max_median": "16/538/430",
+      "alt_non_proper_pairs": 3,
+      "ref_proper_fraction": "43/44",
+      "alt_distinct_fragment_starts": 5,
+      "alt_nm_median_max": "1.0/2.0",
+      "ref_nm_median_tumor": 4.0,
+      "ref_nm_median_normal": 4.0,
+      "alt_reads_sole_mismatch_is_variant_base": 3,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "neighborhood_nonref_hotspots": 0
+    }
+  }
+}

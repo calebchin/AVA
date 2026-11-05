@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "VAR0118 chr7:77064413 G>A -- read-level adjudication (blind).\n\nSTEP 0 -- Setup. Ran the shared extractor as specified; copied it to VAR0118_extractor.py, then wrote three additional one-off views in my own working directory (extra_view.py, context_view.py, focused_view.py) that use the same bam_access helper to (a) compute a local read-derived consensus over +/-40 and +/-60 bp from BQ>=30 primary reads, (b) map every mismatch in each read to a reference offset relative to the candidate site, and (c) tabulate haplotypes across reads spanning the site and the flanking positions. Note on offsets: my 'offset' is (0-based reference position) - POS1, so offset -1 IS the candidate site itself and offset -8 is 1-based chr7:77064406, 7 bp upstream of the candidate.\n\nSTEP 1 -- Basic pileup (extractor). TUMOR: depth 105, ref 98 (G), alt 7 (A), other 0, VAF 6.7%. NORMAL: depth 70, ref 69, alt 1, VAF 1.4%. Alt G>A present in the normal is already a red flag for a somatic call.\n\nSTEP 2 -- Per-read quality of the 7 tumor alt reads. BQ: median 42, min 37, none <20 (good). MAPQ: median 27, mean 20, 2 of 7 are MQ0 (bad: ref median 40, and 28/98 ref reads are MQ60 while the MQ0 tail exists in the background too). NM: 2-3 on every alt read vs ref-read background NM=0 in 69/98 (bad: alt reads are systematically mismatch-laden). Soft-clipping 0, no duplicates, no secondary/supplementary, 7/7 distinct fragment starts, end_dist min 8 / median 23, 0 within 5 bp of an end (these four features are consistent with a real variant, but at n=7 they are weak positive evidence only).\n\nSTEP 3 -- Strand structure. All 7 tumor alt reads are REVERSE strand: 0 forward vs 7 reverse; forward-strand depth is 27 (27 ref, 0 alt) so the candidate allele is completely absent on forward reads, while on reverse reads VAF is 7/78 = 9.0%. The site itself is strand-skewed (ref 27 fwd / 71 rev), and the Fisher test on the 2x2 gives p=0.186, so strand bias is NOT individually decisive -- but the identical pattern recurs in the normal (alt 0 fwd / 1 rev; forward alt VAF 0 of 14, reverse 1/56), i.e. the allele is only ever seen on one strand in both samples. A G>A seen exclusively on reverse-strand reads is the classic molecular-damage signature (cytosine deamination on the sequenced molecule reads as T, which rev-compares to A at a reference G).\n\nSTEP 4 -- The decisive feature: a private co-mismatch haplotype. Building a read-derived consensus from high-BQ reads, I mapped every mismatch in every read covering the site. ALL 7 tumor alt reads and the single normal alt read carry, in addition to the site A, a second mismatch 7 bp upstream (offset -8, chr7:77064406: read C where consensus is T) at BASE QUALITY 42 (one normal alt read at BQ 32 there, one tumor read at BQ 32/22/11 variants). A genuine single-nucleotide substitution never arrives packaged with a private, identical, very-high-quality secondary mismatch in 100% of supporting reads; this is the signature of a divergent sequence (cross-mapping / damage-cluster / contaminant haplotype), not an independent point mutation.\n\nSTEP 5 -- Is that haplotype somatic? No. The upstream T>C signal itself appears in the NORMAL: 12 of 62 normal reads spanning offset -8 show C there at BQ 42 (11 of 12 reverse strand), a rate comparable to the tumor (14 of 100 spanning reads, again all/14 reverse, BQ 42). A recurring mismatch allele at near-equal levels in tumor and matched normal, restricted to one strand in both, cannot be a tumor-specific somatic event -- it is shared germline/damage/contamination signal. A third recurring mismatch (offset +51, read A where consensus C) appears on ~10 tumor and ~5 normal reads on both strands, reinforcing that this region carries a recurring population of divergent/low-MQ reads (the site also shows many background low-MQ reads: 11 tumor and 12 normal ref reads are MQ0, ref NM reaches 4).\n\nSTEP 6 -- Integration. For REAL: high alt BQ (42 median), no soft-clipping, no duplicates, 7 distinct fragments, alt not clustered at read ends. Against REAL: (i) single-strand-only support in both samples (0/27 and 0/14 forward reads); (ii) the allele is also present in the normal (1/70, MQ 40, BQ 42 -- far above the ~6e-5 per-base error rate implied by BQ 42); (iii) 100% of alt reads share a second high-BQ mismatch 7 bp upstream, i.e. the 'alt allele' walks together with a divergent haplotype; (iv) the upstream haplotype member appears at 14-19% on reverse reads in BOTH samples; (v) alt reads have degraded MAPQ (median 27, 2/7 MQ0) and elevated NM (2-3) vs local background; (vi) at n=7, absence of classic artifact shapes would carry little weight anyway. Weighing everything: the candidate is a strand-restricted damage/cross-mapping artifact belonging to a divergent read population that is shared with the matched normal. Verdict: artifact.\n\nVERDICT -- artifact. p_real 0.04, confidence high.\n\nExtractor modifications: none to the shared script (run unmodified). Copies/additions, all inside runs/VAR0118: VAR0118_extractor.py (unused copy of shared script), extra_view.py, context_view.py, focused_view.py, plus extra_features.json / context_features.json / focused_stdout.txt / haplotype_view.py / hap_stdout.txt scratch outputs; derived features merged into evidence.json under 'derived_features'.",
+  "verdict_object": {
+    "variant_id": "VAR0118",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 7/105 (6.7%) all reverse strand, 0 alt on 27 forward reads; normal identical strand restriction (1 reverse alt read)",
+      "100% of alt reads (7/7 tumor, 1/1 normal) also carry a second BQ=42 mismatch at offset -7bp (chr7:77064406 T>C), a shared divergent haplotype",
+      "upstream haplotype present in NORMAL: 12/62 spanning reads with C at chr7:77064406 (BQ 42), vs 14/100 in tumor - shared, not somatic",
+      "normal carries 1 alt read (MQ 40, BQ 42) vs BQ-42 per-base error rate ~6e-5",
+      "tumor alt MAPQ median 27 with 2/7 MQ0 and NM 2-3, vs ref median 40 and 69/98 ref reads NM 0"
+    ],
+    "justification": "The 7 tumor alt reads (6.7% VAF) are all reverse-strand with 0 of 27 forward reads supporting - the same strand restriction as the reverse-strand G>A damage signature. Every alt read, in both tumor and normal, also carries an identical second mismatch (BQ 42) 7 bp upstream at chr7:77064406, packaging the 'alt allele' inside a divergent haplotype rather than as an independent SNV. That upstream haplotype occurs at 14/100 tumor vs 12/62 normal reads (reverse-strand-restricted in both). One alt read in the normal (MQ 40, BQ 42) exceeds the BQ-implied error rate. Alt reads show degraded MAPQ (median 27, two MQ0) and NM 2-3 vs background. High BQ, no soft-clips, no duplicates and 7 distinct fragments cannot overcome a shared cross-mapping/damage haplotype: artifact.",
+    "key_features": {
+      "tumor_depth": 105,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0667,
+      "tumor_alt_fwd_reads": 0,
+      "tumor_fwd_strand_depth": 27,
+      "tumor_alt_rev_reads": 7,
+      "tumor_reverse_alt_vaf": 0.0897,
+      "tumor_strand_bias_fisher_p": 0.18644,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 37,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 27,
+      "tumor_alt_mapq0_reads": 2,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_ref_nm0_fraction": 0.704,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_min_end_dist": 8,
+      "tumor_alt_within_5bp_of_end": 0,
+      "normal_depth": 70,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0143,
+      "normal_alt_mapq": 40,
+      "normal_alt_baseq": 42,
+      "alt_reads_with_upstream_m7bp_comismatch_tumor": 7,
+      "alt_reads_with_upstream_m7bp_comismatch_normal": 1,
+      "upstream_m7bp_C_reads_tumor": 14,
+      "upstream_m7bp_C_reads_normal": 12,
+      "upstream_m7bp_reads_reverse_strand_tumor": 14,
+      "upstream_m7bp_reads_reverse_strand_normal": 11
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1 - Extractor run on shared script produced evidence.json; I then wrote a modified copy (VAR0248_extractor.py) adding: (a) a +/-50bp consensus-mismatch window scan to expose nearby hotspot/adjacent-variant context, (b) per-alt-read detail (read length, distance-to-end as a fraction of read length, alt BQ vs that read's median BQ, NM), and (c) alt grouping by (reference_start, strand) to measure fragment stacking. Noted changes: fetch retry logic for transient truncation of the streamed BAM; consensus-based mismatch counting per offset; merged results under 'extra_features' in evidence.json.\n\nStep 2 - Core tumor evidence: depth 186 primary, 166 ref, 20 alt, 0 other bases, 0 del/skip; read-derived VAF 0.1075. Alt supported on both strands (11 fwd / 9 rev, Fisher strand-bias p=0.81 -> essentially no strand imbalance). Alt base qualities are indistinguishable from ref base quality (median 42 both, alt mean 40.0 vs ref mean 40.06, only one alt read at BQ 22 and none <20) - a random per-base sequencing error would typically carry depressed BQ. All 20 alt reads have MAPQ 60; alt MQ0 count 0 and none below 20; ref reads include a MAPQ 0 read, so the alt subset is actually cleaner than the local background.\n\nStep 3 - Positional/mappability checks: alt base is NOT clustered at read ends - only 3/20 within 5bp of an end (15%), median 25.5bp from the nearest end; per-read end_dist fractions span 0.027-0.46 of read lengths (69-150bp), i.e. the alt base sits mid-read across a spread of read lengths. Zero soft-clipped alt reads, 0 duplicate, 0 secondary/supplementary reads - no evidence of misalignment or PCR-duplicate stacking.\n\nStep 4 - Fragment support: 17/20 alt reads come from distinct fragment start positions (0.85), and grouping by (start, strand) the largest stack is only 2 - the 20 alt reads are independent molecules, not one fragment amplified repeatedly.\n\nStep 5 - Normal comparison: 0/60 normal reads carry T at this position (60 C, 0 other) - the allele is absent from the matched normal. With normal depth 60, a germline heterozygote would be glaringly obvious; a very low-level mosaic/FFPE-shared signal cannot be fully excluded but nothing argues for it.\n\nStep 6 - Explaining the one seemingly dirty feature: 9/20 alt reads have NM>=2 (max 4). My window scan resolved this: at offset -44 from the variant (chr7~62348454, approx) there is a ~39-45% A/G split in the TUMOR (67/173 A) AND the same ~44% split in the NORMAL (28/61 A) - i.e. a heterozygous germline SNP shared by both samples, not a tumor-specific misalignment. Alt reads spanning that site naturally carry 2+ mismatches (the germline SNP + this variant). There is no adjacent hotspot that could seed a C>T readthrough: every other offset in +/-50bp shows at most 1-5 sporadic single-read mismatches with mixed bases, the classic random-error background, and the normal shows the same pattern. The variant-specific T count is 20 exactly at offset 0 and essentially nowhere else as a coherent signal (T=3 at +31 and T=3 at -14 are isolated reads, not a stack).\n\nStep 7 - Integration: every artifact signature I can test is absent (no strand bias, no low BQ, no low/zero MAPQ, no end clustering, no soft-clips, no duplicate stack, no normal-shared allele), support is 20 independent high-quality molecules in both orientations, and the only nominally unusual feature (elevated NM on some alt reads) is fully accounted for by an adjacent het germline SNP present in both samples. At 20 alt reads I acknowledge limited power per-read, but the evidence is uniformly positive across all independent dimensions. Verdict: real somatic SNV. p_real 0.90 (discounted slightly for 10.8% VAF being low-cellularity-style support and for the 3 reads within 5bp of an end, neither of which has any corroborating artifact signal).",
+  "verdict_object": {
+    "variant_id": "VAR0248",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 20/186 reads (VAF 0.1075), normal 0/60 alt reads",
+      "alt both strands 11 fwd / 9 rev, strand-bias Fisher p=0.81",
+      "alt BQ median 42 (min 22), zero alt reads BQ<20; every alt read MAPQ=60, MQ0=0",
+      "17/20 distinct fragment starts among alt reads, largest (start,strand) stack only 2, 0 dups / 0 soft-clipped",
+      "nearby het A/G SNP at offset -44 (67/173 tumor, 28/61 normal) explains the 9/20 alt reads with NM>=2"
+    ],
+    "justification": "IGV-style read: 20/186 T-supporting reads (VAF 0.108) on both strands (11F/9R, p=0.81), ref-like base quality (median 42, min 22, none <20), MAPQ 60 on every alt read (MQ0=0), zero soft-clips, duplicates or supplementary alignments. Only 3/20 alt bases sit within 5bp of a read end; per-read end distances span 2-61bp across read lengths 69-150, so no end clustering. 17/20 alt reads are distinct fragment starts (max same start+strand stack = 2): independent molecules, not a duplicate stack. Normal is 0/60 T. The 9/20 alt reads with NM>=2 are explained by a heterozygous A/G germline SNP 44bp upstream present equally in tumor (67/173) and normal (28/61). No artifact feature present: a clean, both-strand, multi-fragment, normal-null signal - real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 186,
+      "tumor_ref_count": 166,
+      "tumor_alt_count": 20,
+      "tumor_other_base_count": 0,
+      "tumor_vaf_from_reads": 0.1075,
+      "alt_strand_fwd": 11,
+      "alt_strand_rev": 9,
+      "strand_bias_fisher_p": 0.81053,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 14,
+      "alt_end_dist_median_bp": 25.5,
+      "alt_read_len_range_bp": [69, 150],
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_reads_nm_ge2": 9,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 17,
+      "alt_frac_distinct_starts": 0.85,
+      "max_same_start_strand_group": 2,
+      "normal_primary_depth": 60,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "adjacent_het_snp_offset_-44_tumor_A_frac": 0.387,
+      "adjacent_het_snp_offset_-44_normal_A_frac": 0.459,
+      "max_mismatch_reads_adjacent_offsets_tumor": 5,
+      "max_mismatch_reads_adjacent_offsets_normal": 1
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor (unchanged) for chr3:10018523 T>C. TUMOR: depth 84, ref 81, alt 3 (read VAF 3.57%), all 3 alt reads on the reverse strand (F/R 0/3, Fisher SBp=0.245), alt BQ median 22 (vs ref median 42; min 22, max 27, none <20), alt MQ median 40 with one read at MQ 28 (vs ref median 60, MQ0=0), NM=1 on every alt read, softclip 0, dup/secondary/supp 0, distinct fragment starts 3/3, end-distance 4-7bp (1/3 within 5bp of a read end, 3/3 within 30bp). NORMAL: depth 56, alt 1 (VAF 1.79%), and that single alt read is ALSO on the reverse strand, 4bp from a read end, MQ 40, NM 1. Step 2: judged whether the strand/end pattern was an artifact of the extractor's distance metric, so I copied my own probe (VAR0094_probe.py in this workdir, using the shared bam_access helper; my only edits were the probe itself) and tabulated the base at this position by strand, query-space distance from read end, and BQ<25. TUMOR: all 39 forward reads = T; among 42 reverse reads, 40 are T (38 BQ-high) and 3 are C with 2 of the 3 C reads at BQ<25. NORMAL: all 24 forward reads = T; the single normal C read is reverse-strand. So 0/39 (tumor) and 0/24 (normal) forward reads ever show C. Step 3: interpretation. A real somatic SNV at 3.6% VAF would ordinarily appear on both strands (expect ~half of 3 alt reads forward); here it is 0/3. The allele is a base-calling error signature: C only on reverse reads, BQ depressed 20 points below the ref distribution (22-27 vs median 42), every alt read within 30bp of a read end and the tumor's lowest-MQ alt read (28) among them, and the same signature recurring independently in the matched normal. Mitigating features are real but weak: 3 distinct fragment starts (not a duplicate stack), NM=1 (single mismatch, i.e. the C itself, no misalignment evidence), no soft clipping. Step 4: the presence of an identical reverse-strand low-count C read in the normal is the closest thing to a decisive feature here - a clonal somatic tumor event cannot appear in the matched normal, while a positional/strand-specific sequencing error class at this locus explains TUMOR 3/3 and NORMAL 1/1 reverse, near-end, moderate-BQ C reads in one shot. Also noting the template's warning: with only 3 alt reads, absence of artifact signatures would not prove reality - but here artifact signatures are present, and the normal replicate is concordant. Verdict: artifact; probability of a true somatic SNV ~7%, confidence medium because tumor alt count is small (Fisher strand p=0.245 alone would not be decisive).",
+  "verdict_object": {
+    "variant_id": "VAR0094",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads all reverse strand: 0 forward vs 3 reverse (F/R 0/3); every forward read (39) is ref T",
+      "alt BQ median 22 vs ref median 42 in tumor; 2 of 3 tumor alt reads BQ<25",
+      "all 3 tumor alt reads 4-7bp from a read end (1/3 within 5bp); normal alt read 4bp from end",
+      "alt allele recurs in matched normal: 1/56 (VAF 1.79%) with the same reverse-strand near-end signature",
+      "mitigating but weak: 3/3 distinct fragment starts, NM=1, softclip 0, dup 0"
+    ],
+    "justification": "Tumor support is 3 reads (VAF 3.6%), all reverse strand, BQ 22-27 against a ref median of 42, and every one within 30bp of a read end; alt MQ runs 28-40 vs ref median 60. Zero forward-strand reads (39 in tumor) show C, and the identical low-count C read (1/56, reverse, 4bp from end) appears in the matched normal. A clonal somatic allele cannot recur in the normal; a strand-specific, read-end, sequencing error at this position explains both samples at once. Distinct starts (3/3) rule out a duplicate stack, and NM=1/softclip 0 rule out gross misalignment, but the concordant artifact signature across both samples makes this a technical error, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0357,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_readend_dist_range_bp": "4-7",
+      "tumor_alt_all_within_30bp_of_end": 1.0,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0179,
+      "normal_alt_strand": "reverse",
+      "normal_alt_readend_dist_bp": 4,
+      "strand_bias_fisher_p": 0.245,
+      "probe_forward_strand_alt_reads_tumor": 0,
+      "probe_forward_strand_alt_reads_normal": 0
+    }
+  }
+}

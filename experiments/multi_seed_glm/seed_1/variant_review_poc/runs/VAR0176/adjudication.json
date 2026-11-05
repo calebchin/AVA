@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor as given. Tumor: depth 45, ref 37, alt T 8 (VAF 17.8%); normal: depth 48/48 ref, 0 alt. Alt on both strands 4 fwd / 4 rev (Fisher SBp = 0.41, no strand bias); alt BQ median 42, min 11 (1/8 below 20); alt MQ = 60 for all 8; no alt reads within 5bp of a read end, median end distance 20bp; soft-clip burden 0; NM median/max = 2/2 on all 8 alt reads; 7 distinct fragment starts among 8 alt reads, 0 duplicates/secondary/supplementary. Normal shows zero alt support.\n2) One feature demanded a baseline check before I could trust it: NM was exactly 2 on every alt read. Was that misalignment signal? I copied the extractor's bam_access interface into a custom script (custom_check.py) and tabulated NM on the ref-read baseline: ALL 38 ref-C reads in the tumor window have NM=0 (normal baseline NM {0:49, 1:2}). So NM=2 is specific to the alt reads and equals the locus mismatch plus exactly one additional mismatch per alt read.\n3) Located the second mismatch. My first pass had an off-by-one (pysam aligned_pairs rp is 0-based); diag_pairs.py pinned the semantics. The 8 alt reads read the local sequence as T-T-T-C-T-A-C at 1-based 3410972-3410978, whereas reference/normal reads read T-C-C-C-T-A-C. Each alt read carries C>T at BOTH the candidate locus 3410974 AND the immediately adjacent 1-based 3410973. This is a perfectly coherent CC>TT doublet in cis.\n4) Cross-checks on the doublet. Tumor pileup: at 3410973, C=38 T=8; at 3410974, C=37 T=8. Of reads with solid (BQ>=20) T at 3410973 (8 reads), all 8 also have T at 3410974; 0 reads have T at only one of the two sites; 0 reads have the locus T without the neighbor T. Exactly 8 independent tumor templates carry the haplotype (the two reads sharing reference_start 3410860 are mates of different fragments: TLEN +391 fwd with mate at 3411135 vs TLEN -380 rev with mate at 3410607). The normal pileup at both sites is pure C (3410973: C=51 T=0; 3410974: C=51 T=0), i.e. the doublet is tumor-private.\n5) Artifact scenarios tested and rejected: (a) end-clipping/edge error - 0/8 alt reads within 5bp of an end, median end distance 20bp, median BQ 42; (b) strand-specific error - 4/4 both strands, SBp 0.41; (c) MQ0/misalignment stack - all MQ 60, 0 MQ<20, no soft clips, no indel/skip at the site, NM never exceeds 2 and is fully explained by the doublet; (d) duplicate-driven support - 7 distinct fragment starts for 8 reads across 8 independent templates, 0 duplicates; (e) germline/shared signal - 0/51 normal reads show T at either site.\n6) Residual doubt: 8 alt reads is a modest count, one alt read has BQ 11 at the locus, and a somatic CC>TT doublet is rarer than a single-base change. But random or systematic sequencing error does not produce the SAME adjacent double mismatch on 8 independent fragments on both strands with zero discordant single-site reads; a real haplotype does. Weighing everything, I judge this a real somatic SNV that occurs as part of a somatic doublet. p_real 0.9, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0176",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/51 reads (0.0 VAF) at the locus and the pair-sister site 3410973",
+      "alt on both strands 4 fwd / 4 rev, Fisher strand-bias p = 0.41",
+      "8/8 alt reads carry C>T at BOTH 3410974 and 3410973; 0 reads at only one site (coherent doublet, NM=2 vs ref NM=0)",
+      "7 distinct fragment starts / 8 alt reads from 8 independent templates, 0 duplicates/secondary/supplementary",
+      "alt MQ = 60 on all 8 reads; median alt BQ = 42; 0/8 reads within 5bp of a read end; 0 soft-clipped"
+    ],
+    "justification": "IGV view: 8 of 45 tumor reads (17.8%) read the haplotype as TTT vs reference TCC, a coherent CC>TT doublet at 3410973-3410974 in cis; the normal is all C (51/51 at both sites). Every artifact signature is absent: 4/4 both strands (SBp 0.41), all alt MQ 60, median alt BQ 42 (one read at 11), no alt read near a read end, 0 soft clips, 0 duplicates, 7 distinct fragment starts over 8 independent templates. Uniform NM=2 is the doublet itself, not misalignment (ref reads NM=0). A matching adjacent double mismatch on independent fragments of both strands is a real haplotype, not error. Real somatic SNV within a somatic doublet.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_T_reads": 8,
+      "tumor_vaf": 0.1778,
+      "normal_depth": 51,
+      "normal_alt_reads": 0,
+      "alt_strand_forward": 4,
+      "alt_strand_reverse": 4,
+      "alt_strand_bias_fisher_p": 0.41,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 11,
+      "alt_baseq_below20_count": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_median_end_distance_bp": 20,
+      "alt_reads_within_30bp_of_end": 6,
+      "alt_nm_median": 2,
+      "alt_nm_max": 2,
+      "tumor_ref_read_nm_distribution": {"0": 38, "2": 8},
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_reads_30": "second mismatch on all 8 alt reads is C>T at 1-based 3410973; reads with both Ts: 8; with only one T: 0; tumor haplotype TTT vs reference TCC",
+      "neighbor_3410973_tumor_pileup": {"C": 38, "T": 8},
+      "neighbor_3410973_normal_pileup": {"C": 51, "T": 0},
+      "independent_templates_supporting_alt": 8
+    }
+  }
+}

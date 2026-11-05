@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "VAR0011 chr8:136370294 C>T. Extracted pileup features with the shared extractor, then extended it (my copy VAR0011_extra.py, built on bam_access; changes: (a) per-read mismatch ledger vs a read-derived local consensus +/-10bp [the BAM exposes no reference sequence], (b) an equivalent end-distance/qual profile for REF reads as a baseline, (c) a +/-5bp neighborhood alt-support scan in both samples, (d) read-name/fragment identity for alt reads).\n\nSTEP 1 - Support and proportions. Tumor depth 132, ref 124, alt 8, VAF 0.0606; 0 other bases. Normal depth 57, ref 57, alt 0 (VAF 0). No deletions/skips at the site.\n\nSTEP 2 - Strand balance. Tumor alt 5 fwd / 3 rev (Fisher SBp = 1.0) and ref 74/50. No strand bias - this rules out the single-strand (OxoG/FFPE-deamination-style) artifact family, which requires one-strand-only support.\n\nSTEP 3 - Base quality. Alt BQ median 42, min 37, mean 40.75; zero alt reads with BQ<20. Ref reads median 42, min 11. The alt reads are sequenced base quality indistinguishable from ref reads; no error-prone cycle.\n\nSTEP 4 - Mapping quality. All 8 alt reads MQ=60 (median/min/max all 60), MQ0 = 0, 0 alt reads MQ<20; ref reads also all MQ=60. No misalignment / repetitive-region signature.\n\nSTEP 5 - Position within read. Alt end-dist median 21, min 4, max 44; 1/8 alt reads within 5bp of a read end. My custom baseline: ref reads have median end-dist 29.5 and 13/126 (0.103) within 5bp - the alt rate (0.125) is at the ref baseline, so the alt positional distribution is not end-clustered despite 6/8 sitting within 30bp of an end; the site simply lies near read ends for most reads at this locus. This is NOT the tight end-artifact pattern (which clusters within the last 1-5bp).\n\nSTEP 6 - Misalignment burden. Alt reads: 0 soft-clipped, 0 secondary/supplementary. NM vs local consensus: 5 reads NM=1, 3 reads NM=2, median 1.0. My per-read ledger shows every alt read has exactly ONE mismatch inside the +/-10bp window - the variant itself (136370294 T vs consensus C); extra mismatches: NONE within window. NM=2 reads carry their second mismatch far (>10bp) from the site. The low NM on alt reads (median 1.0) mirrors the site-level ref reads (NM 0-2, hist {0:93, 1:32, 4:1}) - no misalignment-driven false base.\n\nSTEP 7 - Local context. Neighborhood scan: flanking positions (136370289-293, 295-297) are unanimous ref in both samples (~130 reads tumor, ~60 normal). The only nearby noise is 1 T out of 131 reads at 136370299 - a single low-quality event, unrelated to this call and not shared by the alt reads. No neighboring-variant 'shading' or local artifact field.\n\nSTEP 8 - Fragment independence. 8 distinct read names, 6 distinct template start positions, 0 duplicates, all proper pairs, drawn from >=4 different lanes/tiles (HKKFGBBXX lanes 1, 3, 5, 7). Not a duplicate stack, not one optical cluster amplified.\n\nSTEP 9 - Normal. 0/57 alt reads in the matched normal; normal consensus C at 57-read depth. Excludes germline (which would be ~50% in both) and, given a tumor VAF of ~6%, 0 in 57 normal reads is compatible with a low-VAF somatic event sampled thinly (expected ~3.4 reads if the true rate equalled tumor VAF; P(0) ~ 3%).\n\nSTEP 10 - Integration. Low alt count (8) means absence of artifact signatures alone is not positive evidence, per instructions; but here the evidence is not merely an absence - there IS balanced two-strand support, alt base quality (min 37) and mapping quality (all 60) indistinguishable from ref, a positional profile matching the ref-read baseline, a mismatch ledger where the variant is the ONLY difference, fragment independence across lanes, and clean zero-alt normal. Every artifact axis I measured is negative. Verdict: real somatic SNV, p_real 0.90, confidence medium-high (residual uncertainty is the small alt count and the thin normal depth, i.e. the 0.0606 VAF has wide sampling error, not any positive artifact signal).",
+  "verdict_object": {
+    "variant_id": "VAR0011",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/132 (VAF 0.0606) on both strands: 5 fwd / 3 rev, strand-bias Fisher p = 1.0",
+      "alt base quality median 42, min 37 (none below 20) and all 8 alt reads MQ=60 with 0 MQ0",
+      "only 1/8 alt reads within 5bp of a read end; alt end-distance profile matches the ref-read baseline (0.125 vs 0.103)",
+      "per-read ledger: the variant is the ONLY mismatch within +/-10bp on all 8 alt reads (NM median 1.0); 0 soft-clipped, 0 secondary/supplementary",
+      "8 distinct read names / 6 distinct template starts across >=4 lanes and 0/57 alt reads in the matched normal"
+    ],
+    "justification": "IGV-style read: 8/132 T-supporting reads at chr8:136370294 C>T divide 5 fwd / 3 rev (Fisher p=1.0), with median alt BQ 42 (min 37), all MQ 60, zero soft clips and zero secondary/supplementary. Only 1 of 8 alt reads sits within 5bp of a read end and the alt end-distance distribution matches the ref-read baseline (0.125 vs 0.103 within 5bp), so the site is not end-clustered. My extended ledger (mismatches vs a read-derived local consensus) shows each alt read differs by exactly this variant within +/-10bp, no co-located second change, all 8 names distinct from 6 template starts across 4 lanes, no duplicates. Matched normal is 0/57 with pure C. No artifact signature survives; low alt count is the only limit. Verdict: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 132,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0606,
+      "tumor_alt_fwd_rev": "5/3",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 37.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_median": 21.0,
+      "tumor_alt_within_5bp": 1,
+      "tumor_alt_within_30bp": 6,
+      "ref_reads_within_5bp_of_end": 13,
+      "ref_reads_within_5bp_frac": 0.103,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_distinct_reads": 8,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "extra_mismatches_within_10bp_on_alt_reads": 0,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

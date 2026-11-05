@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified for chr15:37614558 T>A; output saved as evidence.json. Tumor: depth 50, ref T=47, alt A=3, VAF=0.06, alt on 3/3 reverse reads (0 forward), Fisher strand-bias p=0.279, alt BQ 11/22/22 (median 22, one below Q20), alt MQ 60/60/60, ref BQ median 42 (min 32), alt none within 5bp of read end but all 3 within 30bp of a read end, alt NM 1/3/3, soft-clip 0, 3/3 distinct fragment starts, 0 duplicates/secondary, 0 supplementary. Normal: depth 66, alt=0 (0/66).\nStep 2 - Copied the extractor to VAR0060_extractor.py and extended it to add: (a) NM of the 47 ref reads as a local error baseline, (b) for each alt read, every base within +/-30bp of the target on that read with its quality, flagged against the window majority base, (c) a +/-15bp per-position minor-base scan in both tumor and normal, (d) mate positions. First pass used a naive reference_start+qpos base lookup which is wrong for reverse-strand reads and produced a nonsense ~40% minor fraction at every position; I validated orientation empirically and found this BAM stores SEQ already in reference orientation for reverse reads (un-complemented bases agree with the reference allele at 47/50 tumor and 66/66 normal reads, matching the shared extractor exactly), so no complement is applied.\nStep 3 - Corrected results: tumor target T=47/A=3 (sanity check vs shared extractor: exact match); normal T=66/66. Ref-read NM baseline: mean 0.02, 46/47 reads NM=0, max 1 - the local region is essentially error-free. Alt-read NM: 1/3/3 (mean 2.33) - alt reads carry 5-20x the local baseline mismatch load.\nStep 4 - Per-alt-read mismatch context (the decisive view): alt read 1 (start 37614525, len 60, BQ at target 11, NM 3) has THREE A-mismatches inside 4bp (37614557, 37614558, 37614561), all at base quality Q11 - a low-quality error cluster straddling the target. Alt read 3 (start 37614543, len 53, BQ 22, NM 3) has two additional A-mismatches at Q11 nearby (37614546, 37614553) plus the target. Only alt read 2 (start 37614530, len 53, BQ 22, NM 1) shows a single clean mismatch. So 2 of 3 alt reads sit inside Q11 error clusters.\nStep 5 - All 3 alt reads are short trimmed fragments (53, 53, 60bp - vs typical full-length reads elsewhere at this locus, e.g. 129-151bp), all reverse strand, all mates far upstream (37614124-376147), all with the alt base within 15-26bp of a read end. The target's Q11/11, Q22/22, Q22 base qualities should be compared to ref reads' 32-42.\nStep 6 - Window scan: apart from the 3 alt calls at 37614558, the tumor window shows only scattered single-base minors (max minor counts: 1 each at 37614546/453/557/561); normal shows isolated 1-count minors at 5 positions - routine low-level noise, no regional error hotspot, i.e. the artifact signal is concentrated in the specific poor-quality alt reads, not a misalignable repetitive region (MAPQ are all 60, no soft-clipping, no indels in the alt CIGARs).\nStep 7 - Integration. Pro-artifact: complete strand confinement (0 fwd / 3 rev, though Fisher p=0.279 is underpowered at n=3); alt BQ median 22 with one Q11 vs ref median 42; alt NM mean 2.33 vs ref read NM mean 0.02 in the same window; 2/3 alt reads carry additional Q11 A-mismatch clusters within the same 30bp window (error-prone read tails); all 3 alt reads are 53-60bp trimmed short fragments. Pro-real: 3 distinct fragment starts, no duplicates, no soft-clips, normal alt 0/66. But with only 3 alt reads, the multiple coherent artifact signatures (one clean read is not evidence of reality at this depth) outweigh; a genuine 6% VAF clone would not be expected to appear exclusively in short low-BQ reverse reads clustered next to additional Q11 errors. Verdict: technical artifact (low-quality-tail / miscall artifact in trimmed reads). p_real ~0.08, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0060",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt-read NM mean 2.33 (1/3/3) vs ref-read NM mean 0.02 (46/47 NM=0) in the same window",
+      "2 of 3 alt reads carry additional Q11 A-mismatches within +/-30bp: read1 has 3 A-mismatches at Q11 at 37614557/58/61, read3 at 37614546/53",
+      "alt base qualities 11/11, 22, 22 vs ref BQ median 42, min 32; 1/3 alt BQ<20",
+      "all 3 alt reads on reverse strand (0 forward; tumor ref reads 19F/28R) and all 53-60bp trimmed short reads",
+      "normal alt count 0/66 while tumor alt count is only 3/50 (VAF 0.06)"
+    ],
+    "justification": "Tumor shows 3 A-supporting reads among 50; normal 0/66. The 3 alt reads are unconvincing: all on the reverse strand, all short trimmed fragments (53/53/60bp), alt base BQ 11/22/22 versus ref-read BQ median 42, and NM 1/3/3 versus ref-read NM mean 0.02. Decisively, two of the three alt reads carry additional Q11 A-mismatches within the same 30bp window (read1: 37614557/58/61 all Q11; read3: 37614546/53 at Q11), i.e. the alt call sits inside low-quality error clusters at the tails of degraded reads. MQ is uniformly 60, no soft-clips, no indels, 3 distinct fragments and 0 duplicates, so this is not a mapping or duplicate artifact but a base-call/quality artifact. With only 3 alt reads and no clean high-quality corroboration, this reads as artifact.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.06,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/3",
+      "ref_strand_fwd_rev": "19/28",
+      "fisher_strand_bias_p": 0.279,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "ref_baseq_median": 42.0,
+      "ref_baseq_min": 32.0,
+      "alt_mapq_median": 60.0,
+      "alt_readend_dist_min_bp": 15.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 3.0,
+      "alt_nm_mean": 2.33,
+      "ref_nm_mean": 0.02,
+      "ref_nm_max": 1,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_read_lengths_bp": "53,53,60",
+      "alt_read1_extra_Q11_mismatches_30bp": 2,
+      "alt_read3_extra_Q11_mismatches_30bp": 2,
+      "clean_alt_reads_of_3": 1
+    }
+  }
+}

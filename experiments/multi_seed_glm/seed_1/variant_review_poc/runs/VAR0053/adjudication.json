@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unchanged to produce evidence.json at chr19:31034174 C>T. TUMOR: depth 89 (94 total incl. primary filtering), ref 84, alt 5, read-VAF 0.0562; NORMAL: depth 75, ref 73, alt 1 (VAF 0.0135). Step 2 -- Examined the tumor per-read alt table: all 5 alt reads are forward strand (alt_strand_fwd=5, alt_strand_rev=0, Fisher strand-bias p=0.00908) while ref reads split 31 fwd / 53 rev -- the alt sits exclusively in one strand population of an otherwise balanced pileup. Step 3 -- Base quality: every one of the 5 tumor alt bases has BQ exactly 11.0 (alt_baseq_lt20=5/5, min=median=max=11). That uniformity is not explained by read position: my modified-extractor copy (VAR0053_extractor.py) shows the closest ref reads at the same end-distance window (d_nearest 21-30, forward) have BQ mean 34.8 / median 42, and the ref BQ curve by end-distance bucket stays at median 42 out to <=20bp and mean 37-41 in the 21-30 bucket; only 6.7% of ref reads in that window fall under BQ20, versus 100% of alt reads. Notably, one alt read carries the alt base 24bp from its 5' end (qpos 24/61, d3=36), i.e. mid-read, yet still BQ 11 -- so the low quality is a property of these calls/reads, not a general end-of-read fall-off. Step 4 -- Alignment-quality context is clean superficially (alt MQ all 60, MQ0=0, soft-clip 0, 5/5 distinct fragment starts, 0 dups/secondary/supplementary, 0 within 5bp of end), which alone would not distinguish real from artifact. Step 5 -- I therefore extended the extractor copy to compare per-read mismatch burden (NM tag): tumor ref reads at this position have NM median 0 (80/84 reads NM=0, mean 0.07), while ALL 5 alt reads have NM 1-4 (median 2, values 4,2,2,4,1). Every alt-supporting read is a multi-mismatch, degraded molecule, whereas the ref population is pristine -- the alt reads are not a clean subpopulation carrying a point mutation, they are systematically aberrant reads. Step 6 -- Normal: 1 alt read (BQ 22, forward, NM 4, MQ 60) among 75 reads, while 0/73 normal ref reads at any quality band carry a T. The alt allele is not essentially absent (1.35%), and the normal supporting read shares the tumor alt reads' elevated NM signature. Step 7 -- Integration: low VAF (5.6%) + complete one-strand restriction (p=0.009) + all 5 alt calls at an identical pathologically low BQ of 11 despite matched-distance ref calls at BQ ~42 + every alt read carrying extra mismatches against a ref population at NM~0 + a forward-strand alt read also present in the normal. The only features favoring real are alt MQ 60, 5 distinct fragment starts and no end clustering (>20bp from ends, no soft-clips) -- and per the SOP, at only 5 alt reads the absence of further artifact signatures is not positive evidence. Verdict: TECHNICAL ARTIFACT -- a low-quality, mismatch-laden, strand-restricted read subset (with a faint echo of the same error in the normal), not a genuine somatic SNV. Confidence medium rather than high only because the alt-read count is small (5) and MQ/fragment diversity were clean.",
+  "verdict_object": {
+    "variant_id": "VAR0053",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt BQ identical and minimal in all 5 alt reads (median/min/max = 11.0, alt_baseq_lt20=5/5) vs ref BQ median 42",
+      "ref reads at matched end-distance window (21-30bp, forward) have BQ median 42 (mean 34.8) -- alt BQ 11 is not read fall-off",
+      "complete strand bias: alt 5 fwd / 0 rev, Fisher p=0.00908, vs ref 31/53",
+      "NM contrast: all 5 alt reads NM 1-4 (median 2) vs ref NM median 0 (80/84 reads NM=0)",
+      "alt also present in normal: 1/75 forward-strand read (BQ 22, NM 4)"
+    ],
+    "justification": "IGV-style read: tumor depth 89, only 5 T reads (VAF 5.6%), exclusively on the forward strand (ref splits 31/53, Fisher p=0.009). All 5 alt calls carry BQ exactly 11 while ref calls -- including reads trimmed to the same 21-30bp end-distance window -- sit at BQ ~42; the alt base is not in a general quality fall-off (one alt read is 24bp from its 5' end yet BQ 11). Every alt read carries 1-4 extra mismatches (NM median 2) against a ref population where 80/84 reads are NM=0, i.e. the alt reads are degraded/aberrant molecules, not a clean mutant subpopulation. The normal shows 1 forward-strand T (NM 4) among 75 reads. Clean MQ (60), 5 distinct fragment starts and >20bp end distance do not rescue a strand-restricted, low-quality, mismatch-laden read subset. Artifact.",
+    "key_features": {
+      "tumor_depth": 89,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0562,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_strand_bias_fisher_p": 0.00908,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20_count": 5,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_bq_median_at_enddist_21_30_fwd": 42.0,
+      "tumor_ref_bq_mean_at_enddist_21_30_fwd": 34.8,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median_max": "2.0/4.0",
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_reads_nm0_fraction": 0.952,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": "5/5",
+      "tumor_alt_duplicates_secondary_supplementary": 0,
+      "normal_depth": 75,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0135,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_baseq": 22.0,
+      "normal_alt_nm": 4.0
+    }
+  },
+  "extractor_notes": "Shared extractor run unchanged to build evidence.json. Modified copy VAR0053_extractor.py in this run directory added: (1) per-alt-read 5'/3' end assignment and cycle position (qpos/qlen); (2) ref-read BQ distribution by distance-from-nearest-end bucket, including a forward-strand ref subset restricted to the alt reads' 21-30bp end-distance window, to test whether alt BQ 11 is general read fall-off; (3) T occurrence among ref reads by quality band; (4) a one-off NM comparison of ref vs alt reads at the locus (run inline, also reported in the trace). No shared scripts were modified."
+}

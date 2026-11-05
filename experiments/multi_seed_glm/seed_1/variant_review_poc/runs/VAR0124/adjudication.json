@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr8:73953148 T>A. TUMOR: depth 41, ref 37, alt 4 (VAF 9.8%), other bases 0. NORMAL: depth 55, ref 55, alt 0. So the allele is absent from the normal at 55x - not germline/shared.\n2) Superficial red flags in the tumor alt support: 4/4 alt reads are REVERSE strand (0 forward, while 14 forward ref reads span the site; Fisher SB p=0.28 is not significant only because n=4); alt MAPQ median 50 (2 reads MQ40) vs ref uniformly MQ60; base quality of the alt base Q11 (min) in 2 of 4 reads (median 26.5) vs ref median Q42/mim Q32; alt NM median 3.0 (range 2-5) vs ref NM mean 0.08, median 0, max 1 - the alt reads carry 2-5 whole-read mismatches in a region where local reads are essentially mismatch-free.\n3) Copied the extractor to VAR0124_extractor.py and modified it (added per-read QNAME/qlen/query-position/mate-start, fragment-level distinct-QNAME counts, ref-read NM/BQ/MQ/end-dist anchors, CIGAR detail; step2_analysis.py added MD-tag mismatch mapping and read-length x strand structure; step3_analysis.py scanned every pileup row for mismatches at +2 relative to the variant slot). Findings:\n   a. All 4 alt reads are SHORT (52-54 bp; ref reads median 115 bp) and all are R2; each carries the variant base at qpos 35-37, i.e. 15-16 bp from the read end in every single read. A 4/4 reverse, 4/4 short-read, same-end-window pattern is not what independent fragments look like.\n   b. The 4 alt reads have distinct QNAMEs (4 fragments; 3 distinct starts; mates all distinct) - so not a duplicate/optical stack, and not mate-overlap double counting.\n   c. MD tags: every alt read shows the SAME 2-mismatch motif: the alt A at the variant slot PLUS a second mismatch exactly 2 bp downstream (md '...T1C...' / '36T1C14' / '35T1C14'). The two low-quality reads (Q11 variant base, MQ40) additionally share adjacent mismatches at -7/-6 bp (one also at -31) - a misalignment/degraded-sequence signature.\n   d. Decisive check: 0 of 37 tumor ref reads and 0 of 55 normal ref reads carry ANY mismatch at +2 relative to the variant slot (their rare mismatches sit at unrelated offsets, e.g. +16, -54). So the 'A + companion 2-bp mismatch' haplotype exists ONLY in the 4 alt reads.\n4) Interpretation, IGV-style: a genuine somatic T>A would be supported by reads whose only deviation is the T>A itself (with the reference's own background mismatch rate); instead the 4 supporting reads form a homogeneous motif - one strand, one read class (short R2 reads ending 15-16 bp from the variant), 2-5 mismatches each, a constant companion mismatch 2 bp away that is absent from all 92 local ref/normal reads, half the alt bases at Q11, half the reads at MQ40. That is the classic signature of a small family of misaligned or divergent-sequence reads (paralog/contamination-style), not of independent molecules carrying a real point mutation.\n   The alternative real explanation - a truly linked double SNV (T>A and a 2-bp-away change on one 10% haplotype, hence neither seen alone in 92 ref reads) - cannot be fully excluded with only 4 reads, and the absence of alt in the deep normal is consistent with a low-VAF somatic event; but every other read-quality dimension (strand homogeneity, end-window confinement, MQ40s, Q11s, inflated NM) independently undermines those reads.\n5) Weighing: the companion-mismatch exclusivity plus identical end-window/strand/read-class convergence is strongly positive evidence FOR an artifact (not merely absence of clean signatures at low count). p_real set low (~0.10), confidence medium (4-alt-count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0124",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4/4 alt reads reverse strand (0 forward; 14 forward ref reads cover the site)",
+      "all 4 alt reads share a companion mismatch 2 bp from the variant (MD ...T1C...) - present in 0/37 tumor and 0/55 normal ref reads",
+      "alt NM median 3.0 (2-5) vs ref NM median 0/max 1 - alt reads are misalignment-like",
+      "variant base sits 15-16 bp from read end in all 4 alt reads; all are 52-54 bp R2 reads (ref median 115 bp)",
+      "2/4 alt bases BQ=11 and 2/4 reads MQ=40 vs ref uniform Q42/MQ60"
+    ],
+    "justification": "Tumor alt support is only 4 reads (VAF 9.8%), normal has 0/55 alt. Those 4 reads are not independent clean evidence: all are reverse-strand short (52-54 bp) R2 reads with the variant base 15-16 bp from the read end in every read; alt MAPQ median 50 (two MQ40) vs uniformly MQ60 ref; two alt bases BQ11; and alt NM 2-5 versus ref NM median 0 (max 1). MD tags show the same motif in all four reads: the T>A plus a fixed companion mismatch 2 bp downstream, which appears in none of the 92 tumor/normal ref reads. A real SNV shows the alt as the reads' deviation; these reads carry a private 2-mismatch haplotype and strand/length/end-window convergence - the signature of misaligned or divergent-source reads, not independent fragments. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 41,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0976,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 14,
+      "ref_strand_rev": 23,
+      "strand_bias_fisher_p": 0.28023,
+      "alt_baseq_median": 26.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq_min": 40.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1.0,
+      "alt_end_dist_min_max": "15-16",
+      "alt_within_5bp_of_end": 0,
+      "alt_qlen": "52-54 (all R2)",
+      "ref_qlen_median": 115.0,
+      "alt_distinct_qnames": 4,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "companion_mismatch_2bp_in_alt_reads": "4/4",
+      "companion_mismatch_2bp_in_ref_reads": "0/37 tumor, 0/55 normal"
+    }
+  }
+}

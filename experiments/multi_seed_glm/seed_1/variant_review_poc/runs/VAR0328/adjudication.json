@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr8:137228505 C>T (tumor/normal WGS). All evidence streamed over the network via the shared extractor and a modified copy (VAR0328_extractor.py in this run dir) with network retries; features added: per-read MD tags, ref-read end-dist/NM comparison stats, +5bp and +30bp end metrics reinterpreted against the true read geometry, +/-10bp neighborhood base composition in both samples.\n\nSTEP 1 - Pileup fundamentals. Tumor: 132 primary reads, 128 C (ref), 3 T (alt, VAF 2.3%), 1 other (A, BQ27, NM1, minus strand, end_dist 2 - an independent end-of-read noise read at the same base). Normal: 61 reads, 61 C, 0 T. Mapping quality is uniformally clean (alt and ref all MQ60, no MQ0). No duplicates, secondary or supplementary reads among alt reads; 3 alt reads = 3 distinct fragment starts, all proper pairs. So no duplicate-stack or mapping explanation, but also only 3 supporting molecules.\n\nSTEP 2 - Read geometry. These are short reads (54-56bp), so the maximum possible distance of any base from the nearest read end is ~27bp; the shared extractor's alt_within_30bp_of_end=3/3 metric is therefore trivially true for every read at this locus and NOT by itself discriminating. I recomputed against ref reads: ref end_dist mean 28.0 (median 25), frac<=10 = 0.219. The alt reads' end distances are 3, 16 and 10 - two of three sit in the end-proximal tail (one just 3bp from the read end), while the ref fraction with end_dist<=5 is 0.141.\n\nSTEP 3 - Mismatch burden (decisive). Ref reads are essentially reference-perfect at this locus: in tumor, ref NM median 0, mean 0.07, only 1.6% of ref reads have NM>=2 and 0.8% NM>=3 (normal similar: mean 0.13). In contrast MD tags of the alt reads: read1 '52C3' (1 mismatch = the variant itself, BQ37), read2 '38C4A0C10', read3 '10C4A0C1C35'. Reads 2 and 3 each carry, besides the variant, mismatches at variant+5 (ref A, read T) and variant+6 (ref C, read T) - two CONSECUTIVE non-reference bases 5-6bp downstream, plus a further mismatch at +8 on read 3. Two independent fragments sharing the same 2-3 adjacent non-reference bases within an 8bp window, at a site where 128 ref reads show NM~0, is a localized damage/misalignment tract, not a coherent germline or subclonal haplotype (a real such haplotype would imply three additional ~1.5%-VAF somatic SNVs within 6bp of each other, with no counterpart anywhere in the genome, and 128 ref reads matching the reference across the same tract).\n\nSTEP 4 - Neighborhood confirms a local error hotspot. Base composition across 137228497-137228513 shows the reference is A A C T T T T T [C] T T T G A C A C - the candidate C is embedded between a 5bp and a 3bp poly-T run, a classic slippage/error-prone context. In tumor, the flanking positions carry sporadic single-read errors that normal does not have: +5 (137228510) 2T+1C of ~125 reads, +6 (137228511) 2T of ~123, +8 (137228513) 1T of ~122; tumor also has isolated C errors at 137228498 and 137228501. The normal is essentially clean across the same window (single A at 511). So the tumor sample has a ~1% isolated-error background along this tract, and the variant site additionally shows an independent A-read noise read. Against this background, 3/132 T reads is at most slightly above the local single-strand error rate.\n\nSTEP 5 - Strand and quality. All 3 alt reads are forward strand (3/0) while ref reads are 71F/57R; Fisher p=0.257 so strand bias alone is weak at n=3, but with 55bp reads the mates (starting 137228762-137228841) do not cover the locus, so no overlapping-pair confirmation is possible and all support comes from one read class of one strand. Alt base qualities are 37, 22, 22 (median 22) versus ref median 42 with min 22 - two of three alt bases sit at 22, at the bottom of the pileup's quality distribution.\n\nSTEP 6 - Integration. Points toward real: 3 distinct fragments, MQ60 throughout, absent in normal (0/61), one alt read is otherwise clean (NM1, BQ37). Points toward artifact: complete forward-strand-only support on a locus where the mate cannot confirm; alt BQ median 22 (2/3 reads) far below ref 42; end-proximal pattern (one read 3bp from end, 2/3 in the lowest end-dist quintile-ish band vs ref mean 28); and above all the shared adjacent mismatch cluster (+5 A>T, +6 C>T, +8) on 2/3 alt reads in a sample where ref reads have NM median 0, in a poly-T tract that also carries tumor-only single-read errors at +5/+6/+8. Per the brief, at 3 alt reads absence of artifact signatures would not be evidence of a real variant - and here artifact signatures are actively present on two-thirds of the supporting reads. Effective clean support is a single end-proximal read on one strand. Verdict: technical artifact (localized damage/context/strand error), p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0328",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt reads 3/132 (VAF 2.3%), all forward strand 3/0 vs ref 71F/57R, with mates unable to cover the locus (55bp reads)",
+      "2/3 alt reads share adjacent mismatches at variant+5 (A>T) and +6 (C>T): MD 38C4A0C10 and 10C4A0C1C35, while 128 ref reads have NM median 0 (only 1.6% NM>=2)",
+      "alt BQ per read 37/22/22 vs ref median 42; one alt base sits 3bp from the read end, alt end_dist 3/16/10 vs ref mean 28",
+      "reference context TTTTT[C]TTT: candidate C embedded between poly-T runs; tumor-only single-read background errors at +5 (2T+1C/125), +6 (2T/123), +8 (1T/122) whereas normal is clean (0/61 alt, 1 minor flanking read)",
+      "counters considered but insufficient: 3 distinct fragment starts, all MQ60, no dups/sec/supp, 0/61 in normal"
+    ],
+    "justification": "Tumor shows 3 T reads / 132 (VAF 2.3%), normal 0/61, MQ60 and 3 distinct fragments - modestly real-compatible. Against it: support is exclusively forward-strand (3/0 vs ref 71F/57R) on 55bp reads whose mates cannot cover the locus; alt BQ is 37/22/22 vs ref median 42; one alt base is 3bp from the read end. Decisively, 2 of 3 alt reads (MD 38C4A0C10, 10C4A0C1C35) carry a shared adjacent mismatch cluster at +5 (A>T) and +6 (C>T), +8 on one, in a tract where 128 ref reads have NM median 0 and the reference is TTTTT[C]TTT poly-T. Neighboring positions carry tumor-only single-read errors at +5/+6/+8. This is a localized damage/context artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 132,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0229,
+      "normal_depth": 61,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "71/57",
+      "strand_fisher_p": 0.25696,
+      "alt_bq_per_read": [37, 22, 22],
+      "ref_bq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_end_dist_per_read": [3, 16, 10],
+      "ref_end_dist_mean": 28.04,
+      "ref_end_dist_frac_le10": 0.219,
+      "alt_nm_per_read": [1, 3, 4],
+      "ref_nm_median": 0,
+      "ref_nm_mean": 0.07,
+      "ref_frac_nm_ge2": 0.016,
+      "alt_reads_with_shared_plus5_plus6_mismatch_cluster": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "read_length_bp": "54-56",
+      "reference_context_137228497_137228513": "AACTTTTT[C]TTTGACAC",
+      "tumor_flank_error_reads_pos_510": "2T+1C of 125",
+      "tumor_flank_error_reads_pos_511": "2T of 123",
+      "tumor_flank_error_reads_pos_513": "1T of 122",
+      "other_base_read_at_locus": "A, BQ27, NM1, minus strand, end_dist 2"
+    }
+  }
+}

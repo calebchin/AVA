@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim on chr14:85048685 G>A. TUMOR: depth 170, ref 167, alt 3, read-VAF 0.0176, alt strand 0 fwd / 3 rev (Fisher SB p=0.102), alt BQ median 27 / min 22 (ref median 42), alt MAPQ all 60, MQ0=0, alt end-distances 12/15/17bp (0 within 5bp, 3/3 within the 30bp SOP margin), alt NM median 2 / max 4, softclip 0, 3 distinct fragment starts, 0 dup/secondary/supplementary. NORMAL: depth 75, ref 75, alt 0, VAF 0.0. STEP 2 -- Copied the extractor to VAR0334_extractor.py and extended it to (a) compute the ref-read NM baseline, (b) walk each alt read's CIGAR across a +/-25bp window against the read-derived consensus and report its other-mismatch positions, (c) print the +/-10bp consensus context, and (d) give each alt read's fractional cycle position. Changes documented in the copy's docstring; the shared script was not touched. STEP 3 -- Custom scan results. Tumor ref reads are extremely clean: NM median 0, mean 0.10, 98.2% with NM<=1 (n=167). The 3 alt reads carry NM 1/2/4 (median 2), i.e. they sit well outside the local error background. Walking the window, ALL 3 alt reads are additionally discordant at 85048684, immediately adjacent to the candidate (1bp away); read 1 also mismatches at 85048675/85048679/85048683 and read 3 at 85048679. So the alt base sits inside a sub-10bp local error cluster on every supporting read -- the classic IGV 'mismatch cluster misread' pattern, not an isolated clean allele. STEP 4 -- Context. The +/-10bp consensus reads ...ATAAAGAAAT|G|AAAAACTTTT...: the candidate G is followed by a 5-bp poly-A run (G AAAAA CT). G>A at the head of a homopolymer/poly-A tract is a well-known error-prone context, and reads 1/2 have their alt base at fractional cycle 0.754/0.782 (near the 3' end in read coordinates). STEP 5 -- Cross-sample. Normal is 0/75 alt; a germline het would give ~37 alt reads (P=2^-75), so germline/shared is excluded -- what remains is either a very-low-VAF somatic event or a technical error. STEP 6 -- Weigh. Favoring real: MQ60 with no softclips or duplicates, 3 distinct fragment starts, alt in normal 0. Favoring artifact: 3/3 alt reads on reverse strand only (ref 90/77 split, p=0.102); all 3 alt bases low BQ (22-32, median 27 vs ref 42); 3/3 within the 30bp end margin (12-17bp); NM median 2 vs ref median 0 with 3/3 alt reads carrying extra mismatches within 5-6bp of the site; poly-A context. With only 3 supporting reads, no individual signature is fatal, but five independent artifact-direction signals converge and zero features besides MQ/fragment-independence point to a genuine event. STEP 7 -- Verdict: technical artifact (strand-biased, locally clustered sequencing errors in a poly-A context), p_real ~0.08, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0334",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 3/170 (VAF 0.0176), all 3 on reverse strand, 0 fwd (ref 90/77 fwd/rev, Fisher p=0.102)",
+      "3/3 alt reads carry extra mismatches within 5-6bp of the site (85048684 discordant in 3/3) while 98.2% of 167 ref reads have NM<=1 (alt NM median 2 vs ref median 0)",
+      "context is a poly-A tract: consensus ATAAAGAAAT|G|AAAAACTTTT, i.e. G followed by 5 A's",
+      "alt base quality median 27, min 22 vs ref median 42; 3/3 alt reads 12-17bp from the nearer read end (within the 30bp SOP margin)",
+      "normal alt 0/75 (germline excluded); tumor alt reads are 3 distinct fragment starts, all MQ60, no softclips/dups"
+    ],
+    "justification": "The only support is 3/170 reads (VAF 0.0176), all reverse strand (ref 90/77, p=0.102) with low alt BQ (median 27, min 22 vs ref 42) and 3/3 within the 30bp end margin. My custom window scan shows all 3 alt reads are additionally discordant at 85048684, 1bp from the candidate, with NM median 2 vs a ref background of 98.2% reads at NM<=1 -- the alt base sits inside a local mismatch cluster. The context is a poly-A run (G followed by AAAAA), a known error-prone tract. Normal is 0/75, excluding germline; but three clean-looking MQ60 reads is weak evidence, and every base-call/alignment signal points artifact. Verdict: technical artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 170,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0176,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.10213,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 22.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_end_dist_minmax_bp": [
+        12.0,
+        17.0
+      ],
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_frac_le1": 0.982,
+      "alt_reads_with_extra_mm_within_5bp": 3,
+      "alt_reads_discordant_at_85048684": 3,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "polyA_context_alt_followed_by": "AAAAACT",
+      "normal_depth": 75,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

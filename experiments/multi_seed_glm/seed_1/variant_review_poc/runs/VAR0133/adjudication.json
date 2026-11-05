@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr4:57138110 G>T. Tumor depth 63, ref 56, alt 7 (VAF 11.1%); normal depth 56, alt 0. Step 2 - Checked the classic artifact signatures one by one on the 7 alt reads. (a) Strand balance: 3 forward / 4 reverse, Fisher SB p = 1.0 -- no strand bias, and the 56 ref reads are likewise balanced (26F/30R), so the locus itself is not strand-skewed. (b) Base quality: all 7 alt bases are BQ 42 (median/min/max all 42, zero BQ<20); ref bases median 42 -- the alt bases are as confident as the reference bases. (c) Mapping quality: all 7 alt reads MAPQ 60, zero MQ0, zero MAPQ<20; ref reads median 60 (one low-MAPQ ref read, MAPQ 14, but it is not an alt read). (d) Position within read: no alt base within 5 bp of a read end (0/7); distance to nearest end ranges 15-42 bp (mean 24.6). 5/7 fall within 30 bp of an end, but the minimum is 15 bp, well clear of the end-effect zone where polymerase/aligner errors cluster. (e) Alignment burden: every alt read has NM = 1 exactly -- i.e. its lone mismatch IS the variant base; zero soft-clipped bases on all 7; 0 duplicates, 0 secondary/supplementary, 7/7 proper pairs. (f) Fragment support: 7 distinct fragment start positions out of 7 alt reads (frac 1.0), start positions spread from 57138060 to 57138093 -- this is independent-molecule support, not a PCR duplicate stack or optical family. Step 3 - Normal sample: 0/56 reads carry the T at this site (56 ref, 0 alt, 0 other, 0 del/skip), with comparable depth (56) and balanced strands -- the allele is absent from the matched germline, ruling out a germline SNP or contamination-like shared signal. Step 4 - Custom context check (see VAR0133_extractor.py / context_check.py modifications below): I scanned all primary reads +/-60 bp around the locus in both samples and tabulated every aligned column. There are NO columns other than the candidate position itself containing non-consensus bases in either tumor or normal, and per-read NM distributions are smooth background (tumor ref-read NM median 0.62, max 3; alt reads all exactly 1). So the 7 alt reads do not sit inside a local misalignment/multi-mismatch region, their single mismatch is just the variant, and there is no neighboring variant or recurrent-error hotspot that could explain the T signal. Step 5 - Integration. Every artifact signature is negative: no strand bias (p=1.0), perfect base quality (42 on all 7), perfect mapping quality (60 on all 7), no end clustering at the 5 bp scale (0/7), minimal NM burden (all exactly 1 = the variant only), no soft-clips, no duplicates, and maximal fragment independence (7/7 distinct starts). The allele is completely absent in the normal at similar depth. The only caution is scale: 7 alt reads is a modest count and the VAF (~11%) implies a subclonal or low-purity clone, and 5/7 alt bases fall within 30 bp of a read end (though never within 15 bp). At this alt count an absence of artifact signatures is weaker affirmative evidence than the same pattern at 30+ reads, so I stop short of high confidence. Nevertheless there is no positive evidence of any artifact mechanism, the support is molecularly independent, and the matched normal is clean -- I judge this a real somatic SNV. Note on extractor modification: I copied the shared script to VAR0133_extractor.py (unmodified for the main run) and additionally wrote context_check.py in my directory, a small pysam scan that (i) recomputes per-read NM separately for ref-bearing vs alt-bearing reads and (ii) enumerates every aligned column within +/-60 bp of the locus in both samples to detect neighboring variant/error columns; the shared script was not modified in place.",
+  "verdict_object": {
+    "variant_id": "VAR0133",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt supported by 7 reads on both strands (3 fwd / 4 rev), strand-bias Fisher p = 1.0",
+      "all 7 alt bases at BQ 42 with 0 reads BQ<20; all 7 alt reads at MAPQ 60 with 0 MQ0",
+      "7/7 alt reads from distinct fragment start positions with 0 duplicates",
+      "all alt reads NM = 1 (single mismatch is the variant itself) and 0 soft-clipped bases",
+      "normal: 0/56 reads carry the alt at matched depth 56"
+    ],
+    "justification": "The 7 tumor alt reads show no artifact signature: balanced across strands (3 fwd/4 rev, SB p=1.0), perfect base quality (all BQ 42), perfect MAPQ 60, zero MQ0, no alt base within 5 bp of a read end (min end distance 15 bp), NM exactly 1 on every alt read (the lone mismatch is the variant), no soft clips, no duplicates, and 7 distinct fragment starts among 7 alt reads -- independent molecules, not a duplicate stack. The allele is absent from the matched normal (0/56 at depth 56), excluding germline or shared signal. My custom +/-60 bp column scan found no neighboring variant or error hotspot in either sample, so the alt reads are not riding a local misalignment. At VAF 11% with only 7 alt reads, absence of artifact signatures is only moderately strong affirmative evidence, hence medium confidence; but every mechanism I checked is negative. Judged real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1111,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_end_dist_min": 15.0,
+      "tumor_alt_frac_near_end_30": 0.714,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "context_60bp_other_variant_columns_tumor": 0,
+      "context_60bp_other_variant_columns_normal": 0,
+      "tumor_ref_read_nm_mean": 0.62
+    }
+  }
+}

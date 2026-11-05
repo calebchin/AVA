@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr5:31087592 A>C. Tumor: depth 71, ref 61 / alt 9 (VAF 0.129), alt strand F/R = 9/0 (Fisher SBp=0.0). Normal: depth 27, ref 24 / alt 3 (VAF 0.111), alt strand F/R = 3/0 (SBp=0.019). Immediate red flags: absolute strand bias in BOTH samples and the alt allele present in the normal.\n\nStep 2 - Inspected the per-alt-read tables. Tumor alt reads: 3/9 have BQ=7; NM 3-7 (median 5); 4/9 softclipped (5-14bp); two alt reads carry insertion CIGARs (53M with 1I on the normal side, 17M1I24M12S / 39M14S in tumor). Tumor ref reads: NM median 0, max 4; BQ median 37. So every alt-supporting read is a poorly aligning, high-mismatch, end-of-read read, while matching-ref reads are clean.\n\nStep 3 - Ran a modified private copy (VAR0165_extractor.py) to add: (a) ref-side end-distance baseline - ref reads end_dist median 15, range 0-69, so the locus is not uniformly end-of-read for ref reads but IS for every alt read (end_dist 7-26, 9/9 within 30bp of an end; normal alt 9-25, 3/3); (b) R1/R2 and full CIGAR per alt read; (c) a +/-10bp window of forward-strand-only base counts to test strand-specific noise. The window shows the locus sits inside a C-rich stretch (forward reads read C at almost every offset -10..-1 and +1..+4) - i.e. the reference is C-runs flanking a lone A, a classic misalignment/error-prone context - and background forward-strand errors are visible at neighboring offsets in tumor (e.g. 9 A-errors among fwd reads at -4, 11 at +4, 6 T-errors at -9) and normal (2 A-errors at -4, 1 at +4, 2 T-errors at -9).\n\nStep 4 - The decisive calculation: within forward-strand reads only, the alt fraction is 0.474 in tumor (9/19) and 0.375 in normal (3/8). A true somatic SNV at VAF 0.129 across 71 reads cannot be present in ~half of forward reads, and the 'same signal' at a similar rate in the matched normal (3/27) eliminates a somatic call - this is a strand-specific forward-read sequencing error in a C-homopolymer context, near read ends, expressed in low-quality (BQ=7), indel-laden, high-NM (3-7) reads. Reverse-strand coverage is deep (53 tumor / 19 normal ref reads) and shows zero alt support.\n\nStep 5 - Integrated against the real-somatic checklist: distinct fragment starts are fine (9/9, 3/3; no duplicate stacks) and MAPQ is >=40, but the features that would establish a real variant - both-strand support, clean alt reads, absence in normal - all fail. Verdict: ARTIFACT (strand-/context-specific sequencing error present in both samples). p_real ~0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0165",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt strand F/R = 9/0 vs ref 10/51 (Fisher SBp=0.0); normal alt F/R = 3/0",
+      "forward-strand-only alt fraction: tumor 0.474 (9/19) and normal 0.375 (3/8) - same signal in normal",
+      "normal alt reads all BQ=7 (3/3); tumor alt 3/9 at BQ=7",
+      "tumor alt NM 3-7 (median 5) vs ref NM median 0 / max 4; alt CIGARs include 1I insertions and 4/9 softclipped",
+      "tumor alt end_dist 7-26 so 9/9 within 30bp of read end (ref reads: 49/62, median 15, max 69)"
+    ],
+    "justification": "The alt allele appears only on forward-strand reads (tumor 9/0, normal 3/0; SB p=0.0) and at a near-identical forward-read error rate in both samples (0.474 tumor vs 0.375 normal of forward reads). Ref reads are clean (NM median 0, BQ median 37) while every alt read is degraded: NM 3-7 (tumor) / 4-6 (normal), BQ=7 for 3/9 tumor and 3/3 normal alt reads, softclips and insertion CIGARs, and 9/9 tumor alt reads within 30bp of a read end. The forward-strand window shows the locus sits in a C-run flanking a lone A with background forward-read errors at neighboring offsets in both samples. This is a strand-specific, context-driven sequencing/misalignment error present in the normal: no somatic call.",
+    "key_features": {
+      "tumor_depth": 71,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1286,
+      "normal_depth": 27,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.1111,
+      "tumor_alt_strand_fwd_rev": "9/0",
+      "tumor_ref_strand_fwd_rev": "10/51",
+      "normal_alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p_tumor": 0.0,
+      "strand_bias_fisher_p_normal": 0.01915,
+      "tumor_fwd_read_alt_frac": 0.474,
+      "normal_fwd_read_alt_frac": 0.375,
+      "tumor_alt_bq_median": 22.0,
+      "tumor_alt_bq_min": 7.0,
+      "normal_alt_bq_all": 7.0,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclipped_reads": 4,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_ref_frac_within_30bp_of_end": 0.79,
+      "tumor_alt_mapq_min": 40,
+      "tumor_alt_distinct_fragment_starts": 9,
+      "normal_alt_distinct_fragment_starts": 3,
+      "tumor_alt_reads_with_indel_cigar": 2,
+      "normal_alt_reads_with_indel_cigar": 2
+    }
+  }
+}

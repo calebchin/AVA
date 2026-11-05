@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Run: candidate chr6:155025114 C>T (GRCh38, 1-based). Step 1: ran the shared extractor unmodified via venv python; output saved to evidence.json. Tumor depth 58, C 53 / T 5 / other 0 (VAF 0.086); normal depth 51, T 0 (0.00). Step 2: read-level quality of the 5 alt reads: base quality all exactly 42 (no BQ<20), mapping quality all exactly 60 (no MQ0/MQ<20), zero soft-clips, zero duplicate/secondary/supplementary flags, all proper pairs. Step 3: position-in-read: no alt base within 5bp of a read end; distances 22/43/57/66/61 (1 read within 30bp); no end-clustering. Step 4: fragment independence: 4 distinct fragment starts of 5 reads (155025022, 155025036, 155025044, 155025053); the two reads at 155025044 are opposite strands with different mates (155025465 vs 155024813), so they are distinct molecules, not a duplicate stack. Step 5: strand: 1 forward / 4 reverse; Fisher strand-bias p = 0.15, not significant (weak skew only). Step 6 (custom copy VAR0125_extractor.py + extra scripts custom_view.py, context_scan.py, altread_profile.py via bam_access open_tumor/open_normal): I computed (a) NM of ref vs alt reads, (b) a +/-10bp base-by-base window in both samples, (c) all minor alleles within +/-30bp, (d) per-read mismatch/CIGAR profiles. Derived findings: tumor ref reads NM median 1, max 2; the 5 alt reads carry NM 2/3/4/4/4. Window at rel 0: tumor 53 C / 5 T / 0 other; normal 51 C / 0 T. Minor-allele scan across +/-30bp finds in the TUMOR only two subclonal alleles, rel -1 (G>T, 5/58) and rel 0 (C>T, 5/58), and they are carried by the exact same 5 reads; the NORMAL shows nothing at either position (0/51 and 0/51) and only scattered singletons elsewhere. Per-read CIGARs are pure M (115/122/128/137/151M): no indels, no shifts, no soft-clip. Step 7 (artifact hypotheses): (i) end-damage/error: impossible at BQ42 coordinated on 5 independent molecules with a phased second change; (ii) misalignment/shift: ref context ...T,G,C,C... -> alt reads TTC at rel -1/0 with all other bases matching reference over +/-30bp and no indel - a 1bp slip would cascade mismatches, which are absent; NM 2-4 vs ref reads' 1-2 is fully explained by the two true changes plus incidental others; (iii) paralog/mis-mapped read: NM would be high and pervasive, not 2-4 confined to two adjacent positions; also the normal has 51x coverage over this exact sequence with zero alt, so a reproducible mapping artifact would show there; (iv) a lone MQ0 improper-pair read with local insertions and a mate on another chromosome region exists nearby but was NOT counted in the pileup support (alt=5 is all-MQ60) and is excluded as expected noise; (v) germline: excluded, 0/59 normal reads at rel -1 and 0/51 at rel 0. Step 8 (integration): the candidate is a C>T at rel 0 that arrives together with a phased G>T at rel -1 on the same molecules, i.e. a tumor-specific GC->TT dinucleotide change. Every classic artifact axis (base quality, mapping quality, strand balance, end clustering, mismatch/soft-clip burden, duplicate stacking, normal presence) is negative, and the synchronized adjacent change is itself strong read-level evidence against any error process. Remaining doubt is only the small alt count (5 fragments, VAF 8.6%), which limits how much absence-of-artifact-signatures can be trusted, but the positive phased-haplotype evidence is not a null signal. Verdict: real somatic SNV, p_real 0.9, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0125",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/51 (vaf 0.00) at both rel 0 and rel -1",
+      "alt reads: 5/5 base-q 42, 5/5 map-q 60, 0 MQ0, 0 softclip, 0 dup",
+      "all 5 alt reads carry phased G>T at rel -1 AND C>T at rel 0, no other mismatches within +/-30bp",
+      "4 distinct fragment starts of 5 alt reads; 0 within 5bp of read end",
+      "strand 1 fwd / 4 rev, Fisher p=0.15 (not significant)"
+    ],
+    "justification": "Tumor: 53 ref / 5 alt (VAF 0.086) of depth 58; normal: 0/51. The 5 alt reads are maximally clean: base quality 42, map quality 60, no soft-clip, no duplicates, no end clustering (min end distance 22bp), 4-5 independent fragments, mild strand skew 1F/4R with p=0.15. Decisively, a +/-30bp minor-allele scan shows the same 5 reads also carry a phased G>T at rel -1 (ref context G,C,C -> T,T,C) with no other mismatches and pure-M CIGARs (115-151M): a coordinated two-base change with real NM 2-4 (ref reads 1-2) rather than a misalignment signature, and zero support in the normal, which rules out germline and reproducible mapping error. Verdict: real tumor-specific dinucleotide change; only residual doubt is the small alt count (5 fragments).",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0862,
+      "normal_depth": 51,
+      "normal_alt": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.1545,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_end_dist_min": 22,
+      "alt_nm_median": 4.0,
+      "tumor_ref_nm_median": 1,
+      "phased_neighbor_change": "G>T at rel -1 on same 5 reads (5/58 tumor, 0/59 normal)",
+      "normal_alt_at_rel_minus1": 0
+    }
+  }
+}

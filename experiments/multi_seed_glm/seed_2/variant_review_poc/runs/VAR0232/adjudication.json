@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as given (chr12:16734413 A>G). TUMOR: depth 46, ref 40, alt 6 (VAF 13.0%); NORMAL: depth 28, ref 25, alt 3 (VAF 10.7%). The alt allele is therefore present in the matched normal at ~11% VAF, which alone argues against a somatic-only event.\n\nStep 2: Strand composition. In the TUMOR all 6 alt reads are on the reverse strand (0 forward) against a balanced ref pileup (21 fwd / 19 rev); Fisher strand-bias p=0.0247. In the NORMAL, all 3 alt reads are also reverse strand (0 forward), p=0.0504. A perfect, concordant reverse-only pattern in both samples is a classic strand-specific sequencing/ch Chemistry artifact signature and is also consistent with a small in-phase germline/subclonal shared signal.\n\nStep 3: Read-quality profile of alt reads. Alt base quality is degraded (tumor median 27, min 7, with 2 of 6 reads at BQ 7; normal median 22, min 7). Alt MAPQ is uniformly 37-40 while the ref reads at the same locus have median MAPQ 60 (alt reads all below the local norm). Every single alt read carries at least one additional mismatch (tumor NM min=1, median 1; normal NM median 3, max 4) - no alt read is cleanly aligned.\n\nStep 4: Position in read. Alt bases are not within 5 bp of a read end in any sample (nearEnd 0/6 tumor, 0/3 normal) which weakens a pure end-error explanation, but they are all within 30 bp of an end (6/6, 3/3).\n\nStep 5: Fragment independence (custom script VAR0232_extractor.py). Counting distinct query names rather than pileup reads, the 6-7 tumor alt reads come from 7 distinct fragments (one read is a flagged duplicate; mates map elsewhere and do not overlap the site), and the normal's 3 alt reads come from 3 fragments. So there is real fragment diversity (~7 independent fragments in tumor + 3 in normal); this is not a single-fragment PCR stack. However, at such low fragment counts the absence of a duplicated-stack signature is not positive evidence of a real variant.\n\nStep 6: Soft clipping on alt reads: 3/6 tumor alt reads carry 11-19 bp of soft clip and 2/3 normal alt reads do likewise, indicating alt-carrying reads are enriched in poorly aligned ends.\n\nStep 7: Local sequence context (custom script VAR0232_context.py, reconstructed from 23 forward-strand tumor reads across +/-40 bp): G G G A A T G T C A C A C A C T G G G G C C T G T C G T G G G G T G G G G G G A A G G G G G A G G G A T A G C A T T A G G A G A T A T A C A T C A T G T A A A T G. The candidate reference A sits at offset 0 with G at offsets -2 through +7 around it: an A embedded inside a long G-rich run (offsets -6..+16 are almost entirely G). A-to-G errors isolated to one strand inside G/C-rich homopolymer-like tracts are a well-known chemistry/artifact pattern.\n\nStep 8: Integration. The candidate is a 13% VAF signal, but that signal (i) is also present at ~11% in the matched normal, (ii) shows perfect reverse-strand-only support in both samples, (iii) has degraded base quality on the alt base in both samples (BQ 7,7 tumor / BQ 7 normal), (iv) carries extra mismatches on every alt read, (v) has uniformly reduced MAPQ on alt reads, and (vi) sits in an error-prone G-rich context. IGV-style read-level reasoning: this is a systematic strand/context-specific sequencing artifact, not a real somatic SNV. Even though the alt reads come from many independent fragments and are not simply end-clipped, the joint pattern (shared with normal, mono-directional, low-BQ, low-MAPQ, mismatched reads, G-rich context) is overwhelming against somatic truth.\n\nVerdict: artifact. p_real = 0.04, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0232",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "alt present in normal: 3/28 reads, VAF 10.7%",
+      "perfect strand bias: tumor alt 0 fwd / 6 rev, normal alt 0 fwd / 3 rev",
+      "every alt read carries extra mismatches: tumor NM min 1, normal NM median 3",
+      "alt MAPQ uniformly 37-40 vs ref median MAPQ 60",
+      "ref context: A embedded in G-rich run (offsets -2..+7 all G on 23 fwd reads)"
+    ],
+    "justification": "The alt is not tumor-specific: 3/28 normal reads (VAF 10.7%) carry the same A>G. All 9 shared alt reads are reverse-strand (0 forward) - a systematic, strand-specific signal where ref reads split 21f/19r. Alt bases are low quality (tumor median 27, min 7, two at BQ 7); alt reads align poorly: MAPQ 37-40 vs ref median 60, every alt read has >=1 extra mismatch, 3/6 tumor alt reads soft-clipped 11-19 bp. Seven distinct tumor fragments mean it is not a duplicate stack; no alt base is within 5 bp of a read end - the only mitigating signs. Reconstructed context puts the A in a G-rich tract (G at offsets -2..+7), a known strand-dependent error motif. Verdict: shared strand/context-specific artifact.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_reads": 6,
+      "tumor_alt_vaf": 0.1304,
+      "tumor_alt_fwd_rev": "0/6",
+      "tumor_strand_bias_p": 0.0247,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_baseq_lt20_count": 2,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_min": 1,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_distinct_fragments": 7,
+      "tumor_alt_within_5bp_end": 0,
+      "tumor_alt_within_30bp_end": 6,
+      "tumor_alt_mapq0": 0,
+      "normal_depth": 28,
+      "normal_alt_reads": 3,
+      "normal_alt_vaf": 0.1071,
+      "normal_alt_fwd_rev": "0/3",
+      "normal_strand_bias_p": 0.05037,
+      "normal_alt_baseq_median": 22.0,
+      "normal_alt_nm_median": 3.0,
+      "normal_alt_distinct_fragments": 3,
+      "local_ref_context_pm40bp": "GGGAATGTCACACACTGGGGCCTGTCGTGGGGTGGGGGGAAGGGGGAGGGATAGCATTAGGAGATATACATCATGTAAATG",
+      "alt_reads_in_Grich_context": true
+    }
+  }
+}

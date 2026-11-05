@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor exactly as specified for chr14:99883204 G>T and saved evidence.json. Tumor: 66 primary reads, 62 REF / 4 ALT / 0 other (VAF 0.0606); normal: 37 primary reads, 0 ALT. Step 2: The tumor-only signal with 0 alt reads in the matched normal passes the first screen, so I then asked whether the 4 alt reads themselves look clean. Step 3: I copied the shared extractor to VAR0247_extractor.py and wrote an additional script (VAR0247_extra_features.py, run with python -I) that adds features the shared tool does not compute: (a) NM background of ref reads at the site, (b) per-alt-read mate/read-number info and cycle position, (c) mismatches of each alt read against a tumor-ref consensus within +/-30bp of the locus, (d) neighborhood non-ref halo counts, (e) local consensus context. Changes noted here: new consensus-window mismatch scan, NM background comparison, mate/cycle fields, window halo; no labels or external data touched. Step 4: Background check. The 62 ref reads are clean: NM distribution 45x0, 14x1, 1x2, 2x4 (median 0; only 3.2% have NM>=3). The 4 alt reads have NM 3, 3, 4, 5 -- every alt read carries 3-5 extra mismatches; Fisher exact 4/4 vs 2/62 gives p=2.1e-05. This alone is decisive: a true somatic SNV's supporting reads are otherwise indistinguishable from ref reads at the same locus. Step 5: The mismatches on the alt reads are clustered and include additional G>T transversions: read starting 99883165 has C>T at 99883195/99883196 plus the candidate; read at 99883166 has G>T at 99883205 and C>T at 99883207; read at 99883182 (BQ 11) has G>T-adjacent A>G A>G at 99883205/06 and T>A T>A at 99883214/15; read at 99883189 has G>T G>T at 99883205/06 and A>C at 99883228. Different reads show different observed bases at the same neighboring positions (T vs A at 99883205/06), so this is a random-error/lesion signature, not a coherent divergent haplotype. Multiple G>T matches on the same reads that support a G>T candidate is the classic guanine-damage (oxidation/8-oxoG) artifact pattern. Step 6: Configuration of the alt reads: all 4 are forward-strand read2 mates (ref reads balanced 32 fwd / 30 rev; Fisher p=0.12 -- suggestive at n=4 but not significant alone), BQ median 29.5 vs ref median 42 with one alt BQ=11 and one 22, and all 4 bases sit 14-28bp from a read end (0 within 5bp; 4/4 within the 30bp SOP window). MQ is uniformly 60, no MQ0, no soft clips, no indels within 10bp, 4 distinct fragment starts, 0 duplicates -- so the usual mapping/duplicate artifact mechanisms are absent; the lesion/error signature is what remains. Step 7: The +/-60bp halo shows no elevated non-ref rate in the aggregate pileup (0-3 non-ref out of ~60 per position), confirming the errors are confined to these 4 particular reads rather than being a site-wide phenomenon. Step 8: Integration. Points for real: tumor-only presence (0/37 normal), 4 distinct fragment starts, MQ 60, not at read ends. Points for artifact: 4/4 alt reads carry 3-5 extra mismatches (p=2.1e-05), extra transversions including more G>T on the same reads, complete strand/one-read-mate confinement (0/4 reverse), depressed alt BQ (median 29.5, min 11), and a very low VAF of 6%. Per the task's warning, at only 4 alt reads absence of one artifact type is weak reassurance; here the positive error signature is present. Verdict: artifact, p_real=0.10, medium confidence (small n=4 keeps me from calling it high confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0247",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "NM>=3 in 4/4 alt reads vs 2/62 ref reads (Fisher p=2.1e-05)",
+      "3 additional G>T transversions on the same alt reads (99883205/99883206/99883207 context)",
+      "alt strand 4 fwd/0 rev vs ref 32/30; all 4 alt reads are read2 mates",
+      "alt BQ median 29.5 (min 11, one BQ<20) vs ref median 42",
+      "tumor VAF 6.1% (4/66) with normal 0/37"
+    ],
+    "justification": "Tumor-only screen passes: 4/66 alt reads (VAF 6.1%), 0/37 in normal. But the 4 alt reads are dirty: all have NM 3-5 while the 62 ref reads are mostly NM 0-1 (median 0, 3.2% NM>=3; Fisher p=2.1e-05), and they carry clustered extra mismatches including three more G>T transversions (99883205/06/07) plus mixed T/A substitutions at identical neighbor positions -- a random lesion/error (guanine-damage type) signature, not a coherent haplotype. All 4 are forward-strand read2s vs balanced ref (32/30), BQ median 29.5 with min 11, and bases sit 14-28bp from read ends. MQ 60, no dups/clips and 4 distinct starts only partly offset this. Reads supporting a true SNV would otherwise look like ref reads; these do not. Artifact, p_real=0.10.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 37,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "32/30",
+      "fisher_strand_p": 0.1198,
+      "alt_baseq_median": 29.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 3.5,
+      "ref_nm_median": 0.0,
+      "ref_frac_nm_ge3": 0.032,
+      "fisher_nm_ge3_alt_vs_ref_p": 2.1e-05,
+      "extra_G_to_T_mismatches_on_alt_reads": 3,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_softclip": 0,
+      "indels_within_10bp_on_alt_reads": 0
+    }
+  }
+}

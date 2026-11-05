@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor on chr12:3563112 T>A. Tumor: depth 47, ref 44, alt 3 (read VAF 0.064), other 0. Normal: depth 34, alt 0 (1 'other'). So the alternate allele is absent from the normal at 34x - no germline/shared signal. 2) Tumor alt-read properties: all 3 alt reads on the FORWARD strand (3 fwd / 0 rev), Fisher strand-bias p=0.082 (weak-moderate, but 3/0 at n=3 is still a red flag). Alt base qualities: median 11, two of three reads at BQ=11 and only one at BQ=42; ref reads sit at median 42. 3) End position: no alt base within 5 bp of a read end, but all 3 fall 8-11 bp from an end (all 3 within 30 bp of an end; end_dist min 8, med 8) - i.e., clustered near read ends, and 2 of the 3 alt reads are short 53 bp fragments (starts 3563067 and 3563070). 4) Misalignment burden: NM on alt reads median 2, max 3; softclips 0; MQ 60 on all alt and ref reads; 3/3 distinct fragment starts, 0 duplicates/secondary/supplementary - so not a duplicate stack and not an MQ0 misalignment. 5) CUSTOM extractor copy (VAR0021_extractor.py lineage: custom_view.py / custom_view2.py in the workdir, using bam_access.open_tumor to print per-read aligned pairs, MD, and +/-5 bp sequence context). Decisive discovery: in ALL 3 alt reads the base at chr12:3563111 (pos-1) is also substituted - ref reads read ...G-G-T-G-A[T]G-A-T-C-T..., alt reads read ...G-G-T-G-T[A]G-A-T-C-T... i.e. a linked adjacent two-base change AT->TA. MD tags corroborate each alt read carries both mismatches (e.g. 82A0T8 / 43A0T8 / 40A0T9T1). The reference-only reads at this site are extremely clean: ref NM median 0, mean 0.26, max 3 (n=47), ref BQ median 42. 6) Integration: a true somatic point SNV would usually stand alone at its site; here 100% of alt support (read VAF 0.064, 3/47) also carries the adjacent pos-1 substitution, the alt base sits 8-11 bp from read ends, 2/3 alt BQs are 11 on short 53 bp reads, and support is single-strand. This is the classic profile of a linked systematic error (local context/misalignment or damage-type double substitution) rather than an independent SNV; the one 92 bp BQ42 read is the sole counterweight but it too carries the adjacent mismatch. Absence in the normal is expected for an artifact and adds nothing. 7) Verdict: artifact; p_real low at 0.12 (small n=3 means residual real-variant chance cannot be fully excluded, but no clean single-SNV support exists), confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0021",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads (3/3) also carry an adjacent substituted base at chr12:3563111 (AT->TA double change); ref reads are 100% clean at pos-1",
+      "alt BQ median 11 with 2 of 3 reads at BQ=11 vs ref BQ median 42",
+      "alt strand split 3 forward / 0 reverse (Fisher p=0.082)",
+      "all 3 alt bases 8-11 bp from a read end; 2 of 3 alt reads are short 53 bp fragments",
+      "alt NM median 2 (max 3) vs ref NM median 0 (mean 0.26)"
+    ],
+    "justification": "Tumor depth 47 with 3 alt reads (VAF 0.064); normal has 0/34 alt, so no germline component. The alt support is not a duplicate or MQ artifact stack (MQ 60, 3 distinct starts, no softclips, no dups), but every alt read also carries a second substitution at the adjacent base (ref ...GGTGA-T..., alt ...GGTGT-A...: linked AT->TA), 2 of 3 have BQ 11 on short 53 bp reads, all 3 alt bases sit 8-11 bp from read ends, and all 3 are forward-strand (p=0.082) with NM 2-3 versus ref NM median 0. A real somatic SNV does not require a co-occurring adjacent change in 100% of its supporting reads; this reads as a linked systematic/damage error. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt": 3,
+      "tumor_ref": 44,
+      "tumor_vaf_from_reads": 0.0638,
+      "normal_depth": 34,
+      "normal_alt": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "fisher_strand_p": 0.08202,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "ref_mapq_median": 60.0,
+      "alt_end_dist_median": 8.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 3.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.26,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_reads_with_adjacent_pos_minus1_substitution": 3,
+      "alt_reads_all_53bp_reads": 2,
+      "custom_checks": "modified-copy run (custom_view.py/custom_view2.py) via bam_access.open_tumor: per-read get_aligned_pairs, MD tags, and +/-5 bp contexts"
+    }
+  }
+}

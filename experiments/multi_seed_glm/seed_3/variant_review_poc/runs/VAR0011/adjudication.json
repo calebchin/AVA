@@ -1,0 +1,52 @@
+{
+  "variant_id": "VAR0011",
+  "reasoning_trace": "Blind read-level adjudication of chr8:136370294 C>T.\n\nSTEP 1 - Extractor run (shared script, unmodified). TUMOR: depth 132, ref 124, alt 8, read-VAF 0.0606, other bases 0. NORMAL: depth 57, ref 57, alt 0, VAF 0.0.\n\nSTEP 2 - Strand support. Tumor alt reads split 5 forward / 3 reverse (Fisher exact strand-bias p = 1.0; ref split 74/50). Support on both strands, and both read1 and read2 members carry the alt (three +read1, three +read2, one -read1, one -read2), so it is not an orientation-specific or read-number-specific artifact. No strand bias at all.\n\nSTEP 3 - Base and mapping quality. Alt base qualities 37-42, median 42 - identical to the ref median (42); zero alt bases with BQ<20. Alt reads are all MAPQ 60, exactly matching ref reads (all 124 at MAPQ 60); no MQ0, nothing below 20. The alt reads are not the poorly-placed reads.\n\nSTEP 4 - Position in read. 1/8 alt reads within 5bp of a read end (BQ still 37 there); median end distance 21bp. 6/8 within 30bp is mildly end-skewed versus a uniform expectation (~mean 37 for a ~148bp read), a weak negative point, but BQs stay 37-42 throughout and both strands are affected, so end proximity is not driving the call.\n\nSTEP 5 - Misalignment context (custom copy VAR0011_extractor.py; I added a ref-read NM baseline, an exact mismatch-position scan over a +/-50bp window for every primary read, a window indel census, and qname/mate/insert-size detail). Findings: (a) ref reads have NM histogram {0:91, 1:32, 4:1}, mean 0.29 - so an alt read with NM=1 carries exactly the variant and nothing else, and NM=2 alt reads (3 of 8) have one background mismatch, matching the ref background, not an excess. (b) Across all 132 primary reads, every position in the +/-50bp window is 100% consensus except the variant position itself - there is no neighboring mismatch cluster, no localized error region. (c) No indels (I or D anywhere in CIGARs of reads at this site), zero soft-clipped alt reads. (d) No duplicates, secondary or supplementary flag issues among alt reads.\n\nSTEP 6 - Fragment independence. 8 alt reads, 6 apparent distinct starts, but mate/insert-size inspection shows the two start=136370229 reads are different fragments (insert sizes 448 vs -342) and the two start=136370274 reads are different fragments (insert sizes 478 vs 395, different lanes and tiles), i.e. ~8 independent fragments, not a PCR/optical duplicate stack.\n\nSTEP 7 - Normal. 0/57 alt reads in the normal. A 50%-alt (germline) allele is excluded outright by binomial expectation (~1e-17); even the tumor's own 6% rate would be expected to show ~3.4 alt reads in 57x (observed 0, P ~ 0.03), so the absence in normal is consistent with - though not individually conclusive of - a tumor-specific event given the normal's lower depth and low tumor VAF.\n\nSTEP 8 - Integration. Every positive artifact signature is absent (strand bias, low BQ, low MQ, end-dominant clustering with low BQ, soft-clips, indel-adjacent misalignment, duplicate stack, shared second-mismatch position) and every real-variant signature is present (both strands and read numbers, BQ 37-42, MQ 60, ~8 independent fragments, clean local window, zero alt in normal). The only reservations are the small alt count (8 reads), the mild 30bp end-distance skew (6/8), and normal absence resting on 57x at a 6% VAF.\n\nCONCLUSION - Real somatic SNV with medium-high confidence; p_real set to 0.80 reflecting the clean multi-feature picture discounted for the low alt-read count and modest end skew.",
+  "verdict_object": {
+    "variant_id": "VAR0011",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 8/132 (VAF 0.0606) split 5 fwd / 3 rev, strand-bias Fisher p = 1.0",
+      "alt base quality median 42 (min 37) identical to ref median 42; 0 alt bases with BQ<20",
+      "all 8 alt reads MAPQ 60, matching all 124 ref reads at MAPQ 60; 0 at MQ<20",
+      "~8 distinct fragments among 8 alt reads (same-start pairs differ in insert size 448 vs -342 and 478 vs 395); 0 duplicates",
+      "normal shows 0 alt reads of 57 (germline 50% excluded binomially ~1e-17)"
+    ],
+    "justification": "8/132 tumor reads (6% VAF) support C>T on both strands (5F/3R, p=1.0) and both read1/read2; base qualities 37-42 match ref; all alt reads MAPQ 60 like every ref read; mate detail shows the 8 alt reads come from ~8 independent fragments, not a duplicate stack. My custom +/-50bp scan found zero non-consensus bases at any other position among all 132 reads, no indels and no soft-clips, and alt-read NM (1-2) is indistinguishable from the ref background (32/124 ref reads also carry NM=1), ruling out localized misalignment. Normal has 0/57 alt reads, excluding germline. Only mild negatives: 6/8 alt reads within 30bp of a read end and a small alt count. Overall reads look like a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 132,
+      "tumor_alt_count": 8,
+      "tumor_vaf_from_reads": 0.0606,
+      "tumor_other_bases": 0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 6,
+      "alt_end_dist_median": 21.0,
+      "alt_distinct_fragment_starts_surface": 6,
+      "alt_distinct_fragments_after_mate_check": 8,
+      "alt_dupe_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "ref_nm_mean": 0.29,
+      "ref_nm_hist": "0:91, 1:32, 4:1",
+      "window_nonconsensus_positions_other_than_variant": 0,
+      "window_indels": 0,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "p_zero_alt_in_normal_if_vaf_0.06": 0.028
+    }
+  }
+}

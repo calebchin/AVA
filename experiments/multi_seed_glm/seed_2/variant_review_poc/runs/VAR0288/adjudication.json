@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "I ran the shared extractor (tumor depth 77, alt 4, VAF 5.2%; normal 0/58 alt) and then wrote three private helper scripts (probe.py, probe2.py, merge_derived.py, plus small fetch debuggers) in my workdir to view the per-read alignment detail the extractor does not expose. I fixed one coordinate-order bug by reading pysam get_aligned_pairs as (query_pos, ref_pos) in my own copies; the shared script was unchanged except being copied to VAR0288_extractor.py (never run in anger, my probes used bam_access directly).\n\nPer-read inspection of the 4 tumor alt reads:\n1) read1 (63bp, 63M) and read2 (62bp, 62M): both carry T as the FINAL aligned base (3'-end distance 1bp), NM=1, BQ=32, MQ=60, starts 7329110/7329111. Two independent fragments both showing the allele at the very last base of unusually short 62-63bp reads is a terminal-base sequencing artifact pattern (end-clustering), even though BQ is moderate.\n2) read3 (112bp, NM=4, alt BQ=11) and read4 (53bp, NM=6, MQ=40): these two reads disagree with the local consensus not only at the variant but at three adjacent positions (7329174 A>T, 7329175 C>T, 7329177 G>T) within a ~5bp span; their NM counts (4 and 6) are essentially exhausted by this cluster, whereas 70/77 reads spanning the site have NM=0. All mismatches in both reads are to T, including low-quality BQ=11 calls. A single-locus true SNV cannot explain a 4-mismatch 5bp cluster shared by the same two reads at three neighboring positions; this is a misalignment/low-quality error cluster.\n\nAggregates: all 4 alt reads forward-strand (0 reverse; Fisher p=0.144, weak only because the tumor is 42F/31R overall, but together with everything else it skews artifact); 4/4 alt reads within 30bp of a read end and 2/4 within 5bp; 1/4 alt BQ<20; MQ solid (0 reads MQ<20); 4/4 distinct fragment starts and 0 duplicates/soft-clips, so not a simple duplicate stack. Normal: 0/58 alt and even the adjacent-position minor T reads are absent in the normal window, which weakly favors real but at 5% VAF and 4 reads the normal is uninformative either way by the task's own rule.\n\nIntegration: every one of the 4 alt reads carries a specific technical-artifact signature (terminal-base placement for two, a shared 5bp multi-mismatch error cluster for the other two, plus all-forward strand skew and one BQ=11). There is no read with clean support, so absence of artifact signatures is not even available to lean on. Verdict: artifact, with residual uncertainty because two reads do have BQ=32/MQ=60 and the normal is empty.",
+  "verdict_object": {
+    "variant_id": "VAR0288",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "2/4 alt reads have T as the final aligned base (3'-end distance 1bp)",
+      "2/4 alt reads also carry minor T at 3 adjacent positions (7329174/75/77), consuming their full NM=4 and NM=6",
+      "4/4 alt reads forward-strand (0 reverse), Fisher p=0.144",
+      "4/4 alt reads within 30bp of a read end; 2/4 within 5bp",
+      "tumor alt=4/77 (VAF 5.2%) with one alt BQ=11; normal alt=0/58"
+    ],
+    "justification": "Tumor depth 77 with only 4 alt reads (VAF 5.2%); all reads are technically compromised. Two 62-63bp reads place T at the very last base (3'-end distance 1bp) - terminal artifact. The other two (NM=4 and NM=6) mismatch the consensus at the variant plus three adjacent positions (A>T, C>T, G>T within 5bp), accounting for their entire mismatch counts, while 70/77 local reads have NM=0 - a misalignment/error cluster, not one SNV. All 4 alt reads are forward-strand with 4/4 within 30bp of read ends and one BQ=11. Normal is 0/58 alt, but at 4-read VAF that is uninformative. No alt read survives without an artifact explanation, so I call artifact (p_real 0.10, medium confidence).",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0519,
+      "normal_depth": 58,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.14384,
+      "alt_baseq_median_min": "32/11",
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq_lt20": 0,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_reads_within_30bp_of_end": 4,
+      "alt_nm_median_max": "2.5/6",
+      "tumor_reads_NM0": 70,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_adjacent_minor_T_at_7329174_75_77": 2,
+      "normal_reads_with_adjacent_minor_T": 0
+    }
+  }
+}

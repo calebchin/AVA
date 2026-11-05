@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr1:13372097 C>T.\n\n1. Extractor baseline (evidence.json): TUMOR depth 57, ref(C)=50, alt(T)=7, VAF 0.123; both strands supported (4 fwd / 3 rev, Fisher SBp=0.706), alt base qualities excellent (median 42, min 27, none <20), 6/7 distinct fragment starts, 1 duplicate, no secondary/supplementary. NORMAL depth 38, alt(T)=2 (VAF 0.053). At face value the tumor looks like a low-VAF somatic SNV, so I probed deeper with a custom copy of the extractor.\n\n2. Custom per-read analysis (VAR0064_extra.py, notes in evidence.extra_features): I compared allele-level alignment quality and mismatch burden, and computed the co-mismatch profile (positions where each read disagrees with the local pileup consensus) for alt vs ref reads.\n\n   - REF (C) reads are perfect: tumor MQ median 60, NM/aligned-length median 0.000 (48/50 reads have NM=0); normal MQ median 53.5, NM median 0.000. The locus itself is confidently mappable.\n   - ALT (T) reads are poor: tumor MQ median 21 (mean 23; 3/7 below 20, one MQ=0), normal alt MQ 7 and 9. Tumor alt reads sit 4-22 bp from a read end (all 7 within 30 bp of an end; median 12) versus ref-read median end distance 26.5 on read lengths of ~120-151 bp. Every tumor alt read carries NM 2-5 (NM/len 0.036-0.057) - i.e. 1-5 EXTRA mismatches in addition to the candidate C>T.\n\n3. Dispositive observation - a shared foreign haplotype: the tumor's 7 alt reads share mismatches at the SAME site-relative positions -99, -95, -80/-81 region, -42, +13 (counts 4/4/3/3/2), plus singleton hits. The normal's 2 alt reads carry the identical constellation (-42 in both, -99, -95, -80, +13, +21). Meanwhile, out of 86 ref-allele reads across tumor and normal, only single sporadic mismatches appear (tumor: -11, -2, +5 once each). Random sequencing errors would never reproduce an identical 5-SNP haplotype in both samples, and a real somatic C>T would leave the rest of the alt reads' sequence NM=0 like the ref reads. A ~4% divergent haplotype on short, poorly mapping, end-adjacent reads is the classic signature of reads from another locus (segmental duplication / paralog) mismapping onto this position and bringing their true variant haplotype with them.\n\n4. Normal evidence: the 2 normal T reads (MQ 7-9, one at end_dist 0) are the same population of mismapped reads, so the modest normal allele count (2/38) is fully explained by mapping noise and neither supports nor contradicts a germline call; the tumor-vs-normal VAF contrast (0.123 vs 0.053) loses weight because the alt reads in BOTH samples are the misalignment population, not an independent allele.\n\n5. Integration: strand balance, high base quality, and multiple fragment starts initially favor REAL, but those are properties of the read set, not proof of correct placement. The allele-specific failure mode (alt reads map badly where ref reads map perfectly, all near read ends, all carrying a shared multi-SNP haplotype, reproducible in the normal) is a direct mechanism for a false call. I weigh the mismatch-haplotype evidence above everything else.\n\nVerdict: ARTIFACT (mismapping/misalignment at a duplicated-sequence locus). p_real small but not absolute zero (7 reads, both strands, high BQ); confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0064",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "all 7 tumor alt reads share 4-6 extra mismatches (NM/len 0.036-0.057) at the same positions (-99,-95,-80,-42,+13) vs 50 ref reads at NM=0",
+      "normal's 2 alt reads carry the identical mismatch constellation (-99,-95,-80,-42,+13,+21)",
+      "tumor alt MQ median 21 (3/7 <20, one MQ=0) vs ref MQ median 60; normal alt MQ 7-9",
+      "all 7 tumor alt reads sit 4-22 bp from a read end (frac within 30bp of end = 1.0) vs ref median end_dist 26.5",
+      "tumor 7/57 T vs normal 2/38 T, with alt reads in both samples forming the same mismapped population"
+    ],
+    "justification": "Tumor shows 7 alt reads (VAF 0.123) on both strands (SBp 0.71) at BQ 27-42 with 6/7 distinct fragment starts, but every alt read maps poorly (MQ median 21 vs 60 for the 50 ref reads, which have NM=0) and lies 4-22 bp from a read end. Each alt read carries NM 2-5 beyond the C>T, sharing the same mismatch positions (-99,-95,-80,-42,+13) - and the normal's 2 alt reads (MQ 7-9) share that identical haplotype. A real somatic SNV cannot carry a 5-position shared haplotype; these are reads from a homologous locus mismapping here. Strand balance and base quality are outweighed by the shared foreign-haplotype signature. Artifact: misalignment, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 57,
+      "tumor_alt": 7,
+      "tumor_vaf_from_reads": 0.1228,
+      "tumor_alt_strand_f": 4,
+      "tumor_alt_strand_r": 3,
+      "tumor_strand_bias_fisher_p": 0.7057,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_mapq_median": 21.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_ref_enddist_median": 26.5,
+      "tumor_alt_NM_per_len_median": 0.043,
+      "tumor_ref_NM_per_len_median": 0.0,
+      "tumor_alt_shared_co_mismatch_positions": ["-99", "-95", "-80", "-42", "+13"],
+      "tumor_alt_distinct_fragment_starts": 6,
+      "normal_depth": 38,
+      "normal_alt": 2,
+      "normal_vaf_from_reads": 0.0526,
+      "normal_alt_MQ": [7, 9],
+      "normal_alt_NM_per_len": [0.045, 0.035],
+      "normal_alt_shared_co_mismatch_positions": ["-99", "-95", "-80", "-42", "+13", "+21"],
+      "custom_script": "VAR0064_extra.py (per-read NM/MQ/enddist by allele + co-mismatch profile via bam_access; extractor unmodified)"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind read-level review of chr12:85701892 C>T. Ran the shared extractor unmodified; wrote evidence.json. The tumor pileup shows depth 42 with 39 REF reads and only 3 ALT reads (read VAF 0.071), no 'other' bases. Arguments a reviewer would weigh BEFORE the verdict:\n\n1) Base quality: the 3 alt bases have BQ 11, 11 and 37 (median 11; 2 of 3 below Q20), while the 39 ref bases are median Q42 (mean 40.0, min 42 for the bulk). An alt allele called from Q11 bases while every surrounding ref base is Q42 is the classic signature of a sequencer/chemistry error at a low-complexity or noisy position, not of a true variant carry-through.\n\n2) Strand support: all 3 alt reads are forward strand (3 fwd / 0 rev) while the ref reads run 16 fwd / 23 rev. Fisher strand-bias p is 0.084 (marginal because n=3), but the direction is unambiguous: the alt exists on exactly one strand. A genuine somatic clone at ~7% VAF would in this depth mix (16 fwd / 23 rev observed for ref) be very unlikely to yield 3/3 forward reads only (binomially ~0.5^3 under balanced sampling; the ref balance shows sampling is roughly even). This is single-strand-only signal.\n\n3) Read placement / end clustering: alt read-end distances are 15, 25, 31 bp (median 25); none within 5 bp of an end, but 2 of 3 fall within 30 bp of an end and one is only 15 bp from a read edge where per-base error rates rise. Not a strong end-artifact pattern on its own, but it worsens the low-BQ concern.\n\n4) Alignment quality on alt reads: mapping qualities are OK (44/60/60, no MQ0, no MQ<20), no soft clipping, not duplicates or secondary/supplementary. So this is not a mis-mapped or clipped-adapter artifact. However the alt reads carry elevated error loads: NM 2/3/5 (median 3) versus a clean reference pileup, and the two NM-low reads are exactly the two Q11 ones -- the alt base sits inside reads that already mismatch the reference several times. The one alt read with decent base quality (Q37) is the one with the WORST alignment (NM=5, MAPQ 44), the least trustworthy read of the three.\n\n5) Fragment independence: 3 alt reads from 3 distinct fragment starts, all proper pairs -> not a PCR duplicate stack. So nothing here points to a false alt count from amplification; but nothing rescues the bad quality either.\n\n6) Normal: depth 53, alt 0/53, no trace of the allele, ref reads on both strands at Q42. This rules out a germline/heterozygous shared signal (a het allele would show ~13-14 alt reads here), which is the main thing that would have pushed toward real-somatic or germline; but with only 3 tumor alt reads, absence in the normal carries little extra weight in the real/artifact direction -- at a 0.07 VAF the expected normal count would only be ~1-2 reads anyway.\n\nSynthesis: the tumor support for ALT is exactly 3 reads, and all three carry at least one strong artifact marker: two are Q11 single-strand reads inside otherwise-error-prone reads, and the third is a NM=5/MAPQ 44 read. There is no strand-diverse, high-base-quality, low-error alt read anywhere in the pileup. Per the guidance that at very low alt counts absence of artifacts is not proof either way, the presence here OF artifacts is the deciding evidence: I judge the C>T signal at this locus technical, arising from low-quality and/or error-loaded forward-strand reads. Residual chance that one of the three is a genuine mutant read is small; I put p_real = 0.10 with medium confidence (three reads is thin support for either call).",
+  "verdict_object": {
+    "variant_id": "VAR0210",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt_baseq median 11 (alt bases 11/11/37) vs ref median 42",
+      "strand bias: 3 of 3 alt reads forward, 0 reverse (ref 16 fwd / 23 rev; Fisher p 0.084)",
+      "alt read NM 2/3/5 (median 3) on the 3 alt reads",
+      "best-BQ alt read (Q37) has worst alignment: NM 5, MAPQ 44; 2/3 alt reads within 30bp of read end",
+      "normal alt 0/53 at depth 53 (no germline support)"
+    ],
+    "justification": "Tumor depth 42: 39 ref, 3 alt (0.071). All 3 alt reads are forward-strand only (ref pileup 16 fwd / 23 rev), and their alt bases are Q11, Q11, Q37 while the 39 ref bases are median Q42 -- a Q11 single-strand-only signal in a Q42 pileup is a sequencing-error signature. The alt reads also carry elevated mismatch loads (NM 2/3/5), and the only well-basecalled alt read is the worst-mapped one (NM 5, MAPQ 44). No MQ0, no soft-clipping, no duplicates, and 3 distinct fragment starts, so it is not mapping or duplicate-based, but no alt read escapes the artifact markers. Normal: 0/53 alt, so no germline component. With artifact signatures present instead of absent, I call this technical noise; p_real 0.10, medium confidence given only 3 supporting reads.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0714,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_values": [11, 11, 37],
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.08441,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 44.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_values": [2, 3, 5],
+      "alt_softclip_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 53,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr20:54594713 G>A. TUMOR: depth 85, ref 82, alt 3 (read-level VAF 3.5%), 0 'other'. NORMAL: depth 57, ref 56, alt 1 (1.75%). STEP 2 - Strand: tumor alt is 0 fwd / 3 rev while the ref reads split 40 fwd / 42 rev (balanced), so all alt evidence comes from one strand; Fisher p=0.24 (small n, weak alone). The single normal alt read is ALSO reverse-strand, so the strand bias is concordant between tumor and normal. STEP 3 - Base quality: tumor alt bases are BQ 11, 11, 32 (median 11; 2 of 3 below 20) against ref reads at mean BQ 40.2 with ZERO of 82 ref reads below BQ 20. BQ11 ~ 7% per-base error, so two of the three alt tumor reads are individually unreliable bases. STEP 4 - Read position: no alt base within 5 bp of a read end (end dists 9/25/29), but all 3 lie within 30 bp of the end; my custom check shows read offsets 29, 32, 51 on 58-63M cigars - the alt bases cluster toward the 3' tail of the reads in BOTH samples. STEP 5 - My modified extractor (workdir copy VAR0172_extra.py; what I changed: computed each read's exact CIGAR-based query offset of the variant base, read names, and the BQ of REF reads at those same offsets) shows the two BQ11 tumor alt reads sit at offsets 51/61M and 32/58M near the read tail - the typical zone for sequencing error accumulation - while at those very offsets the REF reads carry BQ 42. STEP 6 - Alignment quality is NOT the problem: all alt reads MQ 60, MQ0=0, no soft-clips, no duplicates/secondary/supplementary, 3 distinct fragment starts among 3 tumor alt reads, NM 3-5. So a mapping/alignment artifact signature is absent. STEP 7 - Normal evidence: 1 alt read at BQ 32, MQ 60, NM 3 - not a germline signal (a true germline het would give ~50% VAF), but the template's artifact column explicitly counts 'alt allele also present in the normal'. Tumor VAF 3.5% vs normal 1/57: after discounting the two BQ11 reads as likely errors, the tumor's only credible alt read (BQ 32, off 29) and the normal's only alt read (BQ 32) look like the same low-rate background G>A error, and the expected count of random Q37-base errors at 85 reads is ~0.5-1, i.e. the tumor's net alt evidence is roughly at noise level. VERDICT: with only 3 alt reads, the low alt BQ (2 of 3 at BQ 11 vs ref BQ 40.2/0<20), one-strand-only alt in BOTH samples, 3'/end-ward clustering of the alt bases, and the allele present in the normal together outweigh the clean MQ/fragment-start picture. Probability of a real somatic SNV ~0.15; confidence medium because the alt count is too low for the artifact reads to have shown a stronger signature.",
+  "verdict_object": {
+    "variant_id": "VAR0172",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt BQ 11/11/32 (median 11) vs ref mean BQ 40.2 with 0/82 ref reads BQ<20",
+      "all 3 tumor alt reads and the 1 normal alt read are reverse-strand only (0 forward)",
+      "3/3 tumor alt reads within 30bp of read end (end dists 9/25/29)",
+      "alt allele present in normal: 1/57 reads at BQ 32",
+      "tumor VAF 0.0353 (3/85) with no other-base or indel support"
+    ],
+    "justification": "Tumor shows 3/85 alt reads. The two at BQ 11 (ref reads are 40.2 mean, 0/82 below BQ 20) are individually near-Q11 (7% error) bases sitting in the read tail (offsets 51/61M, 32/58M) - classic sequencing-error zone; discounting them leaves 1 credible alt read (BQ 32). The single normal alt read (BQ 32, reverse strand) matches that residual profile, and all alt support in both samples is reverse-strand only with the alt base within 30bp of the read end (9/25/29). MQ and fragment-start evidence are clean (3/3 distinct starts, MQ 60, no dups), but at 3 alt reads that non-evidence cannot outweigh low base quality, one-strand-only support, end clustering, and normal-sample presence. Reads look like background G>A error, not a somatic event.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0353,
+      "tumor_alt_fwd": 0,
+      "tumor_alt_rev": 3,
+      "tumor_alt_bq_min": 11,
+      "tumor_alt_bq_median": 11,
+      "tumor_alt_bq_max": 32,
+      "tumor_ref_bq_mean": 40.171,
+      "tumor_ref_bq_lt20_frac": 0.0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_max": 5,
+      "tumor_alt_softclip_mean": 0,
+      "tumor_alt_dup_sec_supp": 0,
+      "strand_bias_fisher_p_tumor": 0.2437,
+      "normal_depth": 57,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0175,
+      "normal_alt_bq": 32,
+      "normal_alt_strand_rev": 1,
+      "normal_alt_mapq": 60
+    }
+  }
+}

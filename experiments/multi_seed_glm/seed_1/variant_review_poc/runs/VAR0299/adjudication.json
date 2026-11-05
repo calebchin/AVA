@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr7:44185002 T>A (tumor depth 51, ref 46, alt 5, VAF 0.098; normal depth 50, ref 49, alt 1). Headline features look benign-to-favorable for a real low-VAF somatic SNV: alt on both strands (3F/2R, Fisher strand-bias p=1.0), alt BQ median 27, alt MQ median 60 with no MQ0, 5/5 distinct fragment starts, no duplicates, no secondary/supplementary, no soft-clip; normal alt essentially absent (1/50, and that single read is duplicate-flagged). STEP 2 - One raw feature did not fit a real variant: all 5 tumor alt reads (and the normal alt read) place the variant only 6-12bp from a read end (mean 9bp), yet 0/5 are within the strict 5bp rule. Because end-distance must be judged against the local read profile, I copied the extractor as VAR0299_extractor.py and added REF-read end-dist controls: ref reads at the same locus have end-dist median 25bp (range 2-73) and only 19.6% (tumor) / 24.5% (normal) within 15bp of an end. So all-5 alt reads in the terminal 15bp versus ~20% expected is a strong clustering signal (~2e-4 if positions were random). STEP 3 - Added per-read detail (query position, read length, mate, READ1/READ2 flags) and a +/-10bp base window per alt read. Findings: all 5 tumor alt reads and the normal alt read are READ2 (second-in-pair) reads, versus 41-45% READ2 among ref reads; 4/5 tumor alt reads and the normal alt read carry the alt at 6-12bp from the ref-forward 3' end; all alt reads are proper pairs; alt read lengths (80,85,106,56,60) skew short. Two junk alt reads: BQ11/MQ33/NM3 and BQ22/NM4 (one carries a 24M2I34M cigar with a 2bp insertion inside the repeat tract). STEP 4 - Context check: the locus sits at the edge of an (AG) dinucleotide-repeat tract (-10..-1 = AGAGAGAGAG). STEP 5 - I wrote window_scan.py to scan every column -35..+35 in BOTH samples. The center is the only column where the tumor shows high-BQ non-consensus A (4 BQ>=20 + 1 BQ<20); every other column's non-consensus bases are almost all BQ<20 sporadic noise. Notably +13 shows T>C at 5.3% in tumor AND 3.6% in normal - independent evidence that this repeat-adjacent window already produces position-specific, sample-shared high-BQ mismatches. STEP 6 - Decisive test (tail_analysis.py): tally base by distance from the read's sequencing 3' end, strand-aware. Tumor forward reads with the site >20bp from the 3' end: 25T / 0A; normal: 24T / 0A; tumor reverse reads away from read ends: 20T / 0A. The A is observed ONLY when the site falls in the terminal ~6-12bp of a READ2 alignment: tumor forward <=12bp from 3' end = 0T / 3A, normal = 1T / 1A. STEP 7 - Integration. If this were a real ~10% VAF subclone, its 5 alt reads should be distributed across the ~45 tumor reads that cover the site mid-read (>20bp from both ends); observed mid-read support is 0/45 in tumor and 0/48 in normal. The candidate appears exclusively as a terminal-cycle base, in both tumor and normal, always on READ2, at a repeat-adjacent position, and the tumor-vs-normal rate difference (5/51 vs 1/50) is not significant (Fisher p~0.11), so the normal evidence is not 'absent' in any meaningful way - it is the same artifact seen once. Three alt reads look individually clean (BQ 27-37, MQ60, NM=1, no soft-clip), but high base quality at a recurring terminal position is exactly how a miscalibrated systematic error presents, and the positional pattern overrides per-read cleanliness. Verdict: ARTIFACT - a 3'-end/READ2 position-specific sequencing/misalignment error at the edge of the (AG) microsatellite, not a somatic SNV. Confidence high because the end-clustering, the 0/93 mid-read A support across both samples, and the all-READ2 pattern form a mutually consistent artifact mechanism.",
+  "verdict_object": {
+    "variant_id": "VAR0299",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 5 tumor alt reads carry the alt base 6-12bp from a read end (mean 9bp) vs ref reads median 25bp; only 19.6% of ref reads fall within 15bp of an end",
+      "0/45 tumor and 0/48 normal reads with the site >20bp from both ends support A - the variant exists only at read termini",
+      "Normal shows the identical end-proximal A read (1/50, 12bp from end): tumor 5/51 vs normal 1/50 is not significant (Fisher p~0.11)",
+      "All 6 alt reads (5 tumor + 1 normal) are READ2 vs 41-45% READ2 among ref reads",
+      "Locus sits at the edge of an (AG)n repeat (/-10..-1 = AGAGAGAGAG) with a neighboring systematic high-BQ mismatch at +13 (T>C: 5.3% tumor, 3.6% normal)"
+    ],
+    "justification": "Tumor 5/51 alt (VAF 0.098, both strands 3F/2R, 5/5 distinct starts, MQ med 60, no dups) looks real; normal alt 1/50. But the alt is exclusively terminal: all 5 tumor alt reads and the normal alt read place T>A 6-12bp from a read end on READ2 alignments, whereas ref reads here are usually 25bp+ from ends (19.6% within 15bp). Mid-read coverage is abundant (45 tumor / 48 normal reads with the site >20bp from both ends) with 0/0 A support. The locus flanks an (AG)n tract; one alt read has a 2bp-insertion cigar (24M2I34M, NM3/BQ11/MQ33), another NM4/BQ22, and +13 shows a sample-shared T>C error (5.3%/3.6%). A READ2 3'-end position-specific error, not a somatic variant.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.098,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 2,
+      "tumor_alt_bq_median": 27.0,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_bq_lt20": 1,
+      "tumor_alt_mq_median": 60.0,
+      "tumor_alt_mq_min": 33.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_end_dist_mean": 9.0,
+      "tumor_alt_end_dist_range": "6-12bp (5/5)",
+      "tumor_ref_end_dist_median": 25.0,
+      "tumor_ref_frac_within_15bp": 0.196,
+      "tumor_mid_read_reads_gt20bp_from_ends": 45,
+      "tumor_mid_read_alt_support": 0,
+      "tumor_forward_reads_le12bp_from_3prime_end": "0T/3A",
+      "normal_depth": 50,
+      "normal_alt": 1,
+      "normal_vaf": 0.02,
+      "normal_alt_duplicate": 1,
+      "normal_alt_end_dist_bp": 12,
+      "normal_mid_read_reads_gt20bp_from_ends": 48,
+      "normal_mid_read_alt_support": 0,
+      "all_alt_reads_read2": 6,
+      "ref_read2_fraction_tumor": 0.41,
+      "ref_read2_fraction_normal": 0.45,
+      "tumor_alt_distinct_fragment_starts": "5/5",
+      "tumor_alt_softclipped_reads": 0,
+      "context": "(AG)n tract; -10..-1=AGAGAGAGAG; +5..+9=AAAAA",
+      "neighbor_column_13_T_to_C": "tumor 3/57 high-BQ; normal 2/55 high-BQ",
+      "fisher_p_tumor_vs_normal_alt": 0.11
+    }
+  }
+}

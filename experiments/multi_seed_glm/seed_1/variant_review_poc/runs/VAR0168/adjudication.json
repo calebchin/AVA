@@ -1,0 +1,33 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged for VAR0168 (chr10:78567403 T>C, GRCh38). It reported tumor primary_depth=31 with ref_count=31, alt_count=0, other_base_count=0, vaf_from_reads=0.0; normal depth=38 with ref_count=38, alt_count=0. Every alt-specific feature is necessarily null (alt strand split 0/0, alt base-quality n=0, alt MAPQ n=0, alt read-end distances n=0, alt NM n=0, alt softclip n=0, alt distinct fragment starts 0, alt duplicate/secondary/supplementary counts 0). Step 2: I wrote a modified copy (VAR0168_extractor_extra.py in my run folder) that streams a +-3 bp window around the locus with pysam pileup via bam_access and dumps per-read base/baseQ/MQ at the exact position; changes vs the shared script: added this window and per-read dump, nothing else. Step 3: The custom window shows a monomorphic reference context in both samples -- tumor: positions 78567400-78567406 are G(33), C(35), T(33), T(33 at the candidate locus), G(34), T(34), T(34); normal: G(39), C(38), T(39), T(38), G(37), T(37), T(37). Not a single non-reference base (and no deletion/skip) appears at the candidate position or any adjacent position in either sample. This rules out an off-by-one coordinate explanation, low-VAF dropout below the pileup floor, and end-of-read/base-quality artifacts hiding a minority allele. Step 4: Integration. The features that normally separate real from artifact (strand balance, base quality, MAPQ, fragment diversity) never come into play because there are ZERO alt observations in 31 tumor reads and 38 normal reads, all high-quality (ref baseQ median 42, ref MAPQ uniformly 60). Per the instructions' own caveat, absence of visible artifact signatures is not positive evidence for realness -- here the decisive fact is simply the total absence of any alternate allele at informative depth (~31x/~38x). An IGV reviewer would see a clean, uniform T pileup in both tracks. Verdict: this candidate carries no read-level support in either sample and is not a real somatic SNV; p_real near zero with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0168",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=0 of 31 reads (VAF 0.0)",
+      "normal alt_count=0 of 38 reads (VAF 0.0)",
+      "tumor other_base_count=0, no del/skip",
+      "custom +-3bp window: 0 non-ref bases in either sample",
+      "ref MAPQ uniform 60, ref BQ median 42 (data quality fine)"
+    ],
+    "justification": "At chr10:78567403 the tumor shows 31/31 reference T reads and the normal 38/38, with zero ALT, zero other-base and zero deletion/skip observations (VAF 0.0 in both). All alt-attribute features (strand split, base quality, MAPQ, end distance, NM, softclip, fragment starts, duplicates) are empty because there are no alt reads to characterize. My custom +-3 bp pileup view shows the whole window monomorphic (G,C,T,T,G,T,T) in both samples, excluding an off-by-one or sub-threshold minority allele. Ref reads are high quality (MAPQ 60, median BQ 42), so coverage is informative. With no supporting molecule in either sample at ~31x/~38x, this is not a real somatic SNV; the candidate is a caller artifact/false positive.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_alt_count": 0,
+      "tumor_vaf": 0.0,
+      "normal_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_other_base_count": 0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_baseq_median": 42.0,
+      "normal_ref_mapq_median": 60.0,
+      "window_78567400_78567406_tumor_nonref": 0,
+      "window_78567400_78567406_normal_nonref": 0,
+      "tumor_alt_distinct_fragment_starts": 0,
+      "tumor_alt_duplicate_reads": 0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Read-level adjudication of chr7:12010615 G>A (VAR0069). Step 1: ran the shared extractor as-is -> tumor depth 74, ref 72, alt 2 (VAF 0.027); normal depth 89, ref 88, alt 1 (VAF 0.0112). No other-base counts, no del/skip. Step 2: tumor alt reads in detail -- both on the MINUS strand, 0 forward (fisher p=0.52 is uninformative at n=2, but directionally there is zero forward support among 28 forward ref reads); BQ 22 and 37 (one low-ish); MQ60 both; NM 1-2; softclip 0; duplicates 0; 2 distinct fragment starts. Critical: one alt read (K00139:315:...:2224:31094:43685) has ref_start 12010614 = pos-1, i.e. the alt base is the FIRST base of the aligned read (end_dist 0); the second read is 24 bp from its read end, so 2/2 alt reads fall inside the 30 bp end-of-read window and 1/2 within 5 bp -- a strong end/boundary clustering signature. Step 3: normal alt evidence -- a single read with BQ 11 (well below the <20 cutoff), NM 2, and a duplicate flag: classic sequencing noise, and the duplicate-flag membership means the only normal support is not an independent observation. Normal VAF would be ~50% if germline; 1/89 is consistent with random error. Step 4: my own add-on view (VAR0069_extra.py, added mate-level fetch: for each alt read I fetched its mate and tested whether the mate spans the locus and what base it carries; results saved in extra_views.json / evidence.json derived_extra) confirms the two tumor alt reads are two distinct fragments (different qnames/tiles), so no read-pair double counting -- but neither mate overlaps or spans the locus, so no independent molecular confirmation exists from the mate; the entire alt signal is 2 uncorroborated reads. Step 5: synthesis. Pro-artifact: 2 alt reads only (VAF 2.7%, below the ~5-10% floor where read counts become convincing); 100% single-strand support; 100% of alt reads within 30 bp of a read end with one at the extreme first base (the classic error-prone fragment boundary); one alt read BQ 22 with NM 2; normal's lone alt read is BQ 11 + dup. Pro-real: distinct fragments, MQ 60, no soft-clips, no duplicates, modest NM. Per the task guidance, at 2 alt reads the absence of further artifact signatures is not positive evidence. Expected random-error contribution at these BQs is small in the read interior, but both observations sit in boundary/low-quality regions where error rates are orders of magnitude higher, so a random-error origin fully explains the data. Verdict: artifact (likely sequencing/read-boundary error), with genuine uncertainty because a low-VAF subclonal somatic variant cannot be fully excluded from 2 reads; p_real 0.2, confidence low. Decision would change if a forward-strand alt read with interior position and BQ >= 30 appeared.",
+ "verdict_object": {
+  "variant_id": "VAR0069",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "low",
+  "decisive_features": [
+   "tumor alt=2/74 reads (VAF 0.027), 0 forward / 2 reverse strand",
+   "1/2 tumor alt reads have the alt base as the FIRST base of the read (ref_start 12010614 = pos-1, end_dist 0)",
+   "2/2 tumor alt reads within 30bp of a read end (end_dist 0 and 24)",
+   "one tumor alt read BQ 22 with NM 2; alt BQ min 22",
+   "normal alt=1/89 with BQ 11 (BQ<20) and duplicate flag"
+  ],
+  "justification": "IGV read-through: tumor shows only 2 alt reads out of 74 (VAF 2.7%), both minus-strand with zero forward support, and 2/2 lie within 30 bp of a read end -- one read begins exactly at chr7:12010614, making the alt base its first base, a classic boundary/end-error position. One alt read carries BQ 22 with NM 2. The normal's single alt read is BQ 11, NM 2 and duplicate-flagged, i.e. noise, and 1/89 is nowhere near the 50% germline expectation. My mate check confirms the two tumor alt reads are distinct fragments, so nothing is double-counted, but neither mate corroborates the base. No soft-clips, low NM and MQ 60 argue against mapping artifacts, but at this read count absence of artifact signatures is not positive evidence; random read-end error explains the data. Calling artifact; a real low-VAF subclonal SNV cannot be fully excluded (p_real 0.2, low confidence).",
+  "key_features": {
+   "tumor_depth": 74,
+   "tumor_alt_count": 2,
+   "tumor_vaf": 0.027,
+   "tumor_alt_strand_fwd": 0,
+   "tumor_alt_strand_rev": 2,
+   "tumor_alt_bq_min": 22.0,
+   "tumor_alt_bq_median": 29.5,
+   "tumor_alt_mapq_median": 60.0,
+   "tumor_alt_end_dist_min": 0.0,
+   "tumor_alt_within_5bp_of_end": 1,
+   "tumor_alt_within_30bp_of_end": 2,
+   "tumor_alt_nm_max": 2.0,
+   "tumor_alt_softclip": 0.0,
+   "tumor_alt_distinct_fragment_starts": 2,
+   "tumor_alt_duplicate_reads": 0,
+   "normal_depth": 89,
+   "normal_alt_count": 1,
+   "normal_vaf": 0.0112,
+   "normal_alt_bq": 11.0,
+   "normal_alt_bq_lt20": 1,
+   "normal_alt_duplicate_reads": 1,
+   "normal_alt_nm": 2.0,
+   "tumor_alt_mate_spans_locus": false,
+   "n_distinct_tumor_alt_fragments": 2
+  }
+ }
+}

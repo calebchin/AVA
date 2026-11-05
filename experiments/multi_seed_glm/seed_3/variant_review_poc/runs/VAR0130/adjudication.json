@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind read-level review of chr22:33944676 C>A from the pileup report.\n\nSTEP 1 -- Support. Tumor primary depth 66, ref 62, alt 4, other 0; read-level VAF 0.0606. Normal: depth 33, ref 33, alt 0 (normal VAF 0.0). So the alternate allele is essentially absent in the matched normal at 33x, which is the single strongest sign of a somatic (not germline/shared) event and eliminates contamination/germline signal as an explanation.\n\nSTEP 2 -- Is 4 alt reads consistent with random sequencing noise? The alt bases have BQ median 42, min 37 (0 reads below Q20). At Q37-42 the per-base error rate is roughly 2e-4 to 6e-5; the chance of >=4 A-errors among 66 reads at one fixed base is on the order of 1e-9. So the 4 A calls are far too many and too high-quality to be a random error burst at this position.\n\nSTEP 3 -- Misalignment/mapping artifact check. All 4 alt reads have MAPQ 60 (0 reads below Q20, 0 at MQ0); no soft-clipping on any alt read (mean 0.0); NM is exactly 1 on every alt read (consistent with the variant base itself being the only mismatch, no excess mismatch burden); 0 duplicates, 0 secondary/supplementary reads among the alt support. A paralog/mis-mapping signature would typically show MQ drop, soft clips, or elevated NM -- none present.\n\nSTEP 4 -- Positional and fragment check. Alt base sits 17-54 bp from read ends (mean 32.25, median 29.0); 0/4 within 5 bp of an end, so no end-clustering artifact. All 4 alt reads come from 4 distinct fragment start positions (33944557, 33944586, 33944587, 33944620), all proper pairs -- not a duplicate or PCR-stutter stack. Strand balance: 2 forward / 2 reverse (Fisher strand-bias p = 1.0), matching the ref strand split (27/35), so no strand bias.\n\nSTEP 5 -- Caveats weighed. With only 4 alt reads, absence of artifact signatures is weak positive evidence by itself (template warning), and a 6% VAF could also fit a clonal hematopoiesis-type low-purity subclone or low-level mapping artifact in a locally repetitive region; the extractor gives no local-repeat view beyond the per-read stats, and the two 'within 30 bp of end' alt reads (2/4) are noted but distances (17, 22) are not extreme. Normal depth is modest (33x), so a very low normal VAF (~5%) would not clearly appear as an alt read, though at 0/33 an expected 6% germline het would usually show ~2 reads.\n\nSTEP 6 -- Integration. Every concrete artifact mode (strand bias, low BQ, low MQ, end clustering, mismatch/soft-clip burden, duplicate stack) is quantitatively absent, the alt allele is 0/33 in the normal, and the alt-count is far above the noise expectation for BQ42 bases. I conclude this is most likely a REAL low-VAF somatic SNV, but call confidence medium given only 4 supporting reads.",
+  "verdict_object": {
+    "variant_id": "VAR0130",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/33 (normal VAF 0.0)",
+      "tumor alt 4 reads, strand 2 fwd / 2 rev, strand-bias p=1.0",
+      "alt BQ median 42 min 37 (0 reads BQ<20); MAPQ all 60, MQ0=0",
+      "4/4 distinct fragment starts, 0 duplicates, 0 secondary/supplementary",
+      "alt end distance 17-54 bp, 0/4 within 5 bp of end; NM exactly 1, softclip 0"
+    ],
+    "justification": "Tumor: 66x depth, 4 alt reads (VAF 0.0606) split 2+ / 2- with strand-bias p=1.0; alt BQ median 42 (min 37), MAPQ 60 on all, 0 soft-clipped, NM exactly 1 on each alt read, 0 ends-near, 4 distinct fragment starts, no duplicates or supplementary reads. Normal: 33x, 0/33 alt. Random-error rate at Q37-42 cannot yield 4 concordant A calls in 66 reads (~1e-9), and no misalignment or duplicate-stack signature is present. Absence of artifact signatures at n=4 is limited positive evidence, so confidence is medium, but the balance of read-level evidence favors a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt": 4,
+      "tumor_ref": 62,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 33,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_end_dist_min": 17,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 4
+    }
+  }
+}

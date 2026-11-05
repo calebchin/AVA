@@ -1,0 +1,41 @@
+{
+  "variant_id": "VAR0320",
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified. Tumor: depth 155, ref 154, alt 1, VAF 0.0065. Normal: depth 72, alt 0. The entire call rests on ONE read. Per instructions, at this alt count an absence of artifact signatures cannot be positive evidence; the question is what that single read looks like. STEP 2 -- Extractor flags on the alt read: forward strand only (1/0, fisher p=1.0 vs ref 86F/68R), BQ 42, MAPQ 60, no dup/secondary/supplementary, 1 distinct fragment start, softclip 0, NM=4, end_dist 16bp (not within strict 5bp but flag alt_within_30bp_of_end = 1/1, the Barnell SOP end zone). Superficially many features look clean, but with n=1 they carry almost no weight; the NM=4 is the one anomalous signal. STEP 3 -- Wrote and ran a modified extractor copy (VAR0320_extractor.py) to interrogate that read. Changes vs shared script: (a) full MD-tag mismatch profile per alt read (read base, ref base, BQ, distance from read end); (b) mate-read check at the locus; (c) NM and read-length histograms of the 154 REF reads; (d) +/-100bp minor-allele scan. RESULTS: the alt read is only 53bp (background reads are 52-151bp, mode ~151), cigar 53M, MD='36C1G1G3C8' i.e. exactly 4 mismatches all confined to read offsets 36/38/40/44 -- the final 17bp of the read, spanning just 8bp of alignment. All four mismatched read bases are T: ref C->T at offset 36 (our site, BQ 42), ref G->T at offset 38 (BQ 11), ref G->T at offset 40 (BQ 27), ref C->T at offset 44 (BQ 11, only 8bp from the read end). A run of T's replacing C/G/C/G at the read 3'-end is a classic end-of-read damage/misalignment signature, and 3 of its 4 bases carry BQ<=27 -- the same read the machine itself flags as unreliable. STEP 4 -- Background comparison: REF reads at this site have NM median 0 (histogram 145x0, 7x1, 1x2, 1x3; tumor and normal alike), so NM=4 on a 53bp read is a ~50x outlier, not local-region noise. STEP 5 -- Local context: +/-100bp window shows a single position (chr16:19289744, consensus A) with 2 minor C reads at depth 149 in the tumor and zero in the normal -- the neighborhood is clean, so this is not a regionally noisy locus where one stray divergent read is expected. STEP 6 -- Molecule-level check: the alt read's mate (MAPQ 60, NM 0) starts at 19289892 and does not cover the site, so the fragment provides no independent confirmation; support is one strand of one molecule. STEP 7 -- Integration: single read, single strand, single fragment; the site base sits at the edge of an 8bp cluster of four T-mismatches inside the last 17bp of a 53bp read whose other mismatches score BQ 11/11/27; NM=4 vs background median 0; VAF 0.65% (1/155); absent in normal 0/72. Weighing the IGV picture: a genuine subclonal SNV molecule would show its site base embedded in an otherwise clean read, and (given ~0.65% VAF x many fragments) more often >1 read; instead the sole supporting read is a globally anomalous, end-damaged molecule whose variant call shares the mechanism (terminal T-run) with its low-BQ neighbours. I judge the alt base a read-end artifact, not a somatic SNV. Residual doubt: BQ 42 at the site and clean normal both leave open a true sub-VAF subclone, so p_real is low but not zero.",
+  "verdict_object": {
+    "variant_id": "VAR0320",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of 155 (VAF 0.0065), single strand (f/r 1/0), 1 distinct fragment; normal 0/72",
+      "alt read NM=4 vs REF-read background NM median 0 (145/154 reads NM=0)",
+      "alt read MD 36C1G1G3C8: 4 mismatches all C/G->T clustered at read offsets 36-44, in the last 17bp of a 53bp read",
+      "3 of the alt read's 4 mismatches have BQ 11/11/27 (site itself BQ 42, but same terminal T-run mechanism)",
+      "alt read end_dist 16bp = within the 30bp SOP end zone (alt_within_30bp_of_end = 1/1); mate does not cover the site"
+    ],
+    "justification": "The entire candidate is one tumor read out of 155 (VAF 0.65%), forward strand, one fragment; the normal shows 0/72. That read is itself the tell: NM=4 against a background NM median of 0 (145/154 ref reads NM=0), MD '36C1G1G3C8' shows all four mismatches as C/G->T conversions packed into alignment offsets 36-44 -- the final 17bp of a 53bp read, within the 30bp end zone. Three of those T's score BQ 11/11/27; the variant T (offset 36) is embedded in the same terminal T-run. This is the classic end-of-read damage/misalignment signature, and the mate (starts 19289892) cannot confirm the molecule. A real subclonal SNV read would be clean elsewhere; this one is not. Artifact.",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0065,
+      "normal_depth": 72,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "1/0",
+      "alt_baseq_site": 42,
+      "alt_mapq": 60,
+      "alt_read_nm": 4,
+      "ref_read_nm_median": 0,
+      "ref_reads_nm0_fraction": 0.9416,
+      "alt_read_length": 53,
+      "alt_read_mismatch_offsets": "36,38,40,44",
+      "alt_read_mismatch_bqs": "42,11,27,11",
+      "alt_within_30bp_of_end": 1,
+      "alt_distinct_fragment_starts": 1,
+      "duplicate_reads": 0,
+      "softclipped_alt_reads": 0,
+      "mate_covers_site": false,
+      "window_minor_positions_tumor_100bp": 1,
+      "window_minor_positions_normal_100bp": 0
+    }
+  }
+}

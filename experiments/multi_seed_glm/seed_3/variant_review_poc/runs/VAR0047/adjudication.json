@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr8:70554019 A>T from the tumor/normal pileup and a custom per-read check (I copied nothing from the shared extractor; I wrote VAR0047_custom.py in this workdir which additionally computes NM distribution of the REF reads as the background, per-read base qualities, read-internal offsets of the alt base, and the strand composition of all primary reads. The shared extractor was run unmodified to produce evidence.json.)\n\nStep 1 - Counts. Tumor: 50 reads on site, 46 primary, 41 REF / 5 ALT / 0 other, read-VAF 0.109. Normal: 51 primary, 51 REF / 0 ALT, VAF 0.0. The allele is absent from the normal at 51x, which favors a somatic event rather than germline signal.\n\nStep 2 - Fragment provenance. All 5 tumor alt reads have distinct fragment start positions (5/5 distinct, frac 1.0), 0 duplicates, 0 secondary/supplementary, all proper pairs. So the alt stack is not a duplicate-collapse or supplemental-alignment artifact.\n\nStep 3 - Positional and mapping evidence. No alt base is within 5 bp of a read end (0/5; nearest is 9 bp; mean end distance 23.2); no soft-clipping on any alt read; alt MAPQ 40-60 (median 44), 0 reads at MAPQ<20 or MAPQ0. These are all clean, favoring real.\n\nStep 4 - Mismatch burden (decisive). Using the custom script: the 41 tumor REF reads have NM median 0, mean 0.24, max 2 (31 of 41 are perfect). The 5 alt reads have NM 1,2,2,3,4 - every single alt read carries 1-4 mismatches, roughly 10x the background mismatch rate. Alt reads are not just carrying the variant; they are systematically noisier than everything else at the site. In IGV terms, these read like misaligned or damaged molecules rather than a clean haplotype carrying one SNV.\n\nStep 5 - Base quality and strand. Alt BQ median 22 vs REF BQ median 42, with 2 of 5 alt bases at Q11 (REF has essentially none that low); alt reads are exclusively forward-strand (5/0) while the locus background is 35 fwd / 11 rev. With only 5 reads the strand skew is not statistically decisive (Fisher p=0.317, and the forward skew alone gives ~0.25 chance of 5/5), so I do not count it heavily on its own - but it is concordant with the artifact direction.\n\nStep 6 - Integration. The features that usually validate a low-VAF candidate (distinct fragments, mid-read, good MAPQ, no normal support) are present; the features that usually condemn one (mismatch burden, degraded base quality, one-strand-only support) are also present, and the mismatch-burden differential is objective, quantitative, and strong: every alt read NM 1-4 vs REF mean 0.24. A true heterozygous-class carrier read should look like the neighboring reads apart from the single variant base; here none do. The two Q11 alt reads (one of them MQ40, 9 bp from the end) are overtly weak evidence, leaving only 3 moderate-quality alt reads. At 5 supporting reads, absence of some artifact signatures is not positive evidence; the positive artifact signatures that ARE visible outweigh the clean-but-thin count evidence. Verdict: technical artifact.\n\nStep 7 - Uncertainty. The normal is clean and the fragments are independent, so I keep moderate probability of real rather than dismissing it: p_real 0.18, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0047",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads NM 1-4 (median 2) vs REF background NM mean 0.24, max 2",
+      "5/5 tumor alt reads on forward strand only (ref 30f/11r)",
+      "alt base Q median 22 vs ref Q median 42, with 2/5 alt bases at Q11",
+      "only 5 alt reads total at VAF 0.109; normal shows 0/51 alt",
+      "alt reads clean in mapping: 0 MAPQ<20, 0 softclipped, 0/5 within 5bp of read end, 5/5 distinct starts"
+    ],
+    "justification": "Tumor 46x shows 5 alt reads (VAF 0.109); normal 51x shows 0 alt. Mapping-clean: 0/5 alt reads near read ends (min 9bp), MAPQ 40-60, no softclips, 5/5 distinct fragment starts, 0 duplicates - so not a duplicate or end misalignment stack. But a custom check shows every alt read carries NM 1-4 (median 2) while the 41 REF reads average NM 0.24 (31/41 perfect): the alt molecules are ~10x noisier than the site background, i.e. misaligned or damaged reads, not a clean variant haplotype. Alt bases are also degraded (Q median 22 vs ref 42, two at Q11) and all 5 alt reads are on one strand although the locus is 76% forward, so the imbalance is only weakly significant (Fisher p=0.317). At 5 reads, the visible artifact signatures outweigh the absence of normal support. Artifact, p_real 0.18.",
+    "key_features": {
+      "tumor_primary_depth": 46,
+      "tumor_alt_count": 5,
+      "tumor_vaf_from_reads": 0.1087,
+      "normal_primary_depth": 51,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.31721,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 44.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.24,
+      "ref_nm_max": 2,
+      "alt_frac_near_end_5bp": 0.0,
+      "alt_min_end_dist_bp": 9,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts_frac": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

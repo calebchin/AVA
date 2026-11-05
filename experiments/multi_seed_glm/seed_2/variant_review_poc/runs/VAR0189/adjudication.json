@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr12:10259769 C>T, tumor vs matched normal. STEP 1: Ran the shared extractor unchanged; read the full per-read table. Tumor depth 97, C=83, T=14 (VAF 0.1443); normal depth 67, C=67, T=0. A germline/shared-source hypothesis is quantitatively impossible: with the alt in 14.4% of the patient's alleles, the normal would show it far above 0/67. STEP 2: Artifact check on the 14 alt reads. No strand bias: 5 forward / 9 reverse, Fisher p=1.0, and the ref side is 30/53, so alt and ref strand ratios agree. Base quality solid: median 42, min 32, 0 reads < Q20, identical to the ref reads' distribution (median 42). Mapping perfect: every alt read MAPQ 60 (min=max=60), 0 MQ0, 0 below 20. No end clustering: 1/14 alt reads within 5 bp of a read end (7.1%), mean end distance 30.4 bp; only 1/14 within the 30-bp SOP window, and that single read (start 10259764, end_dist 4) has BQ 37/Q3 NM 2 like the rest, so one borderline read is not a cluster. No misalignment burden: softclipped alt reads 0, no indels/skips at the site (del_or_skip 0), other_base_count 0 in both samples. Not a duplicate stack: 13 distinct fragment starts among 14 alt reads, 0 duplicate-flagged, 0 secondary/supplementary, 14/14 proper pairs, and the 13 start positions spread across a ~130 bp window with varied end distances. STEP 3: NM baseline. Alt-read NM median 2 (min 2, max 3) looks high until you anchor it: ref-read NM in the same sample is mean 0.27 median 0, and normal ref NM mean 0.61 median 1, so local NM background is noisy. I therefore derived a LOCAL mismatch profile (my extended extract): over a +/-20 bp window, alt reads carry 1.07 off-consensus positions on average vs 0.05 for ref reads, and 11/14 alt reads share one single off-consensus column rather than a pile of private mismatches. STEP 4: Identified that column as chr12:10259793, which 2x2-read phasing shows is a germline heterozygous site: normal reads are C69+C93=31 vs C69+T93=21 (T93 at 44%), while the normal has 0 reads with T at 10259769. In the tumor, reads overlapping both columns segregate cleanly into C69/C93 (61) and T69/T93 (13), with 0 discordant (C,T)/(T,C) pairs (Fisher p=9.6e-15); 6 further col-93-only T reads are col-93 coverage without site coverage. This is an inherited minor haplotype (C69/T93) on which the somatic C>T at 10259769 occurred, with the mutant copy at ~19%; it is NOT an artifact pattern - 14 independent fragments from both strands would have to make the same C-to-T sequencing error while each simultaneously carrying a real, unlinked germline het allele 24 bp away. STEP 5: Checked the surrounding window for damage signatures (FFPE C>T bursts, oxidative G>T): neighbors are single-read singletons at low rate (e.g. T98/G1 at 10259761, C98/A1 at 10259773, G99/T1 at 10259776), i.e. ordinary background error, no C>T-enriched burst, and the site itself is C followed by A, not a CpG. STEP 6: Error model: alt BQ mean 40.9 implies per-read error ~8e-5, so among 97 reads the expected alt-by-error count is ~0.008 versus 14 observed (Poisson P(X>=14) = 0.0). With 14 alt reads rather than 1-3, the 'small counts hide signatures' caveat applies weakly; every signature I could measure is clean. CONCLUSION: real somatic SNV; residual doubt only from the untestable copy-number/haplotype structure inferred from the phasing and from a single borderline end-distance read.",
+  "verdict_object": {
+    "variant_id": "VAR0189",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 14/97 reads (VAF 0.1443) vs normal 0/67 (alt VAF 0.0)",
+      "alt on both strands 5 fwd / 9 rev, strand-bias Fisher p=1.0",
+      "alt BQ median 42 (min 32), 0 reads BQ<20; alt MAPQ all 60, MQ0=0",
+      "13/14 distinct fragment starts, 0 duplicates, 0 softclips, only 1/14 alt within 5bp of read end",
+      "read phasing: 13/13 scorable alt reads carry germline-het T at chr12:10259793 vs 0/61 ref reads (Fisher p=9.6e-15), a coherent haplotype, not an error signature"
+    ],
+    "justification": "14/97 tumor reads call T (VAF 0.144) where the matched normal calls 0/67 T - germline excluded outright. Alt reads look exactly like their ref neighbors: BQ median 42 (min 32, none <20), MAPQ all 60, 5 fwd / 9 rev (Fisher p=1.0), 13 distinct fragment starts, no duplicates, no softclips, no indels, only 1/14 within 5bp of a read end. NM median 2 traces to one shared neighbor column, chr12:10259793 - a germline het (normal C93/T93 = 31/21) that all 13 scorable alt reads carry and no ref read does (Fisher p=9.6e-15): haplotype-specific, impossible for sequencing error. Nearby noise is single-read singletons, no FFPE/oxidative burst, site not CpG. Verdict: real somatic C>T; residual doubt only from copy/haplotype structure.",
+    "key_features": {
+      "tumor_primary_depth": 97,
+      "tumor_ref_count": 83,
+      "tumor_alt_count": 14,
+      "tumor_vaf": 0.1443,
+      "normal_primary_depth": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 9,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 9,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_ref_nm_mean": 0.265,
+      "normal_ref_nm_mean": 0.612,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 13,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_other_base_count": 0,
+      "neighbor_10259793_tumor_2x2": {"C69_C93": 61, "T69_T93": 13, "C69_T93": 0, "T69_C93": 0, "fisher_p": 9.56e-15},
+      "neighbor_10259793_normal_2x2": {"C69_C93": 31, "C69_T93": 21},
+      "neighbor_10259793_tumor_T_reads": 18,
+      "neighbor_10259793_normal_T_reads": 34,
+      "neighbor_10259793_reads_sharing_modal_alt_pattern": 11,
+      "poisson_p_alt14_vs_BQ_40.9_error": 0.0,
+      "site_is_CpG": 0,
+      "flanking_singleton_mismatch_columns_tumor_20bp": 17
+    }
+  }
+}

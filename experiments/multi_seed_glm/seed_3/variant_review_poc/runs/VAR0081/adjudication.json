@@ -1,0 +1,48 @@
+{
+  "variant_id": "VAR0081",
+  "reasoning_trace": "1) Extractor run as specified: tumor depth 47, ref 38, alt 9 (read-VAF 0.19), normal depth 25 with 0 alt reads. 2) First extractor pass already shows artifact-leaning features: all 9 alt reads on the forward strand (strand-bias Fisher p=0.0025) while ref reads split 17F/21R; all 9 alt reads fall within 30bp of a read end (mean end-distance 15.6, 3/9 within 5bp, two at end-dist 0-1); alt NM is elevated (median 2, max 4; ref median is well below tumor alt burden); 2 of 9 alt reads soft-clipped. Counterpoints noted: alt base qualities are mostly solid (median BQ32, 7/9 >= 20), MQ is fine (median 60, min 35, zero MQ0), and the 9 alt reads come from 9 distinct fragment starts (no duplicate stack), with normal depth 25 and no alt allele. 3) I copied nothing from the shared extractor logic but wrote a custom per-read context view (custom_view.py in my workdir, using the shared bam_access helper) to inspect immediate sequence context and per-read flanking bases. Decisive custom finding: the variant base sits immediately 3' of a TTTTTTTT homopolymer tract, and every tumor read (G or T) shows the position preceded by 8 Ts. The 9 T-supporting reads additionally show discordant RIGHT-flank sequence vs every G read: G reads all read AGACAGAG downstream, but T reads read AGAAAGAG (read from start 105598571), TTGACAGAG (105598581), TTAACAGAG (105598583), TTTAGTCA (105598584), and one G-context read at 105598560 shows ATACATA with NM=2. These extra mismatches clustered next to the candidate indicate reads misaligned/slipped within this T-rich repetitive tract (sliding over the poly-T/poly-A repeat), producing a spurious T at this coordinate plus collateral mismatches. 4) Integration: an independent SNV at ~19% VAF would not be restricted 9/0 to one strand, nor placed at read ends in 9/9 cases, nor accompanied by per-read collateral mismatches only on the alt reads in a homopolymer flank. Distinct fragment starts and decent BQ do not rescue it because a single-strand repeat-slippage error reproduces exactly that pattern (fresh molecules, one strand, same error mode). Normal is clean (25 ref, 0 alt) but with VAF 0.19 and normal depth 25 a true 19% clone would be expected roughly ~6 times; its flat absence is only mildly supportive since near-clonal loss of the T-reads in normal is unexplained and the tumor reads self-condemn. 5) Verdict: TECHNICAL ARTIFACT (misalignment/homopolymer slippage, strand-and-end restricted). p_real = 0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0081",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 9 fwd/0 rev reads, strand-bias Fisher p=0.0025 (ref split 17/21)",
+      "9/9 alt reads within 30bp of read end (3/9 within 5bp, mean end-dist 15.6)",
+      "alt reads carry collateral mismatches: flanks AGAAAGAG/TTGACAGAG/TTAACAGAG/TTTAGTCA vs unanimous AGACAGAG on all 38 G reads",
+      "variant base sits immediately 3' of a TTTTTTTT homopolymer in every read (repeat-slippage context)",
+      "tumor alt NM median 2, max 4; 2/9 alt reads soft-clipped (0-5bp) vs normal alt count 0/25"
+    ],
+    "justification": "Tumor: 9/47 alt (19%), normal: 0/25. All nine alt reads are forward-strand (fisher p=0.0025) and lie within 30bp of a read end (3 within 5bp), while ref reads split 17F/21R. My custom per-read view shows the position abuts a TTTTTTTT homopolymer, and every alt read has a discordant downstream flank (AGAAAGAG, TTGACAGAG, TTAACAGAG, TTTAGTCA) versus the unanimous AGACAGAG on all 38 ref reads, plus elevated NM (median 2, max 4) and 2 softclipped reads. That is poly-T slippage/misalignment on a single strand, not an independent SNV; distinct starts and decent BQ/MQ don't rescue it.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 9,
+      "tumor_ref_count": 38,
+      "tumor_read_vaf": 0.1915,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 17,
+      "ref_strand_rev": 21,
+      "strand_bias_fisher_p": 0.00251,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 35.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 9,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "left_flank_homopolymer": "TTTTTTTT immediately 5' of the variant base in all reads",
+      "ref_reads_right_flank_consensus": "AGACAGAG",
+      "alt_reads_right_flank_variants": "AGAAAGAG/TTGACAGAG/TTAACAGAG/TTTAGTCA"
+    }
+  }
+}

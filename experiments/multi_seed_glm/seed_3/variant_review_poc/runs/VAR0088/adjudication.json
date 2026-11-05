@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as-is (no modifications needed; the standard feature set covered every axis I would have customized). Evidence saved to evidence.json.\nStep 2: Tumor read support. chr15:89351520 T>A has depth 81 (primary, 85 raw incl. 4 non-primary excluded by the extractor), 66 REF vs 15 ALT, 0 other bases, 0 del/skip -> tumor VAF 0.185. That is a classic clonal-subclone/low-purity somatic fraction, not a noise spike (single-sample error would be ~1e-3 per base, i.e. <=1 read at this depth) and not germline (germline het would be ~50%, hom ~100%).\nStep 3: Normal comparison. Matched normal has depth 55, ALT = 0/55, 0 other bases. Under the tumor's observed 18.5% fraction, the normal would have shown ~10 alt reads; binomial P(0 alt of 55 at p~0.18) < 1e-5. The allele is genuinely absent from the germline, which independently excludes both a germline variant and a systematic mapping/sequencing artifact affecting the locus (an artifact would typically leak into the normal too, since normal depth and MQ profile (all 55 ref at MQ 60) are comparable).\nStep 4: Strand balance. Alt reads 9 forward / 6 reverse; Fisher strand-bias p = 0.776, i.e. no strand bias, and ref reads are 35/31. An OxBS/FFPE/end-repair or polymerase-slippage signature is absent.\nStep 5: Base quality. Alt base-quality median 42, min 27, mean 38.3, none < 20; ref base-quality median 42. Alt bases are called with the same confidence as the reference bases -> not random sequencing error.\nStep 6: Mapping quality. Every alt read MQ = 60 (min=max=60), MQ0 = 0, none < 20, and identical for ref reads. No uniquely/mis-mapped support.\nStep 7: Misalignment burden. Per-read NM across all 15 alt reads is exactly 1 (only the variant base itself): no alt read carries extra mismatches, so this is not a collapsed paralog/repeat or a neighboring variant dragging a mismatch cloud in. Soft-clip burden 0 on all 15; 0 duplicates, 0 secondary/supplementary.\nStep 8: Fragment independence. 14 distinct fragment start positions out of 15 alt reads (0.93), all properly paired -> independent molecules, not a duplicate stack or one fragment counted twice. Start positions spread from 89351388 to 89351518.\nStep 9: Read-position distribution. Distance of the alt base from read end: mean 26.7, median 28, spread 1 to 71. 8/15 (53%) fall within 30 bp of an end and 3/15 (20%) within 5 bp (two at distance 1). This is the only mildly cautionary feature: a handful of alt bases sit close to read ends, where error rates run higher. However, those end-near alt bases still carry base qualities of 32-37 and NM=1, sit on MQ-60 reads, the allele shows zero strand bias, and 12/15 alt reads are comfortably interior. End-localized artifacts would concentrate both by position AND strand; here they do not. So this is a minor note, not a driver.\nStep 10: Integration. Every canonical artifact axis (strand bias, low BQ, low MQ, NM>1, soft-clips, duplicate stacking, fragment scarcity, reference/normal contamination) is clean; the only negative is a minority of alt reads near read ends, which is outweighed by the two strongest pieces of evidence: 30 alt bases above in aggregate quality with no error signature and complete absence (0/55) in the matched normal. Verdict: real somatic SNV. Confidence high; p_real ~0.96, with residual doubt reserved for the 3 end-proximal alt reads and the fact that a very-low-level germline mosaic (far below 0/55 detection limits) can never be fully excluded without extra data.",
+  "verdict_object": {
+    "variant_id": "VAR0088",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt = 0/55 reads (tumor alt 15/81, VAF 0.185)",
+      "strand balance 9 fwd / 6 rev, Fisher p = 0.776",
+      "alt base quality median 42, min 27, none < 20",
+      "all 15 alt reads MQ 60, NM exactly 1, softclip 0, duplicates 0",
+      "14 distinct fragment starts among 15 alt reads (0.93, all proper pairs)"
+    ],
+    "justification": "Tumor shows 15/81 alt reads (VAF 0.185) at chr15:89351520 T>A; the matched normal shows 0/55. Support is balanced across strands (9 fwd / 6 rev, Fisher p 0.776) with alt base qualities median 42 (min 27), all reads MQ 60, per-read NM exactly 1, zero soft-clips, zero duplicates, and 14 distinct fragment starts of 15. The only minor caveat is 3/15 alt bases within 5 bp of a read end (2 at distance 1), but those bases still carry BQ 32-37 and MQ 60, and there is no positional-or-strand clustering an artifact requires. Absence of the allele in the normal at 55x depth excludes germline and the clean quality profile excludes sequencing/mapping error: a real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 81,
+      "tumor_alt_count": 15,
+      "tumor_ref_count": 66,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.1852,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.77595,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 14,
+      "alt_frac_distinct_starts": 0.933,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end_5bp": 0.2,
+      "alt_within_30bp_of_end": 8,
+      "end_dist_mean": 26.667,
+      "end_dist_median": 28.0
+    }
+  }
+}

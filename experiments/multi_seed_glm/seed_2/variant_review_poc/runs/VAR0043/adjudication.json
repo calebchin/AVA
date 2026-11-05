@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Candidate VAR0043 = chr12:13849848 C>G, judged by IGV-style read-level review of the tumor and matched-normal pileups.\n\nSTEP 1 -- Ran the shared extractor unchanged on both samples. Tumor: depth 79 (82 reads incl. 2 dup + few secondary/supp), 67 ref / 12 alt / 0 other bases, VAF 15.2%. Normal: depth 47, 47 ref / 0 alt, VAF 0.0%.\n\nSTEP 2 -- Artifact-axis checks on the 12 tumor alt reads: (a) strand balance 7 fwd / 5 rev, Fisher strand-bias p=0.546 -> no strand bias; ref reads are similarly balanced (32/35). (b) Alt base quality median 42, min 37, none below BQ 20 -> not a random noisy base. (c) Mapping quality: all alt reads MQ 60, MQ0=0, none below 20 -> not poorly placed reads. (d) Mismatch burden: NM median=1.0, max=1.0 across all 12 alt reads, zero soft-clips -> each alt read differs from the reference by exactly the candidate base itself, with no surrounding alignment chaos. (e) End clustering: only 2/12 alt reads within 5bp of a read end (one at dist 1, one at 2, both BQ 42 and 37); 7/12 within 30bp looked superficially end-heavy, so I built a baseline. (f) Fragment evidence: 12/12 alt reads from distinct fragment start positions (only 2 duplication-flagged reads in the dup-inclusive recount), with 10 distinct template lengths across 14 dup-inclusive alt reads -> independent molecules, not a duplicate stack. (g) 0 secondary/supplementary alt reads. (h) Alt absent entirely in the matched normal (0/47; ref context clean, BQ>=20).\n\nSTEP 3 -- Modified extractor copy (VAR0043_extractor.py) added three features I judged necessary: (1) the REF-read end-distance baseline to properly evaluate step 2(e): tumor ref reads have median end-dist 26.5, 15% within 5bp and 57% within 30bp; normal ref reads 19% and 69%. The alt reads' outer-quarter fraction (9/14) vs ref (31/68) is not elevated (Fisher p=0.248), and the variant's fractional position within alt reads spans the whole read (0.01-0.90, 14 dup-inclusive: 5 of 14 in the interior half) -> the 30bp numbers just reflect ordinary tiling, not error clustering. (2) Alt TLEN diversity (10 distinct lengths) confirming independent fragments. (3) BQ>=20 neighbor context at pos-4..pos+4: both samples are reference-pure within the window except the candidate base itself and a single low-count A (1/81) at 13849850 in tumor -> no local damage/misalignment cluster.\n\nSTEP 4 -- Integration. The only classic artifact signatures check out clean: no strand bias, no low base quality, no low mapping quality, no end clustering beyond the local ref baseline, no misalignment burden (NM=1 everywhere, zero soft-clips), no duplicate stack, and 0 alt reads in the normal at depth 47 (95% upper normal VAF ~6.3% vs tumor 15.2% -- a plausible heterozygous-subclonal somatic VAF, clonal fraction ~30% at this purity). At 12 alt reads the evidence is limited, so I do not score it at certainty, but every axis is independently consistent with a genuine somatic SNV and none shows artifact signal.\n\nVerdict: REAL somatic SNV; p_real 0.90, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0043",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/47 reads (VAF 0.0) vs tumor 12/79 (VAF 15.2%)",
+      "alt strand balance 7 fwd / 5 rev, Fisher strand-bias p=0.546",
+      "12/12 alt reads from distinct fragment starts (10 distinct TLENs)",
+      "alt NM median=max=1.0 and 0 soft-clipped alt reads; all alt MQ=60, MQ0=0",
+      "alt end-clustering vs ref baseline: outer-quarter 9/14 alt vs 31/68 ref (Fisher p=0.248)"
+    ],
+    "justification": "Tumor pileup: 12/79 G-supporting reads (VAF 15.2%) on both strands (7/5, Fisher p=0.546), median alt BQ 42 (min 37, none <20), all alt reads MQ 60 with MQ0=0, NM median=max=1.0 and zero soft-clips (reads differ only by the candidate base), 12/12 distinct fragment starts and 10 distinct TLENs (no duplicate stack), and 0 secondary/supplementary. Only 2/12 alt reads within 5bp of a read end; the 7/12-within-30bp figure matches the ref-read baseline (57% ref within 30bp; outer-quarter Fisher p=0.248), and alt bases span read fractions 0.01-0.90, so no end or position clustering. Neighbor 8bp context is reference-pure in both samples. Matched normal shows 0/47 alt reads. Every artifact axis is clean and fragment evidence is independent -> real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt": 12,
+      "tumor_vaf": 0.1519,
+      "normal_depth": 47,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "7/5",
+      "alt_strand_bias_fisher_p": 0.546,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_nm_median_max": "1.0/1.0",
+      "alt_softclipped_reads": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end_5bp": 0.167,
+      "ref_frac_end_within_5bp_tumor": 0.15,
+      "ref_frac_end_within_30bp_tumor": 0.57,
+      "alt_outer_quarter_vs_ref_fisher_p": 0.248,
+      "alt_frac_in_read_span": "0.01-0.90",
+      "alt_distinct_fragment_starts": 12,
+      "alt_distinct_tlen": 10,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supp": 0,
+      "other_base_tumor": 0,
+      "neighbor_context_other_base_tumor": "1/81 A at chr12:13849850"
+    }
+  }
+}

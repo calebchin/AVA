@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr8:118641804 G>T. TUMOR: 160 primary reads, 147 ref G, 13 alt T, 0 other bases, 0 del/skip -> VAF 0.0813. NORMAL: 70 primary reads, 70 G, 0 T, 0 other -> VAF 0.0. STEP 2 -- Standard artifact checks, all clean. (a) Strand: alt 6 fwd / 7 rev, Fisher p=0.776 vs ref 61/86 -> no strand bias, which rules out the classic single-strand/oxidation artifact pattern that G>T (or C>A) errors usually show. (b) Base quality: alt median BQ 42, min 32, zero alt bases below Q20; ref median 42. The alt calls are not weak-quality miscalls. (c) Mapping: all 13 alt reads and all 147 ref reads at MAPQ 60; zero alt MAPQ<20 or MAPQ0 -> not a mappability/misplacement event; 0 soft-clipped alt reads, 0 secondary/supplementary, 0 QC-fail, 1 duplicate. (d) End clustering: alt end_dist mean 23.6 (min 0, max 58); 3/13 within 5 bp of a read end, 7/13 within 30 bp. Mild caution, but the two extreme reads are simply the fragments whose alignment starts (118641802, 118641796 area) place the site at cycle 0.009/0.985, both with BQ 32 -- a geometric consequence of fragment start spread, not an error cluster. (e) Mismatches: alt NM median 1, max 3, i.e. for most alt reads the G>T site is the only mismatch on the whole read -> the reads are otherwise well-aligned, not misaligned reads dragged from elsewhere. STEP 3 -- I then modified the extractor (private copy VAR0084_extractor.py; changes documented in evidence.json['modified_extractor']) to add five features. (f) Fragment independence: the 13 alt reads have 13 distinct reference starts spread over ~86 bp and 13 distinct read names; no fragment has both mates carrying T -> 13 independent molecules, not a duplicate/optical stack inflating support. (g) Local clustered-damage test: I built a per-position consensus from the 147 ref reads in a +/-50 bp window and counted positions within +/-30 bp where each read deviates from consensus. ALL 13 alt reads have ZERO deviations; ref-read background in the same window is median 0 but 4/100 sampled ref reads show 1-2 deviations. So the alt molecules are perfectly ordinary tumor reads that carry exactly one difference. A damaged molecule, index hop, or misaligned segment would show extra nearby deviations; there are none. (h) +/-50 bp co-deviation scan over the same 13 qnames: no other position where >=2 of these molecules share a non-consensus base -> the alt reads are not a coherent damaged/DNA-segment cluster. (i) Cycle distribution of the alt base: 0.009 to 1.0 spread across the read, median 0.32 -> no cycle-specific error. (j) Normal window test: within +/-50 bp of the locus the normal shows at most a 2/69 minority deviation at one position (BQ-clean random error background) and 0 T at the site itself at min_base_quality=0, so the 0/70 is genuine absence, not a pileup-masking effect. STEP 4 -- Integration. For an artifact I would need 13 independent fragments, on both strands, at Q32-42, MAPQ 60, each otherwise identical to the local consensus, to all make the same G>T error while the matched normal (70x, error-free window) shows none. That combination matches a systematic cyclic/context error only as a remote possibility; every axis I can measure is clean, and the normal-absence check independently rules out germline (a het germline allele would be ~50% VAF = ~80/160 tumor and ~35/70 normal, not 13/160 and 0/70) and shared/sample-swap signal. Weighting the low count honestly: 13 reads is modest support and absence of artifact signatures is only weakly positive evidence on its own -- but here absence is at every axis plus a true positive signal (13 independent fragments, both strands, exact-zero local deviation vs a clean normal). Verdict: real somatic SNV, p_real 0.90, medium-high confidence capped at 'medium' by the single moderate caution feature (7/13 alt reads within 30 bp of a read end, driven by fragment-start geometry and both extreme reads at BQ 32).",
+  "verdict_object": {
+    "variant_id": "VAR0084",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support 13/160 reads (VAF 0.081) on balanced strands 6 fwd / 7 rev, Fisher strand-bias p=0.776",
+      "matched normal 0 alt of 70 reads (VAF 0.0), with only a 2/69 minority error anywhere in a +/-50bp window",
+      "13 alt reads = 13 distinct qnames and 13 distinct fragment starts spread over ~86bp, 0 with both mates alt, 1 duplicate",
+      "all alt reads MAPQ 60, alt BQ median 42 (min 32), 0 below Q20, 0 soft-clipped, alt NM median 1 (max 3)",
+      "all 13 alt reads have zero non-consensus deviations within +/-30bp of the site (ref background: 4/100 reads have 1-2)"
+    ],
+    "justification": "Tumor: 13 T-supporting reads of 160 (VAF 0.081), strands 6/7 (Fisher p=0.776, unbiased), all MAPQ 60, alt BQ median 42 min 32, NM median 1, zero soft-clip or other-base noise, 13 distinct fragment starts over ~86bp (13 independent molecules, no mate overlap). My modified extractor's clustered-damage check shows every alt read matches the ref-read consensus perfectly across +/-30bp (0/13 deviations vs 4/100 ref background), so these are not misaligned or damaged molecules. Matched normal: 0/70 at the site with a clean error window, ruling out germline (which would be ~80/160) and shared signal. End-proximity caution (3/13 within 5bp) is fragment geometry, both extreme reads at BQ 32. No artifact axis is positive; verdict real. p_real 0.90 for modest support.",
+    "key_features": {
+      "tumor_depth": 160,
+      "tumor_alt_count": 13,
+      "tumor_ref_count": 147,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.0813,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 7,
+      "tumor_strand_bias_fisher_p": 0.77563,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_nm_max": 3,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 13,
+      "tumor_alt_distinct_qnames": 13,
+      "tumor_alt_fragments_with_both_mates_alt": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_end_dist_mean": 23.615,
+      "tumor_alt_zero_window_deviations": 13,
+      "tumor_ref_zero_window_deviations_sample": 96,
+      "tumor_ref_window_deviation_max": 2,
+      "tumor_cycle_min": 0.009,
+      "tumor_cycle_max": 1.0,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_window_max_minority_dev": 2
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr17:72568376 C>T. Tumor: depth 131, ref 127, alt 4 (VAF 3.05%). Normal: depth 53, ref 52, alt 1 (1.9%). Saved to evidence.json.\n\nSTEP 2 -- Extractor red flags at the locus. (a) End-clustering: alt_frac_near_end_30 = 1.0 -- all 4 tumor alt reads carry the T within 30bp of a read end (end distances 2, 4, 8, 18); 2/4 within 5bp. (b) Strand bias: alt reads 4 forward / 0 reverse while ref reads are balanced 65F/62R (Fisher p=0.121; with only 4 alt reads the p-value is underpowered, but the direction is uniform). (c) Read support quality is otherwise clean: alt BQ median 42 (min 32, none <20), alt MQ median 60 (one read MQ18), NM 1-2, no soft clips, no duplicates/secondary/supplementary, and the 4 alt reads have 4 distinct fragment starts (72568270/72568298/72568307/72568340) -- not a duplicate/optical stack.\n\nSTEP 3 -- Matched-normal evidence. The normal ALSO carries 1 alt read (1/53), forward strand, MQ 60, NM 2, end_dist 8 -- the identical strand and end-position profile as the tumor alt reads. Scaling that background rate (1/53) to the tumor depth (131) predicts ~2.5 artifact alt reads in the tumor; observed = 4, i.e. tumor support is only ~1.6x the matched-normal artifact background. There is no discrete excess over background, which is not the shape of even a low-VAF true clonal event.\n\nSTEP 4 -- Custom modified-extractor view (VAR0332_extractor.py copy + window_scan inline, changes noted in justification). To test whether the end-cloistered C>T pattern is a systematic sample-wide artifact rather than locus-specific signal, I scanned +-60bp around the locus and classified ALL mismatches by type and by distance from the read end (using MD-tag-derived reference via get_aligned_pairs(with_seq=True) -- notably get_reference_sequence() returns empty without a reference FASTA, so that path found nothing until I switched). Result: TUMOR mismatches within 20bp of a read end: C>T 86 vs all other types combined 21; C>T in the read interior: only 6. NORMAL: C>T 39 within 20bp of ends vs 2 in the interior. This is the classic cytosine-deamination/3'-end-damage C>T signature present in BOTH libraries, i.e. the sample-wide background against which any C>T candidate near read ends must be judged.\n\nSTEP 5 -- Integration. Every tumor alt read sits in the exact zone (ends of forward reads) where this sample's dominant artifact class lives; the alt reads are clean in BQ/MQ/NM terms, but at 4 reads with 100% end-clustering, uniform forward strand, presence of a same-profile alt read in the normal, and a genome-wide-scale C>T end-damage background demonstrated at this window, the 4/131 support is fully explained by that artifact mechanism. An IGV reviewer would call these four reads the tail of the C>T end-damage distribution, not a somatic clone.\n\nVERDICT -- artifact. p_real low (~0.07): the only residual doubt is that 4 distinct fragment starts and strong BQ/MQ are mildly unusual for pure damage, but every quantitative signature aligns with the artifact hypothesis; nothing is more consistent with a real 3% clonal SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0332",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_frac_within_30bp_of_read_end = 1.0 (4/4 alt reads at end-dist 2,4,8,18)",
+      "alt strand split 4F/0R vs ref 65F/62R (all alt on forward strand)",
+      "normal also shows the alt (1/53) with same profile: strand +, end_dist 8, NM 2",
+      "custom scan: in TUMOR +-60bp window, C>T mismatches 86 within 20bp of read ends vs 6 interior (NORMAL: 39 vs 2)",
+      "4 distinct fragment starts (alt_frac_distinct_starts=1.0), so tumor support is ~1.6x scaled normal background (1/53 -> ~2.5 expected at depth 131)"
+    ],
+    "justification": "Tumor alt support is 4/131 (3.05%) but every alt read is a forward-strand C>T within 30bp of a read end (distances 2, 4, 8, 18; 2/4 within 5bp). My modified-extractor window scan shows this exact signature dominates the sample background: within +-60bp, 86 of 107 mismatches within 20bp of read ends are C>T (vs 6 C>T in interiors), and the normal shows the same (39 vs 2). The matched normal carries 1 alt read with the same profile (strand +, end_dist 8, NM 2), giving ~2.5 expected artifact alt reads at tumor depth 131 versus 4 observed -- no excess over background. Alt BQ (42/32) and MQ (60, one 18) are clean and starts are distinct, but at n=4 that is not positive evidence. IGV-style call: C>T end-damage artifact, not a somatic clone.",
+    "key_features": {
+      "tumor_depth": 131,
+      "tumor_alt": 4,
+      "tumor_vaf_from_reads": 0.0305,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_strand_fwd_rev": "65/62",
+      "tumor_strand_bias_fisher_p": 0.1214,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_end_distances": [2, 4, 8, 18],
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 53,
+      "normal_alt": 1,
+      "normal_vaf_from_reads": 0.0189,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_end_dist": 8,
+      "normal_alt_mapq": 60,
+      "custom_tumor_end20_mismatch_types": {"C>T": 86, "T>C": 5, "A>C": 4, "C>A": 4, "A>T": 3, "T>G": 2, "G>A": 2, "A>G": 1, "G>C": 1, "T>A": 1},
+      "custom_tumor_interior_mismatch_C>T": 6,
+      "custom_normal_end20_mismatch_types": {"C>T": 39, "T>A": 4, "G>A": 4, "T>G": 2, "A>C": 2, "T>C": 2, "A>T": 1, "C>A": 1, "A>G": 1, "G>T": 1},
+      "custom_normal_interior_mismatch_C>T": 2,
+      "implied_normal_background_expected_tumor_alt": 2.5
+    }
+  }
+}

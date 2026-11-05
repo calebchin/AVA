@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1. Ran the shared extractor on chr5:161359373 A>T. TUMOR depth 72: ref 69 / alt 3, VAF 4.2%; all other bases 0; del/skip 0. NORMAL depth 58: ref 57 / alt 0, one singleton non-alt mismatch (C) at the site itself. Somatic check: tumor VAF 0.0417, normal 0.0.\nSTEP 2. Read-level quality of the 3 alt reads (per-read table): BQ 11, 22, 27 (median 22, one <20) while ref BQ median 42, min 32, and 0% of ref reads below BQ 30 -- EVERY alt base has BQ 11-27, below the whole ref distribution. MAPQ fine (60/60/60, MQ0=0, no softclip, no dups, no secondary/supplementary).\nSTEP 3. Strand: all 3 alt reads forward-strand vs ref 37F/32R. Exact chance of 3/3 forward under the ref strand balance (fwd frac 0.54) = 0.54^3 = 0.16 -- suggestive strand skew, not individually decisive at n=3, and the Fisher p=0.249 is powerless at this depth.\nSTEP 4. Position-in-read: end distances 42, 13, 7 (median 13); 0 within 5bp of end but 2/3 within 30bp -- two reads carry the alt 7-13 bp from a read end on short fragments (qlen 60, 58).\nSTEP 5. Alignment noise baseline via my modified extractor copy (VAR0119_extractor.py, saved in workdir; changes: added ref-read NM distribution, exact all-forward probability under ref strand balance, and a +-8bp neighborhood pileup): ref reads NM median 0 (mean 0.36, p90 2, max 3); all 3 alt reads carry NM 2-3 -- the alt reads are precisely the noisy reads at this site. Neighborhood: tumor shows scattershot singleton T mismatches at 4 adjacent positions (161359368 x1, 161359371, 161359372 x2, 161359376), and the NORMAL has a singleton C at the candidate position (1/58) -- this locus has a non-trivial random-mismatch background in both samples, of which 3 T reads is a plausible draw.\nSTEP 6. Positive-real evidence is thin: 3 distinct fragment starts (not a duplicate stack), solid MAPQ, no softclip. But per the SOP, at 3 alt reads an absence of artifact signatures could never confirm realness by itself -- and here there are positive artifact signatures: uniform BQ depression on every alt base (11-27 vs ref min 32), elevated NM on all 3 alt reads, 2/3 alt reads' base 7-13bp from a fragment end, full forward-strand skew (p chance 0.16), and a visible singleton-error field in the flanking +/-8bp plus a same-site singleton in the normal.\nSTEP 7. Weighing the integrated picture: this looks like a small stack of random sequencing/mapping errors rather than a clonal/subclonal somatic event. Verdict: ARTIFACT, p_real 0.22, medium confidence (n=3 limits certainty in either direction).",
+  "verdict_object": {
+    "variant_id": "VAR0119",
+    "verdict": "artifact",
+    "p_real": 0.22,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3 / depth 72 (VAF 4.2%); normal alt=0 / depth 58",
+      "all 3 alt bases BQ 11/22/27 vs ref BQ median 42 min 32; 0% of ref reads below BQ 30",
+      "alt reads all forward strand (3/0 vs ref 37F/32R); P(3/3 fwd by chance)=0.16",
+      "all 3 alt reads carry NM 2-3 vs ref NM median 0 (p90 2, max 3)",
+      "tumor singleton T mismatches at 4 flanking positions within 8bp; normal has a singleton C at the site itself"
+    ],
+    "justification": "Only 3 alt reads at 4.2% VAF, and they are exactly the noisy reads: every alt base has BQ 11-27 while ref BQ never drops below 32 (median 42); all 3 alt reads carry NM 2-3 vs ref NM median 0; two alt bases lie 7-13bp from a read end on short fragments; all 3 are forward-strand against a balanced ref (37F/32R), a 0.16-probability draw under no strand bias. The neighborhood pileup shows scattershot singleton mismatches at 4 adjacent positions in tumor and a same-site singleton in normal, indicating elevated local error background. Distinct fragment starts (3/3), MQ 60, no softclip are the only real-supporting features, but at n=3 they cannot outweigh uniform BQ depression, elevated NM, end-adjacency, and strand skew. Judged a technical artifact.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0417,
+      "normal_depth": 58,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "37/32",
+      "strand_bias_fisher_p": 0.24883,
+      "prob_all_alt_fwd_nostrandbias": 0.1589,
+      "alt_baseq_median_min": "22/11",
+      "ref_baseq_median_min": "42/32",
+      "ref_bq_frac_lt30": 0.0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median_min": "13/7",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median_max": "2/3",
+      "ref_nm_median_mean_p90_max": "0/0.361/2/3",
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_duplicate_reads": 0,
+      "flanking_singleton_T_mismatches_8bp": 4,
+      "normal_same_site_singleton_mismatch": 1
+    }
+  }
+}

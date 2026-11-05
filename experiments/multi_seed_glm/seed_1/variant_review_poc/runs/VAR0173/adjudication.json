@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 — Ran the shared extractor verbatim at chr10:131853141 G>T. Tumor: primary depth 53, ref 49, alt T 4, other 0, read VAF 0.075. Normal: depth 40, ref 40, alt 0 (VAF 0). Step 2 — Artifact-signature screen on the 4 alt reads: strand split 2 fwd / 2 rev (ref 22/27), Fisher strand-bias p = 1.0 (no directional strand bias). Alt base quality median 42, min 32, zero reads with BQ<20 — as high as the ref bases at the same site (ref min 11, median 42). All 4 alt reads MAPQ 60 (no MAPQ0, none <20), identical to the ref reads. Distance to nearest read end: min 12 bp, median 20 bp; 0/4 within 5 bp of an end (alt_frac_near_end = 0.0), though 3/4 fall within 30 bp. NM on alt reads: 1,2,1,2 (median 1.5) — no heavy misalignment burden; zero soft-clipped alt reads; 0 duplicates; 0 secondary/supplementary; all 4 proper pairs. Step 3 — Custom check (my copy of the logic via bam_access, saved as VAR0173_extra.py, run with python -I): MD-tag mismatch decomposition shows reads 1 and 2 (one + strand, one - strand, different fragments — mate starts 131853321 vs 131852742, and all 4 alt reads have distinct fragment starts 131853059/096/107/129) each carry one extra mismatch 'A' at chr10:131853106, while reads 3 and 4 are clean except the locus itself. Step 4 — Neighbor-site allele counts (VAR0173_neighbor.py): chr10:131853106 is 57/57 ref G in tumor and 35/35 ref G in normal, so the extra 'A' is read-specific error on two alt reads, not a contiguous misassembled haplotype or a real nearby variant, and not a shared misalignment seed. The 4 fragments are independent (no duplicate stack: alt_distinct_fragment_starts = 4/4). Step 5 — Normal evidence: 0/40 alt reads in the matched normal. Under a typical raw-substitution error rate (~0.5%), the Poisson expectation is ~0.2-0.3 alt reads per sample; seeing 0 in the normal at 40x and 4 in the tumor at 53x (VAF 7.5%, ~P(X>=4|n=53,p=0.005) ~ 2e-4) is inconsistent with background error alone. Step 6 — Integration: every artifact signature the extractor measures is absent, alt support comes from 4 independent fragments on both strands with top MAPQ, native-quality bases, and the matched normal is cleanly ref. The only blemishes are the small absolute count (4 reads), two of the four carrying a private extra mismatch, and 3/4 alt bases sitting within 30 bp of a read end (but none within 5 bp, and their BQ/MQ are unaffected). Weighing the whole picture, this reads like a genuine low-VAF (~7.5%) somatic SNV; the limited alt count keeps confidence at medium rather than high, and I dock some probability for the small-sample caveat (low counts cannot fully exclude a recurrent-context error).",
+  "verdict_object": {
+    "variant_id": "VAR0173",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt absent in matched normal: 0/40 reads",
+      "alt on both strands 2 fwd / 2 rev, strand-bias Fisher p=1.0",
+      "4/4 alt reads from distinct fragment starts, 0 duplicates",
+      "alt BQ median 42 (min 32), 0 reads BQ<20; all MAPQ 60",
+      "0/4 alt reads within 5 bp of a read end; tumor VAF 0.075 (4/53)"
+    ],
+    "justification": "In the tumor, 4/53 reads (VAF 0.075) carry T at chr10:131853141 with balanced strands (2 fwd/2 rev, Fisher p=1.0), high base quality (median 42, min 32, none <20) and MAPQ 60 — indistinguishable from the ref reads. Support comes from 4 distinct fragment starts (no duplicate stack), all proper pairs, none soft-clipped, none within 5 bp of a read end, NM at most 2. MD-tag decomposition of two alt reads shows a private extra 'A' mismatch at chr10:131853106, but that site is 57/57 ref G in tumor and 35/35 in normal, so it is read-specific error, not a shared misalignment or real nearby variant. The matched normal shows 0/40 alt reads. A ~0.5% sequencing error would predict ~0.3 alt reads per sample; 0 in normal and 4 on both strands in tumor is inconsistent with background error. Verdict: real low-VAF somatic SNV; only 4 alt reads, so confidence stays medium.",
+    "key_features": {
+      "tumor_primary_depth": 53,
+      "tumor_alt_count": 4,
+      "tumor_ref_count": 49,
+      "tumor_vaf_from_reads": 0.0755,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 2,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_proper_pair": 4,
+      "normal_primary_depth": 40,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "neighbor_131853106_tumor_alt_count": 0,
+      "neighbor_131853106_normal_alt_count": 0,
+      "tumor_alt_reads_with_private_extra_mismatch": 2
+    }
+  }
+}

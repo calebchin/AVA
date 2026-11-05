@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr3:127405597 (A>C). TUMOR: depth 45, ref 0, alt 45 (VAF 1.0), strand 26 fwd / 19 rev, alt BQ median 42 (min 11, 2 reads BQ<20), alt MAPQ 60 for all 45 reads (MQ0=0), end_dist median 20, only 4/45 within 5bp of a read end, softclip 1bp total, NM median 1.0 / max 4, 41 distinct fragment starts among 45 alt reads, 4 duplicates, 0 secondary/supplementary. NORMAL: depth 66, ref 66, alt 0, MAPQ 60.\n\nStep 2: The standout number is tumor VAF = 1.0 (45/45 alt, zero ref reads). I interrogated this with a modified copy of the extractor (VAR0307_extractor.py) rather than accepting it at face value. Checks I added: (a) NM histograms - 43/46 tumor primary reads have NM=1, i.e. the variant itself is the ONLY mismatch on nearly every alt read; normal reads are mostly NM=0. If tumor reads came from a divergent paralog or misaligned region carrying C, NM would be elevated and shared across reads; it is not. (b) +/-6bp context pileup: tumor and normal show the identical reference haplotype at every flanking position (e.g. pos -5 A, -4 G, -3 G, -2 G, -1 T, +1 A, +2 A, +3 G); only the focal base differs. No clustered secondary mismatches = no misalignment signature. (c) Overlap/quality: all alt reads MAPQ 60, BQ median 42, both strands well represented, 41 distinct fragment starts (only 4 duplicates, and only 1 qname contributes 2 observations - an overlapping mate pair, confirmed by recomputing depth with ignore_overlaps=True, which still yields 45 alt). (d) End clustering: only 4 reads have the alt within 5bp of an end, and the two lowest-BQ observations (BQ=11 twice) fall in that group - they are a tiny minority and cannot explain 45/45.\n\nStep 3: Artifact classes considered and rejected: strand bias (none, 26/19, no ref reads to compare but alt balanced), mapping artifact (all MQ 60, NM essentially 1), paralog/contig-mis-mapping (context matches reference exactly, NM=1), duplicate/PCR stack (41 distinct starts), end-miscall (4/45 near end, 2 low-BQ), soft-clip misalignment (1 read, 1bp). Damage artifacts (FFPE C>T, oxidation C>A) do not produce A>C, and a systematic lane miscall would not carry BQ~42 and MAPQ 60 across 41 fragments on both strands.\n\nStep 4: Normal is 66/66 ref A with solid qualities, so the allele is absent from the matched normal - not germline, not shared. The tumor's all-alt (VAF 1.0) state is most consistent with a real somatic SNV on a background of loss of the reference allele (LOH/hemizygosity), which is a recognized configuration for genuine somatic variants. Caveat weighed: at VAF 1.0 the variant cannot be a low-VAF subclonal event, and one read shows BQ=0 once (its mate covers the same fragment, and the pair agrees on C, which is itself corroborating). I cannot verify LOH without copy-number data I do not have access to, so p_real is high but not maxed: 0.90, confidence high. Every read-level artifact signature is absent and the quality profile is as strong as it gets.",
+  "verdict_object": {
+    "variant_id": "VAR0307",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt/ref = 45/0 (VAF 1.0) at depth 45; normal 0 alt / 66 ref at depth 66",
+      "alt MAPQ 60 on all 45 tumor reads (MQ0=0); normal ref MAPQ 60/60",
+      "alt balanced on both strands: 26 forward / 19 reverse",
+      "41 distinct fragment starts among 45 alt reads (4 duplicates, 0 secondary/supp)",
+      "NM median 1.0 with alt BQ median 42 -- the variant is the only mismatch on nearly every alt read"
+    ],
+    "justification": "Tumor shows 45/45 C, no reference reads; matched normal 66/66 A: tumor-specific, germline excluded. Artifact signatures absent: MAPQ 60 on every alt read, BQ median 42, strands 26/19, 41 distinct fragment starts, near-zero soft-clip, only 4/45 reads near read ends (the sole low-BQ observations, BQ=11, sit there and cannot drive 45/45). My modified extractor added NM histograms and a +/-6bp context pileup: 43/46 alt reads have NM=1 (the variant is their only mismatch) and flanking bases match the normal/reference haplotype exactly, ruling out paralog or misaligned-region origin. The all-alt tumor state implies loss of the reference allele (LOH), a known configuration for genuine somatic SNVs; I cannot confirm LOH from reads alone, hence p_real 0.90.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 45,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 26,
+      "tumor_alt_strand_rev": 19,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 4,
+      "tumor_alt_frac_near_end_30": 0.778,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 41,
+      "tumor_alt_duplicate_reads": 4,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 66,
+      "normal_ref_count": 66,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_nm_hist_nm1": 46,
+      "tumor_context_pileup_matches_reference": 1,
+      "normal_nm_hist_nm0": 61
+    }
+  }
+}

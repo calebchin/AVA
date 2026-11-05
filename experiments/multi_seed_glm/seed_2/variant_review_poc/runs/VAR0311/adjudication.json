@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor baseline. Tumor: depth 139 primary, ref 135 / alt 4 / other 0, VAF 0.0288, strands 3 fwd / 1 rev\n(Fisher SB p=0.62, no significant strand bias), alt BQ median 37 min 11, alt MAPQ median 44.5 (one read MQ18), 1 alt base\nBQ<20, 1/4 alt reads within 5bp of a read end, 4/4 within 30bp (alt_frac_near_end_30=1.0), alt NM median 1.5 max 2,\n1 alt read with a 15bp softclip, 4 distinct fragment starts (no duplicate stack, no secondary/supplementary), all 4 proper\npairs. Normal: depth 48, ref 47 / alt 1, VAF 0.0208.\n\nSTEP 2 - Local sequence context and background error. Local context around the locus (offsets -5..+5 from consensus of\nBQ>=25 primary tumor reads) is a clean single-base-per-position region: ...GCA[C]ATTCT... with 128-138 high-quality reads\nper offset (only the locus itself splits A-128/G-3). So no nearby homopolymer, no local indel events (0 del/skip within\n+/-10bp in tumor; 1 in normal), no neighboring variant cluster to explain misalignment.\n\nSTEP 3 - Ref-read background (derived): ref NM median 0 (tumor mean 0.13, max 4; normal mean 0.02) - the locus region is\nhighly accurately aligned; ref read-end distances have mean 27.6, median 23, and 63.7% of ref reads within 30bp of an end\n(tumor), so most reads genuinely cover the site mid-body. Vs local consensus, ref reads carry ~0.04 mismatches/read\n(tumor 127 reads, 97.6% zero); normal ~0.02/read. Background single-base error at this locus region is therefore ~4e-4\nper base call - a randomly mis-called G is expected in ~0.05 of 135 tumor ref reads, so 3 high-quality alt calls cannot be random\nerror alone.\n\nSTEP 4 - Alt-read quality pruning and mismatch sharing (derived). Of the 4 tumor alt reads, 1 is junk: BQ 11, MAPQ 18,\n15bp softclip, NM 1, qpos 17/53. The remaining 3: (a) fwd MAPQ49, BQ37, NM1, G at qpos 109/110 - the TERMINAL base of the\nread (end_dist=0); (b) fwd MAPQ50, BQ37, NM2, G at qpos 66/80 (14bp from the 3p end) with one extra consensus mismatch at\nref offset +13 that also occurs exactly once in the ref background (not a shared motif); (c) rev MAPQ40, BQ42, NM2, G at\nqpos 49/58 (9bp from the read end) whose ONLY consensus mismatch is the locus itself. So the alt burden beyond the locus\nis a single isolated mismatch - no systematic artifact motif, and alignment quality is otherwise fine (MQ0 count 0).\n\nSTEP 5 - Molecule-level mate check (derived, decisive for interpretation). The mates of all three clean tumor alt reads\nstart 225-457bp away and never cover the locus, so each fragment contributes exactly ONE base call at the site - three\nindependent molecules, 2 fwd / 1 rev. In the NORMAL, the single G call comes from a completely overlapping mate pair\n(45bp insert, both ends start 57955987) whose other end reads A, also BQ42: the two ends of the same molecule disagree.\nThat is the classic signature of a single erroneous base call; the normal therefore has NO molecule-level G support\n(0/48), only one miscalled base.\n\nSTEP 6 - Integration. For REAL: 3 independent molecules, both strands, BQ 37-42, MAPQ 40-50, ~0 extra mismatches,\n4 distinct fragment starts, normal molecule-level clean, VAF ~2.9% far above the ~0.04%/base background error.\nFor ARTIFACT: every alt-supporting base sits at a read terminus - qpos 109/110, 66/80, 49/58 (plus the junk read at\n17/53) - i.e. 3 of 3 clean G calls in the final ~14 sequencer cycles of their reads and one at the literal last base;\na ~139x, 110-140bp-read pileup produces such terminal-only coverage for a random base with probability ~5e-3, while a\nlate-cycle/terminal error mechanism produces exactly this pattern; 1 of 4 alt reads is outright junk (BQ11/MAPQ18/\nsoftclip15); the effective clean support is only 2-3 read-end calls; and the normal shows the same low-level G rate of\ncalls (1/48 = 2.1% vs tumor 2.9%) rather than the expected 0 - consistent with the shared, locus/cycle-specific error\nmechanism and not with a tumor-restricted somatic allele. Per the task guidance, absence of a textbook artifact motif at\nsuch low alt counts is not itself positive evidence.\n\nVERDICT: artifact (terminal/late-cycle base error pattern shared at a comparable low rate by both samples; no molecule\nhas both ends supporting G). Doubt retained because the 3 clean calls span both strands at good BQ/MAPQ with distinct\nstarts and near-normal-clean status, so p_real is low but not zero.",
+  "verdict_object": {
+    "variant_id": "VAR0311",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt bases within 17bp of a read terminus: qpos 109/110 (last base), 66/80, 49/58, 17/53",
+      "1 of 4 tumor alt reads junk: BQ11, MAPQ18, 15bp softclip; alt MQ0=0 but MQ median 44.5 vs ref 60",
+      "normal alt 1/48 (2.1%) vs tumor 4/139 (2.9%), and that normal fragment's overlapping mates disagree (A BQ42 vs G BQ42)",
+      "each clean alt fragment carries G at only one end (mates never cover locus): 2-3 single-end calls",
+      "background error ~0.04 consensus-mismatch/ref-read (97.6% zero) still excludes pure random error: ~60x excess at locus"
+    ],
+    "justification": "Tumor depth 139, alt 4, VAF 2.9%. One alt read is junk (BQ11/MAPQ18/15bp softclip); the clean three have good BQ (37-42) and MAPQ (40-50), but every G sits at a read terminus: qpos 109/110 (last base), 66/80, 49/58 - a cycle/terminal error signature. Mates of all alt fragments start 225-457bp away, never covering the site: single-end support per molecule. Normal: the single G (1/48) is one end of a fully-overlapping 45bp fragment whose other end calls A (both BQ42): 0 alt molecules, and its error-like G rate (2.1%) matches tumor (2.9%). Though 3 calls exceed random error (ref NM median 0), the terminal-only, both-sample pattern reads as shared positional error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 139,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0288,
+      "tumor_alt_strands_fwd_rev": "3/1",
+      "tumor_strand_bias_fisher_p": 0.6205,
+      "tumor_alt_baseq_median_min": "37.0/11.0",
+      "tumor_alt_mapq_median": 44.5,
+      "tumor_alt_mapq_median_ref": 60.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_end_dist_median": 10.5,
+      "tumor_alt_frac_within30bp_end": 1.0,
+      "tumor_ref_frac_within30bp_end": 0.637,
+      "tumor_alt_terminal_base_calls": 1,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_max_softclip_bp": 15,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supp": 0,
+      "del_or_skip_events_within10bp_tumor": 0,
+      "ref_mismatch_burden_vs_consensus_per_read_tumor": 0.039,
+      "ref_mismatch_burden_vs_consensus_per_read_normal": 0.023,
+      "tumor_clean_alt_reads_BQge25": 3,
+      "tumor_clean_alt_reads_BQge25_MAPQge25_nosoft": 3,
+      "normal_depth_primary": 48,
+      "normal_alt": 1,
+      "normal_vaf": 0.0208,
+      "normal_alt_molecule_level": 0,
+      "normal_alt_fragment_mates_discordant": 1,
+      "estimated_background_error_per_base": 0.0004,
+      "p_read_terminal_base_at_locus_expected": "<1/139 pileup; P(all 3 clean Gs in final ~14 cycles)~5e-3"
+    }
+  }
+}

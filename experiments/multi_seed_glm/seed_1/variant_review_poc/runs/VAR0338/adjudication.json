@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr7:97951035 (T>C). Tumor: 124 primary reads, 121 ref (T), 3 alt (C), VAF 0.024; normal: 49 reads, 0 alt. Germline is excluded (0/49 in normal), but with only 3 alt reads that is weak evidence either way.\n\nSTEP 2 - First-pass artifact screen from the extractor output was mixed: alt base qualities are fine (42/37/27, none <20), no soft-clipping, no duplicates/secondary, and 3 distinct fragment starts (not a duplicate stack). But three signatures fired: (a) complete forward-strand bias 3+/0- (Fisher p=0.247, not significant at n=3 but all-one-strand); (b) alt reads map poorly - MQ 22/29/0, one MQ=0 - versus ref reads at median MQ 60; (c) elevated NM on alt reads (2/4/3) and all three alt bases 10-27 bp from a read end (all within 30 bp).\n\nSTEP 3 - Built a modified extractor copy (VAR0338_extractor.py). Changes vs the shared script: (1) computed per-read mismatches against a pileup-derived local consensus (BAMs carry no MD tag) over a +/-(60 bp) window, so every mismatch on the alt reads is visible, not just the candidate base; (2) computed the NM background of REFERENCE reads (NM 0 in 116/121 tumor ref reads, 48/49 normal) so alt NM 2-4 can be judged against the local baseline; (3) read-length context; (4) fetched and scored mate reads (position, strandedness, MQ); (5) dumped CIGARs and soft-clip offsets.\n\nSTEP 4 - Decisive finding: all three alt reads carry a SECOND adjacent mismatch immediately after the candidate - C at 97951035 followed by A at 97951036 where consensus/ref is T-T (read offsets 29-30, 21-22, 10-11). Two reads also share a T-vs-C mismatch at 97951084. A true SNV shows a single isolated base change; a block of co-occurring divergent bases on every supporting read means these are reads from another sequence mis-mapping here, not reads carrying a point mutation.\n\nSTEP 5 - Corroborating misalignment signature: alt reads are short fragments (57, 79, 65 bp) while ref reads at this locus are mostly 54-151 bp (many >100); their mates map ~440 bp away (97951471-97951485) with MQ 22/29/0 as well. NM 2-4 against a background where virtually every ref read has NM=0 confirms these reads match the locus poorly overall.\n\nSTEP 6 - Integrating: the only pro-real observations (good base qualities, distinct fragment starts, zero normal reads) are weak at n=3, and per instructions low alt counts with no visible signature are not positive evidence of reality. The anti-real evidence is multi-pronged and concrete: shared adjacent-mismatch haplotype block on all 3 reads, low MQ including an MQ=0 read, forward-strand-only support, terminal clustering, short truncated-looking fragments with poorly mapping mates, and 2-4 mismatches per read against a nearly perfect local background. Verdict: technical artifact (misaligned reads / mapping error); p_real 0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0338",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "all 3 alt reads also mismatch the adjacent base at 97951036 (T>A) - a shared divergent haplotype block, not a single isolated SNV",
+      "alt read MQ 22/29/0 (1 of 3 reads MQ=0) vs ref-read MQ median 60",
+      "alt reads carry 2-4 mismatches each while 116/121 ref reads have NM=0 (background perfectly matched)",
+      "alt reads are short: 57/79/65 bp vs ref reads mostly 54-151 bp; mates at ~440 bp map at MQ 22/29/0 too",
+      "strand 3+/0- and all alt bases 10-27 bp from a read end (3/3 within 30 bp)"
+    ],
+    "justification": "Only 3 of 124 tumor reads support T>C (VAF 0.024; 0/49 in normal). All three reads share a C at 97951035 AND an A at 97951036 (a two-base divergent block) plus extra mismatches (NM 2/4/3) in reads of length 57/79/65 bp - versus ref reads that are mostly 100+ bp with NM=0 in 116/121 cases. Alt reads map poorly (MQ 22/29/0, median 22 vs ref median 60), are all forward-strand (3+/0-), sit 10-27 bp from a read end, and their mates also map at MQ 22/29/0. This is the read-level picture of misaligned fragments, not a point mutation. Good alt base qualities (42/37/27) and 3 distinct fragment starts are the only pro-real notes and carry little weight at n=3.",
+    "key_features": {
+      "tumor_depth": 124,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0242,
+      "normal_depth": 49,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_vs_rev": "3/0",
+      "alt_mapq_list": [22, 29, 0],
+      "alt_mapq_median": 22,
+      "ref_mapq_median": 60,
+      "alt_mapq0_count": 1,
+      "alt_baseq_list": [42, 37, 27],
+      "alt_nm_list": [2, 4, 3],
+      "ref_nm_med": 0,
+      "ref_reads_with_nm0_tumor": "116/121",
+      "alt_read_lengths": [57, 79, 65],
+      "alt_end_distances": [27, 21, 10],
+      "alt_reads_within_30bp_of_end": "3/3",
+      "shared_adjacent_mismatch_at_97951036": "3/3 alt reads (T>A)",
+      "shared_mismatch_at_97951084": "2/3 alt reads (C>T)",
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates_or_secondary": 0,
+      "alt_softclip_reads": 0
+    }
+  }
+}

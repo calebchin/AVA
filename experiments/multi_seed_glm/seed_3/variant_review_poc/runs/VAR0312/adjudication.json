@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor into evidence.json. Tumor: depth 144 primary (152 total), ref 141, alt 3, VAF 0.0208, all 3 alt reads on the reverse strand (0 forward; ref split 72F/69R), Fisher strand-bias p=0.245 (underpowered with n=3). Normal: depth 60, alt 0. Alt base quality 37-42, alt MAPQ 40-60, MQ0=0, no alt reads within 5 bp of a read end (2/3 within 30 bp), softclips 0, 3/3 distinct fragment starts, 1 duplicate, 0 secondary/supplementary. By itself the extractor profile looks mostly 'clean' (good BQ/MQ, no end clustering, no clipping).\n\nStep 2: Follow-up at read level. Each of the three extractor-listed alt reads has NM=2 while only one visible mismatch is at the variant. I copied the extractor into the workdir (VAR0312_extractor.py, unmodified) and wrote ad-hoc bam_access views in the workdir to (a) reconstruct per-read mismatch structure from MD tags and (b) compute pileups at chr14:81846096-81846099 with correct strand/base orientation (my first pass had a reverse-strand indexing bug, corrected). FINDING: every read carrying the C>T at chr14:81846098 also carries a second mismatch at the immediately adjacent base chr14:81846097 (ref G read as A). Four such reads exist in total (three counted by the extractor; the fourth is flagged duplicate / low-confidence context): 7:1226:14682:12234, 7:1226:14418:10511, 5:2218:13027:12603, 7:1110:8145:48660 - all MD tags read 'NG0C' i.e. exactly the adjacent GT>AT double mismatch.\n\nStep 3: Interpretation. 4/4 alt reads carry the adjacent mismatch - a real single-nucleotide variant has no mechanism to be coupled 100% to a neighboring mismatch in every supporting read. The alternative 'real doublet GT>AT' reading fails on strand: 4 alt reads among ~72 reverse-strand reads but 0 among 76 forward-strand reads (binomial P ~ 1.8% expected forward support at the observed per-strand rate with none observed), and the normal (60x at the locus, 36F/28R) shows 0 alt at both positions. The profile - low-count C>T, single-strand only, coupled adjacent mismatch, moderate NM - is the classic damage/sequencing-error signature (e.g. deamination-type C>T on one strand) rather than a clean somatic allele; the neutral features (good BQ/MQ, no end-clipping, 3 distinct starts) are explained by the error being a genuine local base-call/damage event, not a mapping or duplicate artifact.\n\nStep 4: Per the template, at very low alt-read counts absence of artifact signatures is not positive evidence - but here artifact signatures ARE present (strand bias + 100% coupled adjacent mismatch). Verdict: artifact. p_real 0.10, medium confidence (small counts keep residual doubt for a subclonal doublet-type event).",
+  "verdict_object": {
+    "variant_id": "VAR0312",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/4 alt reads (extractor-listed 3 plus 1 dup-flagged) also mismatch at the immediately adjacent base chr14:81846097 ref G->read A (100% coupled double-mismatch)",
+      "alt strand split 0 forward / 4 reverse while ref reads are balanced 76F/72R (normal 36F/28R, 0 alt)",
+      "normal alt count 0/60 at the locus",
+      "tumor VAF 0.0208 (3 unique alt reads / depth 144), all from only 3 distinct fragment starts",
+      "NM=2 on every alt read: the second mismatch is the adjacent G>A, not an unrelated one"
+    ],
+    "justification": "The allele is supported by only 3 unique reads (VAF 0.0208, depth 144), all reverse-strand with zero forward support despite balanced ref reads (76F/72R). Read-level MD reconstruction shows every alt read carries a second mismatch at the immediately adjacent base (chr14:81846097 G>A), i.e. a coupled GT>AT double mismatch in 4/4 supporting reads - 100% co-occurrence is mechanistically expected for a local error/damage event, not for a true SNV. The normal is 0/60 alt. Although BQ (37-42), MAPQ (40-60), no soft-clip and 3 distinct fragment starts look clean, the single-strand restriction and the coupled adjacent mismatch dominate. This is a damage/sequencing artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 144,
+      "tumor_alt_unique": 3,
+      "tumor_total_alt_reads_direct_count": 4,
+      "tumor_vaf": 0.0208,
+      "alt_fwd_reads": 0,
+      "alt_rev_reads": 4,
+      "ref_fwd_reads": 72,
+      "ref_rev_reads": 69,
+      "alt_adjacent_mismatch_frac": 1.0,
+      "adjacent_position": "chr14:81846097 ref G, read A",
+      "alt_baseq_median": 37,
+      "alt_baseq_range": "37-42",
+      "alt_mapq_range": "40-60",
+      "alt_mapq0": 0,
+      "alt_frac_within_5bp_of_end": 0.0,
+      "alt_nm_median": 2,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 1,
+      "normal_depth": 60,
+      "normal_alt": 0,
+      "strand_bias_fisher_p": 0.245
+    }
+  }
+}

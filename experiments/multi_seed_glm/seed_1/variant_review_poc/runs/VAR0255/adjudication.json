@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the provided extractor on chr7:151467026 G>A. Tumor: depth 167, ref 159, alt 8 (VAF 4.8%), no other bases, no del/skip. Normal: depth 53, ref 53, alt 0. Headline red flag: alt strand breakdown is 0 forward / 8 reverse (Fisher strand-bias p=0.0087), while reference reads are balanced (75 fwd / 84 rev). STEP 2 - Examined the per-alt-read table: 8 reads, all distinct fragment starts (8/8), no duplicates, no secondary/supplementary, no soft-clipping, alt BQ median 32 (one read BQ=11), alt MQ median 40 (min 27, MQ0=0), NM median 2.5 / max 4, 1/8 within 5bp of a read end. Individually the alt reads look reasonably clean and are not a duplicate stack. STEP 3 - Because the read span metadata mattered, I copied the shared extractor to VAR0255_extractor.py (unchanged; run as-is) and wrote custom_check.py in my run directory using the shared bam_access helper (open_tumor/open_normal) to add features the extractor does not report: read1/read2 membership, distance to each read end separately, read reference span, and neighboring-locus base counts. What changed vs stock: added orientation (read1/read2), per-end distances, read-span, and neighbor-context pileups. STEP 4 - Custom results: ALL 8 alt reads are read2 and reverse-strand, while tumor reference reads split evenly by mate (read1 82 / read2 84) and by strand (fwd 80 / rev 86); normal reference reads likewise balanced (27/28 read1, 27/28 fwd/rev). Under balanced orientation the probability of 8/8 read2 is 0.5^8 = 0.004 - a classic orientation-restricted (read2-only) artifact pattern. Also, the alt reads are SHORT: reference spans 53-64bp, so the extractor's 'all 8 within 30bp of an end' flag is largely explained by short read length (nearest-end distances 6,7,7,21,24,33,34,45; median 14), though 1/8 within 5bp is mildly supportive of end-position error. STEP 5 - Context check: the candidate sits in an A-rich low-complexity stretch (positions 151467021-151467031 read C-A-G-A-A-G-A-A-A-A-A). The neighboring G at chr7:151467023 shows SEVEN spurious A reads (~4-5% of ~166 reads), a similar rate to the candidate's 8 (G>A is exactly the homopolymer-slippage / polymerase-error direction in an A-run). This shows the site is inside a context producing systematic A-misreads, not a discrete allele. STEP 6 - Normal: 0 alt of 53 reads. This is only weakly reassuring: at ~4.8% alt fraction the expected count is ~2.5 reads and P(0/53) is about 7%, so the normal cannot effectively exclude a 5% allele - but it also offers no germline confirmation. STEP 7 - Integration. For REAL: 8 distinct fragments, decent MQ (median 40, no MQ0), decent BQ (median 32), absent in normal, no soft-clips/dup stacks. For ARTIFACT: complete absence of forward-strand alt support (0/8, p=0.0087); 8/8 alt reads are read2 while reference reads are 82:84 balanced (p=0.004); an adjacent G in the same A-rich run carries a nearly identical rate of A-misreads (7/~166), indicating a systemic error mechanism rather than a somatic allele; moderate NM (median 2.5) on short 53-64bp reads consistent with slight misalignment in a repetitive, low-complexity region; only 1/8 alt reads within 5bp of an end gives little independent end-confirmation; at 4.8% VAF, clean-looking individual reads carry little weight because a context error reproduces exactly this profile. The orientation restriction plus the neighbouring error hotspot are the decisive features; the 'clean' per-read metrics are exactly what context-dependent polymerase/slippage errors look like. Per the instruction that low alt-read counts cannot generate positive evidence of reality, I weigh the two independent artifact signatures heavily. STEP 8 - Verdict: ARTIFACT (technical/sequence-context error, likely read2-restricted error within an A-rich low-complexity stretch). p_real = 0.15, confidence medium (small alt count leaves residual doubt, but two independent artifact mechanisms align).",
+  "verdict_object": {
+    "variant_id": "VAR0255",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 0 fwd / 8 rev (Fisher SB p=0.0087) vs ref reads 80 fwd / 86 rev",
+      "8/8 alt reads are read2 while tumor ref reads split 82 read1 / 84 read2 (p=0.004)",
+      "neighboring G at chr7:151467023 in the same A-rich run shows 7 spurious A reads (~4%), mirroring this site's 8/174",
+      "low-complexity context 151467021-151467031 = C-A-G-A-A-G-A-A-A-A-A (homopolymer-slippage direction)",
+      "alt reads are short (ref span 53-64bp) with NM median 2.5, max 4"
+    ],
+    "justification": "The alt support is 8/167 reads (VAF 4.8%), all on the reverse strand (0 fwd / 8 rev, Fisher p=0.0087) and all read2, while reference reads are balanced (80/86 fwd/rev, 82/84 read1/read2) - an orientation-restricted artifact signature (p~0.004). The locus sits in an A-rich low-complexity run (C-A-G-A-A-G-A-A-A-A-A), and the adjacent G at 151467023 carries 7 spurious A reads at a near-identical rate, showing systematic G>A misreads here rather than one discrete allele. Alt reads are short (53-64bp span, NM median 2.5/max 4). Their individually clean-looking metrics (8/8 distinct fragments, MQ median 40, BQ median 32, no dup/soft-clip) are exactly what context-dependent polymerase errors look like at 5% VAF, and the normal (0/53) lacks power at this VAF. Artifact.",
+    "key_features": {
+      "tumor_depth": 167,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0479,
+      "tumor_alt_strand_fwd_rev": "0/8",
+      "tumor_ref_strand_fwd_rev": "75/84",
+      "strand_bias_fisher_p": 0.00869,
+      "tumor_alt_all_read2": 8,
+      "tumor_ref_read1_read2": "82/84",
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragment_starts": "8/8",
+      "alt_duplicates": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 4,
+      "alt_within_5bp_of_end": 1,
+      "alt_ref_span_min_max": "53-64",
+      "nearest_end_distances": [6, 7, 7, 21, 24, 33, 34, 45],
+      "neighbor_pos_151467023_G_over_A_reads": 7,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

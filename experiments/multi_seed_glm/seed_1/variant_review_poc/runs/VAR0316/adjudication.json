@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor unchanged, writing evidence.json. It reports for chr3:190398963 G>A: TUMOR primary depth 77, ref 20, alt 57 (read-derived VAF 0.740), other bases 0, del/skip 0. NORMAL primary depth 71, ref 71, alt 0 (VAF 0.0). 2) Tested artifact signature S1 (strand bias): alt reads split 30 forward / 27 reverse (Fisher strand-bias p = 1.0), and ref reads are also balanced 10/10. No strand bias to explain the alt as an end-repair or library artifact. 3) Tested S2 (base quality): alt baseQ median 42.0, mean 40.1, only 1 of 57 alt reads below Q20 (Q11), essentially matching ref baseQ (median 42.0, min 37.0). Alt support is not riding on low-quality bases. 4) Tested S3 (mapping quality): every one of the 57 alt reads has MAPQ 60 (min=max=60), 0 reads with MQ<20 and 0 with MQ0. The site is not in a low-mappability or mis-mapped region. 5) Tested S4 (end-clustering): alt distance to nearest read end has median 32bp; only 5/57 (8.8%) within 5bp of an end, and those near-end reads are spread across different fragments. The 26/57 within 30bp is just what a uniform spread over a ~69bp midpoint looks like (mean 33.4). 6) Tested S5 (misalignment burden): alt-read NM median 1 (the variant call itself), max 6 in only one read; 0 soft-clipped alt reads. 7) Tested S6 (duplicate stack): 57 alt reads come from 47 distinct fragment start positions (82.5%); only 4 duplicate reads, 0 secondary/supplementary, 56/57 proper pairs. The alt evidence is broad across independent molecules, not an Optical/PCR-duplicate amplification of one fragment. 8) Tested S7 (germline/FFPE-like leakage into normal): NORMAL has 0/71 alt reads, so the allele is absent in the matched normal; a shared germline variant is ruled out by absence. 9) Ran a modified-context check (my copied derive_check.py over the same scripts-side bam_access helper, NOT modifying shared code): scanned a 60bp window around the locus in both BAMs and found 0 reads carrying any indel CIGAR op (I/D) in the window in either the tumor or the normal, so there is no adjacent indel whose misalignment could plausibly create a phantom G>A at this base; the per-base depth profile is smooth across the window in both samples (no local dropout/excess), and an explicit tumor-vs-normal Fisher exact test on alt presence (57/77 vs 0/71) gives p = 3.2e-24. 10) Weighing the picture: an exceptionally clean, high-depth signal with 57/77 alt reads (VAF 0.74, consistent with a clonal somatic event, possibly with CNV/LOH contribution, which does not affect the real-vs-artifact call), balanced on both strands, uniformly MAPQ 60, median BQ 42, mid-read positions, spread over 47 independent fragment starts, minimal NM/softclip burden, zero indels nearby, and complete absence in the normal. The only counter-signal: 1 alt read with BQ 11 and NM 6 sitting 1bp from the read end (190398961 start) — a single low-quality outlier carrying negligible weight at VAF 0.74. No artifact pathway explains this. Verdict: real somatic SNV, high confidence, p_real 0.98.",
+  "verdict_object": {
+    "variant_id": "VAR0316",
+    "verdict": "real",
+    "p_real": 0.98,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 57/77 (VAF 0.740) vs normal alt 0/71; Fisher tumor-vs-normal alt presence p=3.2e-24",
+      "strand balance: alt 30 fwd / 27 rev, strand-bias Fisher p=1.0",
+      "all 57 alt reads MAPQ 60 (0 reads <20), alt baseQ median 42.0 with only 1/57 below Q20",
+      "alt reads from 47 distinct fragment starts (82.5%), 4 duplicates, 0 secondary/supplementary",
+      "no misalignment context: alt NM median 1, 0 soft-clipped alt reads, 0 indel CIGAR ops in +/-30bp in either sample"
+    ],
+    "justification": "The tumor pileup at chr3:190398963 G>A shows 57 alt vs 20 ref reads (read VAF 0.740) split 30 forward/27 reverse with no strand bias (Fisher p=1.0). All 57 alt reads are MAPQ 60 and carry the alt at median BQ 42 (only 1/57 below Q20); alt bases sit mid-read (median 32bp from the nearest end, only 8.8% within 5bp) with NM median 1 and zero soft-clipping, coming from 47 distinct fragment starts (82.5%) so no duplicate stack. The matched normal has 0 alt reads at depth 71, so this is not germline or shared. My window check found 0 indel CIGAR ops within ±30bp in either sample, excluding neighboring-indel misalignment. One low-quality outlier read (BQ 11, NM 6, 1bp from read end) is negligible. Cleanly real somatic.",
+    "key_features": {
+      "tumor_primary_depth": 77,
+      "tumor_alt_count": 57,
+      "tumor_ref_count": 20,
+      "tumor_vaf_from_reads": 0.7403,
+      "tumor_alt_strand_fwd": 30,
+      "tumor_alt_strand_rev": 27,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 5,
+      "tumor_alt_frac_near_end": 0.088,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 6.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 47,
+      "tumor_alt_frac_distinct_starts": 0.825,
+      "tumor_alt_duplicate_reads": 4,
+      "normal_primary_depth": 71,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "derived_indel_reads_tumor_60bp_window": 0,
+      "derived_indel_reads_normal_60bp_window": 0,
+      "derived_fisher_tumor_vs_normal_alt_presence_p": 3.2e-24,
+      "derived_one_lowBQ_endread_outlier": 1
+    }
+  }
+}

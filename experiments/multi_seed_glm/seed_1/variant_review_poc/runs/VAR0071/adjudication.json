@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr12:20487032 C>T and saved evidence.json. Tumor: depth 107, 100 ref / 7 alt (VAF 0.065). Normal: depth 61, 61 ref / 0 alt. Step 2 - Copied the extractor to VAR0071_extractor.py and extended it with three features: (a) ref-read NM baseline in both samples, (b) per-alt-read listing of every OTHER position where the read disagrees with the pooled tumor+normal BQ>=25 primary consensus (to test whether the extra NM on alt reads is a shared misalignment signature or isolated noise), and (c) a +/-15 bp neighbor window scan for positions with >=2 non-consensus primary reads. Noted modification in output header. Step 3 - Weighted the evidence. FOR real: (i) alt absent from normal, 0/61 reads, so no germline/shared signal; (ii) alt base quality median 42, min 37, zero reads below BQ20 - these are high-confidence base calls, not random errors; (iii) mapping quality 60 for all 7 alt reads, MQ0=0, so not a mapping artifact; (iv) no significant strand bias: 2 fwd / 5 rev vs 56/44 on ref reads, Fisher p=0.243, and both strands contribute; (v) 7 alt reads from 7 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 7/7 proper pairs - not a duplicate stack or PCR echo; (vi) 0 soft-clipped alt reads; (vii) no neighboring non-consensus positions in the +/-15 bp window in either sample, so no local cluster of errors / adjacent systematic context. AGAINST real / residual concerns: (viii) alt NM median 2 (min 1, max 3) vs ref NM median 1 (mean 0.73) - modestly elevated, but my per-read consensus scan shows no shared mismatch signature: 6 of 7 alt reads have ZERO other mismatches against the pooled consensus within the read-overlapped window, and the single flagged read differs only at chr12:20487023 T>A at BQ11 (a one-off low-quality error), so the NM elevation looks like ordinary scattered noise, not misalignment; (ix) end proximity: 6/7 alt reads fall within 30 bp of a read end (end_dist 5/11/11/14/16/27/45; median 14) - mildly enriched versus the ~40% expected for a random position on ~150 bp reads (binomial p~0.02), but the offsets are spread across 5-45 bp rather than tightly clustered at one end, and only 1/7 is within 5 bp, which argues against the end-clustering artifact pattern; (x) low absolute alt count (7 reads at VAF 6.5%) limits statistical power - absence of artifact signatures on 7 reads is weak positive evidence on its own. Step 4 - Integration: every read supports the call with BQ 37-42 and MQ 60 from 7 independent fragments on both strands, the allele is completely absent from a 61x normal, and the two soft signals (mild end proximity, NM 2 vs 1) each fail to show the coherent signature their artifacts would produce (tightly clustered end offsets; shared secondary mismatches). This behaves like a genuine low-VAF subclonal SNV. Verdict: real somatic, p_real 0.88, medium confidence (limited by small alt-read count).",
+  "verdict_object": {
+    "variant_id": "VAR0071",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/61 reads (VAF 0.0) - allele absent from matched normal",
+      "alt base quality median 42, min 37, 0 reads below BQ20",
+      "alt mapping quality 60 on all 7 alt reads, MQ0=0",
+      "7 alt reads from 7 distinct fragment starts, 0 duplicates, both strands 2f/5r, Fisher SBp=0.243",
+      "6/7 alt reads within 30bp of read end but offsets spread (5-45bp), only 1 within 5bp - no tight end clustering"
+    ],
+    "justification": "Tumor shows 7/107 alt reads (VAF 0.065) against 61 ref-only normal reads (0 alt), excluding germline/shared signal. Alt calls are high-confidence (BQ median 42, min 37, none <20) and well-mapped (MQ 60 on all 7, MQ0=0). Support spans both strands (2 f / 5 r, Fisher p=0.243) and 7 distinct fragment starts with 0 duplicates and 0 soft-clipped reads - not a duplicate stack or misalignment soft-clip pattern. My per-read consensus scan shows no shared secondary-mismatch signature on alt reads (6/7 clean; the one exception is a BQ11 one-off at 20487023), and no neighbor non-consensus positions in +/-15bp. End proximity is mildly elevated (6/7 within 30bp) but offsets are spread (5-45bp) with only 1 within 5bp. Reads look like a genuine low-VAF subclonal SNV.",
+    "key_features": {
+      "tumor_depth": 107,
+      "tumor_ref": 100,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.0654,
+      "normal_depth": 61,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/5",
+      "strand_bias_fisher_p": 0.24287,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_below20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 6,
+      "alt_end_dist_min_max": "5/45",
+      "alt_nm_median": 2.0,
+      "ref_nm_median_tumor": 1.0,
+      "ref_nm_mean_tumor": 0.73,
+      "alt_reads_with_other_consensus_mismatch": "1/7 (single BQ11 T>A at chr12:20487023)",
+      "neighbor_nonconsensus_positions_plusminus15bp": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

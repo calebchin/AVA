@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged against chr7:116662968 G>A. Tumor depth 185 (194 total incl. 9 non-primary), ref 171, alt 14 (VAF 7.57%), no other bases, no del/skip. Normal depth 56, ref 56, alt 0. Step 2: Pileup-level artifact checks. (a) Strand balance: 8 F / 6 R alt reads vs 107 F / 64 R ref reads; Fisher p=0.7766 -- no strand bias. (b) Base quality: alt BQ median 42.0, mean 39.5, min 32.0; 0/14 alt reads below BQ20 -- same quality profile as ref reads (median 42.0). (c) Mapping quality: every alt read MAPQ 60 (min=max=60), 0 MQ0, 0 below 20, identical to ref reads -- no ambiguous mapping. (d) Soft-clipping: 0/14 alt reads soft-clipped; NM median 1.0 (max 3.0, only 2 reads above 1) -- no misalignment burden. (e) Representation: 12 of 14 alt reads have distinct left-alignment starts; only 1 flagged duplicate and 0 secondary/supplementary -- not a duplicate stack. Step 3: I copied the shared extractor unchanged to VAR0191_extractor.py and additionally wrote a private extra view (VAR0191_extra.py) using bam_access. It computed the +-6bp context window: base counts are monomorphic and non-repetitive (T-C-C-T-T-[G/G]-G-A-C-T-T-A), i.e. a GG dinucleotide but not a homopolymer or low-complexity run, so no slippage-prone context; normal and tumor contexts agree exactly. My per-alt-read detail (first pass had a get_aligned_pairs (query,ref) tuple-order bug that returned zero rows; corrected) shows all 15 alt reads from 15 distinct qnames/fragments, read lengths 56-145bp (median 105), end_dist median 23bp, only 2 reads within 5bp of an end (one at dist 1 on a 143bp read, one at dist 3) and 2nd-longest cluster spread across qpos 17-141 -- the extractor's '78.6% within 30bp of end' is a 30bp-threshold artifact for ~150bp paired-end reads, not true end clustering; mate starts span 116662438-116663506 across four flowcell tiles, i.e. independent fragments on independent chips. Step 4 Integration: every technical-artifact signature is absent or weak, the two reads within 5bp of an end carry BQ 37 and MAPQ 60, and the alt reads come from ~15 independent fragments on multiple tiles -- at this alt depth, absence of artifact signatures carries real weight. The normal is 0/56 with ref BQ/MQ identical to tumor (median BQ 42, MAPQ 60), so no germline/shared signal and no leakage; 56x normal depth fully excludes a germline het at this VAF, and would detect a ~5% mosaic at ~94% confidence. The 7.6% tumor VAF is consistent with a low-purity/clonal subfraction somatic SNV rather than FFPE deamination (C>T/G>A pattern considered, but A-support is strand-balanced, high-BQ, multi-fragment, and absent in matched normal). Verdict: real somatic SNV with medium-high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0191",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/56 reads (VAF 0.0) vs tumor 14/185 (VAF 7.57%)",
+      "alt strand balance 8 fwd / 6 rev, Fisher p=0.777 (no strand bias)",
+      "all 14 alt reads MAPQ 60, 0 MQ0, 0 below MAPQ20",
+      "alt BQ median 42.0 / min 32.0, 0 reads below BQ20",
+      "12/14 distinct fragment starts, 1 duplicate, 0 soft-clipped reads (15 independent qnames, 4 tiles)"
+    ],
+    "justification": "IGV-style read: 14/185 alt reads (7.6% VAF) supported on both strands (8 F / 6 R, Fisher p=0.777) with high base quality (median 42, min 32, none <BQ20) and uniform MAPQ 60. Alt reads are spread across read positions and 12-15 independent fragments (only 1 duplicate, 0 soft clips, NM median 1, 2/14 within 5bp of an end -- both BQ ~37 on ~105-143bp reads; 'near-end 30bp' fraction reflects read length, not clustering). The +-6bp context is clean, non-repetitive (GG-only), ruling out slippage. Normal: 0/56 alt reads with identical ref quality profile, excluding germline/shared origin at 56x. A strand-balanced, high-quality, multi-fragment allele absent from the matched normal is a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 185,
+      "tumor_ref": 171,
+      "tumor_alt": 14,
+      "tumor_vaf": 0.0757,
+      "tumor_alt_strand_fwd": 8,
+      "tumor_alt_strand_rev": 6,
+      "tumor_strand_bias_fisher_p": 0.77664,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_median": 23.0,
+      "tumor_alt_end_dist_min": 1.0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_30bp_of_end": 11,
+      "tumor_alt_read_len_median_derived": 105,
+      "tumor_alt_distinct_fragment_starts": 12,
+      "tumor_alt_distinct_qnames_derived": 15,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_flowcell_tiles_derived": 4,
+      "normal_depth": 56,
+      "normal_ref": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "context_window_homopolymer": 0,
+      "context_window_max_minor_base_count": 1
+    }
+  }
+}

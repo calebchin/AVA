@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as specified; its report (tumor: depth 24, ref 20, alt 4, VAF 0.1667; normal: 0/34 alt) is stored in evidence.json. Step 2 -- Ran a deep-dive copy of my own (deepdive.py) that dumps every pileup read with its tags (XA/MD/NM/AS/XS), strand, MAPQ, start/end, and mate info; log kept in deepdive.log. Step 3 -- Derived a custom feature set (derived.py, merged into evidence.json under 'derived_features'): for each ALT read I parsed the XA alternate-alignment tag and compared the primary alignment score AS with the best alternate hit score XS, plus the mismatch count of each alternate hit. Step 4 -- Key observation: every reference read at this locus (20/20) carries an XA alternate hit ~4.2 kb away (chr1:159044900-159045030) with 2 mismatches; the locus sits in a duplicated/paralogous region. Step 5 -- All 4 ALT reads have a better-scoring alternate hit than their primary placement (XS>AS in 4/4: 131 vs 126, 81 vs 76, 103 vs 98, 38 vs 34), and 3/4 ALT reads have a PERFECT (0-mismatch) alternate alignment at the paralog. That is the classic paralog-misalignment signature: these reads belong to the other copy (where the base is C), and the observed C at chr1:159049177 is the copy-difference mismatch itself. Ref reads, genuinely from this copy, mismatch twice at the paralog instead (NM=2 in XA context). Step 6 -- Corroborating artifact signals: all 4 ALT reads are forward-strand while ref reads are 5F/15R (Fisher strand-bias p=0.0119); one ALT read has MAPQ=3; one ALT read has NM=4 with extra mismatches at 159049156 and 159049165 (poor, ambiguous alignment, AS=34 < XS=38); 2/4 ALT reads fall within 30 bp of a read end; only ~3 distinct fragment starts; ALT allele completely absent from the normal (0/34). Step 7 -- Weigh-up: solid base qualities (37-42) and no soft-clipping/duplicates are the only 'real'-leaning features, but at 4 alt reads they carry little weight; the AS<XS perfect paralog hits on all 4 ALT reads are strongly decisive. Verdict: artifact (paralog misalignment), p_real 0.05.",
+  "verdict_object": {
+    "variant_id": "VAR0200",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "4/4 ALT reads have a better-scoring alternate hit (XS>AS): 131>126, 81>76, 103>98, 38>34",
+      "3/4 ALT reads have a perfect 0-mismatch XA alternate alignment ~4.2kb away (chr1:159044949/159044974/159044998)",
+      "20/20 REF reads carry XA paralog hits with 2 mismatches: locus is duplicated/paralogous",
+      "ALT 4F/0R vs REF 5F/15R, strand-bias Fisher p=0.0119",
+      "tumor alt 4/24 (VAF 0.1667) but normal 0/34 alt; one ALT read MAPQ=3, one NM=4"
+    ],
+    "justification": "Tumor supports 4/24 ALT reads (VAF 0.1667) with good base qualities (37-42) and zero soft-clip, but the alignment evidence is dispositive: every ALT read has an alternate hit scoring better than its primary alignment (XS>AS in 4/4), and 3/4 ALT reads align PERFECTLY (0 mismatches) at a paralog ~4.2 kb nearby (chr1:159044949/974/998). The C at this position is exactly the copy-difference these reads mismatch when placed here; genuine REF reads mismatch 2 bp at that paralog instead, proving the locus is duplicated. Supporting artifact signals: 4/4 ALT reads forward-strand vs 5F/15R REF (Fisher p=0.0119), one ALT MAPQ=3, one ALT NM=4 with extra nearby mismatches, 2/4 near a read end, and 0/34 ALT in the normal.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_reads": 4,
+      "tumor_ref_reads": 20,
+      "tumor_vaf": 0.1667,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "5/15",
+      "strand_bias_fisher_p": 0.01186,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_min": 3,
+      "alt_mapq_median": 40,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4,
+      "alt_softclip_max": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates": 0,
+      "alt_reads_XS_gt_AS": 4,
+      "alt_reads_perfect_XA_hit": 3,
+      "ref_reads_with_XA_parolog_hit": 20,
+      "paralog_offset_bp": 4203
+    }
+  }
+}

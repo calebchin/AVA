@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 0 - Task: judge chr19:31034174 C>T (VAR0053) from read-level evidence only. Ran the shared extractor (evidence.json), then copied+modified it (VAR0053_extractor.py, my own changes noted in evidence.json 'custom_derived') to recover read context, CIGAR-aware end distances, read1/read2 + pair orientation, per-read mismatch lists versus a >=5x consensus, and a per-position low-BQ call breakdown over -40..+40. Step 1 - Headline: tumor depth 89, ref 84, alt 5 (VAF 5.6%); normal depth 75, ref 73, alt 1 (VAF 1.4%). Depth is ample in both samples, so the small alt count is not a coverage artifact. Step 2 - Base quality is the decisive lens. Every one of the 5 tumor alt calls has base quality exactly 11 (min=median=max=11.0), while ref calls have median BQ 42. Splitting the 94 site reads by quality bin: 86 BQ>=20 reads all call C, and among the 8 BQ<=11 reads, 5 call T and 3 call C. In other words 100% of the T support lives in the pileup's lowest-quality base calls and 0% among the 86 high-quality calls. If a real 5.6%-VAF clone were present, its 5 reads would be a random sample of the pileup; the chance all 5 fall in the ~8-read low-BQ subset is (8/94)^5 ~ 4.5e-6. Step 3 - Quality profile check: median BQ at every query offset -40..+40 is 42, so BQ-11 is not a general read-tail/offset decay at the locus; it is a specific short-read subpopulation (53-61bp trimmed reads whose right half degrades to BQ 11-22). The 5 alt reads all come from that subpopulation (mean read BQ 35.4-37.2 vs ref median 40.9). Step 4 - Strand and class bias: alt reads are 5 forward / 0 reverse (Fisher p=0.00908) while ref reads are 33 fwd / 53 rev; all 5 alt reads are also read2-forward (FR) - a minority class (37% of ref reads); P=0.007 for 5/5 by chance. Step 5 - Misalignment/damage motif: against a >=5x-read consensus, 3 of the 5 tumor alt reads carry extra T mismatches (31034173 C>T, 31034176 C>T, 31034180 A>T, 31034182 G>T, at BQ 11-32), and the normal's single T read (independent flowcell HKKGKBBXX vs tumor HKKFGBBXX) shows the SAME T errors at 31034173 (BQ 11) and 31034180 (BQ 11). A recurring multi-position T error motif across independent fragments and two different sequencer runs is a contextual/chemistry error signature, not sample-specific clonal signal. Low-BQ calls throughout the window are likewise T-dominated. Step 6 - Tumor vs normal: 5/89 vs 1/75 alt is NOT a significant enrichment (Fisher 2x2 p=0.22), so the tumor excess cannot be distinguished from the normal's shared error background. Step 7 - Factors checked and NOT supporting artifact: alt reads have MQ 60 (no MQ0), BQ ~11 but NM only 1-4 with no soft-clipping, 5/5 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, no alt read within 5bp of a read end (end dist 21-24 of 55-61bp reads). These argue against a misalignment or duplicate-stack artifact specifically, but they do not rescue an allele that is exclusively low-BQ, single-strand, single-read-class, and replicates as noise in the normal. Step 8 - Verdict: sequencing artifact (low-quality-read plus T-biased context error near a poly-T-rich window). p_real low, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0053",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 5 tumor alt calls have BQ exactly 11 (ref median BQ 42); 0 of 86 BQ>=20 reads call T - alt support lives only in the lowest-quality read subset (P(5/5 by chance)~4.5e-6)",
+      "complete strand bias: alt 5 fwd / 0 rev, Fisher p=0.009, while ref reads go 33 fwd / 53 rev",
+      "shared error motif across flowcells: T errors at chr19:31034173 and chr19:31034180 in tumor alt reads AND in the normal's single T read (bq11, independent flowcell)",
+      "tumor vs normal alt not enriched: 5/89 vs 1/75, Fisher 2x2 p=0.22",
+      "3 of 5 tumor alt reads carry 1-3 extra T mismatches nearby (31034173/7,31034176,31034180,31034182; some at BQ 32)"
+    ],
+    "justification": "IGV-style read-through: depth 89/75 is fine, but all 5 tumor alt calls have base quality exactly 11 while ref calls are median BQ 42; among the 8 BQ<=11 site reads, 5 call T and 3 call C, and none of the 86 BQ>=20 reads call T. The alt signal lives only in a 53-61bp subpopulation whose tail quality collapses (mean read BQ ~36). Support is single-strand (5 fwd / 0 rev, p=0.009), entirely read2-forward FR pairs (a 37% minority class); the normal carries the same T with the identical extra-T error motif at 31034173/31034180 on an independent flowcell. Tumor-vs-normal enrichment: p=0.22. Clean MQ/duplicates/end-distances cannot rescue an allele confined to the noise layer: sequencing/context artifact.",
+    "key_features": {
+      "tumor_depth": 89,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0562,
+      "tumor_alt_baseq_all": 11,
+      "tumor_ref_baseq_median": 42,
+      "tumor_reads_bq_gt20_calling_T": 0,
+      "tumor_reads_bq_lte11_at_site": 8,
+      "tumor_lowBQ_reads_calling_T_vs_C": "5 vs 3",
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_strand_bias_fisher_p": 0.00908,
+      "tumor_alt_reads_all_R2_forward": 5,
+      "tumor_ref_FR_R2forward_frac": 0.371,
+      "normal_depth": 75,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 22,
+      "fisher_tumor_vs_normal_alt_p": 0.2205,
+      "tumor_alt_mismatches_nearby": 3,
+      "tumor_alt_mq_median": 60,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_NM_median": 2,
+      "tumor_alt_end_distance_bp": "21-24 of 55-61bp reads"
+    }
+  }
+}

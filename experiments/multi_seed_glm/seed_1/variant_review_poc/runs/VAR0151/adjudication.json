@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Candidate: chr20:4536762 C>A in matched tumor/normal WGS. Judgment is from read evidence only (extractor output + my own corrected per-read passes; both stored in evidence.json).\n\nStep 1 -- Locus counts. TUMOR: 72 C / 3 A out of 75 primary reads (VAF 4%); NORMAL: 67 C / 1 A out of 68 (VAF 1.5%). No other bases, no indels, no clipping at the site. A 4% VAF supported by just 3 reads is inherently weak evidence; the instruction that absence of artifact signatures is not affirmative proof at this altitude applies, so I looked for affirmative signatures either way.\n\nStep 2 -- Mapping/strand/position profile of the 3 tumor alt reads. All three map at MQ60 (one at MQ40), MQ0=0, no duplicates, no secondary/supplementary, 3 distinct fragment starts, no soft clips. On those axes they look unremarkable. But all three are reverse-strand SECOND-in-pair reads, and the alt base sits 24, 25 and 26 bp from the alignment end -- a tight cluster near the read tail (0 within 5bp, 3/3 within 30bp).\n\nStep 3 -- Base qualities. Alt BQs are 27, 11, 11 (median 11; 2/3 below Q20) against ref-read BQ median 42. At Q11 the sequencer itself is saying the call is ~92% accurate; these are bases the machine does not trust. The normal's single alt read is BQ32 -- so the tumor's alt calls are far worse than the sample's normal signal at the same site.\n\nStep 4 -- Per-read error context (the decisive check, from my own definitive pass). I extracted the base every alt-supporting read shows at every position from 4536747 to 4536777 versus the window consensus, expecting that a true somatic SNV sits in reads otherwise identical to their neighbors. Instead, ALL THREE tumor A-reads carry additional independent mismatches within 7bp of the locus, and every one of those mismatches is also a C/T/G->A error: read 1 (BQ27 at locus): A-errors at 4536762, 4536764, 4536769; read 2 (BQ11 at locus, NM5, MQ40): A-errors at 4536761, 4536762, 4536764, 4536766, 4536769; read 3 (BQ11 at locus, NM4): A-errors at 4536762, 4536764, 4536766, 4536769. This is an A-error burst on each supporting read, not an otherwise-clean molecule carrying one divergent base.\n\nStep 5 -- Systematic vs random. The same alternative positions recur across reads: 4536769 in 3/3 reads, 4536764 in 3/3, 4536766 in 2/3. Recurrent misincorporation at identical reference positions across independent molecules indicates a systematic, sequence-context-dependent error (the local consensus is ...TT CAGCA GGAA...), whereas a real C>A SNV appears at exactly one position on otherwise-clean reads. Two further non-alt reads in the window carry scattered low-quality (BQ11-22) non-A errors, showing this locus neighborhood already has sporadic noise that the Q11 tail reads convert into an apparent alt pileup.\n\nStep 6 -- Mate/fragments. All three supporting fragments' mates map ~430-460bp away and do not overlap the locus, so no same-molecule corroboration is possible; the only fragment-level check available (3 distinct starts) does not discriminate at n=3.\n\nStep 7 -- Normal sample. Exactly 1/68 normal reads shows A, forward strand, BQ32, MQ60, NM1, clean otherwise. A single high-quality sporadic error at ~68x -- not a germline genotype (a het would show ~34 reads), so I rule germline out, and it fails to corroborate a tumor signal either.\n\nStep 8 -- Integration. Real-somatic support required BOTH-strand solid-quality spread reads; what is observed is 3 reverse-only, second-in-pair, tail-region reads at BQ11 with every support contaminated by concurrent A errors in a recurring, context-dependent pattern. Conversely, if this were a real 4% subclone, its support reads should otherwise be clean. I judge ARTIFACT, high confidence; p_real 0.04, leaving a sliver for the MQ60 MQ0-free mapping profile and 3 distinct fragments.",
+  "verdict_object": {
+    "variant_id": "VAR0151",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 3 tumor alt reads also carry A-errors at 4536764 and 4536769 within 7bp of the locus (error cluster, not clean support)",
+      "tumor alt BQ median 11.0 with 2/3 reads at BQ11, vs ref BQ median 42",
+      "tumor alt VAF 0.04 (3/75), all 3 reads reverse-strand second-in-pair, 24-26bp from alignment end",
+      "same positions recur across reads (A at 4536769 in 3/3, at 4536764 in 3/3) = systematic context error",
+      "normal 1/68 A at BQ32 = single sporadic error, not germline corroboration"
+    ],
+    "justification": "The only tumor support for C>A is 3 reads at VAF 4% (72/3 of 75), all reverse-strand read2 with the alt base 24-26bp from the alignment end and BQ median 11 (reads show 11/11/27 vs ref median 42). My per-read window pass shows every alt read carries concurrent C/T/G>A errors at 4536764 and 4536769 (and 4536761/4536766 in two reads) within 7bp: an A-misincorporation burst, not an otherwise-clean divergent base. Identical error positions recur across reads (4536769 in 3/3, 4536764 in 3/3), the signature of a systematic context-dependent error. The normal shows one clean sporadic A at BQ32 (1/68), so germline is excluded, but nothing corroborates tumor. Mapping qualities look fine (MQ60, MQ0=0), yet base quality plus error clustering outweigh it.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.04,
+      "normal_depth": 68,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0147,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_values": [27, 11, 11],
+      "tumor_alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 3,
+      "tumor_alt_all_second_in_pair": true,
+      "tumor_alt_end_distance_bp": [24, 25, 26],
+      "tumor_alt_nm_median": 4.0,
+      "tumor_alt_nm_values": [3, 5, 4],
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_reads_with_extra_A_errors_within_7bp": 3,
+      "recurring_A_error_positions": [4536764, 4536769],
+      "normal_alt_bq": 32,
+      "strain_bias_fisher_p_tumor": 0.54897
+    }
+  }
+}

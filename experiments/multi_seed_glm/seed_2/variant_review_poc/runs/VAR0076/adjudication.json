@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as specified. Tumor depth 91, alt 3 (VAF 0.033); normal depth 51, alt 0. The 3-read alt count is already a red flag tier: at this depth a real clonal/subclonal somatic SNV would usually show at least roughly symmetric two-strand support and higher-quality bases.\n\nStep 2: Strand balance. All 3 alt reads are forward strand (3/0, zero reverse). Fisher p=0.257 is not significant because n=3, but 3/3 single-strand support means every alt allele came from one DNA strand of one library orientation; no independent confirmation exists. Ref reads are balanced (49/39), so the coverage itself was strand-balanced.\n\nStep 3: Base quality. Alt BQs are 22, 11, 11 (median 11) versus ref median 42. Two of three alt bases are BQ11, i.e. the sequencer itself was unsure of those calls. Ref reads never dip below 11 and average 39.6.\n\nStep 4: Read position. Variant sits 28/29/24 bp from the closer end of each read (distL 30/29/24, distR 28/31/29) using my own copy of the extractor (I ran the shared script unmodified for the base report, then wrote custom_view.py in my workdir -- it rebuilds the +/-60bp reference from the ref-read consensus, valid because ref-read NM is median 0/max 1, and computes TRUE per-read mismatch positions; my first version of that script only logged aligned bases without comparison and I replaced it). All 3 alt reads fall inside the 30bp end-zone (3/3 at <=30bp, 0/3 at <=5bp): not hard end-clipping, but consistently near-end placement.\n\nStep 5: Decisive -- mismatch burden and clustering. Ref reads: NM median 0, max 1 (n=88); no ref read disagrees with consensus anywhere within +/-60bp (noise hotspot list empty). The 3 alt reads carry NM 3, 4, 6 and each carries additional C>T / A>T / G>C mismatches clustered at the same small offsets around the variant: alt#0 offsets -1 (C>T BQ11) and +6 (A>T BQ11); alt#1 offsets +3 (A>T BQ11), +5 (C>T BQ11), +6 (A>T BQ11); alt#2 offsets -2 (G>T BQ32), -1 (C>T BQ11), +3 (A>T BQ11), +6 (A>T BQ11), +12 (G>C BQ11). The +6 A>T error is present in ALL THREE reads and -1 C>T in two -- mismatches shared across reads at fixed offsets from a single-strand, low-BQ allele family is the signature of a systematic local sequencing/alignment error cluster (C-to-T damage/edge-error family), not an independent point mutation. Indels: none in any alt read's window (cigars are plain M blocks), no soft-clipping, so it is a base-error/error-context artifact rather than a mapped-indel artifact.\n\nStep 6: Fragments. 3 distinct fragment starts (139487272/273/278), 0 duplicates, 0 secondary/supplementary, 3 proper pairs -- so it is NOT a duplicate stack. That weakens the simplest artifact story but the shared fixed-offset error cluster across distinct fragments still indicates a systematic locus-context error, and all three reads remain forward-strand.\n\nStep 7: Normal. 0 alt / 51 reads (VAF 0.0), normal ref BQ median 42, MQ 60. Absence in the matched normal is the only feature pointing toward real, and per the task guidance, at 3 tumor alt reads I must not read clean absence of artifact signatures as positive confirmation -- here the artifact signatures ARE present.\n\nStep 8: Integration. Real-somatic points: normal alt 0/51, 3 distinct fragments, MQ 40-60, no soft-clip/dup. Artifact points: single-strand (3/0), 2/3 BQ=11, clustered same-motif C>T/A>T mismatches at fixed offsets in ALL alt reads while 88 ref reads are essentially error-free, NM 3-6 vs 0, all alt reads within 30bp of read end, VAF 3.3%. The mismatch-cluster evidence dominates: I call ARTIFACT. p_real 0.05; confidence high on the artifact call given the shared error cluster, tempered only by the very small alt count (3) and clean normal.",
+  "verdict_object": {
+    "variant_id": "VAR0076",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads: 3/3 forward strand, 0 reverse",
+      "mismatch cluster: all 3 alt reads share extra C>T/A>T mismatches at offsets -2..+12 (A>T at +6 in 3/3 reads, BQ 11)",
+      "alt-read NM 3/4/6 vs ref NM median 0, max 1 (n=88)",
+      "alt base quality median 11 vs ref median 42 (2/3 alt bases BQ<20)",
+      "variant sits 24-29bp from read end in all 3 alt reads (3/3 within 30bp); normal alt 0/51"
+    ],
+    "justification": "IGV view: tumor depth 91, only 3 alt reads (VAF 0.033), all forward strand (3/0); alt BQs 22/11/11 vs ref median 42; each alt read sits 24-29bp from its end. Decisive: ref reads are error-free (NM median 0, max 1, n=88) while the 3 alt reads have NM 3/4/6 and each carries extra C>T/A>T mismatches clustered at the same nearby offsets -- the A>T error at +6 is in all three, C>T at -1 in two. That shared, fixed-offset error cluster is a systematic local sequencing/context artifact, not an independent mutation. Not a duplicate stack (3 distinct fragment starts), and normal 0/51 only excludes germline. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.033,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.25714,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_values": [22, 11, 11],
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_values": [60, 60, 40],
+      "alt_nm_values": [3, 4, 6],
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1,
+      "alt_end_dist_bp": [30, 29, 24],
+      "alt_within_30bp_of_end_fraction": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "shared_offset_errors": "+6 A>T in 3/3 reads BQ11; -1 C>T in 2/3 reads BQ11",
+      "alt_window_indels": 0,
+      "normal_depth": 51,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

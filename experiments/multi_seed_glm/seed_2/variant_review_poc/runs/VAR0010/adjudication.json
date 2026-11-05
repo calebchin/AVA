@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (copied unmodified as VAR0010_extractor.py) on chr17:12306364 G>A for tumor and normal, writing evidence.json. Step 2: Tumor pileup: depth 72, ref 64, alt 8 (VAF 11.1%), other bases 0, no del/skip. Normal pileup: depth 66, alt 0. Step 3: Artifact screen - strand balance of alt reads is 4 fwd / 4 rev (Fisher p=1.0), so no strand bias. Alt base qualities: median 42, mean 40.1, min 32, none below 20 - as good as the ref reads (median 42). Mapping quality: all 8 alt reads at MAPQ 60, zero at MQ0, none below 20 - no low-mappability signal. End placement: only 1 of 8 alt reads has the variant base within 5 bp of a read end; per-read distances are 0,11,16,19,23,24,25,45 bp, i.e. one read has the alt as its first base (BQ 32 there, still acceptable) but 7 of 8 sit away from the very ends; the earlier '7/8 within 30 bp' figure reflects short-read geometry with mid-cluster distances, not end-clustering. Misalignment screen: every alt read has NM exactly 1 - the variant itself and nothing else - zero soft-clipped reads, zero duplicates, secondary or supplementary reads among alt support. Fragment diversity: 8 distinct fragment start positions among 8 alt reads (12306270-12306363) - no duplicate stack. Step 4: Custom check - I wrote extra_checks.py (added in my copy) to fetch the 13 bp neighborhood chr17:12306358-12306370 from both BAMs in one streaming window with retries (the shared per-position fetch hit a truncation error on the remote BAM). Result: every flanking position is mono-allelic consensus in both samples; the only non-consensus base in the window is the candidate A itself. So this is an isolated single-base substitution, not part of a local error cluster, indel, or low-complexity context. Step 5: Germ-line screen - tumor VAF 11.1% is far below the ~50% a heterozygous germ-line call would show, and the normal has 0/66 alt reads; if the 11% were shared germ-line, the normal would be expected to carry roughly 30+ alt reads (P(0/66 | 11%) ~ 3e-4). Step 6: Weighing - every classic artifact signature is absent (strand balance, base quality, MAPQ, end placement, NM/soft-clip, frag diversity, normal absent) and the sample-specificity of the alt with solid per-read qualities is positive evidence, not just absence of flaws. Caveat: only 8 alt reads, and one of them places the variant exactly at its first base - limits certainty. Verdict: real somatic SNV, p_real 0.90, confidence medium (modest alt-read count is the only reason it is not high).",
+  "verdict_object": {
+    "variant_id": "VAR0010",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor VAF 0.111 (8/72) vs normal 0/66",
+      "alt strand fwd/rev 4/4, strand-bias Fisher p=1.0",
+      "alt baseQ median 42 (min 32), 0 reads BQ<20; alt MAPQ all 60",
+      "alt reads: 8/8 distinct fragment starts, 0 duplicates/secondary/supplementary, 0 softclipped, NM=1 on all 8",
+      "all 12 flanking bases mono-allelic consensus in both samples (no local error cluster)"
+    ],
+    "justification": "Tumor shows 8/72 reads (VAF 11.1%) supporting G>A with textbook-clean properties: balanced on both strands (4/4, Fisher p=1.0), high base qualities (median 42, min 32, none <20), all MAPQ 60, NM exactly 1 on every alt read (no other mismatches), zero soft-clip, and 8 distinct fragment starts with no duplicate/secondary/supplementary support. Only 1/8 alt reads places the base within 5bp of a read end. The normal has 0/66 alt reads, inconsistent with germline at this VAF, and my neighborhood scan shows every flanking base is mono-allelic consensus in both samples - an isolated substitution, not a local error cluster. All artifact signatures absent plus sample-specific alt evidence; only caveat is the modest 8-read support and one read with the variant at its first base.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1111,
+      "tumor_other_base_count": 0,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 4,
+      "alt_strand_bias_fisher_p": 1.0,
+      "alt_baseq_mean": 40.125,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 7,
+      "alt_end_dist_list": [0, 11, 16, 19, 23, 25, 24, 45],
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "neighborhood_nonref_outside_variant": 0,
+      "normal_expected_alt_if_germline_het": 33,
+      "p_zero_alt_in_normal_if_shared_vaf_0.111": 0.0003
+    }
+  }
+}

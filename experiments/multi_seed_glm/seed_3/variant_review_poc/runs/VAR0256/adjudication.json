@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level review of chr7:157746350 A>C. Ran the shared extractor as-is (no modifications needed; its report already covered strand, BQ, MQ, end-distance, NM, soft-clip, fragment starts, and normal support).\n\nStep 1 - Tumor support level: 9 alt reads / 121 primary depth (read-derived VAF 0.075), 111 ref, 1 other. Low-VAF candidate, so a single artifact signature carries real weight.\n\nStep 2 - Strand: tumor alt reads are 1 forward / 8 reverse, Fisher strand-bias p = 0.0158, while ref reads are balanced (60 F / 51 R). Strong strand asymmetry is a classic error signature.\n\nStep 3 - Base quality: tumor alt base quality mean 21.9, median 22, min 7, with 4/9 alt bases below BQ20; ref bases score much higher (mean 32.4, median 37). The alt alleles are called disproportionately from low-quality bases.\n\nStep 4 - Position within the read: alt_readend_dist mean 10.1, median 8, min 1; 3/9 alt reads within 5 bp of a read end and 9/9 within 30 bp of an end (frac_near_end_30 = 1.0). Ref reads spread normally, so this is specific to the alt cluster and consistent with end-of-read error / misalignment.\n\nStep 5 - Read-level quality details: 1 alt read has MAPQ 6 with 10 bp soft-clip (a misaligned read); 1/9 alt reads MAPQ<20. Most alt reads are MAPQ 60 and all carry NM = 1 (no excess mismatch burden beyond the variant itself), and 7/9 distinct fragment starts with 0 duplicates - so this is not purely a duplicate stack, and 4 of the 9 reads (BQ 32-42) are individually plausible.\n\nStep 6 - Normal: the ALT allele is NOT absent. Normal depth 30 with 3 alt reads (VAF 0.10), Fisher normal-vs-tumor strand p = 1.0, and the normal VAF is numerically HIGHER than the tumor VAF (0.10 vs 0.075). The normal alt bases are also low quality (median BQ 11, 2/3 < BQ20) with one MAPQ 24 / NM 4 / 9 bp soft-clip read, so they look like the same noisy error process rather than true shared genotype - but for a somatic call the alt must be essentially absent in the normal, and here 3/30 with an error-quality profile at 30x gives a broad compatibility with the tumor's 9/122. There is no tumor-vs-normal contrast separating them (roughly equal frequencies, both error-decorated).\n\nStep 7 - Integration: no single feature is decisive by itself, but the combination - 8:1 reverse-strand skew (p=0.0158), median alt BQ 22 with 4/9 below 20, all 9 alt reads within 30 bp of a read end, one MAPQ6/10bp-softclip read, and an equally frequent (0.10) low-quality alt in the matched normal - overwhelms the modest genuine-looking signals (7 distinct fragment starts, mostly MAPQ 60, NM=1). At only 9 alt reads, absence of artifact signatures would not be positive evidence anyway; here the artifact signatures are present.\n\nConclusion: ARTIFACT (error/misalignment process shared by tumor and normal, not a real somatic SNV). p_real low, medium confidence because ~4 tumor alt reads do look individually clean and a true 7% subclonal variant cannot be fully excluded from this evidence alone.",
+  "verdict_object": {
+    "variant_id": "VAR0256",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand 1 fwd / 8 rev, Fisher p=0.0158",
+      "alt allele present in normal: 3/30 reads, VAF 0.10 vs tumor 0.075",
+      "tumor alt BQ median 22, 4/9 below BQ20 (ref median 37)",
+      "9/9 tumor alt reads within 30 bp of a read end; 3/9 within 5 bp",
+      "1 tumor alt read MAPQ 6 with 10 bp soft-clip; 1/9 MAPQ<20"
+    ],
+    "justification": "This looks like a sequencing/mapping error process, not a somatic SNV. Tumor alt support (9/121, VAF 0.075) is heavily reverse-strand biased (1/8, Fisher p=0.0158) while ref reads are balanced (60/51). Alt bases are low quality (median BQ 22, 4/9 < BQ20 vs ref median 37) and every alt read sits within 30 bp of a read end (3/9 within 5 bp), with one MAPQ6 read carrying 10 bp soft-clip. Critically, the alt allele is not absent in the normal: 3/30 (VAF 0.10, same error-quality profile, median BQ 11), numerically higher than the tumor VAF with no separation between samples. 7/9 distinct fragment starts and MAPQ 60 on most reads prevent certainty, but at 9 alt reads the joint artifact signature dominates.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_count": 9,
+      "tumor_ref_count": 111,
+      "tumor_vaf": 0.075,
+      "tumor_alt_strand_fwd_rev": "1/8",
+      "tumor_strand_bias_fisher_p": 0.0158,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_baseq_lt20_count": 4,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20_count": 1,
+      "tumor_alt_max_softclip_bp": 10,
+      "tumor_alt_near_end_5bp": 3,
+      "tumor_alt_near_end_30bp_frac": 1.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 30,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.1,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_max_softclip_bp": 9,
+      "normal_alt_nm_max": 4,
+      "normal_strand_bias_fisher_p": 1.0
+    }
+  }
+}

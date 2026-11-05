@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "I ran the shared extractor to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_2/variant_review_poc/runs/VAR0130/evidence.json, then wrote a modified copy (VAR0130_extractor.py in this workdir) adding: (1) reference-read NM background, (2) per-alt-read NM excluding the variant base itself, (3) mate/fragment evidence (TLEN, mate positions), (4) local sequence context around the site, and (5) normal per-read detail. Step 1 - Depth and counts. Tumor primary depth 66, 62 C (ref) vs 4 A (alt), VAF 0.0606, zero other bases and zero del/skip columns; normal depth 33, 33 C, 0 alt (VAF 0.0). Step 2 - Artifact signatures of the alt reads. All 4 alt reads have base quality 42, 42, 42, 37 (median 42, min 37, none <20); mapping quality uniformly 60, zero MQ0 and zero MQ<20. Strand balance is exact: 2 forward / 2 reverse; Fisher strand-bias p = 1.0 (reads split exactly as the reference 27F/35R would predict). None of the 4 alt bases sits within 5 bp of a read end (distances 22, 36, 17, 54; frac within 30bp = 0.5 but min 17 bp, i.e. safely internal). NM on every alt read is exactly 1 and my recomputed NM excluding the variant base is 0 in all 4 reads - the only mismatch in each supporting read is the A itself, so there is no coincident misalignment. Soft-clipping 0 on all alt reads; no duplicates, secondary or supplementary alt reads. Step 3 - Fragment independence. The 4 alt reads come from 4 different reference starts (33944557, 33944586, 33944587, 33944620), frac distinct starts = 1.0, and their mates are mapped on the same chromosome at 4 distinct positions (33944140, 33944355, 33944800, 33944878) with proper-pair orientation - so alt support is 4 independent DNA fragments, not one fragment or a duplicate/overlap stack. Step 4 - Context. My context read-out shows the site sits in a clean non-homopolymer context: ref reads GGG-C-AAC (GGGCAAC, 61/62 tumor ref reads), alt reads GGG-A-AAC; a single clean base substitution in a G/A rich but not repetitive motif, no indel-adjacent slippage risk. Reference-read background mismatch load is very low (59/62 tumor ref reads NM=0, max 2; 32/33 normal ref reads NM=0), so the site is not in a globally mismatch-prone/k-mapped region. Step 5 - Normal comparison. The matched normal has zero A observations in 33 reads. Under a germline hypothesis (VAF ~0.5, effectively 100% here at read level for a heterozygote ~50%) seeing 0/33 is impossible; even under a low-level shared-mosaic hypothesis of 6% the binomial chance of 0/33 is ~0.36, so absence of normal signal is compatible but not strongly exclusionary at this depth - the decisive fact is 0 alt reads in the normal with 33x coverage. Step 6 - Integration and calibration. Every artifact signature from the checklist is absent or favorable (strand p=1.0, BQ 40.75 mean, MQ 60 all, 0 near-end, NM_excl_var=0, 0 softclip, 4 distinct fragments, dup 0). The only weaknesses are the small absolute alt count (4 reads, VAF 6%) and the modest normal depth (33x), and per the instructions an absence of artifact signatures at 4 alt reads is not by itself proof - it is absence of disproof. Given the quality of the supporting evidence (independent fragments, internal strand agreement, the alt base being the sole mismatch in each read) plus zero normal support, I call it real somatic, with p_real tempered by the low alt-read count rather than by any positive artifact signal. I could not compute an independent second window statistic from my copy beyond this, and I did not access any label, caller output, database, or path outside this workspace.",
+  "verdict_object": {
+    "variant_id": "VAR0130",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 4 alt / 66 depth (VAF 0.0606) vs normal 0 alt / 33 (VAF 0.0)",
+      "alt strand forward/reverse = 2/2, Fisher strand-bias p = 1.0",
+      "alt median base quality 42 (min 37), all 4 alt reads MAPQ 60, MQ0 = 0",
+      "4 distinct alt read starts and 4 distinct mate positions (frac distinct starts 1.0), 0 duplicates",
+      "alt-read NM = 1 in all 4 reads and 0 mismatches excluding the variant base; 0 soft-clipped"
+    ],
+    "justification": "Like an IGV read-through: 4 clean A-supporting reads at chr22:33944676 against 62 C in a 66x tumor pileup. Support is strand-balanced (2F/2R, p=1.0), every alt base is Q42 except one Q37, every read MQ60, none within 5bp of a read end (distances 22/36/17/54). No duplicates, no secondary/supplementary, no soft-clips. Crucially each alt read's NM is exactly 1 and removing the variant base leaves 0 mismatches, so support is not riding on sloppy alignments. The 4 alt reads come from 4 distinct fragments (starts 33944557/33944586/33944587/33944620; mates at 4 distinct positions). The matched normal is 0 A in 33 reads, ruling out germline. Low absolute alt count (6%) tempering p_real rather than any artifact signal; low-VAF subclonal somatic fits.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 33,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_all": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_readend_dist_min": 17.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_excl_variant_max": 0,
+      "alt_softclip_count": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "ref_read_nm_zero_frac_tumor": 0.952,
+      "ref_read_nm_zero_frac_normal": 0.970,
+      "context_ref_modal": "GGGCAAC",
+      "context_alt_modal": "GGGAAAC"
+    }
+  }
+}

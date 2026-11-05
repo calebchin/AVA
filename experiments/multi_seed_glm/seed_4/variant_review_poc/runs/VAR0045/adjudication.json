@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:95038129 T>A. Tumor: depth 95, ref 90, alt 5 (VAF 5.3%), 0 other bases. Normal: depth 35, ref 34, alt 0, one base called G (BQ22, MAPQ49 read with NM 5) on a fragment at start 95038093.\nStep 2: Strand evidence. All 5 tumor alt reads are forward-strand; ref reads are 32F/58R. Fisher strand-bias p = 0.00752. A true 5% heterozygous-ish somatic subclone should appear on both strands at this depth (ref side is 64% reverse), so forward-only support is a primary artifact signature.\nStep 3: Read-end analysis. All 5 alt reads carry the A 11-28 bp from a read end (median 12; 5/5 within 30 bp of an end, though 0 within 5 bp). The locus falls in the error-prone tail region shared by these reads.\nStep 4: Fragment diversity. 4 distinct fragment starts among 5 alt reads, but the 4 starts (and the 5th) span only 13 bp (95038085-95038098), all on the same strand, same orientable read tip: this is a correlated same-read-position error family rather than broad independent coverage. Extractor dup count is 0, so it is not a classic duplicate stack; secondary/supplementary also 0.\nStep 5: Base and mapping quality. Alt BQ median 22, mean 17.6, min 11 (2/5 below BQ20) versus ref BQ median 42 - systematically weak bases concentrated at the soft tail. MAPQ is good (60 for 4, 49 for one alt read with NM 5, the highest mismatch burden; median NM 2). No soft-clipping.\nStep 6: Custom checks with open_tumor/open_normal (my copy VAR0045_extractor.py: I changed bare fetch() to a region-scoped fetch chr7:+/-500bp so it terminates, and added per-read mate/context inspection). Findings: the mates of the alt reads do not overlap the locus and give no corroborating observation; the single normal non-ref base is G, not A, so the normal does not support the allele; tumor also holds 2 stray G calls (BQ22/BQ37, one duplicate-flagged read) at the same position, evidence this position accumulates scattered base errors under stress rather than a crisp signal.\nStep 7: Integration. Absence of alt in normal (0/35) excludes germline but is weak for somatic confirmation at 35x and does not rescue the tumor-side signatures. At only 5 alt reads, no artifact signature must be visible for real, but here the artifact hallmarks ARE visible: total strand concordance (5/0, p=0.0075), end-clustering (5/5 within 30 bp, median 12 bp from end), depressed base quality (2/5 at BQ11 vs ref median 42), and a 13 bp start cluster on one strand. Weighing all of this, the alt evidence looks like a strand-specific, read-tail sequencing/mapping error family. Verdict: artifact, p_real ~0.15, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0045",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 tumor alt reads forward-strand vs 32F/58R ref (strand-bias p=0.00752)",
+      "5/5 alt reads carry the A 11-28 bp from a read end (median 12 bp), 0 within 5 bp but all within 30 bp",
+      "alt base quality median 22, min 11, 2/5 reads BQ<20, vs ref median 42",
+      "5 alt fragments start within a 13 bp window (95038085-95038098), one strand only; no mate support at the locus",
+      "normal 0/35 alt reads (excludes germline only; depth insufficient to confirm a 5% somatic signal)"
+    ],
+    "justification": "Tumor shows 5/95 (VAF 5.3%) alt A reads, all forward-strand (ref 32F/58R, strand p=0.0075), every alt base 11-28 bp from a read end (median 12), with weak base quality (median 22, two reads BQ11) against ref median 42, and NM up to 5 (MAPQ 49 on one). The 5 fragments' starts cluster within 13 bp on one strand, and their mates do not cover the locus - a correlated read-tail error family, not independent support. Normal has 0/35 A reads, excluding germline, but the normal's one non-ref base is G, and stray G miscalls also occur at this same tumor position, marking the site as error-prone. Total strand concordance plus end-clustering plus low BQ outweigh the modest MQ60/no-dup positives: technical artifact.",
+    "key_features": {
+      "tumor_depth": 95,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0526,
+      "alt_strand_fwd_rev": "5/0",
+      "ref_strand_fwd_rev": "32/58",
+      "strand_bias_fisher_p": 0.00752,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 49.0,
+      "alt_readend_dist_median_bp": 12.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frag_start_span_bp": 13,
+      "alt_duplicate_or_secondary": 0,
+      "normal_depth": 35,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

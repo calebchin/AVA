@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as specified into evidence.json. Tumor: depth 30 primary (32 raw at site incl. 2 filtered), 27 C / 3 T, VAF 0.10; Normal: depth 30, 30 C / 0 T (VAF 0.0). No other bases, no del/skip at the site in either sample.\n\nStep 2: Baseline quality landscape. All alt reads and all ref reads in the TUMOR have MAPQ 60 (alt MQ0 = 0, MQ<20 = 0). No alt duplicates, no secondary/supplementary, all 3 alt reads proper pairs, 0 soft-clipped. Strand: alt 2 fwd / 1 rev, Fisher strand-bias p = 0.586 vs ref 12/15 - no significant strand bias. These rule out the common artifact families (mq0 mapping stack, duplicate stack, strand-specific clipping).\n\nStep 3: Base quality inspection. Alt BQ median 42 (2 of 3 reads), but 1 of 3 alt reads has BQ = 11 (alt_baseq_lt20 = 1, alt_baseq mean 31.7). A Q11 base has ~8% error rate, so that single read's T is unreliable as independent support.\n\nStep 4: Read-position context. All 3 alt reads sit 11-12 bp from a read end (mean 11.3; alt_within_5bp_of_end = 0, but alt_frac_near_end_30 = 1.0, i.e. every alt base falls inside the last/first 30 bp of its read). Not classic end-clipping, but the variant is only observed in low-complexity read-end territory. Per-read detail: the two Q42 alt reads have cigars 132M and 56M and both anchor the site ~10-11 bp from the 3'/5' ends of their respective reads; they overlap each other.\n\nStep 5: Custom extractor copy (VAR0114_extra.py, added to my run dir; changes: per-site mate/template capture with unique-fragment grouping, ref-read NM baseline, +/-30bp flank scan, window indel scan). Molecule-level analysis is the pivotal step: the 3 alt reads reduce to only 2 independent DNA fragments. Reads with ref_start 80705331 (read1, +, Q42, NM 3, 132M) and ref_start 80705407 (read2, -, Q42, NM 4, 56M) are mates of one FR fragment (mate positions 80705407 / 80705331 respectively); the site falls in their short overlap, so the two Q42 T calls are one molecule sequenced twice, not two independent observations. The remaining alt read (ref_start 80705402, +, Q11, NM 3, 62M) is a lone read with a low-quality base. The concordant mate pair does confirm that one molecule carries T at consensus Q42 - unlikely for a coincidental double error - but it is only ONE molecule of support.\n\nStep 6: Misalignment check. Alt reads carry NM 3-4 while the tumor ref reads at the same site have median NM 1 (max 5); normal ref reads median NM 0 (max 4). Alt-read NM is elevated vs the locus baseline, and all alt observations hug read ends - a mild misalignment/damage flavor. No >=3bp indels in the +/-30bp window in either sample; softclip 0 everywhere. My flank non-ref metric was a design flaw (flanking reference positions legitimately hold non-C/T bases) and is excluded from judgment.\n\nStep 7: Normal comparison. Normal shows 0 alt reads at depth 30, so a shared/germline source at VAF >= ~10% is unlikely; but at the tumor's observed VAF (~7-10% by molecule) the normal would be expected to show only ~2-3 alt reads, so 0/30 provides only weak exclusion rather than proof.\n\nStep 8: Integration. Tally: no hard artifact signatures (MQ60, no dup/clip, both strands, p=0.586); against that, independent evidence is thin - 2 molecules, one validated at Q42 in mate overlap, one a Q11 read-end singleton, all alt bases within 30 bp of read ends, alt NM 3-4 vs ref median 1, and 0 support in the normal. At this alt depth, absence of artifact signatures is weak positive evidence (per task guidance). The one thing that is genuinely hard to explain as random error is the mate-concordant Q42 T on a single fragment; that, plus presence of alt on both strands and MQ60, tips the balance slightly to real, but with little margin. p_real 0.55, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0114",
+    "verdict": "real",
+    "p_real": 0.55,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 3/30 (VAF 0.10) vs normal 0/30 at depth 30",
+      "only 2 independent alt fragments: 2 of 3 alt reads are overlapping mates (80705331/80705407) of one molecule",
+      "mate-concordant T on 1 fragment at BQ 42 both mates; the lone third alt read has BQ 11",
+      "all alt reads MAPQ 60, MQ0=0, dup=0, softclip=0, strand 2f/1r Fisher p=0.586",
+      "all 3 alt bases 11-12 bp from read ends (frac<=30bp=1.0); alt NM 3-4 vs ref median NM 1"
+    ],
+    "justification": "Tumor 3/30 T (VAF 0.10), normal 0/30. No artifact signature: alt MAPQ 60 across the board, MQ0=0, 0 duplicates, 0 soft-clips, both strands (2f/1r, Fisher p=0.586), 3 distinct fragment starts. But molecule-level counting collapses support to 2 fragments: the two Q42 alt reads are overlapping mates of one FR fragment, giving a single mate-concordant molecule at Q42, plus one lone read whose T sits at BQ 11. Every alt base is 11-12 bp from a read end and alt-read NM (3-4) exceeds the ref median (1), a mild end/ misalignment flavor. One validated molecule over 0/30 normal is compatible with a low-VAF somatic SNV but is not strong proof; on balance real.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_ref": 27,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.1,
+      "normal_depth": 30,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.58621,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "independent_alt_fragments_after_mate_dedup": 2,
+      "alt_reads_sharing_one_fragment": [80705331, 80705407],
+      "alt_readend_dist_min": 11.0,
+      "alt_readend_dist_max": 12.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median_tumor": 1.0,
+      "ref_nm_median_normal": 0.0,
+      "window_indel_gt3bp": 0
+    }
+  }
+}

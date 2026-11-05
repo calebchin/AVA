@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Blind read-level judgement of chr14:84553147 G>T, tumor alt reads 5/172 (VAF 0.029), normal 1/75 (BQ11).\n\nStep 1 - Ran the shared extractor. Tumor: 5 alt reads, all 5 forward strand (SB Fisher p=0.158), alt BQ median 22 / min 11 (2 of 5 <20) vs ref BQ median 42, alt MQ 53-60, 5/5 distinct fragment starts, no dups/secondary/soft-clip, NM median 3 / max 5. Normal: exactly 1 alt read (BQ 11, MQ 51).\n\nStep 2 - Custom copy (VAR0333_deepdive.py; changes: added a walking +/-50bp mismatch window per read, read-length and strand stratification of the pileup, and a high-BQ consensus sequence inference; no change to core pileup logic). Derived consensus context: the locus is the FIRST G immediately after a 7bp T-homopolymer (...CTCTTTTTTG|AGACACAG...).\n\nStep 3 - Stratified by read length. T alt reads are exclusively short (lens 53,58,63): 5 T among 37 reads of len<=63 (13.5% within that class) versus 0 T among 118 reads of len>80. A true ~2.9% VAF allele should appear in both read classes; P(0/118 | 2.9%) is ~3%.\n\nStep 4 - Per-read mismatch inspection. One alt read has the T at its very terminal base (qpos 52 of 53, rel_pos 0.98) - a canonical read-end error. Read 3 (NM=5) has four additional T overcalls at +1/+4/+7/+8 all at BQ 11 where consensus is A/C/A/A; reads 2,4,5 each carry further low-BQ (11) T overcalls at non-T consensus positions within -22..+4. 17/167 ref reads also carry a low-BQ T somewhere within +/-10bp, so local T errors are not rare.\n\nStep 5 - Cross-sample signature. The NORMAL carries the same error pattern on its single alt read (short forward read, BQ 11 at the locus, adjacent BQ-11 T overcall at +4, consensus C), plus an independent T overcall at a neighboring G (rel+2) with BQ>=30. The same T-overcall-at-G process therefore exists in the normal, i.e. it is not a tumor-specific signal.\n\nStep 6 - Mechanistic fit: a T-homopolymer bleeding one base past its exit into the following G, acting only in the forward read direction, preferentially on a low-quality short read subset, is exactly the observed pattern (5/0 forward, all short lens, low BQs, terminal-base case). A real 2.9%-VAF somatic SNV has no mechanism to hide from all 77 reverse reads and all 118 long reads simultaneously.\n\nStep 7 - Points for real: MAPQ 60, 5 distinct fragment starts, no dups, one BQ32 alt call mid-read-ish (rel 0.43, though it has adjacent BQ-11 T errors at +1/+3). These are the bare minimum of a credible call and, at n=5 alt reads, their absence of artifact signatures is weak positive evidence per the rubric.\n\nConclusion: artifact - directional T-homopolymer exit error on a low-quality short-read subset. p_real=0.07, confidence medium (n_alt=5 limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0333",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 5 forward / 0 reverse (0 of 77 reverse reads show T); ref split 100/67, Fisher p=0.158",
+      "alt support confined to short reads: 5/37 at len<=63 vs 0/118 at len>80",
+      "locus is the first G after a 7bp T-homopolymer (...CTCTTTTTTG|AGAC...) - directional bleed-error context",
+      "alt BQ median 22 vs ref 42; 2/5 below BQ20; one alt read's T at the very terminal base (rel_pos 0.98)",
+      "normal shows the same T-overcall signature: 1 alt read at BQ11 with adjacent BQ-11 T overcall, plus a high-BQ T overcall at neighboring G (+2)"
+    ],
+    "justification": "The 5 tumor alt reads are all forward-strand (0/77 reverse), all short (53-63bp), while 0/118 long reads support the allele - a coherent allele cannot vanish from both directions and the long-read class. The locus is the first G right after a 7bp T-homopolymer, the classic one-base-bleed error context acting in the forward direction only. Alt BQs are low (median 22, min 11 vs ref 42); one T is at the very terminal base; several alt reads carry adjacent BQ-11 T overcalls at non-T consensus positions; alt-read NM is elevated (median 3, max 5 vs ref reads mostly 0). The normal's single alt read reproduces the same signature (short, forward, BQ11, adjacent low-BQ T error). This is a directional homopolymer-exit artifact on a poor-quality short-read subset, not a somatic SNV. MAPQ 60 and 5 distinct fragment starts are the only positives and are insufficient at n=5.",
+    "key_features": {
+      "tumor_depth": 172,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0291,
+      "normal_depth": 75,
+      "normal_alt_count": 1,
+      "normal_alt_bq": 11,
+      "alt_strand_fwd_rev": "5/0",
+      "strand_bias_fisher_p": 0.15782,
+      "reverse_reads_total": 77,
+      "reverse_reads_with_alt": 0,
+      "alt_reads_by_readlen": "53,58,63,58,53",
+      "alt_reads_len_le63": 5,
+      "alt_reads_len_gt80": 0,
+      "long_reads_n": 118,
+      "long_reads_with_alt": 0,
+      "alt_bq_median": 22.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "ref_reads_nm0": 158,
+      "alt_within_5bp_of_end": 1,
+      "alt_read_terminal_base": 1,
+      "alt_reads_with_adjacent_lowBQ_T_overcall": 3,
+      "adjacent_highBQ_T_overcall_normal": 1,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "context_locus_minus7_to_plus1": "TTTTTTTG"
+    }
+  }
+}

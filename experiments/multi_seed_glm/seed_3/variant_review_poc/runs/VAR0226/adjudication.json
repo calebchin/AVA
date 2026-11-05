@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind read-level review of chr4:134864065 G>C (GRCh38).\n\n1) BASE EVIDENCE. Tumor depth 80 (83 reads, 3 dup/flagged dropped), ref 70, alt 10, other bases 0, no del/skip -> read VAF 12.5% (0.125). Normal depth 62, alt 0, other 0 -> VAF 0.0. Binomially, a true heterozygote would carry ~31/62 alt in the normal; observing 0/62 is the single strongest datum: the allele is essentially absent from the matched normal, excluding a germline/shared call at this VAF.\n\n2) STRANDS. Alt reads split 4 forward / 6 reverse; ref reads split 42/28. Fisher strand-bias p = 0.31 -> no significant strand bias. The alt is amplified by both chemistries of read.\n\n3) BASE QUALITY. Alt BQ median 42, min 32, zero alt bases with BQ<20; indistinguishable from ref (median 42). The base calls on alt reads are confident, not edge-noise level.\n\n4) MAPPING QUALITY. Alt MQ median 50, range 36-60; only 1 of 10 alt reads below MQ20 (single read at MQ8, that one also the lowest-BQ outlier at 32-37 range); zero MQ0. Ref reads at the same locus span MQ0-60 too, so low-MQ signal exists regionally in both compartments, not selectively on alt reads.\n\n5) POSITION IN READ. Alt within 5bp of read end: 1/10 (that one at distance 2); median end distance 22bp; 7/10 within 30bp, consistent with typical short-read coverage shape rather than end-clustering only 1/10 concentrated at the extreme edge. Not an end-artifact pattern.\n\n6) MISALIGNMENT / CLIPPING. Alt soft-clip = 0 on all 10 reads, zero soft-clipped reads, zero secondary/supplementary. NM on alt reads: median 4, distribution {4:7, 2:3}. To contextualize, I wrote a modified extractor copy (VAR0226_extract.py in my workdir) that pulls NM and BQ on ALL reads at the locus plus 300bp context via fetch: ref reads at the same site have NM median 2 (tumor 1.99 mean; distribution {0:17,1:4,2:15,3:33,6:1}), normal ref median 1.69. So alt NM is elevated by ~1, essentially the single mismatch the variant base itself contributes; the region is not a hotspot of extra mismatches carried only on alt reads.\n\n7) DUPLICATION/FRAGMENT SUPPORT. Alt reads come from 9 distinct fragment starts out of 10 (0.9), only 1 duplicate, 10/10 proper pairs. This is not a single fragment over-amplified by PCR duplicates.\n\n8) CUSTOM CHECK DETAIL (per-read table + ref-side counts): ref-side starts in tumor span 61 distinct (start, strand) combos, alt 9 - normal library complexity. Every alt read is G->C at the queried 0-based offset 134864064; no other bases observed at this pixel in either sample (other_counts empty both sides), meaning the C reads are not part of a broader base-call mess (no A/T spillover, no indel pileup).\n\n9) INTEGRATION. Signals in favor of real: alt present on both strands with p=0.31 (no strand bias), alt BQ median 42/min 32 with 0 low-quality, alt MQ median 50 with 0 MQ0, 9/10 distinct fragment starts, normal 0/62. Signals against: modest VAF 12.5% (low but well above single-read noise), 1/10 alt read at MQ8, 7/10 alt reads within 30bp of read end, ~+1 NM excess. Weighing all: the artifact signatures are each isolated and weak; the aggregate pattern (clean base qualities, no strand bias, no MQ0, no clipping, many distinct fragments, zero alt in 62 normal reads) is the IGV look of a low-VAF somatic SNV. VAF 12.5% is plausible for a bona fide subclonal somatic call in a tumor-normal WGS pair.\n\nDECISION: real somatic SNV, with moderate confidence given the low alt count (10 reads) and one low-MQ alt read.",
+  "verdict_object": {
+    "variant_id": "VAR0226",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/62 reads (VAF 0.0) vs tumor 10/80 (12.5%)",
+      "no strand bias: alt 4 fwd/6 rev, Fisher p=0.31",
+      "alt base-quality median 42, min 32, zero reads BQ<20",
+      "alt mapping quality median 50, zero MQ0 reads, no soft-clips on any alt read",
+      "9/10 distinct fragment starts among alt reads, 1 duplicate"
+    ],
+    "justification": "Tumor carries 10/80 reads (12.5%) at chr4:134864065 G>C with a median alt BQ of 42 (min 32, none <20), median alt MQ 50, zero MQ0, and no soft-clipping, all on 4 forward and 6 reverse strands (Fisher p=0.31, no strand bias). Alt reads come from 9 distinct fragment starts on 9 proper pairs with only 1 duplicate, and only 1 of 10 within 5bp of a read end, so this is not an end-clustered or PCR-duplicate artifact. The matched normal has 0/62 alt reads (VAF 0.0), strongly against germline. A custom check of all reads at the locus shows ref reads have NM median 2 vs alt 4, a ~1 mismatch excess just from the variant base itself, with one low-MQ outlier (MQ8) and 7/10 alt reads within 30bp of a read end as minor caveats. Low 12.5% VAF with clean read evidence and complete normal absence is most consistent with a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 80,
+      "tumor_alt_reads": 10,
+      "tumor_vaf": 0.125,
+      "normal_depth": 62,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "4/6",
+      "ref_strand_fwd_rev": "42/28",
+      "strand_bias_fisher_p": 0.30998,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20_count": 1,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 7,
+      "alt_nm_median": 4.0,
+      "ref_nm_median": 2.0,
+      "normal_ref_nm_median": 1.69,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_supp_reads": 0
+    }
+  }
+}

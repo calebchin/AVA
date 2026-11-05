@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level review of chr10:37507930 C>T. Tumor depth 92 (101 incl. non-primary), 4 T-supporting reads (VAF 4.3%); normal 0/55 T. Ran the shared extractor, then a modified copy plus a custom bam_access script (changes noted in evidence.json custom_analysis.tool) to extract MD-tag mismatch maps, neighbor-purity, and normal locus counts. Step 1: support size is small (4 reads) so I first checked independence: no duplicates/secondary/supplementary and 4/4 distinct fragment starts, so this is not a duplicate stack - but 3 of the 4 alt reads have reference starts within 3bp (37507899/37507900/37507902), all forward-strand, and the alt base sits 27bp from the read end in all three, i.e. a tight positional cluster. Step 2: strand composition is 4 fwd / 0 rev against a 58/30 fwd/rev ref background (Fisher p=0.30; with n=4 this is suggestive, not significant on its own). Step 3: base quality is weak - 2 of 4 alt bases are Q11 vs ref median Q42. Step 4: MD tags are the decisive evidence. Read 1 (BQ32, NM1, MQ60) is otherwise clean but carries the alt 2bp from its read end. Reads 2-4 are locally damaged: read 3 (BQ11, NM5) has 4 additional mismatches within 15bp, three of them at C reference positions; read 4 (NM6) has 5 additional mismatches within 8bp, four at C reference positions; read 2 (BQ11) has T and A mismatches 16-24bp away. A C>T signal carried by reads riddled with clustered C-site mismatches is a cytosine-damage/error signature, not an allele. Step 5: mapping quality is not the discriminator (alt MQ 40-60, no MQ0, no soft clipping), so the artifact is a local base-error/damage pattern rather than misalignment. Step 6: neighbor purity shows a ~1% C-error baseline in the same tumor lane (1-2 T errors per ~90 reads at adjacent C/T positions, e.g. 2/87 T at offsets 4-5), which plausibly explains and slightly exceeds the 4/92 at the locus. Step 7: alt absent in normal (0/55) argues only against germline; random damage errors are sample-specific, so it does not argue for somatic. Integration: at 4 supporting reads, absence of gross artifact signals would be uninformative, but here the positive artifact signatures are present in 3 of 4 reads (low BQ, mismatch-damaged loci, end/positional clustering) plus full strand bias. Verdict: artifact. Uncertainty: residual ~0.15 for a genuine low-VAF event partially riding on damaged reads (read 1 is a clean, high-quality C>T but end-adjacent).",
+  "verdict_object": {
+    "variant_id": "VAR0281",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "2 of 4 alt bases at Q11 vs ref Q42 (alt_baseq_lt20=2)",
+      "alt reads 4 fwd / 0 rev (strand_bias_fisher_p=0.29954 with n=4)",
+      "3 of 4 alt reads share identical read-end geometry: starts within 3bp, alt 27bp from end",
+      "alt reads 3 and 4 carry 4-5 additional C-site mismatches within 8-15bp of the locus (NM 5 and 6)",
+      "alt VAF 4/92 = 0.0435 sits above a ~1% C-error baseline seen at neighboring positions"
+    ],
+    "justification": "Only 4/92 tumor reads support C>T (VAF 4.3%), all four forward-strand, while normal shows 0/55 - which excludes germline but supports somatic no better than damage. Base quality is poor: 2/4 alt bases are Q11 against a ref median of Q42. The decisive evidence is the MD-tag pattern: 3 of the 4 alt reads also carry clustered additional mismatches near the locus (read 3: 4 more within 15bp, three at C positions; read 4: 5 more within 8bp, four at C positions), and all three share one read-end geometry with the alt 27bp from the read end and fragment starts within 3bp. That is a cytosine-damage/error signature on a handful of locally corrupted reads, matching the ~1% per-position C-error baseline I measured at adjacent loci (1-2 T errors per ~90 reads). MAPQ/softclip/duplicate checks are clean, so I read this as a damage artifact, not misalignment.",
+    "key_features": {
+      "tumor_depth_primary": 92,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0435,
+      "normal_alt_reads": 0,
+      "normal_depth": 55,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "58/30",
+      "strand_bias_fisher_p": 0.29954,
+      "alt_baseq_median": 21.5,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 55.5,
+      "alt_mapq0": 0,
+      "alt_readend_dist_min": 2,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 4,
+      "alt_nm_max": 6,
+      "alt_softclip_max": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_read_clustered_starts_bp": 3,
+      "alt_read_extra_mismatches_read3": "offsets 33,34,36,44 (C,C,A,C)",
+      "alt_read_extra_mismatches_read4": "offsets 30,31,32,34,35 (C,C,C,A,C)",
+      "tumor_neighbor_C_error_rate": "1-2 T per ~90 reads at offsets 3-6",
+      "normal_neighbor_C_error_rate_offset4": "1 T in 54"
+    }
+  }
+}

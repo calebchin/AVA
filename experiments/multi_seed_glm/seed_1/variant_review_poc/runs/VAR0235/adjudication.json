@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Candidate chr12:11468315 C>T, tumor/normal WGS short reads. Started from the shared extractor (evidence saved), then copied it to VAR0235_extractor.py and ran a modified single-pass version (repeated seek-heavy pileup calls kept failing on the remote HTTPS BAM stream, so I rewrote it to one pileup per sample over a 161bp window) to add three features: (1) ref-read NM background, (2) local +/-80bp mismatch-noise profile, (3) per-alt-read offsets of the read's other mismatches vs the column consensus.\n\nTUMOR PILEUP: depth 121 primary reads; 114 ref C, 7 alt T, 0 other bases, 0 del/skip -- the site itself is clean, VAF 5.8% (7/121), a low-VAF candidate where every artifact signature matters.\n\n1. STRAND: alt 3 forward / 4 reverse. Fisher exact p=1.0 vs the 50F/64R ref split. No strand bias -- argues against a single-end misalignment or damage signal.\n2. ALT BASE QUALITY: median 42, min 37, zero reads below BQ20; statistically indistinguishable from the ref base qualities (ref median 42, mean 40.60 vs alt mean 40.57). Not a noise-base call.\n3. MAPPING QUALITY: all 7 alt reads MQ 60 (min 60), identical to the 114 ref reads (all 60); MQ0=0, none <20. No mappable-anywhere/misaligned-read signature.\n4. READ POSITION: 0/7 reads have the variant within 5bp of a read end (min end-distance 17bp, mean 31.6, median 23). 4/7 fall within the looser 30bp SOP band (distances 36,31,23,19 plus 74; read at 17 for the strict check) -- a mild caveat only, not end-clustering.\n5. MISALIGNMENT BURDEN: no soft clipping on any alt read; no duplicates, secondary or supplementary reads among alt support. Alt NM median 2/min 1/max 2 must be read against background: my added ref-read NM baseline in the tumor is median 0 / mean 0.21 / max 3, and each alt read inherently carries 1 NM from the variant base itself. My per-alt-read detail shows the extra mismatches are NOT a shared local motif: 5/7 alt reads have zero other consensus mismatches within +/-80bp, one has a single mismatch 14bp away, one 40bp away -- scattered, not coincident, so the alt support is not riding on a nearby misaligned block (contrast: the only locally noisy tumor column is 100bp away at 11468415 G>A at 16%, which shows 49% A in the NORMAL and is therefore a germline het site, unrelated to the candidate; the small 4-6% A noise at 11468386/87/89 in the normal is likewise >70bp away and does not touch the locus).\n6. MOLECULAR REDUNDANCY: 7/7 alt reads come from distinct fragment start positions (11468240, 278, 282, 283, 291, 295, 297). This is not a PCR duplicate stack presenting as 7 reads; it is 7 independent DNA molecules.\n7. NORMAL: depth 80, ref 80, alt T count exactly 0, no other bases either. The allele is absent from the matched normal, so the germline/shared hypothesis and a low-level sequencing-noise floor both fail to explain the tumor signal.\n\nINTEGRATION: every canonical artifact signature is absent or ref-like (strand balance p=1.0, alt BQ 37-42, all MQ60, zero soft-clip, zero dups/sec/supp, no end clustering at 5bp, no shared local mismatch motif, 7 independent fragments), and the normal is clean at depth 80. The two residual caveats are the small alt count itself (7 reads -- at this depth absence of artifact signatures is weaker positive evidence than it would be at 40 alt reads, per the instructions) and 4/7 alt bases sitting within 30bp of a read end (SOP band) though none within 5bp. Against that: binomially, 0/80 normal reads caps a shared artifact at a few percent VAF while the tumor shows 5.8% on 7 independent molecules with perfect read qualities. I judge this a real somatic SNV with moderate-high confidence, tempered mainly by the limited alt-read count. p_real ~0.85, confidence medium: the read-level picture is clean, but 7 reads simply cannot exclude a rare systematic error the way 40+ reads could.",
+  "verdict_object": {
+    "variant_id": "VAR0235",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7 reads on 7/7 distinct fragment starts (no duplicate stack)",
+      "alt on both strands 3F/4R, Fisher strand-bias p=1.0",
+      "alt base quality median 42 min 37, 0 reads BQ<20",
+      "all 7 alt reads MAPQ 60, 0 MQ0, 0 softclipped, 0 dup/secondary/supplementary",
+      "normal alt count 0/80 reads at depth 80 (allele absent)"
+    ],
+    "justification": "Tumor: depth 121, 114 ref C / 7 alt T / 0 other bases, VAF 5.8%. Alt reads on balanced strands (3 fwd / 4 rev, Fisher p=1.0), base qualities median 42 min 37, all MAPQ 60, no soft-clipping, no duplicate/secondary/supplementary reads, 0/7 within 5bp of a read end (min 17bp), and 7/7 distinct fragment starts: seven independent molecules, not a duplicate stack. Added checks: tumor ref-read NM background median 0; 5/7 alt reads carry no other mismatch within +/-80bp (others scattered at -14/-40bp), so no shared misalignment motif; the only locally noisy column, 11468415 (100bp away), is germline het (49% in normal). Normal shows 0/80 alt reads. Real somatic SNV; residual doubt is only the limited alt count (7).",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_ref_count": 114,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0579,
+      "tumor_alt_strand_fwd_rev": "3/4",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_min": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_min": 17,
+      "alt_nm_median_min_max": "2/1/2",
+      "tumor_ref_nm_median_mean_max": "0/0.211/3",
+      "alt_reads_with_other_mm_within_80bp": 2,
+      "alt_softclip_count": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "nearest_noisy_column_bp_away": 100,
+      "nearest_noisy_column_normal_frac": 0.4902,
+      "normal_depth": 80,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

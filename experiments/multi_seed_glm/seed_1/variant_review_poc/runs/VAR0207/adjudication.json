@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified (no custom copy needed; no additional features were required because the report already covered every artifact axis I would have derived): extract_pileup_features.py --variant_id VAR0207 --chrom chr10 --pos 52061373 --ref G --alt A. Output saved to evidence.json. Step 2: Tumor pileup: primary depth 95, 83 REF reads, 12 ALT reads, 0 other bases, 0 deletions/skips => read-level VAF 12/95 = 0.1263, a plausible heterozygous-to-subclonal somatic fraction, not a 50% germline fraction and not a base-caller stray (0/95 other bases means every non-G read is an A). Step 3: Strand balance on alt reads: 7 forward / 5 reverse, Fisher strand-bias p = 0.358, i.e. no statistical strand bias; the ref reads are also balanced (35F/48R). This rules out the classic one-strand artifacts (damage deamination, PCR/flow-cell edge artifacts, single-strand overhangs). Step 4: Base quality: all 12 alt bases come from top-quality calls - mean alt BQ 41.6, median 42, min 37, and 0 alt bases with BQ<20. The alt base quality is indistinguishable from ref quality (median 42 both). Sequencing-error-driven artifacts almost always ride on low or middling base qualities; there is no such signature here. Step 5: Mapping quality: every one of the 12 alt reads has MAPQ 60 (mean/median/min/max all 60); 0 alt reads with MAPQ0 and 0 with MAPQ<20, identical to the ref-read MAPQ distribution (mean 60). This excludes misalignment/mappability artifacts (repeats, paralogs, low-mappability sequence). Step 6: Position within read: mean alt distance-to-read-end 33.0 bp (median 32.5, range 9-59); 0 of 12 alt bases fall within 5 bp of a read end (alt_frac_near_end = 0.0), and 5/12 within 30 bp is expected from a uniform spread across ~100-150bp reads (only one read sits as close as 9 bp). No end-clustering signature that would indicate local misalignment or indel-induced end errors. Step 7: Read-level alignment quality: every alt read has NM = 1 (exactly one mismatch - the variant base itself) with NM max = 1, and zero soft-clipped bases on all 12 alt reads. Alt reads therefore align cleanly apart from the single variant base; the mismatches-elsewhere (nm>>1) and soft-clip burden signatures of misalignment artifacts are entirely absent. Step 8: Molecular independence: the 12 alt reads come from 12 distinct fragment start positions (alt_frac_distinct_starts = 1.0, starts spread 52061248-52061363 across the whole window), only 1 of 12 alt reads is flagged duplicate, 0 secondary/supplementary reads, and all 12 are proper pairs. The support is 12 independent molecules, not a duplicate-stack or optically/clonally amplified fragment that would make N reads out of 1 true molecule. The alt-read start positions also interleave with the locus across the full read-span range rather than bunching in one place. Step 9: Normal evidence: the matched normal shows depth 80 with 80 REF and 0 ALT reads - the alt allele is completely absent (normal VAF 0.0), and no reads in the normal carry other bases either. With 80x normal coverage, a germline heterozygote would show ~40 alt reads; even a low-level sequencing error would be expected to appear at roughly the error rate (>=0-1 reads). 0/80 alt with 12/95 in tumor is the canonical tumor-only pattern. Step 10: Integration and negative-evidence check: every single artifact axis the instructions list is clean or absent - no strand bias, no low BQ, no low MQ, no end clustering, no mismatch/softclip burden, no fragment stacking, no normal presence. Per the instructions' caution, at 12 alt reads the absence of one artifact signature alone would not be positive evidence; here, however, the support is not marginal (12 independent molecules at 12.6% VAF, on both strands, at full quality) and the normal is truly negative at 80x. I considered the alternatives: germline/shared is excluded by 0/80 in the normal; sequencing error is excluded by BQ>=37 on all 12 alt bases (error probability <=1e-4 each; a random-error cluster would also show scattered other bases and singletons in the normal) and by 12 concordant independent fragments; mapping error is excluded by uniform MAPQ 60, NM=1, no soft clips, no end proximity. Conclusion: REAL somatic SNV. p_real = 0.97, high confidence (residual doubt only for exotic artifacts I cannot observe at read level here, e.g. a rare sample-cross-contamination pattern, which the normal negativity makes unlikely).",
+  "verdict_object": {
+    "variant_id": "VAR0207",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 12/95 alt reads (vaf 0.126) vs normal 0/80 alt reads at depth 80",
+      "strand balance 7 fwd / 5 rev, Fisher SB p = 0.358",
+      "alt base quality min 37, median 42, 0 reads with BQ<20",
+      "all 12 alt reads MAPQ 60, NM = 1, zero soft-clipped bases",
+      "12/12 alt reads from distinct fragment starts, only 1 duplicate, 0 within 5bp of read end"
+    ],
+    "justification": "IGV-style read: 12 of 95 tumor reads show the A allele (12.6% VAF) on both strands (7 fwd/5 rev, SB p=0.358), with every alt base at BQ 37-42 and MAPQ 60, NM exactly 1 (only the variant base mismatches), no soft clipping, none within 5 bp of a read end, and 12 distinct fragment starts (1 duplicate, 0 secondary/supplementary) - so support is 12 independent, cleanly aligned, high-quality molecules, not an error cluster or duplicate stack. The matched normal is 0/80 ALT at 80x, excluding germline/shared and leaving no normal error-singleton. No artifact signature is present on any axis; the allele is tumor-specific, so this is a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 95,
+      "tumor_ref": 83,
+      "tumor_alt": 12,
+      "tumor_vaf": 0.1263,
+      "tumor_other_bases": 0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.35827,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_median": 32.5,
+      "alt_end_dist_min": 9.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 12,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 80,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

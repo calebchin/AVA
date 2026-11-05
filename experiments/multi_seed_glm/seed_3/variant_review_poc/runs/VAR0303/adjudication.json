@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Extractor run first (VAR0303 chr7:149979189 G>C). TUMOR: primary depth 177, ref 170, alt 7 (VAF 0.0395), strand F/R = 2/5, Fisher SB p=0.126, alt BQ median 37 (min 22, none <20), alt MQ median 39, MQ0=0, 2/7 alt reads within 5bp of read end, NM median 2 max 5, softclip 0, 6/7 distinct fragment starts, 0 dups/sec/supp. NORMAL: depth 80, alt 1 (VAF 0.0125). At first pass this looks like a plausible low-VAF somatic SNV (both strands, distinct starts, decent BQ, no dup/softclip, normal nearly silent). I then copied the extractor's helper approach and wrote VAR0303_custom.py in my workdir to pull per-read detail directly from both alignment files: per-alt-read fragment starts/mate positions, the MQ histogram of the WHOLE pileup at the site, the per-base pileup over pos-5..pos+5, and the NM histogram in a +/-300bp window. What I found and changed vs. the extractor: (1) full per-site MQ histogram; (2) per-alt-read left/right end distances and mate starts; (3) check that the low-MQ alt reads in tumor and normal share fragment geometry. Findings: (a) The pileup MQ histogram is strongly concentrated at high quality: tumor 145/177 (88.7%) reads at MQ>=50 (median 60); normal 64/80 (88.8%). If the G>C were real, alt-bearing reads would inherit this distribution (~5-6 of 7 expected at MQ>=50). Observed: only 1 of 7 tumor alt reads is MQ>=50, and that one has NM=5 (5 mismatches) and BQ=22, i.e. a diverged, noisy read. Alt MQ median 39 vs pileup median 60 is exactly the profile of reads misaligned from a diverged source sequence (paralog/repeat) that carries a C at the orthologous position; a single true SNV does not depress read-level MQ. (b) 2 of 7 alt reads (MQ 8 and MQ 3) match a recurring misaligned fragment family: the normal's ONLY alt read has the same fragment geometry - start 149979082, strand -, low MQ 8 - and its base at the site is also C. So the same systematic misalignment event produces the alt base in BOTH samples; it is a locus-specific artifact family, not tumor-specific signal. Tumor low-MQ alt support = 2/7 (MQ 8, 3) vs a 1.7% (tumor) / 2.5% (normal) low-MQ baseline in the pileup. (c) 2 of 7 alt reads carry the alt base 0 and 1 bp from the read end (read-end error context); 5/7 alt reads are on the '-' strand vs 68/170 ref reads on '-' (mild enrichment, p=0.126, weak alone). Remaining 'clean' independent alt support after removing read-end reads, the duplicated-geometry misfamily (MQ 8/3), and the NM=5/BQ=22 read is only 2 reads (MQ 27 BQ37 mid-read; MQ 40 BQ42 mid-read) out of 177 = ~1.1% VAF, which is at/inside the locus background one-off mismatch rate (~0.6% from neighboring-position stray disagreements) in a region the misfamily demonstrably contaminates. Neighborhood pileup shows the locus is otherwise clean single-consensus (neighboring positions only 0-2 stray reads), so the alt is not part of a broad local error pattern - but the alt reads themselves look foreign, not locally corrupted. Net: strong MQ-distribution misalignment signature + cross-sample misfamily recurrence + read-end clustering and marginal residual support outweigh the (not-significant) two-strand support and 6/7 distinct starts. Blind, read-level-only verdict: TECHNICAL ARTIFACT (misalignment of reads from a diverged paralogous/source sequence, with read-end error contributing). p_real 0.30; since 2 modestly clean reads remain and strand evidence is not biased at p=0.126, confidence is medium, not high.",
+  "verdict_object": {
+    "variant_id": "VAR0303",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt MQ median 39 vs pileup median 60; only 1/7 alt reads at MQ>=50 while 145/177 (88.7%) of all reads are MQ>=50",
+      "2/7 alt reads (MQ 8 and 3) match the normal's only alt read - same fragment geometry start=149979082 strand=- low-MQ - so the alt family recurs in BOTH samples",
+      "2/7 alt bases lie 0 and 1 bp from the read end (end-clustering); 5/7 alt reads on '-' strand vs 68/170 ref reads",
+      "alt BQ median 37 (all >=22) and 6/7 distinct fragment starts / both strands present - the counterpoint that keeps p_real at 0.30 rather than lower",
+      "clean independent support falls to 2/177 reads (MQ 27+BQ37; MQ 40+BQ42), ~1.1% VAF, at the locus background mismatch rate (~0.6%)"
+    ],
+    "justification": "Tumor shows 7/177 alt reads (VAF 3.95%), both strands, 6/7 distinct starts, alt BQ median 37 - superficially real. But the alt reads map like foreign sequence: only 1 of 7 has MQ>=50 while 88.7% of the pileup does (alt median 39 vs pileup 60), 2/7 are MQ<20 (vs 1.7% baseline), and 2/7 carry the alt at 0-1 bp from the read end. Decisively, the normal's sole alt read (1/80, MQ 8, strand -) shares fragment geometry with a tumor low-MQ alt read, so the same misaligned fragment family produces the C in both samples - a systematic paralog/repeat-mapping artifact, not tumor-restricted signal. Net clean support is ~2 reads (~1.1%), at background. Artifact; p_real 0.30, medium confidence.",
+    "key_features": {
+      "tumor_depth": 177,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.0395,
+      "normal_depth": 80,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0125,
+      "alt_strand_fwd_rev": "2/5",
+      "strand_bias_fisher_p": 0.12638,
+      "alt_bq_median": 37.0,
+      "alt_bq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mq_median": 39.0,
+      "pileup_mq_median": 60.0,
+      "pileup_frac_mq_ge_50": 0.887,
+      "alt_reads_mq_ge_50": 1,
+      "alt_read_table_mq": [39, 45, 27, 8, 40, 3, 60],
+      "alt_read_table_nm": [1, 1, 2, 1, 2, 2, 5],
+      "alt_read_table_end_dist": [0, 1, 18, 21, 32, 30, 17],
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end_30": 0.857,
+      "alt_distinct_fragment_starts": 6,
+      "alt_reads_mq_lt20": 2,
+      "pileup_mq_lt20_frac_tumor": 0.017,
+      "pileup_mq_lt20_frac_normal": 0.025,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "shared_lowmq_fragment_geometry_tumor_normal": "start=149979082 strand=- MQ=8",
+      "clean_independent_alt_support": 2,
+      "clean_support_vaf": 0.011,
+      "neighborhood_background_mismatch_rate": 0.006
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr2:26144683 A>G. TUMOR: depth 35, ref 32 / alt 3 / other 0, read VAF 8.6%. NORMAL: depth 19, ref 19, alt 0 (VAF 0.0). At most a few read support, so per the brief absence of artifact signatures would not be positive evidence - I went read-by-read.\n\nSTEP 2 - Copy of the extractor (VAR0106_extractor.py) was made only to comply with the workflow; I did not change its feature logic. I additionally wrote custom_view.py (my working directory) which enumerates every mismatch on each read spanning the locus within +/-30bp against the local pileup consensus, gives neighbor-base context +/-10bp, and records strand/BQ/MQ/NM per alt read (changes vs shared script: added window mismatch enumeration, neighbor context, alt-read detail; kept all base features identical).\n\nSTEP 3 - Normal allele test: normal sees 19/19 ref, 0 alt. With ~19x, even a heterozygous germline allele would show ~9-10 reads, so the locus is REF/REF in the normal. Supports 'somatic rather than germline' - but does not distinguish real somatic from a tumor-only technical error.\n\nSTEP 4 - Alt-read quality (tumor alt_read_table): read1 strand + BQ42 MQ60 end_dist 3 NM2; read2 strand + BQ37 MQ40 end_dist 5 NM2; read3 strand + BQ22 MQ24 end_dist 20 NM3. Read3 is weak on three axes at once (BQ 22, MQ 24, NM 3) - the classic profile of a noisy, questionably aligned read. Two of three alt calls (read1: 3bp from end, read2: 5bp from end) sit within 5bp of a read terminus; all three sit within 30bp of an end (frac_near_end_30 = 1.0). Terminal sequencing/edge error is precisely where such singleton calls cluster.\n\nSTEP 5 - Strand: all 3 alt reads are forward; ref reads are 7 fwd / 25 rev in the tumor; Fisher strand-bias p = 0.018. Zero reverse-strand support for the alt while 71% of forward-strand coverage is ref - a real 8.6% VAF clone should show the allele on both strands at n=3 in >95% of samplings (P(all 3 same strand | p~0.29 alt fwd frac) < 0.025), matching the extractor's significance call.\n\nSTEP 6 - Local context (custom features): no homopolymer or low-complexity sequence (neighbor consensus is cleanly conserved +/-10bp, identical context in normal), so this is not a motif-driven error class. Window mismatch burden on the two higher-quality alt reads is actually ZERO in +/-30bp (mean 0.33 for alt vs 0.38 ref, max 1) - misalignment signature is absent, which weakly favors real, and there are no alt duplicates (0), no secondary/supplementary (0), no soft-clipping (0), 3/3 distinct fragment starts, and ref BQ/MQ are healthy. Reads are not a collapsed duplicate stack.\n\nSTEP 7 - Integration: positive-for-real evidence is the normal's 0/19 and the clean, Q42/MQ60 forward read. But the decisive picture is the artifact triad on the only 3 alt reads: (a) total strand bias, all-forward, p=0.018; (b) 2/3 calls within 5bp of the read end, 3/3 within 30bp; (c) the third read is low-BQ/low-MQ/multi-mismatch. With n=3 alt reads, the 'clean' reads are at exactly the positions (read termini) and on exactly the single strand where edge and strand-specific errors occur, and the absence of other artifact signatures carries almost no weight at this depth. IGV-reviewer call: reject as a technical artifact.\n\nVerdict: artifact. p_real = 0.18 (I allow some chance the two clean reads represent a genuine low-VAF clone, but strand bias plus terminal clustering across all supporting reads dominates), confidence medium (tiny alt count limits certainty in either direction).",
+  "verdict_object": {
+    "variant_id": "VAR0106",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 3 fwd / 0 rev, Fisher strand-bias p=0.018 (ref 7 fwd / 25 rev)",
+      "2/3 alt reads within 5bp of read end (end_dist 3 and 5); 3/3 within 30bp",
+      "weak read: alt BQ=22, MQ=24, NM=3 with extra mismatch at +8bp",
+      "tumor alt=3/35 (VAF 8.6%) vs normal alt=0/19"
+    ],
+    "justification": "Only 3 tumor alt reads (VAF 8.6% of 35x) and all three are forward-strand while ref splits 7 fwd / 25 rev - Fisher p=0.018, total strand bias. Two of the three alt calls sit 3bp and 5bp from a read terminus (2/3 within 5bp, 3/3 within 30bp), the classic terminal-error signature, and the third read is itself weak (BQ 22, MQ 24, NM 3, extra mismatch 8bp away). Normal is 0/19 ref-positive, so it is not germline, but at n=3 alt reads the clean-window (mean 0.33 vs ref 0.38 mismatches, no dup/softclip, 3 distinct starts) carries little weight. IGV call: strand-biased, end-clustered singleton support - artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0857,
+      "normal_depth": 19,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 7,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.01833,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 24.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 0.667,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_max": 3.0,
+      "alt_window_mismatch_mean_plusminus30bp": 0.33,
+      "ref_window_mismatch_mean_plusminus30bp": 0.38,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

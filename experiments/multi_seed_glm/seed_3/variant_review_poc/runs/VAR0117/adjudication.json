@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr12:96869818 C>G. Tumor: depth 38, ref 35, alt 3 (VAF 0.079), other 0. Normal: depth 52, alt 0 (VAF 0.0). STEP 2: Copied the extractor to VAR0117_extractor-style analysis only via a custom script (VAR0117_custom.py) that re-fetches the locus with bam_access and prints per-read: flag, strand, position of the locus base within the read, BQ, MQ, NM, cigar. Changes vs shared script: no new features aggregated, purely a per-read view with aligned-pair offset to get exact read-internal position; I also used the shared extractor unchanged. STEP 3: Read-level detail on the 3 alt reads: all three are flag=163 (forward-strand, second-in-pair); read-internal offsets 114/123, 92/100 and 41/89, i.e. 8 bp, 7 bp and 41 bp from the nearest read end -- 2 of 3 sit within 7-8 bp of the 3' end; BQ 42, 37, 22; MQ all 60; NM 2, 1, 1 (so one alt read carries an extra mismatch and BQ 22); softclip 0; distinct fragment starts 3/3; dup/secondary/supplementary 0. STEP 4: Weighing. Positive for real: high alt base qualities (42, 37), MQ 60 on all, no dups/secondary, 3 distinct fragment starts, alt base not extreme near-end (none within 5 bp), alt absent in normal. Negative for real: tiny support (only 3 alt reads, VAF 0.079 at depth 38); complete strand concordance 3/0 forward (Fisher p 0.054; given ref imbalance 12f/23r, all-forward is ~1 in 25 by chance); all three share an identical library/correlated configuration (all flag=163 second-in-pair forward); 2/3 alt bases cluster 7-8 bp from the read 3' end (within the 30 bp near-end window, frac 0.667), a classic end-error geometry; the one mid-read alt read is the weakest (BQ 22, NM 2). STEP 5: Template caution: at 3 alt reads, absence of artifact signatures is weak positive evidence -- and here there ARE mild artifact signatures (strand, end clustering, one weak read, correlated orientation). The high-BQ/MQ cleanliness of the other two reads prevents high confidence. Integration: the correlated all-163 orientation plus 2/3 end-clustering plus n=3 support tip the balance to artifact, but not decisively.",
+  "verdict_object": {
+    "variant_id": "VAR0117",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt count 3 of depth 38 (VAF 0.079), all 3 forward-strand, Fisher SBp=0.054",
+      "2 of 3 alt reads have the G only 7-8 bp from the read 3' end (frac_near_end_30=0.667)",
+      "all 3 alt reads are flag=163 (same forward second-in-pair orientation), 3 distinct starts",
+      "weakest alt read: BQ 22, NM=2; strongest two BQ 42 and 37, MQ 60 all",
+      "normal: 52 ref reads, 0 alt (VAF 0.0)"
+    ],
+    "justification": "Only 3 of 38 tumor reads support G>VAF 0.079, and they carry artifact-shaped structure: all three are forward-strand flag=163 (SBp 0.054, ~1-in-25 by chance given 12f/23r ref), and 2 of 3 sit 7-8 bp from the read 3' end (frac_near_end_30 0.667), with the third a weak BQ-22, NM=2 read. Clean points (MQ 60 all, BQ 42/37 on two reads, 3 distinct fragment starts, no dups/softclips, alt absent in 52 normal reads) keep this from being confident, but with n=3 alt reads and correlated orientation plus end clustering, I judge technical artifact.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 3,
+      "tumor_vaf_from_reads": 0.0789,
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_strand_bias_fisher_p": 0.05394,
+      "tumor_alt_baseq_median_min": "37.0/22.0",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30": 0.667,
+      "tumor_alt_readend_dists": [8, 7, 41],
+      "tumor_alt_nm_median_max": "1.0/2.0",
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_starts": 3,
+      "tumor_alt_duplicate": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 52,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_read_flags": ["163", "163", "163"]
+    }
+  }
+}

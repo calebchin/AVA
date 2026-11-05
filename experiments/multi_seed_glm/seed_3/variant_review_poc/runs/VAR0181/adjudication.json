@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (feature report saved to evidence.json). Tumor: depth 48, ref 46, alt 2 (VAF 4.2%), 0 other; strand F/R = 0/2 for alt vs 29F/17R for ref (Fisher p=0.15); alt BQ median 42; alt MQ 40/60; end_dist for the two alt reads = 8bp and 1bp; alt NM 1-2; no softclip, no dups; 2 distinct fragment starts. Normal: depth 43, alt 1, that read BQ 22, MQ 23, 2bp softclip, NM 1, reverse strand.\n\nStep 2: Wrote two custom scripts in the workdir (VAR0181_context.py, VAR0181_reads.py) using bam_access with pysam pileup and per-read fetch. Modified support: my copied bam_access.py had its index path resolved against the workdir, so I pointed _HERE at the shared scripts directory (no change to data access). Custom views added: (a) +-60bp per-base pileup around the locus in both samples, (b) full per-read dump at the site including MD tags, read length, alignment offset of the variant base and inferred original-read cycle position.\n\nStep 3: Context scan. The ~120bp window is C-rich; positions 45114790 (tumor T:1, normal T:1) and 45114761 (normal C:1 of 36) show comparable single-read mismatches at other positions in both samples, i.e. background singleton noise at this depth is common. The tumor alt count (2) is only marginally above that background.\n\nStep 4: Per-read structural detail (the decisive view). Variant base location inside the reads, expressed as the original read cycle (reverse-strand reads cycle from the right edge of the BAM SEQ):\n  - Tumor read start=45114778, length 131, reverse strand, MD=1T9C119, NM=2: variant at SEQ offset 1 -> cycle ~130 of 131, i.e. the terminal cycle of the read. This same read ALSO carries a second mismatch 10bp away (C at aligned position 11).\n  - Tumor read start=45114771, length 63, reverse strand, MD=8T54, NM=1: variant at cycle ~55 of 63, within 9 cycles of the read end.\n  - Normal read start=45114770, length 53, reverse strand, MD=9T41, BQ 22, MQ 23, 2bp softclip: variant at cycle ~42 of 53.\n\nStep 5: Integration. Converging artifact signatures: (i) all alt reads, in BOTH samples, are reverse-strand while ref reads are split 29F/17R (tumor) - strand-specific, consistent with a systematic strand/cycle-dependent error; (ii) terminal-cycle clustering - the tumor alt bases sit at cycle ~130/131 and ~55/63, one literally the last base of the read, and the extractor's near-end metric confirms 1 of 2 alt reads within 5bp of the end and 2 of 2 within 30bp; (iii) the higher-MQ tumor alt read is not clean (NM=2 with a second nearby mismatch), indicating degraded basecalling/alignment in its tail; (iv) the normal carries 1 alt read but of conspicuously poor quality (BQ 22, MQ 23, softclipped), which reads as noise, not germline, but also shows the allele is not tumor-specific at this depth. Mild positive signals exist (alt BQ 42 x2, MQ 40/60, 2 distinct fragment starts, no dups/softclips), but with only 2 tumor alt reads these carry little weight - absence of further artifact signatures is not positive evidence at this count, and the read-end/strand structure IS present. Verdict: technical artifact (likely terminal-cycle strand-specific error), not a real somatic SNV. p_real ~0.12, confidence medium given the tiny alt count inflates uncertainty in either direction.",
+  "verdict_object": {
+    "variant_id": "VAR0181",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 2/48 (vaf 4.2%), both reads reverse strand (0F/2R) vs ref 29F/17R",
+      "tumor alt base at original-read cycle ~130 of 131 on the end_dist=1 read (last base of read)",
+      "tumor alt read MQ60/len131 carries a 2nd mismatch 10bp away: NM=2, MD=1T9C119",
+      "normal alt = single read 1/43 with BQ 22, MQ 23, 2bp softclip",
+      "comparable background single-read mismatches exist at other positions (e.g. chr13:45114790 C:52/T:1 tumor, C:42/T:1 normal)"
+    ],
+    "justification": "Tumor carries only 2 alt reads of 48 (VAF 4.2%) and both sit on the reverse strand while ref reads split 29F/17R. Per-read inspection (custom scripts; MD tags + read offsets) shows the alt base lands in terminal cycles: cycle ~130 of 131 (literally the last base, end_dist=1) on the MQ60 read, and cycle ~55 of 63 on the other; that terminal read also carries a second mismatch 10bp downstream (MD=1T9C119, NM=2), marking a degraded tail. The normal's single alt read is poor quality (BQ 22, MQ 23, 2bp softclip) - noise, not germline - so the allele is not convincingly tumor-specific. Background singleton mismatches at neighboring positions occur at comparable rates. High alt BQ (42 x2) and 2 distinct starts are the only pro-real features and are too few to outweigh the strand bias, end clustering, and dirty alt read. Artifact.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0417,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_ref_strand_fwd_rev": "29/17",
+      "tumor_strand_bias_fisher_p": 0.1516,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_list": [40, 60],
+      "tumor_alt_readend_dist_list": [8, 1],
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_list": [1, 2],
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_within_terminal_10cycles": "2/2 (cycle ~130/131 and ~55/63)",
+      "normal_depth": 43,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 22.0,
+      "normal_alt_mapq": 23.0,
+      "normal_alt_softclip": 2.0,
+      "normal_alt_cycle_pos": "~42/53",
+      "region_background_singleton_mismatches": "tumor: chr13:45114720, chr13:45114790; normal: chr13:45114724, chr13:45114761, chr13:45114790"
+    }
+  }
+}

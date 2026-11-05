@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged; evidence.json holds the full report: tumor depth 77, REF 73 / ALT T 4 (VAF 0.0519), 0 other bases; normal depth 95, ALT 0 (VAF 0.0).\n\nStep 2 - Copied the extractor to VAR0259_extractor.py and wrote a custom view (custom_view.py) using bam_access to derive extra features: (a) NM baseline for REF reads, (b) full per-alt-read detail (mate, TLEN, CIGAR, qpos), (c) fragment-start overlap among alt reads and their mates, (d) base counts at the site +/-5bp, (e) whether the reads carrying site-T also carry T miscalls at neighboring reference positions. Merged into evidence.json under custom_features.\n\nStep 3 - Tumor pileup: REF 73 reads (38 fwd / 35 rev, NM all 0, BQ med 42, MQ med 60) look clean and strand-balanced. ALT = 4 primary reads (plus a 5th dup-flagged read), ALL forward strand (4/0; Fisher p=0.1214) against a 38/35-balanced background.\n\nStep 4 - Alt-read quality: BQ 32/37/37/11 (med 34.5, one at 11); MAPQ 40-60 (no MQ0); end distance 2/11/22/20 (1 of 4 within 5bp of end, all 4 within 30bp); softclip 0; 4/4 distinct fragment starts (not a duplicate stack), though 1 of 5 is duplicate-flagged. Individually, these features look mostly unremarkable.\n\nStep 5 - The decisive custom observations: (a) ALT reads carry NM 1-4 (median 3.5) while ALL 73 REF reads have NM=0 - the T-bearing reads are uniquely mismatch-laden reads; (b) three of the four alt reads are short 53M reads (the T at qpos 20-41 of a 53bp read). (c) CRITICAL: the same reads that call T at the site also call T (against A/C/A reference) at +3, +4 and +5bp downstream - read 1:1226:20214:20725 has T-miscalls at +3, +4, and +5, reads 7:2121:27176:44705 and 3:2214:4572:36600 at +3; within +/-5bp the local context is T-rich (T at -5..-1, +1, +2) and shows 3/75 T miscalls at +3, 1/76 at +4, 1/77 at +5 - a systematic G>T-family T-misincorporation error pattern in the same reads, not a single isolated variant base. (d) The T is absent from all 95 normal reads, but with only 4 supporting reads at ~5% VAF, normal absence carries little discriminating power (a low-purity real variant would also be invisible at 95x).\n\nStep 6 - Integration: a real 5%-VAF somatic SNV is not expected to appear as the same base (T) called spuriously at several neighboring reference positions within the very same reads, in the same orientation, in reads bearing 1-4 additional mismatches vs perfectly clean reference reads. This is a read-level error signature (T-misincorporation in a T-rich context) rather than a true allele. Only 1 of 4 primary alt reads (BQ 32, NM 1) lacks corroborating error evidence - insufficient against the ensemble. Per the SOP, at 4 alt reads with an explicit error cluster present in the supporting reads themselves, the evidence favors artifact. Final: ARTIFACT, p_real 0.08, high confidence on the error-cluster basis.",
+  "verdict_object": {
+    "variant_id": "VAR0259",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor ALT=4/77 (VAF 0.0519), all 4 primary reads forward strand (4/0) vs REF 38/35 balanced, Fisher p=0.1214",
+      "ALT reads NM median 3.5 (max 4) while ALL 73 REF reads have NM=0",
+      "the site-T reads also miscall T at +3/+4/+5bp downstream (3 T calls at +3, 1 each at +4 and +5 of ~75 reads) - same-read T-error cluster in a T-rich context",
+      "1 of 4 primary alt reads has BQ=11; end distances 2/11/22/20 (all within 30bp of read end)",
+      "normal ALT=0/95 at depth 95"
+    ],
+    "justification": "Tumor shows 4/77 T reads (VAF 5.2%), normal 0/95. Superficially this passes tumor-only checks (MQ 40-60, no MQ0, 4/4 distinct starts, BQ med 34.5), but the alt reads are the only mismatch-laden reads at the locus (NM 1-4 vs NM=0 in all 73 ref reads), all forward strand against a 38/35-balanced background, and the same reads miscall T at neighboring reference positions +3/+4/+5 (read 1:1226:20214:20725 at all three) inside a T-rich local context. That same-read multi-site T-misincorporation pattern is sequencing/alignment error, not a true allele; normal absence is uninformative at 4 alt counts. Artifact.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0519,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 38,
+      "tumor_ref_strand_rev": 35,
+      "tumor_strand_bias_fisher_p": 0.1214,
+      "tumor_alt_bq_median": 34.5,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_mapq_median": 50.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_min": 2,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median": 3.5,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 0,
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 1,
+      "neighbor_T_miscalls": {"pos0": 4, "pos+3": 3, "pos+4": 1, "pos+5": 1},
+      "same_reads_miscall_T_downstream": true,
+      "tumor_alt_short_53M_reads": 3,
+      "normal_depth": 95,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

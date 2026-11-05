@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0154 chr7:53260314 C>T (GRCh38).\n\nSTEP 1 - Shared extractor run (evidence.json). TUMOR: depth 92, ref 86, alt 5, VAF 0.055, one other base (A); NORMAL: depth 73, ref 73, alt 0. Immediate observations: all 5 tumor alt reads forward strand (5/0) while ref reads are strand-balanced (43/43, Fisher SBp=0.058); alt BQ median 32 vs ref 42 with min 11 (1/5 alt BQ<20); one alt read MQ 40 (others 60, no MQ0); no alt read within 5bp of read end (end_dist 14-27) but 5/5 within 30bp; alt NM median 4 / max 7; no soft clipping; 4 distinct starts among 5 alt reads (two share start 53260286 but on different tiles/lane, mates at distinct positions, so 5 distinct fragments); no duplicates, no secondary/supplementary; normal has zero alt reads.\n\nSTEP 2 - Baseline error of non-alt reads. Custom probes (VAR0154_extra.py, my copy/extension of the shared extractor) show the background is essentially error-free: tumor ref-read NM median 0, mean 0.09, ZERO of 86 ref reads with NM>=3; normal ref-read NM median 0. 14/86 tumor ref reads are short (<=70bp) and they also carry NM 0-2. So the locus is not a generally noisy/reference-mismatch region.\n\nSTEP 3 - What the 4 non-clean alt reads look like. Read-level inspection: only 1 of the 5 alt reads is pristine (151bp, BQ42 at the candidate, NM=1, MQ60, no other mismatches). The other 4 are short 54-66bp R2 reads with NM 3-7 and a tight cluster of EXTRA tumor-specific calls whose letter is always T and which never appear in any other sample/strand/ReadClass: T replacing G at offset -2 (ref G->T, BQ22), T at +2 (G->T, BQ11/11/27/37), T at +3 (G->T, BQ11/27), T at +4 (C->T, BQ11/27). Two ref-calling reads also carry an isolated T at +2 (BQ22, BQ37) and the non-candidate-call read at the site is an A with BQ11. Window counts of these T calls in the tumor: -2:x3, +2:x6, +3:x3, +4:x3; in the NORMAL: all zero at every offset, and the normal cross-tab at the 5 watched positions is 69/73 fully reference with the rest start-truncated reads, no mismatch at all.\n\nSTEP 4 - Interpretation. Every extra call is ->T (G->T and C->T) on forward-strand reads only, at 4 adjacent positions, with per-read patterns that differ from read to read (T at -2/+2/+3/+4 in one read, -2/+2/+4 in another, +2/+3 only in another) - i.e., not a coherent alternate haplotype but independent single-molecule events. G->T and C->T at the same positions in the same molecules is the classic chemical-damage signature (8-oxoG causes G->T; cytosine deamination causes C->T), and FFPE/deamination artifacts are characteristically strand-limited because only the damaged molecule's strand is read. The candidate itself is C>T, exactly this damage class, supported by 5/5 forward reads (all-forward has ~3% probability for a real variant given the 43/43 strand-balanced background), with 4/5 supporting reads also carrying fresh lesions and one at BQ11. No indels, soft clip or MQ0 argues against gross misalignment, but there is nothing here that requires misalignment: lesions explain everything.\n\nSTEP 5 - Case for 'real' must be weighed against this. Positive: 5 distinct fragments from different lanes/tiles, no duplicate stack, candidate base not at read ends (14-27bp from the nearest end), one spotless 151bp/BQ42 read, and complete absence in the normal (0/73), which excludes germline. But with only 5 alt reads, absence of artifact signatures is positive evidence only in aggregate, and here 4/5 reads DO carry artifact signatures; the single clean read is also fully consistent with a single deamination event, which at the observed ~5% per-molecule lesion frequency in this window is exactly the expected count of damaged molecules at a C in this sequence.\n\nSTEP 6 - Verdict balance. Dominant hypothesis: tumor-only (FFPE/oxidative) cytosine deamination plus a local 8-oxoG/deamination lesion cluster riding on otherwise pristine reads. A small real subclone (only the one pristine read as possible true support) cannot be excluded, hence not a 0.05-0.1 estimate; I assign p_real=0.20, confidence medium, verdict artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0154",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 5/0 forward/reverse vs ref 43/43 balanced (SBp=0.058)",
+      "4/5 alt reads carry 11 extra tumor-specific ->T calls within +/-7bp (G->T at -2/+2/+3, C->T at +4); all are zero in normal",
+      "ref-read NM median 0 (0/86 with NM>=3) yet alt reads NM median 4 / max 7",
+      "alt BQ median 32 vs ref 42, one alt read BQ11 and one MQ40; one 'other' base call (A, BQ11) at the same site",
+      "normal alt 0/73; 4/5 alt reads distinct start positions, 5 distinct fragments, no dups"
+    ],
+    "justification": "5/92 reads (VAF 0.055) support T, all 5 forward-strand while 86 ref reads are 43/43 balanced (SBp 0.058); the normal shows 0/73. Probing showed 4 of the 5 alt reads are short 54-66bp reads with NM 3-7 (ref-read NM median 0; 0/86 refs have NM>=3) and carry extra tumor-only T calls replacing G/C at offsets -2/+2/+3/+4 (one read's 15bp window reads as consecutive T's); identical offsets give zero such calls in the normal. All lesions are ->T on one strand in incoherent per-read patterns: the FFPE/oxidative-damage signature (deamination C->T plus 8-oxoG G->T), and the candidate itself is exactly a C->T of that class. One pristine BQ42/NM1 read is the only possible true support, so p_real is not near zero.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0549,
+      "alt_strand_fwd_rev": "5/0",
+      "ref_strand_fwd_rev": "43/43",
+      "strand_bias_fisher_p": 0.05752,
+      "alt_bq_median": 32,
+      "alt_bq_min": 11,
+      "ref_bq_median": 42,
+      "alt_bq_lt20": 1,
+      "alt_mq_median": 60,
+      "alt_mq_lt20": 0,
+      "alt_nm_median": 4,
+      "alt_nm_max": 7,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_reads_nm_ge3": 0,
+      "alt_end_dist_min": 14,
+      "alt_end_dist_max": 27,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_distinct_start_starts": 4,
+      "alt_distinct_fragments": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "primer_indels_near_candidate": 0,
+      "extra_T_calls_within_7bp_all_reads": 15,
+      "extra_T_calls_within_7bp_normal": 0,
+      "normal_depth": 73,
+      "normal_alt": 0,
+      "other_base_call_at_site": "A BQ11",
+      "sequence_context_11bp": "TTTGTCTGGCT"
+    }
+  }
+}

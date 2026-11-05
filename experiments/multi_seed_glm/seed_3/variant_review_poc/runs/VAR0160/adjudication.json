@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind IGV-style read-level adjudication of chr4:26774289 C>T (VAR0160).\n\nSTEP 1 -- Extractor baseline. Tumor primary depth 72, ref C x69, alt T x3, read-derived VAF 0.0417. Normal depth 70 with 0/70 T reads (vaf 0.0). MQ is not the problem: alt reads MQ 60/60/40, zero MQ0, zero duplicates, zero secondary/supplementary, 3 distinct fragment starts out of 3 alt reads, no soft clipping. So the alt support is not a duplicate stack or a mapping-quality-degenerate pileup.\n\nSTEP 2 -- Per-read quality. The three alt base qualities are 11, 11, 22 (mean 14.7, median 11); 2 of 3 are below BQ20. The 69 ref reads at the same site have mean BQ 40.4, median 42. A base caller that assigns Q11 (~8% error) to the alt while the same library calls every surrounding C at Q42 is what a sequencing-error read looks like, not what a confidently supported somatic allele looks like.\n\nSTEP 3 -- Custom view (my copy VAR0160_custom.py, added ref-read NM baseline, full per-read table with pos-in-read/read length, and per-base BQ distribution; imported bam_access from the shared scripts dir, shared script unmodified). Every overlapping ref read in tumor carries essentially zero mismatches (NM n=69, mean 0.01, median 0, max 1), so the local sequence is clean and uniquely alignable. Yet the three alt reads carry NM = 3, 5 and 2. Each T call sits inside reads that disagree with the reference elsewhere as well -- the classic signature of a bad/error-prone fragment (or reads partly misaligned from a homologous locus), not of a true SNV, which would appear in otherwise clean flanking context.\n\nSTEP 4 -- Geometry and strand. The alt bases land at read positions 27/81, 21/53 and 8/53: all three within 30 bp of a read end (end_dist 28, 22, 9; none within 5 bp). All three alt reads are on the forward strand while the ref reads split 44 fwd / 25 rev; with n=3 the Fisher two-sided p is only 0.547 so strand bias alone is not decisive, but combined with 3/0 it is consistent with a strand-specific error cluster rather than independent sampling.\n\nSTEP 5 -- Normal. 0/70 T reads in the matched normal, so there is no germline/shared signal; that only rules out germline, it does not rescue somatic plausibility given the tumor-side defects.\n\nSTEP 6 -- Weigh. The template warns that absence of artifact signatures at very low alt counts is not positive evidence. Here the artifact signatures ARE present and convergent: low alt BQ (11/11/22), mismatch burden 2-5 on alt reads versus ~0 background, 3/0 strand skew, and end-proximal placement. The only genuine positives are MAPQ ~60 and distinct fragment starts. Three error-prone reads at 4% VAF in otherwise-clean context is far more parsimonious as sequencing error than as a real subclonal SNV.\n\nConclusion: artifact. p_real 0.05, confidence medium (small counts, but the mismatch/BQ contrast against a clean local background is stark).",
+  "verdict_object": {
+    "variant_id": "VAR0160",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt reads carry NM 3/5/2 while all 69 tumor ref reads at the site have NM mean 0.01, max 1",
+      "alt base quality 11/22/11 (median 11) vs ref median BQ 42 at the same site; 2 of 3 alt BQ <20",
+      "all 3 alt reads forward-strand (0 reverse) vs ref 44/25 strand split; fisher p=0.547 at n=3 is uninformative but the skew is 3/0",
+      "all 3 alt bases fall within 30 bp of a read end (dist 8/21/27 bp; position 8/21/27 in 53/53/81 bp reads)",
+      "normal has 0/70 alt reads (no germline sharing), but tumor support is only 3/72 reads (VAF 0.0417)"
+    ],
+    "justification": "Reading this like IGV: 72x tumor depth with only 3 T reads. The alt bases are called at Q11/Q11/Q22 while the same library calls the reference C at median Q42 -- the base caller itself is not confident. Custom per-read check shows every ref read here is mismatch-free (NM median 0, max 1), but each alt read carries 2-5 mismatches, so the T calls sit inside error-ridden fragments, not clean flanks. All three alt reads are on one strand and all three variant bases lie near a read end (9, 22, 28 bp). Normal is 0/70, ruling out germline but not rescue. Low-VAF support made of low-quality, mismatch-laden, one-stranded reads is classic sequencing error.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_ref": 69,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0417,
+      "normal_depth": 70,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_mean": 14.7,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.547,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "ref_read_nm_median": 0.0,
+      "ref_read_nm_max": 1,
+      "alt_dist_to_end_min": 8,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_frac_near_end_5bp": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_softclipped_reads": 0
+    }
+  }
+}

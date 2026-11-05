@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr12:53949 G>A.\n\n1. Extractor run on tumor + normal. TUMOR: primary depth 155, ref 142, alt 12, VAF 0.078, 1 other base. NORMAL: depth 114, ref 114, alt 0 (VAF 0.0).\n\n2. Strand and molecule independence: alt reads 4 forward / 8 reverse, Fisher strand-bias p = 1.0 (proportions match ref 52/90), so no strand bias. Alt support comes from 12/12 distinct fragment starts (no duplicate stack; 0 duplicates, 0 secondary/supplementary). My custom check (copy of extractor in workdir, VAR0264_extractor.py + custom_check.py, which added per-read NM distribution, read1/read2 mate split, and base-level QC for all bases) shows the 12 alt reads split 7 read1 / 5 read2, i.e. independent molecules, not mate-pair double counting.\n\n3. Base quality: alt BQ median 42, min 27, mean 39.5; zero alt bases with BQ<20. Indistinguishable from ref BQ (median 42, mean 39.8). No low-quality-call signature.\n\n4. Mapping: every alt read MQ 60, no alt MQ<20 or MQ0, softclip 0 on all 12. No misalignment signature.\n\n5. Read position: alt end-distance range 3-56, median 31; only 1/12 within 5 bp of a read end. 6/12 fall within 30 bp of an end, slightly end-weighted, but the spread across positions (3, 6, 24, 24, 25, 26, 36, 41, 47, 52, 56, 56) and across fragment start sites 53869-53945 is broad and not the tight end-cluster a polymerase or edge-mapping error produces.\n\n6. Mismatch burden: all 12 alt reads have NM = 1, i.e. the variant base is their ONLY mismatch versus the reference. My custom check also shows background noise in this region (tumor ref reads: 23 with NM=2, 8 with NM=1, 2 with NM=3; one T miscall), so the locus is not in a perfectly clean window -- yet the alt reads are the clean reads, the opposite of an artifact pattern where error-bearing reads carry the alt.\n\n7. Normal exclusion: 0 A observations in 114 normal reads; my custom check confirms zero A bases in the normal pileup. With normal depth 114, even one alt read would be ~0.9% VAF; total absence argues against a germline or shared signal. 8% tumor VAF with complete normal absence is consistent with a clonal/subclonal somatic event rather than heterozygous germline (which would sit near 50%).\n\n8. Caveats weighed: alt count is only 12 and normal alt is 0, so absence of artifact signatures is stronger here than for n<5 because the evidence is integrated across 12 independent fragments on both strands, both mate classes, high BQ and MQ, with NM=1 throughout. The one mild negative is the mild end-distance weighting (6/12 within 30 bp), which alone is not decisive.\n\nConclusion: coherent, independent, high-quality support on both strands with zero normal evidence -> real somatic SNV. p_real 0.85, medium confidence (limited alt count 12, mild end weighting).",
+  "verdict_object": {
+    "variant_id": "VAR0264",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 12/155 reads (VAF 0.078) on both strands 4 fwd / 8 rev, strand-bias Fisher p = 1.0",
+      "normal alt = 0 of 114 reads (VAF 0.0), no germline/shared signal",
+      "all 12 alt reads from distinct fragment starts (12/12), 0 duplicates",
+      "alt BQ median 42 min 27 (0 reads BQ<20) and MQ 60 on all 12 alt reads, softclip 0",
+      "all alt reads NM = 1 (variant is the sole mismatch) while ref reads show NM>0 background (23 reads NM=2)"
+    ],
+    "justification": "Tumor shows 12 alt reads of 155 (VAF 0.078) spread over 12 distinct fragment starts, split 4 fwd/8 rev (Fisher p=1.0) and 7 read1/5 read2 mates, so support comes from independent molecules on both strands. Alt base quality is native (median 42, min 27; none below 20), MAPQ is uniformly 60, softclips 0, and NM is exactly 1 on every alt read -- the variant is their only mismatch -- while my custom check shows background mismatches in ref reads (23 at NM=2), the reverse of an artifact pattern. Alt is entirely absent in the normal (0/114). Position spread is broad (end-dist 3-56, median 31; only 1/12 within 5 bp of an end), with mild 30-bp end weighting the only weak negative. Coherent independent high-quality support with zero normal evidence: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt": 12,
+      "tumor_vaf": 0.078,
+      "normal_depth": 114,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/8",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 6,
+      "alt_end_dist_median": 31.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 12,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_nm2_tumor": 23,
+      "ref_reads_nm1_tumor": 8,
+      "custom_alt_mate_split": "read1=7, read2=5",
+      "custom_normal_A_bases": 0
+    }
+  }
+}

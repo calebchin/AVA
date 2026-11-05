@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor as instructed; it wrote the base report to evidence.json (tumor: 2/74 alt reads, VAF 0.027; normal: 1/89 alt read, VAF 0.011, BQ 11, DUP flag). Step 2 - wrote my own context script (context_features.py, scratch in my working directory; I modified only my copy, not the shared script) to augment the extractor: I re-fetched the +/-60bp window with bam_access without the extractor's primary/duplicate filters, dumped the full record of every alt-supporting read (including mate coordinates, read length, q-position of the alt), and, because no reference is exposed to me, built the local 120bp pileup CONSENSUS per sample and re-scored each alt read against it to see whether its A call at chr7:12010615 sits inside a cluster of other A substitutions (error-burst / damage signature). I merged these custom features under 'custom_context' in evidence.json. Step 3 - integrated. Findings: (a) tumor alt support is 2 reads out of 74 (VAF 0.027), both reverse-strand, 0 forward. With 28 forward / 44 reverse ref reads, two reverse-only alt reads are not itself decisive for strand bias (Fisher p=0.52 at n=2 per the extractor), so I checked the strand of alt reads in the normal too: the normal's single primary alt read is ALSO reverse-strand, and its duplicate-flagged read (flag 1171) which my unfiltered view exposes is also reverse-strand. So all four alt-supporting reads across tumor and normal are reverse-strand: every observed A occurrence is on reads whose base call A corresponds to the chemical complement of a T on the original fragment, i.e. the classic cytosine-deamination/oxidative-damage G>A-on-reverse-reads artifact signature. (b) Tumor alt read K...43685 begins exactly at the variant position: reference_start=12010615, so the A is the FIRST query base (qpos 0) of an 81M read, i.e. base distance 0 from the read end (extractor: alt_within_5bp_of_end=1/2, alt_frac_near_end_30=1.0 - both tumor alt reads within 30bp of a read end). First-base calls are a well-known sequencing error position. (c) The other tumor alt read (K...10511, NM=2) carries a SECOND A substitution 8bp away at chr7:12010607 with base-quality 11, inside a 57M read; paired with its BQ-22 A at the locus, this reads as a local low-quality A-error burst on one reverse read rather than an independent allele support. (d) The normal's unique alt read carries A at BOTH 12010614 and 12010615, both at BQ 11 (NM=2); a two-adjacent-A error adjacent to the candidate with bottom-quantile base qualities is noise, not germline evidence, so 'alt present in normal' here is an error observation, not a germline signal. (e) Positive-real features are thin: tumor alt reads are all MQ 60 (MQ0=0), no soft clipping, no duplicates among tumor alt reads, 2 distinct fragment starts, both proper pairs - so the reads are confidently placed, but the only thing standing is 2 reverse reads, one terminal, one carrying a neighboring BQ-11 A error. Per the guidance that at very low alt counts absence of artifact signatures is not positive evidence - and here artifact signatures are PRESENT - the balance is strongly against a real somatic SNV. Verdict: artifact (damage/deamination + end-position error), p_real 0.10, confidence medium (limited alt-read count, but the mechanism signature is coherent and the tumor support collapses to at most one non-terminal read).",
+  "verdict_object": {
+    "variant_id": "VAR0069",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 alt reads across tumor+normal (2 tumor, 2 normal incl. dup) are reverse-strand: G>A only on reverse reads, the cytosine-deamination artifact signature",
+      "tumor alt read 1 of 2 starts exactly at chr7:12010615, so the A is query base 0 (extractor alt_within_5bp_of_end=1/2, alt_frac_near_end_30=1.0)",
+      "second tumor alt read has a second A error at chr7:12010607 (BQ 11, 8bp away, NM=2): a low-BQ error burst on the same read",
+      "tumor alt support is only 2/74 reads, VAF 0.027, min alt BQ 22 vs ref median BQ 42",
+      "normal alt read (1/89, VAF 0.0112) has A at both 12010614 and 12010615, both BQ 11, and is duplicate-flagged (BQ<20=1, dup=1)"
+    ],
+    "justification": "Tumor shows only 2 alt reads of 74 (VAF 0.027), both reverse-strand (0 forward), and the single normal alt read (BQ 11) is also reverse-strand and duplicate-flagged: every A observation sits on reverse reads, the classic cytosine-deamination G>A artifact pattern. One tumor alt read starts exactly at 12010615, making the A its first query base (end_dist 0; 1/2 within 5bp of end, 2/2 within 30bp). The other tumor alt read additionally carries an A error at 12010607 with BQ 11 (NM=2), an error burst. Alt BQ min 22 and 29.5 median vs ref median 42. MQ is fine (60, MQ0=0, 2 distinct starts), but at this alt count that does not rescue a strand-restricted, end-positioned, error-clustered signal. Artifact.",
+    "key_features": {
+      "tumor_depth": 74,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.027,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_alt_baseq_median": 29.5,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median_max": "1.5/2.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 89,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0112,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_read_is_reverse": 1,
+      "normal_alt_duplicate_reads": 1,
+      "alt_reads_reverse_strand_all_samples": 4,
+      "tumor_alt_read2_neighbor_A_error_at_12010607_bq": 11,
+      "tumor_alt_read1_alt_qpos_from_read_start": 0,
+      "strand_bias_fisher_p_tumor": 0.52314
+    }
+  }
+}

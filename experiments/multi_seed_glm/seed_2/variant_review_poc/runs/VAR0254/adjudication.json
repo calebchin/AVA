@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "VAR0254 chr5:69019677 T>G adjudication from read-level evidence only.\n\n1. Ran the shared extractor to evidence.json: TUMOR depth 40, ref 37, alt 3 (VAF 0.075); NORMAL depth 94, ref 94, alt 0 (VAF 0.0).\n2. Single-feature pass on the tumor alt reads: alt BQ median/min 42/42 (zero reads < BQ20); alt MQ median 60 with MQ0=0 and none < MQ20; 0/3 alt reads within 5bp of a read end (mean end distance 27bp); alt NM median/max 1.0/1.0; softclip burden 0; 0 duplicates, 0 secondary/supplementary; 3 distinct fragment starts among 3 alt reads (frac 1.0); ref reads are balanced on strand (18 fwd / 19 rev) at MQ 60.\n3. The one caution flag: all 3 alt reads are on the forward strand (0 reverse), Fisher strand-bias p=0.23269. With only 3 alt reads the one-sided probability of all-fwd under no strand bias is 1/8, so this is weak evidence of bias, not conclusive; I treat it as a mild negative, not decisive.\n4. Built a custom copy (VAR0254_extractor.py + custom_probe.py) to walk every aligned base of each alt read: each alt read contains EXACTLY ONE mismatch across its entire aligned span, and that mismatch is the variant base (G at 69019677). There is no nearby error cluster, no soft-clipping, no misalignment signature that would explain the G as collateral damage.\n5. Fragment independence: the 3 alt reads start at 69019554, 69019643, 69019651 with mates at 69020081, 69020017, 69020274 and template lengths 585/453/742. Reads 2 and 3 have overlapping spans but different mate coordinates and template lengths, so they are 3 distinct original molecules, not a duplicate stack.\n6. Local error context in a +/-15bp window: at the variant position the alt G appears 3 times (the only recurrent non-consensus signal); every other position shows isolated singletons at a similar random-error background in tumor and normal. So the site is not inside a locally error-prone/misaligned region, and the 3x G is coordinated, not scattered noise.\n7. Normal: 94x depth, 0 alt reads, balanced strand (45 fwd/49 rev), MQ median 60. The allele is absent from the normal at nearly 100x, arguing against germline/shared signal (a ~7.5% germline heterozygote would very likely show reads at this depth).\n8. Integration: quality, mapping, positional and fragment-level features are all clean; the normal cleanly lacks the allele at 94x; the only reservations are the very small alt count (3 reads, VAF 0.075) and the all-forward-strand configuration. Per the task guidance, absence of artifact signatures at such low count is not itself strong positive evidence, so I do not push p_real high; but the coordinated clean 3-fragment support with zero normal signal and a recurrent-only-at-site pattern is more consistent with a low-VAF true somatic SNV than with any artifact mechanism I see in the reads (no strand-biased base-quality drop, no end clustering, no mismatch/soft-clip burden, no duplicate stack, no local error hotspot).\nDECISION: real, p_real 0.65, confidence low (driven by n_alt=3 and the all-forward-strand caveat).",
+  "verdict_object": {
+    "variant_id": "VAR0254",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 3/40 (VAF 0.075) vs NORMAL 0/94 alt reads",
+      "each of 3 alt reads has exactly 1 mismatch across its full span = the variant base alone",
+      "alt BQ median/min 42/42 with 0 reads below BQ20; alt MQ median 60, MQ0=0",
+      "3/3 alt reads from distinct fragment starts (distinct mates at 69020081/69020017/69020274), 0 dup/secondary/supplementary",
+      "0/3 alt reads within 5bp of read end; softclip 0; all-forward-strand (SBp=0.2327) as mild caveat"
+    ],
+    "justification": "Tumor shows 3 of 40 reads (VAF 0.075) carrying G at chr5:69019677; the matched normal has 0 of 94. Alt reads are exceptionally clean: BQ 42/42, MQ 60 with no MQ0, no reads within 5bp of a read end, zero soft-clip, no duplicates or secondary/supplementary alignments, and 3 distinct fragment starts with distinct mate coordinates, so support is from independent molecules. My custom full-span walk shows every alt read carries exactly one mismatch - the variant itself - and a +/-15bp context scan shows the only recurrent non-consensus base is the 3x G at this site; all other mismatches are singletons at similar background rates in tumor and normal. The single caution is that all 3 alt reads are forward-strand (Fisher p=0.2327), weak bias at this count. Overall this reads as a low-VAF true somatic SNV rather than a mapping, QC, or duplicate artifact.",
+    "key_features": {
+      "tumor_depth": 40,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 37,
+      "tumor_vaf_reads": 0.075,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.23269,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_readend_dist_mean": 27.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 94,
+      "normal_alt_count": 0,
+      "normal_vaf_reads": 0.0,
+      "derived_alt_reads_full_span_mismatch_each": 1,
+      "derived_frag_mate_starts": [69020081, 69020017, 69020274],
+      "derived_only_recurrent_nonconsensus_in_15bp_window": "69019677 G x3"
+    }
+  }
+}

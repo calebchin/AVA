@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Blind read-level review of chr2:54913691 G>T from the extractor evidence plus a custom per-read analysis I ran in my workspace (VAR0259_extra2/extra5.py; I used bam_access to build a column-wise consensus pileup over +/-120bp and list each read's nonconsensus mismatches; no shared scripts modified).\n\n1. Basic counts: TUMOR depth=77 primary, ref=73, alt=4 (read-derived VAF 0.052, one additional duplicate alt read). NORMAL depth=95, alt=0 (ref VAF 1.0). So the germline/shared hypothesis is excluded on the surface: a real germline G>T would show ~50% alt in the normal; zero of 95 normal reads show T.\n\n2. Somatic-plausibility screen: 4 of 77 tumor reads is a ~5% subclone-scale VAF, which is consistent with a real somatic variant IF the reads are clean. So I examined each alt read individually instead of trusting the aggregate.\n\n3. Per-alt-read inspection (tumor): the 4 primary alt reads have NM 1-4, and 3 of the 4 are NOT clean. Read 7:2121:27176:44705 (NM=4) carries concurrent nonconsensus mismatches at rel -7 (G>T, BQ37), +2 (A>T, BQ42) and +9 (C>A, BQ11) in the +/-120bp window. Read 1:1226:20214:20725 (NM=4) carries mismatches at +2 (A>T, BQ32), +3 (C>T, BQ11), +4 (A>T, BQ11). Read 3:2214:4572:36600 (NM=3) carries mismatches at -7 (G>T, BQ11) and +2 (A>T, BQ11) and its alt base itself has BQ=11. These three reads share overlapping error positions (-7, +2, +3, +4, +9), i.e. the alt call sits inside a localized cluster of miscalls, not on clean reads. Notably two alt reads also show a G>T at rel -7, the same G>T mismatch class as the candidate itself, pointing to a local G-to-T error-prone context rather than an independent variant signal.\n\n4. The only clean alt read (3:1115:29531:17455, NM=1, BQ32, MAPQ60) has the variant base only 2bp from the read end (10 of 5-bp end-near criterion violated), the classic read-end error position; no other fragment independently confirms it at a safe interior position.\n\n5. Positional and quality flags from the extractor: all 4 alt reads lie within 30bp of a read end (alt_frac_near_end_30 = 1.0; one within 5bp); alt BQ min 11 with 1 read below BQ20; alt MAPQ is decent (median 50, no MQ0) and there are no soft clips; 4 distinct fragment starts with 1 duplicate among 5 alt-supporting reads total.\n\n6. Strand: all 4 primary alt reads are forward-strand, 0 reverse (Fisher p=0.121). With 73 ref reads split 38F/35R, 4-of-4 forward support is roughly what a forward-only error process gives; at these counts the test is underpowered but the direction is unfavorable, and it aligns with the read-end/error-cluster reading (three of the four alt reads begin at/enter the region from one side).\n\n7. Integration: no single feature is fatal, but the pattern is a textbook low-count artifact: 3/4 supporting reads carry concurrent mismatch clusters including another G>T and several BQ<=11 miscalls, the one clean support is 2bp from a read end, 100% of supports are within 30bp of an end, and support is forward-strand only. The absent normal (0/95) only rules out germline, which the rest of the evidence argues was never the mechanism. Per the instruction that at very low alt counts absence of signatures is not positive evidence - here the signatures are present, not absent. I conclude ARTIFACT with moderate-high confidence, keeping residual uncertainty for the small chance that 3-4 of 5 (incl. dup) reads independently hit the same error context.",
+  "verdict_object": {
+    "variant_id": "VAR0259",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "3 of 4 alt reads have NM 3-4 with concurrent mismatch clusters at rel -7/+2/+3/+4/+9 (incl. another G>T at rel -7 in 2 reads)",
+      "all 4 alt reads within 30bp of a read end (alt_frac_near_end_30=1.0; 1 within 2bp)",
+      "alt strand 4 forward / 0 reverse with ref split 38F/35R (Fisher p=0.121)",
+      "alt BQ min 11 (1 read BQ<20); the sole clean alt read's alt base is 2bp from its read end",
+      "normal alt=0 of 95 reads (VAF 0.0)"
+    ],
+    "justification": "Tumor alt support is only 4/77 (VAF 0.052), normal 0/95. The four alt reads are not clean: three carry concurrent nonconsensus mismatch clusters within +/-120bp (rel -7 G>T, +2 A>T, +3 C>T, +4 A>T, +9 C>A; several with BQ<=11) and NM 3-4, sharing overlapping error positions with the candidate, and all four lie within 30bp of a read end, one only 2bp from it. The single otherwise-clean alt read (BQ32, MAPQ60, NM1) has the variant 2bp from its read end. Support is forward-strand only (4F/0R vs ref 38F/35R). This is a localized forward-strand read-end/misalignment error cluster, not a genuine somatic allele; the absent normal contributes nothing positive at this count.",
+    "key_features": {
+      "tumor_primary_depth": 77,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0519,
+      "normal_depth": 95,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.1214,
+      "alt_bq_median": 34.5,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 1,
+      "alt_mapq_median": 50.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 4.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_duplicate_reads_among_5_total": 1,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_reads_with_concurrent_mismatch_cluster": 3,
+      "shared_alt_mismatch_positions_rel": [-7, 2, 3, 4, 9]
+    }
+  }
+}

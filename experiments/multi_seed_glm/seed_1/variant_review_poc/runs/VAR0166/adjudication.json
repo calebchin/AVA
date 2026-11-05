@@ -1,0 +1,65 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor at chr2:242028396 T>C. TUMOR depth=53, ref=47, alt=6, VAF=0.1132. NORMAL depth=38, ref=37, alt=0, VAF=0.000. No other bases in tumor; normal has 1 non-ref read (an A, BQ 11, MAPQ 36 - a lone low-quality error, see step 6).\n\nSTEP 2 - Strand. Alt reads: 6 forward / 0 reverse. Ref reads: 19 fwd / 28 rev, so the site itself is NOT strand-skewed; the skew is specific to alt reads. Fisher p = 0.0077. I recomputed this more fairly (custom copy, calibrated binomial on the site's own ref-derived forward fraction 0.4043): P(alt split 6/0 | frac 0.4043) two-sided = 0.0044. This is the one clearly artifact-leaning feature. However, note the symmetry: under a random-error model the same 6 independent errors would have the SAME probability of all landing on one strand (random errors are strand-symmetric), so the skew is equally 'surprised' under either model and is not evidence FOR the error model. It lowers confidence; it does not discriminate. Also: T>C is not in any classic strand-specific damage signature (C>T/G>A), and the qnames show the 6 alt reads run across lanes 3/5/7 and tiles 1116/2110/2202/2203/2214 - not a single lane/tile systematic error cluster.\n\nSTEP 3 - Quality of alt reads. alt BQ median 39.5 (= ref BQ median 37.0 - alt bases are NOT degraded); 1/6 below BQ20. alt MAPQ median 57.5; 2/6 below MAPQ20 (13 and 19); the other 4 are 55/60/60/60. The two low-MAPQ reads are weak support only.\n\nSTEP 4 - Independent molecules. 6/6 alt reads have distinct fragment starts (242028290/313/316/324/349/352), distinct mates (242028528/689/619/644/609/532) and distinct template lengths (313/468/373/457/343/239). dup=0, secondary/supplementary=0, softclip=0. So the 6 alt observations are 6 different DNA molecules, not a duplicate stack or a supplementary chain.\n\nSTEP 5 - Misalignment burden (custom per-read analysis vs a normal-pileup consensus reference; get_aligned_pairs orientation fixed (query_pos, ref_pos)). 4 of 6 alt reads have NM=1, i.e. the alt base is the ONLY mismatch in the whole read, at offsets 105/133, 82/110, 79/93, 71/74 (the last one 2bp from the read end but with BQ 42 - not a typical degraded end-error). 1 read has an extra G>T at BQ 11 (low-quality, ordinary random error). 1 read (MAPQ 19) has an extra A>C at 242028412 with BQ 32; the normal consensus has 0/47 C there, so that is a second singleton event confined to that low-MAPQ read. No alt read has a local mismatch cluster (nothing within 15bp of the site except the site itself), so there is no local-misalignment signature.\n\nSTEP 6 - Normal. 0/38 alt (VAF 0.000). If the tumor's 11.3% signal were sample-independent artifact at the same rate, P(seeing 0/38) = 0.0104 - so the tumor signal is genuinely tumor-specific, not a shared germline or shared-chemistry event. The normal's only non-ref base at the site is a single A (BQ 11), unrelated to the C allele.\n\nSTEP 7 - Background error rate at this locus. Counting C-mismatch singletons across the +/-50bp window in the tumor (positions where C is a minority base): 3 C-errors over 4535 read-base observations = 6.6e-4 per base per read. Expected C's at the site under this background = 53 x 6.6e-4 = 0.035; P(>=6 observed) = 2e-12. Six independent same-position errors of this rate are essentially impossible; a context-dependent systematic error would also have to strike the matched normal, where it fires 0/38.\n\nINTEGRATION. The positive case: 4 high-quality reads (MAPQ 55-60, BQ 42/42/42/32) each show the C as their single mismatch mid-read, from 6 distinct molecules with normal-sized, distinct inserts, zero duplicates, with the matched normal at 0/38 - a coherent picture of a low-VAF (11.3%) subclonal somatic SNV, and a negligible probability of being independent sequencing errors (2e-12). The negative case rests on (a) the all-forward strand pattern (calibrated p 0.0044) - real but symmetric under the error hypothesis, and (b) 2/6 alt reads having MAPQ<20 - weak reads I effectively discard. Because the deciding evidence is the 4 clean reads plus the absence in the normal, I call this REAL, with p_real tempered to 0.76 by the strand skew and the small alt count (an absence of artifact signatures among 6 reads is itself a limited signal).",
+  "verdict_object": {
+    "variant_id": "VAR0166",
+    "verdict": "real",
+    "p_real": 0.76,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/6 alt reads have NM=1 (alt is their ONLY mismatch) with MAPQ 55/60/60/60 and BQ 42/32/42/42",
+      "normal alt 0/38 (VAF 0.000); P(0/38 | tumor VAF 0.1132) = 0.0104 so signal is tumor-specific",
+      "background C-mismatch rate window +/-50bp = 3/4535 = 6.6e-4 per read-base; P(>=6 alts at one 53x site) = 2e-12",
+      "6/6 distinct fragment starts, 6 distinct mate starts (inserts 239-468bp) = 6 independent molecules, dup=0 sec/supp=0",
+      "strand skew 6 fwd/0 rev, calibrated two-sided p = 0.0044 (site ref reads not skewed: 19 fwd/28 rev) - the main counterweight"
+    ],
+    "justification": "Tumor: 6/53 reads (VAF 0.1132) support T>C; normal: 0/38. Four alt reads are high-quality single-mismatch reads (NM=1, MAPQ 55-60, BQ 42/42/42/32, alt offsets 43-105 mid-read), from 6 distinct fragment starts with 6 distinct mate positions (inserts 239-468bp), no duplicates or softclips. Window-wide C error rate is 6.6e-4 per read-base, making 6 independent errors at one 53x site p=2e-12, and a shared artifact is excluded by 0/38 in the normal (p=0.0104 had it matched tumor VAF). The counterweight is all-forward alt support (6/0; calibrated p=0.0044) plus 2/6 low-MAPQ reads that I discard. Balance: real low-VAF subclonal SNV.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1132,
+      "normal_depth": 38,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "6/0",
+      "ref_strand_fwd_rev": "19/28",
+      "strand_bias_fisher_p": 0.00771,
+      "strand_calibrated_binom_p_vs_site_fwd_frac_0.4043": 0.00436,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 57.5,
+      "alt_mapq_lt20_count": 2,
+      "alt_mapq_list": [
+        55,
+        60,
+        60,
+        60,
+        13,
+        19
+      ],
+      "alt_reads_with_nm1": 4,
+      "alt_read_offsets": [
+        "105/133",
+        "82/110",
+        "79/93",
+        "71/74",
+        "46/65",
+        "43/60"
+      ],
+      "alt_within_5bp_of_end": 1,
+      "alt_distinct_fragment_starts": 6,
+      "alt_distinct_mate_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_on_multiple_lanes": 3,
+      "tumor_window_C_errors_reads": 3,
+      "tumor_window_nonC_readbases": 4535,
+      "tumor_C_mismatch_rate_per_readbase": 0.000662,
+      "binom_p_six_alts_given_background_rate": 2e-12,
+      "binom_p_zero_alt_normal_given_tumor_vaf": 0.0104,
+      "normal_single_nonref_base": "A (BQ 11, MAPQ 36) - unrelated to C allele"
+    }
+  }
+}

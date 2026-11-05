@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Blind read-level review of chr20:63405816 G>A (VAR0015), judged like an IGV reviewer.\n\n1. Ran the shared extractor as-is to /runs/VAR0015/evidence.json (no shared file modified). Tumor depth 58 primary reads: 51 REF (87.9%), 7 ALT (12.1% VAF), 0 other bases, 0 dels/skips. Normal depth 45: 45 REF, 0 ALT (VAF 0.0). The alt allele is completely absent from 45 normal reads at high quality (ref BQ median 42, min 22) -- this is the first and strongest somatic signal; a germline het would show ~50% VAF in the normal, and even a low-level sequencing-noise or FFPE leak would typically show 1-2 minor-allele reads in 45x normal at a G>A site.\n\n2. Strand balance in the tumor: alt reads 3 forward / 4 reverse; ref reads 20/31. Fisher strand-bias p = 1.0 -- no strand bias whatsoever. An artifact/FFT/strand-specific error would show alt concentrated on one strand; here both strands carry it at the same ratio as ref reads.\n\n3. Base and mapping quality: alt base qualities median 42, min 27, mean 38.4; none below 20. Alt mapping quality is uniformly 60 (all 7 reads), MQ0 = 0, same as ref reads (median 60). Ref reads: no mappability problem. Alt reads all proper pairs.\n\n4. Read-position distribution: end_dist for the 7 alt reads = 47, 10, 9, 17, 34, 30, 26 (median 26). Zero alt reads within 5 bp of a read end; 5/7 within the loose 30bp SOP threshold, but the two closest reads (at 9 and 10 bp from end) carry base qualities 37 and 42 and NM 1-2, so they are not terminal-error reads. The variant base is spread across read positions rather than end-clustered.\n\n5. Misalignment check: alt read NM median 1, max 2 -- i.e. the only mismatch in most alt reads is the variant base itself. Soft-clip burden 0 on all alt reads; 0 secondary/supplementary.\n\n6. Derived feature (my copy of the extractor, VAR0015_extractor.py -> derived_checks.py): counted, for every read, the number of columns in a +/-40bp window around the locus whose base differs from the column majority (a misalignment/mis-mapping signature). Tumor alt reads: median 1 column (the variant itself), max 2 (one read has a single extra background mismatch); tumor ref reads: median 0, max 2. Normal ref reads: median 0. So there is NO mismatch cluster, no local misalignment zone, and no repetitive context -- the 51bp majority-base context is CACGCACCCACAGAAAGGCCAGGGCG|A|GGCAGCTGGAGCCCCCAAGGACCC (variant at center), not a homopolymer.\n\n7. Fragment-level support: 7/7 alt reads have distinct reference starts (7 distinct fragment positions), so the support is NOT a duplicate PCR stack; only 1 of the alt reads is flagged duplicate and dropping it still leaves 6 independent fragments. 7 distinct read names across 3 different flowcell tiles.\n\n8. Integrating: the only negative features are the modest absolute alt count (7 reads) and 5/7 within the loose 30bp-of-end band (min end_dist 9, not at ends). Per the template, at low alt counts absence of artifact signatures is not affirmative evidence -- but here the artifact-relevant features (strand balance p=1.0, alt BQ >= 27, MQ 60 all, no end clustering within 5bp, no soft clips, 7 distinct fragments, normal 0/45) are each individually clean, which together with 12.1% tumor VAF vs 0/45 in the normal is the classic profile of a genuine low-VAF somatic SNV. I weight the complete normal absence (0/45 at depth 45) and fragment-level independence most heavily.\n\nConclusion: REAL somatic SNV. p_real 0.82, confidence medium (limited by 7 alt reads only).",
+  "verdict_object": {
+    "variant_id": "VAR0015",
+    "verdict": "real",
+    "p_real": 0.82,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal: 0/45 alt reads (VAF 0.0); tumor VAF 0.1207 (7/58)",
+      "strand balance of alt reads 3 fwd / 4 rev, Fisher p = 1.0",
+      "alt baseq median 42 (min 27), all alt mapq 60, MQ0 = 0",
+      "7/7 alt reads from distinct fragment starts; only 1 flagged duplicate",
+      "alt reads NM median 1 (max 2), softclip 0, 0 reads within 5bp of read end"
+    ],
+    "justification": "Tumor shows 7 alt reads (12.1% VAF) at baseq median 42 (min 27) and mapq 60 on all seven, on both strands (3f/4r, strand-bias Fisher p 1.0), from 7 distinct fragment starts with only 1 duplicate flag. No soft-clip, no secondary/supplementary, no read within 5bp of an end (end_dist median 26, min 9), and per-read NM median 1 equals the variant base alone; my +/−40bp window scan shows alt reads carry only 1 (max 2) mismatch columns versus 0 for ref reads, so there is no misalignment cluster. The alt allele is absent from the normal (0/45): not germline, not shared noise. Classic low-alt-count somatic profile; only caveat is the small 7-read support, hence medium confidence.",
+    "key_features": {
+      "tumor_primary_depth": 58,
+      "tumor_alt_count": 7,
+      "tumor_ref_count": 51,
+      "tumor_vaf_from_reads": 0.1207,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_end_dist_median": 26.0,
+      "tumor_alt_end_dist_min": 9.0,
+      "tumor_alt_frac_within_30bp_end": 0.714,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 45,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "derived_window_mismatch_cols_alt_median": 1,
+      "derived_window_mismatch_cols_alt_max": 2,
+      "derived_window_mismatch_cols_ref_median": 0,
+      "window_bp": 40,
+      "ref_context_no_homopolymer": true
+    }
+  }
+}

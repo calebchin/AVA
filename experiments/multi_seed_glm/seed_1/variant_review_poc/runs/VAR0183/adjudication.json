@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr12:19043925 T>C and saved its full output to evidence.json. Tumor: depth 86, 80 ref / 6 alt (VAF 0.0698). Normal: depth 67, 0 alt (0/67).\n\nStep 2 - Strand symmetry. Alt reads split 3 forward / 3 reverse (Fisher strand-bias p = 0.6914), while ref reads split 33/47. Balanced two-strand support is one of the strongest anti-artifact signals; random single-strand damage and strand-specific polymerase errors rarely produce 3/3.\n\nStep 3 - Base and mapping quality. Alt base-quality median 42 (mean 39.5, min 32), with zero alt bases at BQ<20; ref BQ min 11 with median 42 shows the alt bases sit at the top of the local quality distribution. Alt MAPQ median 60, min 40, with zero alt reads at MAPQ 0 or <20. These are not ambiguous-mapping or low-confidence base calls.\n\nStep 4 - Misalignment signatures. All 6 alt reads carry NM=1 exactly - the single mismatch IS the variant; none carry extra mismatches beyond it. Softclip = 0 on all alt reads, zero secondary/supplementary alt reads. Reference-read NM distribution (my custom feature) is 0 for 78/80 ref reads, which shows the locus itself is not in a locally misaligned region: alt reads are not part of an error-prone population.\n\nStep 5 - Fragment independence. 6 distinct fragment start positions among 6 alt reads (fraction 1.0). I confirmed by name/flag/mate inspection that the one duplicate-flagged alt read (start 19043799) is PCR-duplicate of an independent alt fragment with the same mate-pair, and the remaining reads have distinct start/mate coordinates (19043822/19043880/19043907/19043914/19043922/19043924). So there is no duplicate stack amplifying a single error.\n\nStep 6 - Read-edge check (the main caveat). 2 of 6 alt reads have the variant base at distance 0 and 2 bp from the read start (reads starting 19043924 and 19043922), and 5/6 are within 30 bp of an end. However, these are two independent fragments at MAPQ 60 with BQ 32 and 37 and NM=1, and 4 of 6 reads place the variant 10-44 bp from an end. Edge clustering here is mild and co-exists with central support.\n\nStep 7 - Custom neighborhood view (modified extractor copy VAR0183_extractor.py: I added a +/-15 bp per-position pileup, per-position non-ref counts, indel counts, REF-read NM distribution, and duplicate/mate identification; pysam lookup fixed to get_reference_positions + index). Results: tumor window shows a single 1-read mismatch at most other positions (~1% background single-read error), normal likewise; no indel-bearing reads anywhere in the window; normal has zero C reads at the locus while 67 normal reads all call T. The 7 C-molecules in the tumor raw pileup (6 excluding the duplicate) are ~6-7x above the per-position single-read background and cannot be explained by a recurrent random error profile, which would show single scattered bases.\n\nStep 8 - Normal comparison. 0/67 normal reads support C at the exact position (not just low VAF - the position is uniformly T in the normal), so this is not germline or shared signal. Tumor VAF 6.98% is coherent with a low-purity subclone.\n\nStep 9 - Decision. Every classic artifact axis is negative: no strand bias, no low BQ, no low MQ, no mismatch/softclip burden, no duplicate stack, no normal support. The only positive-ish artifact signal is partial edge clustering in 2/6 reads. With 6 independent fragments on both strands at MQ 60 / BQ 32-42 and NM=1 everywhere, I call it a real somatic SNV, with moderate confidence because the alt count is small (n=6) so low-count caveat applies.",
+  "verdict_object": {
+    "variant_id": "VAR0183",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/67 reads (position uniformly T in normal)",
+      "alt strand balance 3 forward / 3 reverse (Fisher p=0.6914)",
+      "6/6 alt reads from distinct fragment starts (only 1 dup-flagged, PCR-duplicate of an included fragment)",
+      "alt BQ median 42 min 32, MAPQ median 60 min 40, 0 reads at MQ<20 or BQ<20",
+      "all 6 alt reads NM=1 with softclip 0; 0 indel-bearing reads in +/-15bp window"
+    ],
+    "justification": "IGV-style read: 6/86 alt reads at VAF 6.98% but every artifact axis is clean. Alt support is strand-balanced (3 fwd / 3 rev, p=0.6914) from 6 independent fragments (6/6 distinct start/mate coordinates; the single dup flag is a PCR duplicate of an included fragment). Alt bases are high quality (median BQ 42, min 32; none <20) on well-mapped reads (median MQ 60, min 40, zero MQ<20 or MQ0). All alt reads have NM=1 - no other mismatches - and no softclips, secondary/supplementary, or indel-bearing reads in a +/-15bp window (my custom neighborhood view: pure background of 1 scattered mismatch elsewhere). Normal is 0/67 with uniform T at the position, excluding germline/share. Only caveat: 2/6 alt reads place the variant 0-2 bp from read start, but 4/6 sit 10-44 bp from the end; given small n=6, confidence is medium.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0698,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.6914,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_frac_near_end30": 0.833,
+      "background_window_indel_reads": 0,
+      "ref_read_nm0_fraction_tumor": 0.975
+    }
+  }
+}

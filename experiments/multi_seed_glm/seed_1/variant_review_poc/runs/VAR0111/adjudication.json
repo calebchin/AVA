@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged on chr1:28190250 G>A. Tumor: depth 70, 5 alt reads (VAF 7.1%), 1F/4R strand split, SBp=1.0 (matches ref's own 21F/44R skew), alt BQ median 32 / min 22, alt MQ median 60 (min 40), no MQ0, end-dist 15-18bp (0 reads within 5bp of an end), NM median 1, 1/5 reads softclipped, 0 duplicates/secondary/supplementary. Normal: depth 70, 2 alt reads (2.9%), 1F/1R, BQ median 26.5 with min 11 (1 read below BQ20), MQ 40-60, both reads within 18-23bp of an end. Step 2 - Copied and extended the extractor (VAR0111_extractor.py + custom_view*.py) to capture QNAMEs/mate info, read offsets, read-start histograms, mate bases at the locus, and a +/-320bp error background. Changes noted: per-read QNAME/read1-read2/mate-start capture; fragment (QNAME) dedup; mate-read base extraction at the locus; wide-window per-position non-consensus scan; read-start grouping with per-start allele counts.\nStep 3 - Fragment identity: the 5 tumor alt reads map to 5 distinct QNAMEs (5 independent molecules at face value) on lanes 1/3 of flowcell HKKFGBBXX; the 2 normal alt reads are 2 distinct QNAMEs on flowcell HKKGKBBXX. No duplicate flags, so not a PCR-duplicate stack.\nStep 4 - Read-position/geometry: every tumor alt read is short (50-75bp) and starts at 1-based 28190232-28190235, putting the variant base at read offsets 15-18 (15-18bp from an end); the normal's alt reads are at offsets 18 and 23 of 57-62bp reads. Ref reads' end-distance median is 21 (p10=9), so 15-18 is at the very near-end fringe of the distribution. This start/offset concentration is systematic, not aleatory.\nStep 5 - Start-position enrichment: 70 reads cover the locus across ~40 start positions, but 15 start at 28190232-28190235 and ALL 5 tumor alt reads come from that 15-read pool (hypergeometric P~2.5e-4 that 5/5 fall in it if the alt were spread like the ref); reads starting elsewhere are 0/55. In the normal, BOTH alt reads start at exactly 28190232 (10/70 reads), and the per-start 'A' rate there is identical in both samples (2/10 tumor, 2/10 normal) - a reproducible positional error hotspot in both libraries, which a somatic-only allele cannot show.\nStep 6 - Mate consistency (decisive): tumor fragment K00139:315:HKKFGBBXX:3:1208:20782:19248 has overlapping mates both covering the locus - read1 (reverse, 107M, NM=0, BQ42, MQ60) shows G, its own read2 (forward, 47M6S, MQ40, NM=1) shows A. Same double-stranded molecule must yield the same allele from both ends; the NM=0 clean mate implies the molecule is REF and the alt call in read2 is a sequencing/alignment error (note its 6bp softclip and MQ40). The normal's BQ42 alt read has exactly this problematic profile (forward, softclip 5, MQ40, starts at 28190232) - i.e., the same error-generating read class appears in the matched normal.\nStep 7 - Normal evidence: a true somatic SNV should be absent in the matched normal; here it is present at 2/70 (2.9%). One normal alt read is BQ11/NM2 junk; the other is the BQ42/MQ40/softclipped read of Step 6. Under any random-error model a Q42 base cannot error by chance at this depth, so the site carries a systematic, sample-independent error mechanism concentrated on reads starting next to the locus.\nStep 8 - Context: the locus is a CpG (...C-G...) so a real G>A (C>T on the molecule) is the most common real mutation class, but equally the classic C>T damage/error class; the 4 mate-uncontradicted tumor alt reads are all reverse-strand (molecule C>T), again matching the damage/error profile more than an unbiased somatic event. Step 9 - Integration: the pro-real column (5 distinct fragments, no significant strand bias, NM=1, MQ60 median) is outweighed by the mate contradiction, presence in the normal, the 4bp start-window concentration in both samples, and the terminal third of the read placement. Verdict: technical/positional artifact (likely C>T-type damage or cycle/context error on reads whose alignment starts at the locus), not a real somatic SNV. p_real=0.20, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0111",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "Tumor fragment 3:1208:20782:19248 self-contradicts: clean mate read1 shows G at the locus (NM=0, BQ42, MQ60) while its read2 calls the A (MQ40, 47M6S)",
+      "Alt present in matched normal: 2/70 reads (2.9%), one at BQ42/MQ40/softclip5 - a Q42 base cannot be a random error",
+      "All 5 tumor alt reads start at 1-based 28190232-28190235 (a 15/70-read pool; P~2.5e-4) and both normal alt reads start at 28190232; A-rate at that start is 2/10 in BOTH samples",
+      "Variant base sits at read offsets 15-23 of 50-62bp reads (end-dist 15-18 in tumor vs ref median 21) - terminal-third placement",
+      "All 4 mate-uncontradicted tumor alt reads are reverse-strand (molecule C>T, CpG context) with 2 at BQ22; ref skew 21F/44R, Fisher p=1.0"
+    ],
+    "justification": "Tumor: 5/70 (7.1%) alt on 5 distinct fragments, clean NM=1/MQ60 median reads - superficially real. But fragment 3:1208:20782:19248 calls A only in its read2 (MQ40, 6bp softclip) while its overlapping mate read1 shows G (NM=0, BQ42): the same molecule cannot carry both, so the alt call is a read error. The normal shows the same A at 2/70, including a BQ42/MQ40/softclipped forward read with the exact problematic profile of the mate-contradicted tumor read. All 5 tumor alt reads and both normal alt reads start within a 4bp window (28190232-28190235; both normal alts at 28190232; A-rate 2/10 at that start in both samples), and every alt base sits in the terminal third of a short read - a reproducible positional/sequence-context error signature, not allele distribution. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0714,
+      "tumor_alt_strand_fwd_rev": "1/4",
+      "tumor_alt_bq_median_min": "32/22",
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median_min": "60/40",
+      "tumor_alt_mq0": 0,
+      "tumor_alt_readend_dist_mean": 16.6,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragments_qname": 5,
+      "tumor_alt_distinct_ref_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "mate_contradiction_fragments_tumor": 1,
+      "mate_uncontradicted_alt_strand_fwd_rev": "0/4",
+      "tumor_reads_starting_28190232_35": 15,
+      "tumor_altreads_in_that_startwindow": 5,
+      "hypergeom_alt_start_cluster_p": 0.00025,
+      "normal_depth": 70,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0286,
+      "normal_alt_bq": "11 and 42",
+      "normal_both_alts_at_ref_start_28190232": true,
+      "per_start_A_rate_start28190232_tumor": "2/10",
+      "per_start_A_rate_start28190232_normal": "2/10",
+      "wide_window_err_rate_tumor": 0.00081,
+      "wide_window_err_rate_normal": 0.00111,
+      "strand_bias_fisher_p_tumor": 1.0
+    }
+  }
+}

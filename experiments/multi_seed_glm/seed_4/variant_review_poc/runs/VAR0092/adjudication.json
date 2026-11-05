@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr11:108864493 (G>T). Tumor: depth 64, ref 60, alt 4, read-VAF 6.25%; normal: depth 72, ref 72, alt 0 (-out saved to evidence.json).\nSTEP 2: Strand. All 4 tumor alt reads are on the forward strand (4F/0R) while ref reads are spread 35F/25R. Fisher SB p=0.149 is weak-nonsignificant at n=4, but the point estimate is fully one-sided; a real 6%-VAF clone should appear on both strands of a 64x pileup.\nSTEP 3: Base quality. Every alt base has BQ=11.0 (median=min=max=11), while ref reads have median BQ 42 (min 22) and all 60 ref bases are BQ>=22. Q11 means ~8% nominal error base and, in practice, basecaller-flagged poor signal. A genuine variant's reads do not carry uniformly Q11 bases.\nSTEP 4: Custom view (VAR0092_custom.py, built from my copy of the extractor using bam_access open_tumor/open_normal). Site-wide BQ histogram in tumor: {42:48, 37:6, 32:4, 27:1, 22:1, 11:4} - the four Q11 reads are the ONLY sub-20 reads at the site and they are exactly the alt reads; normal has zero BQ<20 reads at the site. So all alt support comes exclusively from the lowest-quality tail.\nSTEP 5: Read position. The alt base falls at raw read positions 45/59, 41/66, 23/62, 12/77 - i.e. within the final 12-24 aligned bp of the read in all four cases (13,24,23,12 bp from the read end; 4/4 within 30bp of an end). Classic end-of-read degradation zone.\nSTEP 6: Misalignment. Alt reads carry NM 3,3,3,4 vs ref reads NM {0:20,1:18,2:22} (median 1-2, max 2 tumor-ref); the alt reads are systematically noisier alignments. No soft clips, MAPQ fine (60,60,60,37), no duplicates, 4 distinct fragment starts/tiles - so not a PCR/OTG duplicate stack, but that only rules out one artifact mechanism.\nSTEP 7: Normal. 0/72 alt reads, and not even a single BQ<20 read in the normal pileup; the same read-end error channel is simply not observed there.\nSTEP 8: Synthesis. The positive case (absent in normal, MQ 60, distinct fragments) is entirely outweighed by the negative case: 4/4 one-strand, 4/4 Q11, 4/4 within 30bp of read end, elevated NM, and alt support drawn exclusively from the site's only four sub-Q20 bases. This is the textbook signature of independent low-quality read-end misincorporations (~VAF 6% at Q11), not a somatic SNV. Given the low alt count I temper certainty slightly, but the direction is clear.",
+  "verdict_object": {
+    "variant_id": "VAR0092",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 tumor alt reads have base quality exactly 11 (ref median 42), the only 4 sub-Q20 reads of 64 at the site",
+      "alt strand split 4 forward / 0 reverse vs ref 35F/25R (SB Fisher p=0.149)",
+      "alt base is 12-24 bp from the read end in all 4 alt reads (4/4 within 30bp of end)",
+      "alt reads carry 3-4 mismatches (NM) vs ref reads 0-2",
+      "normal has 0/72 alt and no BQ<20 read at the site"
+    ],
+    "justification": "The 4 alt tumor reads out of 64x (VAF 6.25%) are uniformly the site's worst reads: base quality exactly 11 on all four (ref median 42, min 22), all forward-strand (4F/0R), 3-4 mismatches per read vs 0-2 for ref, and the variant base sits only 12-24 bp from the read end in every case. The tumor site BQ histogram shows the alt reads are the only 4 sub-Q20 reads at the locus; the matched normal shows 0/72 alt and no sub-Q20 read at all. This is independent low-quality read-end misincorporation, not a somatic clone. Clean MAPQ (60) and 4 distinct fragment starts only rule out a duplicate stack, not this error pattern.",
+    "key_features": {
+      "tumor_depth": 64,
+      "tumor_alt_reads": 4,
+      "tumor_read_vaf": 0.0625,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "35/25",
+      "strand_bias_fisher_p": 0.149,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min_max": "11/11",
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 4,
+      "site_bq_histogram_tumor": {"11": 4, "22": 1, "27": 1, "32": 4, "37": 6, "42": 48},
+      "site_bq_lt20_reads_normal": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_end_distance_median": 18.0,
+      "alt_end_distance_range": "12-24",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_NM_median_max": "3/4",
+      "ref_NM_distribution_tumor": {"0": 20, "1": 18, "2": 22},
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_raw_read_positions": "45/59, 41/66, 23/62, 12/77",
+      "normal_depth": 72,
+      "normal_alt_reads": 0,
+      "normal_read_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr7:139487303 C>T.\n\n1. Extractor run on tumor + normal. Tumor: primary depth 91, ref 88, alt 3 (VAF 0.033, 3.3%); normal: depth 51, ref 51, alt 0.\n\n2. Alt count is tiny (3 reads). Per the template, absence of artifact signatures at n=3 would be weak evidence for real; here the n=3 alt reads show POSITIVE artifact signatures.\n\n3. Base quality: 2 of the 3 alt bases have BQ=11 (the same floor seen as the minimum ref BQ); median alt BQ 11 vs ref median BQ 42. A Q11 call is ~8% error probability, so 2-3 such calls among 91 reads is already expected rate-wise. The third alt base is BQ=22, also below the ref median.\n\n4. Strand: all 3 alt reads are forward-strand (3/0) while ref reads split 49F/39R. Fisher p=0.257 (not significant at n=3), but the point estimate is one-sided.\n\n5. Mismatch burden (custom analysis, tag-derived): the 88 ref reads at this site in tumor have NM median 0 (86 reads NM=0, 2 reads NM=1); the 3 alt reads have NM=3, 4, 6. Same in normal (51 ref reads, all NM<=1). If these reads carried a real variant they would otherwise match the reference perfectly; instead they are 3-6x more divergent genome-wide.\n\n6. Consensus test (custom, VAR0076_extra2.py): built the ref-read consensus over -30..+30bp and scored each alt read against it. The alt reads carry 3, 4 and 6 mismatches vs consensus respectively, i.e. 2-5 additional errors BESIDES the candidate site. The extra errors are dominated by spurious T calls at 139487301/302/306/308/309/315 - a cluster of T-errors in the same few bp. All 3 alt reads share the mismatch T-vs-consensus-A at 139487309, and 2 of 3 share T-vs-C at 139487302 and T-vs-A at 139487306. These reads are collectively misreading this neighborhood (T-error cluster), which is exactly the profile of sequencing/mapping error, not an isolated true SNV.\n\n7. Read position: alt bases sit 24-29bp from one end of read - not <5bp from the end, but all 3/3 within the 30bp end-window (frac_near_end_30 = 1.0); combined with the error cluster a few bp away, the reads are in low-fidelity territory.\n\n8. Not a duplicate stack: 3 distinct fragment starts among 3 alt reads, no duplicate/secondary/supplementary; MQ fine (60,60,40, no MQ0). Those artifact axes are clean, but they cannot rescue the error cluster.\n\n9. No mate corroboration: mates of the 3 alt reads start at 139487549/139487609/139487780 and none covers the site, so no independent second observation per fragment (custom check).\n\n10. Normal: alt 0/51 - consistent with somatic, but it only tells us it is not germline; it says nothing about the tumor-side reads being correctly called.\n\n11. Integration: the only genuine positive is 'absent in normal'; every read-level quality axis of the 3 alt reads (BQ 11/11/22 vs ref 42; NM 3-6 vs ref 0-1; 2-5 extra consensus mismatches including one shared by all three) marks them as error-laden reads. A true somatic SNV supported by 3 reads would be reads otherwise identical to the consensus. Verdict: artifact, high confidence. p_real ~0.03.\n\nCustom scripts used: VAR0076_extra.py (NM baseline, mate coverage; its reference-sequence lookup was invalid and discarded), VAR0076_extra2.py (ref-consensus mismatch comparison), both in the workdir; the shared extractor was not modified.",
+  "verdict_object": {
+    "variant_id": "VAR0076",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "alt base qualities 11/11/22 vs ref median 42 (2/3 alt calls at BQ=11)",
+      "alt reads NM 3/4/6 vs 86/88 ref reads NM=0 (median 0, max 1)",
+      "alt reads carry 3/4/6 consensus mismatches in +/-30bp; 2-5 errors besides the candidate site",
+      "all 3 alt reads share mismatch T-vs-A at 139487309; 2/3 share T at 139487302 and 306",
+      "alt 3/91 all forward strand (ref 49F/39R) and 3/3 within 30bp of read end (end_dist 24-29)"
+    ],
+    "justification": "Tumor depth 91 with only 3 alt reads (VAF 0.033); normal alt 0/51. The 3 alt reads are the problem: median alt BQ 11 (two calls at BQ=11, third 22) vs ref median 42; NM 3/4/6 while all 88 ref reads have NM 0 or 1; and, versus the ref-read consensus at -30..+30bp, each alt read carries 3, 4 and 6 mismatches, meaning 2-5 additional errors besides the candidate site. All three share a spurious T at 139487309 and two share Ts at 139487302/306 - a clustered T-error run typical of sequencing error, not an isolated true SNV. All 3 alt reads are forward-strand (ref 49F/39R) and sit 24-29bp from a read end. No duplicate stack and MQs are fine, and the normal is clean, but the error cluster in the alt reads themselves decides this: technical artifact, high confidence.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.033,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "strand_bias_fisher_p": 0.25714,
+      "alt_baseq_median": 11,
+      "alt_baseq_values": [22, 11, 11],
+      "ref_baseq_median": 42,
+      "alt_mapq": [60, 60, 40],
+      "alt_nm": [3, 4, 6],
+      "ref_nm_median": 0,
+      "alt_mm_vs_consensus": [3, 4, 6],
+      "shared_consensus_mismatches": {"139487309:T": 3, "139487302:T": 2, "139487306:T": 2},
+      "alt_end_dist": [28, 29, 24],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_mates_cover_site": 0
+    }
+  }
+}

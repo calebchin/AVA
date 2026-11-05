@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Blind read-level review of chr11:115457796 G>A. Extractor run produced the baseline pileup; I also copied the evidence approach into VAR0022_extra.py (using bam_access.open_tumor/open_normal) to compute the read-position / end-distance background among ALL reads with a base at the site in the tumor and normal, plus per-read length and NM for the alt reads, because the extractor's 'alt_within_30bp_of_end=5/5' was the only feature that looked suspicious.\n\nStep 1 - Support level. Tumor depth 56 (61 raw incl. 0 dup/sec/supp; all primary), ref 51, alt 5, other 0, VAF 0.089. Normal depth 71, alt 0, VAF 0.0. A single clean subclonal-size peak; no other-base evidence at the site.\n\nStep 2 - Normal. 0/71 alt reads at ~71x. The allele is absent in the matched normal; a germline heterozygote would show roughly 30+ alt reads here, so shared/germline signal is strongly excluded (binomially, seeing 0/71 is essentially impossible for a 50% germline allele).\n\nStep 3 - Read quality of alt support. All 5 alt reads: MAPQ 60 (identical to the 51 ref reads), base qualities 42/42/42/37/32 (median 42, min 32, none under 20), NM=1 on every one (the variant base is the ONLY mismatch in each alt read - no misaligned reads carrying extra errors), soft clips 0, duplicates 0, secondary/supplementary 0, proper pairs.\n\nStep 4 - Fragment independence. 5 alt reads from 5 distinct fragment starts (115457751/755/766/767/769) - not a duplicate or a single-molecule stack; genuinely independent observations.\n\nStep 5 - Strand. Alt 1 forward / 4 reverse; ref 20/31. Fisher strand-bias p = 0.64 - no significant strand bias; the slight reverse skew of five reads is well within the ref background.\n\nStep 6 - The one suspicious feature, resolved. All 5 alt reads fall within 30bp of a read end (distance 8-29, none within 5bp). My custom background view: 38/56 (67.9%) of ALL tumor reads at this site are within 30bp of an end (reads here are short and variable length, 53-105bp), and 30/71 (42.3%) in the normal. All-5-near-end is exactly what this background predicts (p = 0.68^5 ~ 0.15 if anything an underestimate, since min distance is 8bp and 0/5 is within 5bp), so end-proximity is NOT alt-enriched here and I do not weight it as artifact evidence.\n\nStep 7 - Integration. Every quality gate (MQ, BQ, NM, clipping, duplication, fragment independence, strand) passes cleanly; the only apparent red flag dissolves against the locus background. The remaining limitations are intrinsic, not behavioral: only 5 alt reads (VAF 8.9% - low but plausible for a subclonal clone or modest purity), so per instructions the absence of visible artifact signatures at n=5 is not, by itself, proof of reality. I therefore conclude real somatic with a probability below the level I would assign a 20+ read event, i.e. ~0.8, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0022",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal has 0 alt reads out of 71 (VAF 0.0)",
+      "all 5 alt reads MAPQ 60 and base quality >= 32 (median 42)",
+      "5 alt reads from 5 distinct fragment starts (no duplicate stack)",
+      "alt reads NM = 1 exactly (variant is the only mismatch; no extra errors)",
+      "strand 1 fwd / 4 rev, Fisher p = 0.64 (no strand bias)"
+    ],
+    "justification": "Tumor 5/56 alt (VAF 0.089), normal 0/71. All 5 alt reads: MAPQ 60, base quality 32-42, NM=1 (only mismatch is the variant), zero soft-clip, zero duplicate/secondary/supplementary, and 5 distinct fragment starts - independent molecules, not a duplicate or mapping-error stack. Strand 1+/4-/ Fisher p=0.64, no bias. The single worrying feature, 5/5 alt reads within 30bp of a read end, matches the locus background I measured (38/56 = 68% of all tumor reads near an end; normal 42%), and 0/5 are within 5bp, so it is a position effect, not artifact. With 5 clean independent fragments and complete normal absence, this reads as a low-VAF real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_ref": 51,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0893,
+      "tumor_other_base": 0,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 4,
+      "tumor_ref_strand_fwd": 20,
+      "tumor_ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.64018,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_total": 0,
+      "alt_dup": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_min_dist_to_read_end": 8,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "tumor_allreads_within_30bp_of_end": 38,
+      "tumor_allreads_frac_within_30bp_of_end": 0.679,
+      "normal_depth": 71,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_read_lengths": [53, 64, 105, 87, 76],
+      "alt_read_starts": [115457751, 115457755, 115457766, 115457767, 115457769]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Candidate VAR0296 chr1:89392027 T>A, judged from read-level pileup only.\n\nStep 1 -- Ran the shared extractor unmodified; saved its full record to evidence.json. Tumor: depth=153, ref=145, alt=8, VAF=0.0523. Normal: depth=80, ref=79, alt=1, VAF=0.0125.\n\nStep 2 -- Strand support. Tumor alt reads 3 forward / 5 reverse, strand-bias Fisher p=0.7196 (ref 72F/73R). No strand bias. Normal alt read is single, reverse strand.\n\nStep 3 -- Base and mapping quality. Tumor alt BQ median 37.0 (min 27.0, max 42.0), zero alt reads with BQ<20; all alt and ref reads MQ=60, MQ0=0, no alt reads MQ<20. No soft-clipping on any alt read; 0 duplicate, 0 secondary/supplementary alt reads. NM median 1.0 / max 2.0 -- for alt reads NM>=1 is expected (the variant is itself one mismatch); only 1 of 8 alt reads has NM=2.\n\nStep 4 -- Molecule independence (derived). I wrote VAR0296_addendum.py (my own script using only the bam_access handles): the 8 tumor alt reads have 8 distinct QNAMEs (8 independent fragments), no fragment has both mates carrying the alt (mate-overlap double counting excluded), and the 8 QNAMEs are spread over >=5 tiles on both 1xxx and 2xxx flowcell surfaces -- not a localized tile/run error or duplicate stack. Local haplotype context is coherent: ref majority ACTCT, alt reads ACTCT->ACACT i.e. a single-base change at the center, no shifted-context misalignment signature.\n\nStep 5 -- Normal comparison. Exactly 1 normal read supports the alt at BQ=11 (well below the normal ref-run median BQ 42), a different flowcell (run HKKGKBBXX vs tumor HKKFGBBXX); at BQ 11 this is a random sequencing error, not germline signal (a germline het at normal depth 80 would show ~40 alt reads, a mosaic/artifact background more). Alt is effectively absent in the normal.\n\nStep 6 -- End-distance check (derived, the only concern). All 8 alt reads lie within 30bp of a read end (end_dist median 7.5, 2/8 within 5bp, 5/8 within 10bp). I computed the ref baseline at this site: read spans median 121bp (some 53bp), so coverage here is naturally end-heavy -- but ref reads still give only 47.7% within 30bp vs 100% of alt reads (Fisher p=0.0028; <=10bp: 17.0% vs 62.5%, p=0.0072; <=5bp: 5.9% vs 25%, p=0.0949, not significant). Critically, the misalignment mechanism that makes end clustering artifact-indicative is absent: ref reads within 10bp of an end have NM mean 0.13 (essentially zero extra mismatches, none with NM>1), no soft-clipping anywhere, and alt reads carry no extra mismatch burden beyond the variant itself. With only 8 reads the end-skew can also be chance, and its p-value at the strict 5bp threshold is non-significant.\n\nStep 7 -- Integration. Positive: biallelic both-strand support, high alt BQ (min 27), uniform MQ 60, 8 independent fragments from dispersed tiles, coherent single-base local context, normal essentially negative (1 low-BQ read). Negative: moderate end-distance skew vs ref baseline (p~0.003), low absolute alt count (8), VAF 5.2% consistent with a subclonal clone but also the VAF regime where artifacts live. Weighing: the artifact-associated mechanisms (strand bias, low BQ/MQ, misalignment, duplicate stack, germline) are all individually excluded by the numbers; the one residual signature (end skew) lacks its usual mechanistic partner (terminal misalignment) and is not significant at the artifact-specific 5bp threshold. I judge REAL somatic SNV at low allele fraction with moderate confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0296",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/153 (VAF 0.0523) on both strands 3F/5R, strand-bias p=0.7196",
+      "8/8 tumor alt reads are distinct QNAME fragments from >=5 tiles, 0 duplicate/secondary/supplementary, 0 mate-overlap double counts",
+      "tumor alt BQ median 37.0 (min 27.0, none <20) and MQ 60.0 on all alt reads, MQ0=0",
+      "normal: 1/80 alt read at BQ=11 only (germline-het expectation ~40 reads) -> alt effectively absent",
+      "alt read end-distance skew vs ref baseline (100% vs 47.7% within 30bp, Fisher p=0.0028) but ref near-end NM mean 0.13 -> no terminal misalignment"
+    ],
+    "justification": "Tumor: 8/153 alt reads (VAF 5.2%), both strands (3F/5R, p=0.72), alt BQ median 37 (min 27, none <20), MQ 60 all, no soft-clip/dup/extra mismatches, and 8 distinct QNAME fragments across >=5 tiles with no mate-overlap double count. Local context is a clean single-base change (ACTCT->ACACT). Normal has one alt read only, at BQ=11 -- random error, not germline (a het would give ~40/80). Sole concern: alt reads cluster near ends (8/8 within 30bp vs 47.7% of ref reads, p=0.003), but near-end ref reads show NM mean 0.13 and alt reads carry no misalignment burden, so the artifact mechanism is absent and the skew is nonsignificant at the strict 5bp threshold (p=0.09). Real low-VAF somatic SNV, moderate confidence.",
+    "key_features": {
+      "tumor_depth": 153,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0523,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 5,
+      "tumor_strand_bias_fisher_p": 0.7196,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_frac_within_30bp": 1.0,
+      "tumor_ref_enddist_frac_le30": 0.477,
+      "alt_enddist_le30_fisher_p_vs_ref": 0.0028,
+      "alt_enddist_le10_fisher_p_vs_ref": 0.0072,
+      "alt_enddist_le5_fisher_p_vs_ref": 0.0949,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_distinct_qnames": 8,
+      "tumor_fragments_both_mates_alt": 0,
+      "ref_near_end_reads_NM_mean": 0.13,
+      "normal_depth": 80,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0125,
+      "normal_alt_baseq": 11.0,
+      "other_base_count_tumor": 0,
+      "del_or_skip_count_tumor": 0
+    }
+  }
+}

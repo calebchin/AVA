@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "VAR0074 chr1:13378066 C>T. I ran the shared extractor as-is, then wrote a modified copy (VAR0074_extractor.py: same core defs, plus read1/read2 split of alt and ref reads, ref-read NM, neighbor-context consensus from ref reads, mate-concordance lookup for every alt read) plus two further read-level checks (window_check.py: per-read mismatch context in a +/-60bp window vs a high-MQ/high-BQ consensus; mate_check.py: exact MAPQ histograms and mate coordinates).\n\nStep 1 -- burden and normal comparison. Tumor: 103 primary reads, 90 ref C, 13 alt T, VAF 0.126; normal: 67 reads, all C, alt 0 (VAF 0). The normal rules out germline het/hom and low-level germline mosaicism up to ~4.4% (upper 95% binomial bound for 0/67), but at tumor VAF 12.6% it does not by itself establish somatic signal versus a prep/processing artifact.\n\nStep 2 -- the strongest artifact signature: mapping-quality segregation. All 90 ref reads are MQ>=40 (84 at 60); 10 of the 13 alt reads are MQ<40 (9, 15, 23, 29, 30, 36, and 39 on four reads), zero ref reads sit in those strata. A true SNV at a uniquely mapped site rides on uniquely placed reads; here the T allele is confined almost entirely to the reads the aligner itself cannot confidently place, exactly the pattern of reads cross-mapping from a similar T-carrying locus (segmental duplication/paralog) with locally correct mates (I checked: all 13 mates map within ~1kb on chr1, so no gross off-chromosome misplacing, but local MAPQ<60 ambiguity stands).\n\nStep 3 -- strand. Alt 12 forward / 1 reverse vs ref 50F/40R (55.6% forward); Fisher p=0.0136, one-sided binomial ~0.008. With n=13 this is suggestive rather than overwhelming, but it points the same way as the MAPQ, and it is a reference-strand-restricted C (context G-C-C, neighbor consensus G before / C after from 105/103 reads).\n\nStep 4 -- read-end and quality of the marginal alt reads. 3/13 alt bases within 4-5bp of a read end (one BQ11, one BQ27); alt NM median 1 / max 4 vs ref NM mean 0.22; one alt read (MQ9, NM3) carries two extra A>T mismatches 35 and 40bp upstream of the site; alt BQ min 11. Ten of 13 alt reads, however, have BQ42 and are otherwise clean.\n\nStep 5 -- what favors real. 11 distinct fragment starts among 13 alt reads (no duplicate stack; only 1 flagged duplicate), alt reads spread across lanes/tiles, no soft clipping, 0 MQ0 reads, and in the +/-60bp window 12/13 alt reads show exactly one non-consensus base -- the alt itself -- with a clean baseline error spectrum (42 scattered mismatches, mostly BQ11, all six substitutions, both strands, i.e., no C>T-forward damage process). Three alt reads are fully canonical: MQ60, BQ42, single mismatch.\n\nStep 6 -- integration. Against real: MQ segregation (0/90 ref below 40 vs 10/13 alt), 12:1 strand skew, NM/end-proximity excess on the marginal reads, and the fact that 'absence of artifact signs' in ~7 clean reads cannot carry a 12.6% VAF claim when every discriminating artifact axis points the other way. For real: distinct-molecule breadth and high BQ on the clean subset. Weighing the whole picture -- the aligner-confident (MQ60) read population at this site is 100% C, while T appears overwhelmingly in the ambiguous-MQ and strand-skewed population -- the read evidence says misalignment/cross-mapping artifact, not a real somatic SNV. I still allow ~15% for a low-VAF real variant overlaid on the artifact because of the three clean MQ60/BQ42 reads; hence p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0074",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "10/13 alt reads have MAPQ<40 while 0/90 ref reads do (ref 84/90 at MQ60; alt hist 9,15,23,29,30,36,39x4)",
+      "alt strand 12F/1R vs ref 50F/40R (Fisher p=0.0136, binomial ~0.008)",
+      "alt reads within 5bp of read end: 3/13, incl. base quality 11 and 27",
+      "alt NM mean 1.69 (max 4) vs ref NM mean 0.22; one alt read has 2 extra A>T mismatches 35-40bp upstream",
+      "normal: 0 alt of 67 reads (VAF 0), tumor VAF 0.126"
+    ],
+    "justification": "A true SNV at this uniquely mappable site should ride on MQ60 reads like the reference does, but all 90 ref reads are MQ>=40 (84 at 60) while 10/13 alt reads are MQ<40 (9-39) -- the T allele sits almost entirely on reads the aligner cannot confidently place, a classic cross-mapping signature. It is also strand-restricted (12 fwd / 1 rev vs ref 50/40, p=0.0136), with 3/13 alt bases at read ends (BQ 11/27) and elevated NM (1.69 vs 0.22; one read carries two extra upstream A>T mismatches). Partly in favor: 11 distinct fragment starts, 10/13 alt BQ42, no soft clips, 12/13 clean over +/-60bp, 0/67 alt in normal. Balance: mis-mapped reads, artifact.",
+    "key_features": {
+      "tumor_depth": 103,
+      "tumor_alt_count": 13,
+      "tumor_vaf": 0.1262,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 12,
+      "alt_strand_rev": 1,
+      "ref_strand_fwd": 50,
+      "ref_strand_rev": 40,
+      "strand_bias_fisher_p": 0.01362,
+      "alt_mapq_median": 39,
+      "alt_mapq_lt40": 10,
+      "alt_mapq_lt20": 2,
+      "ref_mapq_lt40": 0,
+      "ref_mapq_median": 60,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20": 1,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 10,
+      "alt_nm_mean": 1.692,
+      "ref_nm_mean": 0.222,
+      "alt_distinct_fragment_starts": 11,
+      "alt_softclipped_reads": 0,
+      "alt_mapq0_count": 0,
+      "alt_duplicate_reads": 1,
+      "window_alt_reads_with_only_site_mismatch": 12,
+      "window_ref_errors_total": 15,
+      "neighbor_context_before": "G",
+      "neighbor_context_after": "C"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor as instructed. TUMOR: depth 41, ref 38 / alt 3, VAF 0.0732; alt on both strands (1 fwd / 2 rev), Fisher strand-bias p = 0.56 (no strand bias). NORMAL: depth 55, alt 0 (VAF 0.0). STEP 2: Suspected fragment-level inflation because distinct ref_starts was 2/3, so I copied the extractor to VAR0013_extractor.py / wrote derived_features.py and check_neighbor.py (bam_access handles only) and pulled query names + mate info: the 3 alt reads come from THREE different query names (K00139:315:HKKFGBBXX:1:2117:27938:49223, :3:1202:22203:13763, :3:2115:23594:38956) with different fragment identities (tlen 135 vs -471 vs -545) - three independent molecules, not a duplicate stack (dup=0, secondary/supp=0). Ref-start coincidence was just two fragments starting at the same 1-based position 11556726. STEP 3: NM baseline. The flagged alt_read NM of 2-3 looked like misalignment, but ref reads at the same locus have NM mean 0.21 / median 0 / 34 of 38 exactly 0. The 3 alt reads are 53-65M, no soft clips (0), MAPQ 28/39/60, and their NM is fully accounted for by variant bases on the reads themselves: each alt read mismatches at the candidate base plus the adjacent base (see STEP 4), giving NM = 2 (two of the reads) or NM = 3 = the two variant bases plus one other single mismatch (the MAPQ-28 read). So there is no excess unexplained misalignment on alt molecules; the modest MAPQ drop (28/39 vs ref median 60) is the expected BWA penalty for reads carrying 2 mismatches, not evidence of mis-mapping. STEP 4: Neighbour check (the feature the single-base extractor could not give me). A +/-10bp per-column profile showed consensus chr19:11556735 = T and 11556736 = T (normal: 55x T, zero minor alleles at either base). In the tumor, the C-reads at 11556736 are exactly the same three molecules plus one extra read (bq 32, no C at 11556735). All 3 alt reads therefore carry a coherent TT > CC dinucleotide across 11556735-11556736 on both strands. Independent random sequencing errors hitting two adjacent positions on the same molecules are orders of magnitude too rare to explain this - the CC haplotype is a real event in the sample, and the specified single-base change (T>C at 11556735) is present on all three molecules. TT>CC is not a canonical damage artifact (unlike FFPE C>T or UV CC>TT), and since every alt molecule shows the same two-base change it cannot be a base-caller dropout or an end-truncation error. STEP 5: Quality of the alt bases: BQ 42 and 27 on two reads (solid), BQ 7 on one read (that read also has MAPQ 28 and one extra NM - I discount it as weak support). STEP 6: Read-position: alt bases sit 9-12 bp from a read end (3/3 within the 30bp SOP window, 0/3 within 5bp). Mildly endward but not end-clustering; with 53-65M read spans the alt is near-end on all molecules, which lowers my confidence slightly rather than flipping the call. STEP 7: Normal: 0/55 alt reads, ref NM median 0, no C minor alleles anywhere in the +-10bp window - no germline/shared signal, no local error hotspot in the normal. STEP 8: Integration - positives: 3 independent fragments, both strands, strand-bias p 0.56, solid BQ on 2/3, NM fully explained by the variant, coherent dinucleotide haplotype, zero alt in 55x normal. Negatives: only n=3, VAF 7.3%, 1 low-quality read (BQ 7 / MAPQ 28), alt bases 9-12bp from read ends. In line with the instruction that low counts alone cannot prove real, I weight the negatives enough to keep p_real well below certainty, but the interlocking positive evidence (haplotype coherence + non-biased strands + clean normal + explained NM) outweighs them. VERDICT: real, low-level (subclonal) somatic variant, moderate confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0013",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/41 reads (VAF 0.073) on both strands: 1 fwd / 2 rev, Fisher strand-bias p=0.56",
+      "all 3 alt molecules (3 distinct query names, 0 duplicates) also carry C at chr19:11556736 - coherent TT>CC haplotype",
+      "alt-read NM of 2 is exactly the 2 variant bases (ref-read NM median 0), soft-clip 0 - no excess misalignment",
+      "alt base qual 42/27/7 - two solid, one weak (BQ<20)",
+      "normal: 0/55 alt reads, 0 minor alleles in the +/-10bp window"
+    ],
+    "justification": "Tumor shows 3/41 reads (VAF 7.3%) with C, on both strands (1 fwd / 2 rev, Fisher p=0.56), from 3 distinct query names with 0 duplicates/secondary - three real molecules. All three also carry C at the adjacent base 11556736, a coherent TT>CC haplotype; independent random errors at two adjacent positions on the same molecules are implausible. Alt NM of 2-3 is fully explained by those variant bases (ref NM median 0), with 0 soft clips and no MQ0, so it is not misalignment. Normal has 0/55 alt. Residual concerns: n=3, one BQ-7/MAPQ-28 read, alt 9-12 bp from read ends. Call: real, low-level somatic.",
+    "key_features": {
+      "tumor_primary_depth": 41,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0732,
+      "tumor_alt_fwd": 1,
+      "tumor_alt_rev": 2,
+      "tumor_strand_bias_fisher_p": 0.55985,
+      "tumor_ref_fwd": 23,
+      "tumor_ref_rev": 15,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_list": [42, 27, 7],
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq": [28, 39, 60],
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_list": [3, 2, 2],
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_frac_zero": 0.895,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_end_dist_range_bp": [9, 12],
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_distinct_query_names": 3,
+      "tumor_alt_distinct_fragment_starts_0based": 2,
+      "tumor_alt_reads_also_alt_at_11556736": 3,
+      "tumor_reference_bases_11556735_36": "TT",
+      "normal_primary_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_alt_minor_in_window": 0
+    }
+  }
+}

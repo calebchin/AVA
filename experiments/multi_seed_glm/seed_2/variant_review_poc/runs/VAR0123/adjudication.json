@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor exactly as specified; it wrote evidence.json (TUMOR depth=60 ref=56 alt=4 VAF=0.0667; NORMAL depth=63 alt=0). The base counts alone look like a low-VAF somatic change with a clean normal, but the task warns that at low alt counts absence of artifact signatures is not evidence, so I did not stop there.\n\nStep 2 - I copied the extractor to VAR0123_extractor.py in my workdir and additionally wrote custom_view.py, which opens the alignments via bam_access and derives per-alt-read (a) every mismatch against the window pileup consensus with positions, (b) CIGAR/indel scan within +/-15 bp, (c) mate context, and (d) base-count profiles at the 7 positions 65861038-65861044 in tumor and normal. No shared file was modified; all work stayed in runs/VAR0123.\n\nStep 3 - The custom view exposed a correlated error motive hidden in the aggregate report. The locus context is A-rich: consensus 65861038-39 is AA, 65861042-43 is AA, with the site (ref T) and 65861041 (ref T) and 65861044 (ref G) between/after these runs. Every tumor alt read is on the reverse strand; each carries its 'A' call at the candidate site AND additional A-mismatches at the adjacent non-A consensus positions: 3/4 primary alt reads have an A at 65861041 and 2/4 at 65861044 (one read carries all three). These extra mismatches sit in a 5-bp cluster around the site. By contrast the 56-57 ref reads at the site have NM background median 0 (56/57 reads NM=0, mean 0.04) - the alt reads' mismatches are not the local background, they are a read-specific error motive. A true heterozygous clonal point change explains a single substituted base; it cannot explain correlated adjacent substitutions on every supporting read.\n\nStep 4 - I quantified the same positions in the NORMAL. The normal also shows rare A-noise on reverse-strand reads at exactly the same sites: 1 A at the candidate locus itself (BQ 11, duplicate-flagged, excluded from the primary count that made the 'normal alt=0'), 2 A at 65861041 (both BQ 11), 1 A at 65861044 (BQ 11). So the normal is not perfectly clean at read level; the same low-rate reverse-strand A-error motive exists there at BQ 11, meaning this sequence context generates A errors in both libraries. The tumor simply samples more of it.\n\nStep 5 - Weighed remaining features. For real: alt reads are from 4 distinct fragment starts (no duplicate stack among the primary 4), all MAPQ 60, no soft-clips, no nearby indels that could mis-align, Fisher strand p=0.288 (formally not significant). Against real: fully single-strand support (0/4 forward vs ref 23f/33r); BQ of several alt calls is weak (site A BQs are 11, 11, 22, 27, 37 - two below 20 among the five site-A reads); 3/4 alt reads fall within 30 bp of the read end (12-33 bp, none within 5 bp); one of the four primary alt reads is itself duplicate-flagged within the alt-read class; and the decisive correlated A-mismatch cluster plus the normal's own BQ-11 A-noise at the same positions. In IGV terms this is a stack of 4 reverse-strand reads with a shared multi-A error block, not an independent-supporting variant.\n\nStep 6 - Verdict. The correlated mismatch motive, the A-rich context, the weak BQs, the single-strand-only support at only 4 reads, and the same motive appearing (at low rate) in the matched normal outweigh the favourable MAPQ/distinct-starts features. I call this a TECHNICAL ARTIFACT (context-specific reverse-strand base error, not a somatic SNV). Confidence is medium, because with only 4 alt reads I cannot fully exclude a very-low-VAF real change sitting under the error motive; p_real is set low accordingly (0.08).",
+  "verdict_object": {
+    "variant_id": "VAR0123",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/4 tumor alt reads carry extra A-mismatches at 65861041 (and 2/4 at 65861044) while 56/57 ref reads have NM=0 (bg median 0)",
+      "4/4 primary tumor alt reads on reverse strand (0 forward) vs ref 23f/33r; Fisher p=0.288",
+      "site A base qualities 11,11,22,27,37 (2 of 5 below BQ 20); 3/4 alt reads within 30 bp of read end (min 12 bp)",
+      "normal shows the same A-error motive: 1 A at the site (BQ 11, dup-flagged) and 2 A at 65861041 (both BQ 11)",
+      "context is A-run rich (65861038-39 AA, 65861042-43 AA) with all A-noise on reverse reads"
+    ],
+    "justification": "Tumor shows 4/60 alt reads (VAF 0.067), normal 0/63 primaries. But the alt evidence collapses under read-level scrutiny: all four reverse-strand reads carry not only the candidate A at 65861040 but correlated additional A-mismatches at the adjacent consensus sites 65861041 (3/4) and 65861044 (2/4), a 5-bp error cluster the 56 NM-background ref reads (median NM=0) do not show. The same reverse-strand A-noise appears in the normal (1 dup-flagged A at the site, BQ 11; 2 A at 65861041, BQ 11). Site A BQs are weak (11,11,22,27,37), 3/4 alt reads lie within 30 bp of read ends, and the locus is flanked by homopolymer A-runs. That is a context-specific error motive, not independent allelic support, despite 4 distinct fragment starts and MAPQ 60.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0667,
+      "tumor_alt_fwd": 0,
+      "tumor_alt_rev": 4,
+      "tumor_alt_baseq_list": [27, 11, 22, 37],
+      "tumor_site_A_bq_incl_dup": [11, 11, 22, 27, 37],
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_reads_within_30bp_of_end": 3,
+      "tumor_alt_readend_dist_min": 12,
+      "tumor_alt_reads_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 3,
+      "tumor_ref_nm_background_median": 0,
+      "tumor_ref_reads_with_nm0": 56,
+      "tumor_ref_reads_total": 57,
+      "tumor_alt_reads_with_A_mm_at_65861041": 3,
+      "tumor_alt_reads_with_A_mm_at_65861044": 2,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "nearby_indels_within_15bp": 0,
+      "neighbor_A_counts_tumor": {"65861041": 3, "65861044": 4},
+      "neighbor_A_counts_normal": {"65861040": 1, "65861041": 2, "65861044": 1},
+      "normal_depth": 63,
+      "normal_primary_alt_count": 0,
+      "normal_vaf": 0.0,
+      "strand_bias_fisher_p": 0.28798
+    }
+  }
+}

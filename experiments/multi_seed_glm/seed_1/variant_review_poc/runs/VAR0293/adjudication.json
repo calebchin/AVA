@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged at chr19:32282318 C>A; output in evidence.json. Tumor depth 85 with 10 alt (A) reads and VAF 0.1176; normal depth 61 with 0 alt reads (VAF 0.000). Step 2 - Copied the extractor as VAR0293_extra.py in my own run directory. My change: instead of only reporting minimum distance-from-nearest-read-end, I reconstructed each alt read directly via bam_access and derived BOTH left and right distances to the nearest read end (end_dist_from_left / end_dist_from_right) plus the raw read name, strand, BQ, MQ, NM, and duplicate flag; saved to extra_features.json. I also scanned a +/-60bp window in both samples with bam_access for minority (<=3 of >=20) non-consensus bases to test whether a neighboring artifact pattern (a nearby indel/misalignment island) could be seeding the A calls. Step 3 - Integration. Against REAL: (a) strand balance is perfect, 5 forward / 5 reverse, Fisher strand p = 1.0; (b) alt base qualities are strong, median 39.5, mean 37.0, minimum 22, zero alt reads below BQ 20 (ref reads median 42); (c) read-end clustering is absent - my custom view shows the variant base sits mid-read in every alt read, left distances 16-120bp and right distances 10-122bp; the nearest an alt base sits to either read end is 10bp, and only 1/10 alt reads is within 10bp of an end (none within 5bp). The crude 7/10 'within 30bp of an end' flag in the base report is an artifact of measuring only to the nearest end on ~100bp reads, not real 5' or 3' clustering; (d) mapping quality on alt reads is solid: median 60, only 2 of 10 alt reads below MQ 50 (24 and 40) and 0 MQ 0 reads - ref reads actually have the lower MQ tail (min 0); (e) alt reads come from 9 distinct fragment start positions out of 10 (frac 0.9), with 0 duplicates, 0 secondary/supplementary, and 10/10 proper pairs - this is independent-molecule support, not a duplicate stack or optical cluster; (f) mismatch burden is low per read: median NM 1.0 (the variant itself accounts for 1), only 2/10 alt reads have extra mismatches (NM 2 and 3), and 0 soft-clipped alt reads. My +/-60bp minority-base scan found no systematic artifact island - only scattered singletons at roughly one per site in BOTH tumor and normal, the profile of routine random errors, with nothing concentrated in the 10 alt-supporting reads; (g) the normal (61 reads, same local coverage/quality profile) has zero A reads at this locus, so germline het and low-level shared signal are excluded (for a 0.5-VAF het, P(0 alts in 61 reads) is astronomically small; even a 10% shared VAF would expect ~6 normal alts). For ARTIFACT: nothing convincing. Sequencing errors do reach 10/85 (expected random false rate at BQ>=22 across 85 reads is far below 1), they do not split 5/5 across strands, do not sit mid-read, and do not come from 9 distinct molecules. The only soft caveats are the single MQ 24 / BQ 32 read and the NM 3 read (2 of 10 slightly noisy molecules out of 10), plus the absolute alt count of 10 being modest - but the prompt notes absence of artifact signatures cannot rescue a tiny count; 10 reads here is adequate and every signature is clean. The 11.8% tumor VAF with 0% in normal is a textbook subclonal somatic profile. Step 4 - Verdict: real somatic SNV, p_real 0.90 (withheld below 0.95 only for the modest alt count and the two mildly noisy molecules), confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0293",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "alt reads 5 forward / 5 reverse, strand-bias Fisher p = 1.0",
+      "alt present in tumor (10/85) and completely absent in normal (0/61)",
+      "9 distinct fragment start positions among 10 alt reads; 0 duplicates",
+      "alt base quality median 39.5, min 22, zero alt reads < BQ 20",
+      "alt base sits mid-read in all 10 alt reads (min distance to either read end = 10bp)"
+    ],
+    "justification": "This reads like a clean somatic SNV in IGV. 10 of 85 tumor reads carry the A (VAF 0.118) while the matched normal is 0/61, excluding germline or shared signal. Support is on both strands (5/5, Fisher p 1.0), the alt base quality is high (median 39.5, min 22, none < 20), and mapping quality is solid (median 60; only one read at MQ 24, no MQ 0). My custom per-read view shows the variant falls mid-read in every alt read - min distance to either end is 10bp, none within 5bp - so no end clustering. Alt reads come from 9 distinct fragment starts with 0 duplicates and 0 NM inflation beyond the variant itself in 8/10 reads; my +/-60bp window scan found no neighboring artifact pattern in either sample. No duplicate stack, no misalignment signature, no normal leakage: real somatic.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt_reads": 10,
+      "tumor_vaf": 0.1176,
+      "normal_depth": 61,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20_reads": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 24.0,
+      "alt_mapq0_reads": 0,
+      "alt_min_dist_to_read_end_bp": 10,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_above1_reads": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "window_minority_mismatch_positions_tumor_60bp": 16,
+      "window_minority_mismatch_positions_normal_60bp": 17
+    }
+  }
+}

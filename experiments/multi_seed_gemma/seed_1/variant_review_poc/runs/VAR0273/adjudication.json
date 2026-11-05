@@ -1,0 +1,23 @@
+{
+  "reasoning_trace": "The candidate variant VAR0273 at chr22:23237703 (G > A) was evaluated using read-level evidence from tumor and normal samples. \n\n1. **TUMOR Evidence**:\n   - Depth: 110 reads.\n   - Alt count: 11 reads (VAF = 0.1).\n   - Strand Bias: 9 forward / 2 reverse reads. The Fisher's exact test p-value is 0.1163, which is above the typical 0.05 threshold, suggesting no strong strand bias, although the raw count is skewed.\n   - Base Quality: Median alt BQ is 42.0, minimum is 32.0. No reads have BQ < 20. This indicates high-quality base calls.\n   - Mapping Quality: All alt reads have MAPQ = 60, indicating highly confident alignment.\n   - Position in Read: 9 out of 11 alt reads (81.8%) are within 30bp of the read end. 3 out of 11 (27.3%) are within 5bp of the read end. This is a significant enrichment of the variant near the ends of the reads, which is a common characteristic of technical artifacts (e.g., sequencing errors or alignment artifacts at read edges).\n   - Mismatches (NM): Median NM is 2.0, max is 3.0. These reads have a few other mismatches, but not excessively so.\n   - Soft-clipping: No alt reads are soft-clipped.\n   - Duplication: No alt reads are duplicates; all 11 have distinct fragment starts (alt_frac_distinct_starts = 1.0).\n\n2. **NORMAL Evidence**:\n   - Depth: 73 reads.\n   - Alt count: 0 reads. The variant is completely absent in the normal sample.\n\n3. **Synthesis**:\n   - The variant is somatic (present in tumor, absent in normal).\n   - The high base quality and mapping quality argue against simple random sequencing errors.\n   - However, the strong proximity to read ends (over 80% within 30bp) is highly suspicious. While not definitive on its own, when combined with the relatively low VAF and the raw strand distribution (9 vs 2), it raises the likelihood of it being a technical artifact.\n   - However, the distinct fragment starts (all 11 unique) argue against PCR duplication artifacts.\n   - The lack of soft-clipping and high MAPQ argue against misalignment.\n\nConclusion: The primary red flag is the proximity to read ends. However, the reads are high quality, map uniquely, and come from distinct fragments. In many somatic calling pipelines, this profile (high BQ, high MAPQ, distinct starts, somatic) is considered real unless the end-bias is extreme or paired with other artifacts. But 81.8% within 30bp is quite high. \n\nWait, looking closer at the read table:\n- End dists: 5, 9, 41, 5, 33, 28, 24, 17, 12, 8, 0.\n- 10 out of 11 are <= 41bp from the end. 9 are <= 33bp.\n- One read is exactly at the end (dist=0).\n\nGiven the constraints to decide solely on read-level evidence: the combination of somaticity, high BQ, high MAPQ, and 100% distinct starts is strong. The end-bias is concerning but might be a feature of the library prep or specific locus. Without other evidence of instability or systemic error, and given the distinct starts, I lean towards 'real' but with moderate confidence due to the end-bias.",
+  "verdict_object": {
+    "variant_id": "VAR0273",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "moderate",
+    "decisive_features": [
+      "distinct_fragment_starts",
+      "high_alt_bq",
+      "high_alt_mapq",
+      "somatic_absence_in_normal"
+    ],
+    "justification": "The variant is clearly somatic and supported by 11 high-quality reads (BQ med=42, MAPQ=60) that originate from distinct DNA fragments. While there is a noticeable bias toward the ends of the reads (81.8% within 30bp), the absence of duplicates and high base quality suggests these are not simple PCR or sequencing errors.",
+    "key_features": {
+      "vaf": 0.1,
+      "alt_count": 11,
+      "strand_bias_p": 0.1163,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_frac_near_end_30": 0.818
+    }
+  }
+}

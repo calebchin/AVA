@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified for VAR0159 chr3:188956628 G>T. TUMOR: depth 76, ref 72, alt 4 (VAF 5.26%), 0 other bases, 0 del/skip. NORMAL: depth 52, ref 52, alt 0. STEP 2 - Wrote a private copy of the extractor (VAR0159_extractor.py) and two additional probe scripts in my workdir (deep_probe.py, probe_ctx.py); I changed NOTHING in the shared scripts/. The probes add, versus the stock extractor: (a) read names, read lengths, exact query position of the variant and distance from both read ends, (b) MD-tag mismatch offsets within each alt read, (c) mate reference start (to distinguish true duplicate-stack fragments from coincidental equal starts), (d) the read's own sequence context around the variant, (e) pileups at 8 flanking positions (188956624-627, 629-632) at min_base_quality=0 in tumor and normal. All evidence below comes from these probes plus the stock features. STEP 3 - Fragment identity. The 4 alt reads share 3 ref_starts (188956592 x2, 188956594, 188956619). The two reads sharing start 188956592 have read lengths 75 vs 80 and mate starts 188956817 vs 188956828, so they are distinct molecules, not a duplicate stack: effectively 4 independent fragments (0 flagged duplicates, 0 secondary/supplementary). STEP 4 - Read-position mapping. Read lengths are short (66-80 bp); the variant sits at query offset 35/35/33/8 from read start and 39/44/32/58 from read end. Only one read is within the 30 bp end window (8 bp from its start) and none within 5 bp, so the stock end-clustering signal is absent; ref reads populate all offset bins 0-160, so the alt offsets are within the ordinary coverage range. STEP 5 - Per-read quality. Alt base BQ = 32, 32, 32, 22 (3 of 4 at BQ 32, none <20); all 4 alt reads MQ 60; 0 soft-clipped; all proper pairs. STEP 6 - Mismatch context. MD tags: reads 3 and 4 have exactly 1 mismatch (the variant). Reads 1 and 2 (both ref_start 188956592) have extra mismatches at query offset 36 (chr3:188956629) and read 2 also at 39 (chr3:188956632). Flanking pileups show at 188956629 the tumor has exactly 2 non-ref T reads out of ~75, both low BQ (<=20) and both forward, and at 188956632 one low-BQ T read - these are the very same two reads. The variant is embedded in a T-rich context (read context CTTATTTTTCTT[G->T]CTTATTTATTGA). So the adjacent mismatches are low-quality misincorporations on half the alt reads, not a co-located second variant (they are absent from ~70 other reads) and no mismatch cluster appears in the normal. STEP 7 - Damage-spectrum check. other_base_count = 0 at the locus: an 8-oxoG style G>T oxidative lesion on the opposite strand would leave complementary C reads; none exist. STEP 8 - Strand. All 4 alt reads forward, 0 reverse; Fisher p = 0.149 vs the ref reads (tumor ref 42F/30R, normal ref 38F/14R); the site is already forward-skewed, so 4/4 forward is not statistically significant at n=4 (~1 in 7 by sampling). STEP 9 - Normal. 0/52 alt reads at 52x; at a 5.26% VAF only ~2.7 alt reads would be expected in the normal anyway, so absence is consistent with a genuine low-VAF somatic event and argues against a shared germline allele. STEP 10 - Integration. Support for real: 4 alt reads from 4 distinct fragments, all MQ 60, 3 of 4 at BQ 32, no end clustering within 5 bp, no soft-clips/duplicates/secondary reads, allele absent in the normal, no complementary-strand damage signature. Support for artifact: complete one-strand pattern (4/0) and a low-quality mismatch patch on 2 of the 4 alt reads at offsets 36/39 - the two reads also share a start position, so they partly overlap. With only 4 supporting reads, absent artifact signatures would themselves carry little weight; here the artifact signatures that do appear are weak (strand p=0.149, secondary mismatches all at BQ<=20). VERDICT: real (low-VAF somatic candidate), but with little headroom over artifact, so confidence low and p_real 0.6.",
+  "verdict_object": {
+    "variant_id": "VAR0159",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=4 of depth 76 (VAF 5.26%), all 4 alt reads MQ=60 and 0 alt BQ<20 (BQ 32/32/32/22)",
+      "normal: 0 alt reads out of depth 52 (VAF 0.0)",
+      "strand 4 fwd / 0 rev, Fisher p=0.149 vs ref 42F/30R (not significant at n=4)",
+      "4 independent fragments (3 ref_starts; same-start pair differ in mate start 188956817 vs 188956828), 0 dups, 0 soft-clips",
+      "variant 0/4 reads within 5bp of a read end; 2 of 4 alt reads carry extra MD mismatches at pos 188956629/188956632, all at BQ<=20"
+    ],
+    "justification": "Tumor shows 4 alt reads at 5.26% VAF on MQ60 reads with alt BQ 32/32/32/22 (none <20), 0 soft-clips, 0 duplicates and no read-end clustering (0 within 5bp). The two reads sharing ref_start 188956592 are distinct molecules (mate starts 188956817 vs 188956828). The allele is absent from the normal (0/52), and other_base_count=0 at the locus rules out a complementary-strand oxidative-damage signature. Against it: all 4 alt reads are forward (p=0.149, insignificant at n=4 given the site's 42F/30R skew) and half the alt reads carry adjacent BQ<=20 misincorporations at 188956629/188956632 in a T-rich context - an error patch, not a second variant. Net: a plausible low-VAF somatic SNV, but with only 4 supporting reads, so low confidence.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0526,
+      "tumor_other_base_count": 0,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 22.0,
+      "alt_bq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.14855,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_distinct_fragments_by_mate": 4,
+      "alt_nm_median": 1.5,
+      "alt_nm_max": 3.0,
+      "alt_reads_with_adjacent_mismatch": 2,
+      "adjacent_mismatch_max_baseq": 20,
+      "normal_depth": 52,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

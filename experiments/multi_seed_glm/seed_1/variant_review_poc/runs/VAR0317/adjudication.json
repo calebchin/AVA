@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor at chr18:44569722 G>T. TUMOR: primary depth 128, ref 126, alt exactly 2, VAF (from reads) 0.0156, strand fwd/rev 2/0 (Fisher p=0.22515, uninformative at n=2), alt BQ median 19 with one call at BQ 11 against a ref median of 42, alt MAPQ 57-60 with no MQ0, alt NM median 5.5 / max 6.0, softclip 0, 2/2 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, end distance 24-33bp from nearest read end (1/2 within the 30bp SOP 'near-end' band, 0/2 within 5bp). NORMAL: depth 74, alt 0 (VAF 0.0), all ref, no weak-quality reads.\n\nStep 2. Because 2 alt reads is very low support, I built a modified copy (VAR0317_extractor.py) to contextualize the alt reads. Changes vs the shared script: (a) background per-read NM/softclip distribution at the locus; (b) a +/-60bp window scan on a reads-derived consensus flagging every position with >=2 non-consensus reads; (c) per-alt-read mismatch offsets relative to that consensus, adjacent base qualities, and mate-span check; (d) local sequence context from the reads themselves.\n\nStep 3. Background: at the locus the 131 tumor reads have NM mean 0.427 / median 0 / max 6, and the 129 ref reads have NM mean 0.349 / median 0 / max 2; normal reads NM mean 0.247 / max 2. The two alt reads have NM 5 and 6 -- 6-15x the mean and far above the ref max of 2.\n\nStep 4. Decisive: the mismatches on both alt reads are not a single error at the variant base. Mismatch offsets relative to the consensus are [0, 1, 5, 6, 8, 57] on read K00139:...:7:1103:10612:20162 and [0, 1, 4, 5, 8, 10] on K00139:...:1:2117:8998:48555 -- i.e. 5 mismatches each clustered within 10bp downstream of the variant, and every one of them is a T substituted for G/C/A. My window scan shows the same picture at locus level: 44569723 (2 of 128 T), 44569727 (2 of 133 T), 44569730 (3 of 130 T) -- exactly the same 2-3 reads. The tumor consensus context 44569712-44569732 is ACTACTTTTTG|CTTAGCTATC: the variant (G at 44569722) sits immediately 3' of a TTTTT homopolymer at 44569717-44569721. Two independent fragments both carrying a run of 5-6 T-errors in a 10bp window abutting a homopolymer is the signature of polymerase/misalignment noise in T-rich low-complexity sequence, not a phased multi-SNV haplotype at VAF 1.6%.\n\nStep 5. Quality strand: one alt call is BQ 11 and the other 27, versus the entire locus' ref calls at BQ 42; both alt reads are forward strand only (2/0), which at n=2 supports nothing either way but does not counter the strand-bias concern. The variant base is 24-33bp from the nearest read end on both alt reads (1/2 reads inside the 30bp Barnell SOP band), where per-base error rates rise. Reads' mates start at 44569886 and 44569962 and do not span the site, so there is no independent mate confirmation of the alt allele.\n\nStep 6. Counting evidence for 'real': alt on 2 distinct fragment starts, no duplicates, MAPQ 57-60 (no mapping-quality red flag), no soft-clipping, and the allele is absent in normal at depth 74. But the normal at depth 74 with expected germline VAF 50% would need only ~37 het reads to show anything, so normal absence mainly just excludes het germline that the 1.6% tumor VAF already excludes. The features favoring 'real' are all 'absence of a signature' claims; the features present are positive artifact signatures: NM 5-6 vs background 0, a 5-mismatch T-substitution cluster within 10bp shared by both alt reads, one BQ-11 alt call, single-strand support, and homopolymer-abutting placement. Per instruction, at 2 alt reads an absence of artifact signatures cannot be positive evidence; here signatures are actually present.\n\nConclusion: artifact (sequencing/mapping error in T-rich low-complexity context), p(real)=0.07, confidence medium: the artifact signatures are strong but the sample is only two reads, MAPQ is clean, and I cannot exclude a rare real low-VAF SNV by reads alone.",
+  "verdict_object": {
+    "variant_id": "VAR0317",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt NM median 5.5/max 6 vs 129 ref reads NM mean 0.35/median 0/max 2",
+      "both alt reads carry >=5 T-substitution mismatches within offsets 0-10 bp of the variant (window: 44569723 2xT, 44569727 2xT, 44569730 3xT)",
+      "tumor alt support only 2/128 reads (VAF 0.0156), both forward strand 2/0",
+      "alt base quality median 19 with min 11 vs ref median 42; variant base 24-33bp from read end (1/2 reads within 30bp SOP band)",
+      "variant sits immediately 3' of a TTTTT homopolymer at 44569717-44569721 in context ACTACTTTTTG|CTTAGCTATC"
+    ],
+    "justification": "Tumor shows only 2 alt reads of 128 (VAF 0.0156), both forward strand, one alt call at BQ 11 (ref median 42), variant 24-33bp from read ends. Both alt reads have NM 5-6 versus a background of NM mean 0.35/median 0 (ref max 2), and their mismatches form a shared 5-error T-substitution cluster within 10bp of the variant (44569723, 44569727, 44569730 also T). The variant abuts a TTTTT homopolymer (44569717-44569721). Clean MAPQ (57-60), no duplicates, 2 distinct fragments and 0 alt in normal are consistent with rare noise, not proof of reality. T-rich misalignment/polymerase error signature dominates: artifact.",
+    "key_features": {
+      "tumor_depth": 128,
+      "tumor_alt_reads": 2,
+      "tumor_vaf_from_reads": 0.0156,
+      "normal_depth": 74,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "2/0",
+      "strand_bias_fisher_p": 0.22515,
+      "alt_baseq_median_min": "19/11",
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 58.5,
+      "alt_nm_median_max": "5.5/6.0",
+      "ref_reads_nm_mean_median_max": "0.349/0/2",
+      "alt_mismatch_offsets_vs_consensus": "[0,1,5,6,8,57] and [0,1,4,5,8,10]",
+      "alt_end_dist_min_max": "24/33",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_distinct_fragment_starts": "2/2",
+      "alt_duplicates": 0,
+      "alt_softclipped_reads": 0,
+      "upstream_homopolymer": "TTTTT at chr18:44569717-44569721",
+      "mates_span_site": false
+    }
+  }
+}

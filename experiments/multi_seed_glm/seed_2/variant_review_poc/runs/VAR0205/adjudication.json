@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Candidate VAR0205: chr7:226013 T>C (GRCh38). Extractor run 1 hit a transient network failure (BGZF read error mid-stream); a second run completed successfully. Raw features: TUMOR depth 79, ref 70, alt 9, VAF 0.1139; NORMAL depth 60, ref 58, alt 2, VAF 0.0333. On the surface the tumor pattern looks like a plausible low-VAF somatic SNV: alt on both strands (6 fwd / 3 rev, strand-bias Fisher p=0.147, not significant), alt base quality median 42 (min 22, no BQ<20), 8 of 9 alt reads from distinct fragment starts, 0 duplicates, 0 secondary/supplementary, MQ0=0.\n\nI then wrote a modified copy of the extractor (VAR0205_extractor.py -> custom_view.json) and computed: (a) REF-read baselines in a +/-50bp window; (b) per-read extra mismatches counted against a ref-read consensus of each window column; (c) full per-read detail (CIGAR, strand, read length, distance to 5'/3' ends, mate position, template length); (d) low-frequency off-target alleles in the window; (e) a reconstruction of the local reference context from the pileup consensus.\n\n1. Linked double mismatch. Of the 9 tumor alt reads, the 6 that cover offset +3 (226016) ALL also carry A there instead of the consensus C, at base qualities 37-42 (mean 42 in 4 of them); the 3 that do not show this mismatch all terminate at exactly 226015 and therefore physically cannot cover 226016. Thus 6/6 alt reads that can carry the second mismatch do carry it. In the NORMAL, one of the two alt reads (MAPQ 22, NM 3, BQ 42) carries the same paired haplotype (C at 226013 + A at 226016); its mate-independent second read ends at 226015 and cannot cover 226016. Crucially, high-BQ ref reads at 226016 show essentially no A (weighted tally ~11 units in tumor, ~10 of them from the alt reads themselves). T>C at 226013 and A>C at 226016, 3bp apart, perfectly linked on the same reads in BOTH samples, is a coherent alternate haplotype - the signature of reads misaligned from a diverged (paralogous/repeat-copy) sequence - not two independent sequencing errors, and not a single somatic SNV.\n\n2. Local sequence architecture. Reconstructing the reference context from the consensus around 226013 (226001-226025 window printed) shows a near-identical ~50bp duplicated block: GGCACC(CTC/CT)AT(GGG/TC)GCACGGCGGCTGTCCCCTGAGCCTTCTCTCATTGCGCAGAAT appears twice about 50bp apart, and the target T sits inside this locally duplicated, mismatch-prone context. Reads from one copy can misalign into the sibling copy, producing exactly the observed paired divergence and the elevated soft-clip burden (18/15/3bp soft clips on 3 of the 9 tumor alt reads) and low-MQ subgroup (MAPQ 3, 3, 12, 19 on 4 of 9 alt reads vs MAPQ 60 in 61/70 ref reads with 0 extra window mismatches).\n\n3. End clustering at a shared coordinate. 3 of 9 tumor alt reads (reads 78, 66 and 65 bp long, from distinct fragments) all terminate at exactly 226015 with identical tail sequence CTCTCACTG; the normal's clean alt read (54M, MAPQ 54, BQ 32) is the same pattern. Three independent read lengths stopping at one common coordinate is an alignment-block boundary, not a chance coincidence of quality trimming. These reads are also the ones 2bp from their 3' end, and high BQ (37-42) that close to a read end is itself atypical of a genuine polymerase signal there.\n\n4. Normal-sample presence. A matched-normal sample with 2/60 alt reads (VAF 0.0333) that share the same linked haplotype and the same boundary-truncation pattern as the tumor reads rules out a tumor-restricted somatic event. A true germline allele at this locus is excluded by the 11.4% tumor / 3.3% normal VAFs (a heterozygous allele would be near 50% in both). The tumor-vs-normal difference (9/79 vs 2/60) is modest and, at read level, not a clean discriminator between the two samples for a misalignment artifact (different library prep/run, depth, and copy content), and it is far from the profile of a fixed structural difference.\n\n5. Weighing the pro-real features. Both-strand support (6/3), distinct fragment starts (8/9), no duplicates, high alt base qualities and MQ0=0 are all features that a misalignment-driven artifact can also show - strand balance and distinct starts arise because many independent molecules from the diverged copy misalign, and BQ is assigned by the basecaller without knowledge of alignment. The features that do discriminate all point to artifact: the perfectly linked 3bp-apart double mismatch, the near-identical duplicated reference context, the two-coordinate truncation of alt reads, and the same signature in the matched normal.\n\nConclusion: chr7:226013 T>C is a mapping artifact - reads misaligned from a locally duplicated/paralogous sequence carrying a linked T>C / A>C haplotype - not a somatic SNV at this locus. Residual probability for a genuine low-VAF somatic event contributing a minority of the alt reads (e.g., the MAPQ 60/NM 1 boundary reads) is kept at 8%",
+  "verdict_object": {
+    "variant_id": "VAR0205",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "6/6 tumor alt reads that cover 226016 also carry A>C there (BQ 37-42): T>C and A>C form one 3bp-apart linked haplotype",
+      "the same linked haplotype (C at 226013 + A at 226016, BQ 42) is present in the NORMAL (1 of its 2 alt reads)",
+      "local consensus shows a duplicated ~50bp block (GGCACC...CTTCTCTCATTGCGCAGAAT twice) around the target",
+      "4/9 tumor alt reads truncate at exactly 226015 with identical tail CTCTCACTG (read lengths 78/66/65bp), the normal's clean alt read too",
+      "4/9 tumor alt reads have MAPQ 3/3/12/19 with 18/15/3bp soft clips vs 61/70 ref reads with 0 extra window mismatches"
+    ],
+    "justification": "Tumor shows 9/79 (VAF 0.114) alt reads, and the normal 2/60 (0.033) - so it is not tumor-restricted. All 6 tumor alt reads that cover 226016 carry a second high-quality mismatch (A>C, BQ 37-42) there, and a normal alt read carries the same paired haplotype: two low-frequency divergences 3bp apart perfectly co-segregating on the same molecules in both samples, with the remaining alt reads truncated at exactly 226015 (identical tails, lengths 78/66/65/54) and unable to cover that position. The reference context is a locally duplicated ~50bp repeat, and the alt read set is enriched for MAPQ 3-19 reads with 18/15/3bp soft clips versus MAPQ 60 ref reads. This is reads misaligning from a diverged repeat/paralog copy, not a somatic SNV at chr7:226013.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt": 9,
+      "tumor_vaf": 0.1139,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.14713,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_mapq_median": 27.0,
+      "alt_mapq_lt20": 4,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_softclipped_reads": 3,
+      "alt_max_softclip_bp": 18,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 0.889,
+      "alt_duplicate_reads": 0,
+      "alt_within_5bp_of_read_end": 3,
+      "tumor_alt_reads_covering_226016": 6,
+      "tumor_alt_reads_with_linked_A_at_226016": 6,
+      "tumor_ref_reads_with_A_at_226016_high_BQ": 0,
+      "normal_depth": 60,
+      "normal_alt": 2,
+      "normal_vaf": 0.0333,
+      "normal_alt_reads_with_linked_A_at_226016": 1,
+      "tumor_alt_reads_ending_at_226015": 3,
+      "tumor_alt_reads_ending_at_226023": 6,
+      "identical_tail_CTCTCACTG_reads": 3,
+      "tumor_ref_reads_0_extra_window_mismatches": 61,
+      "tumor_ref_reads_total": 70,
+      "ref_mapq_median": 60.0,
+      "dup_near_50bp_repeat_in_context": 2
+    }
+  }
+}

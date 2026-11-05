@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 0: Ran the shared extractor. Tumor chr3:127619598 G>A: 15/53 alt (VAF 0.283), strands 6F/9R (Fisher p=0.37), alt BQ median 42, alt MQ median 29 vs ref MQ median 60, 1 alt read within 5bp of end, 13/15 within 30bp of end, 12/15 distinct start positions, normal alt 3/45 (VAF 0.067). Superficially this resembles a real somatic call (balanced strand, Q42 bases, many starts), so I dug deeper rather than trust the headline stats.\n\nStep 1 (window pileup, +/-40bp, both samples): I scanned every position around the locus for sample-specific non-reference signal. All flanking positions agree perfectly between tumor and normal (the abundant A/C/T counts there are simply reference-A or reference-C/T positions). The ONLY position distinguishing the two samples is the candidate itself (tumor A=15/53, normal A=3/45). No neighboring somatic variant cluster.\n\nStep 2 (per-read haplotypes via MD tags; verified empirically that MD letters are REFERENCE bases and that my coordinate math matches the pileup consensus): All 38 tumor ref reads and 42 normal ref reads have NM=0 and MQ 40-60 - the locus maps cleanly for reference reads. Every one of the 15 tumor alt reads has NM>=1 or degraded MQ (median 29; 6/15 have MQ<20 including MQ=0 and MQ=1): no alt read is both clean and well-mapped. 11/15 alt reads carry 1-2 ADDITIONAL base divergences vs the reference, at high base quality (BQ 22-42), concentrated at a small set of fixed coordinates: 127619620 G (vs ref A), 127619657 C (vs ref T), 127619638 T (vs ref C), and 127619568 A + 127619572 G. Random sequencing error cannot recur at five identical coordinates across independent molecules at Q42; this is a coherent divergent-sequence population, not per-base noise.\n\nStep 3 (template reconstruction from mate names and insert sizes): the 15 alt reads are NOT 15 independent pieces of evidence - they are 9 distinct DNA templates (6 proper pairs + 3 singletons). Their insert sizes are 50-110bp (median 79), while every one of the 38 ref-supporting templates is 203-658bp (median 405) - the alt support comes entirely from an anomalous short-fragment population. 3 of the 9 alt templates are singleton reads whose mates map to OTHER chromosomes (chrX:366k, chr9:16.6M, chr13:80.2M; isize 0, improper pair) - canonical chimeric/promiscuous short-fragment mapping. This also explains the end-clustering: the variant falls within 30bp of the end of 13/15 alt reads simply because the templates are short.\n\nStep 4 (mate consistency): within 4 short templates the two mates DISAGREE about the divergence at 127619620 (e.g. template 3:2119:7760 shows 620:G@32 on the forward mate vs 620:A@32 ref on the reverse mate; template 7:2107 shows 620:G@22 fwd vs 620:A@37 rev); at 568/572/638/657 mates agree. So the co-mismatch pattern is partially incoherent at the molecule level - another misalignment/contamination signature, not a stable haplotype of a real tumor allele.\n\nStep 5 (matched-normal check - the decisive test): the normal is NOT negative. It contains exactly 2 molecules supporting the alt: a 92bp insert whose BOTH mates carry the divergent haplotype {127619573:A, 127619598:A, 127619657:C} (BQ 42 and 22 at 598, MQ 52/47), and a 34bp MQ=0 template whose mate maps back onto the variant position. The 657:C divergence marker recurs in the normal exactly as in the tumor, i.e. the same divergent short-fragment source population is present in both libraries (tumor ~17% of reads at the locus, normal ~5%). The 92bp-template normal read at BQ42/MQ47 is far too good to be random base error (per-base error at Q42 ~1e-4; P(2 molecules among 45 reads) is negligible), so this is real foreign/divergent DNA sharing the G>A, not tumor-specific evidence.\n\nStep 6 (integration): the only coherent reading of the data is that a population of short (50-110bp), partially chimeric DNA fragments from a sequence diverged from the reference (heterozygous at 568/572/573, 620, 638, 657 - with 657:C shared between the two libraries) lands on this locus in both tumor and normal. The candidate G>A lives entirely inside that population. It is not supported by any long, uniquely-and-cleanly-mapped template, it is present in the matched normal on real molecules with the same divergent-haplotype markers, its reads show MQ degradation, cross-chromosomal mates, and within-molecule base co-mismatch contradictions. A real somatic SNV at 28% VAF would sit on long, clean, properly paired templates and would leave the normal clean at ~0 molecules; instead the normal carries ~2 molecules of the same divergent haplotype.\n\nDecision: ARTIFACT (mapping/contamination/divergent-source read artifact, also qualifying as 'shared signal' since the normal shows it). p_real = 0.04: the residual probability I allow is for a low-level true somatic mutation hiding inside this noisy population (e.g. the single clean-but-mate-on-chr13 template), but no evidence isolates it from the artifact population. Confidence high in the artifact direction.",
+ "verdict_object": {
+  "variant_id": "VAR0098",
+  "verdict": "artifact",
+  "p_real": 0.04,
+  "confidence": "high",
+  "decisive_features": [
+   "matched normal is not negative: 2 molecules of 45 carry G>A, including both mates of a 92bp fragment that also diverges at 127619573:A and 127619657:C (BQ42, MQ52/47) - the same divergent haplotype marker seen in the tumor",
+   "all 15 tumor alt reads belong to 9 short templates (inserts 50-110bp, median 79) while all 38 ref templates are 203-658bp (median 405); variant lies within 30bp of read end for 13/15 alt reads",
+   "3 of the 9 alt templates are singletons with mates mapping to other chromosomes (chrX:366896, chr9:16630823, chr13:80268088), improper pairs; alt MQ median 29 with 6/15 below 20 (MQ 0 and 1 present) vs ref floor MQ 40 (38/38 reads NM=0)",
+   "11/15 alt reads carry extra high-BQ (32-42) mismatches concentrated at 5 fixed coordinates (127619620:G x5, 127619657:C x4, 127619638:T, 127619568:A/127619572:G) - recurrent divergence impossible as random sequencing error",
+   "within-template inconsistency: 4 pairs of mates disagree at 127619620 (e.g. FWD 620:G@32 vs REV 620:A@32) despite covering the same molecule"
+  ],
+  "justification": "IGV-style read-through rules this out as somatic. All 15 tumor alt reads sit in an anomalous population: 9 short templates (inserts 50-110bp vs median 405 for all 38 clean NM=0 ref templates), 3 singletons with mates on chrX/chr9/chr13 (improper), alt MQ median 29 with MQ 0/1 members, 13/15 variant within 30bp of a read end. 11/15 alt reads add extra Q32-42 mismatches at five recurring coordinates (620:G, 657:C, 638:T, 568:A/572:G) - divergent-source DNA, not per-base error - and the 657:C marker recurs on the normal's 2 alt molecules (92bp template, both mates, BQ42/MQ47-52; plus a 34bp MQ0 template). Identical divergent signal in the matched normal, mates disagreeing at 620, no long clean proper-pair template: artifact, p_real 0.04.",
+  "key_features": {
+   "tumor_depth": 53,
+   "tumor_alt_reads": 15,
+   "tumor_alt_templates": 9,
+   "tumor_vaf": 0.283,
+   "tumor_alt_strand_f_r": "6/9",
+   "tumor_strand_bias_fisher_p": 0.372,
+   "tumor_alt_bq_median": 42,
+   "tumor_alt_baseq_lt20": 0,
+   "tumor_alt_mapq_median": 29,
+   "tumor_alt_mapq_lt20": 6,
+   "tumor_alt_mapq0": 1,
+   "tumor_ref_mapq_median": 60,
+   "tumor_ref_mapq_min": 40,
+   "tumor_ref_reads_with_nm0": 38,
+   "tumor_alt_reads_with_nm0": 0,
+   "tumor_alt_within_30bp_of_read_end": 13,
+   "tumor_alt_template_insert_sizes_bp": [50, 67, 74, 79, 82, 82, 110],
+   "tumor_ref_template_insert_size_min_median_max": [203, 405, 658],
+   "tumor_alt_singletons_mates_on_other_chroms": 3,
+   "tumor_alt_reads_with_extra_fixed_coordinate_mismatches": 11,
+   "tumor_divergent_coords": "127619620:G, 127619638:T, 127619657:C, 127619568:A, 127619572:G",
+   "tumor_mate_pairs_disagreeing_at_127619620": 4,
+   "normal_depth": 45,
+   "normal_alt_reads": 3,
+   "normal_alt_molecules": 2,
+   "normal_vaf": 0.067,
+   "normal_alt_template1": "92bp, both mates {127619573:A, 598:A, 657:C}, BQ42/22, MQ52/47",
+   "normal_alt_template2": "34bp, MQ0, mate at the variant position",
+   "shared_divergent_coordinate": "127619657:C (both samples)",
+   "normal_reads_divergent_at_127619674_mq60": 3,
+   "tumor_window_positions_uniquely_differing": "only 127619598"
+  }
+ }
+}

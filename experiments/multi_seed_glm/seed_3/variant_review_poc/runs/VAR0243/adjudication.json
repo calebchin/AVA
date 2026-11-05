@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr20:40726689 C>T, GRCh38, matched tumor/normal WGS.\n\nSTEP 1 - Extractor pileup. Tumor: depth 99, ref 95, alt 4 (read-VAF 4.0%). Normal: depth 57, ref 56, alt 1 (Q11). That is a ~4% VAF with only 4 supporting reads in the tumor and 1 in the normal, so total alt evidence is small and I weight any single signal lightly.\n\nSTEP 2 - Generic artifact screen on the extractor output. Tumor alt reads: all 4 on the forward strand, 0 on reverse (strand-bias Fisher p=0.14 against ref 54F/41R - one-sided but not decisive with n=4). Alt MQ uniformly 60, no MQ0, no duplicates, no secondary/supplementary, 0 soft-clipped, 4 distinct fragment starts. So no mapping or duplicate-stack artifact. But end proximity is extreme: extractor reports 3/4 alt reads within 5 bp of a read end and 4/4 within 30 bp. Alt base qualities are poor relative to ref (alt mean 25.5 / min 11 vs ref mean 38.8 / median 42), and 1 of 4 alt reads is Q11.\n\nSTEP 3 - Custom per-read audit (my copy VAR0243_extra.py, using bam_access open_tumor/open_normal). What I changed/added: instead of generic 'distance to near end', I computed which terminus (5-prime left vs 3-prime right) each alt T call sits on, how far from each end, the 13bp local read context around the call, per-read NM and clipping. Result for the 4 tumor alt reads: three of the four have the T as the LITERAL FINAL BASE of the read (3-prime distance = 1, context around the call reads TTTTTTTT because the read terminates there) at Q37/Q32/Q11 with NM=1, i.e. the only mismatch on those reads is the artifact base itself. The fourth alt read (start 40726677, Q22, NM=4) has the call 11 bases from its 5-prime end embedded in a 13-base T homopolymer. Reference context reconstructed from ref reads is TTTTTTCTAATTT: the reference C is a single C buried in a T-rich run.\n\nSTEP 4 - Interpretation. A real somatic SNV present at 4% in the tumor should appear scattered along read interiors on both strands; here 100% of alt support comes from read termini (3/4 at the exact last base) inside T-rich sequence, one supporting read is itself low-Q with no other supporting mismatch, and the same terminal-base C>T noise read (Q11, NM=2, final base) appears in the NORMAL at the same homopolymer context. This is the signature of terminal-base / context-driven calling error at a T-rich locus, not of a subclonal variant: mapping qualities and absence of duplicates do not rescue it because the error is sequencing, not mapping.\n\nSTEP 5 - Verdict. ARTIFACT. p_real small but not zero (only 4 alt reads; residual chance a tiny real subclone is hiding among terminal errors): 0.05. Confidence medium because the alt count is small, though every derived feature points the same way.",
+  "verdict_object": {
+    "variant_id": "VAR0243",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=4 reads, ALL 4 within 30bp of a read end, 3 of 4 within 5bp (extractor alt_frac_near_end=0.75)",
+      "custom audit: 3/4 tumor alt reads carry the T as the literal FINAL base of the read (3-prime dist=1)",
+      "tumor alt strands = 4 fwd / 0 rev (Fisher p=0.14)",
+      "tumor alt base Q mean 25.5 / min 11 vs ref Q mean 38.8; alt-read NM median 1, max 4",
+      "normal also shows a Q11 terminal-base alt read (context TGTTTTTT, same error mode)"
+    ],
+    "justification": "Tumor depth 99 with alt=4 (VAF ~4%), normal depth 57 with alt=1. All 4 tumor alt reads are forward-strand (0 rev, Fisher p=0.14) and terminally located: my custom audit shows 3 of 4 have the T at the literal last base of the read (3-prime distance 1, contexts TTTTTTTT) at Q37/Q32/Q11 with NM=1, and the fourth sits 11bp from its 5-prime end inside a 13x T homopolymer at Q22 with NM=4. Reference context is TTTTTTCTAATTT, a lone C in a T-rich run. The normal shows the identical terminal-base C>T error at Q11. This is read-end/context calling error in T-rich sequence, not a real 4% somatic SNV; clean MQ=60 and 4 distinct starts do not overcome the terminal-base pattern.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_from_reads": 0.0404,
+      "normal_depth": 57,
+      "normal_alt_reads": 1,
+      "normal_alt_baseq": 11,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_strand_bias_fisher_p": 0.13961,
+      "tumor_alt_baseq_mean_min": "25.5/11.0",
+      "tumor_ref_baseq_mean": 38.811,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.75,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_terminal_base_reads": 3,
+      "tumor_alt_nm_median_max": "1.0/4.0",
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_distinct_starts": 4,
+      "reference_context": "TTTTTTCTAATTT",
+      "tumor_alt_contexts": "TTTTTTTT x3 (terminal), TTTTTTTTTTTTT (5-prime, NM=4)",
+      "normal_alt_terminal_base": true,
+      "normal_alt_nm": 2
+    }
+  }
+}

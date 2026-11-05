@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1: run the shared extractor on chr12:65861040 T>A; it reports TUMOR depth=60 ref=56 alt=4 (VAF 0.067) and NORMAL depth=63 ref=63 alt=0. Alt allele is absent from the normal, so the germline/shared explanation is out; the question is true low-VAF somatic vs tumor-only sequencing artifact.\nStep 2: strand check. All 4 tumor alt reads are reverse-strand (0 fwd / 4 rev), but the pileup is 59% reverse among ref reads (33/56), so P(4/4 reverse by chance)=0.589^4~0.12; Fisher p=0.288. Strand 'bias' here is not significant - a weak, non-decisive signal.\nStep 3: quality of the base call. Alt BQ median 24.5, min 11, mean 24.25 versus ref BQ median 42 (mean 38.96); 1 of 4 alt bases has BQ 11, i.e. below the usual confidence floor. One of only 4 supporting bases is effectively noise. Ref reads at this same locus call at BQ 42, so the difference is specific to the alt reads.\nStep 4: alignment cleanliness. MAPQ is uniformly 60 and there are no soft clips, no MQ0 reads, no secondary/supplementary alignments - so this is not a mapping artifact. But NM tells a different story: my copied/extended extractor (VAR0123_extra.py, which adds the ref-read NM baseline, alt-read query positions/lengths, and start-span; no changes to data access) shows tumor ref reads have NM median 0.0, mean 0.036, max 2, with 0% of ref reads at NM>=3, while the 4 alt reads have NM 1, 2, 3, 4 (median 3). NM counts the variant base itself, so 3 of the 4 alt reads carry at least one additional error on top of the candidate base, against a ref baseline of essentially zero errors. That clustered-nonspecific-mismatch pattern is the signature of damage/systematic sequencing error.\nStep 5: read placement. No alt base sits within 5 bp of a read end (end-dist 12-33), which is mildly reassuring, but 3 of 4 sit within 30 bp of an end (SOP threshold 0.75), i.e. toward the lower-accuracy ends of their reads: qpos 12/55, 27/53, 29/53.\nStep 6: fragments. 4 distinct fragment starts (no duplicate stack, 1 dup among reads), so this is not one molecule amplified. But 4 independent molecules each ALSO carrying extra mismatches is precisely the pattern of a systematic sequence-context error.\nStep 7: integration. The only unambiguously favorable features are absence in the normal, high MAPQ, and multiple distinct fragments. With only 4 alt reads, absence of artifact signatures could not be called positive evidence anyway (template warning), and here the positive artifact signatures ARE present: uniformly degraded alt BQ (median 24.5 vs 42, one BQ 11), excess mismatches on alt reads relative to a near-zero-error ref baseline, and 3/4 alleles near read ends. All 4 supports being reverse strand is consistent with chance but leaves zero forward confirmation at a VAF of 0.067. I judge this a technical artifact; p_real 0.15, confidence medium (so few alt reads and a normal with zero alt that neither confirms nor refutes).",
+  "verdict_object": {
+    "variant_id": "VAR0123",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt NM 1-4 (median 3) vs ref NM median 0, max 2 (0% of ref reads NM>=3)",
+      "alt BQ median 24.5, min 11 vs ref BQ median 42",
+      "3 of 4 alt bases within 30 bp of read end (end-dist 12-33)",
+      "tumor alt 4/60 (VAF 0.067), normal alt 0/63",
+      "all 4 alt reads reverse strand (Fisher p=0.288; 33/56 ref reads reverse)"
+    ],
+    "justification": "Four tumor alt reads, none in the normal (0/63). MAPQ is fine (all 60, no soft clips, no MQ0), and 4 distinct fragment starts exclude a duplicate stack. But the alt reads are visibly dirtier than their neighbors: alt NM median 3 (range 1-4) while ref reads at this exact locus have NM median 0, mean 0.036, max 2 - so 3 of 4 alt reads carry extra errors beyond the candidate base, a clustered-mismatch signature of damage or systematic sequence error. Alt base quality is degraded (median 24.5 vs ref 42; one base at BQ 11) and 3 of 4 alt alleles fall within 30 bp of a read end (end-dist 12-33; 0/4 within 5 bp). All 4 supports are reverse strand, though not significantly (p=0.288) given the 59%-reverse pileup. With only 4 reads and every alt read showing artifact signs, I call this a sequencing artifact.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 56,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0667,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 33,
+      "strand_bias_fisher_p": 0.28798,
+      "alt_baseq_median": 24.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.036,
+      "ref_nm_max": 2,
+      "ref_frac_nm_ge3": 0.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30": 0.75,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "derived_alt_qpos_qlen": [[12, 55], [27, 53], [29, 53], [37, 71]]
+    }
+  }
+}

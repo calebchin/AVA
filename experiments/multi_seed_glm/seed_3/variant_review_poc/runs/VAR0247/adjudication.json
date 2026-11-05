@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor into evidence.json. Tumor: depth 66 primary, ref 62 / alt T 4, read-derived VAF 0.0606, no other bases, no del/skip. Normal: depth 37, ref 37, alt 0 (VAF 0). STEP 2 - Strand support. Tumor ref reads are balanced (32 fwd / 30 rev) but ALL 4 alt reads are forward strand, 0 reverse; Fisher p on the alt-vs-ref strand table is 0.120 - nominally non-significant, but with only 4 alt reads the table is 4/4 forward, and every alt read is also the read2 end of its fragment (mate reverse), so nothing on the opposite read/strand confirms the base. STEP 3 - Base and mapping quality. Alt BQ median 29.5 (min 11, max 42) vs ref median 42 (mean 35.9); one alt read has BQ 11, i.e. clearly unreliable (alt_baseq_lt20 = 1 of 4). Mapping quality is fine: all alt and ref reads MQ 60, MQ0 = 0. STEP 4 - Read-position and alignment-burden checks (extractor + my custom copy). extractor: 0 of 4 alt reads within 5 bp of a read end, but ALL 4 fall within the terminal 30 bp window (end distances 14-28 bp; frac_near_end_30 = 1.0) - all support sits in the outer quarter of the reads, mildly end-tilted. No soft-clipping, no duplicates, no secondary/supplementary, 4 distinct fragment starts (no duplicate stack). STEP 5 - mismatch burden, the decisive custom feature. I copied the extractor as VAR0247_extra.py and computed the ref-read NM baseline and full alt read geometry by walking the alignments directly with bam_access (changes: per-read NM distribution over ref reads, left/right end distances with raw read lengths, read1/read2 and mate flags, and +-2 bp flanking pileup; one indexing fix - get_reference_positions(full_length=True) is per-query-base, so I locate the query index whose ref position equals 99883204-1). Result: tumor ref reads NM median 0, mean 0.39, max 4 (44/50 reads NM <= 1); normal ref reads NM median 0, mean 0.41. The 4 alt reads have NM 3, 3, 5, 4 (median 3.5) - every alt read carries 8-13x the background mismatch load, the classic signature of reads that are not native to this locus (mappability/bleed-through error stack) rather than a clean heterozygote-like support set. Flanking context is internally consistent (T at -2/-1, A at +1, G at +2 with a couple of stray T/A scattered in both tumor and normal), so no adjacent multi-base error cluster; all 4 alt reads are proper pairs. STEP 6 - Normal. 0/37 alt alleles in the matched normal. STEP 7 - Integration. Support for real: 4 independent fragment starts, no MQ0, no soft-clip, no duplicate stack, absent in normal (37x). Support for artifact: the alt read set is internally degraded in multiple independent ways - universal 3-5 NM vs background 0.39, 4/4 single-strand-forward at the read2 end only, 1 of 4 bases at BQ 11, median alt BQ 29.5 vs ref 42, and 4/4 alt bases within the terminal 30 bp of the read. Per the template, at only 4 alt reads absence of artifact signatures would not prove real - but here the artifact signatures ARE present, on nearly every axis, so the burden of evidence flips the other way. The small 4/66 VAF (0.0606) is not itself decisive, but it cannot rescue a support set that is strand-restricted, terminal-biased, low-quality in one read and uniformly high-mismatch. STEP 8 - Verdict: technical artifact. p_real 0.18, medium confidence (only 4 reads; a subclonal real variant mis-supporting itself is formally possible).",
+  "verdict_object": {
+    "variant_id": "VAR0247",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor ref-read NM median 0 (mean 0.39) vs alt-read NM 3/3/5/4",
+      "alt strand table 4 fwd / 0 rev (all 4 alt reads are read2); ref balanced 32/30",
+      "1 of 4 alt bases at BQ 11; alt BQ median 29.5 vs ref median 42",
+      "4/4 alt reads within 30 bp of a read end (end distances 14-28 bp)",
+      "tumor 4/66 alt (VAF 0.0606); normal 0/37"
+    ],
+    "justification": "IGV-read: the T-supporting reads are a degraded stack. All 4 alt reads sit on one strand (forward, read2 only; ref reads balanced 32F/30R) and all fall in the terminal 30 bp of the read (end distances 14-28 bp, one at BQ 11). Every alt read carries 3-5 mismatches while the tumor ref-read background is NM median 0 (mean 0.39, max 4) - the alt reads look like non-native, mis-scoring reads. Mitigants (4 distinct fragment starts, MQ 60, no soft-clip, 0/37 in normal) are the minimum a 4-read pileup shows; but the alt set is uniformly low-integrity, so I call artifact. p_real 0.18, medium confidence given only 4 alt reads.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0606,
+      "normal_depth": 37,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 32,
+      "ref_strand_rev": 30,
+      "strand_bias_fisher_p": 0.11976,
+      "alt_baseq_median": 29.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_near_end_5bp": 0,
+      "alt_near_end_30bp": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 5.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.39,
+      "ref_nm_max": 4,
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_all_read2": true,
+      "custom_script_changes": "VAR0247_extra.py derives per-read NM baseline over ref reads, alt left/right end distances with raw read lengths, read1/read2 and mate flags, and +-2 bp flanking pileup, via bam_access; fixed query-index lookup for get_reference_positions(full_length=True)"
+    }
+  }
+}

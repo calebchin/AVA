@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor at chr8:2919712 C>T. Tumor: primary depth 36, ref 34, alt 2 (VAF 5.6%), other bases 0. Normal: depth 37, ref 37, alt 0 (VAF 0%). The allele is absent from the matched normal, which rules out germline/shared signal, but with only 37x the sensitivity to a 5% normal allele is limited, so this is supportive, not decisive.\nStep 2: alt support count is exactly 2 reads. Per the review guidance, at this count a lack of artifact signatures is not positive evidence, so I inspected both alt reads individually.\nStep 3: strand. Both alt reads are forward strand (2 forward / 0 reverse) while ref reads are 10F/24R; Fisher strand-bias p = 0.105. With n=2 the test lacks power, but a true 5.6%-VAF clonally heterogeneous SNV would very often show at least one reverse-strand read; total forward-only support matches the artifact pattern.\nStep 4: base quality. Alt BQ median 19 (read 1: BQ 11, read 2: BQ 27), vs ref median 42. One of two alt bases is at the error floor (Q11); among ref bases median 42, the tumor error rate at this locus should be far below 1/36, yet the only two non-ref observations are Q11 and Q27.\nStep 5: placement and alignment. Both alt reads place the variant base within 30 bp of a read end (17 bp from the 3' end; 23 bp from the 5' end): alt_frac_near_end_30 = 1.0, neither within 5 bp. Read 1 carries a 6 bp 5' soft-clip and NM=2; read 2 has NM=3. Alt NM median 2.5 vs ref median ~0-1 typical for a clean 55 bp read; both alt reads are multi-mismatch, i.e. locally noisy alignments.\nStep 6: mapping and duplicates. Alt MAPQ 53 and 60 (no MQ0), both proper pairs, 2 distinct fragment starts out of 2, 0 duplicates, 0 secondary/supplementary. So it is not a duplicate stack and not an MQ0 mis-mapping artifact, but these features only exclude specific artifact classes.\nStep 7: custom probe (VAR0179_extractor.py, my copy of the extractor: I re-derived counts from the BAM with bam_access and pulled full records of the two alt reads, plus read lengths 54/55, fraction into read 0.667/0.418, soft-clip left 6/0, NM 2/3; my 'mismatches_in_window' field records read bases in a +/-60 bp window, not true mismatches, so I relied on NM tags instead). Confirms tumor C=38/T=2 (42 primary reads, 4 duplicates), normal C=38, 0 alt.\nStep 8: integration. Against calling it real: only 2 supporting reads, both forward strand against a 10F/24R ref strand distribution, one read with BQ 11 (error floor) and a 6 bp soft-clip, both reads multi-mismatch (NM 2-3) and both with the variant base near a read end. The two cleanest possible pieces of evidence (distinct fragment starts, decent MAPQ, absent in normal) are all explicable for 2 noisy reads by chance, and they are exactly what one expects from random sequencing errors in a 36x sample: ~36 reads x per-end C>T error rate easily yields 2 isolated errors, and errors are strand- and end-enriched. Against calling it artifact: nothing stronger than the above; no duplicate stack, no MQ0.\nConclusion: the alt signal consists of 2 forward-strand reads, one at BQ 11 and soft-clipped, both multi-mismatch and end-proximal, in a region where ref reads show median BQ 42. This is a low-level sequencing-error pattern, not evidence of a real somatic SNV. Verdict: artifact, p_real = 0.15, confidence low (very low alt count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0179",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt_count = 2 / depth 36 (VAF 5.6%), normal alt = 0 / 37",
+      "both alt reads forward strand (2F/0R) vs ref 10F/24R, Fisher p=0.105",
+      "1 of 2 alt bases at BQ 11 (alt median BQ 19 vs ref median 42)",
+      "both alt reads within 30 bp of a read end (dist 17 and 23); alt_frac_near_end_30 = 1.0",
+      "alt NM median 2.5 (NM 2 and 3), one read with 6 bp soft-clip"
+    ],
+    "justification": "Tumor shows only 2 alt reads in 36 (VAF 5.6%); normal has 0/37. Both alt reads are forward strand (2F/0R vs ref 10F/24R, Fisher p=0.105). One alt base sits at the error floor (BQ 11; alt median 19 vs ref median 42) and that read carries a 6 bp 5' soft-clip. Both variant bases fall near read ends (17 and 23 bp; frac_near_end_30 = 1.0) and both reads are multi-mismatch (NM 2 and 3). Clean MAPQ (53/60), two distinct fragment starts, and no duplicates only show it is not a duplicate/MQ0 artifact. A 36x pileup of Q42 ref bases easily produces 2 strand- and end-biased C>T errors, so I judge this artifact.",
+    "key_features": {
+      "tumor_depth": 36,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0556,
+      "normal_depth": 37,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 10,
+      "ref_strand_rev": 24,
+      "strand_bias_fisher_p": 0.10476,
+      "alt_baseq_median": 19.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 56.5,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 17,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_softclipped_reads": 1,
+      "alt_max_softclip_bp": 6,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

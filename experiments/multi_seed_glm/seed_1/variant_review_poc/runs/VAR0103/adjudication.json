@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr4:66898924 G>A, producing evidence.json in my folder. Tumor: depth 52, ref 50, alt 2, read VAF 0.0385. Normal: depth 43, ref 43, alt 0.\nStep 2: Examined the tumor alt-read table. The 2 alt reads have base quality 42 and 37 (median 39.5) and mapping quality 60 and 52 (median 56); zero MQ0/low-MQ. One read is forward (flag 99), one reverse (flag 147), so strand-bias Fisher p = 1.0 — no strand bias at all.\nStep 3: Checked end placement: alt bases sit 16 bp and 17 bp from their read ends — within the 30 bp 'near end' window but NOT within 5 bp of an end (alt_within_5bp_of_end = 0). Position-in-read is therefore mildly unbalanced-toward-the-close-of-read but not the classic short-distance end clustering that produces low-BQ terminal artifacts; the observed base qualities (37-42) are consistent with interior quality.\nStep 4: Checked misalignment burden: NM on both alt reads is exactly 1 (the alt base itself; nm_minus_alt = 0), soft-clips 0. No evidence the reads are misaligned into this locus; the single-mismatch signature is exactly what a true SNV read looks like.\nStep 5: Checked fragment support: the two alt reads have different read names (K00139:...:7:2120:13220:33928 and K00139:...:1:1114:17270:31203), different lanes/tiles, different mates (one read1, one read2), distinct fragment starts 66898855 and 66898885, 0 duplicates, 0 secondary/supplementary, both proper pairs, mates at 66898820 and 66899254. They are two independent molecules, not a duplicate or read-pair double-count. I confirmed this with a custom script (VAR0103_extra.py) using the bam_access helper directly over the alignments; I did not modify the shared extractor.\nStep 6: Normal sample: 0 alt reads in 43 (ref BQ median 42, MQ median 60 — the normal pileup itself is high quality and would have detected a germline or shared signal). A germline het would show ~21 alt reads here, so germline is decisively excluded; the germline-absence bound is 1 het-fragment-scale signal absent.\nStep 7: Weigh as an IGV reviewer. Against artifact: both strands, two independent fragments from different flowcell lanes, Q37+ bases, MQ 52-60, zero soft-clips, NM=1, no end clustering within 5 bp, absent in the normal. The classic artifact signatures (strand bias, low BQ/MQ, terminal clustering, duplicate stack, normal presence) are all absent. For artifact: only 2 alt molecules — statistically tiny support; the read positions sit 16-17 bp from read ends (both inside the 30 bp window), which is the single slightly worrying feature. Per the instruction that low alt counts get discounted, I do not treat the clean look as fully self-confirming: a systematic context error can hit a few independent molecules, and 2/52 (3.8%) cannot be distinguished from low-level noise by VAF alone.\nStep 8: Integration. The two supporting molecules are independent (different lane, different mate, opposite strand) and each is individually high-confidence (Q37+ at the alt base, MQ 52-60, no other mismatches). Random per-base error at Q37 is <2e-4, so two coincident independent errors at the same base, both in high-quality interiors, is very unlikely; the residual risk is a systematic context artifact, which the opposite-strand/different-lane agreement makes less likely. Normal excludes germline. Conclusion: real somatic SNV at low tumor purity/low VAF, but with only 2 supporting molecules the call cannot be high confidence. Verdict: real, p_real ~0.6, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0103",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "2 tumor alt reads on opposite strands (1 fwd/1 rev, strand-bias Fisher p=1.0) from 2 distinct fragment starts, 0 duplicates",
+      "alt base quality median 39.5 (min 37); 0 alt bases with BQ<20",
+      "alt mapping quality median 56 (60 and 52); 0 MQ0, 0 MQ<20",
+      "0 normal alt reads vs 0/43 depth",
+      "alt reads 16 bp and 17 bp from read ends (0 within 5 bp of end); NM=1 on both, softclip=0"
+    ],
+    "justification": "Two tumor alt molecules out of 52 (VAF 0.0385) support A on both strands (Fisher p=1.0), from two distinct fragments on different lanes/tiles (one read1, one read2), not a duplicate or pair double-count. Alt base qualities are 42 and 37 and mapping qualities 60 and 52 (no MQ0), each read has exactly 1 mismatch (the alt itself) and 0 soft-clips, and neither base is within 5 bp of a read end. Classic artifact signatures are all absent. The normal has 0 alt reads in 43, excluding germline. With only 2 supporting molecules, absence of artifact signs is not fully positive evidence, so p_real is moderate and confidence low, but independent, high-quality, both-strand support favors a real low-VAF somatic SNV over a technical artifact.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0385,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 56.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist_min": 16,
+      "tumor_alt_end_dist_max": 17,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_minus_alt_max": 0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_same_qname_or_pair": false,
+      "normal_depth": 43,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

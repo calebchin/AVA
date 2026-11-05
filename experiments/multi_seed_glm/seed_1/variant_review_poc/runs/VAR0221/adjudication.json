@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged to produce the base pileup report for chr2:169936373 T>G. Tumor depth 97, ref 87, alt 10 (VAF 0.103); normal depth 74, alt 0 (VAF 0.0).\n\nStep 2: Checked the artifact signatures in the tumor's 10 alt reads. Base quality: median 42, min 32, none below 20 -- the alt bases are as confidently called as the ref bases (ref median 42, min 27). Mapping quality: all 10 alt reads are MAPQ 60, zero at MAPQ<20, so this is not a mappable-elsewhere or repeat artifact. Strand: 2 forward / 8 reverse, Fisher p=0.309 -- only a mild skew, not the strong bias that flags an artifact, and alt support exists on both strands. Read position: extractor said 3/10 alt bases within 5 bp of an end.\n\nStep 3: I copied the extractor to VAR0221_extractor.py and wrote a separate per-read context script (extras.py, python -I) to resolve three questions the base report could not answer: (a) are the near-end alt bases clustered at ONE end (classic end-repair artifact) or scattered? (b) is the alt base adjacent to a CIGAR junction or accompany extra mismatches (misalignment signature)? (c) are the alt reads a duplicate/overlapping-fragment stack, or independent molecules? Results: distances from the read start are [0,3,15,19,43,43,56,57,91,101] and from the read end [2,42,49,50,66,89,90,99,103,105] -- the three 'near-end' reads sit at three different places (start_dist 0, start_dist 3, end_dist 2), not one end motif. All 10 alt reads are pure match CIGARs (no indels/soft clips within 10 bp of the locus) and zero alt reads carry an extra mismatch within +/-10 bp of the locus (ref side also 0/90). The observed NM of 1-2 per read therefore comes from mismatches far away along the read -- normal for WGS reads, not a local misalignment. Fragment support: 9 distinct fragment starts among 10 alt reads spanning 101 bp of start positions (start histogram: nine starts, one start seen twice), 0 duplicates, 0 secondary/supplementary, 10/10 proper pairs. This is independent molecular support, not a PCR-duplicate stack.\n\nStep 4: Normal. 0/74 reads carry G. At ~10% tumor VAF and 74x normal depth, a shared germline heterozygote would show ~35-37 alt reads; even a sequencing-error-level presence would likely show 1-2. Zero, with normal ref BQ/MQ distributions healthy (median BQ 42, median MAPQ 60), makes germline effectively excluded.\n\nStep 5: The VAF pattern itself fits a real subclonal/heterozygous somatic SNV: 10 of 97 reads, cleanly present on both strands, from independent fragments, in the tumor only. The only caveats are the modest strand skew (8:2, ns) and one alt read starting exactly at the locus (start_dist 0, BQ 37) plus one at end_dist 2 (BQ 32); but with 10 independent fragments, MAPQ 60 throughout, BQ>=32, no local context misalignment, and zero normal support, these are far below the level that would overturn the read-level case. p_real ~0.92, high confidence.\n\nStep 6: Wrote the merged evidence record (extractor output + derived_features from extras.py) to evidence.json and this trace + verdict to adjudication.json.",
+  "verdict_object": {
+    "variant_id": "VAR0221",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "normal: 0/74 alt reads, VAF 0.0",
+      "tumor alt 10/97 (VAF 0.103) on both strands, strand-bias Fisher p=0.31",
+      "all 10 alt reads MAPQ 60, MAPQ0=0, MAPQ<20=0",
+      "alt base quality median 42, min 32, none below BQ20",
+      "9 distinct fragment starts among 10 alt reads, 0 duplicates, span 101 bp"
+    ],
+    "justification": "Tumor shows 10/97 alt (VAF 0.103) with the G on both strands (2 fwd/8 rev, Fisher p=0.31), alt BQ median 42 / min 32 with none below 20, and MAPQ 60 on every alt read (0 at low MQ). Per-read context I derived myself: 9 distinct fragment starts among 10 alt reads spanning 101 bp, 0 duplicates or secondary reads, all pure-match CIGARs, and zero extra mismatches within 10 bp of the locus on alt reads, so the mild NM 1-2 is distant background, not local misalignment. The 3 'near-end' alt bases sit at three different ends/positions, not one end-motif. Normal is 0/74 with healthy BQ/MQ, excluding germline. All artifact signatures fail; this reads as a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 97,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.1031,
+      "normal_depth": 74,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/8",
+      "strand_bias_fisher_p": 0.30919,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.5,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_frac_near_end_5bp": 0.3,
+      "alt_frac_near_end_30bp": 0.5,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 0.9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "derived_alt_reads_with_extra_mismatch_within_10bp": 0,
+      "derived_ref_reads_with_extra_mismatch_within_10bp": 0,
+      "derived_alt_start_dist_list": "0,3,15,19,43,43,56,57,91,101",
+      "derived_alt_end_dist_list": "2,42,49,50,66,89,90,99,103,105",
+      "derived_alt_start_span_bp": 101
+    }
+  }
+}

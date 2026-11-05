@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor at chr10:129752541 C>T. Tumor depth 90 with 5 ALT reads (VAF 5.6%); normal depth 60 with 1 ALT read (1.7%). Top-line alt metrics look benign: alt BQ median 32 (min 27), MAPQ median 60, 0 reads within 5bp of an end, 0 soft-clips, 5/5 distinct fragment starts, 0 duplicates/secondary/supplementary. Fisher strand-bias p=0.057 (5/0 fwd/rev) is only borderline on its own. Step 2: copied the extractor and wrote my own script (VAR0033_extra.py) for features the extractor lacks. Because the BAMs carry no attached reference fasta, I built a per-position pileup consensus in a +/-30bp window over primary nonduplicate covering reads as a pseudo-reference (ref NM distribution confirmed consensus~reference: 80/85 tumor ref reads have NM=0, 58/59 in normal). Step 3: enumerated every mismatch each ALT read carries in the window. Tumor alt reads: NM = 4,3,6,4,3 against a REF-read NM distribution of {0: 80, 1: 5}. Each alt read carries its ALT call PLUS additional C>T conversions: reads 1/3/5 share the ADJACENT pair C>T@-7 and C>T@-6; reads 3/4 share the adjacent pair C>T@+3 and C>T@+4; read 2 has C>T@+4 and A>T@+17; read 1 also has T>G@+10. A true low-VAF point-mutation haplotype cannot carry several additional nearby C>T changes on the same molecules; adjacent cytosine-to-thymine conversions are the canonical single-strand cytosine-deamination/damage (e.g. FFPE) signature. Step 4: checked strand/read-member structure. All 5 tumor alt reads map '+' and are read2 of their fragment with reverse mates (mates 250-500bp away at distinct positions), i.e. one physical strand of the library; zero reverse-strand support. Step 5: checked the normal's alt read: forward strand, NM=3, and it repeats the SAME adjacent C>T@-7/-6 doublet - a second sample shows the same damage signature, arguing against a rare shared germline allele and for a sequence/damage-context artifact. Step 6: negative features like clean BQ/MQ and distinct starts do not rescue this: at only 5 alt reads their absence is expected even for artifacts, while the shared mismatch ladder, 5/0 strand confinement, all-R2-forward layout and NM inflation are positive artifact evidence. Verdict: technical artifact (single-strand cytosine-deamination/misalignment at a damage-prone context), not a real somatic SNV. p_real = 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0033",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor REF-read NM distribution {0:80,1:5} vs tumor ALT-read NM {4,3,6,4,3}",
+      "adjacent C>T@-7/-6 doublet shared by 3/5 tumor alt reads and by the single normal alt read",
+      "adjacent C>T@+3/+4 doublet shared by 2/5 tumor alt reads (same-molecule damage ladder)",
+      "alt strand 5/0 fwd/rev; all 5 tumor alt reads are R2 mapping forward (one library strand)",
+      "normal also has the T (1/60 reads, 1.7%) with the same signature; tumor alt 5/5 within 30bp of read end"
+    ],
+    "justification": "Tumor shows 5/90 (5.6%) T reads, all forward, all R2-forward-mapping, with normal alt 1/60 (1.7%). BQ (median 32), MAPQ (median 60), distinct starts (5/5) and 0 soft-clips look clean, but my consensus-based read walk shows these same molecules each carry extra C>T changes: NM 4,3,6,4,3 vs ref-read NM 0 in 80/85 reads, with three alt reads sharing the adjacent C>T@-7/-6 pair and two sharing C>T@+3/+4. The normal's lone alt read repeats the C>T@-7/-6 doublet (NM 3). A real 5.6% SNV would not carry adjacent cytosine conversions on the same molecules and appear in the normal; this is single-strand cytosine-deamination/damage at a prone context. Artifact.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0556,
+      "normal_depth": 60,
+      "normal_alt": 1,
+      "normal_vaf": 0.0167,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_fisher_strand_p": 0.0568,
+      "tumor_alt_baseq_median": 32,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_nm_list": [4, 3, 6, 4, 3],
+      "tumor_refread_nm_distribution": {"0": 80, "1": 5},
+      "tumor_alt_reads_with_C>T@-7/-6": 3,
+      "tumor_alt_reads_with_C>T@+3/+4": 2,
+      "normal_alt_read_nm": 3,
+      "normal_alt_read_carries_C>T@-7/-6": 1,
+      "tumor_alt_reads_all_R2_forward": 5,
+      "tumor_alt_within_30bp_of_end": "5/5",
+      "tumor_alt_distinct_fragment_starts": "5/5",
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_duplicate_reads": 0
+    }
+  }
+}

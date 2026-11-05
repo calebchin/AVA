@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor at chr7:139487303 C>T. Tumor: depth 91, ref 88, alt 3 (VAF 0.033); normal: depth 51 with 0 alt reads. Ref reads are clean (all MQ 60, median BQ 42), so the site itself is well-covered and well-aligned.\n2. Examined the 3 tumor alt reads individually (extractor per-read table): all 3 on the FORWARD strand (3/0, 0 on reverse), all 3 within 30 bp of a read end (end-distance 24-29; mean 27), median alt BQ of only 11 (2 of 3 reads at BQ 11, one at 22), NM elevated at median 4 / max 6 vs ref-read context, and one alt read at MQ 40. Fragment starts are distinct (139487272/273/278), no duplicates - so it is not a duplicate stack, but this only rules out one specific artifact cause.\n3. Copied the extractor as VAR0076_extractor.py and added a window-level mismatch profile over chr7:139487253-139487353: parses MD tags on every primary read, counts ref>alt mismatch classes by read strand, and records each C>T mismatch's distance from read end. Changes: replaced the per-locus counter with an MD-derived window-wide mismatch counter plus end-distance tagging; nothing in the shared script was modified.\n4. Derived result (extra_features.json, merged into evidence.json): the tumor window has 6 single-base C>T mismatches and ALL 6 are on '+' reads and ALL 6 lie within 30 bp (23-29 bp) of a read end; 3 of them sit at 139487301, 139487302 (x2), i.e. 1-2 bp from our candidate position, plus one at 139487307. The normal window shows only 1 C>T (minus strand, different position) - no such signature. Our candidate's 3 supporting reads therefore have exactly the same profile as the neighboring spuriously-substituted bases: same strand, same end-proximal band, same base change. This is the canonical cytosine-deamination/damage (C>T on one strand, near read ends, low base quality) pattern.\n5. Integration: candidate is 3 forward-strand reads, BQ median 11 vs ref median 42, end-distance 24-29 bp, NM med 4/max 6, one read MQ 40, and an immediately adjacent cluster of identical plus-strand end-proximal C>T events in the tumor window. Per the blinding rule, scarce alt support alone cannot prove realness - and here the artifact signatures are not merely present, they generalize to nearby bases in the same reads' ends. I judge this a technical artifact (damage/misalignment), not a real somatic SNV. p_real 0.05, high confidence on the verdict.",
+  "verdict_object": {
+    "variant_id": "VAR0076",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor strand bias 3 fwd / 0 rev alt reads (strand_bias_p=0.257)",
+      "alt BQ median 11 (2/3 reads BQ 11) vs ref BQ median 42",
+      "all 3 alt reads within 30bp of read end (dist 24-29, mean 27)",
+      "window scan: all 6 tumor C>T mismatches on '+' reads within 30bp of end, incl. 3 at 139487301-302 (1-2bp away)",
+      "alt reads NM median 4 / max 6; 0 alt reads in normal at depth 51"
+    ],
+    "justification": "Tumor shows 3 alt reads at 3.3% VAF, none in the 51x normal. All 3 are forward-strand (0 reverse), median alt BQ 11 (vs ref 42), all within 24-29bp of read ends, with NM median 4/max 6 and one read at MQ 40 - low-quality, end-localized, strand-biased support. A custom MD-tag window scan over 139487253-139487353 (my modified extractor copy) found all 6 tumor C>T mismatches on '+' reads within 30bp of an end, three of them at 139487301-302, immediately adjacent to the candidate; the normal has no such cluster. This matches a strand-specific cytosine-damage/misalignment signature, not clonal somatic support, despite 3 distinct fragment starts.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.033,
+      "alt_fwd_reads": 3,
+      "alt_rev_reads": 0,
+      "strand_bias_fisher_p": 0.25714,
+      "alt_bq_median": 11.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_40_reads": 1,
+      "alt_end_dist_range": "24-29",
+      "alt_within_30bp_of_end": 3,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 4.0,
+      "alt_nm_max": 6,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "window_tumor_ct_mismatches": 6,
+      "window_ct_on_plus_reads_near_end": 6,
+      "window_adjacent_ct_positions": "139487301, 139487302 (x2), 139487307",
+      "window_normal_ct_mismatches": 1
+    }
+  }
+}

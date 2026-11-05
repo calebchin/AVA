@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1. Ran the shared extractor unchanged to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_2/variant_review_poc/runs/VAR0129/evidence.json for chr1:57432684 C>T (GRCh38). TUMOR: primary depth 70, ref 66, alt 4, other 0, VAF 5.71%. NORMAL: depth 59, ref 59, alt 0, VAF 0%. So the allele is absent from the normal - not germline/shared signal.\n\nSTEP 2. Judged the tumor alt evidence feature by feature.\n - Mapping quality: alt MAPQ median 60, min 60, 4/4 reads; MAPQ0=0, MAPQ<20=0. No misregistration signature. (Neutral-to-real.)\n - Duplicates: alt duplicate reads 0, secondary/supplementary 0; 4/4 distinct fragment starts (57432633, 57432646, 57432647, 57432670), frac_distinct_starts 1.0. Not a duplicate/PCR stack. (Points real.)\n - Soft-clipping: 0 bp on all 4 alt reads. No clipped-remnant artifact. (Points real.)\n - Strand: alt reads 4 forward / 0 reverse (fisher_p=0.124) while ref reads split 35 fwd / 31 rev (roughly balanced, ~53% forward). Probability of 4/4 forward under that balance is ~0.53^4 = ~0.08, so the observed complete one-strand skew is consistent with the p=0.124 test given n=4 - suggestive of strand bias, not individually conclusive. (Points artifact, weakly.)\n - Read position: alt end distances mean 22.25 bp, min 6 bp; 0/4 within 5 bp of an end but 2/4 within 30 bp (frac_near_end_30 = 0.5). One alt read sits only 6 bp from the end. Mild end-clustering. (Points artifact, weakly.)\n\nSTEP 3. I then copied the shared extractor to VAR0129_extractor.py (kept as a starting point) and wrote VAR0129_custom.py in my workdir, using the read-only bam_access helper (open_tumor/open_normal) with a nofilter, min_base_quality=0 pileup to add three features the base report lacked: (a) per-alt-read base quality at the variant base with NM tags and exact left/right distance to both read ends; (b) the NM-tag distribution of the 66 REF reads at the site in tumor and of the 59 normal reads, i.e. the local background mismatch burden; (c) minimum ref base quality at the site. Changes vs the shared script: stepper=nofilter/pileup re-implementation, NM and end-distance extraction for alt reads, ref/normal NM baseline, BQ<20 count on ref reads, and right-end distances. Results were merged into evidence.json under 'supplemental_custom'.\n\nSTEP 4. Key new numbers. Alt reads at the variant base, per read (strand, BQ, NM, left bp to end / right bp to end, fragment start): (+,11,1,50/6,start 57432633), (+,27,1,37/36,start 57432646), (+,22,4,36/34,start 57432647), (+,11,5,13/53,start 57432670). So 2/4 alt bases have BQ 11 - very low - and alt BQ median 16.5 vs ref BQ median 42 (ref min 22; ref BQ<20 count 0). Every alt read carries more mismatches than any ref read at the site: ref NM median 0, mean 0.03, max 1 (n=66); normal NM median 0, max 1 (n=59); alt NM mean 2.75, median 2.5, max 5. Two of the four alt reads (NM 4 and NM 5) are dirty reads whose C>T is just one of several mismatches; the two NM=1 reads are consistent with the alternative base being their only mismatch, but one of those has BQ 11 and the other BQ 27. One read (start 57432633) has the variant base only 6 bp from its 3' end with BQ 11.\n\nSTEP 5. Integration. Real-side: alt absent in normal (0/59), MAPQ 60 across the board, no duplicates/soft-clips, 4 distinct fragment starts, one alt read (BQ 27, NM 1, central 37/36 from ends) looks like genuine support. Artifact-side: all 4 alt reads on the same (forward) strand against a balanced 35/31 ref background; 2/4 alt bases at BQ 11 (below the minimum ref BQ of 22); elevated NM on all four alt reads (1-5, median 2.5) against a locus background of NM<=1 in 125/125 non-alt reads in tumor and normal; 2/4 reads within 30 bp of a read end, one at 6 bp. The task guidance that at very low alt counts an ABSENCE of visible artifact signatures is not positive evidence applies fully: the burden of proof is not met because active artifact signatures ARE present - low-quality bases plus extra mismatches plus one-strand support on only 4 reads. A true 5.7%-VAF SNV drawn from a clean pileup (ref reads are essentially error-free, NM 0-1) should not systematically fall on this site's only four multiply-mismatched, low-BQ, all-forward reads.\n\nSTEP 6. Verdict: TECHNICAL ARTIFACT, p_real 0.20, medium confidence (n=4 alt reads is small; the single BQ-27/NM-1 read and normal absence keep real a live minority possibility).",
+  "verdict_object": {
+    "variant_id": "VAR0129",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt NM median 2.5 (range 1-5) vs ref NM median 0 / max 1 in 66 tumor ref reads and 59 normal reads (125/125 non-alt reads NM<=1)",
+      "2/4 alt bases at BQ 11; alt BQ median 16.5 vs ref median 42 (ref min 22, ref BQ<20 = 0)",
+      "alt strand skew 4 fwd / 0 rev (Fisher p=0.124) vs ref 35/31 balanced",
+      "tumor alt depth 4 reads, VAF 5.71%; 2/4 within 30 bp of a read end, one 6 bp from the end (BQ 11)",
+      "normal alt 0/59 reads (not germline) but all 4 alt reads are this locus's only high-NM reads"
+    ],
+    "justification": "IGV-style call: the normal is clean (0/59 alt), MAPQ is max (4/4 at MQ 60), no duplicates or soft-clips, and the 4 alt reads come from 4 distinct fragment starts - so not a dup/misregistration artifact. But every alt read is one of the site's only multiply-mismatched reads: alt NM mean 2.75 (median 2.5, max 5) versus ref NM median 0 / max 1 in 66 tumor and 59 normal reads. Two alt bases sit at BQ 11, below the ref minimum of 22; alt BQ median 16.5 vs ref 42. All 4 alt reads are on the same (forward) strand against a 35/31 balanced background (p=0.124), and 2/4 are within 30 bp of an end (one 6 bp, BQ 11). Low-BQ, strand-limited, dirty-read alt support in an otherwise error-free pileup: artifact, p_real 0.20, medium confidence.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "35/31",
+      "strand_bias_fisher_p": 0.12402,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "ref_baseq_min": 22.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_bp": 6.0,
+      "alt_frac_near_end_30bp": 0.5,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1,
+      "ref_nm_mean": 0.03,
+      "normal_nm_median": 0.0,
+      "normal_nm_max": 1,
+      "alt_softclip_total": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

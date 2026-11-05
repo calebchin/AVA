@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind, read-level adjudication of chr1:28190250 G>A (VAR0111). I ran the shared extractor as-is, then built a modified copy (VAR0111_extractor.py) plus a custom script (VAR0111_custom_features.py / VAR0111_start_dist.py) that reused the bam_access helpers (open_tumor/open_normal only; no other files) to add: qname-level fragment reconciliation and mate support, per-read mismatch context (+/-30 bp), and a comparison of alt vs ref fragment start-position distributions. The only modifications vs the shared extractor were additive custom feature computations in my own copies.\n\nStep 1 - Surface evidence (extractor). Tumor depth 70, ref 65 / alt 5, VAF 7.14%. Alt BQ median 32 (min 22, two of five reads at BQ 22), ref BQ median 42. Alt MQ median 60 (min 40), MQ0 = 0. No alt base within 5 bp of a read end, but all 5 alt bases lie 15-18 bp from the left alignment edge (100% within 30 bp). NM = 1 for all five alt reads (only the variant mismatch; zero extra mismatches in a 30 bp flank) so no misalignment burden. Softclip on 1/5 reads (6 bp). Strand 1 fwd / 4 rev; Fisher p reported as 1.0. distinct fragment starts 3/5; no duplicates, secondary or supplementary reads. Normal: depth 70, ref 68 / alt 2, VAF 2.86%; one normal alt read has BQ = 11, the other BQ 42 / MQ 40 / NM 1 with a 5 bp left softclip; both normal alt reads start at the same position (28190232).\n\nStep 2 - Fragment reconciliation (custom). By query name the 5 tumor alt reads are 5 distinct fragments, so a duplicate-stack explanation is excluded. However 0 of 5 fragments have both mates supporting A: for the single fragment whose mate also overlaps the locus, the mate supports REF (G) - an A/G discordant pair. Mate-level corroboration is therefore absent.\n\nStep 3 - Start-position confinement (custom, the decisive view). Tumor REF reads' 65 fragments spread over 65+bp of start positions (28190113-28190248) across 35 distinct starts, while ALL 5 alt fragments start within a 3 bp band (28190232-28190234), i.e. only in the fragment subfamily where the locus happens to fall ~15-18 bp from the read edge. Given ~10-12 of 65 ref fragments start in that band, the probability of all 5 alt fragments landing there by chance is ~1e-4 under a genuine 7% VAF allele, where which fragment carries the alt is independent of where the fragment starts. The reference context itself is clean: zero non-locus mismatches in a 30 bp flank across all reads in both samples, and the context is a non-repetitive ACAGGC[G/A]TGAGCC - so reads are not degraded as a whole; only this subfamily shows the A.\n\nStep 4 - Matched-normal behaviour. A real somatic at 7% VAF should be absent from the normal; here the normal carries the same G>A from 2 fragments (2.86%), one of them otherwise high-quality (BQ 42, MQ 40). Independent evidence of the same allele in the matched normal argues for shared/germline-type or systematic signal rather than tumor-restricted somatic change, while it is too rare to be a plausible germline heterozygote either.\n\nStep 5 - Integration. Pro-real: 5 distinct fragments, decent MQ (40-60), NM = 1 (no co-mismatches), not near ends (<5 bp), no duplicate flags, both strands present. Pro-artifact: perfect confinement of all 7 alt reads (tumor + normal) to a 4 bp start-position band while 35 distinct start positions are represented by REF reads; 4/5 reverse strand with SBp = 1.0; no mate confirmation (one A/G mate discordance); alt allele also present in the matched normal including a high-BQ read; absolute count small (5) with 2 of 5 alt reads at BQ = 22 (alt BQ median 32 vs ref 42). At 5 alt reads the absence of co-mismatch artifacts is not positive evidence of reality (the task's caution about low alt counts applies). The start-band confinement plus normal-sample presence outweigh the otherwise-clean read qualities: a true low-VAF somatic allele should appear in a random subset of the fragment ladder and be absent from the normal. Verdict: technical artifact (low-level systematic/alignment-edge or shared-noise signal), p_real = 0.20, confidence medium - the single-locus read evidence cannot fully exclude a real 7% mosaic/low-VAF allele, but no feature argues strongly for it and several argue against.",
+  "verdict_object": {
+    "variant_id": "VAR0111",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 tumor alt fragments start at only 28190232-28190234 (3 bp band) vs REF reads spread over 35 distinct starts (28190113-28190248)",
+      "alt allele also present in the matched normal: 2/70 reads (2.86%), one read BQ=42/MQ=40, other BQ=11",
+      "0/5 tumor alt fragments have both mates ALT; the one mate overlapping the locus is REF (A/G discordant pair)",
+      "tumor alt strand bias 1 fwd / 4 rev (SBp=1.0) with only 3 distinct start positions among 5 alt reads",
+      "2 of 5 tumor alt reads at BQ=22; alt BQ median 32 vs ref 42"
+    ],
+    "justification": "Tumor: 5/70 alt (VAF 7.14%), alt MQ 40-60 (median 60), BQ median 32 (min 22), NM=1, none within 5bp of a read end, no duplicates - individually these look real. But all 5 alt fragments begin within a 3bp band (28190232-28190234) while REF reads occupy 35 distinct starts, so no true random 7%-VAF allele behaves this way (~1e-4 chance). No fragment has both mates ALT (one is REF), strand ratio is 1/4, and the same G>A appears in the matched normal at 2/70 incl. a BQ42 MQ40 read. That combination (position-confined support, mate discordance, shared normal signal) reads as a systematic/low-level artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0714,
+      "tumor_alt_strand_fwd_rev": "1/4",
+      "tumor_alt_bq_median_min": "32.0/22.0",
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median_min": "60.0/40.0",
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nonlocus_mismatches_30bp": 0,
+      "tumor_alt_distinct_qname_fragments": 5,
+      "tumor_alt_distinct_start_positions": 3,
+      "tumor_alt_start_band_bp": 3,
+      "tumor_ref_distinct_start_positions": 35,
+      "tumor_fragments_both_mates_alt": 0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 70,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0286,
+      "normal_alt_bq": "42.0/11.0",
+      "normal_alt_distinct_start_positions": 1,
+      "ref_reads_per_start_max": 8
+    }
+  }
+}

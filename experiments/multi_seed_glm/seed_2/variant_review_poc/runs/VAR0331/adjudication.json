@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor. Tumor: depth 242, ref 241, alt 1 (VAF 0.41%); normal: depth 72, alt 0. The entire somatic case rests on ONE alt read.\n\nStep 2: inspected that read from the extractor table: forward strand only, BQ 32, MQ 42 (every ref read at the site is MQ 60), base sits 24bp from the read end (within the 30bp SOP window), NM=6, softclip 0, dup/secondary 0, and only 1 distinct fragment start. None of these alone is damning, and at n=1 absence of artifact signatures cannot prove reality, so I dug further.\n\nStep 3: wrote a modified probe (context_probe.py, using the shared bam_access helper, with no nested pileup iterators on the remote BAM because nested iteration crashed the handle). Derived: (a) the NM background of the 241 tumor ref reads -- median 0, p95 0, max 4; the alt read's NM=6 is an outlier never seen in the background. (b) A +/-15bp window pileup to reconstruct the consensus and walk the alt read column-by-column.\n\nStep 4: the key finding. Consensus at ~234-250x coverage per column is ...T T T G A C T G A T T T C A T T A A T... (93-111). The alt read calls 153045096 G>T, 153045097 A>T, 153045098 C>T, 153045100 G>T, 153045101 A>T and 153045105 C>T (our variant) -- 5 extra mismatches clustered within 10bp of the variant, collectively collapsing that stretch into a run of ~12 consecutive T's, plus an A at col 153045106 with BQ 11 adjacent to the site. This is a single-read sequencing-error burst (a T-homopolymer collapse / damaged or mistranscribed read), not an independent allele: a true allele would leave the flanking bases concordant with consensus.\n\nStep 5: window background error rate (bq>=20, primary reads) is 9/35082 (0.026%) tumor and 1/10354 (0.010%) normal, and essentially all tumor non-major calls in-window trace to this same read or isolated singletons -- consistent with random low-rate errors; the variant base sits squarely in one such error block.\n\nStep 6: integration -- 1 alt read; single fragment start (no duplicate stack, but also no independent fragment support); forward strand only; MQ 42 vs 60; NM=6 with 6 mismatches all within 10bp of the site including a BQ-11 base next door; error-rate profile matches background. Verdict: artifact (a single erroneous read, possibly damaged single-strand), not a somatic SNV. p_real 0.03, confidence high (the clustered-mismatch burst is a positive artifact signature, not just absence of evidence).",
+  "verdict_object": {
+    "variant_id": "VAR0331",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=1 of 242 reads (VAF 0.41%), single distinct fragment start, forward strand only (1/0)",
+      "alt read NM=6 vs tumor ref-read NM background median 0, p95 0, max 4",
+      "alt read disagrees with consensus at 6 nearby columns (153045096-153045105, all <=10bp from site), collapsing a G A C T G A stretch into a run of T's",
+      "alt read MQ 42 while all 241 ref reads are MQ 60; base sits 24bp from read end (within 30bp SOP window); adjacent base at col 153045106 has BQ 11",
+      "normal alt=0 at depth 72; window background error rate 9/35082 tumor, 1/10354 normal"
+    ],
+    "justification": "One alt read at 0.41% VAF carries the entire signal. That read is an outlier on every axis: NM=6 (ref-read background max 4), MQ 42 vs 60, 24bp from the read end, forward strand only, and one distinct fragment start. Decisively, a column-walk shows its 6 mismatches clustered within 10bp of the site (096 G>T, 097 A>T, 098 C>T, 100 G>T, 101 A>T, 105 C>T), collapsing the flanking GAC T GA into a ~12-base run of T's, with a BQ-11 base immediately adjacent. This is a single-read error burst, not an allele; true alleles leave flanking bases concordant. Normal has 0 alt at 72x. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 242,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0041,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "alt_base_quality": 32,
+      "alt_read_mapq": 42,
+      "ref_read_mapq_median": 60,
+      "alt_read_nm": 6,
+      "tumor_ref_read_nm_median": 0,
+      "tumor_ref_read_nm_max": 4,
+      "alt_mismatches_vs_consensus_within_10bp": 6,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_end_dist_bp": 24,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "tumor_window_error_rate": 0.00026,
+      "normal_window_error_rate": 0.0001,
+      "adjacent_base_bq_col_153045106": 11
+    }
+  }
+}

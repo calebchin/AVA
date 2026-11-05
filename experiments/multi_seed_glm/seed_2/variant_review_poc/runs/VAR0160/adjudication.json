@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Working IGV-style review of chr4:26774289 C>T (VAR0160), judged only from read-level pileup evidence. 1) Ran the shared extractor (extract_pileup_features.py) to produce the primary evidence.json: tumor depth 72, ref 69 / alt 3 (VAF 4.2%); normal depth 70, alt 0. 2) Because the shared report gives NM only for alt reads, I wrote my own copy (VAR0160_addendum.py, pileup-based like the shared script - fetch/get_aligned_pairs on these remote BAMs returned coordinate-inconsistent pairs, so I switched from fetch to bam.pileup(truncate=True) and added retries after transient streaming failures) to compute REF-read NM and BQ baselines and alt-read position-in-read fraction; added results in evidence[agent_addendum]. 3) Feature integration: (a) Alt count is very low (3 reads), so I weight signatures, not their absence. (b) There ARE artifact signatures: all 3 alt calls have depressed base qualities (11, 11, 22; median 11) while the 69 ref calls at this exact position have median BQ 42 and min 27 - the machine itself flags these bases as unreliable. (c) The 3 alt reads carry 2, 3 and 5 mismatches (NM) versus a locus baseline of essentially zero (ref reads: mean NM 0.01, max 1 in tumor; normal identical) - error- and misalignment-prone reads concentrated precisely on the alt allele, matching a C>T error pattern. (d) All 3 alt reads sit on the forward strand while the locus still has 25 reverse ref reads, so reverse coverage was available and carries no alt support; the raw Fisher p of 0.547 (3/0) is uninformative at n=3 but the direction is consistent with strand-specific errors. (e) Positional pattern is weaker but consistent: alt reads sit within 30bp of a read end in 3/3 cases (dists 27/21/8 bp), though none within 5bp. (f) In favor of 'real': alt reads have good MQ (60/60/40, no MQ0), no soft-clips, no duplicates or secondary reads, 3 distinct fragment starts (no duplicate stack), and the normal shows 0/70 alt. But with only 3 low-quality, mismatch-laden, strand-concentrated reads, absent-from-normal is expected even for error reads, and the task's guidance says low alt counts alone are not positive evidence. 4) Weighing the whole picture: the alt allele is carried exclusively by reads that look individually suspect (low BQ, 2-5 extra mismatches, forward-only, edge-of-read), against a locus where every other read is clean - a damage/sequencing-error signature, not a somatic SNV pattern. Verdict: artifact, p_real 0.10, medium confidence (three alt reads cannot be resolved with high certainty either way).",
+  "verdict_object": {
+    "variant_id": "VAR0160",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt base qualities 11/11/22 (median 11) vs ref median 42; 2/3 alt reads BQ<20",
+      "alt reads carry 2-5 mismatches (NM 2,3,5) vs ref NM mean 0.01 max 1",
+      "all 3 alt reads on forward strand (3 fwd / 0 rev) at a locus with 44 fwd / 25 rev ref reads",
+      "all 3 alt reads within 30bp of a read end (dists 27/21/8 bp)",
+      "tumor alt 3/72 (VAF 4.2%); normal alt 0/70"
+    ],
+    "justification": "IGV review of the pileup: only 3 of 72 tumor reads show the T, and those 3 look individually suspect - base qualities 11, 11, 22 (locus ref reads: median BQ 42), 2-5 mismatches per read (ref reads: mean NM 0.01, max 1), all on the forward strand despite 25 reverse ref reads at the same position, and all within 30bp of a read end (one 8bp from the end). That is a sequencing-error/misalignment signature concentrated on the alt allele, not normal variant support. MQ (60/60/40), no soft-clips, no duplicates, and 3 distinct fragment starts are clean but don't outweigh the quality and mismatch evidence; normal 0/70 is expected either way at this VAF. Verdict: artifact (likely error-prone reads), p_real 0.10, medium confidence given only 3 alt reads.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0417,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 44,
+      "tumor_ref_strand_rev": 25,
+      "tumor_strand_bias_fisher_p": 0.54686,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_values": [11, 22, 11],
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_nm_values": [3, 5, 2],
+      "tumor_ref_nm_mean": 0.01,
+      "tumor_ref_nm_max": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_readend_dists": [27, 21, 8],
+      "tumor_alt_pos_frac": [0.338, 0.404, 0.154],
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind pileup review of chr4:95717649 C>T (GRCh38, 1-based). I ran the shared extractor unmodified (no custom extractor copy was needed) and judged from its read-level report only.\n\nStep 1 - Quantify support. Tumor: primary depth 114, ref 108, alt 6, other 0, VAF ~5.3%. Normal: depth 68, ref 67, alt 1, VAF ~1.5%. So the candidate rests on 6 tumor reads and a single normal read - a very limited body of evidence.\n\nStep 2 - Strand behavior. All 6 tumor alt reads are forward strand, 0 reverse (Fisher strand-bias p = 0.0086), while the ref reads are balanced (47 fwd / 61 rev). A genuine clonal heterozygous (~50% VAF) cell fraction that produced 6 reads here would be expected to send reads from both strands; a one-sided 6/0 split at p<0.01 against a balanced background is the classic oxidative- or end-repair-error signature. The lone normal alt read is also forward strand.\n\nStep 3 - Read-edge clustering. Tumor alt reads sit near read ends: distance from nearest read end is 1, 1, 1, 24, 24, 20 bp (mean 11.8); 3 of 6 are within 5 bp of the end and all 6 are within 30 bp (fraction_near_end_30 = 1.0). Three independent fragment starts (95717565, 95717592, 95717595) all place the alt base at exactly 1 bp from the read end. Error rates spike within the first/last few bases of a read, and this pileup is textbook end-localization rather than the even spread expected of a real allele.\n\nStep 4 - Base quality and alignment quality of alt reads. Alt BQ median 29.5 with one read at BQ = 11 (vs ref BQ median 42, min 11). One of the two reads with end_dist = 24 has MAPQ 47 and NM = 6 (median alt NM 3, max 6), so a substantial share of the alt support comes from reads with multiple mismatches - these are the reads most likely to contain independent errors. No soft-clipping, no MQ0, no duplicates stacking beyond 1, 5/6 distinct fragment starts - these are the few clean signals, and they are not enough against steps 2-4.\n\nStep 5 - Normal comparison. The normal has 1 alt read out of 68; that read is also forward strand, end_dist = 1 (adjacent to the read end), NM = 2, BQ 37, MAPQ 60. An end-adjacent forward-strand singleton is exactly what a random C>T misincorporation at this position looks like. The tumor evidence therefore does not stand on a clean tumor-only fraction either; the alt signal is not replicated on the reverse strand in either sample.\n\nStep 6 - Integration. Weighing everything: total support is 6 reads; all are single-stranded (p 0.0086); every alt read is edge-localized, three at exactly 1 bp; one read has BQ 11 and another MAPQ 47 with NM 6; and the normal's single alt read shares the same end-adjacent, forward-strand character. Points that cut the other way (5 distinct fragment starts, mostly decent BQ/MQ, no soft-clip/MQ0/duplicate stack) are consistent with a set of independent random errors concentrated at read edges rather than with an artifact from one misaligned or duplicated read family - which does not rescue the variant. Verdict: sequencing/mapping edge artifact, not a real somatic SNV. Confidence medium-high; I set p_real = 0.05, leaving a small margin because six decent-quality reads from five fragments could in principle be a very low-VAF subclone, but the joint strand-bias plus end-clustering pattern makes a technical origin far more likely.",
+  "verdict_object": {
+    "variant_id": "VAR0206",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 6 fwd / 0 rev, Fisher p=0.0086 (ref 47/61 balanced)",
+      "3 of 6 tumor alt reads within 1 bp of a read end; all 6 within 30 bp",
+      "1 alt read at BQ=11; ref BQ median 42",
+      "1 alt read with MAPQ=47 and NM=6 (alt NM median 3)",
+      "normal alt read is end_dist=1bp, forward strand, NM=2 (same end-edge error profile)"
+    ],
+    "justification": "Tumor support is only 6/114 reads (~5.3% VAF) and all 6 are forward-strand (0 reverse, Fisher p=0.0086) against a balanced ref background. Every alt read sits within 30 bp of a read end and three distinct fragment starts put the base exactly 1 bp from the read end - a textbook C>T edge-error pattern, not the even spread of a real allele. Supporting quality is weak: one alt read BQ=11 (ref median 42), one MAPQ=47 with NM=6, median alt NM=3. The normal's single alt read is likewise forward-strand and end_dist=1 bp, i.e. the same error shape. The favorable features (5/6 distinct starts, no soft-clip/MQ0, MQ median 60) fit independent random edge errors rather than a duplicated read family, and do not outweigh the strand + end-clustering evidence.",
+    "key_features": {
+      "tumor_depth": 114,
+      "tumor_alt": 6,
+      "tumor_ref": 108,
+      "tumor_vaf": 0.0526,
+      "tumor_alt_strand_fwd_rev": "6/0",
+      "tumor_strand_bias_fisher_p": 0.00861,
+      "tumor_alt_baseq_median": 29.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 47.0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 6.0,
+      "tumor_alt_dist_to_end_list": [1, 1, 1, 24, 24, 20],
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_mapq0": 0,
+      "normal_depth": 68,
+      "normal_alt": 1,
+      "normal_vaf": 0.0147,
+      "normal_alt_strand": "fwd",
+      "normal_alt_end_dist": 1.0,
+      "normal_alt_nm": 2.0
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "STEP 1 - Frame the question. Tumor: 30x primary depth, 2 alt reads, VAF 6.7%. Normal: 29x, 0 alt reads. A germline het would show ~14/29 alt in the normal, so germline is convincingly excluded; the real question is 'real subclonal somatic' vs 'tumor-only technical artifact'. With only n=2 alt reads, power is minimal, and per the adjudication rules an absence of artifact signatures at such low counts would not prove realness. Here there are positive artifact-consistent signatures, so I weigh them directly. STEP 2 - Strand distribution. Alt is 0 fwd / 2 rev: 100% of alt support sits on a single strand while ref is balanced (16/12). The Fisher p=0.2092 is exactly the probability of drawing 2/2 reverse reads by chance, so the skew is not statistically significant \u2014 but with n=2 the test is unpowered and the directional fact remains a caution, not proof either way. STEP 3 - Position within reads (most decisive). Both alt reads carry the variant only 5 and 6 nt from the nearest read end (mean 5.5): 1/2 within the strict 5bp cut and 2/2 (100%) within the 30bp SOP end zone. Both alt reads are reverse strand starting at 42482658/42482659, so the variant sits ~6-7 nt from the left genomic end \u2014 i.e., near the high-cycle end of the read sequence for both. This is the classic spatial signature of terminal-base misincorporation or edge misalignment: a real allele sampled from 30 reads would place the alt at read positions distributed like the rest of the pileup, and getting both alt observations within ~5 nt of read ends by chance is on the order of ~1%. STEP 4 - Fragment independence. The two alt reads start 1 bp apart (42482658 vs 42482659), are both reverse strand, and 1 of 2 is duplicate-flagged. 'Distinct start positions = 2 (frac 1.0)' is nominally met but only because n=2; the near-twin starts plus the duplicate flag mean the two observations likely derive from ~1-2 correlated molecules rather than clearly independent fragments. A correlated failure affecting adjacent-start, same-strand reads is exactly the artifact geometry this pattern suggests. STEP 5 - Quality metrics as the counterweight. Alt BQ 27-37 (mean 32, none <20), MQ 34-40 (mean 37; no MQ0, none <20), NM=1 on both reads (otherwise clean), zero soft-clipping, no other-base/del clutter. If per-base qualities were well calibrated and errors independent, two alt observations (BQ 27 implies ~1/500, BQ 37 ~1/5000 error) would be very unlikely as random noise \u2014 this is the strongest argument FOR real. But the observed correlation structure (same strand, both 5-6 nt from read ends, starts 1 bp apart, one duplicate) points to a shared systematic failure mode at the read edge, which base qualities do not capture. The alt MQ floor (34) also dips below the ref MQ floor (40). STEP 6 - Normal comparison. Normal 0/29 alt is consistent with a real 6.7%-VAF somatic variant AND with a tumor-only artifact, so it is a necessary condition satisfied but not discriminative here. Tumor total reads at site = 31 vs 30 primary \u2014 one non-primary read, minor. STEP 7 - Integration. For realness I would want alt support spread across strands and read positions from >=3 independent fragments. Instead: 2/2 alt reads single-strand, 2/2 within 5-6 nt of read ends, twin 1-bp-apart starts with a duplicate, slightly sub-ref MQ, at a C>T change (the dominant class of terminal/edge miscalls, judged here purely from read geometry). The joint pattern is far more parsimonious as a correlated terminal-base artifact than as an independently repeated true allele sampled twice into the same end-zone corner. Clean NM/BQ/soft-clip metrics and the strict 21%-by-chance strand p keep this from being a high-confidence call, but the preponderance of read-level geometry favors artifact. p_real ~0.25, verdict ARTIFACT, medium confidence.",
+ "verdict_object": {
+  "variant_id": "VAR0283",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "2/2 alt reads carry the variant only 5-6 nt from the read end (100% inside the 30bp SOP end zone, 1/2 inside strict 5bp)",
+   "alt strand fwd/rev = 0/2 (all support on one strand; Fisher p=0.2092 = chance-compatible but directionally biased)",
+   "alt read starts 42482658 vs 42482659 (1 bp apart), both reverse, with 1 duplicate flag -> effectively 1-2 correlated molecules",
+   "tumor alt n=2 at VAF 6.7% vs normal alt 0/29 (somatic condition met but not discriminative at this depth)",
+   "alt MQ min 34 below ref MQ min 40 (alt BQ 27-37 and NM=1 are the main real-variant counterweight)"
+  ],
+  "justification": "Both alt reads (2/30, VAF 6.7%) are reverse-strand only (0/2) and carry the variant just 5-6 nt from the read end: 100% within the 30bp SOP end zone, 50% within strict 5bp. Starts are near-identical (42482658/42482659, 1 bp apart) with 1 duplicate flag, so support comes from ~1-2 correlated molecules, not independent fragments. Alt MQ dips below ref (min 34 vs 40). Reads are otherwise clean (NM=1, BQ 27-37, no soft clips) and normal is 0/29, but a true 6.7% VAF would also give 0/29, so that fails to separate real from artifact. One-strand, end-clustered, twin-fragment alt support is the signature of terminal misincorporation/edge misalignment -> artifact.",
+  "key_features": {
+   "tumor_depth": 30,
+   "tumor_alt_reads": 2,
+   "tumor_vaf": 0.0667,
+   "normal_depth": 29,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd_rev": "0/2",
+   "strand_bias_fisher_p": 0.2092,
+   "alt_bq_min": 27,
+   "alt_bq_mean": 32,
+   "alt_mq_min": 34,
+   "alt_mq_mean": 37,
+   "ref_mq_min": 40,
+   "alt_dist_to_end_min_bp": 5,
+   "alt_within_5bp_frac": 0.5,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_max": 1,
+   "alt_softclipped_reads": 0,
+   "distinct_alt_start_positions": 2,
+   "alt_start_spread_bp": 1,
+   "alt_duplicate_reads": 1
+  }
+ }
+}

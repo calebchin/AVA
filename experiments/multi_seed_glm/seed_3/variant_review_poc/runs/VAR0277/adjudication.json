@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr5:84428650 A>G. TUMOR: depth 78, ref 54 / alt 24 (VAF 0.308), alt on both strands (10 fwd / 14 rev, Fisher p=0.81), alt BQ median 42 (min 22), soft-clips 0, 19/24 distinct fragment starts -- these look superficially healthy. NORMAL: depth 56, ref 48 / alt 8 (VAF 0.143). The presence of 8 alt reads in the normal already rules out a tumor-only somatic call.\nStep 2: The first alarm: tumor alt-read mapping quality is poor (median 31, 7/24 MQ<20, 3 MQ0) versus ref reads (median 60), and only 3/24 alt reads are proper pairs. In the normal the same pattern recurs (alt MQ median 26, 3/8 MQ<20, 1/8 proper pair).\nStep 3: Wrote a custom script (VAR0277_custom.py) that pulls each read at the site (nofilter pileup) and records map/flag/NM/mate position. Results, ALT vs REF, tumor: proper-pair 3/25 (0.12) vs 55/56 (0.982); NM median 2 (every alt read >=1) vs 0; MQ median 30 vs 60; mates within 1 kb: 3 vs 56. Normal identical: ALT proper 1/8, NM median 3, mates within 1 kb 1/8, REF 0.98 proper with NM 0.\nStep 4: Examined where the alt reads' mates map: 22/25 tumor and 7/8 normal alt mates are far off-locus -- repeatedly chr5:68,395,7XX-63,2XX (~77.6 Mb away) plus scattered chr1:179.5M, chr9:94.7M, chr3:26.7M, chr4:42.7M, chr7:7.8M, chr16:163.2M, chr8:78.4M. Ref mates are all local. So the 'alt' molecules are fragments from those loci (a homologous/repetitive region) that partially align here, each carrying 1-4 spurious mismatches including our G.\nStep 5: Integration. Strand balance, high BQ and many fragment starts can look real, but they are the signature of a misalignment artifact: a population of wrongly-placed fragments is not read-direction-biased and BQ-calls its bases confidently. The decisive features are (a) near-total discordant-pair fraction among alt reads vs none among ref reads, (b) off-genome mate placements concentrated at chr5:68.4M, (c) universal NM>=1 on alt reads in a locus where ref reads show NM=0, (d) ~14% alt signal in the normal with the same broken pair profile. No real somatic SNV would sit on reads whose mates map millions of bases away in both samples, and 14% in the normal rules out somatic anyway. Verdict: ARTIFACT, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0277",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads proper-pair fraction 3/25 (0.12) vs ref 55/56 (0.982)",
+      "22/25 tumor and 7/8 normal alt-read mates map far off-locus (recurring chr5:68,395,7XX-63,2XX, ~77.6 Mb away; also chr1:179.5M, chr9:94.7M)",
+      "tumor alt NM median 2 with all 24 alt reads NM>=1, vs ref NM median 0",
+      "tumor alt MQ median 31 with 7/24 MQ<20 and 3 MQ0, vs ref MQ median 60",
+      "alt allele present in normal at 8/56 (VAF 0.143) with the same broken pair profile (1/8 proper pairs)"
+    ],
+    "justification": "Tumor shows 24/78 alt (VAF 0.308) on both strands with BQ 42 -- superficially real. But the alt-read population is qualitatively different from ref reads: proper-pair fraction 3/25 vs 0.982, NM median 2 (every alt read >=1) vs 0, MQ median 30 with 7 MQ<20/3 MQ0 vs ref 60. 22/25 alt mates map far off-locus -- repeatedly chr5:68,395,7XX-63,2XX (~77.6 Mb away) plus chr1:179.5M, chr9:94.7M -- while all ref mates are local: these are misaligned fragments from a homologous/repetitive region carrying the G. The normal shows the same allele at 8/56 (0.143) with the same broken profile (1/8 proper, NM median 3, 7/8 discordant mates), precluding a somatic call regardless. Artifact, high confidence.",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_alt_reads": 24,
+      "tumor_vaf": 0.3077,
+      "tumor_alt_proper_pair_fraction": 0.12,
+      "tumor_ref_proper_pair_fraction": 0.982,
+      "tumor_alt_mates_offlocus": "22/25",
+      "tumor_ref_mates_within_1kb": "56/56",
+      "tumor_alt_nm_median": 2,
+      "tumor_ref_nm_median": 0,
+      "tumor_alt_mapq_median": 31,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_mapq_lt20": 7,
+      "tumor_alt_mapq0": 3,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_starts": "19/24",
+      "normal_depth": 56,
+      "normal_alt_reads": 8,
+      "normal_vaf": 0.1429,
+      "normal_alt_proper_pair_fraction": 0.125,
+      "normal_ref_proper_pair_fraction": 0.98,
+      "normal_alt_mates_offlocus": "7/8",
+      "normal_alt_nm_median": 3,
+      "normal_alt_mapq_median": 26,
+      "tumor_alt_strand_fwd_rev": "10/14",
+      "tumor_strand_bias_fisher_p": 0.80699,
+      "tumor_alt_baseq_median": 42
+    }
+  }
+}

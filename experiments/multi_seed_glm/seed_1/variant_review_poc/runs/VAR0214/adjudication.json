@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim. Tumor: depth 134, ref 127, alt T=6 (VAF 0.0451), 1 read C (Q11). Normal: depth 47, 47 A, 0 T. Initial red flags: all 6 alt reads forward strand (strand-bias Fisher p=0.0073), alt BQ median 11 vs ref median 42, 5/6 alt bases Q<20.\n\nSTEP 2 -- Wrote a modified copy (VAR0214_extractor.py) adding: (a) per-read mismatch maps of the 6 alt reads vs the local pileup consensus within +/-60bp; (b) neighboring-position pileups +/-10bp; (c) base-quality profile of the 11bp window centered on the alt; (d) mate reads. (Fix made during development: an in-loop pysam fetch used for the mate check corrupted the active outer fetch iterator and dropped 5 of 6 alt reads; mates are now resolved after the loop on a fresh handle.)\n\nSTEP 3 -- Per-read mismatch maps. Non-alt tumor reads show mean 0.25 nearby mismatches (105/128 with zero). The 6 alt reads carry 1-4 mismatches each vs the consensus besides the candidate: read1 T@147250334 G->T Q11; read2 T@147250335 Q11 + T@147250338 Q11 + T@147250334 Q42; read3 T@147250338 Q11 + A@147250347 Q11 + A@147250366 Q11; read4 T@147250335 + T@147250338 both Q11; read5 T@147250334 Q32 + T@147250335 Q22 + T@147250340 Q11 + T@147250344 Q11; read6 clean (only the candidate itself, Q11). So 5/6 alt reads carry extra G>T / A>C errors inside the same read, mostly at Q11 -- the candidate A>T is embedded in a run of Q11 T errors typical of damage/degradation or local misalignment, not a clean single-base substitution.\n\nSTEP 4 -- End/position structure. end_dist 37/30/22/21/15/7 -- all six alt reads are forward-strand short reads (cigars 106M, 64M, 53M, 57M, 54M, 67M) in which the candidate falls in the last 30bp for 5/6 (alt_frac_near_end_30=0.833, min 7bp from end), and quality in the window decays (leading 42s falling to 11 right at the site and after). Consistent with error-prone read tails on a degraded fragment end, on one strand only.\n\nSTEP 5 -- Mapping/duplication checks are CLEAN: alt MAPQ median 60 (min 59), 0 MQ0, 6/6 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, all proper pairs, NM 1-5 moderate. So this is not a mapping/duplicate stack artifact; the problem is base quality + mismatch context + strand, i.e. damage-like sequencing error on a set of same-strand read tails.\n\nSTEP 6 -- Normal: 0/47 reads carry T; neighbors clean (only 1 A off-consensus at +10). No germline signal; the artifact is tumor-read-intrinsic.\n\nSTEP 7 -- Integration. Favoring real: alt in normal absent, distinct fragments, high MAPQ. Favoring artifact: 6/6 same-strand (p=0.0073), alt BQ 11 vs ref 42, 5/6 within 30bp of read end with 7bp min, and -- most damning -- 5/6 alt reads embed the candidate within a stretch of additional Q11 G>T/A>C errors that non-alt reads (mean 0.25) do not show. With only 6 alt reads, the co-occurring Q11 error cluster means the 6 'supporting' reads are not independent clean observations; the count of artifact-like reads equals the entire alt support. Verdict: base-quality damage/sequencing-error artifact, not a real somatic SNV. p_real low (0.05); residual real-likelihood reflects the clean normal, clean MAPQ, and one locally clean read (start 147250328, NM1, but still Q11 and 7bp from the read end).",
+  "verdict_object": {
+    "variant_id": "VAR0214",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt BQ median 11 vs ref median 42 (5/6 alt bases Q<20)",
+      "all 6 alt reads forward strand, Fisher SB p=0.0073 (f/r 6/0)",
+      "5/6 alt reads carry extra Q11 G>T/A>C mismatches nearby (147250334/335/338/340/344/347/366) vs non-alt mean 0.25",
+      "all 6 end_dists <40bp, min 7; alt_frac_near_end_30=0.833 with BQ decaying to 11 at the site",
+      "normal alt 0/47; tumor VAF only 0.0451 (6 reads)"
+    ],
+    "key_features": {
+      "tumor_depth": 134,
+      "tumor_alt_T": 6,
+      "tumor_other_C": 1,
+      "tumor_vaf": 0.0451,
+      "normal_alt": 0,
+      "normal_depth": 47,
+      "alt_strand_fwd_rev": "6/0",
+      "strand_bias_fisher_p": 0.0073,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 5,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_end_dist_min_median": "7 / 21.5",
+      "alt_frac_near_end_30": 0.833,
+      "alt_nm_median_max": "3.5 / 5.0",
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicates": 0,
+      "alt_secondary_supp": 0,
+      "non_alt_reads_mean_nearby_mismatches": 0.25,
+      "alt_reads_with_extra_nearby_mismatches": 5,
+      "extra_mismatch_sites_in_alt_reads": [
+        147250334,
+        147250335,
+        147250338,
+        147250340,
+        147250344,
+        147250347,
+        147250366
+      ],
+      "mate_overlapping_the_site": 0
+    },
+    "justification": "Six alt reads, all forward strand (p=0.0073), alt BQ11 vs ref BQ42, all within 30bp of a same-strand read tail (min end_dist 7). Decisively, 5/6 alt reads carry additional G>T/A>C mismatches at Q11 in the same read window (147250334/335/338/340/344/347/366) while non-alt reads average 0.25 nearby mismatches: the candidate A>T sits inside a run of tail-of-read Q11 errors consistent with damage/degradation, not a clean substitution. MAPQ is 60 and fragments are distinct (no dup/mapping artifact), and the normal is 0/47, but with the entire alt support (6/6) showing the damage signature there is no independent clean observation to carry the variant. p_real=0.05, artifact with high confidence."
+  }
+}

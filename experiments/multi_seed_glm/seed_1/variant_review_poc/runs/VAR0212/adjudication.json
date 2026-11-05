@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor verbatim at chr6:67381711 A>G (GRCh38), saving /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_1/variant_review_poc/runs/VAR0212/evidence.json. TUMOR: depth 49 primary reads (52 at site), ref 44 / alt 5 / other 0, VAF 0.102. NORMAL: depth 66, ref 65 / alt 0 / other 1, VAF 0.000. Step 2 - Assessed artifact signs in the tumor alt reads: strand 4+/1- with Fisher p=0.34868 (not significant, ref itself is 21/23); alt base quality median 42, min 37, none <20; alt MAPQ uniformly 60, zero MQ0, none <20; 0/5 alt bases within 5 bp of a read end and no tight clustering - end distances are 9, 13, 34, 43, 51 (only 2/5 within the 30 bp SOP window); NM median=1 and max=1 on every alt read; 0/5 soft-clipped; 0 duplicates; 0 secondary/supplementary; 5/5 proper pairs. Step 3 - Fragment independence: distinct fragment starts 4/5 because two alt reads share ref_start 67381629, but their full read names differ (lane 3 vs lane 5, different tiles/x/y) and their mates map to different loci (67382348 vs 67381943), so all 5 alt reads are independent molecules, not a duplicate stack. Step 4 (modified extractor) - Copied the shared script to runs/VAR0212/VAR0212_extractor.py and added (a) extra sys.path entry so the copy can import bam_access from scripts/, (b) per-read fields: query_name, reference_start, MD tag, mate start; (c) an extra_read_table for non-ref/non-alt reads; (d) alt_read_md_check, an MD-tag parser that enumerates the reference position of every mismatch per alt read. Fix made during development: MD offsets are relative to each read's reference_start, not the locus; corrected after a first run misclassified all 5 reads. Result: all 5 tumor G-supporting reads have exactly one mismatch and it is AT 67381710 itself (MD patterns 135A9, 116A34, 81A51, 81A43, 13A110); alt_reads_with_mismatch_elsewhere = 0, so alt reads are otherwise perfect high-MQ matches, ruling out read-position/misalignment-driven support. Step 5 - Normal check: the single non-ref normal read is a C (not the alt G) with BQ 11, NM=2, MD '17A12A30' - a run-of-mill random sequencing error, unrelated to this locus's allele; alt count in normal is 0/66. Step 6 - Integration: the alt is supported by 5 independent molecules, both strands, high BQ (>=37), max MAPQ 60, no end clustering, zero mismatch/soft-clip/duplicate burden, and is completely absent from the matched normal at depth 66. Caveat honestly weighed: at 5 alt reads absence of artifact signatures is not strong positive evidence on its own, but every signature that would flag an artifact is explicitly absent rather than merely unobserved, and the VAF (~10%) is plausible for a subclonal/clonal tumor SNV at this depth. Verdict: real somatic SNV with medium confidence given the modest alt-read count; p_real = 0.8.",
+  "verdict_object": {
+    "variant_id": "VAR0212",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "TUMOR alt=5/49 (VAF 0.102) vs NORMAL alt=0/66",
+      "all 5 alt reads: exactly 1 mismatch and it sits at 67381710 itself (mismatches_elsewhere=0)",
+      "alt BQ median 42 / min 37, BQ<20 = 0; alt MAPQ all 60, MQ0 = 0",
+      "5/5 alt reads are distinct read names (4/5 distinct starts, 0 duplicates) and end-distances 9/13/34/43/51 with no <=5bp clustering",
+      "strand 4+/1- with Fisher p=0.34868 (no significant strand bias), 0 soft-clipped, 0 secondary/supplementary"
+    ],
+    "justification": "Tumor: 5/49 alt reads (VAF 0.102); normal: 0/66. Alt support looks canonical: both strands (4+/1-, Fisher p=0.35), alt base quality median 42 (min 37), MAPQ uniformly 60, no MQ0, no end clustering (distances 9,13,34,43,51; 0 within 5 bp), NM=1 on every alt read, 0 soft-clipped/duplicate/secondary reads. My modified-extractor MD scan confirms each of the 5 alt reads has exactly one mismatch, at 67381710 itself - no adjacent mismatching context, so not misalignment support. The two reads sharing start 67381629 are distinct molecules (different read names, different mate loci), giving 5 independent fragments. The one discordant normal read is a BQ-11, NM=2 C, not the G allele. Artifact and germline explanations have no footing; the low alt count keeps confidence medium.",
+    "key_features": {
+      "tumor_primary_depth": 49,
+      "tumor_ref_count": 44,
+      "tumor_alt_count": 5,
+      "tumor_alt_other_count": 0,
+      "tumor_vaf_from_reads": 0.102,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 0.34868,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_end_dist_values": "9,13,34,43,51",
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_mismatches_elsewhere_total": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_distinct_read_names": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 66,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_other_read": "1 read, base C (not alt G), bq 11, nm 2, md 17A12A30 - unrelated random error"
+    }
+  }
+}

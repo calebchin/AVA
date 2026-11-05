@@ -1,0 +1,36 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor on chr10:129752541 C>T and saved evidence.json. Tumor: depth 90 (97 primary), ref 85, alt 5 (read VAF 5.56%), other/del/skip 0. Normal: depth 60, ref 59, alt 1 (1.67%). 2) Superficial favorable features: alt base qualities solid in both samples (tumor median BQ 32, min 27, none <20), mapping qualities fine (4 of 5 tumor alt reads at MQ60, one 36), no MQ0, no soft clipping, no duplicates/secondary/supplementary, distinct fragment starts 5/5 (no duplicate stack), alt base not within 5bp of read end (distances 13-23bp). 3) Unfavorable features: complete single-strand support in the tumor (5 forward / 0 reverse; ref reads split 42/43), all 5 alt reads within 30bp of a read end, elevated alt NM (median 4, max 6 vs typical ~1-2), and 1 alt read present in the normal at 1.67% VAF. Fisher strand-bias p = 0.0568 (only borderline with n=5). 4) I then wrote VAR0035_extra.py (custom, run against the shared bam_access helper) to read each alt read's full mismatch profile against a local consensus reference built from ref-supporting reads at the locus. RESULT: every alt read, in BOTH samples, carries additional C-to-T changes clustered within ~10bp of the candidate site in read: read 17895 has 6 C>T changes at offsets -7,-6,0,+3,+4,+7 (nearly contiguous), read 43896 has 4 (0,+3,+4,+7), read 32223 has 3 (-7,-6,0), read 30746 has 3 (-7,-6,0), read 37919 has 2 (0,+4); the normal's single alt read has the identical 3-change cluster (-7,-6,0). 5) Background check: among the 85 tumor ref reads (n=85, ~8,500 queried bases) there are only 5 total mismatches, of which 2 are C>T/G>A (rate ~0.00024) - so this density of adjacent C>T changes on single-strand-forward reads is not sequence error or alignment noise; it is the classic cytosine deamination (formalin/FFPE damage) signature, which produces exactly this pattern: multiple C>U> T lesions near read ends in a single DNA strand's reads, C>T ref-forward orientation, low VAF, present in both matched samples. 6) Integrated judgement: the locus-level qualities (BQ, MQ, fragment starts) are all consistent with a REAL variant - but base quality cannot detect chemical damage, which is scored as legitimate sequencing (high BQ) by the sequencer. The damage signature (multi-C>T clusters in every alt read, all-forward-strand, 13-23bp from read ends, identical cluster in the normal's lone alt read, VAF 5.6%) is overwhelming. I am confident this is a deamination artifact, not a somatic SNV. p_real = 0.02; confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0033",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "Alt reads each carry additional C>T changes clustered in ~10bp of the site: 6/6 mismatches are C>T in one tumor read (offsets -7,-6,0,+3,+4,+7), 4 in another (0,+3,+4,+7)",
+      "100% single-strand support: tumor alt 5 fwd / 0 rev (ref 42/43), Fisher p=0.0568",
+      "Identical 3-change C>T cluster (-7,-6,0) in the single normal alt read (1/60, VAF 1.67%)",
+      "Tumor ref-read background C>T rate ~0.00024 (2 C>T/G>A in ~8,500 queried bases), so this cluster density is damage, not random error",
+      "All 5 tumor alt reads fall 13-23bp from a read end with elevated NM (median 4, max 6) and VAF only 5.6% (5/90)"
+    ],
+    "justification": "Tumor alt 5/90 (VAF 5.6%), normal alt 1/60. BQ (median 32), MQ (60), 5 distinct fragment starts and no soft-clip/dup flags look variant-like and would mislead a surface read. But a custom per-read mismatch profile (VAR0035_extra.py) shows every alt read - in BOTH tumor and normal - carries additional C>T changes within ~10bp of the site (one tumor read has 6 contiguous-offset C>T changes at -7,-6,0,+3,+4,+7), while the ref-read background C>T rate is only ~0.00024. Combined with exclusive forward-strand support (5/0 vs ref 42/43), ends 13-23bp away, elevated alt NM (median 4), and the matching normal read, this is the classic cytosine-deamination (FFPE damage) signature, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0556,
+      "normal_alt": 1,
+      "normal_depth": 60,
+      "alt_strand_fwd_rev_tumor": "5/0",
+      "strand_bias_fisher_p": 0.0568,
+      "alt_baseq_median": 32,
+      "alt_mapq_median": 60,
+      "alt_readend_dist_min": 13,
+      "alt_nm_median": 4,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_reads_with_extra_CT_changes": 5,
+      "max_CT_changes_in_one_alt_read": 6,
+      "tumor_ref_read_CTGA_rate": 0.00024,
+      "normal_alt_read_extra_CT_changes": 3
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Candidate VAR0141 at chr16:1268483 G>A. STEP 1: Ran the shared extractor unmodified; output saved as evidence.json. Tumor: depth 59, ref 56, alt 3 (VAF 5.1%); normal: depth 33, ref 33, alt 0. No germline/shared signal (0/33 in normal), so the decision is subclonal-vs-artifact. STEP 2: Copied the extractor unmodified to VAR0141_extractor.py and wrote three additional read-level views in my workdir (custom_view.py, mate_check.py, end_test.py) using bam_access. These added: (a) per-read cigar/NM/context detail in a +/-40bp window, (b) mate-fragment agreement at the site, (c) alt-call rate stratified by distance from read end. Nothing outside the workspace was touched; shared venv/ and scripts/ were only read. STEP 3 features that argue REAL: alt base qualities are strong (median 37, min 32, none <20 vs ref median 42); alt mapping quality solid (median 56, min 40, zero MQ<20 or MQ0); no soft clipping on any alt read; 3 distinct fragment starts (no duplicate stack, 0 dup/secondary/supplementary); Fisher strand-bias p=0.544 is non-significant; two of three alt reads have NM=1, i.e. the variant is their only mismatch in the window. STEP 4 features that argue ARTIFACT: all 3 alt reads are reverse strand (0 forward; base composition F_G=19, R_G=38, R_A=3) and all 3 are R2 mates. Two of three sit within 5bp of the read end (enddist 1 and 5) and all three within 30bp. The third read carries an adjacent 2bp deletion (cigar 62M2D7M, NM=3, MQ=40) placing it in a locally misaligned, truncated alignment. All 3 fragment starts are clustered within 21bp (1268414/1268427/1268434). STEP 5: my end-distance stratification is the decisive quantification: among tumor reads covering the site, A-calls occur at 2/14 within 10bp of a read end versus 1/46 beyond 10bp (~7-fold enrichment, Fisher p~0.05), while the normal shows 0 A-calls in 35 reads. The site sits in a GA/purine-rich CpG context (AGAGCGAGACT) prone to end misalignment. STEP 6: mate check shows no alt read has a mate covering the locus; only 2 fragments have both mates covering and both agree on G, so each alt observation is a single, end-proximal read rather than fragment-confirming evidence. STEP 7: integration. The clean-looking per-read quality metrics (high BQ/MQ, distinct fragments) are exactly what Illumina terminal-base errors and end-realignment artifacts produce, and cannot rescue the coherent artifact geometry: single-strand, single-pair-member, end-clustered, one read with a neighboring indel, in a noisy local sequence. Per the brief's rule that absence of visible artifact signatures is not positive evidence at low counts, the reverse applies: here explicit artifact signatures ARE present. Verdict: technical artifact; residual p_real 0.15 keeps a small chance that a 5% subclone coincidentally behaves this way.",
+  "verdict_object": {
+    "variant_id": "VAR0141",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/59 (VAF 5.1%), normal alt=0/33",
+      "all 3 alt reads reverse strand, all R2 (0 forward reads)",
+      "2/3 alt reads within 5bp of read end (enddist 1 and 5); 3/3 within 30bp",
+      "A-call rate 2/14 within 10bp of read end vs 1/46 beyond (end-enriched errors)",
+      "third alt read has adjacent 2bp deletion (62M2D7M, NM=3, MQ=40); fragment starts clustered within 21bp"
+    ],
+    "justification": "Tumor 3 alt reads /59 (VAF 5.1%), normal 0/33, so not germline. But all 3 alt reads are reverse strand and R2 with zero forward support; 2 sit 1bp and 5bp from the read end and the third carries an adjacent 2bp deletion (62M2D7M, NM=3, MQ=40). Alt base quality and MQ look good (37/32; 56/40) and fragments are distinct, yet my custom end-stratification shows A-calls at 2/14 within 10bp of read ends versus 1/46 beyond, a ~7x end enrichment typical of terminal-base/realignment error. No alt read has a mate covering the locus, so each is a single observation. This coherent end-clustered, single-strand geometry favors a technical artifact over a 5% subclone.",
+    "key_features": {
+      "tumor_primary_depth": 59,
+      "tumor_alt_count": 3,
+      "tumor_vaf_from_reads": 0.0508,
+      "normal_alt_count": 0,
+      "normal_depth": 33,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.54413,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 56.0,
+      "alt_mapq_min": 40.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_frag_start_span_bp": 21,
+      "alt_reads_all_R2": 1.0,
+      "mate_confirming_fragment_alt_reads": 0,
+      "A_calls_within_10bp_of_read_end_tumor": "2/14",
+      "A_calls_beyond_10bp_of_read_end_tumor": "1/46",
+      "A_calls_within_10bp_of_read_end_normal": "0/11"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Blind read-level review of chr15:61397584 G>T.\n\nSTEP 1 - Extractor pileup (evidence.json). Tumor: depth 106, ref 100, alt 6, other 0, VAF 5.66%. Normal: depth 66, ref 66, alt 0. Low-VAF candidate, tumor-only on its face.\n\nSTEP 2 - Positive features checked. (a) Normal: 0/66 alt reads (VAF 0.0) - neither germline nor shared germline-type signal. (b) Fragment diversity: 6 distinct fragment starts among 6 alt reads (frac_distinct_starts 1.0); 0 duplicates, 0 secondary/supplementary, all proper pairs - so this is not a duplicate stack. (c) No alt read within 5 bp of a read end (0/6); alt min-end-dist 12-24 bp. (d) alt MQ0 = 0, alt BQ<20 = 0.\n\nSTEP 3 - Artifact signatures checked, in order of weight.\n(a) STRAND BIAS: all 6 alt reads are forward strand (6/0), while ref reads split 51 fwd / 55 rev. Fisher p = 0.01056. Under a strand-neutral alt (p_fwd~0.48), P(6/6 all fwd) ~= 1.2%. This is the single strongest red flag.\n(b) MAPPING-QUALITY DIFFERENTIAL: all 100 tumor ref reads and all 66 normal reads are MQ 60, yet 3 of 6 alt reads are MQ 40/40/47. The alt is drawn from a low-quality-mapper subpopulation that the ref reads never come from - a real allele carried on random fragments would inherit the site's uniform MQ60.\n(c) LOCAL MISALIGNMENT on the noisy alt reads: per-read mismatch load against the local consensus (my aux copy, +/-10 bp window) shows 2 alt reads with an identical 3-mismatch pattern at offsets +0/+4/+5 (NM 4 and 3), plus 1 read with 5 soft-clipped bases and NM 4. Three BQ22/MQ60/NM2 reads form the 'clean' alt subset.\n(d) BASE-QUALITY DEFICIT: alt BQ mean 27.8 / median 27, three reads at BQ 22, versus ref BQ mean 39.1 / median 42. The only clean-mapper alt support rests on BQ22 calls (~0.6% error rate each) in 3 independent fragments.\n(e) END-CLUSTERING: I ran a custom aux view (aux_analysis.py, my modified copy of the extractor using the same bam_access helper; changes: added per-read left/right end distances for ALL reads, strand-stratified ref end-dist profile, +/-10 bp local consensus and per-alt-read local mismatch load). Result: 58/100 ref reads also have min-end-dist <=30 (median 25; 22 ref reads <=10), so all 6 alt reads at 12-24 bp simply mirror the site's generally end-heavy short-read profile - NOT independent artifact evidence. I therefore do not count it.\n(f) Sequence context: -10..+10 is GCATTTTTTT(G)CTTTACTTTT - G sits at the edge of a 7xT run, but with 0 insertion/deletion evidence at the site (del_or_skip 0) there is no indel-slippage signature.\n\nSTEP 4 - Integration. Discounting the non-informative end-distance signal, the evidence reduces to: 6 independent tumor-only fragments at 5.7% VAF, ALL forward strand (p~0.011), drawn partly from a mapper subpopulation (MQ40-47) that supplies zero of the 100 ref reads, with half the reads locally mismatched/soft-clipped, and the clean subset supported only at BQ22. A real 5.7% allele would be expected to appear on ~48% reverse-strand reads and to inherit the site's uniform MQ60 with median BQ ~42. It fails all three expectations simultaneously. The positives (normal absence, 6 distinct starts) only exclude duplicate stacking and germline, not a sequencing/mapping artifact, and the template's caution applies: at 6 alt reads, absence of further artifact signatures adds little.\n\nSTEP 5 - Verdict: technical artifact (plausibly strand-specific and mapper-specific error - G>T is also a classic oxidation-damage signature, consistent with the all-forward / end-proximal pattern). Decisive features: 6/0 strand split (Fisher p=0.0106), 3/6 alt reads at MQ 40-47 against 100/100 ref reads at MQ60, alt BQ median 27 vs ref 42, identical 3-mismatch offsets (+0,+4,+5) in 2 noisy alt reads. p_real = 0.35, confidence low, because with only 6 alt reads the strand-bias p-value is not overwhelming (a true variant has a ~1.5% chance of this outcome) and the normal is clean.",
+  "verdict_object": {
+    "variant_id": "VAR0274",
+    "verdict": "artifact",
+    "p_real": 0.35,
+    "confidence": "low",
+    "decisive_features": [
+      "strand bias 6 fwd / 0 rev alt vs 51/55 ref (Fisher p=0.0106)",
+      "3/6 alt reads MQ 40-47 while 100/100 ref reads are MQ 60",
+      "alt BQ median 27 (3 reads BQ22) vs ref BQ median 42",
+      "2 noisy alt reads share mismatch pattern at +0,+4,+5, 1 read 5bp softclip",
+      "normal alt 0/66 with 6/6 alt reads from distinct fragment starts"
+    ],
+    "justification": "Tumor depth 106, alt 6 (5.66% VAF), normal alt 0/66. All 6 alt reads are forward strand against 51/55 ref split (Fisher p=0.0106) - the dominant artifact flag. All 100 ref reads are MQ60 but 3 alt reads are MQ40/40/47, i.e. alt comes from a mapper population absent among ref reads; those reads also carry the local mismatch burden (NM 3-4, one 5bp softclip, two sharing mismatches at +0/+4/+5). Alt BQ median 27 vs ref 42, so the clean-mapper third rests on BQ22 calls. End-distance is non-informative here (58/100 ref reads also within 30bp of an end). 6 distinct fragments and normal absence exclude duplicate stacking and germline, but not a strand-specific sequencing/mapping artifact, and G>T is a canonical oxidation signature. Judged artifact at low confidence.",
+    "key_features": {
+      "tumor_depth": 106,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0566,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 51,
+      "ref_strand_rev": 55,
+      "strand_bias_fisher_p": 0.01056,
+      "alt_bq_median": 27.0,
+      "alt_bq_min": 22.0,
+      "alt_bq_mean": 27.833,
+      "ref_bq_median": 42.0,
+      "ref_bq_mean": 39.11,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 53.5,
+      "alt_mapq_min": 40.0,
+      "ref_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_min_end_dist_range": "12-24, all within 30bp of end",
+      "ref_reads_within_30bp_of_end_frac": 0.58,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 1,
+      "alt_read_max_softclip_bp": 5,
+      "other_base_count": 0,
+      "del_or_skip_count": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "noisy_alt_reads_mismatch_offsets_plus0_plus4_plus5": 2
+    }
+  }
+}

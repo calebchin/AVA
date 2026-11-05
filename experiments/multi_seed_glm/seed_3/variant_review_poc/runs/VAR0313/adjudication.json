@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0313, chr8:66816933 C>G (GRCh38, 1-based).\n\n1. Ran the shared extractor to evidence.json. Tumor: primary depth 46, ref=0, alt=46 (all G, no other base, no indel/skip), read-VAF 1.0. Normal: depth 43, ref=43, alt=0 (read-VAF 0.0).\n2. Alt-support quality in tumor: base-quality mean 41.0 / median 42 / min 27, zero alt bases with BQ<20. Mapping quality is uniformly 60 on all 46 alt reads (MQ0=0, no MQ<20). Strand split is balanced (22 forward / 24 reverse), so no strand bias (Fisher p null because it is untestable at 0 ref, but the counts themselves show balance).\n3. Alignment-health features: NM median 1.0, min 1.0, max 2.0 -- i.e. nearly every alt read differs from the reference by exactly one base, the variant itself; that reads as a genuine single-base difference, not a misaligned read population. Zero soft-clipped alt reads, no secondary or supplementary alignments, only 2 duplicates, all 46 proper pairs, 41/46 (0.891) distinct fragment start positions. The alt base is spread across read positions (median end-distance 22 bp; 11/46 within 5 bp of a read end, those coming from 4 separate downstream fragments on both strands, not one duplicate stack).\n4. Custom check (copy VAR0313_context.py in my workdir, using bam_access via python -I): I scanned an 80 bp window (chr8:66816892-66816973) in both samples and compared per-base pileups. The tumor shows an isolated C>G at 66816933 only -- every other window position is monomorphic and identical to the normal/reference, apart from scattered single-read mismatches (1-2 reads) present at similar low levels in BOTH tumor and normal, which is background sequencing-error noise, not a misaligned haplotype block. So the tumor signal is a single isolated base difference, not a region-wide realignment artifact, and it is not germline (normal has 0/43 alt).\n5. Integration: the only unusual feature is read-VAF exactly 1.0 with 0 supporting ref reads in the tumor. Against a background per-read error rate implied by BQ 42 (about 1e-4 per base), observing 46/46 G reads on both strands with MQ 60, NM=1, no soft-clips and many distinct fragments is incompatible with a random or systematic sequencing error. An artifact would need to explain why every read carrying the alt has no other mismatch while the normal carries none at all. The cleanest explanation is a clonal somatic SNV in a region with LOH/copy-neutral loss of the ref allele. Absence of artifact signs is not positive proof at low counts, but here alt support is high (46 reads), so the evidence is positively strong.\n6. Verdict: REAL somatic SNV. p_real 0.95, high confidence. Residual 0.05 kept for the VAF=1.0/zero-ref reading, which a conservative reviewer might want genomic copy-number context to confirm.",
+  "verdict_object": {
+    "variant_id": "VAR0313",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 46/46 reads on BOTH strands (fwd 22 / rev 24), MQ uniformly 60 (MQ0=0), BQ median 42 with 0 bases BQ<20",
+      "alt NM median 1.0 min 1.0 and 0 soft-clipped alt reads: the variant base is the only mismatch on essentially every read",
+      "41/46 alt reads (0.891) from distinct fragment starts, only 2 duplicates, 0 secondary/supplementary",
+      "normal alt count 0 of 43 reads (tumor-only allele)",
+      "custom 80bp window scan: isolated single-base change; all other positions match normal/reference, stray mismatches ~1-2 reads in both samples"
+    ],
+    "justification": "Tumor shows 46/46 reads (22 fwd/24 rev) carrying G at MQ 60 and BQ median 42 (min 27, none <20), with NM median 1.0 -- the alt base is the sole mismatch on nearly every read -- plus 0 soft-clips, 41/46 distinct fragment starts and no secondary alignments. A sequencing or misalignment artifact cannot produce 46/46 support on both strands with per-base error of order 1e-4 and no residual mismatch burden. The matched normal carries 0/43 alt, so this is not germline. My custom 80 bp pileup scan shows the change is isolated: every neighboring position matches the normal, excluding a misaligned haplotype block. Only caveat: read-VAF exactly 1.0 with 0 ref reads, best explained by LOH of the ref allele; no artifact signature exists. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_ref": 0,
+      "tumor_alt": 46,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 22,
+      "tumor_alt_strand_rev": 24,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_frac_near_end_5bp": 0.239,
+      "tumor_alt_distinct_starts": 41,
+      "tumor_alt_duplicates": 2,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth": 43,
+      "normal_ref": 43,
+      "normal_alt": 0,
+      "custom_window_positions_alt": 1,
+      "custom_window_scan_bp": 80
+    }
+  }
+}

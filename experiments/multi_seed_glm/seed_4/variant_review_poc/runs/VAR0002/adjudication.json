@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged for VAR0002 chr11:132583025 G>A; evidence.json captures both samples. Step 2: Copied the extractor to VAR0002_extractor.py (kept as reference backup; not re-run) and wrote custom_context.py to derive extra read-level features the extractor lacks: (a) local reference reconstruction from the pileup consensus, (b) full vs-reference mismatch profiles of every overlapping primary read within +/-60 bp, (c) indel/soft-clip events, (d) mate positions of the alt reads, (e) per-column base counts over a 21 bp window in both samples. Step 3: Tumor pileup: depth 37, ref G = 34, alt A = 3 (VAF 0.081), no other base, no del/refskip. Step 4: Alt read quality: base qualities 37/42/42 (no BQ<20), mapping quality 60/60/60 (no MQ0, none <20), NM=1 for all three (the single mismatch is the variant base itself). Step 5: Misalignment check via custom script: all 3 alt reads carry ZERO additional mismatches at BQ>=25 anywhere within the +/-60 bp window, zero indels, zero soft-clips; the 34 ref reads are also 0-mismatch, so the region aligns cleanly and the alt is an isolated clean substitution, not part of a locally misaligned stretch. Step 6: Read-position check: alt base sits 27-38 bp from a read end (0/3 within 5 bp; only 2/3 within the loose 30 bp window) - mid-read, no end clustering. Step 7: Fragment independence: 3 distinct fragment starts (fraction 1.0), reads come from three different tiles/lanes, 0 duplicates/secondary/supplementary, and all three mates map properly (roughly 350-540 bp away on the same region) - three independent molecules, not a duplicate or optical stack. Step 8: Strand: alt is 0 fwd / 3 rev, but the ref reads at the same site are 10 fwd / 24 rev (71% reverse), so the site has an intrinsic reverse-strand library skew; Fisher strand-bias p = 0.55, i.e. not significant. The all-reverse alt support matches the site's composition rather than a strand-specific artifact. Step 9: Normal sample: depth 32, alt A = 0 (32/32 G), and the custom window scan shows no A at all at the locus even at low quality; neighboring singletons in the normal are isolated one-off errors at other positions. So the allele is absent from the matched normal at roughly 30x - strongly against germline or shared/barcode contamination. Step 10: Context: the locus is not in a homopolymer or G-run (local reference context 'AAAATGTCTCTA...'; immediate context T-G-T), neither G-tail error-prone nor indel-prone; the only nearby non-consensus base in either sample is a single isolated T at chr11:132583017 (1 read, tumor) and scattered singletons in the normal - no correlated neighbor-error signature. Step 11: Integration and caveats: only 3 alt reads (VAF ~8%), so absence of artifact signatures is weak positive evidence at this count; but three independent fragments each reporting a Q37-42, MQ60, 0-extra-mismatch A on a cleanly aligned region, with the allele completely absent from the 32x normal, is not a pattern random sequencing error or duplicate artifact plausibly produces (high-BQ errors are ~1e-4/event and would not repeat across independent fragments). Weighing the clean quality profile, mid-read placement, fragment independence, neutral strand-bias test, and normal absence against the low absolute alt count and the all-reverse orientation (explained by site skew), I judge this a real low-VAF somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0002",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt = 3/37 reads (VAF 0.081) with alt BQ 37/42/42 and MQ 60/60/60",
+      "0 additional mismatches at BQ>=25 in +/-60 bp on all 3 alt reads; 0 indels, 0 soft-clips, 0 dups/secondary",
+      "3 alt reads from 3 distinct fragment starts (fraction 1.0) on 3 different tiles with proper mates ~350-540 bp away",
+      "alt base 27-38 bp from read ends (0/3 within 5 bp), no end clustering",
+      "normal: 0/32 alt reads and no A at the locus at any quality in the 21 bp window scan"
+    ],
+    "justification": "The 3 alt reads (VAF 0.081 of 37x) are textbook-clean: BQ 37-42, MQ 60, NM=1 and my custom scan shows zero extra mismatches, indels or soft clips within +/-60 bp on every alt read. The alt base sits 27-38 bp from read ends, the three reads are independent fragments on different tiles, 0 duplicates, Fisher strand-bias p=0.55 (the all-reverse alt orientation mirrors the site's intrinsic 10f/24r ref skew, so it is not alt-specific bias). The matched normal shows 0/32 alt reads with no A whatsoever at the locus, arguing against germline or shared signal. Only 3 reads support it, so confidence is medium, but a repeated Q37-42 error across three independent fragments in a cleanly aligned, non-homopolymer context is not a plausible technical artifact.",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0811,
+      "tumor_other_base_count": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_strand_fwd_rev": "0/3",
+      "ref_strand_fwd_rev": "10/24",
+      "strand_bias_fisher_p": 0.54826,
+      "alt_nm_median_max": "1.0/1.0",
+      "alt_extra_mismatches_bq25_within_60bp_zero_reads": 3,
+      "alt_softclip_total": 0,
+      "alt_indel_events_total": 0,
+      "alt_readend_dist_min_max": "27/38",
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_mates_mapped_same_region_proper": 3,
+      "normal_depth": 32,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "local_sequence_context": "T-G-T (no homopolymer/G-run)",
+      "neighboring_singleton_nonconsensus_reads_21bp_window": "1 (tumor chr11:132583017 T; scattered singletons in normal, none A at locus)"
+    }
+  }
+}

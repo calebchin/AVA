@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr10:130438461 A>G. TUMOR: depth 62, ref 60, alt 2 (read VAF 0.0323), 0 other bases. NORMAL: depth 58, ref 57, alt 1 (VAF 0.0172). Both samples show a handful of very-low-count alt reads, so I scrutinized the quality/strand/tail context of every alt call.\n\nSTEP 2 -- Strand. Tumor alt support is 2 forward / 0 reverse (ref strands 24F/36R; Fisher p=0.17187, uninformative at n=2 but directionally wrong); normal alt is 1 forward / 0 reverse. In both samples every alt read is a forward read2. No reverse-strand confirmation anywhere.\n\nSTEP 3 -- Base quality. Every alt base in both samples has BQ=11 (tumor min=med=max=11, both reads BQ<20; normal's single alt read also BQ=11), while the 117 ref calls at this column have median BQ 42. My derived column profile shows only 3 of 62 tumor reads (4.8%) and 2 of 58 normal reads (3.4%) call this base at BQ<=15 -- and those few low-BQ calls are exactly the alt calls (tumor: G x2, A x1; normal: G x1, A x1). If this were a real 3.2%-VAF SNV, its allele would be sampled by ordinary high-quality reads too; instead 100% of the alt signal is confined to the lowest-quality bases at the column. By the independence argument, the chance that all 3 alt calls across samples land in the ~4% low-BQ subset if the allele were real is ~1e-4, so the confinement is decisive in itself.\n\nSTEP 4 -- Is a BQ=11 G call just machine error? I measured this empirically instead of trusting the phred number: scanning a +/-100bp window, 234 tumor / 236 normal bases sit at BQ<=15, and 17 / 19 of them mismatch the column consensus -- a 7.3% (tumor) and 8.1% (normal) observed error rate, matching the nominal Q11 rate and ~500x the error rate of BQ>24 bases here (1.5e-4 / 6.1e-5). So Q11 bases at this locus are genuinely wrong ~7% of the time.\n\nSTEP 5 -- Does the error spectrum specifically favor G? Yes: among window BQ<=15 mismatches, tumor has G9/C6/A5/T1 and normal G8/C7/A4/T1 -- G is the single most common low-quality error base in both samples, and the candidate is exactly the A>G substitution. The 2-vs-1 tumor/normal split and G-tilt are what the local error process alone predicts.\n\nSTEP 6 -- Read context of the alt reads. Both tumor alt reads and the normal alt read are read2 with the variant base 15-24bp (15.0/20.0 tumor; 24.0 normal) from a read end -- 3/3 within the 30bp Barnell-SOP end zone (frac_pos 0.144-0.328 of read). Tumor alt reads carry 7 and the normal alt read 2 additional BQ<=15 mismatches elsewhere in the window (error-ridden reads). NM 3-5 (tumor) vs 5.4 median background is borderline, not clearly dissonant, but adds no positive signal.\n\nSTEP 7 -- The features that favor a real variant are all weak or absent: MQ 60 for alt and ref, 0 MQ0, no soft-clipping, no duplicates or secondary/supplementary reads, 2 distinct fragment starts among 2 tumor alt reads (so not a duplicate stack). But with only 2 alt reads, the instructions warn that absence of artifact signatures is not positive evidence of a real SNV -- and here I have strong positive evidence FOR an artifact: BQ-11-only confinement, G-dominant Q11 error spectrum, single-strand/read2, and the same BQ=11 forward read2 G call appearing in the matched normal.\n\nSTEP 8 -- Synthesis. Normal shows the same allele (1 read, BQ 11, forward, read2) which erodes the tumor-vs-normal specificity for a somatic call, while the empirical background rate shows Q11 A->G flips are routine noise here. I adjudicate ARTIFACT (low-quality-cycle sequencing error, tail/strand-confined), p_real 0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0240",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 3/3 alt calls (2 tumor + 1 normal) sit on BQ=11 bases while 117 ref calls at the column have median BQ 42; only 3/62 tumor (4.8%) and 2/58 normal (3.4%) column reads are BQ<=15",
+      "Empirical BQ<=15 mismatch rate in a +/-100bp window is 7.3% (tumor) / 8.1% (normal) vs 1.5e-4 for BQ>24 bases: Q11 bases are wrong ~7% of the time, so A>G calls on them are expected noise",
+      "Low-BQ error spectrum is G-dominant in both samples (tumor G9/C6/A5/T1; normal G8/C7/A4/T1) -- exactly the A>G class of this candidate",
+      "Zero reverse-strand alt support in both samples (tumor 2F/0R, normal 1F/0R); every alt read is a forward read2",
+      "Same BQ=11 forward read2 G call present in the normal (depth 58), and alt reads carry 7 (tumor) / 2 (normal) additional BQ<=15 mismatches"
+    ],
+    "justification": "Tumor: 2/62 alt reads (VAF 0.0323), both forward, BQ=11, 15-20bp from a read end (3/3 within the 30bp SOP end zone); normal: 1/57 alt read with the identical BQ=11 forward read2 signature. The only reads of any kind at BQ<=15 in the tumor column (3 of 62) are precisely the ones calling this allele, and measured window error rates show BQ<=15 bases misread ~7-8% of the time with G the dominant wrong base. With only 2 alt reads, clean MQ/softclip/duplicate features are not positive evidence; every quality-sensitive feature instead points to low-quality-cycle sequencing error, so I call it an artifact (p_real 0.03, high confidence).",
+    "key_features": {
+      "tumor_alt_reads": 2,
+      "tumor_depth": 62,
+      "tumor_read_vaf": 0.0323,
+      "tumor_alt_strand_fwd_rev": "2/0",
+      "tumor_alt_bq_median": 11.0,
+      "tumor_alt_bq_lt20_count": 2,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_nm_median_max": "4.0/5.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_dup_alt_reads": 0,
+      "normal_alt_reads": 1,
+      "normal_depth": 58,
+      "normal_read_vaf": 0.0172,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_bq_median": 11.0,
+      "normal_alt_within_30bp_of_end": 1,
+      "error_background_mismatch_rate_bq_le15_tumor": 0.07265,
+      "error_background_mismatch_rate_bq_le15_normal": 0.08051,
+      "error_background_mismatch_rate_bq_gt24_tumor": 0.00015,
+      "low_bq_mismatch_spectrum_tumor": "G9/C6/A5/T1",
+      "low_bq_mismatch_spectrum_normal": "G8/C7/A4/T1",
+      "column_reads_bq_le15_tumor": 3,
+      "column_reads_bq_le15_normal": 2,
+      "column_bq_le15_base_identity_tumor": "G2/A1",
+      "all_alt_calls_read2": true,
+      "other_lowbq_mismatches_on_alt_reads_tumor": 7,
+      "other_lowbq_mismatches_on_alt_reads_normal": 2
+    }
+  }
+}

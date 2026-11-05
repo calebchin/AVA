@@ -1,0 +1,49 @@
+{
+ "reasoning_trace": "Step 1: Ran the shared extractor as specified; it produced the full tumor/normal pileup record (saved as evidence.json). Tumor: depth 49 primary (51 incl. 2 duplicates), ref=0, alt=49 (VAF 1.0), no other base, indels/skips=0. Normal: depth 61, ref=61, alt=0.\nStep 2: Examined the per-read alt table (49 rows): all 49 alt reads MQ=60, BQ median 42 / min 32 (no BQ<20), NM uniformly 1, softclip 0 on every read, 2 duplicates, 0 secondary/supplementary, 42 distinct fragment starts out of 49 (0.857), alt strands 27 fwd / 22 rev, end-distance median 38bp (min 0, 4/49 within 5bp of an end, 17/49 within 30bp).\nStep 3: The NM=1 on every alt read is itself a strong real-variant signal but I wanted to confirm what the single mismatch is, so I copied the extractor (VAR0339_extractor.py, unchanged, kept as the canonical evidence source) and wrote my own probes with bam_access (md_check.py, window_check3.py). md_check.py showed tumor NM distribution {0:10, 1:51} and normal {0:69, 1:4}; sample MD strings (e.g. '132G18' on a read starting at 40294504) place the unique tumor mismatch exactly at 40294636, i.e. the variant itself is the only deviation from reference along the whole read.\nStep 4: window_check3.py tabulated all non-reference bases in a +/-10bp window using MD-parsed mismatch positions cross-validated against aligned_pairs (an earlier naive aligned_pairs pass, context_check.py, had a query-index mapping bug that manufactured fake neighbor mismatches; I discarded that result and reran with the MD cross-check). Result: in the tumor the ONLY non-ref base in the whole window is A at 40294636 (51/51 reads covering it); the normal shows zero non-ref bases anywhere in the window (mean NM 0.05 across 73 reads). No IND/D reads within +/-5bp of the site in either sample.\nStep 5: Weighing. Pro-artifact signatures: none present. No strand bias (27/22), no low MQ (all 60), no low BQ (min 32), no end-clustering beyond baseline (~35% within 30bp, which matches ordinary read-length geometry), no soft-clip/misalignment burden (NM<=1), no duplicate stack (42/49 distinct starts), no neighboring variation suggesting a paralog/misalignment (flanks perfectly match reference along entire 151bp reads), no indel context. Pro-germline/shared: absent - the matched normal is 0/61 alt with 61 solid MQ-60 ref reads.\nStep 6: Residual concern: tumor VAF is exactly 1.0 (no residual ref reads at depth 49), i.e. the G allele is completely lost - consistent with a clonal somatic SNV on an arm that has undergone LOH (common on 17p) rather than a simple heterozygous clone; it is NOT consistent with any classical technical artifact, which cannot replace the correct base with high base quality (>=32) at one single position across 42 independent fragment starts and both strands while leaving the entire read otherwise perfectly reference-matched, and being absent from the matched normal at depth 61.\nConclusion: real somatic SNV. p_real 0.92 (discount slightly for the VAF=1.0/LOH-required pattern and for the possibility of a tumor-normal sample-swap, which read-level data at one locus cannot exclude), confidence high.",
+ "verdict_object": {
+  "variant_id": "VAR0339",
+  "verdict": "real",
+  "p_real": 0.92,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt 49/49 primary reads (vaf 1.0), ref 0, no other base",
+   "matched normal 0/61 alt alleles (61 ref, MQ-60)",
+   "all 49 alt reads MQ=60 and BQ median 42 (min 32), BQ<20 = 0",
+   "alt NM=1 on every read with softclip=0: variant is the only mismatch along entire reads",
+   "42/49 distinct fragment starts, strands 27fwd/22rev, 0 secondary/supplementary"
+  ],
+  "justification": "IGV-style read: 49/49 primary tumor reads carry A at chr17:40294636 on balanced strands (27/22) from 42 distinct fragments, all MQ 60, alt BQ median 42 (min 32), NM exactly 1 on every read, zero softclips, no indels, 0 secondary/supplementary, only 2 duplicates - the pileup is clean apart from the single A. The matched normal shows 0/61 alt (61 clean ref reads), excluding germline/shared signal. A +/-10bp MD-tagged window shows no other non-reference base in either sample, so this is not paralog misalignment or local misalignment. No artifact signature is present. The only caveat is VAF 1.0 with no residual G, which implies LOH plus a clonal mutation (plausible on 17p) or an undetected sample swap; hence p_real 0.92 rather than higher.",
+  "key_features": {
+   "tumor_primary_depth": 49,
+   "tumor_ref_count": 0,
+   "tumor_alt_count": 49,
+   "tumor_vaf": 1.0,
+   "tumor_alt_strand_fwd": 27,
+   "tumor_alt_strand_rev": 22,
+   "tumor_alt_baseq_median": 42.0,
+   "tumor_alt_baseq_min": 32.0,
+   "tumor_alt_baseq_lt20": 0,
+   "tumor_alt_mapq_median": 60.0,
+   "tumor_alt_mapq0_count": 0,
+   "tumor_alt_nm_median": 1.0,
+   "tumor_alt_nm_max": 1.0,
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_distinct_fragment_starts": 42,
+   "tumor_alt_frac_distinct_starts": 0.857,
+   "tumor_alt_duplicate_reads": 2,
+   "tumor_alt_secondary_or_supp_reads": 0,
+   "tumor_alt_within_5bp_of_end": 4,
+   "tumor_alt_within_30bp_of_end": 17,
+   "normal_depth": 61,
+   "normal_ref_count": 61,
+   "normal_alt_count": 0,
+   "normal_vaf": 0.0,
+   "tumor_window_reads": 61,
+   "normal_mean_NM_window_reads": 0.05,
+   "tumor_NM_distribution_reads_with_0": 10,
+   "tumor_window_nonref_bases_other_than_variant": 0,
+   "normal_window_nonref_bases": 0,
+   "indel_reads_near_variant_either_sample": 0
+  }
+ }
+}

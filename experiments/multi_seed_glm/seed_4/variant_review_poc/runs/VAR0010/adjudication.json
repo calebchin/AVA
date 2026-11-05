@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed at chr17:12306364 G>A. Tumor: depth 72, 64 G (ref) vs 8 A (alt), VAF 0.111, 0 other bases. Normal: depth 66, 66 G, 0 A. Step 2: Wrote a custom script (VAR0010_extra.py, in my working directory) using the shared read-only bam_access helper to add: NM distribution on ref reads, per-alt-read 5-prime cycle of the alt base, mate/template-length info for alt reads, and per-base counts in a +/-10 bp flanking window. Nothing was changed in the shared extractor. Step 3: Evaluated artifact signatures one by one. (a) Strand balance: 4 forward / 4 reverse alt reads, Fisher p=1.0 -> no strand bias. (b) Alt base quality: median 42, min 32, mean 40.1, zero alt bases with BQ<20; ref BQ median 42 -> alt bases are as trustworthy as the ref bases. (c) Mapping quality: all 8 alt reads MQ60, no MQ0, no MQ<20 -> no misalignment-prone mapping. (d) Read position: alt base is 0-45 bp from read end (median 21); 7/8 sit >5 bp from the end; only ONE read (start 12306363) has the alt base on its final cycle with BQ 32, and that single read contributes 1/72 of the signal -> not an end-truncation artifact pattern. (e) Alignability: all alt reads have NM=1, i.e. the variant itself is the ONLY mismatch in each read; ref reads go 57x NM0, 6x NM1, 1x NM4, so alt reads carry no excess misalignment; softclip burden 0/8; 0 duplicates, 0 secondary/supplementary. (f) Independent fragments: 8 alt reads from 8 distinct fragment starts spanning 12306270-12306363 with proper-pair flags and template lengths 296-551 bp -> the signal is not a duplicate or overlapping-pair stack. (g) Normal sample: 0/66 reads show the alt (VAF 0.0) with normal ref BQ median 42 -> the allele is absent from the matched normal; background mismatches in a +/-10 bp flank of the normal (4 single-read scattered bases) confirm this locus/window is otherwise quiet, and the tumor flank has NO reads off the two alleles at the locus. Step 4: Integration. Eight reads at ~11% VAF, strand-balanced, high BQ and MQ, spread across 8 distinct fragments, with no structural or alignability red flags, at a site with zero alt evidence in the 66x matched normal, is the classic IGV appearance of a genuine low-VAF clonal/subclonal somatic SNV. The only negative is a single alt read whose variant base sits on the last cycle (BQ 32) - at most 1 read of support and therefore negligible; low alt counts per the guidance mean absence of artifact signatures is weak positive evidence, but here the positive evidence (8 independent fragments, two strands, uniform high quality, no background noise in the flank) is more than just absence of red flags. Verdict: real somatic SNV, p_real 0.90, confidence high (slight haircut for the modest 8-read count and one end-cycle read).",
+  "verdict_object": {
+    "variant_id": "VAR0010",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=8/72 (VAF 0.111), normal alt=0/66 (VAF 0.0)",
+      "alt reads balanced on both strands 4 fwd / 4 rev, Fisher SBp=1.0",
+      "alt BQ min 32 / median 42 vs ref median 42, zero alt bases with BQ<20",
+      "all 8 alt reads MQ60, NM=1 (only the variant itself), 0 softclips, 0 dups/sec/supp",
+      "8 alt reads from 8 distinct fragment starts spanning 12306270-12306363; only 1/8 has the alt base within 5 bp of a read end"
+    ],
+    "justification": "Eight alt reads of 72 (VAF 0.111) with zero alt reads in the 66x matched normal argue strongly against germline or shared signal. Artifact signatures are all absent: strand split 4/4 (p=1.0), alt BQ median 42 min 32 (no low-quality bases), all MQ60, NM=1 on every alt read meaning no extra mismatches, no soft-clipping, no duplicates, and 8 distinct fragment starts, so the support is not a duplicate or read-pair stack. Read placement is clean too: 7/8 alt bases sit >5 bp from the read end; the single read with the base on its final cycle contributes at most 1/72. I judge this a genuine low-VAF somatic SNV, p_real 0.90.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1111,
+      "tumor_other_base_count": 0,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_reads": 0,
+      "alt_dup_or_secondary_or_supplementary": 0,
+      "alt_distinct_fragment_starts": 8,
+      "tumor_ref_read_NM_dist": "57x0, 6x1, 1x4",
+      "alt_frac_near_end_within5bp": 0.125,
+      "alt_frac_near_end_within30bp": 0.875,
+      "alt_read_template_lengths_bp": "296-551",
+      "tumor_flank_other_base_count": 0
+    }
+  }
+}

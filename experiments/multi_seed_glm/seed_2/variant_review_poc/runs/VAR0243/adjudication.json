@@ -1,0 +1,48 @@
+{
+  "variant_id": "VAR0243",
+  "locus": "chr20:40726689",
+  "change": "C>T",
+  "reasoning_trace": "STEP 1 - Baseline extractor (shared script, run as-is) on tumor/normal: tumor depth 99, ref 95, alt 4 (VAF 4.0%), all 4 alt reads on the FORWARD strand (ref split 54f/41r; Fisher strand p=0.14, not significant at n=4). Alt base qualities are weak relative to ref (median 27 vs ref median 42; min 11; 1 of 4 reads BQ<20); mapping quality is uniformly 60 (not informative for artifact). Alt reads show NO soft-clipping, NO duplicates, NO secondary/supplementary, and come from 4 distinct fragment starts - the only features leaning toward real.\n\nSTEP 2 - Custom view A (custom_view.py, my copy of the extractor logic plus bam_access): I pulled full per-read records for all 4 tumor alt reads and the 1 normal alt read. Critical discovery: the extractor's end_dist uses min(qpos, qlen-1-qpos), and 3 of 4 tumor alt reads have qpos=qlen-2 - the variant is the PENULTIMATE aligned base, one base before the read's 3' end. All four alt reads end at the same right-edge geometry (pysam reference_end 40726690, one base 3' of the site); the fourth read (NM=4, BQ 22) has the variant 11 bp from its LEFT end. The normal's single alt read (1/57, VAF 1.75%, BQ 11) reproduces the identical signature: forward strand, penultimate base, and the same fragment start (40726636) and same right edge as tumor alt read 3 - i.e. a recurrent, sample-independent error, not tumor-specific signal. No alt reads are literal terminal bases, no spans start or end exactly at the site, and no QNAME is shared between tumor and normal alt reads.\n\nSTEP 3 - Custom view B (edge_check2.py, ref_end interpreted correctly as the 1-based last aligned base): I asked whether ALT is enriched on this read edge, the way an IGV reviewer visually checks. Among the 105 tumor reads, only 5 have the variant at the penultimate aligned base, and 3 of those 5 carry ALT (60%), whereas ALT among the remaining 100 reads is 1/100 (1% - and that read is itself near-end, 11 bp from its left end, with NM=4). So effectively 4/4 ALT-bearing reads sit within the last ~11 bp of their read. All 5 penultimate-edge reads carry T at their own 3' terminal base: the local sequence is T T [C>T] T T (positions 40726687/88/89/90/91 = T/T/C/T/A), a T-rich run where an end-of-read C>T misincorporation is a classic polymerase/edge artifact. The normal shows the same pattern (1 of 2 penultimate-edge reads is ALT).\n\nSTEP 4 - Integration. Pro-real: 4 distinct fragment starts, no duplicates/secondary, MAPQ 60, some alt BQ decent (37, 32). Pro-artifact: absolute strand confinement (4/0 forward), 3/4 alt reads penultimate-edge and 4/4 within 30 bp of a read end (frac_near_end_30 = 1.0), the alt read with BQ 11 plus one with NM=4, weak alt BQ overall (median 27 vs ref 42), identical error signature recurring in the matched normal (which should be ALT-negative), and a homopolymer-T context at read ends that mechanically explains C>T misincorporation. At only 4 alt counts, absence of artifact signatures would not anyway be positive evidence - here the artifact signatures are overt and concentrated. Verdict: sequencing/mapping-class edge artifact (end-of-read C>T error in poly-T context), not a real somatic SNV. p_real low (0.04), confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0243",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt confined to read ends: 3/4 alt reads have variant at penultimate aligned base, 4/4 within 30bp of a read end",
+      "ALT share is 3/5 (60%) among penultimate-edge reads vs 1/100 (1%) elsewhere - ALT exists only on read-edge reads",
+      "matched normal carries the identical alt signature: 1/57 alt read, BQ=11, penultimate base, same fragment start 40726636 - recurrent error, not somatic",
+      "absolute strand bias: tumor alt 4 fwd / 0 rev while ref splits 54/41",
+      "local context T T [C>T] T T - alt T embedded in poly-T run at read 3' ends; all 5 penultimate-edge reads end in T"
+    ],
+    "justification": "Tumor shows 4/99 reads (VAF 4.0%) supporting C>T, but every ALT read is a forward-strand read whose variant base sits at the read edge: 3 of 4 have it as the penultimate aligned base (all four read spans end 1 bp 3' of the site) and the fourth is 11 bp from its left end with NM=4. Among the 5 penultimate-edge reads, 3 carry T versus 1/100 elsewhere - the ALT exists only on read-edge reads. Alt base qualities are weak (median 27, min 11; ref median 42). The matched normal reproduces the same signature (1 alt read, BQ 11, penultimate base, same fragment start 40726636), a recurrent sequencing error rather than tumor signal. The T-rich context (TT[C>T]TT) with all edge reads ending in T matches end-of-read misincorporation. Fragment diversity (4 distinct starts, no dups) is the lone pro-real point and does not outweigh this.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0404,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_strand_bias_fisher_p": 0.13961,
+      "tumor_alt_baseq_median_min": "27/11",
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_nm_median_max": "1/4",
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicates_secondary_supp": 0,
+      "tumor_penultimate_edge_reads_total": 5,
+      "tumor_alt_among_penultimate_edge_reads": "3/5",
+      "tumor_alt_elsewhere": "1/100",
+      "tumor_terminal_base_of_penultimate_edge_reads": "T 5/5",
+      "normal_depth": 57,
+      "normal_alt": 1,
+      "normal_vaf": 0.0175,
+      "normal_alt_baseq": 11,
+      "normal_alt_penultimate_base": true,
+      "normal_alt_fragment_start_matches_tumor_alt_read": 40726636,
+      "local_context_minus2_to_plus2": "T T C T A",
+      "alt_softclip_burden": 0
+    }
+  }
+}

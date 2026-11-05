@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged to build the base evidence record. Tumor pileup at chr7:84891109: depth 166 primary reads, 137 ref(G), 29 alt(C), 0 other bases, read-VAF 17.47%. Normal: depth 72, 72 ref, 0 alt (0.00%).\n\nStep 2: Strand behavior. Alt reads split 12 forward / 17 reverse with a Fisher strand-bias p of 0.683 (ref reads 65/72), i.e. no strand bias. Strong strand bias is the hallmark of many sequencing artifacts; its absence here is reassuring.\n\nStep 3: Base quality. All 29 alt bases have high quality: median BQ 42, min 32, 0 reads with BQ<20 (ref reads: mean 40.06, min 11). Not a low-quality miscall.\n\nStep 4: Mapping quality. All 29 alt reads carry MQ 60 (mean/median/min/max all 60.0), 0 with MQ<20 and 0 MQ0; ref reads are likewise all MQ 60. So this is not a mis-mapped read pileup sitting on a repeat.\n\nStep 5: Alternative explanations via misalignment. Alt-read NM (per-read edit distance to reference) has median 1.0 and max 2.0 -- nearly every alt read has exactly one mismatch total, i.e. just the variant base; 0 soft-clipped bases on any alt read; 0 secondary/supplementary. No sign that the alt reads are borrowed from elsewhere in the genome. At the ref side there are no deletions or skips at the site either.\n\nStep 6: Fragment (molecule) independence. The 29 alt reads come from 27 distinct fragment start positions (93.1% distinct); only two start positions are shared by two reads each (84891075, 84891086). The extractor flags 4 alt reads as PCR duplicates; even discounting all of them, alt support stays well above noise (~25/162, ~15%). Not a duplicate-stack artifact and not a single-molecule oddity.\n\nStep 7: Position-in-read. The raw summary flags 16/29 (55.2%) alt bases within 30 bp of a read end, which could suggest end-clipping error. I built a custom view to test this properly: the REF reads at this same locus show the identical property (53.0% within 30 bp of an end, median end-distance 28 bp, same as the alt median of 28 bp). Under a uniform read-length model (~146/151 bp reads) one expects ~11.9/29, binomial one-sided p = 0.086 -- borderline at best, and fully explained by the locus's fragment positioning, which is shared between alt and ref. So end-position evidence does NOT discriminate artifact here; I also note 26/29 alt reads have end_dist >= 8 bp, only 1/29 within 5 bp of an end.\n\nStep 8: Normal comparison. The matched normal has 72x depth with 0 alt reads: no germline/shared signal, and a clean negative binomial-style exclusion of a ~17% variant allele at that depth (a real germline het would show ~50% VAF; even a faint contaminant or sequencing error signal would likely appear once in 72 reads).\n\nStep 9: Synthesis. Both strands, high BQ, MQ 60 uniformly, dispersed read positions matching the ref background, distinct molecule starts matching the ref background, low NM, zero soft-clipping, VAF 17.5% (plausible for a subclonal/copy-number-diluted somatic event), and 0/72 alt in the normal. Every artifact axis checks out clean; the only near-flag (end proximity) is a property of the locus itself, present equally in ref reads. I considered whether ~18% VAF with 4 duplicate-marked reads could be a low-level artifact: with 27 independent fragments, both-strand support and the completely empty normal, that is not supported by the data.\n\nConclusion: REAL somatic SNV, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0110",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/72 (0.00 VAF) at 72x",
+      "tumor alt VAF 29/166=17.47%, strand 12F/17R, SB Fisher p=0.683",
+      "alt BQ median 42 (min 32), 0 reads BQ<20; all alt MQ=60, MQ0=0",
+      "27/29 distinct fragment starts; alt NM median 1.0, softclip 0, 0 sec/supp",
+      "alt within-30bp-of-end 55.2% matches ref background 53.0% (median end-dist 28 both)"
+    ],
+    "justification": "Tumor shows 29/166 (17.5%) C-supporting reads on both strands (12F/17R, SB p=0.683) with median BQ 42 (min 32, none <20) and uniform MQ 60. Alt reads are molecularly diverse (27/29 distinct fragment starts), unclipped, and carry NM 1-2, i.e. essentially only the variant itself. The flagged end-proximity (16/29 within 30 bp) matches the ref-read background (53.0%, median end-dist 28 on both), so no end-clustering artifact; it is positional composition of this locus. Matched normal is 0/72 alt at 72x, excluding germline and any visible error signal. Every artifact axis (strand, quality, mapping, clipping, duplicates, read position, normal) is clean: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 166,
+      "tumor_ref": 137,
+      "tumor_alt": 29,
+      "tumor_vaf_reads": 0.1747,
+      "tumor_other_base": 0,
+      "alt_strand_fwd_rev": "12/17",
+      "strand_bias_fisher_p": 0.68254,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_mapq_lt20": 0,
+      "alt_end_dist_median": 28,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_within_30bp_of_end": 0.552,
+      "ref_frac_within_30bp_of_end_custom": 0.5301,
+      "ref_end_dist_median_custom": 28,
+      "binom_p_end30_uniform_custom": 0.0863,
+      "alt_nm_median_max": "1.0/2.0",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts_frac": 0.931,
+      "alt_duplicate_reads": 4,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 72,
+      "normal_ref": 72,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

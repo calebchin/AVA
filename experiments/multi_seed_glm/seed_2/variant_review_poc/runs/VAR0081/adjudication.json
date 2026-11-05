@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Candidate VAR0081, chr7:105598606 G>T, GRCh38, short-read WGS tumor/normal pair.\n\nSTEP 1 - Ran the shared extractor as instructed. TUMOR: depth 47, ref 38, alt 9, VAF 0.1915, alt strand f/r = 9/0, Fisher strand-bias p = 0.00251. NORMAL: depth 25, ref 25, alt 0, VAF 0.0. First impression: the alt count is modest (9 reads) but the apparent support is single-stranded.\n\nSTEP 2 - Read the per-alt-read table. 9 tumor alt reads; 3 of them carry the variant base at the extreme terminal end of the read (end_dist 0, 0, 1) with base qualities 42, 42, 11; the alt base-quality distribution is depressed (median 32 vs ref 37; min 11; 2 of 9 reads BQ<20). Read-length context: tumor read lengths are 53-125 bp (median 66), so end_dist<=30 is meaningless as a 'near-end' flag - I needed a ref-read baseline before drawing any conclusion from it.\n\nSTEP 3 - Built a modified copy (VAR0081_extractor.py -> VAR0081_custom.py) that profiles the REF reads at the same position with identical feature definitions, plus read lengths and an end-distance histogram. Key derived comparisons at the tumor site:\n  - Near-end burden: alt 3/9 (0.333) within 5 bp vs ref 15/38 (0.395) within 5 bp; within 30 bp alt 100% vs ref 35/38 (92.1%). So end-clustering is NOT alt-specific - the local read layout simply places most reads' variant base near an end. The extractor's 'alt_frac_near_end_30 = 1.0' is uninformative here; my baseline check neutralized that apparent red flag.\n  - Mismatch (NM) burden: alt reads median NM = 2 (min 1, max 4); ALL 9 of 9 alt reads carry NM >= 1, and 3 of 9 have NM >= 3. Ref reads at the same position: median NM = 0, max NM = 2, 0 of 38 carry NM >= 3. Same pattern in the normal (ref median NM 0). This is the strongest anti-real signal: every alt-supporting read is additionally misaligned or error-laden while ref reads at the identical locus are clean - the misalignment is specific to the alt-read subset, which is an artifact signature (systematic mis-piled base, e.g. a repeat/paralog/contamination cluster), not what a true SNV-bearing read population looks like.\n  - Soft-clipping: 2/9 alt reads (0.222) vs 2/38 ref reads (0.053); alt median read length 54 bp vs ref 66 bp - the alt-supporting reads are shorter and trimmed at edges more often, consistent with reads that are only borderline alignable.\n  - Mapping quality: alt median 60, min 35, 1/9 below MAPQ40, 0 at MAPQ0; ref median 60. Not decisive either way on its own.\n  - Fragment starts: 9/9 alt reads have distinct ref_start values, 0 duplicates, 0 secondary/supplementary, 9/9 proper pairs. This rules out a duplicate-stack artifact and somewhat blunts the artifact story, but it does not rescue read-level misalignment: 9 independent misaligned fragments still produce an artifact pileup.\n\nSTEP 4 - Strand assessment. Ref strands are balanced (17 fwd / 21 rev), so the locus itself is not strand-dead. All 9 alt reads sit exclusively on the forward strand (Fisher p = 0.00251 vs the ref background). A real somatic SNV with VAF ~0.19 from independent fragments would mix strands; a G/T-specific oxidative or first-base-context sequencing-error cluster concentrated near read ends on one strand would not. Combined with the terminal-base placement in 3 of 9 alt reads (2 of which have BQ 42 but sit at the very last base, and one with BQ 11), and the NM>=1 in 100% of alt reads, strand specificity plus mismatch accumulation converge on a technical origin.\n\nSTEP 5 - The matched normal at depth 25 shows 0/25 alt with clean ref BQ (median 42) - this is the one feature favoring real somatic, and I weight it carefully. But per the task guidance, an absence of visible artifact signatures does not add positive weight at these counts, and 9 alt reads with uniformly elevated NM, single-strand support, lower BQ, and heavier soft-clipping constitute visible artifact signatures. The normal provides absence, not exoneration, of the artifact evidence.\n\nSTEP 6 - Weighing: decisive against real are (a) 9/0 strand skew, p=0.0025, (b) 100% of alt reads NM>=1 / 33% NM>=3 vs 0/38 ref, (c) BQ min 11 and 2/9 BQ<20, (d) softclip 0.222 vs ref 0.053. Partially mitigating: 9 distinct fragment starts, no dups, normal alt 0/25. Net: technical artifact, specifically a strand-asymmetric misalignment/error cluster. I set p_real = 0.15, confidence medium (the alt-read count is only 9, so the picture is clear but not overwhelming).",
+  "verdict_object": {
+    "variant_id": "VAR0081",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand f/r = 9/0, Fisher p = 0.00251 (ref reads 17f/21r - balanced)",
+      "9/9 alt reads NM >= 1 (median 2, max 4) vs 0/38 ref reads with NM >= 3 (median 0)",
+      "3/9 alt reads carry the variant base at the extreme read end (end_dist 0,0,1), 2 with BQ 11 min / BQ<20",
+      "alt softclip rate 2/9 (0.222) vs ref 2/38 (0.053); alt median read length 54 bp vs ref 66 bp",
+      "normal alt = 0/25 (mitigating, not decisive)"
+    ],
+    "justification": "The tumor shows 9/47 (VAF 0.1915) alt support but on one strand only - 9 forward, 0 reverse, Fisher p=0.00251 against a balanced ref background (17f/21r). Every alt-supporting read carries extra mismatches (NM>=1 in 9/9, median 2, max 4; 3/9 with NM>=3) while all 38 ref reads at the same site have NM<=2, median 0 - the misalignment is specific to the alt subset. 3 alt reads place the variant base at the terminal base of the read (2 with BQ 11 or the very last cycle), alt BQ is depressed (median 32 vs 37, min 11), soft-clip rate is 0.222 vs 0.053 on ref, and alt reads are shorter (median 54 vs 66 bp). My baseline check (copied/modified extractor) shows near-end clustering is NOT alt-specific (alt 0.333 vs ref 0.395 within 5 bp), so the only real red flags are strand skew plus mismatch burden. 9 distinct fragment starts and normal alt 0/25 mitigate but cannot overcome a single-strand misaligned cluster. Artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1915,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.00251,
+      "ref_strand_fwd": 17,
+      "ref_strand_rev": 21,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 35.0,
+      "alt_mapq_lt20_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "alt_frac_nm_ge1": 1.0,
+      "alt_frac_nm_ge3": 0.333,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 2,
+      "alt_frac_within_5bp_of_end": 0.333,
+      "ref_frac_within_5bp_of_end": 0.395,
+      "alt_frac_softclip_gt0": 0.222,
+      "ref_frac_softclip_gt0": 0.053,
+      "alt_qlen_median": 54,
+      "ref_qlen_median": 66,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

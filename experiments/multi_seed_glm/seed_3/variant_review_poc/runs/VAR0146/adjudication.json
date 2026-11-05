@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "1. Candidate is chr9:73008278 C>T. Tumor depth 50, ref 42, alt 8, read-level VAF 0.16. Normal depth 56, ref 54, alt 2 (VAF 0.036). I ran the shared extractor unmodified; I used only its JSON output (no custom copy needed).\n2. Strand behavior: all 8 tumor alt reads are on the reverse strand (fwd/rev alt = 0/8) while ref reads split evenly (22F/20R). Fisher strand-bias p = 0.0064. This is a strong, classic artifact signature for a 0.16-VAF candidate, and it is not explainable by strand imbalance at depth since ref is balanced.\n3. Fragment independence: the 8 tumor alt reads collapse to only 2 distinct fragment start positions (3 reads at 73008269, 5 at 73008271; distinct-start fraction 0.25). So the alt allele is supported by effectively 2 DNA molecules / 2 start loci, i.e. a small local stack, not independent supporting evidence. No flags are set (dup/sec/supp = 0), which is exactly why the distinct-start count is the load-bearing metric here.\n4. Position / alignment quality of alt reads: mapping quality is uniformly 60 and no alt base is within 5 bp of a read end (alt_within_5bp_of_end = 0), so those features do NOT incriminate the call. However, all 8 alt bases sit within 30 bp of a read end (frac_near_end_30 = 1.0, median end distance 8) and 3 of 8 alt reads carry large soft clips (9-12 bp). NM is 1-2. So the alt reads are mildly degraded reads clustering near read ends.\n5. Base quality: tumor alt base-quality mean 28.6, median 29.5, but 2 of 8 are < 20 (min 11). Support is real but partly low-quality.\n6. Normal sample: 2 alt reads, both reverse strand, both from a single distinct start (73008271), one softclipped 15 bp, one at BQ 11 with NM 4 and MAPQ 51. These have every appearance of independent sequencing noise rather than a shared germline allele; at a 2/56 depth this is not diagnostic either way, but it does not provide clean 'absent in normal' support.\n7. Integration. Points against real: single-strand-only alt support (SBp 0.0064), only 2 distinct fragment starts among 8 alt reads, alt bases all within 30 bp of read ends, 3/8 soft-clipped alt reads, partly marginal BQ, and only 2 low-quality noisy alt reads in the normal. Points for real: MAPQ 60 throughout, no end-5bp clustering, BQ median ~30, VAF 0.16. On the totality, the strand collapse plus 2-fragment-only support dominates. The template's own warning applies even more strongly here: at 8 alt reads concentrated on 2 fragments, absence of a loud artifact signature is not positive evidence. Probability of a real somatic SNV is low; I set p_real = 0.12 with medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0146",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 0 fwd / 8 reverse, strand-bias Fisher p = 0.0064",
+      "8 tumor alt reads come from only 2 distinct fragment starts (frac 0.25)",
+      "all 8 alt bases within 30 bp of read end (mean end-dist 10.8); 3 of 8 alt reads softclipped 9-12 bp",
+      "2 of 8 tumor alt base qualities < 20 (min 11)",
+      "normal alt = 2/56 reads, both reverse, 1 distinct start, BQ 27/11 and NM 1/4"
+    ],
+    "justification": "Tumor alt support is 8 reads at VAF 0.16, but every alt read is on the reverse strand (0F/8R, Fisher p 0.0064) against balanced ref reads (22F/20R), and they collapse to only 2 distinct fragment starts, so the signal is 2 molecules, not independent evidence. All alt bases fall within 30 bp of read ends (median 8 bp), 3/8 alt reads carry 9-12 bp soft clips, and 2/8 alt base qualities are < 20. The normal shows 2 noisy alt reads from a single fragment start (BQ 11, NM 4), so normal presence is not clean germline support either, just noise. Single-strand fragment-stack support with end clustering and soft clips makes this an artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 8,
+      "tumor_alt_vaf": 0.16,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 8,
+      "tumor_strand_bias_fisher_p": 0.00638,
+      "tumor_alt_baseq_median": 29.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_mean_end_dist": 10.75,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_frac_distinct_starts": 0.25,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 2,
+      "normal_alt_vaf": 0.0357,
+      "normal_alt_strand_fwd": 0,
+      "normal_alt_strand_rev": 2,
+      "normal_alt_baseq_median": 19.0,
+      "normal_alt_nm_median": 2.5,
+      "normal_alt_softclipped_reads": 1,
+      "normal_alt_distinct_fragment_starts": 1
+    }
+  }
+}

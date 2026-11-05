@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged; full output in evidence.json. Tumor: depth 24 (primary), 20 ref G, 4 alt A (VAF 0.167); normal: depth 36, 36 ref, 0 alt (VAF 0.0).\nStep 2 - Copied the extractor to VAR0136_extractor.py in my workdir and wrote two read-only helper scripts against bam_access (VAR0136_extra.py, VAR0136_window.py) to add features I judged relevant: (a) NM distribution of REF reads as a mismatch background, (b) alt read identity for duplicate/overlap checks, (c) a +/-12bp minority-base window scan for neighboring-variant / misalignment context, (d) tumor-vs-normal Fisher exact and a binomial power check. I changed no shared files; all output merged into evidence.json under 'derived'.\nStep 3 - Strand support: alt 2 forward / 2 reverse (Fisher SB p=1.0 vs ref 12F/8R) - no strand bias.\nStep 4 - Base quality: alt BQ median 37, min 27, max 42; 0 alt bases BQ<20. Ref BQ median 42. Alt bases are high-confidence calls, not run-of-Q27 noise.\nStep 5 - Mapping quality: all 4 alt reads MQ=60, MQ0=0, MQ<20=0; same as ref. No weak-alignment signature.\nStep 6 - Position within read: end_dist min 2, median 27, max 45; 1/4 reads within 5bp of an end (end_dist=2), 2/4 within 30bp. Mild end proximity in 1 of 4 reads, but 3/4 are interior.\nStep 7 - Misalignment burden: NM=1 for every alt read, same as the local background (tumor ref reads: 17/20 NM=0, 2 NM=1, 1 NM=3), i.e. the single mismatch per alt read is the variant base itself. Soft-clip 0 on all alt reads. No local mismatch cluster: in a +/-12bp window the site's A:4 is the ONLY multi-read minority base in either sample; every other minority base is a 1-read singleton.\nStep 8 - Fragment independence: 4 alt reads have 4 distinct fragment starts (1363610, 1363629, 1363665, 1363706) and 4 distinct QNAMEs spanning two read groups/tiles - not a duplicate stack. One additional duplicate-flagged alt read exists but is excluded from primary counts (conservative).\nStep 9 - Normal comparison: 0 alt reads out of 36 in normal (Fisher tumor-vs-normal p=0.0218). At a true germline heterozygote, 0/36 is essentially impossible; a normal VAF up to ~9% could still yield 0/36, so the exclusion is real but shallow. Binomial: P(>=4 alt in 24 | underlying vaf=0.01) = 9e-5, so 4/24 is unlikely to be pure noise at even 1% error.\nStep 10 - Integration: the classic artifact signatures (strand bias, low BQ/MQ, end clustering, high NM/soft-clip, duplicate stacking, shared normal allele) are all absent or minimal; the only reservations are the small alt count (4), one alt read 2bp from a read end, and the limited normal depth (36). Weighing the whole picture, this looks like a genuine low-VAF somatic SNV, not an artifact; I set p_real=0.75 with medium confidence given the low alt count.",
+  "verdict_object": {
+    "variant_id": "VAR0136",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt = 0/36 (VAF 0.0), tumor-vs-normal Fisher p=0.0218",
+      "alt supported on both strands 2F/2R, strand-bias Fisher p=1.0",
+      "alt MQ=60 on all 4 reads, MQ0=0; alt BQ median 37, min 27, 0 bases BQ<20",
+      "alt reads have NM=1 (= variant base only) and 0 soft-clips;",
+      "4 alt reads from 4 distinct fragment starts (1363610/1363629/1363665/1363706), only 1 read within 5bp of a read end"
+    ],
+    "justification": "IGV-style read: 4/24 tumor reads (VAF 0.167) show A, on both strands (2F/2R, SB p=1.0), all MQ 60, alt BQ median 37 (min 27), NM=1 on every alt read so the only mismatch is the variant itself, no soft-clipping, and 4 distinct fragment starts/QNAMEs - no duplicate stack (1 duplicate-flagged alt read excluded from counts). A +/-12bp scan shows this is the only multi-read minority base in either sample; all other mismatches are 1-read singletons, arguing against a misalignment cluster. The matched normal has 0 alt reads at depth 36 (Fisher p=0.0218), excluding germline. Caveats: only 4 alt reads, one sits 2bp from a read end, and depth 36 gives modest power. Reservations keep confidence medium; the clean read profile favors a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_count": 4,
+      "tumor_ref_count": 20,
+      "tumor_vaf": 0.1667,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_ref_nm_hist": {"NM0": 17, "NM1": 2, "NM3": 1},
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads_flagged": 0,
+      "tumor_alt_duplicate_flagged_seen_in_raw_pileup": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_read_name_duplicate_pair": false,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "window_pm12bp_only_multiread_minority_at_site": true,
+      "tumor_vs_normal_fisher_p": 0.021791,
+      "p_ge4_alt_if_vaf_0.01": 9.1e-05
+    }
+  }
+}

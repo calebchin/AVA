@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Blind read-level review of chr16:14031338 G>A, run exactly as instructed: mkdir -p runs/VAR0032 && cd there, then the shared extractor with --variant_id VAR0032 --chrom chr16 --pos 14031338 --ref G --alt A --out evidence.json. I ran the shared script unmodified and read the full JSON; no custom extractor copy was needed since every feature I would have added (per-read strand/BQ/MQ/NM/softclip/start table) was already in the report.\n\nStep 1 - Tumor counts. primary_depth=53, ref=44, alt=9, other=0, del_or_skip=0, tumor_vaf=0.1698. No competing bases at the site, a clean two-allele pileup.\n\nStep 2 - Strand balance. Alt reads 2 forward / 7 reverse; Fisher strand-bias p=1.0, i.e. no strand bias. Crucially the REF reads are also imbalanced the same way (11 fwd / 33 rev, 25% forward vs 22% forward among alt), so the alt skew just mirrors the locus's fragment-strand composition - a real position effect, not allele-specific. This rules out the classic strand-bias artifact pattern.\n\nStep 3 - Base quality. Alt BQ median 42.0, mean 40.9, min 37.0, zero alt bases under Q20. Alt bases are as good as or better than ref bases (ref BQ mean 36.3, min 11). No low-quality-base artifact.\n\nStep 4 - Mapping. Every alt read MAPQ=60 (median/mean/min/max all 60), MQ0=0, none under 20; ref reads also near 60 (min 46). No low-MQ or misalignment-prone stack.\n\nStep 5 - Misalignment burden. Alt NM is exactly 1 for all 9 reads - consistent with the single variant base itself, no extra mismatches; softclip mean 0.0, 0 softclipped reads, 0 secondary/supplementary. If a paralog or a nearby indel were pulling reads in, NM and softclip would rise; they do not.\n\nStep 6 - Fragment independence vs duplicate stacking. 9 alt reads from 9 distinct fragment starts (frac 1.0), proper pairs 9/9, only 1 duplicate. Position spread across reads with ref_start values 14031249..14031332. Not a PCR duplicate stack.\n\nStep 7 - Read-edge position. alt_within_5bp_of_end = 1/9 (0.111), mean end distance 22.2, median 19, max 61 - support spread across read interiors, not clustered at read ends. The 30bp window flags 8/9, but distances are distributed (5, 13, 15, 17, 19, 19, 24, 27, 61) rather than hugging the edge, and 1/9 within 5bp is the actionable edge metric, which is low. End-clustering artifact not present.\n\nStep 8 - Normal. depth 25, ref 25, alt 0, normal VAF=0.0. A germline heterozygote at depth 25 would show roughly 10-13 alt reads; 0/25 is strong evidence against germline/shared origin, so this is somatic if real.\n\nStep 9 - Integration and caveat. Every artifact feature is absent: no strand bias (p=1.0, ref-strand-comparable), high BQ (min 37), MAPQ uniformly 60, no softclip, NM=1, 9/9 distinct starts, not edge-clustered, and the allele is completely absent in 25 normal reads. The mild negatives are only the low support (9 reads, one of them a duplicate) and the tumor VAF of 0.1698, which is lower than a naive 0.5 het expectation but entirely compatible with tumor purity/subclonality or copy-number dilution in a WGS pair. As the instructions warn, absence of artifact signatures at these alt counts is weak positive evidence on its own, but here it is coupled with the complete normal exclusion and MQ/BQ that are as strong as the locus permits, so I weight the picture toward real. Verdict: real somatic SNV, p_real 0.86, medium confidence held back only by the modest alt-read count.",
+  "verdict_object": {
+    "variant_id": "VAR0032",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=9/53 (vaf 0.170), normal alt=0/25 (vaf 0.0, depth 25) - germline het would show ~11 normal alt reads",
+      "strand-bias Fisher p=1.0; alt fwd/rev 2/7 matches ref fwd/rev 11/33 (25% vs 22% forward)",
+      "alt base quality median 42.0, min 37.0, none < Q20",
+      "all 9 alt reads MAPQ=60, MQ0=0, NM=1 (the variant itself only), softclip 0.0",
+      "9/9 alt reads from distinct fragment starts (only 1 duplicate), end_dist median 19 (range 5-61), only 1/9 within 5bp of read end"
+    ],
+    "justification": "Tumor shows 9/53 alt reads (VAF 0.170) against 0/25 in the matched normal, excluding germline at this depth. No artifact signature is present: strand-bias p=1.0 with the alt strand split (2/7) mirroring ref (11/33); alt BQ median 42/min 37 with none under Q20; all alt reads MAPQ 60; NM uniformly 1 (the variant base only) with zero softclips, secondary or supplementary alignments; 9 alt reads from 9 distinct fragment starts with just 1 duplicate; only 1/9 alt bases within 5bp of a read end (median distance 19). Low support (9 reads, VAF below 0.5) is the only mild concern and is fine for purity/copy-number effects.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_ref_count": 44,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1698,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 7,
+      "ref_strand_fwd": 11,
+      "ref_strand_rev": 33,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_frac_near_end_5bp": 0.111,
+      "alt_end_dist_median": 19.0,
+      "alt_end_dist_max": 61.0,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

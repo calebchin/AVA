@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "RAN the shared extractor as-is (unmodified) to produce the base evidence.json; copied it to VAR0328_extractor.py within my workdir (unmodified, for provenance only), then wrote my own deep-dive script VAR0328_deepdive.py (uses bam_access, kept in my workdir) to profile EVERY non-ref read within +/-150bp against a BQ>=30 read consensus, scan for neighboring error signal, and check fragment identity. Deep-dive findings that the extractor alone does not show: (1) The tumor site has 4 non-ref reads of 132 primary (3 T + 1 A), i.e. an error-suspect minority; normal has 0/61. (2) Of the 3 alt (T) reads, two (fragment starts 137228466 and 137228494, both forward strand) each carry the alt base at BQ=22 AND a shared cluster of additional C>T errors at chr8:137228509/137228510 (and 137228512 on one read) at BQ=11 -- NM 3 and 4 -- a local C>T error signature consistent with site-context/sequencing error, not a co-occurring mutation. (3) The third alt read (start 137228452) is the only clean one (single T at BQ=37, NM 1) but its alt base sits only 3bp from its read end -- a classic end-of-read error position. (4) All 3 alt reads are on the forward strand (3 fwd / 0 rev) while the 128 ref reads are balanced (71 fwd / 57 rev); at 3 reads the Fisher p=0.257 is uninformative, but zero reverse support from a balanced ref pileup is what an IGV reviewer would see. (5) Alt BQ median 22 vs ref median 42; alt read-end distances 3/10/16 (mean 9.7), all three within 30bp of a read end. (6) The normal shows 0/61 alt with median ref BQ 42 and MQ 60 -- no germline signal. Weighing it: support is only 3 reads (VAF 2.3%), of which two are demonstrably low-quality reads carrying an overlapping C>T error cluster, and the third is clean only 3bp from a read end on forward strand; MQ is high (60) and there is no duplicate/secondary involvement, so the evidence is not uniformly bad, but at 3 reads the total picture fits sequencing errors on one strand at read ends far better than a true clonal somatic event. Per the task's warning, the absence of artifact signature on a single remaining read is not positive evidence. Verdict: artifact; p_real 0.12; medium confidence (low count, but the error-cluster and end-distance signatures are concrete).",
+  "verdict_object": {
+    "variant_id": "VAR0328",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 3 fwd / 0 rev vs ref 71 fwd / 57 rev in tumor",
+      "2 of 3 alt reads (BQ 22) share C>T errors at chr8:137228509/510 at BQ 11 (NM 3-4)",
+      "remaining clean alt read's alt base is 3bp from read end (BQ 37, NM 1)",
+      "alt BQ median 22 vs ref BQ median 42 in tumor",
+      "tumor 3T+1A-of-132 error pattern vs normal 0/61 alt"
+    ],
+    "justification": "Only 3 tumor reads of 132 (VAF 2.3%) support T, all forward-strand (ref is 71/57 balanced), all within 30bp of a read end; normal is 0/61. My deep-dive shows two of the three alt reads carry BQ=11 C>T error clusters at chr8:137228509-512 plus the alt call at BQ=22 (NM 3-4), and the sole clean read (BQ 37, NM 1) calls the alt 3bp from its read end. Alt BQ median 22 vs ref 42. High MQ 60 and 3 distinct fragment starts rule out mapping/duplicate stack, but the strand restriction, end-hugging alt bases, and shared secondary error cluster make a one-strand sequencing-error signature much likelier than a true somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 132,
+      "tumor_alt_count": 3,
+      "tumor_other_base_count": 1,
+      "tumor_vaf_from_reads": 0.0229,
+      "tumor_alt_fwd_rev": "3/0",
+      "tumor_ref_fwd_rev": "71/57",
+      "tumor_strand_fisher_p": 0.25696,
+      "tumor_alt_bq_median": 22,
+      "tumor_alt_bq_values": "22/22/37",
+      "tumor_ref_bq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_readend_dist": "3/10/16 (mean 9.67)",
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_values": "1/3/4",
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_shared_error_cluster": "2 alt reads carry C>T at chr8:137228509,137228510 (+512, one read) at BQ 11",
+      "normal_primary_depth": 61,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_ref_bq_median": 42,
+      "normal_ref_mapq_median": 60
+    }
+  }
+}

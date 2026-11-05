@@ -1,0 +1,43 @@
+{
+ "reasoning_trace": "Step 1 - Baseline counts: Tumor depth 139 with alt=4 (VAF 2.88%); normal depth 48 with alt=1 (VAF 2.08%). First and strongest red flag: a real somatic SNV should be essentially absent from the matched normal. Here the normal carries the alt at a rate (2.1%) statistically indistinguishable from the tumor VAF (2.9%) - there is no tumor-vs-normal enrichment. The site behaves like a ~2% per-read background error present in BOTH samples, which is the signature of a systematic technical artifact rather than tumor-specific signal.\n\nStep 2 - Read-by-read audit of the 4 tumor alt reads: (a) +/BQ37/MQ49 but dist-to-end=0, i.e. the variant base sits in the terminal position of the read - the most error-prone position despite the claimed BQ; (b) +/BQ37/MQ50/end=13/NM=2 - the best read, though NM=2; (c) -/BQ42/MQ40/end=8/NM=2 - the only reverse-strand read, also NM=2; (d) +/BQ11/MQ18/end=17/NM=1/sc=15 - severely compromised: base quality that effectively fails, mapping quality below 20, and a 15bp soft-clip strongly suggesting a misaligned fragment. Discounting read (d), effective support collapses to ~3 reads, every one of which is within 13bp of a read end and carries NM>=1 (2 of 4 have NM=2).\n\nStep 3 - Positional artifact signal: all 4 tumor alt bases fall within 30bp of a read end (min=0, median=10.5, within-30bp fraction=1.0). Alt alleles clustered at read termini across every supporting fragment is a classic end/context sequencing-error signature.\n\nStep 4 - Mapping quality: alt median MQ=44.5 vs ref median MQ=60, one alt read at MQ=18 (though 0 alt reads at MQ0). Not catastrophic, but alt reads map measurably worse than ref reads, consistent with soft misalignment near the site.\n\nStep 5 - Molecule independence: 4 distinct fragment start positions among 4 alt reads, 0 duplicates, 0 secondary/supplementary - NOT a duplicate stack. This is the best pro-real feature. However, 4 independent molecules can each independently incur the same context-specific end error; independence is necessary but not sufficient evidence of a real allele.\n\nStep 6 - Strand: tumor alt 3 fwd / 1 rev, Fisher p=0.62 - formally strand-balanced. But after discounting the junk read (which is a fwd read), the effective split is 2f/1r over 3 reads - far too few to demonstrate genuine two-strand support.\n\nStep 7 - Normal read: single alt read at -/BQ42/MQ40 but 5bp from its read end with NM=2 - the same terminal, slightly-mismatched morphology as the tumor's end-region alt reads. Under the real-somatic hypothesis this read must be an independent random error; at BQ42 (claimed error ~1e-4) even a generous random-error chance of >=1 such read in 48 is only ~1-5%, and this read's end/NM profile indicates a recurring context error, not a one-off. Under the artifact hypothesis (site error rate ~1-2%) the normal observation is fully expected, and the tumor count is too: expected tumor alt at depth 139 with 2% error is ~2.8 (observed 4); expected normal alt at depth 48 is ~0.96 (observed 1). Both samples fit the error-rate model neatly.\n\nStep 8 - Integration: artifact column dominates - no tumor/normal enrichment (4/139 vs 1/48), end-clustering in both samples, one misaligned soft-clipped read, depressed alt MQ, NM>=1 on every alt read. The pro-real column (both strands nominally present, 4 distinct fragment starts, 3 good-base-quality reads) describes read quality but does not explain why the matched normal carries the same allele at a matching rate while the variant sits at only ~3% VAF (far from any germline heterozygote expectation of ~50%, so it is not simply germline signal either).\n\nStep 9 - Verdict with uncertainty: residual doubt exists because counts are tiny (a true ~3% subclonal SNV plus a coincidental normal error read is logically possible, and the low-VAF caveat warns against over-confidence in either direction), but the converging pattern - symmetric low-level tumor/normal signal, end clustering everywhere, one junk read - is overwhelming. p_real = 0.15, verdict = artifact, confidence = medium.",
+ "verdict_object": {
+  "variant_id": "VAR0311",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "normal alt present at 1/48 (VAF 0.0208) ~= tumor VAF 0.0288: no tumor-vs-normal enrichment",
+   "1/4 tumor alt reads: BQ=11, MQ=18, 15bp soft-clip (misaligned fragment)",
+   "all 4 tumor alt bases within 17bp of a read end (min dist=0, within-30bp fraction=1.0)",
+   "tumor alt median MQ=44.5 vs ref median MQ=60, with 1 alt read MQ=18",
+   "normal alt read sits 5bp from its read end with NM=2 - same end-error morphology as tumor alt reads"
+  ],
+  "justification": "Tumor support is minuscule: 4 of 139 reads (VAF 2.88%), and the normal carries the same allele at 1/48 (2.08%) - matching rates, so no tumor-specific enrichment; this looks like one ~2% background error present in both samples. The 4 tumor alt reads add artifact signatures: one is BQ=11/MQ=18 with a 15bp soft-clip (misalignment), alt median MQ 44.5 vs ref 60 with one MQ<20, every alt base sits within 17bp of a read end (one at dist 0, a terminal base), and all alt reads have NM>=1. The lone normal alt read repeats the pattern (5bp from end, NM=2). Both strands (3/1, p=0.62) and 4 distinct fragment starts cannot offset the symmetric tumor/normal signal: technical artifact.",
+  "key_features": {
+   "tumor_depth": 139,
+   "tumor_alt_reads": 4,
+   "tumor_VAF": 0.0288,
+   "normal_depth": 48,
+   "normal_alt_reads": 1,
+   "normal_VAF": 0.0208,
+   "tumor_alt_fwd_rev": "3/1",
+   "strand_bias_fisher_p": 0.6205,
+   "tumor_alt_mean_BQ": 31.75,
+   "tumor_alt_reads_BQ_below20": 1,
+   "tumor_alt_median_MQ": 44.5,
+   "tumor_ref_median_MQ": 60,
+   "tumor_alt_reads_MQ_below20": 1,
+   "tumor_alt_min_dist_to_end": 0,
+   "tumor_alt_frac_within_30bp_of_end": 1.0,
+   "tumor_alt_max_softclip": 15,
+   "tumor_alt_reads_softclipped": 1,
+   "tumor_alt_NM_mean": 1.5,
+   "tumor_alt_distinct_fragment_starts": 4,
+   "tumor_alt_duplicates": 0,
+   "normal_alt_BQ": 42,
+   "normal_alt_MQ": 40,
+   "normal_alt_dist_to_end": 5,
+   "normal_alt_NM": 2
+  }
+ }
+}

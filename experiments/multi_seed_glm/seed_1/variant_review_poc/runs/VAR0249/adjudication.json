@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr9:131328480 A>G. TUMOR: depth 76, ref 71, alt 5 (VAF 6.6%), strand 4 fwd / 1 rev (Fisher SBp 0.358), alt BQ median 37 / min 32, alt MQ median 60 but min 13 with 1 read < MQ20, NM median 1 / max 2, no soft clips, no duplicates/secondary, 5 distinct fragment starts. NORMAL: depth 43, ref 42, alt 1 (2.3%), single rev-strand read at BQ32/MQ39. At face value this reads like a low-VAF candidate with no obvious artifact flags, so I dug deeper with a modified extractor copy.\nSTEP 2 - I copied the extractor to VAR0249_extractor.py and added: (a) bucketing of every spanning read by the min distance of its base at the locus from either read end; (b) a REF>ALT mismatch spectrum by that distance over +-40bp; (c) consensus local context +-20bp; (d) a mate-of-fragment check (what base the OTHER read of each alt fragment carries at the locus); (e) a +-30bp neighbor non-ref scan; (f) the query cycle of each alt base. I also restructured to a single fetch per sample with retries because the remote BAM streaming kept truncating on repeated range requests.\nSTEP 3 - KEY FINDING (end-position confining). Splitting tumor reads by how far the locus sits from an end: 0bp 3 reads (1 G), 1-4bp 5 reads (1 G), 5-9bp 20 reads (3 G), >=10bp 48 reads (0 G). Every one of the 5 alt observations comes from a read whose locus is within 8bp of the read end; all 48 reads with the locus >=10bp from an end call the reference A. The alt bases sit in the terminal 1-8 cycles of their reads (cycle_frac 0.924-0.991). If a genuine ~6.6% VAF heterozygous subclonal variant were present, the 48 interior reads should carry ~3 G observations; the probability of seeing 0 is ~(0.934)^48 ~= 3.5%, and the joint pattern (100% of support terminal, 0% interior) is a textbook end-of-read error signature, not a stochastic fluke.\nSTEP 4 - Alignment quality of the supporters. The 4 forward alt reads are MQ60 with high BQ (37, 37, 42, 32) and NM=1, no soft clipping - individually clean-looking. But the ONLY reverse-strand alt read is MQ13, NM=2, and its mate read covers the locus and calls ref A (both members of the fragment are MQ13), so it is a poorly placed fragment, not independent confirmation. The 4 forward reads end at nearly the same reference coordinates (131328480-486) with different read lengths (92-107bp), i.e. their termini cluster exactly over the candidate; the alt is literally the last base in two of them (d_right 0 and 1).\nSTEP 5 - Background error context. The mismatch spectrum over +-40bp shows A>G is the dominant mismatch class near ends (end buckets total 1+2+5 mismatches over 3+5+20 spanning reads, 3 of them A>G) versus 4 mismatches across 48 interior reads, 3 of those also A>G elsewhere in the window - so A>G errors arise around this locus, concentrated at read termini. Local context is CC**A**TGA...; max homopolymer run 5 (CCCCC) 10-14bp downstream, no simple repeat directly under the base. No neighbor site anywhere within +-30bp carries a non-reference allele above 10% VAF - no misalignment/contamination cluster nearby.\nSTEP 6 - Normal. 1 alt read of 43 (2.3%), reverse strand, MQ39, BQ32, NM=2, and it is the TERMINAL base of the read (d_end=0); its mate covers the locus and reads ref A. That is a single read-terminal sequencing error, not germline or mosaic signal. It does not support the candidate.\nSTEP 7 - Integration. Pro-real points: 5 distinct fragment starts in the tumor, no duplicates, solid BQ/MQ on the 4 forward reads, normal essentially clean. Pro-artifact points: 100% of alt support sits within 8bp of a read end while 0/48 interior reads support (decisive), 4/5 alt reads on one strand with the lone opposite-strand read being MQ13/NM2 with a ref-calling mate, alt bases in terminal cycles, the normal's sole alt read also a terminal-base error at the same kind of position. Per the guidelines, at 5 alt reads the absence of one artifact flag is weak reassurance, but here a positive, specific artifact geometry is present. VERDICT: technical artifact (read-terminal/end-of-fragment substitution error), not a real somatic SNV. p_real ~0.08, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0249",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "interior reads 0/48 G: every tumor read with the locus >=10bp from a read end calls ref A",
+      "all 5 tumor alt bases lie within 8bp of a read end (mean 4.2, min 0 = terminal base), cycle_frac 0.924-0.991",
+      "strand 4 fwd / 1 rev; the sole reverse alt read is MQ13, NM=2, and its mate covers the locus calling ref A",
+      "normal alt = 1/43 reads (2.3%), also a terminal-base error (d_end=0, NM=2), mate reads ref A",
+      "5 distinct fragment starts but all tumor alt read termini cluster at ref 131328480-486 (reads end over the candidate)"
+    ],
+    "justification": "Tumor shows 5/76 alt (6.6% VAF) with clean-looking BQ (median 37) and MQ60 on 4 reads, which superficially favors real. But bucketing by end distance is decisive: reads with the locus >=10bp from an end call ref A in 48/48 cases, while ALL 5 G observations come from reads where the locus sits 0-8bp from a read end (two are the literal terminal base), in terminal cycles (0.92-0.99). A true 6.6% VAF variant would put ~3 Gs in those 48 interior reads (P(0) ~3.5%); instead support is 100% terminal. Only reverse-strand alt read is MQ13/NM2 with a ref-calling mate. The normal's single alt read (1/43) is likewise a terminal-base error. Artifact geometry outweighs the clean BQ/MQ: verdict artifact.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0658,
+      "normal_depth": 43,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0233,
+      "alt_reads_within_9bp_of_end": 5,
+      "alt_reads_with_locus_10plus_from_end": 0,
+      "interior_reads_spanning_locus": 48,
+      "interior_reads_supporting_alt": 0,
+      "alt_max_distance_from_read_end": 8,
+      "alt_min_distance_from_read_end": 0,
+      "alt_cycle_frac_range": [0.924, 0.991],
+      "alt_strand_fwd_rev": "4/1",
+      "strand_bias_fisher_p": 0.35799,
+      "alt_BQ_median_min": "37/32",
+      "alt_MQ_median_min": "60/13",
+      "alt_MQ_below20": 1,
+      "alt_NM_median_max": "1/2",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "reverse_strand_alt_read_MQ": 13,
+      "reverse_strand_alt_read_mate_base_at_locus": "A",
+      "normal_alt_read_d_end": 0,
+      "normal_alt_read_mate_base_at_locus": "A",
+      "max_homopolymer_run_within_41bp": 5,
+      "neighbor_nonref_sites_above_10pct_within_30bp": 0
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the provided extractor unmodified on chr22:17037973 T>C (evidence.json baseline). TUMOR: primary depth 47, ref 44, alt 3, read VAF 0.0638, all 3 alt reads on the reverse strand (0 fwd / 3 rev, Fisher two-sided p=0.234), alt BQ 37-42, alt MAPQ 27-40 vs ref MAPQ median 60 (min 40), none within 5bp of a read end (min end-distance 20bp), alt NM median 1 / max 3, 1 alt read with a 1bp soft-clip, 3 distinct fragment starts, 0 duplicates, 0 secondary/supplementary. NORMAL: depth 64, alt 1 (VAF 0.0159), that read MAPQ 25, NM 2. Counts of a real 6% somatic SNV at this depth would look similar, so on surface statistics this is initially ambiguous.\n\nSTEP 2 - Copied the shared extractor to VAR0228_extractor.py (shared script untouched) and added: per-base read identity at the locus, per-alt-read pair/template detail (mate start, mate allele via bam.mate(), orientation-aware end distances), CIGAR indel scan +/-10bp, and a per-column context profile. Found: 3 truly independent tumor template molecules (no overlapping read pairs, mates at 17037815/17037504/17037488 and none covers the locus), zero indels in the +/-10bp window, alt context CCT->CCG (no homopolymer at the locus), and no within-30bp end clustering except one read at 20bp from its alignment left end... but three key anomalies: (a) every alt read in BOTH samples is reverse-strand; (b) alt MAPQs (39/40/27) all sit below the 60 that every properly placed read at the locus gets; (c) tumor read 3 carries NM 3 with two mismatches at BQ 11 immediately next to the locus and a 1bp soft-clip, and the normal's alt read carries an adjacent double-mismatch (MD '38T0G21': T>C at the locus and G>A at 17037974) - a classic error-prone read.\n\nSTEP 3 - Probed the neighborhood for a mechanism. A +/-150bp scan and MD-tag parsing exposed a nearby site, 17037897 (76bp upstream), where the sample differs from the reference: the pileup consensus is T (35/47 tumor, 72/79 normal) but the MD tags of those T-reads register a mismatch against reference base C, i.e. the sample is homozygous T there while GRCh38 has C. The tumor C-observation reads at that site (n=12) and the normal's (n=7) are overwhelmingly low-MAPQ (3,3,3,13,13,25,25,0,0; median 13/21) and reverse-skewed (10/12 reverse in tumor) - a population of mis-mapped reads from a homologous/paralogous source that agrees with the reference (C) rather than with this sample's germline haplotype. A second such site, 17037865 (ref G, sample homozygous non-G), confirmed the mechanism (26 tumor / 56 normal MQ>=40 reads carry the non-reference allele).\n\nSTEP 4 - Turned that into a direct test of the candidate's alt reads: at any position where this sample is homozygously different from the reference, a true tumor read MUST carry the sample allele; carrying the reference allele identifies the read as exogenous (mis-mapped). Results (MD-verified, supp_mates.json): tumor alt-read 1 (K00139:315:HKKFGBBXX:3:1128:8785:15662, the clean 139M read) carries the reference allele C at homozygous site 17037897 (vs 30 MQ>=40 sample-T reads), and its forward mate (17037815-17037873, MD '8G7G42') carries G = the reference allele at homozygous site 17037865 (vs 26 MQ>=40 sample non-G reads). BOTH reads of that fragment show the reference allele at homozygous sample-divergent sites. That fragment demonstrably originates elsewhere (a reference-matching paralog haplotype) and its T>C 'evidence' at the candidate locus is mis-mapping. Tumor read 3: NM 3, MQ 27, adjacent BQ-11 mismatches, 1bp soft-clip - junk/error read. Normal alt read: MQ 25, NM 2 with an adjacent double-mismatch - junk read.\n\nSTEP 5 - Tumor read 2 (K00139:315:HKKFGBBXX:3:2120:12053:3180) survives: MQ 40, NM 1 (MD '54T48' - its only reference mismatch IS the candidate), BQ 37, mid-read (54/48 from ends), forward mate MQ 53 NM 0, but its fragment is 518bp and MQ 40/53 (not 60) still flags placement ambiguity, and no homozygous divergent site falls inside its span, so it cannot be independently proved or disproved. That leaves a single unfalsified alt read out of 3, with the same reverse-strand / sub-60-MAPQ signature as the proven mis-mapped fragment.\n\nSTEP 6 - Integration: the mis-mapping mechanism is not hypothetical at this locus - the T>C that alt read 1 contributes is proven to come from an exogenous (mis-mapped, reference-matching paralog) fragment; read 3 and the normal read are error reads; every alt observation is reverse-strand, matching the paralog population's reverse-skew; alt MAPQs (27-40) fall below the unique-mapping 60; and the allele appears once in the normal. Per the guidance that at very low alt counts an absence of artifact signatures is not positive evidence, the single clean read cannot rescue the candidate. Verdict: TECHNICAL ARTIFACT (mis-mapped paralog/reference-allele reads), not a real somatic SNV. p_real kept small but nonzero for the one unfalsified read (read 2); confidence medium because n_alt=3 is tiny and read 2 is individually untestable.",
+  "verdict_object": {
+    "variant_id": "VAR0228",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "Tumor alt-read 1's fragment MD-verified as exogenous: it carries the reference alleles at BOTH homozygous sample-vs-reference sites (read: C at 17037897 vs 30 MQ>=40 sample-T reads; mate: G at 17037865 vs 26 MQ>=40 sample non-G reads)",
+      "All alt evidence reverse-strand: 3/3 tumor and 1/1 normal, matching the mis-mapped population's reverse skew (10/12 reverse among the 12 tumor C reads at 17037897)",
+      "Alt-read MAPQ 27/39/40 vs ref MAPQ median 60 (min 40): every alt read is placed below unique-quality, consistent with mis-mapping",
+      "Alt read 3 is an error read (NM 3, MQ 27, adjacent mismatches at BQ 11, 1bp softclip) and the normal's alt read is too (MQ 25, NM 2, adjacent double-mismatch at 17037974)",
+      "Alt allele present in normal (1/64, VAF 0.016) and tumor VAF only 3/47 with 3 distinct fragments; only 1 of 3 tumor alt reads (MQ 40, NM 1, BQ 37) is individually unfalsified"
+    ],
+    "justification": "Tumor alt support 3/47 (VAF 0.064), all 3 reads reverse-strand, MAPQ 27-40 vs ref median 60. MD tags expose a homologous-source mis-mapping mechanism: the sample is homozygously T (vs reference C) at 17037897 and non-G at 17037865, yet tumor alt-read 1 and its mate carry reference C and G at those sites while otherwise perfectly matching the reference - impossible for this sample's haplotype, so that fragment is exogenous; its locus C is the paralog allele, not a tumor mutation. Alt read 3 (NM 3, MQ 27, BQ-11 neighbors, softclip) and the normal's single alt read (MQ 25, NM 2, adjacent double-mismatch) are error reads. One read (MQ 40, NM 1) survives but, per low-count guidance, cannot carry the call.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0638,
+      "normal_depth": 64,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0159,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "normal_alt_strand_fwd_rev": "0/1",
+      "strand_bias_fisher_p": 0.23404,
+      "tumor_alt_baseq_min_median": "37/42",
+      "tumor_alt_mapq_min_median": "27/39",
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_distinct_fragment_starts": "3/3",
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median_max": "1/3",
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_overlapping_pairs": 0,
+      "indels_within_10bp": 0,
+      "germline_site_17037897_refC_sampleT_alt1_check": "read1 carries ref C",
+      "germline_site_17037897_sampleT_reads_mq_ge40_tumor": 30,
+      "germline_site_17037897_sampleT_reads_mq_ge40_normal": 65,
+      "germline_site_17037865_refG_sampleNonG_reads_mq_ge40_tumor": 26,
+      "germline_site_17037865_refG_sampleNonG_reads_mq_ge40_normal": 56,
+      "read1_fragment_reads_carrying_ref_allele_at_homozygous_sites": 2,
+      "mis_mapped_c_reads_at_17037897_tumor": 12,
+      "mis_mapped_c_reads_at_17037897_normal": 7,
+      "mis_mapped_c_reads_mapq_median_tumor": 13,
+      "mis_mapped_c_reads_reverse_fraction_tumor": "10/12",
+      "reads2_mate_mapq_nm": "53/0",
+      "tumor_alt_reads_individually_falsified": 2
+    }
+  }
+}

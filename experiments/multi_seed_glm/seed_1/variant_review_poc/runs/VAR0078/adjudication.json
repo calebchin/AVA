@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified; it wrote evidence.json. TUMOR depth=49, ref=45, alt=4 (VAF 8.2%), all 4 alt reads forward strand (ref strands balanced 23 fwd / 22 rev; Fisher strand-bias p=0.117). alt BQ median=42 min=37, alt MQ median=40 (min 34), MQ0=0, softclip=0, dup=0, secondary/supplementary=0, 4 distinct fragment starts. NORMAL depth=32, ref=31, alt=1 (3.1%), that read forward strand, BQ=37, MQ=39, NM=6.\n\nSTEP 2 - Judged the basic artifact checklist. Against artifact: alt BQ 37-42, alt MQ all >=34, no soft-clipping, no duplicates, no indels at or near the site, 4 distinct fragment starts (no duplicate stack), no 'other-base' reads in the tumor. Favors artifact: 4/0 forward-strand alt support while the reference is perfectly strand-balanced; 1 of 4 alt reads sits at the very last base of its 49bp read (end_dist=1, qpos 47/49); the normal shows 1 alt read. The normal alt read is NOT a germline signal: a heterozygous germlike allele at depth 32 would show ~16 alt reads, not 1; and that single supporting molecule carries NM=6, i.e. it is a demonstrably error-laden read. Fisher p=0.117 for strand bias alone is not decisive at n=4, but all 5 alt reads across both samples are forward-strand while reference reads are balanced - hard to reconcile with an unbiased real allele.\n\nSTEP 3 - Built a modified copy (VAR0078_extractor.py) to test hypotheses the shared script cannot see. Changes: (a) window consensus over pos-30..pos+30 with a per-read mismatch list for every alt read, to detect shared error/haplotype motifs; (b) fragment-level view grouping by read name, with mate positions, to test overlap double-counting and mate concordance; (c) scan for indel CIGAR events within +/-10bp; (d) an ad-hoc +/-100bp per-strand consensus-minority scan to measure the background error spectrum. Findings: 49 tumor and 31 normal fragments cover the site; mates map ~350bp away and never overlap, so counts are molecule-true; 4 alt tumor fragments, none discordant; zero indels near the locus.\n\nSTEP 4 - The motif finding (decisive). Tumor alt read K00139:...:5:1223:22639:14449 (MQ=34, NM=3) carries not only the candidate T>A but also G>A at chr15:75482482 and 75482484 (with A at 75482483 at low BQ) - and the normal's only alt read K00139:...:3:1101:3649:22026 (NM=6) carries the IDENTICAL pattern: A at the candidate index plus G>A at 75482482/75482484 (plus 3 more mismatches at 75482495/96 and 75482506). Two independent molecules from two different samples/flowcells showing the same 3-base misincorporation motif centered on the candidate base is a recurrent-error signature, not an independent somatic event; it demonstrates that A calls at this index occur on molecules produced by a local error mechanism, and that the mechanism spans both samples.\n\nSTEP 5 - Background error spectrum. In the +/-100bp tumor window every minority allele found (15 instances including the 4 candidate calls) is an A on a FORWARD-strand read and none on reverse. Most non-candidate instances are BQ<=32 (cheap errors), but two have BQ>30 away from the candidate: a forward C>A at 75482375 (BQ 37, NM=1) and the motif read's G>A at 82/84 (BQ 42). A real 8% allele would be strand-balanced (expected ~2/2 split given 27 fwd / 22 rev ref depths) and would not be accompanied by a strand-specific, A-exclusive error spectrum. The candidate's 4 calls are simply the cluster produced by the same mechanism - the index T happens to be within a context (flanked by C) that misincorporates to A at a higher rate; high base-quality scores do not protect against systematic context errors.\n\nSTEP 6 - Weighed the real-variant hypothesis honestly. In its favor: 4 distinct fragments, MQ 34-60, BQ 37-42, NM=1 on 3 of 4 reads, no indel/softclip context, 0 other-base reads, and a VAF (8.2%) plausible for a subclone. But at n=4 alt reads the absence of visible artifact signatures on all four carries little weight per the review SOP, and three independent artifact signatures are all present simultaneously: (i) 4/0 forward-strand support against balanced reference, (ii) one alt call at the terminal base, (iii) a demonstrable shared 3-base error motif with the normal's noisy alt read plus an A-only forward-strand error spectrum across the neighborhood. The normal alt read also confirms the allele is not germline. Integrating everything, the recurrent-motif evidence is the strongest single discriminator: it links the candidate base to an actual observed error mechanism.\n\nCONCLUSION - artifact. p_real = 0.20 (real-somatic reading survives via the clean 3 alt reads and plausible VAF, hence not near-zero), confidence medium: only 4 tumor alt reads exist and 3 look individually clean, so this is not a slam dunk, but the shared motif, terminal-base call, and complete forward-strand restriction in both samples make the artifact reading clearly more likely.",
+  "verdict_object": {
+    "variant_id": "VAR0078",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 4 fwd / 0 rev while ref is balanced 23/22 (Fisher p=0.117)",
+      "tumor alt read 4 has the alt at its very last base (end_dist=1, qpos 47/49)",
+      "tumor alt read 5:1223:22639:14449 (NM=3, MQ=34) and the normal alt read share the identical motif: A at index + G>A at 75482482 and 75482484",
+      "normal shows 1 alt read of 32 (3.1%) on a 6-mismatch read - an error molecule, not germline (het would give ~16)",
+      "all 15 minority alleles in the +/-100bp tumor window are A and all on forward-strand reads"
+    ],
+    "justification": "Tumor 4/49 alt (8.2%), normal 1/32. All 5 alt-supporting reads across both samples are forward-strand while reference reads are strand-balanced (23/22 tumor) - a real unbiased allele would split ~2/2. One alt call is the terminal base of a 49bp read. Decisively, tumor alt read 5:1223 (NM=3, MQ=34) and the normal's only alt read (NM=6) carry the same 3-base motif (A at index plus G>A at 75482482/84), proving a recurrent context-error mechanism that hits this base in both samples; the neighborhood shows 15 minority alleles, all A, all on forward reads, none on reverse. Alt BQ/MQ are high (37-42 / 34-60) and fragments are distinct (4/4), but at n=4 the absence of artifact signatures on 3 clean reads is weak. Verdict: artifact. p_real=0.20.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0816,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_strand_fwd_rev": "23/22",
+      "tumor_strand_bias_fisher_p": 0.11736,
+      "tumor_alt_baseq_median_min": "42/37",
+      "tumor_alt_mapq_median_min": "40/34",
+      "tumor_alt_nm_median_max": "1/3",
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_window_indels_10bp": 0,
+      "tumor_fragments_covering": 49,
+      "tumor_mates_overlap_site": 0,
+      "motif_reads_shared_index_plus_75482482_84": 2,
+      "tumor_window_minority_alleles_100bp": 15,
+      "tumor_window_minorities_not_A_not_forward": 0,
+      "normal_depth": 32,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0312,
+      "normal_alt_read_nm": 6,
+      "normal_expected_het_alt_reads": 16
+    }
+  }
+}

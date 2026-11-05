@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "reasoning_trace VAR0305 chr7:150404179 G>A (blind read-level adjudication)\n\n1. Ran the shared extractor unmodified against tumor+normal BAMs; output saved to evidence.json.\n2. Read the full record. Tumor: depth 131, ref 128, alt 3, other 0 -> VAF 2.29%. Normal: depth 56, alt 0.\n3. Strand: all 3 alt reads are on the '-' strand (fwd=0, rev=3). Fisher strand-bias p=0.26 is non-significant, but with only 3 reads the test has almost no power; the point estimate (0/3 vs ref 55f/73r) is a one-sided strand pattern.\n4. Base quality: alt BQ median/min = 11/11, i.e. 2 of 3 alt bases sit at BQ 11 (alt_bq_lt20=2), against ref median BQ 42. Only the third read (BQ 32) is a confident base call.\n5. Read position: end distances 17, 24, 8. None within 5bp, but all 3 within the 30bp window (frac=1.0), one only 8bp from the read end -- tail-of-read territory where substitution errors concentrate.\n6. Alignment quality: alt MQ 59-60 (median 60), MQ0=0, no soft clipping, no duplicates, no secondary/supplementary; 3 distinct fragment starts (150404131, 150404154, 150404170), so not a duplicated-fragment stack.\n7. Mismatch burden: alt NM median 2.0, max 7.0 -- the BQ-32 read carries 7 mismatches, an unusually error-dense alignment; reads with NM>4 on one of only 3 alt reads undermines confidence in the alignment-local context.\n8. Normal: 0/56 alt reads. At 56x, a real 2.3% VAF clone is expected to show ~1 read in the normal, so absence is weakly consistent with somatic -- but normal purity/noise floors make this non-decisive either way.\n9. Integration (IGV-style): the positive signs (clean MQ, distinct starts, no dup, normal-absent) are the default state of almost any single-base error and therefore weigh little; the negative signs (2/3 alt bases at BQ 11, all-alt-on-one-strand, all alt near read ends, NM=7 outlier read, 3-read support total) are classic low-level artifact signatures. A genuine ~2% subclone at 131x would usually show mixed strands across read positions with base qualities comparable to the ref reads.\n10. Verdict: ARTIFACT. p_real=0.18 (small residual for a rare true subclone), confidence medium because support is only 3 reads and the artifact evidence, while consistent, is itself small-n.\n11. Delivered features were computed with the unmodified extractor; I added a derived_features block to evidence.json (fractions of low-BQ/near-end alt reads, alt read start positions, NM>4 count) via a small post-processing step. No other scripts or files were modified.",
+  "verdict_object": {
+    "variant_id": "VAR0305",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/136 with 2/3 alt reads at base-quality 11 vs ref median BQ 42",
+      "all 3 alt reads on the reverse strand (fwd=0, rev=3), strand-bias p=0.26",
+      "all 3 alt reads fall within 30bp of a read end (dists 17/24/8)",
+      "one alt read has NM=7 mismatches, 1/3 highly error-laden",
+      "tumor VAF=0.0229 with normal alt=0/56 (absence weakly informative at this depth)"
+    ],
+    "justification": "Only 3/131 tumor reads support G>A (VAF 2.3%), the profile of a low-level sequencing artifact rather than a clonal or subclonal event. Two of the three alt bases carry BQ 11 against a ref median of 42, all three alt reads are reverse-strand, and all sit within 30bp of a read end (one at 8bp), the classic error-prone tail of the fragment. The highest-BQ alt read has NM=7, far above the background, marking a misaligned/error-rich read. Alt MQ is clean (59-60) with no duplicates, soft-clips, or shared normal signal (0/56), but at 3 reads these absences are not positive evidence, and a true ~2% clone would more likely show mixed strands and usable base qualities. Adjudicate as artifact; low residual chance it is a rare real subclone.",
+    "key_features": {
+      "tumor_depth": 131,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0229,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.26365,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_frac": 0.667,
+      "alt_mapq_median": 60.0,
+      "min_alt_end_dist": 8,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 7.0,
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "alt_distinct_fragment_starts": 3,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

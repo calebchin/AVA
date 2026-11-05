@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr12:11468315 C>T (VAR0235).\n\nStep 1 - Ran the shared extractor into evidence.json (no modifications needed for the core picture), then wrote a custom check (VAR0235_extra.py) using the bam_access helper to compare the NM-tag distribution of REF-supporting reads vs ALT-supporting reads in tumor and normal, and to re-count bases from the raw primary reads. Changes vs the shared script: none to the extractor itself; I only added a secondary pass that contrasts per-read NM between ref and alt classes (the extractor reports alt NM but not the ref-read NM baseline).\n\nStep 2 - Tumor: depth 121, ref 114, alt 7, no other bases; read-VAF 5.8%. Alt is supported on both strands (3 forward / 4 reverse; Fisher strand-bias p = 1.0, i.e. no strand bias at all). My custom recount agrees: 114 C / 7 T among 121 primary non-dup/secondary reads.\n\nStep 3 - Quality of the alt evidence. All 7 alt reads have BQ 37-42 (median 42), identical to the ref-read base qualities (median 42); zero alt bases with BQ<20. All 7 have MAPQ 60 (ref MAPQ is also uniformly 60), zero MQ0, zero sub-20 MQ. No soft-clipping on any alt read. Zero alt reads within 5bp of a read end (nearest alt base is 17bp from an end; median 23bp; 4/7 fall within 30bp of an end but at positions spread 17-74bp, which is normal coverage of a 150bp read, not end-clustering).\n\nStep 4 - Fragment independence. All 7 alt reads come from 7 distinct fragment start positions (start positions 11468240, 11468278, 11468282, 11468283, 11468291, 11468295, 11468297), 0 duplicates, 0 secondary/supplementary. This is not a duplicate stack or one fragment amplifying.\n\nStep 5 - Misalignment check. Alt reads carry NM 1-2 (median 2). My custom pass shows the ref-read NM distribution is 0:93, 1:19, 2:1, 3:1 (mean ~0.2), while alt reads sit at {1:1, 2:6} - i.e. only ~1 extra mismatch beyond the variant base itself, and within the range ref reads occasionally reach. No hyper-mutated misaligned reads, no soft-clip burden. The alt reads are otherwise normal mapped reads.\n\nStep 6 - Normal. Depth 80, alt count 0, VAF 0.0. 80/80 reference. Custom recount confirms: only 'C' observed in the normal. A germline heterozygote would show ~35-40 alt reads in the normal at depth 80, so germline is effectively excluded; even the low end of what a 5.8% shared signal would predict (~4-5 alt reads) is absent. No FFPE/deamination signature either: C>T deamination artifacts are strand-biased, and this call is perfectly balanced 3F/4R with p=1.0.\n\nStep 7 - Rate sanity. 7 alt reads out of 121 at this locus is ~5.8%, vastly above any plausible per-base sequencing-error background (<1% even in low-quality cycles), and these errors also carry top base quality (37-42). Random error would not concentrate exactly on this base across 7 independently started fragments with full quality while leaving 80 normal reads at zero.\n\nStep 8 - Integration and doubt. Every artifact axis I can measure is clean: strand balance, base quality, mapping quality, end distance, NM, soft-clip, duplicate/fragment independence, normal absence. The honest caveats: (a) only 7 alt reads - at this count, absence of artifact signatures is weak positive evidence, per the guidance; (b) the 5.8% VAF is a plausible subclonal/low-purity tumor allele fraction, which is itself consistent with a real somatic variant rather than any artifact mechanism. Weighing the total picture - coherent, multi-fragment, both-strand, high-quality support absent in 80 normal reads - I call this a real somatic SNV. Doubt is carried by the modest alt count: confidence medium-high, p_real ~0.88.",
+  "verdict_object": {
+    "variant_id": "VAR0235",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt on both strands 3 fwd / 4 rev, strand-bias Fisher p = 1.0",
+      "normal alt count 0 of 80 ref-only reads (vaf 0.0)",
+      "all 7 alt reads from 7 distinct fragment starts, 0 duplicates",
+      "alt BQ median 42 / min 37 and MAPQ 60/60, 0 reads <20 on either",
+      "0/7 alt reads within 5bp of read end, 0 soft-clipped, NM distribution {1:1, 2:6} vs ref {0:93, 1:19, 2:1, 3:1} only ~1 extra mismatch"
+    ],
+    "justification": "7 alt reads out of 121 tumor reads (5.8% read VAF) are balanced across strands (3F/4R, Fisher p=1.0), all from distinct fragment starts with no duplicates or secondary alignments. Alt bases carry top quality (BQ 37-42, median 42) and MAPQ 60, sit at least 17bp from read ends, show no soft-clipping, and add only ~1 mismatch beyond the variant itself (NM {1:1,2:6} vs ref-read baseline mean ~0.2). No misalignment or duplicate-stack artifact pattern. The matched normal is 0/80 reference with zero alt reads, excluding germline and shared signal; the balanced strands also argue against FFPE C>T deamination. 7 distinct-fragment errors on one base cannot be background error. Real somatic SNV; residual doubt only from the small alt count.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt": 7,
+      "tumor_ref": 114,
+      "tumor_read_vaf": 0.0579,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_median": 23.0,
+      "alt_end_dist_min": 17.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_dist": {"1": 1, "2": 6},
+      "ref_nm_dist": {"0": 93, "1": 19, "2": 1, "3": 1},
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 80,
+      "normal_alt": 0,
+      "normal_read_vaf": 0.0,
+      "other_base_count": 0
+    }
+  }
+}

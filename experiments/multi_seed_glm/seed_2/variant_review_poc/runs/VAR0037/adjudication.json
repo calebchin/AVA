@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as given; it produced evidence.json for tumor and normal at chr5:40356704 T>C.\n\nSTEP 2 - Tumor pileup: primary depth 57, ref 48, alt 9, other 0, VAF 0.1579. The 9/57 (~16%) alt fraction is a plausible clonal/subclonal somatic minority signal, unlike a germline (expect ~50% plus matching normal) or a mapping artifact (typically spiky and strand-biased).\n\nSTEP 3 - Strand balance: alt 6 forward + 3 reverse vs ref 25/23; Fisher strand-bias p = 0.48758 - no strand bias. Ref reads cover both strands broadly, so the site is well-mappable from both read orientations.\n\nSTEP 4 - Base qualities: alt BQ mean 38.1, median 37, min 32, 0 reads below 20 - indistinguishable from ref BQ (median 42). No weak-basing pattern.\n\nSTEP 5 - Mapping quality: every alt read (and every ref read) is MAPQ 60; MQ0=0, none below 20. No mappability ambiguity, no multi-mapping stack.\n\nSTEP 6 - Misalignment burden: alt-read NM median 1.0, max 2.0 - each alt read carries essentially only the variant mismatch plus occasional noise, i.e. the site is not inside a divergent repeat; soft-clip burden 0 on all alt reads; no secondary/supplementary support. Custom check (my copy VAR0037_custom.py, one-pass pysam pileup +/-5bp): all alt-read CIGARs are simple M runs (127M, 110M, 126M, 76M, 53M, 105M, 115M, 101M, 75M, 101M) - no indel-adjacent or clip artifacts.\n\nSTEP 7 - Fragment support: extractor counts 8 distinct fragment starts among 9 alt reads (0.889) with only 1 duplicate. My custom view found 10 alt reads at unfiltered thresholds, each from a DIFFERENT mate-start (40356189...40357085), of which one is marked duplicate - so a minimum of 9 independent DNA fragments support the alt. Not a duplicate/PCR stack, not an optical/flowcell lane artifact (read names span tiles 1,3,5 lanes and many tile/x/y coords).\n\nSTEP 8 - Read-position distribution: alt distances from read ends are 3-97bp; 3/9 reads sit within 5bp of a read end (two of those have BQ 37/32 and NM=1, one is the flagged duplicate), but 6/9 sit 23-97bp from any end. Modest end-proximity, not end-clustering; no variant-supporting pattern localized to read termini.\n\nSTEP 9 - Normal: depth 35, ref 35 T, alt 0, VAF 0.0. The allele is completely absent from the matched normal at comparable depth and quality (normal ref MAPQ 60, BQ median 42). Custom context window confirms the normal consensus is ...CA AATAA TAA... identical to reference with zero C at the position, while tumor shows 10 C reads at the same index at BQ>=32.\n\nSTEP 10 - Custom sequence context (my modification): flanking consensus around chr5:40356704 is ...A-A-T-T-C-[T>C]-A-T-T-A-T... (custom window 40356699-40356709, every flanking column 100% single-base in both tumor and normal) - no homopolymer, no simple-repeat/slippage context, and an A-flanked T>C rather than an FFPE C>T deamination motif.\n\nSTEP 11 - Integration: every artifact axis I can measure is clean (strand p=0.49, BQ>=32, MQ=60, NM median 1, softclip 0, >=9 distinct fragments), the alt is present in the other sample in bulk (10 unfiltered alt reads) rather than one coincidental read, and the normal is cleanly 0/35. The only blemishes are VAF 0.16 (fine for somatic), 3/9 near-end reads, and 1 duplicate. I considered whether 9 alt reads could be a random stack of errors - but these share no lane/tile bias (lanes 1,3,5; 10 distinct mate pairs), each read independently has NM=1 (so no misaligned neighborhood), and the allele is absent in 35 normal reads, which sequencing noise or germline sharing cannot explain. Conclusion: REAL somatic SNV; residual uncertainty reflects the small alt count (p_real 0.90, high confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0037",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/35 reads (VAF 0.0) at comparable depth/quality",
+      "tumor alt 9/57 (VAF 0.1579) with no strand bias: 6F/3R, Fisher p=0.48758",
+      "alt base qualities median 37, min 32, 0 reads below BQ20; all 9 alt reads MAPQ 60, MQ0=0",
+      "alt-read NM median 1.0 (max 2.0) and soft-clip 0 on all 9 - only the variant mismatch",
+      "8/9 distinct fragment starts (10 distinct mate starts in custom view, only 1 duplicate)"
+    ],
+    "justification": "Tumor shows 9 C-supporting reads among 57 (VAF 0.1579) on 8 distinct fragment starts spread across strands (6F/3R, Fisher p=0.488), with BQ median 37 (min 32, none <20), MAPQ 60 on every alt read, zero soft-clipping, and NM median 1.0 - the alt reads carry no excess mismatch burden and are not a duplicate stack of one fragment. The matched normal has 0/35 supporting reads. Only 3/9 alt reads approach read ends (3bp), but those are high-quality and span fragments/strands. No homopolymer or deamination motif in context. This is the signature of a genuine low-VAF somatic SNV, not an artifact.",
+    "key_features": {
+      "tumor_primary_depth": 57,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1579,
+      "normal_depth": 35,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.48758,
+      "alt_bq_median": 37.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 0.889,
+      "alt_duplicate_reads": 1,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end": 0.333,
+      "custom_unfiltered_alt_reads": 10,
+      "custom_distinct_mate_starts": 10,
+      "context_consensus_fully_reference_like": 1,
+      "other_base_count_tumor": 0
+    }
+  }
+}

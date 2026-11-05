@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor output at chr17:4863607 C>T: TUMOR depth=80, ref=79, alt=1 (VAF 1.25%); NORMAL depth=83, alt=0. Alt absent in normal (0/83) so a shared/germline explanation is disfavored, but with only one tumor alt read there is essentially nothing to compare, and absence of artifact signatures at n=1 is not positive evidence (template warning applies).\n\nSTEP 2 - The single alt read in isolation. Per the read table and my custom pysam probe (VAR0208 probe on the tumor BAM, copied logic only; no extractor file modified):\n- Read K00139:315:HKKFGBBXX:5:2122:29227:38270, len 59, start 4863576, forward strand only (f/r = 1/0).\n- Base at site = T with BQ11 (alt_baseq med/min = 11.0/11.0; BQ<20 count = 1) versus tumor ref reads median BQ 42 (mean 40.6, min 11). This is a very low-confidence base call, ~31 quality points below the ref consensus.\n- NM tag = 5 on this read while nearly all ref reads have NM 0-2 (median NM trend: most reads in probe show NM 0/1/2). Five mismatches in a 59bp read is heavy misalignment/error burden.\n- Its local sequence context around the site is ATTTAATTTTT|GGCTCT vs the reference context all other reads show (AGTCAAATCT|TGGCTCT): the read carries several additional divergent bases right around the locus, i.e. it is a locally damaged/erroneous read, and the site T sits inside that damaged tract.\n- Distance to read end = 28bp (within the 30bp near-end window; alt_within_30bp_of_end = 1), though not within 5bp. Mapping quality is 60 and softclip=0, so alignment itself is fine; the error is in the base-calling, not mapping.\n\nSTEP 3 - Cluster check (decisive). A second read from start 4863574 (K00139:315:HKKFGBBXX:5:1122:26212:34455) shows the SAME damage signature - NM=5, BQ11 at the site region, context TTTTATATCTT vs AGTCAAATCTT - but reads REF (C) at the site. So two adjacent-fragment-start reads share an identical low-quality/error pattern, one reading C and one reading T; the T is explained as a random substitution within a damaged read family region, not as a true somatic allele carried by independent molecules.\n\nSTEP 4 - Fragment support. alt_distinct_fragment_starts = 1 of 1: the entire alt evidence is one fragment. No duplicate/secondary/supplementary involvement (dup=0, sec/supp=0), so it is not simply PCR dedup failure - it is one damaged fragment among 80 covering reads.\n\nSTEP 5 - Normal. NORMAL depth=83, ref=83, alt=0: zero alt support on both strands in the normal (ref f/r = 35/48). With tumor VAF 1.25% (1/80), even a genuine clonal-outlier single-molecule event would be indistinguishable from noise; here the read itself is discredited by BQ11 + NM5 + damaged tract.\n\nCONCLUSION - Every alt-specific feature that can be measured on this single read is an artifact signature: BQ 11, NM 5, damaged local sequence, single fragment, single forward-strand read. The normal shows no support. Verdict: TECHNICAL ARTIFACT (sequencing base error in one damaged read). p_real low (0.02), confidence high.\n",
+  "verdict_object": {
+    "variant_id": "VAR0208",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=1 of 80 reads (VAF 1.25%), alt fragment starts 1/1",
+      "alt base quality 11 vs tumor ref median 42 (alt_baseq_lt20=1)",
+      "alt read NM=5 (heavy mismatch burden vs 0-2 on ref reads)",
+      "alt read local sequence ATTTAATTTTT vs ref AGTCAAATCT (damaged tract); 2nd same-block read repeats the pattern reading C",
+      "alt forward strand only (f/r=1/0) and absent in normal (0/83)"
+    ],
+    "justification": "The lone alt read at 1.25% VAF is a base error: its T call carries BQ11 (tumor ref median BQ42), the read has NM=5 where ref reads run 0-2, and its local sequence diverges from the reference in several bases around the site (ATTTAATTTTT vs AGTCAAATCT). A second read from the neighboring fragment start shows the identical NM5/BQ11 damage pattern yet reads REF C, marking a damaged-read block; the T is a substitution inside that damage, not an independent allele. Alt evidence is one forward-strand fragment (1/1 distinct starts), 28bp from a read end, and the normal is 0/83. Single-molecule, low-quality, damaged read - artifact.",
+    "key_features": {
+      "tumor_depth": 80,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0125,
+      "alt_strand_f": 1,
+      "alt_strand_r": 0,
+      "strand_bias_fisher_p": 0.45,
+      "alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_nm": 5,
+      "alt_mapq": 60,
+      "alt_readend_dist": 28,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicates": 0,
+      "normal_depth": 83,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "custom_probe_second_damaged_read_reading_ref": true
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr7:140125683 C>G (VAR0302).\n\nSTEP 1 - Baseline extractor run. Tumor: depth 105 primary reads, ref C = 101, alt G = 4, VAF 0.0381; no other bases, no dels/refskips. Normal: depth 59, ref C = 59, alt G = 0, VAF 0.0.\n\nSTEP 2 - Germline-vs-somatic screen. Normal shows 0/59 alt reads. If this were a germline heterozygote, P(0 alt in 59 reads) = 0.5^59 ~ 1.7e-18; even a 5% mosaic normal-level signal would give a near-zero chance of 0/59. The allele is therefore not germline/shared; the question reduces to real low-VAF somatic vs tumor-only technical artifact.\n\nSTEP 3 - Artifact-mechanism screen on the 4 tumor alt reads. (a) Duplicate stack? No: 4 distinct read names and 4 distinct fragment starts (140125565, 140125603, 140125620, 140125645), 0 duplicate flags, frac_distinct_starts = 1.0, so these are 4 independent molecules, not one molecule amplified. (b) Strand bias? 3 fwd / 1 rev, Fisher p = 0.299 - not significant, and the ref pool itself is 39f/62r. (c) Endpoint clustering? end_dist = 7, 17, 27, 17; 0 reads within 5bp of an end. All 4 fall within 30bp of an end, but with read lengths of 125/97/90/55 that is largely a geometry consequence, and the 7bp-away read is still outside the classic 5bp end-error zone; weak-mild signal only. (d) Mapping quality? 3 of 4 at MQ 60; one read (K00139:315:HKKFGBBXX:3:2213:11434:41874) at MQ 9 with BQ 22 and a 55bp read - the one genuinely weak molecule; I discount it rather than counting it as corroborating or damning. (e) Base quality? BQ 42/37/42/22, mean 35.75, median 39.5, 0 reads below BQ20. Three of four are Q37-Q42 (per-base error <= ~2e-4). (f) Misalignment/soft-clip? 0 softclipped bases on all alt reads; no dels/refskips; NM 1-2 (median 1.5) vs ref-read NM median 0. (g) Mate corroboration (custom check): no mate of any alt read spans the site (mate starts 140125548/940/985/985), so no independent mate confirmation exists - expected, nothing ominous.\n\nSTEP 4 - Custom region-messiness check (VAR0302_region.py): scanned all spanning reads for indels within +/-15bp (tumor 0/105, normal 0/59) and flank mismatches. Every ref read has 0 mismatches within +/-15bp of the site and ref read NM median 0; crucially, all 4 alt reads have 0 additional mismatches within +/-15bp besides the variant base itself (their NM 1-2 mismatches lie outside the flank window). The consensus local context is TCCTGCCT[C]AGCCTCTT - a plain non-homopolymer context, identical in tumor and normal. So the region is not a misalignment hotspot and the alt reads are not part of a local mismatch patch.\n\nSTEP 5 - Is 4/105 consistent with random sequencing error? The 3 high-BQ alt calls (Q37-Q42) each carry per-base error <= ~2e-4; expected random G errors among 105 reads is ~0.02-0.1, so P(>=4) is ~1e-5 or under even before requiring 4 independent fragment starts across both strands in a clean region. Coincidental error stack is quantitatively implausible.\n\nSTEP 6 - Weigh caveats. Alt count is only 4 (VAF 3.8%), so per instructions, absence of artifact signatures alone cannot carry the call; but here there are positive signatures too: 4 independent molecule starts, both strands, high BQ on 3 reads, MQ60 on 3 reads, zero flank mismatch burden, and the allele is completely absent in 59 normal reads. The residual risk scenarios are (i) a low-level tumor-context-specific artifact that mimics all of these, and (ii) FFPE/deamination-type damage - but C>G is not a classic damage artifact (C>T/G>A are), and the pattern of independent starts rules out a single-damage event amplified.\n\nSTEP 7 - Conclusion. The evidence pattern is what a genuine subclonal/low-purity somatic SNV looks like, supported by 3 clean independent molecules plus one weak read. Verdict: REAL. p_real 0.80, confidence medium (small alt count is the honest limitation; the MQ9/BQ22 read and 30bp-end proximity are the only mild counterweights).",
+  "verdict_object": {
+    "variant_id": "VAR0302",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0 of 59 reads (VAF 0.0) - not germline (P(0/59 | het) ~ 1.7e-18)",
+      "tumor alt 4 reads from 4 distinct fragment starts, 0 duplicates - independent molecules",
+      "3 of 4 alt reads at mapq 60 and BQ 37/42/42; one weak read (mapq 9, BQ 22)",
+      "alt on both strands (3 fwd / 1 rev), Fisher strand p = 0.299",
+      "alt reads have 0 extra mismatches within +/-15bp and region clean (0 indels/105 and 0/59 reads)"
+    ],
+    "justification": "Tumor shows 4/105 G reads (VAF 0.0381) from 4 distinct fragment starts with 0 duplicates, on both strands (3+/1-, p=0.30), BQ 42/37/42/22 and MQ 60/60/60/9. No soft-clipping, no read within 5bp of an end, no indels within 15bp of the site (0/105 tumor, 0/59 normal), and all alt reads carry zero additional mismatches within 15bp in a clean TCCTGCCT[C]AGCCT context. The normal has 0/59 alt reads, excluding germline (P~0.5^59). Only one weak molecule (MQ9/BQ22, 55bp) slightly drags the signal. Three high-quality, independent, both-strand molecules in an unmessy region, absent from normal, fit a genuine subclonal somatic SNV; random-error accumulation is quantitatively implausible. Verdict: real.",
+    "key_features": {
+      "tumor_depth": 105,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0381,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "strand_bias_fisher_p": 0.29932,
+      "alt_strand_fwd_rev": "3/1",
+      "alt_bq_median": 39.5,
+      "alt_bq_min": 22.0,
+      "alt_bq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20_count": 1,
+      "alt_readend_dist_min": 7.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1.5,
+      "alt_flank_mismatches_15bp": 0,
+      "alt_softclipped_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_flank_mismatches_15bp_per_read": 0.0,
+      "ref_nm_median": 0,
+      "reads_with_indel_within15bp_tumor": 0,
+      "reads_with_indel_within15bp_normal": 0,
+      "alt_mates_covering_site": 0
+    }
+  }
+}

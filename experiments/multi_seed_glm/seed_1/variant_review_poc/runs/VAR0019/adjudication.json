@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified at chr22:23941275 G>T. TUMOR: depth 45, ref 38, alt T 7 (VAF 15.6%); NORMAL: depth 32, alt 0 (VAF 0.0%). Alt absent from the matched normal at depth 32 effectively excludes a germline/shared call: a heterozygous germline variant would show ~13-16 alt reads there, and even a 15% mosaic state would show ~5; seeing 0/32 argues somatic.\n\nStep 2 - Checked classic artifact signatures in the extractor output. (a) Strand bias: alt is 1 forward / 6 reverse; the Fisher exact p vs the ref strand split (15F/23R) is 0.39, i.e., no significant bias. (b) Base quality: all 7 alt base calls are BQ 37-42 (median 37, min 37, none <20) - as strong as the ref base calls (median 42). A random sequencing-error explanation is quantitatively implausible: at BQ~42 the per-base error rate is ~6e-4, so 45 reads would yield ~0.03 error reads at this column, not 7. Context-driven artifacts (e.g. homopolymer slippage) would show lower BQ and often strand/orientation bias; neither is present. (c) Alignment quality: 3/7 alt reads have MAPQ 0 and 3/7 <20, vs ref reads 0/38 at MQ0 (ref min 21, median 60) - this is the main artifact-flavored feature. (d) End clustering: alt median end-distance 11, 6/7 within 30bp of a read end - looks alarming in isolation. (e) Mismatches: alt NM median 1, max 2. (f) Duplication/stacking: 7/7 alt reads from distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 0 soft-clipped, all proper pairs. (g) Normal: no alt evidence at all.\n\nStep 3 - Wrote a copy of the extractor (VAR0019_extractor.py) to test whether the worrying features (end clustering, NM>=1, MAPQ0) are actually anomalous for this locus, and to look for a misalignment signature. Changes vs the shared script: (1) a +/-60bp window pileup building a per-column pseudo-consensus (majority base among BQ>=20, primary, nonduplicate reads; columns with <5 supports ignored), listing every position where each alt read disagrees with that consensus - this detects the contiguous shared-mismatch block you see when a paralog's reads are mis-mapped here; (2) read lengths for ref and alt reads; (3) ref-read baselines (NM distribution, end-distance distribution, MAPQ histogram); (4) per-alt-read detail including mismatch positions relative to the variant and simple mate info.\n\nStep 4 - Read the follow-up results. (a) End clustering is a property of this locus, not of the alt reads: reads here are short (ref median length 82, alt median 66), so ref reads show 34/38 within 30bp of an end (mean end-dist 18.5, median 15.5) - essentially identical to alt 6/7 (median 11). Only 1/7 alt reads is within 5bp of an end. No end artifact once the baseline is known. (b) NM baseline: 15/38 ref reads also carry NM>=1 (ref median 0, max 1), so all 7 alt reads having NM>=1 is mild; none of the alt reads' extra mismatches form a contiguous block: no extra mismatch lies within +/-10bp of the variant (alt_mism_near10 = 0). The few extra mismatches are scattered at rel -12 (2 reads) and rel +54 (3 reads) - consistent with separate nearby low-level events, not with a mis-mapped homolog whose sequence differences would cluster across the read. (c) MAPQ: ref reads are 30x60, 3x57, 2x51, 2x27, 1x21 (0 at MQ0); alt reads 3x33, 1x27, 3x0. The region is marginally repetitive (2 ref reads at MQ27), and the 3 MQ0 alt reads are the shortest ones (55, 57, 66bp) - a coherent benign reading is that these shorter reads lose unique-mapability locally; critically, 2 of the 3 MQ0 reads have NM=1 (aligned elsewhere mismatch-free except the variant) and BQ 37-42, which is what true local reads with genuinely the alt allele look like, whereas reads displaced from a divergent paralog usually carry several consensus mismatches (none of these do). (d) Window scan: no other column in +/-60bp shows an alt-restricted pattern; the two neighboring informative columns (rel -50, 6/47; rel +54, 6/37) are not explained by our 7 reads alone and the rel -50 one is also present in the normal (5/31) - i.e., site-specific noise elsewhere, nothing that implicates our locus.\n\nStep 5 - Integration. For artifact, the strongest available argument is 3/7 MAPQ0. Against artifact: 7/7 distinct fragment starts (not one PCR stack), 0 soft-clips, no strand bias (p=0.39), high BQ on every alt base (error-math rules out noise), end-distance and NM profiles match the local ref baseline, no contiguous misalignment block, and the variant is completely absent from the normal (0/32) while showing 15.6% VAF in tumor - a plausible clonal/subclonal somatic fraction. The 4 alt reads that map at MQ 27-33 alone give a clean, multi-fragment, two-strand supporting core. Per the instruction that absence of artifact signatures at very low counts is not by itself confirmation, I do not go above ~0.7; I call it real with p_real 0.66 and low confidence, the residual doubt resting almost entirely on the 3/7 MAPQ0 reads.",
+  "verdict_object": {
+    "variant_id": "VAR0019",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt=0/32 reads (tumor alt=7/45, VAF 0.156)",
+      "all 7 alt base calls BQ 37-42, BQ<20=0 (expected BQ42 error reads ~0.03/45)",
+      "7/7 alt reads from distinct fragment starts; 0 dup/secondary/supp, 0 softclips",
+      "strand 1F/6R vs ref 15F/23R, Fisher p=0.39 (no significant bias)",
+      "3/7 alt reads MAPQ0 vs ref 0/38 (ref min 21) - the one residual artifact concern"
+    ],
+    "justification": "Tumor 7/45 alt (VAF 15.6%), normal 0/32 alt, so not germline/shared. Every alt base call is BQ 37-42; at ~6e-4 per-base error, 45 reads should give ~0.03 errors at this column, so noise is quantitatively excluded. No strand bias (1F/6R, Fisher p=0.39), no duplicate stack (7/7 distinct fragment starts), 0 soft-clips, alt reads from both strands. Baseline checks (my modified extractor) show end-dist and NM here are locus-inherent: ref reads are 34/38 within 30bp of an end and 15/38 carry NM>=1, matching alt 6/7 and 7/7; no contiguous extra-mismatch block within +/-10bp, so no mis-mapped-paralog signature. The blemish is 3/7 alt reads at MAPQ0 (ref 0/38), but those reads have NM=1 and BQ 42 and the 4 cleanly mapped reads (MQ 27-33) still give a multi-fragment two-strand core. Real, low confidence.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.1556,
+      "normal_depth": 32,
+      "normal_alt": 0,
+      "alt_strand_f": 1,
+      "alt_strand_r": 6,
+      "strand_bias_fisher_p": 0.39287,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 27.0,
+      "alt_mapq0_count": 3,
+      "ref_mapq0_count": 0,
+      "alt_median_end_dist": 11.0,
+      "alt_frac_near_end_30bp": 0.857,
+      "ref_frac_near_end_30bp": 0.895,
+      "alt_nm_median": 1.0,
+      "ref_nm_ge1_frac": 0.395,
+      "alt_extra_mismatch_within_10bp": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor unmodified (copy saved as VAR0340_extractor.py; not altered) to produce evidence.json. Report: TUMOR depth=77, ref=0, alt=77, vaf=1.0; NORMAL depth=92, ref=92, alt=0, vaf=0.0.\n\nStep 2: Assessed the tumor alt evidence for artifact signatures. All 77 alt reads are MAPQ 60 (mean=median=min=60, MQ0=0); alt base-quality median 42 (mean 40.4), only 1/77 reads below BQ20. No strand bias: 32 forward / 45 reverse. Alt base is spread across read positions: median end-distance 32 bp; only 8/77 (10.4%) within 5 bp of a read end and 37/77 (48.1%) within 30 bp (consistent with the normal read-position distribution, not end-clustering). Mismatch burden is minimal: NM median 1, max 3 (min 1 - i.e., the variant base itself is essentially the only mismatch on most reads); only 1 read soft-clipped (6 bp). Support comes from many independent molecules: 57 distinct fragment starts among 77 alt reads (74%), only 2 duplicates, 0 secondary/supplementary, 76/77 proper pairs, 8 reads with end_dist=0-4 are distributed across both strands and distinct fragments rather than a duplicate stack.\n\nStep 3: Normal evidence. The normal is uniformly REF: 92/92 reads A, 0 alt, on both strands (43 fwd / 49 rev), MAPQ 60, BQ median 42. With 92x of clean ref-only coverage, the alt allele is entirely absent - the germline/shared hypothesis is excluded, and this is not a low-alt-count situation where absence of artifact signatures is uninformative; the tumor alt support is deep (77 reads).\n\nStep 4: Custom local-context check (wrote my own script custom_check.py, output custom_window_check.json - computed an independent +/-40 bp per-position pileup of tumor vs normal, and scanned CIGAR indel events in the window, since no reference fasta is available and the normal consensus serves as the comparison). Result: the tumor and normal agree at every one of the ~81 window positions EXCEPT 70857554 itself (tumor T 77/77; normal A 92/92), the only other discrepancies being single isolated bases (one T call at 70857551 in tumor, one C at 70857540 in normal) - typical random sequencing noise. There are zero CIGAR insertions/deletions in the window in either sample. Tumor depth is stable across the window (74-80) and the normal depth (89-96) is only modestly higher. This kills the mismap/paralog artifact hypothesis: reads from a diverged homolog would create clustered multi-base disagreement, elevated NM, and non-60 MAPQ here, and would typically perturb the normal as well.\n\nStep 5: Interpretation of the one atypical feature - VAF=1.0 (0 ref reads among 77 in the tumor). For a technically competent call the read-level evidence is otherwise unambiguous (both strands, BQ42, MQ60, 57 fragments, clean local context, absent in normal). VAF 1.0 with ref/ref normal is best explained biologically as a fully clonal somatic mutation with loss of the wild-type allele (LOH) or mutant-allele copy gain in a high-purity tumor, rather than any sequencing or mapping artifact; every class of technical error signature is absent. The only residual alternatives are non-read-level issues outside the scope of a blind pileup review (e.g., sample identity), so this does not downgrade the read-based verdict materially.\n\nStep 6: Verdict: REAL somatic SNV. p_real=0.90, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0340",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 77/77 primary reads (vaf 1.0), ref=0, other=0",
+      "normal alt 0/92 reads (vaf 0.0), both-strand ref-only 43/49",
+      "alt reads on both strands 32 fwd / 45 rev, no strand bias",
+      "alt MAPQ median=min=60 (MQ0=0), alt BQ median 42, BQ<20 = 1/77",
+      "57 distinct fragment starts / 77 alt reads (74%); my +/-40bp check: tumor-vs-normal differ at no window position except 70857554, 0 indels"
+    ],
+    "justification": "All 77 primary tumor reads carry T (vaf 1.0) on both strands (32F/45R) at MAPQ 60, median BQ 42 (1/77 below 20), spread across read positions (median end-dist 32 bp; 8/77 within 5 bp), NM median 1 (max 3), 57 distinct fragment starts (74%), 2 dups, 0 secondary/supplementary. Normal: 92/92 REF, 0 alt, both strands - alt absent, excluding germline/shared signal. My custom +/-40bp tumor-vs-normal pileup differs at no position except the variant (no clustered mismatches, no indels), excluding mismap/paralog error. Only atypicality is vaf 1.0 (no ref reads) - consistent with a clonal SNV with wild-type-allele loss (LOH/copy gain) in high-purity tumor, not a technical artifact. Real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 77,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 77,
+      "tumor_other_count": 0,
+      "tumor_vaf_from_reads": 1.0,
+      "tumor_alt_strand_fwd": 32,
+      "tumor_alt_strand_rev": 45,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_mean": 40.429,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_median_end_distance_bp": 32.0,
+      "tumor_alt_within_5bp_of_end": 8,
+      "tumor_alt_frac_near_end_5bp": 0.104,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 57,
+      "tumor_alt_frac_distinct_starts": 0.74,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_proper_pair": 76,
+      "normal_primary_depth": 92,
+      "normal_ref_count": 92,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "custom_window_positions_where_tumor_differs_from_normal_consensus": 1,
+      "custom_window_indel_events_tumor": 0,
+      "custom_window_indel_events_normal": 0,
+      "custom_window_bp": 81
+    }
+  }
+}

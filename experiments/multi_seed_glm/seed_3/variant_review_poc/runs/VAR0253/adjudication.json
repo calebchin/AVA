@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor (extract_pileup_features.py) on chr21:13115661 T>G. TUMOR depth 52, alt 5 (VAF 0.096), alt BQ 37-42 (median 42), alt MQ 23-25, 0 MQ0, alt reads internal (13-58 bp from nearest end, none within 5 bp of end), NM median 1.0, softclip 0, 5/5 distinct fragment starts, 0 duplicate/secondary/supplementary. NORMAL depth 57, alt 1 read at MQ 0.\nStep 2: to resolve two ambiguous signals I copied the extractor and wrote supplement.py (confined to this workdir; I copied bam_access into VAR0253_bam_access.py and repointed its _DATA constant to the shared scripts' ../data directory; no shared file was modified).\nStep 3: strand-by-strand ref MQ in tumor: forward ref reads are bimodal (10 reads at MQ 27, 1 at MQ 22, plus a 45-51 cluster; median 27), reverse ref reads median 48. The alt reads' MQ 23-25 therefore matches the low-MQ forward-read cluster of this region rather than indicating alt-specific misalignment; the region as a whole has modest forward-read uniqueness.\nStep 4: alt-read detail: all 5 alt reads are proper pairs whose mates map back to chr21 ~13115902-13116016 (the same region), cigars are clean M blocks (60M-151M) with no softclip, and NM=1 each - that single mismatch is the alt base itself. Reads misaligned from elsewhere would carry many mismatches or clips; these carry none.\nStep 5: fragment-level support: 5 alt reads have 5 distinct left starts (13115551, 13115557, 13115602, 13115628, 13115630) with insert sizes 422-554 (ref median 398) - five independent molecules, not a duplicate stack.\nStep 6: pileup split check in +/-30bp: in both tumor and normal, every position with depth >=10 has top-base fraction >=0.90, so the alt is an isolated change, not part of a mixed/misaligned pileup; locus consensus context is TTT[T>G]GGA.\nStep 7: normal: exactly 1 alt read in 57, and that read has MQ 0 with NM 1 - a single MQ0 noise read, not a germline/shared signal; germline is effectively excluded.\nStep 8: strand bias: 5/5 alt reads on the forward strand while refs split 25f/22r. That is the main strike against it (extractor Fisher p=0.065; my simple binomial with forward fraction 0.566 gives ~0.058). At only 5 alt reads, complete single-strand support happens by chance about 1 in 20.\nStep 9: integration. Positive: 5 independent fragments, high alt base quality (37-42), mid-read position, NM=1-only reads, no clips/dups/supp, mates co-localize, and the normal is negative apart from one MQ0 read. Negative: all-forward strand support at n=5 and alt MQ (23-25) below the region's best-mapping reads (45-51). The region's forward reads generally map at MQ ~27 (uniqueness is modest across the board), which weakens MQ as an artifact discriminator here; no other artifact signature (mismatch burden, clips, end clustering, duplicate stack) is present. On balance this reads like a genuine low-VAF somatic SNV seen on coincidentally same-strand fragments, with residual doubt driven by strand bias and low count. Verdict: real, p_real 0.68, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0253",
+    "verdict": "real",
+    "p_real": 0.68,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/52 (VAF 0.096) from 5 DISTINCT fragment starts, 0 duplicates/secondary/supplementary",
+      "alt base quality median 42 (min 37), 0 reads below BQ20, 0 reads within 5bp of read end",
+      "alt reads NM=1 (the variant only), 0 softclip, clean M cigars, mates co-localize on chr21 ~13115902-13116016",
+      "normal alt = 1 read at MQ 0 (single noise read in depth 57), no germline support",
+      "all 5 alt reads on same (forward) strand despite 25f/22r refs; Fisher p=0.065 - residual doubt"
+    ],
+    "justification": "Tumor shows 5 alt reads at VAF 0.096 out of depth 52, from five distinct fragment starts (no duplicate stack), with high base quality (median 42, min 37) and mid-read placement (13-58 bp from ends). Every alt read has NM=1 - only the variant base differs - with zero softclip; mates map back to the same region, ruling out misalignment. Normal has a single alt read and it is MQ 0, i.e. noise, not germline. Forward-ref reads in this region also map low (median MQ 27), so the alt reads' MQ 23-25 is regional, not alt-specific. Main concern is 5/5 same-strand support at n=5 (p~0.06), plus low absolute count; no other artifact signature is present.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0962,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_mapq_median": 25.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_strand_f_r": "5/0",
+      "tumor_strand_bias_fisher_p": 0.06496,
+      "tumor_ref_f_mapq_median": 27.0,
+      "tumor_ref_r_mapq_median": 48.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_distinct_starts": 5,
+      "tumor_alt_insert_median": 512,
+      "tumor_alt_near_end_5bp": 0,
+      "normal_depth": 57,
+      "normal_alt": 1,
+      "normal_alt_read_mapq": 0,
+      "window_pileup_split_sites_pm30bp": 0
+    }
+  }
+}

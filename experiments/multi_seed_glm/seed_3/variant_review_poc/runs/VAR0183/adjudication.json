@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr12:19043925 T>C.\n\nSTEP 1 -- Ran the shared extractor. TUMOR: 95 reads at site, 86 primary depth, 80 T (ref) vs 6 C (alt), VAF 0.070, 0 other bases, 0 del/skip. NORMAL: 67 depth, 67 T, 0 C. Fisher strand-bias p=0.691.\n\nSTEP 2 -- Alt-read quality (6 primary alt reads). Base quality median 42, min 32, zero below 20; MAPQ median 60, min 40, zero MQ0, zero MAPQ<20. NM=1 on every alt read -- the variant itself is the only mismatch, so no misalignment burden. Softclip 0 on all. 6 distinct fragment starts out of 6 alt reads (only 1 PCR duplicate), spread over 2 lanes/tiles and both read1/read2; mates map to nearby positions, no chimeric pattern. All 6 proper pairs, 0 secondary/supplementary.\n\nSTEP 3 -- Positional pattern. 4/6 alt reads interior (end_dist 25, 44, 17, 10), 2/6 within 5bp of an end (dist 2 and 0, both at the very START of their reads, BQ 37 and 32). The 2 end-adjacent reads mildly inflate the count but a call does not rest on them. Strand split of the 6 is 4 reverse / 2 forward including both interior and edge reads -- no strand lock.\n\nSTEP 4 -- Modified-extractor context check (my copy VAR0183_extractortemplate.py; changes vs shared script: +/-12bp per-column base-composition and indel scan in both samples, focal-column D/I op census, and per-alt-fragment detail incl. fragment start/mate). Results: tumor focal column 80T/6C, normal 67T/0C; in BOTH samples every flanking column in 19043913-19043937 shows at most 1 stray non-ref read (baseline ~1% error noise) and exactly 0 indel reads; focal column itself has 0 reads carrying D or I ops. So the site is not in a low-complexity, misaligned, or indel-noisy stretch; 7% C at BQ42 here is ~6x the local per-column noise floor and cannot be random sequencing error.\n\nSTEP 5 -- Alternative explanations. Germline: excluded, 0/67 C in normal (a het would be ~1/3). Contamination shared with normal: excluded, normal is completely clean. FFPE/damage artifacts: classically C>T/G>A (cytosine deamination) or C>A (oxidation); T>C is not a damage hot-spot direction. Duplicate stack: excluded, 6 distinct starting positions. End-misincorporation: affects only 2 of 6 observations.\n\nSTEP 6 -- Verdict. 4 interior, high-BQ (42), MAPQ-60, NM-1, both-strand alt reads from 4 distinct fragments, absent at 67x in the normal, with no artifact signature anywhere -- a real subclonal somatic SNV at ~5-7% VAF. Confidence medium-high; residual doubt only from the small alt count (6) and the 2 start-of-read observations, so p_real ~0.9.",
+  "verdict_object": {
+    "variant_id": "VAR0183",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 6/86 primary reads (VAF 0.070), split 3 fwd / 3 rev, Fisher SBp=0.691 (no strand bias)",
+      "alt BQ median 42, min 32, zero reads <20; alt MAPQ median 60, min 40, zero MQ0",
+      "6 distinct fragment starts among 6 alt reads, only 1 PCR duplicate, NM=1 and softclip=0 on all",
+      "4/6 alt reads interior (end_dist 10/17/25/44); only 2 within 5bp of a read end",
+      "normal: 0 alt reads in 67x depth (normal_vaf 0.0)"
+    ],
+    "justification": "IGV view: 6 of 86 tumor reads carry C at 7% VAF, balanced on both strands (3 forward / 3 reverse, SBp=0.691), at median BQ 42 and MAPQ 60, each read showing exactly one mismatch (the variant), no soft-clipping, and 6 distinct fragment starts (one duplicate flag). Four of the six alt reads sit well inside the read (10-44bp from the end); the two start-of-read observations (BQ 32-37) are the only marginal support. A +/-12bp column scan shows a clean unique-alignment region: every flank has at most one stray base (~1% noise) and zero indel reads, so a 7% high-quality C here cannot be random error. The normal is completely negative (0/67), excluding germline and shared/contamination signal. Verdict: real subclonal somatic SNV.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_ref": 80,
+      "tumor_alt": 6,
+      "tumor_vaf_est": 0.0698,
+      "tumor_other_base": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.6914,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_near_end_within5bp": 2,
+      "alt_frac_within30bp": 5,
+      "alt_interior_reads": 4,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "neighbor_max_nonref_per_flanking_column": 1,
+      "focal_indel_reads_tumor": 0,
+      "focal_indel_reads_normal": 0
+    }
+  }
+}

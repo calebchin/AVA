@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor unmodified to build the pileup report at chr8:121239329 C>T (evidence.json in this directory). I did NOT need to modify it; no additional features were required because every artifact signature the tool reports is already present and strongly negative.\n\nStep 2: Tumor pileup. primary_depth=93, ref=86, alt=6, other=1, read VAF=0.0652. So this is a low-alt-count candidate (6 reads) - I treat every feature at this count with appropriate caution, per the task guidance that absence of artifact signatures is not positive evidence at low counts.\n\nStep 3: Strand balance. All 6 alt reads are on the forward strand and 0 on the reverse (alt_strand_fwd=6, alt_strand_rev=0), while the 86 ref reads split 39 fwd / 47 rev (balanced). Strand-bias Fisher p=0.01142. This is the single most damning sign: a genuine heterozygous somatic SNV appears on both strands essentially always; complete one-strand support usually means a strand-specific sequencing error class (e.g. a C>T error made preferentially on one read chemistry/strand orientation).\n\nStep 4: Base quality. Alt base qualities are 11, 42, 32, 11, 11, 11 across the 6 reads: median=11, min=11, mean=19.67, and 4 of 6 reads carry the alt base at BQ=11 (alt_baseq_lt20=4). Compare ref_baseq median=42. A base called at Q11 has ~8% raw error probability - four of the six supporting observations are individually unreliable.\n\nStep 5: Read position. No alt base falls within 5 bp of a read end (alt_within_5bp_of_end=0), but 5 of 6 (83%) fall within 30 bp of a read end (min end distance 11 bp, mean 19.8). The two reads sharing ref_start=121239317 both have the alt base only 11 bp from the read end. Together with the Q11 base qualities this is the classic end-of-read, low-quality error cluster pattern, not the mid-read solid-quality appearance of a true SNV.\n\nStep 6: Misalignment burden. Alt reads have NM median 2.5, max 5 versus what a clean pileup shows, and 1 of 6 reads is soft-clipped (4 bp). The two adjacent-start reads (ref_start 121239317) both have NM=5 and end_dist=11 - likely the same local misalignment context producing both false observations, which effectively reduces the independent support from 6 reads to ~4-5 molecules.\n\nStep 7: Fragment independence and mapping. Partial positives: alt_distinct_fragment_starts=5/6 (not a pure duplicate stack; dup=0, secondary/supplementary=0) and alt MAPQ median 60, min 40, MQ0=0, proper pairs 6/6. So the reads map confidently to this locus. But strong mapping cannot rescue bases that were called at Q11 on one strand only near read ends.\n\nStep 8: Normal. Normal depth 39, alt=0, VAF=0.0, ref qualities clean (median 42). The alt is absent from the matched normal, which is necessary-but-not-sufficient for somatic status; it rules out germline/shared signal but says nothing about whether the 6 tumor reads are real signal versus technical error.\n\nStep 9: Integration. Real-somatic positive signs: absent in normal, good MAPQ, distinct fragments, no duplicates. Artifact signs: absolute strand bias (6/0 forward-only, p=0.011), 4/6 alt bases at BQ=11, 5/6 alt bases in the outer 30 bp of reads, elevated NM (max 5) with one soft-clipped read, and two of the six supports from a single suspicious start position with end-distance 11. The artifact evidence is mutually coherent (low-quality, end-clustered, one-strand-forward, locally misaligned error reads) and outweighs the modest positives, which are all generic. I conclude this is a technical artifact.\n\nVerdict: artifact. p_real ≈ 0.08 (a small residual because the allele is genuinely absent in the normal and fragment support is not a duplicate stack). Confidence: high, because multiple independent artifact signatures agree rather than resting on any single feature.",
+  "verdict_object": {
+    "variant_id": "VAR0143",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "strand bias: alt 6 fwd / 0 rev (Fisher p=0.011)",
+      "alt base quality median 11 with 4 of 6 reads at BQ<20 (BQ=11)",
+      "5 of 6 alt reads within 30 bp of read end (min end distance 11 bp)",
+      "alt NM median 2.5, max 5; 1 of 6 alt reads soft-clipped (4 bp)",
+      "two of 6 alt reads share one fragment start (121239317) with end_dist=11"
+    ],
+    "justification": "The 6 tumor alt reads (VAF 0.065 in depth 93) show the classic error-read signature: 100% strand bias (6 forward, 0 reverse, Fisher p=0.0114) against a balanced 39/47 ref split; four of six alt bases called at BQ=11 (median 11) versus ref median 42; 5 of 6 alt bases within 30 bp of a read end (min 11 bp) though none within 5 bp; NM up to 5 with one 4 bp soft-clip. Two supports share fragment start 121239317 with end_dist=11 and NM=5, so independent support is effectively 4-5 low-quality molecules. MAPQ is fine (median 60, MQ0=0) and the allele is absent in the normal (0/39), which excludes germline but also shows nothing corroborating a true SNV. Coherent quality/strand/end error pattern dominates: artifact.",
+    "key_features": {
+      "tumor_depth": 93,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0652,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.01142,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_mean": 19.667,
+      "alt_baseq_lt20_count": 4,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_frac_near_end_30": 0.833,
+      "alt_end_dist_min": 11.0,
+      "alt_end_dist_mean": 19.833,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5.0,
+      "alt_softclipped_reads": 1,
+      "alt_softclip_max_bp": 4,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 39,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

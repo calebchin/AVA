@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as given. Tumor: depth 30, ref 27, alt 3 (VAF 0.10). Normal: depth 53, ref 53, alt 0. Step 2: Per-read review of the 3 alt reads (from evidence.json alt_read_table): all forward strand, MAPQ 60/40/60, base qualities 32/22/11, all >=20bp from the read end but all within 30bp of the read end, NM 3-7, no soft clipping, 3 distinct fragment starts, 0 duplicates. Strand bias Fisher p=0.279 (not significant, though only 3 reads and ref strand split is 16F/11R). Step 3: Because support is only 3 reads, I copied and extended the extractor (custom scripts VAR0105_custom.py and VAR0105_custom2.py in my workdir) to (a) pile up a +-7bp window in tumor vs normal, and (b) enumerate every non-consensus base carried by reads at this locus and its base quality. Step 4: Custom evidence: at 65909014 the tumor shows 3 G calls on a background where all 30 reads are A, and at 65909016/65909018/65909019 there are 1/1/1 extra mismatched calls. Tracking read names: ALL THREE alt reads at 65909012 also carry at least one additional nearby mismatch -- read 1:1223:15666:34719 has T(32) at 65909012 plus A>G(11) at 65909014; read 3:1122:9556:10880 has T(11) at 65909012 plus A>G(11) at 65909016 and A>G(11) at 65909019; read 3:2219:23644:44212 has T(22) at 65909012 plus A>G(11) at 65909014 and A>T(22) at 65909018. The normal reads in the same window show only scattered single Q11 mismatches (2-3 per site out of ~50), consistent with ordinary random error, with no pairing between sites (09012 A>T absent entirely, 0/53). Step 5: Interpretation: the alt evidence is carried entirely by 3 reads that each form a cluster of 2-3 mismatches within ~7bp, with most clustered bases at BQ 11. This localized mismatch clustering on one strand is the signature of misalignment/damage-driven error, not an isolated clean SNP. Step 6: Mitigating (real-leaning) features: normal clean 0/53, no soft clipping, decent MAPQ, distinct fragment starts, variant base not within 5bp of a read end. But per the guidance, absence of some artifact signatures at n=3 alt reads is not positive evidence, and the positive co-mismatch cluster evidence is present in all 3 alt-supporting reads. Step 7: Verdict: artifact. p_real 0.15, confidence medium (n=3 alt reads limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0105",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 tumor alt reads also carry nearby clustered mismatches (extra A>G at 65909014 in 2 reads, at 65909016/09019 in 1, A>T at 65909018) mostly at BQ=11",
+      "tumor VAF 0.10 from only 3 alt reads out of depth 30, all forward strand (3F/0R)",
+      "1 of 3 alt bases at BQ 11, median alt BQ 22 vs ref BQ median 37",
+      "all 3 alt reads fall within 30bp of the read end",
+      "normal: 0/53 alt reads at 65909012 and no co-mismatch clustering"
+    ],
+    "justification": "Tumor depth 30 with 3 T calls, each read additionally carrying A>G A>G mismatches 2-7bp away (65909014/09016/09019) plus an A>T at 65909018, almost all at BQ 11; two of the three 65909012 T calls are themselves BQ 11 or 22. Clean non-clustered single-base errors would not pair the same three reads at adjacent sites, and all three are forward-strand within 30bp of a read end. The normal has 0/53 T calls and only scattered uncorrelated Q11 errors. This localized, strand-limited mismatch cluster is misalignment/damage error, so the A>T is an artifact despite the clean normal absence, high MAPQ, distinct fragments and absent clipping.",
+    "key_features": {
+      "tumor_alt_count": 3,
+      "tumor_depth": 30,
+      "tumor_vaf": 0.1,
+      "normal_alt_count": 0,
+      "normal_depth": 53,
+      "alt_strand_fwd_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.27931,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_bq_lt20_count": 1,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_nm_median": 4.0,
+      "alt_nm_max": 7.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_starts": 3,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_duplicate_reads": 0,
+      "co_mismatch_A_at_65909014_G_reads": 3,
+      "co_mismatch_A_at_65909016_G_reads": 1,
+      "co_mismatch_A_at_65909018_T_reads": 1,
+      "co_mismatch_T_at_65909019_G_reads": 1,
+      "co_mismatch_BQ_largely_11": 1
+    }
+  }
+}

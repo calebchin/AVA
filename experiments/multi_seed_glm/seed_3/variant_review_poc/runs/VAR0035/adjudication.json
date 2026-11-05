@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Blind, read-level adjudication of chr9:88422638 C>A (VAR0035), judged only from tumor/normal pileups pulled by the shared extractor plus a modified local copy.\n\nSTEP 1 - Ran the shared extractor as-is -> /runs/VAR0035/evidence.json. Tumor: primary depth 83, ref 79, alt 4, read-VAF 4.8%; normal: depth 48, ref 48, alt 0. Germline/shared is excluded on read evidence alone (0/48 alt in normal, normal ref BQ median 42, ref MQ all 60), so the question is purely somatic-vs-technical.\n\nSTEP 2 - Standard artifact screens on the 4 tumor alt reads. Mapping quality is uniformly 60 (no MQ0, none <20); no soft-clipping, no duplicates, no secondary/supplementary; 4/4 distinct fragment starts, so it is NOT a duplicate stack; proper pairs. Strand: 0 forward / 4 reverse, but the reference pileup is itself strand-skewed (27F/52R); Fisher p=0.30, so strand bias alone is not significant. So far the profile is not obviously fake.\n\nSTEP 3 - Quality/context screens, where the profile weakens. Alt base qualities: median 27, min 11, 1/4 read below Q20 - compare ref BQ median 42. Position-in-read: 2/4 alt reads are within 5 bp of a read end (one at distance 0 - the variant is the terminal base of that read, MD '0C88') and 3/4 within 30 bp; only one alt read (distance 36) is genuinely mid-read, and that one is the worst read.\n\nSTEP 4 - Modified local copy VAR0035_custom.py (shared extractor logic kept; added R1/R2 pair-orientation extraction for an OxoG/damage-style directionality test, MD-tag audit of every alt read, and true distance-to-read-end). Results merged into evidence.json under custom_derived. Findings per alt read: (a) align_pos 88422579, 95M, BQ 22, NM=5 with MD '52G0C2C0T0C36' - three additional clustered single-base mismatches (0C,0C,0T) besides the variant, i.e. a damaged/misaligned read; (b) align_pos 88422581, BQ 32 but variant only 5 bp from the 3' end; (c) align_pos 88422616, BQ 11, i.e. the variant rests on a low-quality base with no independent corroboration; (d) align_pos 88422637, variant is the terminal base of the read (distance 0). Pair orientation of alt reads is 1 R1 / 3 R2 against ref 50 R1 / 29 R2 - no clean single-first-mate direction, so it does not match the classic F1R2-restricted 8-oxoG pattern, but sample size is 4 and a C>A transversion remains the change class most often produced by oxidative-type damage; all 4 alt reads are also on the minus strand, consistent with damage affecting one DNA strand.\n\nSTEP 5 - Integration. There are 4 alt reads and not one has the variant mid-read at full base quality: support = 1 mid-read but NM=5 with 3 clustered extra mismatches, 1 at terminal base, 1 five bp from an end, 1 on a Q11 base. Random single-base errors from a solid fragment mix would normally not concentrate like this; the end-terminal placement and the low per-base qualities supply positive artifact signatures, not just an absence of good signatures. Counterweights (4/4 distinct fragments, MQ 60 across the board, Fisher p=0.30 on strand, 0/48 in normal) keep this from being a confident call at n=4. Balance of evidence: technical artifact, expressed as a lowish p_real with low confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0035",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt support only 4/83 reads (read-VAF 4.8%)",
+      "2/4 alt reads have the variant within 5 bp of a read end (dist 5 and dist 0, i.e. terminal base of one read)",
+      "alt base quality median 27 with min 11 (1/4 below Q20) vs ref median 42",
+      "worst alt read: NM=5 with 3 clustered extra mismatches (MD 52G0C2C0T0C36)",
+      "no mid-read, full-bq alt read exists (0/4); all 4 alt reads are minus-strand (0 fwd/4 rev)"
+    ],
+    "justification": "Tumor VAF 4.8% (4/83), normal 0/48 at MQ 60, so germline is excluded and this is somatic-vs-artifact. 4/4 distinct fragment starts, no dups/softclips, MQ 60, and Fisher strand p=0.30 keep this from being an obvious artifact. But every alt read is compromised: one is terminal-base (dist 0), one is 5 bp from the 3' end, one carries the variant on a Q11 base, and the only mid-read one has NM=5 with three extra clustered mismatches. Zero of 4 alt reads show the variant mid-read at full base quality, support is all on one strand for a damage-prone C>A change, 1 R1/3 R2 gives no clean directionality to rescue it. On balance I call this a technical artifact; small counts make the residual doubt large.",
+    "key_features": {
+      "tumor_primary_depth": 83,
+      "tumor_alt_count": 4,
+      "tumor_read_vaf": 0.0482,
+      "tumor_ref_count": 79,
+      "other_base_count": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 27,
+      "ref_strand_rev": 52,
+      "strand_bias_fisher_p": 0.29856,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "alt_readend_dist_median": 13.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 5.0,
+      "alt_read_with_extra_clustered_mismatches": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_r1": 1,
+      "alt_r2": 3,
+      "alt_reads_midread_bq30_plus": 0,
+      "normal_primary_depth": 48,
+      "normal_alt_count": 0,
+      "normal_read_vaf": 0.0
+    }
+  }
+}

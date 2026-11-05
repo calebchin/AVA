@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor exactly as specified for chr2:26144683 A>G. TUMOR: depth 35, ref 32, alt 3 (VAF 8.6%), alt strand f/r = 3/0, Fisher strand-bias p = 0.018, alt BQ median 37 (min 22), alt MQ median 40 (min 24), MQ0 = 0, nearEnd(<=5bp) = 2/3, alt NM median 2 max 3, softclip 0, distinct alt fragment starts 3/3, dup 0, secondary/supplementary 0. NORMAL: depth 19, alt 0, VAF 0.0.\n\nStep 2 - Wrote and ran supplemental custom_view.py (my own copy, in my workdir; the shared extractor was run unmodified) to derive features the shared script does not report. Changes relative to the shared script: I built a per-read view using the reads' own MD tags (get_aligned_pairs(with_seq=True)) as the reference, giving (a) the NM/softclip distribution of REF reads at the locus as a baseline, (b) per-read mismatch counts in a +/-20bp window (site excluded) plus window positions mismatched by >=2 reads, (c) insertions/deletions within +/-20bp, (d) mate/proper-pair info for alt reads. No external file, web, or database contact; only the two alignment files via bam_access.\n\nStep 3 - Custom results. TUMOR ref reads (n=32): NM median 1.0, mean 1.03, max 6; window mismatches site-excluded: median 0, 25/32 with zero; softclip ~0. Normal ref reads (n=19): NM median 1.0. So the alt reads' NM (2, 2, 3) is above the local baseline (median 1) but not outrange (ref max 6) - mildly elevated, not decisive. No indels within +/-20bp in either sample; no other-base pileup reads; no shared window-mismatch hotspot.\n\nStep 4 - Per-alt-read inspection. Read 1: strand +, BQ 42, MQ 60, NM 2, end_dist 3 (qpos 89 of 93), clean window (0 extra mismatches). Read 2: strand +, BQ 37, MQ 40, NM 2, end_dist 5 (qpos 59 of 65), clean window. Read 3: strand +, BQ 22, MQ 24, NM 3, end_dist 20, 2 extra window mismatches (26144691, 26144694) - a low-quality, error-prone read whose G is unconvincing. All three proper pairs with mates 250-370bp away, three distinct fragment starts, no duplicates - this is three independent fragments, not a duplicate stack.\n\nStep 5 - Integration. Against real: alt support is tiny (3/35, VAF 8.6%) and every supporting read is forward-strand at a site whose ref reads are 7 fwd / 25 rev (Fisher p = 0.018) - the alt is absent from the strand that carries most of the local coverage, a classic artifact signature that three fragments do little to offset; 2/3 alt reads fall within 5bp of a read end (dist 3 and 5), the standard end-error zone; alt NM (2,2,3) sits above the ref-read baseline; one of the three alt reads is independently suspect (MQ 24, BQ 22, NM 3, plus 2 unrelated window mismatches). For real: alt base qualities are decent (medians 37, none <20), no MQ0, no soft-clipping, three distinct fragment starts, and the allele is absent from the normal (0/19). But the absence of other artifact stamps is weak counter-evidence at n=3, exactly the regime the instructions flag: with this few alt reads, missing artifact signatures is not positive evidence.\n\nStep 6 - Verdict. The combination of total strand confinement (3/0), near-end position on 2/3 reads, and one clearly degraded read outweighs the clean features. I call this ARTIFACT. Because two of the three reads are individually high-quality and independent fragments, I keep p_real nonzero: 0.12, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0106",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand f/r = 3/0 vs ref 7/25 (Fisher SBp = 0.018): zero reverse-strand alt support",
+      "2/3 alt reads within 5bp of a read end (end_dist 3, 5, 20)",
+      "alt reads NM 2,2,3 vs ref-read NM median 1.0",
+      "third alt read degraded: MQ 24, BQ 22, NM 3, plus 2 unrelated +/-20bp window mismatches",
+      "alt 3/35 tumor (VAF 0.086), normal 0/19"
+    ],
+    "justification": "Like an IGV reviewer: the 3 alt reads are all forward-strand while the 32 ref reads run 7 fwd/25 rev (SBp 0.018) - the allele appears only on the minority strand. Two of the three alt bases sit 3bp and 5bp from read ends, the classic end-error zone; alt NM (2,2,3) exceeds the local ref-read baseline (median 1); and the third alt read is independently degraded (MQ 24, BQ 22, NM 3, 2 extra mismatches in its +/-20bp window). Three distinct fragment starts, solid BQ/MQ on two reads, and 0/19 normal alt support argue against a trivial artifact, but at depth-35/VAF 8.6% with n=3, strand confinement plus end-clustering dominates. Artifact; residual p_real 0.12 because two alt reads are individually clean.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0857,
+      "normal_depth": 19,
+      "normal_alt": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 7,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.01833,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 24.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_bp": [3, 5, 20],
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm": [2, 2, 3],
+      "ref_nm_median": 1.0,
+      "ref_nm_max": 6,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_window_mismatch_count_site_excluded": [0, 0, 2],
+      "indel_reads_within_20bp_either_sample": 0
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. TUMOR depth=103, ref=90, alt=13 (VAF 12.6%); NORMAL depth=67, alt=0. The allele is entirely absent from the matched normal, so germline/shared signal is excluded; the question is real-somatic vs. molecule-level artifact.\n\nStep 2: Per-read table (13 alt reads reviewed individually). 12/13 alt reads are forward-strand while ref reads split 50F/40R (55.6% forward); Fisher strand-bias p=0.01362. A binomial check on ref composition: a true 12% clone with 13 reads would land at >=12/13 forward only about 1.2% of the time. This is the strongest single flag.\n\nStep 3: Modified extractor copy (VAR0074_extract.py) to add baselines. KEY: ref reads themselves are often near read ends at this locus (ref end_dist median 27.5, 55.6% within 30bp), so the alt frac_near_end_30=0.769 is only mildly elevated and is weak evidence by itself; but within 5bp of end it is 3/13 alt (23.1%) vs 6.7% of ref reads -- a real ~3.4x enrichment, driven by 3 forward reads at end_dist 3,4,4 with BQ 27/11/37 (one has NM=4). Those three look like classic terminal-sequence errors and are best discounted.\n\nStep 4: Mapping quality. Ref reads: median MAPQ 60, 0% below MAPQ20. Alt reads: median 39, 2/13 below 20 (MAPQ 9 and 15). I initially flagged this, but testing showed it is largely confounded: an aligner penalizes one Q42 mismatch, which alone drives a 60->~39 MAPQ reduction, so most of the drop is expected for genuine variant-bearing reads; the two MAPQ<20 reads are just poor-aligner reads (both also low-BQ/near-end/forward).\n\nStep 5: Mate/fragment checks. 13 distinct fragment starts, 0 fragments counted twice (no mate-overlap inflation), 1 duplicate, 0 secondary/supplementary, 0 softclipped, no indels within +-15bp in any read (alt or ref), no non-C/T bases at the site. The alt pileup is not a duplicate stack and not an alignment-breakdown pileup.\n\nStep 6: Context. Flanking sequence is TTGG[C]CAAT on both samples (read-reconstructed); no homopolymer or low-complexity context, so context-specific error is unlikely. Normal context is identical with 67/67 C at the site.\n\nStep 7: Mate-orientation check (the decisive extra view). Alt reads split 6 read1 / 7 read2 -- chemically balanced -- yet 12/13 are forward-strand. This means the bias is at the level of the sequenced DNA molecule strand, not a read-direction or end-of-library chemistry effect: exactly the pattern produced by single-strand damage (e.g., cytosine deamination/FFPE C>T), which damages one physical strand and appears exclusively (or near-exclusively) on one read orientation in both mates.\n\nStep 8: Integration. The core 10 alt reads are individually well-behaved (BQ 42, distinct starts, no indels, no soft clips, normal-negative), which keeps the possibility of a real low-VAF subclone alive. But the evidence that discriminates real from artifact all points artifact-ward: significant molecule-level strand bias absent from the ref background, a 3.4x terminal-end enrichment, and the C>T deamination-prone change. At 13 alt reads these signatures carry real weight; a genuine clone this clean on BQ/fragment diversity but this skewed on strand is uncommon. I call it an artifact with residual uncertainty, p_real ~ 0.2, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0074",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "12/13 alt reads forward-strand vs 55.6% of ref reads (Fisher p=0.0136); binomial expectation ~1.2% for a true clone",
+      "alt 23.1% within 5bp of read end vs 6.7% of ref reads; 3 terminal alt reads at end_dist 3/4/4 with BQ 27/11/37",
+      "C>T change with alt reads balanced across read1/read2 (6/7) yet one-strand-only: single-strand-deamination signature",
+      "2/13 alt reads MAPQ<20 vs 0/90 ref reads (ref frac<20=0.0)",
+      "normal 0/67 alt reads at depth 67 (rules out germline, not artifact)"
+    ],
+    "justification": "Tumor 13/103 alt (12.6%), normal 0/67 -> not germline. The alt pileup is not a duplicate stack (13 distinct fragment starts, no mate overlap, no indels, no softclips) and BQ is Q42 for 10/13 reads. But every discriminating signature points artifact: strand bias is 12F/1R (p=0.0136) while ref reads are 55.6% forward; a real 12% clone gives >=12/13 same-strand alt reads only ~1.2% of the time. Terminal-end enrichment 23.1% vs 6.7% ref baseline includes 3 end-dist 3-4bp reads at low BQ. Mate-orientation check shows alt reads balanced across read1/read2 yet all one-strand -- the fingerprint of single-strand cytosine damage (C>T). Low-MAPQ alt reads are partly expected from the mismatch penalty, so MAPQ alone does not decide this; the strand structure does.",
+    "key_features": {
+      "tumor_depth": 103,
+      "tumor_alt_count": 13,
+      "tumor_vaf": 0.1262,
+      "normal_alt_count": 0,
+      "normal_depth": 67,
+      "alt_strand_fwd": 12,
+      "alt_strand_rev": 1,
+      "ref_strand_fwd_fraction": 0.556,
+      "strand_bias_fisher_p": 0.01362,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_mapq_median": 39.0,
+      "ref_mapq_median": 60.0,
+      "alt_mapq_lt20": 2,
+      "ref_mapq_frac_lt20": 0.0,
+      "alt_frac_near_end5": 0.231,
+      "ref_frac_near_end5": 0.067,
+      "alt_frac_near_end30": 0.769,
+      "ref_frac_near_end30": 0.556,
+      "alt_distinct_fragment_starts": 11,
+      "alt_distinct_qnames": 13,
+      "alt_mate_overlap_inflate": 0,
+      "alt_duplicate_reads": 1,
+      "alt_softclipped_reads": 0,
+      "alt_nm_max": 4,
+      "alt_read1": 6,
+      "alt_read2": 7,
+      "alt_reads_with_local_indel": 0,
+      "ref_reads_with_local_indel": 0,
+      "local_context": "TTGGCCAAT",
+      "alt_with_enddist_le4_bq_lt40": 3
+    }
+  }
+}

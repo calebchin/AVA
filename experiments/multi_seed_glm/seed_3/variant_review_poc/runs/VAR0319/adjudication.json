@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Pileup overview. Tumor depth 133 (128 A / 5 C, read-VAF 0.0376); normal depth 47 (46 A / 1 C). No other bases, no indels. This is a low-VAF candidate (5 reads). At such a low alt count an absence of artifact signatures would mean little, so I inspected the raw reads myself.\n\nSTEP 2 -- Custom probe. I copied the extractor to VAR0319_probe.py and extended it: (a) inferred the reference window (150016390-150016510) by stacking reads, confirming identical context in tumor and normal (CCCT[A>C]ATGAGGGG, no nearby homopolymer or low-complexity issue); (b) walked each supporting read's aligned pairs and measured the distance from the variant base to the true query-terminal aligned base (the shared script's end_dist metric uses a different definition and understates this); (c) tallied mismatches in a +/-60bp window per read and strand.\n\nSTEP 3 -- Terminal-base signature (decisive). All 5 tumor alt reads AND the normal's single alt read carry the variant base as the FINAL aligned base of the read: distToQEnd = 0 for 5/5 tumor (read lengths 107, 66, 63, 57, 55; ends cluster exactly at this reference position) and 0 for the normal read (length 67). A genuine 3.8%-VAF SNV would fall at random positions across read bodies; 6/6 occurrences at the terminal base across two independent libraries is a mechanical end-of-read error pattern.\n\nSTEP 4 -- Strand asymmetry. All 5 tumor alt reads are reverse strand while ref support is balanced (72 F / 56 R); Fisher strand-bias p = 0.0185. The single normal alt read is forward. A real somatic allele is not strand-restricted.\n\nSTEP 5 -- Alignment quality on alt reads. Tumor alt MQ raw = [9, 40, 39, 39, 0]: one read is MQ0 and another MQ9, median 39 vs ref median 60; 2/5 alt reads MQ<20. Alt reads also carry more mismatches in the flanking window (NM tags 2,2,1,1,2; one read also has a 50A>T error, another 51T>G) than typical ref reads (window-mismatch distribution: forward 70 reads with 0, reverse mostly 0). This points to misalignment/tail errors, not clean mismatches.\n\nSTEP 6 -- Quality counters that favor REAL but outweighed. Alt base qualities are high (median 37, min 32, none below 20) and the 5 tumor alt reads come from 5 distinct fragment starts in 5 different lane-tile units with 0 duplicates and 0 soft-clips -- so it is not a duplicate stack or a single-fragment burst. However high BQ at a terminal base does not protect against the classic terminal/base-call artifact, and the fragment diversity only shows the error recurrence is systematic, which is exactly what an end-of-read error mode produces.\n\nSTEP 7 -- Normal evidence. 1 alt read in the normal at MQ 15 (low), also terminal-base, on the opposite strand to the tumor alt reads. 1/47 reads is consistent with the same systematic low-level error, not with germline or leukaemic contamination; but it does confirm the position is error-prone in this chemistry.\n\nSTEP 8 -- Synthesis. Terminal-base position 6/6, complete reverse-strand restriction in tumor, depressed alt MQ vs ref, extra flanking mismatches, and the same terminal-base error appearing in the normal. Every axis of the artifact checklist is hit; the only real-variant signals are high alt BQ, fragment diversity, and (weakly) the presence in the tumor rather than absent from the normal. Verdict: artifact, p_real 0.08, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0319",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "6/6 alt reads (5 tumor all reverse, 1 normal forward) carry the variant as the LAST aligned base of the read (distToQEnd=0)",
+      "tumor alt strand 0F/5R vs ref 72F/56R, Fisher strand-bias p=0.0185",
+      "tumor alt MQ raw [9,40,39,39,0]: 1 read MQ0, 2/5 MQ<20, median 39 vs ref median 60",
+      "alt reads carry extra flanking mismatches (NM tags 2,2,1,1,2; two reads have a second error 50A>T / 51T>G)",
+      "normal also shows 1 terminal-base alt read at MQ 15 (1/47), confirming a position-specific error mode"
+    ],
+    "justification": "The 5 tumor alt reads (VAF 0.038) are textbook mechanical artifact: every alt base sits at the terminal aligned position of its read (5/5 tumor, distToQEnd=0, read lengths 55-107 all ending exactly here), all 5 are reverse strand (ref 72F/56R, p=0.0185), raw map qualities are [9,40,39,39,0] vs ref median 60, and the same reads carry extra flanking mismatches (NM up to 2; second errors 50A>T, 51T>G). High base quality (median 37) and 5 distinct fragment starts do not rescue it: they show the end-of-read error recurs systematically across lanes rather than in one duplicated fragment. The normal's single alt read is also terminal-base at MQ 15. Not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 133,
+      "tumor_alt_support": 5,
+      "tumor_read_vaf": 0.0376,
+      "tumor_alt_strand_fwd_rev": "0/5",
+      "tumor_ref_strand_fwd_rev": "72/56",
+      "tumor_strand_bias_fisher_p": 0.01851,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_raw": [9, 40, 39, 39, 0],
+      "tumor_alt_mapq_median": 39.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq0": 1,
+      "tumor_alt_mapq_lt20": 2,
+      "tumor_alt_frac_terminal_base": 1.0,
+      "tumor_alt_dist_to_query_end_all": [0, 0, 0, 0, 0],
+      "tumor_alt_nm_tags": [2, 2, 1, 1, 2],
+      "tumor_alt_extra_flanking_errors": ["50A>T", "51T>G"],
+      "tumor_alt_softclip_count": 0,
+      "tumor_alt_distinct_frag_starts": 5,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 47,
+      "normal_alt_support": 1,
+      "normal_read_vaf": 0.0213,
+      "normal_alt_mapq": 15,
+      "normal_alt_terminal_base": true,
+      "normal_alt_strand": "F (opposite to tumor alt reads)",
+      "ref_context": "CCCT[A>C]ATGAGGGG"
+    }
+  }
+}

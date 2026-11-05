@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr2:7329172 C>T. Tumor depth 77, ref 73, alt 4 (VAF 5.2%). Normal depth 58, alt 0. The normal is clean, so if the tumor support is real it is a low-VAF somatic candidate; the question is whether the 4 tumor alt reads themselves are credible.\n\nStep 2: Inspected the capped per-read table in the extractor output: 4 alt reads, all forward strand (ref reads split 42F/31R), median BQ 32 but one read at BQ=11, median NM 2.5 (max 6), 2/4 reads within 1 bp of a read end, all 4 within 30 bp, 4/4 distinct fragment starts, no duplicates/secondary/supplementary, MQ 60/60/60/40. Fisher strand-bias p=0.144 (not significant at n=4, but all four reads forward).\n\nStep 3: Because 4 reads is the whole evidence base, I copied the extractor to my working directory (probe approach: I wrote a separate probe.py in my run folder that adds sys.path access to the shared scripts dir and uses bam_access.open_tumor/open_normal; I did not modify the shared script) and dumped per read: exact read position of the base and every mismatch against the reference.\n\nStep 4: Result is decisive.\n  - Reads 1-2 (fragment starts 7329110, 7329111): the T is the LAST base of the read (read length 63 and 62; base at qpos 61 and 60, from_end=1, the extractor's alt_mapq etc. counted from_end=1 for these). Two independent molecules both erroring at the final cycle is the canonical read-end/seventh-cycle-adjacent error signature; these reads carry no other mismatches (NM=1) but the position is at the extreme read end where per-cycle error rates are highest.\n  - Reads 3-4 (fragment starts 7329154, 7329155, adjacent starts, both forward strand): both T at 7329172 AND share an identical extended mismatch run: A>T at 7329174, C>T at 7329175, G>T at 7329177, and read 4 additionally A>T at 7329180 and 7329183. An identical multi-base C>T/A>T/G>T mismatch motif on two molecules with nearly identical start positions is one shared error cluster (a local read error burst in a short overlapping window), not two independent observations of the same true variant. Read 3 also carries BQ=11 at the site, well below the ref reads' median BQ 42, and read 4 is MAPQ 40 with NM=6.\n  - Thus of 4 alt reads, 2 are read-end (last-base) errors and 2 belong to a single shared multi-mismatch error motif. Zero remaining supporting molecules. A real 5% VAF SNV would not concentrate exactly at read ends and exactly in one matching error burst.\n\nStep 5: Cross-checks that could have rescued the call all fail: distinct fragment starts = 4/4 only because four separate error events each landed in a different molecule, which a true variant would look like but here the molecules carry correlated error signatures (identical motif on 2, identical last-base position on 2). All 4 reads forward strand while ref is 42F/31R is inconsistent with random sampling of a true allele (P roughly 0.5^4 if strands were balanced). Alt BQ median 32 vs ref 42; one alt BQ=11.\n\nStep 6: The normal (0/58 alt, clean BQ/MQ) neither supports nor refutes at this count; the judgment rests entirely on tumor read quality, which is poor. Verdict: sequencing artifact. p_real 0.02, confidence high: every one of the four supporting reads is individually suspect, and no read remains as credible support.",
+  "verdict_object": {
+    "variant_id": "VAR0288",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "2/4 tumor alt reads have the T as the very last base of the read (from_end=1, qpos 61/63 and 60/62)",
+      "2/4 alt reads (starts 7329154/7329155) share an identical 4-6 base mismatch motif (C>T at 7329172, A>T at 7329174, C>T at 7329175, G>T at 7329177, +2 more in one read)",
+      "4/4 alt reads forward strand vs ref split 42F/31R",
+      "tumor alt 4/77 (VAF 5.2%) vs normal alt 0/58",
+      "alt BQ min 11 vs ref BQ median 42; one alt read MAPQ 40, NM up to 6"
+    ],
+    "justification": "Tumor shows only 4/77 alt reads (5.2%), all forward strand (ref is 42F/31R), with 0/58 alt in the normal. Per-read inspection kills the support: two reads carry T as the final base of the read (qpos 61/63, 60/62; from_end=1), the canonical read-end error, and the other two (adjacent starts 7329154/7329155) share an identical mismatch run (C>T at 7329172 plus A>T/C>T/G>T at 7329174/7329175/7329177, extended to 7329180/7329183 in one), one shared error burst rather than independent molecules; that read also has BQ 11 and NM 6 at MAPQ 40. No credible supporting molecule remains: artifact.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0519,
+      "normal_depth": 58,
+      "normal_alt_reads": 0,
+      "alt_reads_forward": 4,
+      "alt_reads_reverse": 0,
+      "ref_fwd_rev_split": "42/31",
+      "alt_reads_with_T_at_last_base": 2,
+      "alt_reads_sharing_identical_multibase_mismatch_motif": 2,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 6.0,
+      "alt_within_1bp_of_end": 2,
+      "alt_within_30bp_of_end": 4,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "strand_bias_fisher_p": 0.14384
+    }
+  }
+}

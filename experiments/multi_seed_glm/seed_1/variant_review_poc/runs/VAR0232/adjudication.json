@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared feature extractor exactly as instructed and saved its full output to evidence.json.\n\nSTEP 2 - Read the pileup report. TUMOR: primary depth 46, ref 40, alt 6 (VAF 13.04%), 0 other bases. NORMAL: primary depth 28, ref 25, alt 3 (VAF 10.71%). Immediately striking: the alt allele is NOT absent from the normal -- 3 of 28 reads carry G, giving a normal VAF within 2 points of the tumor VAF (13.0% vs 10.7%). A somatic variant should be tumor-enriched with a normal VAF near zero; here the tumor:normal VAF ratio is ~1.2, which is what a shared background error or mapping artifact looks like, not a somatic event.\n\nSTEP 3 - Strand analysis. All 6 tumor alt reads and all 3 normal alt reads are on the reverse strand (alt_strand_fwd = 0 in both), while ref reads are balanced (tumor 21 fwd / 19 rev). Fisher strand-bias p = 0.0247 (tumor) and 0.0504 (normal). An error signature recurring only on reverse-strand reads at the same residue in BOTH samples is a systematic artifact pattern.\n\nSTEP 4 - Per-read table (tumor, 6 alt reads): BQ median 27 but min 7; 2/6 reads have BQ < 20 (7 and 11; the BQ-11 read is also flagged duplicate). NM median 1 / max 2 in tumor, but normal alt NM median 3 / max 4 (reads carrying the alt are mismatching all over). Soft-clipping: 3/6 tumor alt reads (up to 19 bp) and 2/3 normal alt reads (up to 17 bp). Only 3 distinct fragment starts among 6 tumor alt reads (2 of the 3 reads at start 16734405 include a duplicate), i.e., support collapses to a handful of fragments, not an independent event stack. In the normal, 3 alt reads come from only 2 start positions.\n\nSTEP 5 - Custom probe (my copied/modified extractor, probe_context.py; changes vs shared script: added alt-base cycle position within read, MD-tag mismatch profile across a +/-12bp window for alt vs ref reads, per-alt-read local query context, mate/fragment start listing, duplicate flags). Findings: (a) The site sits in a G-rich run -- the centered 25bp query context is GGGGGGGGGGG[A/G]GGGGGAGGGATA -- a homopolymer-adjacent, error-prone context. (b) There is a shared mismatch hotspot at offset -8 relative to the site (chr12:16734405): 11/40 tumor ref reads, 2/7 tumor alt reads, and 4/25 normal ref reads mismatch there -- abundant background mismatching around the site even among ref-support reads, consistent with misalignment/error in this G-repeat. (c) Alt base cycle position: tumor cycle fractions 0.14-0.60 (one read at 0.138, i.e., 8/58) and normal 0.39-0.56 -- not end-clustering by the <5bp test (0/6), but the alt-capable reads are all short (~51-58bp) heavily soft-clipped fragments, which weakens the 'mid-read' comfort. (d) Mate starts differ across alt reads, so the 6 reads are not one fragment pair, but distinct-start support is still thin (3/6).\n\nSTEP 6 - Weighing. Pro-real features: decent median alt BQ (27), good alt MAPQ (median 40, no MQ0), alt bases not within 5bp of read ends. Pro-artifact features: alt allele present in the normal at essentially the same VAF (3/28 = 10.7% vs 6/46 = 13.0%); unanimous reverse-strand support in both samples (SBp 0.025); G-run error context with a shared -8 mismatch hotspot; low-BQ alt reads (7, 7 in tumor; 7 in normal); elevated NM on normal alt reads (median 3, max 4); soft-clip burden on half the tumor alt reads; only 3/6 distinct fragment starts with 1 duplicate. The normal-sample signal alone is close to disqualifying for a somatic call; everything else (strand unanimity, G-repeat context, thin fragment support) points the same way. Verdict: artifact. p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0232",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "normal carries alt at 3/28 reads (VAF 10.7%) -- not absent, tumor:normal VAF ratio only 1.2 (13.0% vs 10.7%)",
+      "alt support 100% reverse-strand in BOTH samples (tumor 0/6 fwd, normal 0/3 fwd; SBp=0.025)",
+      "all tumor alt reads fall in a G-run context GGGGGGGGGGG[A/G]GGGGGAGGGATA with a shared mismatch hotspot at offset -8 (11/40 tumor ref reads also mismatch there)",
+      "low-quality alt support: tumor alt BQ min 7 with 2/6 reads BQ<20, 1 duplicate; only 3 distinct fragment starts among 6 alt reads",
+      "mismatch/soft-clip burden on alt reads: normal alt NM median 3 (max 4); soft-clipped 3/6 tumor and 2/3 normal alt reads (up to 19bp)"
+    ],
+    "justification": "Tumor: 40/6 at depth 46 (VAF 13.0%). Normal: 25/3 at depth 28 (VAF 10.7%) -- the alt allele is present in the matched normal at nearly the same fraction, inconsistent with a somatic event. All 6 tumor and all 3 normal alt reads are reverse-strand (SBp 0.025) against balanced ref strands. The site sits in a G-repeat (GGGGGGGGGGG[A/G]GGGGGAGGGATA) and ref reads mismatch nearby (11/40 tumor at offset -8), a systematic error context. Alt support is thin and low-grade: BQ 7 twice, one duplicate, 3 distinct starts/6 reads, NM median 1-3, soft-clips on half. Read-level judgement: reverse-strand G-repeat background error shared by both samples, not a somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 46,
+      "tumor_alt_count": 6,
+      "tumor_vaf_from_reads": 0.1304,
+      "normal_primary_depth": 28,
+      "normal_alt_count": 3,
+      "normal_vaf_from_reads": 0.1071,
+      "tumor_normal_vaf_ratio": 1.216,
+      "tumor_alt_strand_fwd_rev": "0/6",
+      "normal_alt_strand_fwd_rev": "0/3",
+      "tumor_strand_bias_fisher_p": 0.0247,
+      "normal_strand_bias_fisher_p": 0.0504,
+      "tumor_alt_baseq_median_min": "27.0/7.0",
+      "tumor_alt_baseq_lt20": 2,
+      "normal_alt_baseq_median_min": "22.0/7.0",
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_nm_median_max": "1.0/2.0",
+      "normal_alt_nm_median_max": "3.0/4.0",
+      "tumor_alt_softclipped_reads": 3,
+      "normal_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 1,
+      "normal_alt_distinct_fragment_starts": 2,
+      "site_context_centered_25bp": "GGGGGGGGGGG[A/G]GGGGGAGGGATA",
+      "shared_mismatch_hotspot_offset_-8_tumor_ref": 11,
+      "shared_mismatch_hotspot_offset_-8_tumor_alt": 2,
+      "shared_mismatch_hotspot_offset_-8_normal_ref": 4,
+      "tumor_alt_cycle_frac_range": "0.138-0.604",
+      "normal_alt_cycle_frac_range": "0.389-0.558"
+    }
+  }
+}

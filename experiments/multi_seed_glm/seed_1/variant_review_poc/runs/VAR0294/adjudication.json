@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr22:24192915 G>T. TUMOR: depth 55, ref 51, alt 4, VAF 0.0727; alt strand f/r = 4/0 (Fisher p=0.051) while ref reads are balanced 23 fwd / 28 rev; alt baseq median 22 / min 11 vs ref median 37; alt mapq median 50.5, MQ0 = 0; alt reads 0/4 within 5bp of a read end but 4/4 within 30bp (end_dist 13-19); alt NM median 3 / max 4; softclip 0; 3 distinct fragment starts among 4 alt reads; dup 0, secondary/supplementary 0. NORMAL: depth 17, alt 0 (VAF 0.0), all 17 ref, no near-locus mismatches.\n\nSTEP 2 -- Wrote a modified extractor copy (VAR0294_extractor.py) in my working dir. Changes vs the shared script: (a) direct bam.fetch of the locus instead of pileup, so full per-read detail is available (qname, cigar, mate start, template length, flags); (b) a complete MD-tag walk reporting EVERY mismatch on every read with its ABSOLUTE reference coordinate, the MD ref-base letter, the observed read base and its base quality; (c) attempt at reference context via get_reference_sequence -- not available on the handle, so the local reference sequence was reconstructed from ref-read matched bases plus MD ref-base letters. Gotchas encountered and fixed: pysam get_aligned_pairs returns (query, ref) tuples, not (ref, query); a first MD walk incremented position digit-by-digit, which misplaces mismatches when MD numbers are multi-digit -- the final walk accumulates digit strings, and the alt-read mismatch list it produces matches a hand-parse of the raw MD strings.\n\nSTEP 3 -- Derived the local reference context from the reads: 24192906=C, 24192907-24192913=TTTTTTT (a 7bp T homopolymer), 24192914=G (the candidate locus), 24192915=A, 24192916=G, 24192917=A, 24192924=C. The alternative T is the homopolymer base itself and the variant sits 1bp from the run boundary.\n\nSTEP 4 -- Per-alt-read audit (the decisive step):\n  * read 3:1216:2644:24505, start 24192873, +, mq60: single mismatch, only the variant (T, bq22, 13bp from the 3' end). The one clean alt read.\n  * read 3:1124:14651:28742, start 24192876, +, mq41: variant T(22) AND C>T at 24192906 (bq27) AND G>T at 24192916 (bq11).\n  * read 7:1119:5344:4534, start 24192876, +, mq60: variant T(22) AND A>T at 24192917 (bq11) AND C>A at 24192927 (bq11).\n  * read 1:1202:29491:38411, start 24192878, +, mq40: variant T(11) AND C>T at 24192906 (bq22) AND G>A at 24192916 (bq11) AND C>G at 24192924 (bq11).\nSo 3 of 4 alt reads carry additional errors, and every one of those error bases is a T or A adjacent to (or inside) the T homopolymer: 7 T-vs-G/C run-extension mismatches across the 4 reads. Read 28742 and read 38411 -- two INDEPENDENT fragments (different ref_starts, different mates at 24193263 and 24193231, not duplicate-flagged) -- carry the IDENTICAL two-error signature T@24192906 + T@24192914, and both also err at 24192916. Two unsynchronized molecules reproducing the same position-specific 2-3 base error set is the signature of a systematic sequence-context error at this locus, not of a somatically derived haplotype.\n\nSTEP 5 -- Contrast with ref reads: NM median 0, max 2 across 51 ref reads; the few ref-read mismatches near the locus are scattered one-per-read low-quality (all bq11) base noise at ~1/51 rate, with no shared-coordinate pattern, whereas the alt reads mismatch at the same coordinates at 2/4 rate. Normal is clean (0/17 alt, 2 stray low-quality mismatches within 20bp).\n\nSTEP 6 -- Weighing: FOR ARTIFACT: 4/4 alt reads on the forward strand only (ref 23/28 balanced); alt BQ median 22 with 3 of 4 alt reads BQ<=22 on the variant base and cluster of bq11 bases on the same reads; all 4 alt reads in the outer 30bp band of the read (end_dist 13-19 of ~54-56bp effective alignments); NM median 3 on alt vs 0 on ref; 3 of 4 alt reads share extra, coordinate-identical, homopolymer-extension errors; only 3 distinct fragment starts; alt = homopolymer base in a low-complexity poly-T context. FOR REAL: one structurally clean alt read (mq60, NM1, bq22, single mismatch); alt completely absent in normal (0/17), arguing against germline; no MQ0, no soft-clipping, no duplicate stack. The positive artifact evidence is specific and reproducible across independent fragments, while the pro-real column consists of one lone read plus generic absence of red flags. At 4 supporting reads the instructions' caution that absence of artifact signatures is not positive evidence applies, and here the artifact signatures are PRESENT.\n\nVERDICT: technical artifact. p_real = 0.08, confidence high: the shared multi-position error signature on independent fragments plus complete strand bias and end/low-quality clustering outweigh the single clean read.",
+  "verdict_object": {
+    "variant_id": "VAR0294",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads 4/4 forward-strand only (ref balanced 23f/28r, Fisher p=0.051)",
+      "2 independent fragments share the identical 2-3 position error set: T@24192906(ref C) + variant T + G>T/A@24192916",
+      "3 of 4 alt reads have extra mismatches around the 7bp T-homopolymer 24192907-24192913 (7 T-vs-G/C run-extension errors); alt NM median 3 vs ref NM median 0",
+      "alt baseq median 22 (min 11) vs ref 37, with bq11 cluster on 2 of 4 alt reads; 4/4 alt reads within 30bp of read end (end_dist 13-19)",
+      "alt absent in normal 0/17 reads (argues against germline, not for artifact-free somatic signal)"
+    ],
+    "justification": "IGV view: 55x tumor pileup, 4 T-supporting reads at 7.3% VAF, all on the forward strand while ref reads are 23/28 balanced. Alt base qualities are poor (median 22, one 11) against ref's 37, all 4 alt reads sit 13-19bp inside the read terminus, and alt reads carry NM 1-4 vs ref median 0. Decisively, walking MD tags shows 3 of 4 alt reads have additional nearby errors -- all C/G>T/A bases extending the 7bp T-homopolymer at 24192907-24192913 -- and two independent fragments reproduce the identical error set (T@24192906, variant T@24192914, G-error@24192916). That is a systematic homopolymer-context sequencing artifact, not a haplotype. Normal has 0/17 alt reads, so germline is excluded, but the tumor evidence itself is compromised. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0727,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "23/28",
+      "strand_bias_fisher_p": 0.05146,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 50.5,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_to_max": "13-19",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 3.0,
+      "ref_nm_median": 0,
+      "ref_nm_max": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates": 0,
+      "alt_reads_with_extra_mismatch_within_10bp": 3,
+      "reads_sharing_identical_error_signature_T_24192906_plus_variant": 2,
+      "alt_run_extension_T_vs_G_C_errors": 7,
+      "normal_depth": 17,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

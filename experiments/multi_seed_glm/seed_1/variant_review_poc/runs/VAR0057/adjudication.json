@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged at chr4:114651204 A>T. Tumor: primary depth 83, ref 79, alt 4 (VAF 4.8%), 4 alt reads all forward strand (fisher p=0.121), alt BQ median 16.5 / min 11 with 2 of 4 below Q20, ref BQ median 42; alt MQ median 60 (one read MQ 40), 0 MQ0; all 4 alt reads fall 11-21 bp from a read end (all 4 within the 30 bp SOP window); alt NM median 4 / max 7; no soft clips, no duplicates, no secondary/supplementary reads, 3 distinct fragment starts among 4 reads. Normal: 63x, 0 alt reads.\n\nStep 2 - Read-level scrutiny (custom copy of the extractor plus a scratch view). I copied the extractor to VAR0057_extractor.py (only edits: sys.path points at the shared scripts dir so the copy can import bam_access, and I added a 'derived_shared_mismatch_analysis' block that walks get_aligned_pairs(with_seq=True) to localize each alt read's off-variant mismatches relative to the candidate site; pysam marks mismatches with a lowercase ref base) and also wrote custom_view.py for a fragment/mate check. Key caveat found while building it: my first two attempts misread get_aligned_pairs tuple order and an MD-based pass gave the same lesson, so the mismatch localization below is from the corrected (verified against MD tags) version.\n\nStep 3 - Per-read mismatch profile of the 4 alt reads (offset from the candidate site, ref, read base):\n  read 2215:29034:24364  MQ60 BQ22: (-2 C>T), (-1 A>T), (0 A>T), (+31 A>G)\n  read 2222:1284:49117   MQ40 BQ11: (-2 C>T), (-1 A>T), (0 A>T), (+5 C>T), (+6 A>T), (+30 C>T), (+31 A>G)\n  read 2219:26791:39606  MQ60 BQ22: (-2 C>T), (0 A>T), (+31 A>G)\n  read 2113:12317:47377  MQ60 BQ11: (-1 A>T), (0 A>T), (+5 C>T), (+31 A>G)\nSo 4/4 alt reads also mismatch A>G exactly at +31 (chr4:114651235 region), 3/4 carry T at -1 and at -2, and 2/4 carry T at +5/+6. NM on alt reads averages 4.5 versus 1.39 for all primary reads at the locus.\n\nStep 4 - Interpretation. A real SNV explains one base difference; it does not explain why every one of the 4 supporting reads independently carries the same second substitution 31 bp away and the same T's at the two adjacent positions. Shared, correlated mismatches across 'supporting' reads mean the alt reads carry a systematically non-reference sequence, i.e. the T at the candidate site is part of a bundle of differences, consistent with reads misaligned from a similar/paralogous locus (or a local damage/repeat pattern), not with a single point mutation. That shared-mismatch signature is stronger than any single conventional artifact flag here.\n\nStep 5 - Conventional flags corroborate: strand homogeneity (4 fwd / 0 rev while the locus overall is 41 fwd / 38 rev), all alt bases within 11-21 bp of the read end (4/4 inside the 30 bp SOP end window), weak base quality on 2/4 alt bases (Q11 vs ref median Q42), elevated NM 3-7 vs locus mean 1.39, and no alt support in the matched normal (0/63; a germline A>T at 63x would show ~30 reads). The 3 distinct fragment starts rule out a pure duplicate stack, and normal-absence rules out germline, but the correlated secondary-mismatch pattern plus strand/end clustering make a technical artifact the only well-supported reading for the 4 low-count reads.\n\nStep 6 - Verdict: artifact. Per the instruction that at very low alt counts absence of artifact signatures is not evidence of truth: here the presence of a strong artifact signature (shared correlated secondary mismatches in 4/4 reads) is positive disconfirming evidence, compounded by strand and end clustering and poor BQ on half the alt bases. p_real set low (0.05), confidence high because the +31 A>G shared mismatch alone is hard to explain under any real-somatic model of 4 independent reads.",
+  "verdict_object": {
+    "variant_id": "VAR0057",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "4/4 alt reads also mismatch A>G at +31 bp (shared secondary mismatch), 3/4 mismatch at -1 and -2 bp - correlated, not independent support",
+      "alt reads 4 fwd / 0 rev vs locus 41 fwd / 38 rev (fisher p=0.121)",
+      "all 4 alt bases 11-21 bp from a read end; 4/4 inside the 30bp SOP end window",
+      "alt BQ median 16.5, min 11; 2/4 alt bases Q<20 vs ref median Q42",
+      "alt NM mean 4.5 vs 1.39 for all primary reads; normal alt 0/63 at 63x"
+    ],
+    "justification": "Tumor: 83 primary reads, 79 A vs 4 T (VAF 4.8%). The 4 T reads are not independent: all 4 also carry the same off-variant A>G 31 bp downstream, 3 read T at the two adjacent 5' positions, 2 more at +5/+6 - a correlated multi-mismatch bundle, the signature of misaligned/damaged reads, not a point mutation. Conventional flags agree: 4/0 strand bias (vs 41/38 ref), all alt bases 11-21 bp from a read end (4/4 within 30 bp), 2/4 alt BQ 11 vs ref median 42, alt NM 4.5 vs 1.39. Normal 0/63 excludes germline; 3 distinct fragment starts excludes a pure duplicate stack. No single-point-mutation model explains the shared +31 A>G in 4/4 reads. Verdict: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 83,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0482,
+      "alt_strand_fwd_rev": "4/0",
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_end_dist_min_mean": "11/16 bp",
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_mean": 4.5,
+      "all_primary_nm_mean": 1.39,
+      "alt_softclip_mean": 0.0,
+      "alt_dup_count": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_frac_distinct_starts": 0.75,
+      "shared_mismatch_A>G_plus31_reads": 4,
+      "shared_mismatch_frac": 1.0,
+      "shared_mismatch_T_minus1_reads": 3,
+      "shared_mismatch_T_minus2_reads": 3,
+      "frac_alt_reads_with_secondary_mismatch": 1.0,
+      "normal_primary_depth": 63,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "strand_bias_fisher_p": 0.12125
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as-is at chr4:134864065 G>C; tumor depth 80, ref 70, alt 10 (read VAF 0.125), normal depth 62 with 0 alt and 0 other-base reads. STEP 2 -- Copied the extractor and wrote a supplementary custom view (custom_view.py) to interrogate the reads directly via bam_access: (a) built a local consensus reference from high-MQ tumor reads over a +/-60 bp window, confirming the consensus base at the locus is G (so the called ref matches the data); (b) extracted per-read NM values plus every mismatch (position relative to locus, observed base, BQ) on ref vs alt reads within the window; (c) dumped the all-base pileup in the normal at the locus regardless of base quality. STEP 3 -- Evidence weighed. For real: alt support on BOTH strands (4 fwd / 6 rev, Fisher strand-bias p=0.31, i.e. no significant strand bias; alt strand ratio 4:6 resembles the tumor-wide ref ratio 42:28); alt base qualities are essentially indistinguishable from ref (alt median BQ 42, mean 39.0, min 32, zero reads below BQ20; ref mean 39.4) -- typical FFPE/OXOG artifacts show low-BQ alt bases; alt mapping qualities are solid (median 50, only 1/10 reads below MQ20, zero MQ0; that single MQ8 read also had BQ 32 and NM 2, so it is one weak-but-plausible read, and the other 9 are MQ>=36); no soft-clipping at all on any alt read (mean 0.0) and no secondary/supplementary support; alt reads come from 9 distinct fragment starts out of 10 (0.9), with only 1 duplicate-flagged read -- this is not a duplicate stack or a single molecule amplified; no other base appears at the locus in either sample, so the signal is a clean two-allele G/C contrast, not a noisy multi-allelic mess. The custom view showed that within +/-60 bp of the locus NEITHER ref nor alt reads carry any positional mismatch against the local consensus (0 mismatches in both groups), so the modestly elevated alt NM (median 4, range 2-4) versus ref (mean 2.0) reflects mismatches/indels far from the locus, not localized misalignment right at the site -- misalignment-driven artifacts typically show mismatch clutter immediately around the variant. Most importantly the matched normal has literally zero C-supporting reads at depth 62 (64 reads all G), which rules out germline/shared signal at this depth. STEP 4 -- Against real: only 10 alt reads, so statistical power is limited and, per the instructions, absence of artifact signatures at low counts is not itself positive proof; 1/10 alt reads sits within 5 bp of a read end (end_dist 2, MQ 40) and 7/10 are within 30 bp of an end (median end-dist 22.6); alt NM median 4 is somewhat above the ref baseline; two alt reads share fragment start 134863946 and starts 134863977/78/79 are adjacent. STEP 5 -- Integration. The end-distance concern is mitigated: for ~100-150 bp reads, a uniformly distributed fragment start gives ~60-80% of reads with end_dist<=30, so observing 7/10 is consistent with chance, and only 1/10 violates the strict 5 bp convention. The elevated NM is not localized. Every other canonical artifact axis (strand, BQ, MQ, soft-clip, duplicate stack, other alleles) is clean, and the normal is unambiguously homozygous reference. I judge this a real somatic SNV, with residual uncertainty from the modest alt count (10 reads, ~12.5% VAF). STEP 6 -- Verdict: real, p_real 0.85, medium confidence (10 alt reads limits certainty; all read-level artifact signatures absent and the normal is clean at 62x).",
+  "verdict_object": {
+    "variant_id": "VAR0226",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal 0/62 alt reads (all 64 reads G) at the locus",
+      "alt on both strands 4 fwd / 6 rev, strand-bias Fisher p=0.31",
+      "alt BQ median 42 (min 32), zero alt reads BQ<20",
+      "alt MQ median 50 with only 1/10 reads MQ<20, zero MQ0",
+      "9/10 distinct fragment starts, 1 duplicate, 0 softclipped"
+    ],
+    "justification": "Ten of 80 tumor reads (VAF 12.5%) support C on both strands (4 fwd/6 rev, Fisher p=0.31), with BQ median 42 (min 32, none <20), MQ median 50 (1 weak MQ8 read only), 9 distinct fragment starts/10, one duplicate and no soft-clipping. Matched normal has 0 C at 62x. A custom view confirmed the locus consensus is G, no other base is present, and alt reads carry no mismatches against a +/-60 bp local consensus, so their mildly elevated NM (median 4 vs ref 2.0) is not site-localized misalignment; 7/10 alt reads within 30 bp of an end matches chance for these read lengths. All artifact signatures are absent; only the modest alt count keeps confidence at medium.",
+    "key_features": {
+      "tumor_depth": 80,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.125,
+      "tumor_alt_fwd": 4,
+      "tumor_alt_rev": 6,
+      "strand_bias_fisher_p": 0.31,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mq_median": 50.0,
+      "tumor_alt_mq0": 0,
+      "tumor_alt_mq_lt20": 1,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_nm_median": 4.0,
+      "tumor_ref_nm_mean_custom": 2.01,
+      "tumor_alt_window_mismatches_custom": 0,
+      "tumor_other_base_count": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_starts": 9,
+      "tumor_alt_duplicate_reads": 1,
+      "normal_depth": 62,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

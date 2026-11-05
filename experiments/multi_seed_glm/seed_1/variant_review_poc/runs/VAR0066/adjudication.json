@@ -1,0 +1,35 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr9:5817180 G>A. TUMOR: primary_depth=45, ref=G on 45 reads, alt_count=0, other_base_count=0, del_or_skip_count=0, vaf_from_reads=0.0. NORMAL: primary_depth=38, ref on 38, alt_count=0, vaf=0.0. All alt-derived features (strand, BQ, MQ, end-distance, NM, soft-clip, distinct starts) are null because n=0 alt reads exist in either sample.\n\nStep 2: Checked site quality to rule out a coverage/masking explanation. Depth is healthy on both strands in both samples (tumor ref f/r=26/19, normal f/r=21/17); ref base qualities are high (tumor median BQ 42, mean 38.1; normal median 42, mean 36.5) and ref MQ median 60 in both. So the interval is well sequenced and well mapped; the absence of alt reads is not a masking artifact of low quality, zero coverage, or a strand gap.\n\nStep 3: Built a modified extractor copy (VAR0066_extractor.py kept for record) plus a custom ±40bp window probe (probe_window.py -> window_probe.json) that counts every non-reference base, indel CIGAR ops, low-MQ (<20) reads per column, and deletions overlapping the locus. Results: at the locus itself only G appears in both samples (45/45 tumor, 39/39 normal); no A at 1bp or 2bp off (5817179, 5817181 are pure ref in the relevant sense); no indel columns anywhere in the window; only a handful of singleton mismatching bases scattered at ~1/40-50 read frequency across flanking positions (e.g. tumor 5817212 G>C x2, 5817213 x3) — background sequencing noise, with no concentration at the candidate position and no low-MQ stack (max 1 read with MQ<20 anywhere near the locus).\n\nStep 4: Interpretation. In IGV terms the pileup is a clean homogeneous G column in both tumor and normal with zero A-supporting reads; every real somatic SNV, including a subclonal one, would need at least a few alt reads at 45x (VAF floor ~1 read = 2%). The candidate therefore has no read-level support whatsoever. Possible explanations consistent with the reads: a caller artifact (mapping/edge noise elsewhere misattributed, stale candidate record), a coordinate/allele encoding error, or an event in a tiny subpopulation below detection in this data. None of these makes it a validated somatic SNV; a real variant call requires positive alt evidence, and 'no artifact signature visible' is not evidence for realness (the instructions explicitly warn about this at very low alt counts; here the count is zero).\n\nStep 5: Verdict. artifact (no supporting reads at the locus). p_real low (~0.02 — the small residual is for the possibility of an allele/coordinate encoding slip that would make the reviewed locus the wrong one, which I cannot exclude from reads alone but which the clean local context argues against since neither sample shows ANY A-rich signal nearby). Confidence: high for rejecting the candidate as presented, because the deciding number (0/45 and 0/38) is unambiguous and site properties rule out masking.\n\nChanged vs shared extractor: I did not need to alter pileup logic; I copied it for the record and added probe_window.py (window ±40bp scan of all non-ref bases, indels, low-MQ columns) and window_probe.json as derived evidence.",
+  "verdict_object": {
+    "variant_id": "VAR0066",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=0 at depth=45 (vaf_from_reads=0.0)",
+      "normal alt_count=0 at depth=38 (vaf_from_reads=0.0)",
+      "ref base quality median 42 / MQ median 60 in tumor — clean, well-mapped column, not a masking artifact",
+      "zero A reads on either strand (tumor alt f/r=0/0)",
+      "window probe: no indel columns and no concentrated non-ref bases within ±40bp (only ~1/45 singleton mismatches)"
+    ],
+    "justification": "IGV-style read: the pileup at chr9:5817180 is a clean homogenous G column — 45/45 ref in tumor and 38/38 in normal, zero A reads on either strand, zero other bases, zero deletions/skips. Depth is adequate and quality is high (tumor ref median BQ 42, MQ 60; ref strands f/r 26/19), so nothing masks the position. A ±40bp custom scan found no indel columns, no low-MQ stack, and only scattered ~1/45 singleton mismatches (background noise, none at the locus). With zero supporting reads at 45x, no subclonal somatic SNV can be demonstrated; absence of alt evidence, not absence of artifact signatures, decides this. Verdict: artifact / unsupported candidate.",
+    "key_features": {
+      "tumor_primary_depth": 45,
+      "tumor_alt_count": 0,
+      "tumor_ref_count": 45,
+      "tumor_vaf_from_reads": 0.0,
+      "normal_primary_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_mapq_median": 60.0,
+      "normal_ref_baseq_median": 42.0,
+      "tumor_ref_strand_fwd_rev": "26/19",
+      "normal_ref_strand_fwd_rev": "21/17",
+      "tumor_del_or_skip_count": 0,
+      "window_probe_indel_columns_within_40bp": 0,
+      "window_probe_max_lowMQ_reads_near_locus": 1,
+      "window_probe_nonref_singletons_within_40bp_flank": 12
+    }
+  }
+}

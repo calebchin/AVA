@@ -1,0 +1,70 @@
+{
+  "reasoning_trace": "STEP 1 (shared extractor): TUMOR depth=60, ref=53 G, alt=7 A (VAF 11.7%); NORMAL depth=67, ref=66, alt=1 (that 1 at MQ=0). No other bases, no indels/skips, no soft-clipping, no duplicates/secondary anywhere.\nSTEP 2 (strand): all 7 tumor alt reads on the reverse strand (f/r 0/7) while ref reads are balanced (23F/30R); Fisher strand-bias p=0.037. A real 12%-VAF SNV in WGS does not show up exclusively on one strand.\nSTEP 3 (alignment quality): alt MQ median 25, min 11, 3/7 below 20, versus ref MQ median 49 (min 0, mean 45.7). Alt reads map substantially worse than their neighbors at the same locus.\nSTEP 4 (base quality / position): alt BQ uniformly 42, alt reads mostly mid-read (median end-dist 38; only 1/7 within 5bp of an end; 3/7 within 30bp). These per-read quality features look clean and alone would NOT argue artifact - but at 7 alt reads, no artifact signature is weak positive evidence either.\nSTEP 5 (custom probe 1, VAR0087_extract.py - copy of the shared extractor extended with ref-read NM/MQ stats, CIGAR op profile, mate info; ref-base comparison code that needed the MD tag was replaced and the read loop rebuilt on get_aligned_pairs): tumor ref reads are near-perfect (NM median 0, max 3) while ALL 7 alt reads carry NM 4-7, i.e. 4-6 additional mismatches beyond the candidate. No indel CIGAR ops on either group; mates map ~340-600bp upstream in proper pairs; 6/7 distinct fragment starts (not a duplicate stack).\nSTEP 6 (custom probe 2, VAR0087_mismatch_probe.py - per-read off-locus mismatch positions from aligned pairs, requires MD tag so only the tumor part completed; the normal crashed on missing MD and was re-probed by pileup instead): the alt reads' off-locus mismatches are NOT random - they fall at the same positions across reads (offsets vs locus: -62, -51, -48, -31 upstream and +67, +75, +92, +99 downstream, present in 3-5 of 7 reads each; >=70% sharing at -31, +67, +75, +92), always with the same alternate alleles - a single coherent divergent haplotype. Ref reads show no such structure (top off-locus count 3 reads, scattered).\nSTEP 7 (custom probe 3+4, pileup at the linked positions): in the TUMOR the hap alleles sit at 4-20% (e.g. +67 T in 12/60 reads) and perfectly co-segregate with the focal allele over spanning reads: joint (focal,+67) counts = (G,C) 15 vs (A,T) 5 - no recombinants. The same divergent haplotype population is ALSO in the NORMAL, at lower level: +67 T 5/59, +75 A 4/59, +92 C 4/69, +99 T 4/72, -51 T 2/52; and one normal read carries BOTH the focal A and +67 T (joint (G,C) 20 vs (A,T) 1).\nSTEP 8 (synthesis): the G>A is simply one site of a divergent haplotype carried by a small population of reads present in BOTH tumor and normal (normal's copy even mis-maps at MQ=0). A tumor-specific somatic SNV cannot co-vary perfectly with 6+ linked SNVs that also exist in the matched normal; a germline het would be ~50% in both samples, not 1-20%. The pattern is misassigned reads from a divergent homologous/paralogous sequence, arriving preferentially on one strand at reduced MQ in the tumor. Verdict: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0087",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 7 tumor alt reads on reverse strand only (ref 23F/30R), Fisher strand p=0.037",
+      "alt NM median 5 (4-7) vs ref NM median 0 (max 3): 4-6 extra mismatches on every alt read",
+      "alt MQ median 25 (3/7 <20) vs ref MQ median 49",
+      "coherent divergent haplotype on alt reads: linked SNVs at -31,+67,+75,+92 in >=70% of alt reads; tumor joint (G,C)=15 vs (A,T)=5, no recombinants",
+      "same divergent haplotype present in NORMAL (+67 T=5/59, +75 A=4/59); one normal read carries both focal A and +67 T"
+    ],
+    "justification": "Tumor: 7/60 A reads, all reverse-strand (ref 23F/30R, p=0.037), MQ median 25 vs 49, and every alt read carries 4-6 extras mismatches (NM 4-7 vs ref NM median 0) at shared positions - the alt reads form one coherent divergent haplotype (focal A perfectly co-segregating with +67 T: (G,C)=15 vs (A,T)=5, no recombinants). Crucially this same divergent read population is present in the matched normal (+67 T 5/59, +75 A 4/59, +92 C 4/69; one normal read carries both focal A and +67 T). So the G>A is an allele of a misassigned divergent/paralogous read population, not a tumor-specific somatic SNV. Base qualities (42 uniform) and mid-read position are the only clean features and carry little weight at n=7.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 53,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.1167,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 7,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 30,
+      "strand_bias_fisher_p": 0.03696,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 25.0,
+      "alt_mapq_lt20": 3,
+      "alt_mapq0": 0,
+      "ref_mapq_median": 49.0,
+      "alt_nm_median": 5.0,
+      "alt_nm_min": 4.0,
+      "alt_nm_max": 7.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 3.0,
+      "alt_end_dist_median": 38.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_distinct_fragment_starts": 6,
+      "alt_softclipped": 0,
+      "alt_duplicates": 0,
+      "linked_haplotype_positions_shared_ge70pct_of_alt_reads": [
+        -31,
+        67,
+        75,
+        92
+      ],
+      "tumor_joint_focal_plus67": {
+        "G_C": 15,
+        "A_T": 5
+      },
+      "normal_depth": 67,
+      "normal_ref": 66,
+      "normal_alt": 1,
+      "normal_alt_mapq": 0,
+      "normal_hap_allele_counts": {
+        "minus51_T": 2,
+        "plus67_T": 5,
+        "plus75_A": 4,
+        "plus92_C": 4,
+        "plus99_T": 4
+      },
+      "normal_joint_focal_plus67": {
+        "G_C": 20,
+        "A_T": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level review of chr1:57432684 C>T.\n\n1. Extractor run (shared script, output saved to evidence.json): TUMOR depth=70, ref=66, alt=4, VAF 5.7%; NORMAL depth=59, alt=0 (0/59). No other-base calls, no indel/skip noise at the site in either sample.\n\n2. Strand support: all 4 tumor alt reads are forward-strand, 0 reverse (SBp=0.124 is not significant, but with a ref split of 35F/31R and n=4, seeing 4/4 on one strand is a complete-strand-bias pattern; the non-significant p only reflects the tiny count). Every alt read is also read-2 of a FR pair (mate reverse).\n\n3. Custom view (my copy VAR0129_custom.py; I added: ref-read NM distribution, base-quality histogram, read1/read2 + mate orientation, query-position fraction, and +-4bp observed sequence context from pileup reads; merged into evidence.json as custom_view): tumor ref-read NM distribution is {0:64, 1:2} — essentially no mismatch background — while the 4 alt reads carry NM = 1, 1, 4, 5. Two of the four alt reads therefore carry 4-5 mismatches each versus a ref baseline of ~0, i.e. they are damaged or misaligned reads.\n\n4. Base qualities: alt BQ median 16.5, with 2/4 reads at BQ=11 (others 22, 27); ref reads are median 42 with nothing below 22 (only 2 reads at 22). Half the alt support sits at BQ 11, ~4x below the local ref floor.\n\n5. Sequence context: observed ref context is TTTT[C]TGTT (center = the variant C), and alt reads read TTTT[T]TGTT. The C>T substitutes a T into a poly-T run, extending a 5-bp T-run to 6 bp (TTTT-T-T). Homopolymer-adjacent substitution errors of exactly this form (T-run extension) are a classic polymerase/misalignment artifact. One alt read also sits only 6 bp from its read end (qpos_frac 0.893).\n\n6. Mitigating features considered: MQ is uniformly 60 on all reads (no mapping-quality red flag, MQ0=0), soft-clip burden 0, no duplicates, secondary or supplementary reads, and the 4 alt reads come from 4 distinct fragment starts (57432633/46/47/70) — so this is not a duplicate stack and not an end-misassembly cluster. Normal shows 0/59 alt reads, which rules out germline, but says nothing against a tumor-only damage/sequencing artifact (and absence of alt at depth 59 gives limited coverage of a ~1-5% artifact in the normal).\n\n7. Integration: the positive checks (high MQ, no clipping, distinct starts) merely show the reads are independently placed; the actual allele evidence itself is weak and artifact-shaped. Support is 4 reads, half at BQ 11, all on one strand in one mate orientation, with 2 reads carrying 4-5 excess mismatches, and the allele converts a poly-T run of 5 into 6 in a T-homopolymer-adjacent context. Per the instruction that at very low alt counts absence of artifact signatures is not positive evidence, the clean MQ/duplicate metrics cannot rescue this; the combination is a typical low-VAF C>T sequencing/damage artifact. Verdict: artifact, p_real ~0.08, confidence medium (n=4 alt reads, but every positive signal is artifact-indicative and nothing indicates a real variant).",
+  "verdict_object": {
+    "variant_id": "VAR0129",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/4 tumor alt reads forward strand, 0 reverse (all R2; ref split 35F/31R)",
+      "alt BQ median 16.5 with 2/4 reads at BQ=11 vs ref median 42 (ref min 22)",
+      "alt NM = 1,1,4,5 vs 64/66 ref reads at NM=0 (2 alt reads carry 4-5 excess mismatches)",
+      "C>T extends a 5-bp poly-T run to 6 bp (TTTT[C]TGTT -> TTTT[T]TGTT), 1 alt read 6bp from read end",
+      "normal alt = 0/59 (rules out germline, consistent with tumor-only artifact)"
+    ],
+    "justification": "Tumor shows 4/70 support (VAF 5.7%), normal 0/59. The 4 alt reads are all forward-strand read-2s, median BQ only 16.5 with two at BQ 11 (ref median 42), and two carry NM 4-5 against a ref baseline of essentially all NM=0. The observed context TTTT[C]TGTT means C>T inserts a T into a poly-T run (5->6 T's), a classic homopolymer-adjacent substitution error, one read only 6bp from the end. Uniform MQ 60, no clipping, and 4 distinct fragment starts show the reads are independently and well-mapped, but the allele evidence itself has every artifact signature and nothing supporting a real SNV. Tumor-only, damage/sequencing artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 35,
+      "ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.12402,
+      "alt_bq_median": 16.5,
+      "alt_bq_min": 11.0,
+      "alt_reads_bq_lt20": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5.0,
+      "tumor_ref_nm_dist": {"0": 64, "1": 2},
+      "alt_reads_all_read2": 4,
+      "alt_distinct_fragment_starts": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "ref_context_observed": "TTTTCTGTT",
+      "alt_context_observed": "TTTTTTGTT",
+      "polyT_run_after_alt_bp": 6
+    }
+  }
+}

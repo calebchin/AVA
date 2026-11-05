@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr11:80473017 G>C (evidence.json). TUMOR depth 51 primary reads: alt(C)=51, ref(G)=0, other=0 -> read-level VAF 1.000. NORMAL depth 79: ref=79, alt=0 -> variant absent in the matched normal at 79x. Step 2: Artifact signature scan. Strand: alt fwd/rev = 25/26 (no strand bias; Fisher p not computed because ref-count row is zero, but the split is balanced). Base quality of the alt base: median 42.0, min 37.0, 0 reads below Q20. Mapping quality: all 51 alt reads MAPQ 60, 0 MAPQ0, 0 below 20. Read position: mean distance to nearest read end 31.2 bp, median 34 bp; only 6/51 (11.8%) within 5 bp of an end, 22/51 (43.1%) within 30 bp -- consistent with random fragment placement, no end-clustering. Misalignment burden: NM median 1 (min 1, max 3) -- the single mismatch in most alt reads is the variant base itself; 0 soft-clipped reads; 0 secondary/supplementary. Fragmentation: 42 distinct fragment starts among 51 alt reads (82.4%), only 1 duplicate flag, all 51 proper pairs -> not a duplicate stack or PCR chokepoint. Step 3 (custom view, my copy VAR0309_check.py using bam_access): streamed the +/-60 bp window from both BAMs with pysam. Tumor and normal agree on the majority base at every one of 121 covered window positions except 80473017 itself (tumor C 51/51 vs normal G 79/79); no base anywhere in that window reaches >=5 reads as a minority allele in either sample. This rules out a region-wide sequence offset (para-/misalignment of a diverged homolog or swapped reference block), which would show as systematic differences across the window, and it also shows the tumor library is otherwise the same genome as the normal. Step 4: interpretation. Everything an IGV reviewer uses to reject a candidate is absent: no strand bias, no low BQ/MQ, no end clustering, no misalignment/soft-clip burden, no duplicate stack, and 0/79 alt reads in the matched normal. The single unusual feature is tumor VAF 1.000 (0/51 ref reads), which is atypical for a simple heterozygous somatic SNV; the read-level-consistent explanations are LOH/loss of the reference-allele copy (or an ultra-clonal subclone), and no other read-level feature supports an artifact as the cause (misalignment artifacts normally carry low MAPQ/high NM/soft-clips and would leave the read pattern locally inconsistent, which is not seen -- MAPQ is uniformly 60 and NM is 1). Weighing the fully clean alt-read profile, strong normal extinction, and window-level consistency against the sole atypicality of a fully clonal VAF, I judge this a real somatic SNV, likely with copy-number/LOH context at this locus. p_real 0.87, medium confidence because the expected-VAF prior pulls slightly below the otherwise-clean evidence.",
+  "verdict_object": {
+    "variant_id": "VAR0309",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt in tumor 51/51 reads (VAF 1.00) vs normal 0/79 reads",
+      "alt strand split 25 fwd / 26 rev (balanced)",
+      "alt base Q median 42, min 37; 0 reads with BQ<20",
+      "all 51 alt reads MAPQ 60 (0 MQ0, 0 MAPQ<20); NM median 1, 0 softclip",
+      "42/51 distinct fragment starts, 1 duplicate, 0 secondary/supplementary"
+    ],
+    "justification": "IGV view: tumor pileup at chr11:80473017 is uniformly C on both strands (25 fwd/26 rev) with high base qualities (median 42, min 37), uniform MAPQ 60, median NM 1 (the variant base is the only mismatch), no soft-clipping, and 42 distinct fragment starts among 51 reads -- no strand-bias, end-clustering, misalignment or duplicate-stack artifact signature. The matched normal is G 79/79, i.e. the allele is completely absent in the normal. A +/-60 bp window check shows tumor and normal agree on every other majority base, excluding region-wide misalignment. VAF 1.00 implies a clonal/LOH context; no read-level feature supports artifact instead.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt_reads": 51,
+      "tumor_ref_reads": 0,
+      "tumor_other_base_reads": 0,
+      "tumor_vaf_from_reads": 1.0,
+      "alt_strand_fwd": 25,
+      "alt_strand_rev": 26,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_within_5bp_of_read_end": 6,
+      "alt_frac_near_end_5bp": 0.118,
+      "alt_reads_within_30bp_of_read_end": 22,
+      "alt_frac_near_end_30bp": 0.431,
+      "alt_distinct_fragment_starts": 42,
+      "alt_frac_distinct_starts": 0.824,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 79,
+      "normal_alt_reads": 0,
+      "normal_vaf_from_reads": 0.0,
+      "window_bp_checked": 60,
+      "window_positions_covered_both_samples": 121,
+      "window_positions_where_tumor_and_normal_majority_base_differ": 1,
+      "window_positions_with_ge5_nonmajority_reads": 0
+    }
+  }
+}

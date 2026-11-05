@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor exactly as instructed; it wrote the primary evidence record. TUMOR: depth 44, ref=0, alt=44, VAF=1.0; NORMAL: depth 66, ref=66, alt=0, VAF=0.0.\nStep 2. Screened the canonical artifact signatures on the tumor alt reads and found none: base quality median 42 (min 32, BQ<20 = 0); mapping quality 60 on all 44 reads, MQ0 = 0; strand balanced 19 forward / 25 reverse (no strand-bias p-value even computable because there are zero ref reads to compare); zero soft-clipped reads; 0 duplicates, 0 secondary/supplementary; 37 distinct fragment starts among 44 alt reads (0.84) — not a duplicate stack; only 2 of 44 alt reads within 5bp of a read end (4.5%); mismatches flat at NM=2 for every read, i.e. the mismatch burden is uniform, not clustered in a subset of low-readability reads.\nStep 3. The one thing that demanded explanation was NM=2 constant on every read while the candidate supplies only one mismatch. I copied the extractor (VAR0327_extractor.py) — unmodified, kept only as the permitted workspace copy — and wrote my own scratch pysam scripts (context_view.py, debug_reads.py, final_check.py) against the shared read-only bam_access helper to (a) sweep per-base counts across +/-40bp in BOTH samples from MD/inferred reference bases and (b) dump raw CIGAR/MD/sequence for reads spanning the site. Several early fetches hit transient remote-BAM truncation errors; I re-ran with retries until both samples returned fully consistent data (the discrepancy between my first per-base sweep and the MD view resolved once a complete fetch landed).\nStep 4. Raw reads: reference context is ...A-C-C-G... (77993443 A, 77993444 C, 77993445 C, 77993446 G). The MD tag of every tumor read spanning the site reads like '...C0C...' — BOTH adjacent reference C's are mismatched, read as G: offsets 0 and +1 are G in 44/44 tumor reads (and offsets co-occur: per-read (G,G) = 44, (G,C)/(C,G)/(C,C) = 0). Normal reads at the same positions are C,C in 66/66 reads (48 distinct fragment starts, both strands, MQ 60). So the tumor carries a CC -> GG double change at chr5:77993444-77993445, complete and coherent, not one isolated mismatch plus noise.\nStep 5. Neighborhood check: within +/-40bp every other position matches the reference consensus identically in tumor and normal; the only deviations are random single-read noise (1/39 T at +17, 1/39 G at +20 tumor; 1/77 G at -13, 1/64 A at +26, 1/61 G at +33 normal) at no depth or BQ pattern suggesting anything real. No indels or clipping anywhere near the site (del/skip = 0, softclip = 0).\nStep 6. Interpretation. Germline is excluded at read level: normal is 66/66 reference at both positions, both strands, high quality — a germline CC->GG cannot exist in the tumor only. A sequencing-error artifact is excluded: the same two adjacent bases are wrong in 37 independent fragments on both strands at BQ 42 — base-call errors are fragment-independent. A misalignment artifact has no signature here: no soft clips, no supplementary, MQ 60 uniformly, no end-clustering (4.5% near ends), and every alt read matches the reference PERFECTLY elsewhere in its 151bp (NM exactly 2 = the two changed bases). A read truly from a near-identical paralog would map there (NM=0 there beats NM=2 here) or carry additional differing bases; neither is seen. The absence of any ref-supporting read in the tumor (0/44) means the tumor haplotype at this site is fully G/G — consistent with a clonal somatic change combined with loss of heterozygosity, an established pattern on chr5 in tumors, rather than with any technical artifact. The CC->GG double change is unusual, and VAF 1.0 (no heterozygous fraction) keeps me from high confidence, but the entire artifact and germline axis is empty: every discriminator I can compute (strand, BQ, MQ, position in read, NM, soft-clip, duplicates, fragment diversity, normal exclusion) points the same way.\nStep 7. Verdict: REAL somatic, p_real = 0.87, confidence medium. The residual 13% is the prior I keep for a systematic sample-level artifact (e.g. swapped or engineered read set) that mimics read quality perfectly, and for the oddity of a homozygous double-substitution haplotype.",
+  "verdict_object": {
+    "variant_id": "VAR0327",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 44/44 reads carry C>G, 0/44 reference (VAF 1.0); normal 0/66, all 66 reference (depth 66)",
+      "alt reads on both strands (19 fwd / 25 rev), all MQ 60 (MQ0=0), alt BQ median 42 min 32, BQ<20 = 0",
+      "37 distinct fragment starts among 44 alt reads; 0 duplicates, 0 secondary/supplementary, 0 softclipped",
+      "only 2/44 alt reads within 5bp of a read end; NM constant at exactly 2 on every alt read",
+      "both changed bases (chr5:77993444 C and chr5:77993445 C read as G) co-occur in 44/44 tumor reads; normal is C,C in 66/66"
+    ],
+    "justification": "Tumor: 44/44 reads carry C>G (0 ref), both strands (19/25), MQ 60 all, alt BQ median 42, 37 distinct fragment starts, 0 duplicates, 0 softclips, only 2/44 reads near read ends - no classic artifact signature. Normal: 0/66 alt at 66x, excluding germline. Custom pysam inspection resolves the uniform NM=2: every tumor read also carries an adjacent chr5:77993445 C>G, co-occurring in all 44 reads (clonal CC>GG haplotype), else reference-perfect. Base-call error and misalignment cannot do that across 37 fragments; a paralog read would be NM=0 elsewhere. VAF 1.0 plus a double change is unusual, best explained as a clonal mutation with LOH, so confidence stays medium.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 44,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 19,
+      "tumor_alt_strand_rev": 25,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_frac_near_end_30": 0.659,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_nm_min": 2.0,
+      "tumor_nm_max": 2.0,
+      "tumor_softclipped_reads": 0,
+      "tumor_distinct_fragment_starts": 37,
+      "tumor_duplicate_reads": 0,
+      "tumor_del_or_skip_count": 0,
+      "normal_depth": 66,
+      "normal_ref_count": 66,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_bq_median": 42.0,
+      "normal_ref_mapq_median": 60.0,
+      "derived_tumor_G_at_pos77993445": 44,
+      "derived_tumor_depth_pos77993445": 44,
+      "derived_normal_C_at_pos77993445": 66,
+      "derived_per_read_cooccurrence_GG": 44
+    }
+  }
+}

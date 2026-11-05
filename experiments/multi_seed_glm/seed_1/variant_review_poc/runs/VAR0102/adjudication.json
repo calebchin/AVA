@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 0 - Setup. Ran the shared extractor verbatim for chr6:155085331 G>A, saving evidence.json, then wrote a modified copy (VAR0102_extra.py in my run folder) to derive extra read-level views: (a) 10bp flanking sequence context around the variant read from the alt reads' aligned pairs, (b) per-read mismatches within +/-15bp of the site (using the tumor ref-read consensus as local reference), (c) mate fragment positions of the alt reads, (d) normal pileup recomputed with min_base_quality=0 so no low-BQ alt can hide, and (e) exact read-end distances. I did not read anything outside the alignment files and my own outputs; no caller filters, VAFs, truth labels, or databases were consulted.\n\nSTEP 1 - Tumor pileup. Depth 60 primary reads; 53 ref G, 7 alt A, 0 other bases, 0 deletions/splices -> clean single-substitution signal, VAF 0.117. Normal: depth 57, 57 ref, 0 alt (VAF 0.0).\n\nSTEP 2 - Base and mapping quality. Alt base qualities median 42, min 37, none below 20 (BQ<20 = 0). All 7 alt reads and all 53 ref reads have MAPQ 60; alt MQ0 = 0. There is no mappability signature at all - this site is unambiguously uniquely mappable for every read carrying the alt.\n\nSTEP 3 - Misalignment artifact check. Alt reads have NM = 1.0 median/max, i.e. the variant base is the ONLY mismatch on every alt read; 0 alt reads soft-clipped; 0 duplicates, 0 secondary/supplementary. My custom +/-15bp window confirmed zero additional mismatches near the site on alt reads. A mapping or misalignment artifact would almost always leave clustered nearby mismatches or soft clips; there are none. The flanking sequence reads TTCTACTTAC[A]TAGAGGTGGG identically on all 7 alt reads, and is a normal unique context (not a homopolymer or simple repeat), so no indel-slippage or repeat-misalignment explanation is available.\n\nSTEP 4 - Strand and position. Alt on both strands: 5 forward / 2 reverse, Fisher strand-bias p = 0.235 - indistinguishable from the ref strand balance (23F/30R). Read-end distances are 3, 29, 14, 37, 59, 34, 34 bp: only 1/7 within 5bp of an end, 3/7 within 30bp, i.e. the alt bases are spread across read bodies rather than clustered at ends. The single 3bp-from-end read is a minor caveat but it is one read of seven with BQ 42, and the other six are mid-read.\n\nSTEP 5 - Independent molecules. 6 distinct fragment start positions among 7 alt reads, and the mates of the alt fragments anchor at widely dispersed positions (155084984, 155085394, 155085423, 155085558, 155085652, 155085732 and one mate at 155084942), so these are independent DNA molecules, not aPCR/duplicate stack amplifying one error. Duplicate flag count is 0.\n\nSTEP 6 - Normal. With base-quality filtering disabled (min BQ 0), the normal is 58/58 ref G at full read depth 57-58 with zero alt alleles and zero low-BQ alt support. The normal would show ~1-2 alt reads even from a germline heterozygote at this depth; it shows none. The variant is tumor-exclusive.\n\nSTEP 7 - Residual doubts. (1) Only 7 alt reads supports the call, so per the brief the absence of artifact signatures is not strong positive evidence by itself; but here the signatures are not merely absent - quality values are at ceiling, both strands carry it, and the normal is clean at full depth. (2) Two alt reads share fragment start 155085254 (independent molecules at the same start, both forward; not flagged duplicates). (3) No mate overlap at the site could confirm the alt bi-directionally within fragments (mates do not span the site). (4) Sample-swap/index-hopping contamination would usually appear in the normal too; it does not.\n\nSTEP 8 - Synthesis. Every artifact pathway I can test from reads - strand bias, low BQ, low MQ, end clustering, misalignment (NM/soft-clip/adjacent mismatches), duplicate stack (fragment starts), repeat context, and germline/shared signal (normal) - comes back negative or favorable, with multiple alt reads and a plausible 11.7% subclonal VAF. Verdict: real somatic SNV. p_real 0.87, confidence medium only because alt support is 7 reads.",
+  "verdict_object": {
+    "variant_id": "VAR0102",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 7/60 alt (VAF 0.117) vs normal 0/57 alt at full depth",
+      "all 7 alt reads MAPQ 60 with alt BQ median 42, min 37, BQ<20 = 0",
+      "alt on both strands 5F/2R, strand-bias Fisher p = 0.235",
+      "alt NM uniformly 1.0, 0 soft-clipped reads, 0 extra mismatches within 15bp",
+      "6 distinct fragment starts among 7 alt reads (mates at 7 dispersed positions)"
+    ],
+    "justification": "Seven alt reads at chr6:155085331 (VAF 0.117) carry the A with BQ 37-42 and MAPQ 60, on both strands (5F/2R, Fisher p=0.235), spread across read bodies (only 1/7 within 5bp of an end). NM=1 on every alt read, no soft clips, no duplicate flags, and my +/-15bp check found zero adjacent mismatches, ruling out misalignment; the flank TTCTACTTAC[A]TAGAGGTGGG is unique, not a repeat. Alt reads come from 6 distinct fragment starts with mates at 7 dispersed positions, so they are independent molecules, not one duplicated error. The normal is 0/57 alt even with base-quality filtering off.",
+    "key_features": {
+      "tumor_depth_primary": 60,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1167,
+      "tumor_other_base_count": 0,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "5/2",
+      "alt_strand_bias_fisher_p": 0.23492,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_near_end_5bp": 0.143,
+      "alt_frac_near_end_30bp": 0.429,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_read_end_dists": [3, 29, 14, 37, 59, 34, 34],
+      "alt_extra_mismatches_within_15bp": 0,
+      "flank_left_10bp": "TTCTACTTAC",
+      "flank_right_10bp": "TAGAGGTGGG",
+      "normal_minBQ0_alt_support": 0
+    }
+  }
+}

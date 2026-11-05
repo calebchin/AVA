@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Baseline facts (shared extractor, evidence.json). Tumor chr15:70449440 T>G: depth 38, ref 36, alt 2, VAF 2/38=0.053; alt strand forward/reverse = 0/2 while ref reads are 23 F / 13 R; alt base quality median 24.5 (min 22, max 27), alt MAPQ 60 for both, MQ0=0, soft-clips 0, duplicates 0, distinct fragment starts 2/2; alt NM median 3; one alt read within 5bp of a read end (end_dist 3 and 10). Normal: depth 28, ref 27, alt 1, VAF 0.036, that single alt read BQ 11, MQ 60, NM 3. A very low-alt-count candidate, so all judgement must come from read internals.\n\nSTEP 2 - Custom view (my modified copy VAR0073_extractor.py: consensus 41-mer context, +/-15bp window pileup, per-read mismatch coordinates vs consensus, CIGAR indel scan; then followup.py: distance of each discordant base from the ORIGINAL read 5' end, and mate inspection).\nLocal context: tumor consensus AGGAGGGATGGGTGGATGGATAGAGGGGTGGAAGGAGGGAG - 36/41 G/A, an extremely G-rich repeat-ish segment (GGAT/AGAG/GGAGGG motifs). Window shows zero indel or soft-clip involvement anywhere near the site, but a visible medium-quality error background: at rel+1 (consensus A) 3 tumor reads call G at BQ 22/22/27 (one forward strand); at rel-4 one tumor read and 2 normal reads call G (BQ 22 / 11 / 11); rel+2 one A at BQ 11.\n\nSTEP 3 - Anatomy of the two tumor ALT reads. Read A (...1:1122:26801:38745, minus strand, site 10bp from its 3' end): its only 3 mismatches are G at site (BQ 22), A at rel+7 (BQ 11), A at rel+8 (BQ 32); read length 53, i.e. all discordances sit in the last ~19bp of the original read. Read B (...5:1224:18448:44283, minus strand, site only 4bp from its 3' end (42 from 5' end, len 58; read_rel 3)): mismatches G at site (BQ 27), A at rel+2 (BQ 11), A at rel+8 (BQ 22) - again all within the final ~12bp of the read. Flanking base context around each site call matches the reference exactly (no indel/shift signature), MAPQ 60. Mates of both alt reads map ~400bp away at MAPQ 60 and do not cover the site, so no mate-based confirmation is possible.\n\nSTEP 4 - The decisive pattern. A real 5%-VAF clonal SNV should show exactly ONE discordance per alt read, ideally with some forward-strand support. Instead: (a) both tumor alt reads share a SECOND discordance, A at rel+8 (consensus T), calling it at BQ 32 and 22 - two independent molecules 'agreeing' on an extra substitution 8bp away means the alt signal is not a clean point mutation but part of a tail-error/mis-template process (a linked double transversion T>G + T>A 8bp apart at 5% VAF is not a plausible alternative); (b) every discordant base on both alt reads lies in the 3' tail of the original molecule, and one alt call is 4bp from the read end at BQ 27; (c) zero forward-strand alt support (0/23) vs 2/13 reverse; (d) the G-vs-context error background recurs at medium BQ in the tumor (rel+1 G at BQ 22/22/27) and at BQ 11 in the normal, i.e. this G-rich context demonstrably produces T/G miscalls; (e) the normal's lone alt read is a pure noise read - all three of its mismatches (-4, 0, +8) are G at BQ 11 clustered in its tail, ruling out germline but also demonstrating that the alt allele at this locus is reproducible by random error. Fragment-wise the two alt reads are independent (starts 70449430 vs 70449437, different lanes, no duplicates), so a duplicate stack does not explain them, but read-tail damage plus the shared rel+8 artifact does.\n\nSTEP 5 - Integration. Points for REAL: MAPQ 60, BQ 22/27, two distinct fragments, no soft-clips/indels, context otherwise clean, absent from normal as true alt (only BQ-11 noise). Points for ARTIFACT: VAF 5.3% from only 2 reads; complete lack of forward-strand support; alt and second shared discordance confined to read 3' tails (one 4bp from the end); both alt reads carry extra discordances including a shared BQ-32 A at +8 that a single-SNV haplotype cannot explain; elevated medium-BQ G-error background in this 36/41 G-A-rich context present in both samples. Weighing these, the alt signal has the shape of reverse-strand 3'-tail/G-rich-context sequencing error, not a somatic clone. I call ARTIFACT with p_real 0.18 (a low-count true SNV can never be fully excluded at 2x depth, and the alt BQs are not low, hence the residual probability and medium rather than high confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0073",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt = 2/38 (VAF 0.053) with 0/23 forward-strand support (alt f/r = 0/2, Fisher p=0.149)",
+      "both tumor alt reads carry a second shared discordance, A at rel+8 vs BQ 32 and 22 - all mismatches confined to the original reads' 3' tails (dist-from-5' 34-54 of 53/58bp)",
+      "one alt read calls the variant 4bp from its 3' end (read_rel 3, BQ 27), the other 10bp (BQ 22)",
+      "normal alt allele = 1/28 read with all three mismatches G at BQ 11 in its tail (-4, 0, +8), pure noise read",
+      "local error background in a 36/41 G/A-rich context: 3 tumor reads miscall G at rel+1 at BQ 22/22/27, G miscalls at rel-4 in both samples"
+    ],
+    "justification": "2/38 tumor reads (5.3% VAF) call G at this site, both on the reverse strand with zero forward support (0/23). My custom read-level view shows both alt reads are not clean single-substitution reads: each carries two additional discordances, both sharing an A at rel+8 (called at BQ 32 and 22), and every discordant base on both reads sits in the last ~12-19bp of the original molecule - one alt call is 4bp from its read end. The locus is 36/41 G/A-rich and demonstrably noisy: medium-BQ G miscalls at rel+1 (BQ 22/22/27) and rel-4 in the tumor, BQ-11 G miscalls in the normal, whose only alt read is itself a three-BQ-11-tail-mismatch noise read. This is the signature of reverse-strand 3'-tail sequencing error in a G-rich context, not a clean somatic point mutation. Residual doubt comes from MAPQ 60, BQ 22-27, and two distinct fragments.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0526,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_ref_strand_fwd_rev": "23/13",
+      "tumor_strand_bias_fisher_p": 0.14936,
+      "tumor_alt_bq_median_min": "24.5/22.0",
+      "tumor_alt_mapq": 60,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_end_dist": "3,10",
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_softclips": 0,
+      "tumor_alt_dups": 0,
+      "tumor_read1_mismatches_rel_base_bq": ["0 G 22", "7 A 11", "8 A 32"],
+      "tumor_read2_mismatches_rel_base_bq": ["0 G 27", "2 A 11", "8 A 22"],
+      "tumor_alt_reads_dist_from_orig_5prime": "42/53 and 54/58",
+      "normal_depth": 28,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0357,
+      "normal_alt_bq": 11,
+      "normal_alt_read_mismatches_rel_base_bq": ["-4 G 11", "0 G 11", "8 G 11"],
+      "context_G_or_A_fraction_41mer": 0.878,
+      "tumor_rel_plus1_G_miscall_reads_bq": [22, 22, 27],
+      "tumor_rel_minus4_G_miscall_reads_bq": [22],
+      "normal_alt_mates_overlap_site": false
+    }
+  }
+}

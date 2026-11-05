@@ -1,0 +1,48 @@
+{
+  "variant_id": "VAR0013",
+  "reasoning_trace": "STEP 1 -- Baseline pileup (shared extractor, run unmodified first). Tumor chr19:11556735 T>C: depth 41, ref 38, alt 3, read-VAF 0.0732. Normal: depth 55, alt 0 (VAF 0.0). Alt is on both strands (fwd/rev 1/2; Fisher strand p=0.55985 vs ref 23/15) -- no strand bias. Alt MQs 28/39/60 (median 39) vs ref median 60 (min 40). Alt BQ median 27, min 7 (one read BQ<20); ref BQ median 42. Alt end-distances 9/9/12 bp, none within 5bp of a read end, but 3/3 within the 30bp SOP window. NM(alt) median 2 / max 3. Softclip 0, duplicates 0, secondary/supplementary 0, distinct ref_starts 2/3. Support is thin: raw signal is essentially 3 alt reads against zero normal reads, so per the brief I refuse to treat the mere absence of a blatant artifact signature as positive evidence, and I dug deeper. STEP 2 -- Fragment identity (my modified copy VAR0013_extractor.py + deep_view.py; change: qname/mate/CIGAR capture, not just ref_start dedup). All 3 alt reads have DISTINCT qnames and come from different lanes/tiles (3:1202, 3:2115, 1:2117), all pure-M cigars (53M/59M/65M), no duplicates/secondary/supplementary. The two reads sharing ref_start differ (different qnames/lanes), so this is NOT a duplicate stack or a single-fragment echo: 3 independent molecules... but one is low-grade. For the two same-start reads I checked mates: read 3:2115's mate is a clean 124M read fully matching (MD 124) placed 11556737-11556860, covering neither position -- so no internal contradiction and no double-counting; read 1:2117's mate is ~470bp away. STEP 3 -- The NM question (controls2.py + md_detail.py; change: window-wide NM baseline +/-150bp and MD-tag mismatch mapping, which the shared tool does not provide). At the locus, ref-read NM median 0 / mean 0.21 (tumor), window baseline same shape (167 tumor primary reads: 144 NM=0, 13 NM=1, 5 NM=2, 3 NM=3). So alt reads NM 2-3 looked like a 10x mismatch-burden artifact signature -- until the MD strings resolved it: both 'clean' alt reads carry the identical adjacent second substitution, MD '9T0T...' = T>C at 11556735 AND T>C at 11556736, and nothing else (their NM=2 is entirely this twin event). The third read (0G11T0T39, NM=3) is a 53bp read at MQ 28 with BQ 7 at the candidate and an extra G>A terminal mismatch at its very first base -- a junk read I discount. STEP 4 -- Is the twin convergent change explicable as error? Under random sequencing error, two adjacent errors both resolving to C in one read is already against expectation, and the two non-junk reads are independent fragments from different lanes with BQ 42 and 27 at the candidate and BQ 42/42 at the adjacent base; two independent BQ42-27 calls erring as the same adjacent C pair is negligible. It is also not a misalignment/paralog signature: pure-M cigars, MQ 60/39, no softclips, and only 3+5 of 167 window reads carry ANY extra mismatch -- a mis-mapped subpopulation would leave a broad shared-mismatch trail across the window, which is absent. Late-R2-cycle placement (all 3 alt reads are read2, candidate 9-13 bases into the stored read = late R2 cycles 40-56) is the one residual concern, but the two clean calls sit ~49-56 cycles from the read end at BQ>=27, inconsistent with end-repair/edge damage, and the ref-read end-distance control shows the local fragment geometry puts the site near a read end for most reads anyway (tumor ref ed<=30: 27/38; ref into-read<=12: 5/38), so the 30bp end flag is not alt-specific. STEP 5 -- Independent corroboration of the adjacent base (twin_check.py). At chr19:11556736 the tumor pileup is T 38 / C 4: the same three alt reads PLUS one more read (7:1222..., BQ 32, MQ 60) that starts AT 11556736 and therefore cannot cover 11556735 -- it supports the adjacent C alone and is fully consistent with the same TT>CC event on one haplotype. Normal at both positions: 0/55 and 56T+1A (a BQ11 A, ordinary noise) -- no germline/shared signal at a depth where a germline variant would show ~27 reads. STEP 6 -- Integration. For REAL: coherent TT>CC haplotype recapitulated in 2 independent high-quality fragments (BQ 42/27, MQ 39/60) on opposite strands (alt fwd/rev 1/2, SB p=0.56) from different lanes, a 4th read independently supporting the adjacent base, zero duplicate/secondary/soft-clip/indel pathology, and complete absence from 55 normal reads. For ARTIFACT: only 3/41 alt reads (~7% VAF, 4/42 at the adjacent base), 1 of 3 is junk (BQ7/MQ28/NM3), all support is read2 late-cycle, and the twin-change pattern would require an exotic systematic error with no visible footprint elsewhere in the window. Weighing, the convergent-twin haplotype is the single hardest observation for an error model and the easiest for a real co-occurring adjacent MNV; the residual doubt is purely about support depth, not direction. Verdict: real somatic SNV (as part of a low-VAF TT>CC event), p_real 0.80, confidence medium because total support is 2 trustworthy reads.",
+  "verdict_object": {
+    "variant_id": "VAR0013",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "Convergent adjacent T>C at chr19:11556736 present in 3/3 tumor alt reads (MD '9T0T' in both clean reads): a coherent TT>CC haplotype, not a random-error signature",
+      "3 distinct alt qnames from 3 different lanes/tiles (3:1202/3:2115/1:2117), 0 duplicates, 0 secondary/supplementary -- not a duplicate stack",
+      "Clean alt reads: BQ 42 and 27 at the candidate, MQ 39 and 60; their NM=2 is fully the twin event vs ref-read NM median 0 at the locus",
+      "Alt on both strands, fwd/rev 1/2, Fisher strand-bias p=0.55985 vs ref 23/15",
+      "Normal: 0/55 alt reads at 11556735 and 56T+1A(BQ11) at 11556736 -- no germline/shared signal"
+    ],
+    "justification": "Tumor 3/41 alt (VAF 0.073), normal 0/55. Initially alarming: alt NM 2-3 vs locus ref NM median 0, alt BQ min 7, MQ 28 on one read, 3/3 alt reads within 30bp of an end. MD-tag mapping resolves all three: both clean alt reads (BQ 42/27, MQ 39/60) carry the identical adjacent T>C at 11556736 and nothing else -- a convergent TT>CC haplotype in two independent fragments from different lanes, implausible as error ((1/3)^2-per-read adjacent double-C across independent BQ42-27 calls) and not a misalignment pattern (pure 53M/59M/65M cigars, MQ 60/39, no softclips, only 3+5/167 window reads carry any extra mismatch). A 4th read starting at 11556736 supports the adjacent C alone, consistent with the same event. Third read is junk (53bp, MQ28, BQ7, terminal G>A). Both strands, no dups/sec/supp, absent from 55 normal reads. Real low-VAF somatic SNV, part of a TT>CC MNV; support is thin (2 trustworthy reads), hence medium confidence.",
+    "key_features": {
+      "tumor_depth": 41,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0732,
+      "normal_depth": 55,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "1/2",
+      "strand_bias_fisher_p": 0.55985,
+      "alt_BQ_candidate_med_min": "27/7",
+      "alt_BQ_clean_reads": "42,27",
+      "alt_MQ": "28/39/60",
+      "ref_BQ_median": 42,
+      "ref_MQ_median": 60,
+      "alt_NM": "2,2,3",
+      "ref_NM_median_at_locus": 0,
+      "window_NM_baseline_tumor": "144/167 reads NM=0",
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_distinct_qnames": 3,
+      "alt_distinct_fragment_starts": 2,
+      "alt_end_dist_bp": "9/9/12",
+      "alt_within_5bp_of_end": 0,
+      "ref_reads_within_30bp_of_end": "27/38",
+      "twin_adjacent_pos_11556736_tumor": "T38/C4",
+      "twin_adjacent_alt_reads_BQ": "42,27,42 (+1 independent read BQ32)",
+      "twin_adjacent_normal": "T56/A1(BQ11)",
+      "all_alt_reads_are_read2": true,
+      "alt_into_read_positions_stored": "9/9/12 (late R2 cycles ~40-56)"
+    }
+  }
+}

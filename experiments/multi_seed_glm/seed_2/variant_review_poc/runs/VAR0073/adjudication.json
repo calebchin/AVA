@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr15:70449440 T>G (VAR0073), GRCh38, matched tumor/normal WGS short reads.\n\nSTEP 1 - Ran the shared extractor exactly as specified and saved its report to evidence.json.\nTUMOR: depth 38, ref 36, alt 2 (VAF 0.053), both alt reads reverse strand (0 forward; ref reads split 23F/13R; Fisher strand p=0.149). Alt BQ median 24.5 (min 22) vs ref BQ median 32; alt MQ all 60, no MQ0. 1 of 2 alt bases within 5 bp of a read end, both within 30 bp. NM=3 on both alt reads, 0 soft-clipped, 0 duplicates, 2 distinct fragment starts.\nNORMAL: depth 28, ref 27, alt 1 (VAF 0.036), reverse strand, BQ=11 (below 20), MQ 60, NM=3.\n\nSTEP 2 - Copied the extractor to VAR0073_custom.py and extended it (noted changes below) to ask three questions an IGV reviewer asks: (a) is NM=3 unusual for reads here? (b) what else is wrong with the reads that carry the alt? (c) is there local error/variant context within +/-60 bp?\n\nCHANGES vs shared script: added MD-tag mismatch decoding per alt read (exact ref positions and read bases), an NM histogram for ref reads, a +/-60 bp minority-allele scan of the primary pileup, read lengths/start positions/mate info, and consensus context. Output to evidence_extra.json; merged summary into evidence.json under custom_features.\n\nSTEP 3 - NM background: tumor ref reads NM 0:16, 1:7, 2:3, 3:2, 4:1, 12:6, 13:1; normal ref reads similarly mixed (0:9, 12:2). So NM=3 is at the upper tail of background, not normal; alt reads sit among the visibly mismatch-carrying reads.\n\nSTEP 4 - Decisive finding from MD decode. Each of the 3 alt-supporting reads (2 tumor + 1 normal) carries 2 ADDITIONAL mismatches clustered within 13 bp of the variant on an otherwise clean 53-58 bp read:\n  - tumor read 1 (refstart 70449429, len 53, MD=10T6G0T34): T>G@70449440 (bq22, 10 bp from end) + G>A@70449447 (bq11) + T>A@70449448 (bq32).\n  - tumor read 2 (refstart 70449436, len 58, MD=3T1G5T46): T>G@70449440 (bq27, 3 bp from end) + G>A@70449442 (bq11) + T>A@70449448 (bq22).\n  - normal read (refstart 70449432, len 53, MD=3T3T7T37): T>G@70449436 (bq11) + T>G@70449440 (bq11) + T>G@70449448 (bq11) - all three mismatches are the SAME T>G type at BQ 11.\nThe two tumor reads are genuine distinct fragments (different refstarts, different lanes/tiles, both proper pairs MQ 60), so this is not a duplicate/optical stack - yet both share a co-mismatch at chr15:70449448, and the normal read ALSO mismatches at 70449448 (T>G). A mismatch cluster at one co-position across fragments and samples is a systematic context-error signature, not a shared true haplotype: the tumor reads' other co-errors even disagree (G>A at 70449447 vs G>A at 70449442), so they do not form a coherent alternative allele.\n\nSTEP 5 - Local context: the flank is G-rich (GGATGGGTGGATGGATAGAGGGGT...). The +/-60 bp scan finds 39 tumor sites and 8 normal sites carrying 1-2 single-read minority alleles (many at BQ 7-11) - a noisy error background. Critically, T>G errors recur at the neighboring T site chr15:70449436 in BOTH samples (tumor 2 reads bq22/32; normal 2 reads bq11/11): the T>G error mechanism operates at adjacent T positions here, including in the normal. No position in the window shows the balanced multi-fragment, high-BQ support pattern of a true variant.\n\nSTEP 6 - Weigh both hypotheses.\nFor REAL: alt MQ 60 on all three reads; no soft-clipping; no duplicate flags; alt BQ 22/27 are not degenerate; normal alt is a single BQ11 read, far from germline het (~50% VAF), so the variant is not germline.\nFor ARTIFACT: (i) every alt-supporting read is visibly error-ridden, with 2 clustered extra mismatches including a BQ-11 base, on an otherwise clean read - the classic 'junky end read' signature; (ii) the same co-error at 70449448 recurs on all three reads across samples; (iii) T>G errors recur at neighboring T sites in both samples; (iv) variant base is 3 bp from a read end in 1 of 2 tumor reads and within 30 bp of ends in 3 of 3 alt reads on 53-58 bp reads; (v) all 3 alt reads are reverse strand; (vi) only 2 tumor fragments and VAF 5.3% with alt BQ below ref median BQ.\nPer the task guidance, at 2 alt reads the absence of one artifact signature would not prove realness - but here the artifact signatures are POSITIVELY present and convergent, on all three alt-supporting reads.\n\nSTEP 7 - Verdict: ARTIFACT. The two 'supporting' tumor reads are sequencing-error-laden reads whose alt base is part of a local mismatch cluster tied to a systematic T>G/G-rich-context error pattern that also appears in the normal. p_real 0.10, high confidence that this is a technical artifact (confidence expressed about the verdict, not about VAF).\n",
+  "verdict_object": {
+    "variant_id": "VAR0073",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "high",
+    "decisive_features": [
+      "2/38 tumor reads support G (VAF 0.053); both reverse strand (0 fwd vs 23F/13R ref) — Fisher p=0.149",
+      "all 3 alt-supporting reads carry 2 extra mismatches within 13 bp incl. a BQ-11 base, NM=3 each, on otherwise clean 53-58 bp reads",
+      "co-mismatch at chr15:70449448 recurs on ALL 3 alt reads: T>A bq32 (tumor r1), T>A bq22 (tumor r2), T>G bq11 (normal)",
+      "alt base 3 bp from read end in 1/2 tumor reads; 3/3 alt reads within 30 bp of read ends",
+      "T>G error recurs at neighboring chr15:70449436 in both samples (tumor 2 reads bq22/32; normal 2 reads bq11/11)"
+    ],
+    "justification": "Only 2/38 tumor reads support T>G (VAF 0.053), both reverse strand, alt base 3 and 10 bp from read ends. MD decoding shows every alt-supporting read (2 tumor, 1 normal) is junky: each carries 2 extra clustered mismatches within 13 bp (tumor r1: G>A@70449447 bq11 + T>A@70449448 bq32; tumor r2: G>A@70449442 bq11 + T>A@70449448 bq22; normal: T>G@70449436/70449448 both bq11) while matching cleanly elsewhere. A mismatch at chr15:70449448 occurs on all three reads across both samples, and T>G errors recur at chr15:70449436 in both samples — a systematic G-rich-context error motif, not one haplotype (tumor co-errors differ). Alt NM=3 vs 16/36 ref NM=0; alt BQ 22-27 < ref median 32. End-proximal error-cluster artifact.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0526,
+      "tumor_alt_strand_rev_of_alt": "2/2",
+      "tumor_ref_strand_fwd_rev": "23/13",
+      "tumor_strand_fisher_p": 0.14936,
+      "tumor_alt_bq_median": 24.5,
+      "tumor_alt_bq_min": 22,
+      "tumor_ref_bq_median": 32,
+      "tumor_alt_mapq": 60,
+      "tumor_alt_readend_dist": [10, 3],
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_nm": 3,
+      "tumor_ref_NM0_reads_of_36": 16,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclip": 0,
+      "extra_mismatches_per_alt_read": 2,
+      "co_mismatch_reads_at_70449448": 3,
+      "neighbor_T>G_site_70449436_reads_both_samples": 4,
+      "normal_depth": 28,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0357,
+      "normal_alt_bq": 11,
+      "neighborhood_minority_sites_pm60bp_tumor": 39,
+      "neighborhood_minority_sites_pm60bp_normal": 25
+    }
+  }
+}

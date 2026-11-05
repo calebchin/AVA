@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor at chr1:201176477 T>G on tumor and normal. TUMOR: depth 56, ref 53, alt G 3, other 0, read-level VAF 0.0536. NORMAL: depth 67, ref 67, alt 0 (VAF 0). Step 2 -- Checked strand composition. Alt reads are 2 forward / 1 reverse, Fisher strand-bias p = 1.0 (ref reads 33/20). No strand bias -- the classic single-strand FFPE/terminal-mismatch signature is absent. Step 3 -- Base and mapping quality. Alt base qualities are 42/42/37 (median 42, min 37, none < 20), indistinguishable from ref reads (median 42). All 3 alt reads map at MQ 60 with 0 reads at MQ<20 (ref median 60) -- excluded the low-MQ mapping-artifact route. Step 4 -- Read geometry. Distances from the variant base to the nearest read end are 27, 38 and 17 bp; 0/3 within 5 bp of an end (no strict end-clustering). Two of three fall inside the soft 30 bp SOP window, but they sit at different ends of different read geometries (qpos 17 of an 81 bp read2 vs qpos 123 of a 151 bp read1), so it is not a systematic terminal cluster. Step 5 -- Misalignment indicators. All 3 alt reads have NM = 1, zero soft-clipped bases and all-M CIGARs (151M, 102M, 81M); ref reads in the region have median NM 0 (mean 0.094, max 2), so the region is otherwise clean and NM=1 corresponds exactly to the variant. Step 6 -- Custom extractor additions (my copy VAR0149_extractor.py): (a) rebuilt a local consensus from ref reads over +/-4 bp and re-derived mismatches per alt read -- each alt read mismatches the consensus only at offset 0 (the site itself); adjacent read bases are both T in all three reads, matching the consensus, so the site is not a read-position-ambiguous homopolymer position despite the poly-T background (consensus window TTTTTTGGG; the site is the terminal T of a T run before GGG; T-run slippage would cause indels, and there are none). (b) alt reads come from 3 distinct QNAMEs, 3 distinct fragment start positions (201176353, 201176438, 201176459), spanning different lanes/tiles (1:1204, 7:2207, 5:2221); no duplicate, secondary or supplementary alt reads; no two alt reads share a QNAME, so no overlapping-mate double counting. (c) motif context TTT[site]T/GGG gives no classic deamination (C>T/G>A) or oxoG (G>T) signature on either strand (T>G forward = A>C reverse). (d) mates of the alt reads do not span the site, so there is no independent mate corroboration available either way. Step 7 -- Normal comparison. 0/67 alt reads in the matched normal. A germline heterozygote would need ~50% VAF and is decisively excluded; even the tumor's own read-level VAF (5.4%) would predict ~3.6 alt reads in the normal at that depth, and the binomial probability of seeing zero such reads if the site were truly shared at 5.4% is 0.051 -- mildly against a shared signal, not decisive. Step 8 -- Integration. Every concrete artifact route I can interrogate at read level is negative: no strand bias, high BQ, high MQ, no end clustering, no misalignment burden, no duplicate stack, independent fragments, and the normal is clean. The only material limitation is that alt support is just 3 reads, so per the brief, absence of artifact signatures at this count is not strong positive evidence on its own; the three reads do, however, coincide at BQ 37-42 on independent fragments from both strands, which random or systematic single-read errors cannot easily explain. Decision: REAL somatic SNV, moderate confidence because of n_alt = 3.",
+  "verdict_object": {
+    "variant_id": "VAR0149",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/56 (VAF 5.4%) vs normal 0/67 alt reads",
+      "all 3 alt reads from 3 distinct fragment starts/QNAMEs on both strands (2 fwd/1 rev, Fisher p=1.0), 0 duplicates/secondary/supplementary",
+      "alt BQ median 42 (min 37), alt MQ 60 for all 3 with 0 at MQ<20",
+      "per-read NM=1 with mismatches vs local consensus only at offset 0; 0 soft-clipped bases, all-M CIGARs",
+      "0/3 alt reads within 5 bp of a read end (end distances 17/27/38); P(0 alt in normal | VAF 5.4%, depth 67) = 0.051"
+    ],
+    "justification": "The 3 alt-G reads at chr1:201176477 behave like genuine support: base quality 42/42/37, MAPQ 60 all three, no strand bias (2 fwd/1 rev, p=1.0), no duplicate/secondary/supplementary reads, 3 distinct fragment starts and 3 distinct QNAMEs from different lanes, none within 5 bp of a read end, NM=1 with the only consensus mismatch at the variant position itself and no soft-clipping, against a clean regional background (ref NM median 0). The matched normal shows 0/67 alt reads, excluding germline sharing decisively (P(0 alt at 5.4% VAF, depth 67)=0.051). Every interrogable artifact route is negative; three high-quality mismatches on independent fragments from both strands is not a random-error pattern. Limited alt count (3) keeps confidence at medium.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 53,
+      "tumor_vaf": 0.0536,
+      "tumor_other_base_count": 0,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "2/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_end_dist_bp": "17/27/38",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_softclip_bases_total": 0,
+      "alt_nm_median_max": "1/1",
+      "ref_read_nm_median": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_distinct_qnames": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "consensus_window_m4_to_p4": "TTTTTTGGG",
+      "context_motif_m2_to_p2": "TTTTG",
+      "p_normal_zero_alt_given_tumor_vaf": 0.05149
+    }
+  }
+}

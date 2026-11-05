@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified: tumor depth 144, ref 141, alt 3 (VAF 0.0208); normal 60 ref, 0 alt. Alt metrics looked reassuring: BQ 37-42, MAPQ 40-60, 0 within strict 5bp of read end, 0 softclipped, 3/3 distinct fragment starts, 0 MQ0, no secondary/supplementary.\nSTEP 2 - Flag 1: all 3 primary alt reads (plus 1 duplicate-marked alt read the primary filter excludes) are reverse strand (0 fwd / 3 rev, binom p=0.25) while ref strands are balanced 72 fwd / 69 rev. Not decisive alone.\nSTEP 3 - Copied the extractor to VAR0312_extractor.py (my dir) and added: reference-read NM baseline, ref end-distance baseline, alt-strand exact binomial p, alt reads INCLUDING flagged ones with dup/flags, and alt fragment-start spacing. Shared script untouched; only change to the copy was adding these custom features plus a sys.path entry so the read-only shared bam_access helper still resolves. Re-ran: reference reads NM mean 0.071, median 0.0, max 3, only 3/141 reads NM>=2, while ALL 3 primary alt reads have NM=2. Reference end-dist median 30 vs alt median 26, so position-in-read is not unusual. Normal NM max is 0.\nSTEP 4 - Wrote VAR0312_context.py to localize every mismatch in the alt reads via per-read MD tags. Result: the 4 alt-carrying reads are MD=100G0C46 / 61G0C46 / 25G0C74 / 13G0C58 - i.e. every single one carries TWO mismatches 1 bp apart: ref G read as A at chr14:81846097 AND ref C read as T at chr14:81846098 (the candidate). Query context in all four reads: ...A-T-GCT... against reference ...A-G-C-GCT.... So the candidate C>T never appears alone - its entire support is a paired GC->AT double-mismatch haplotype, all reverse-strand, 1 dup included, 2 of 4 reads starting only 12 bp apart.\nSTEP 5 - Interpretation. A true somatic SNV at 2% VAF is not expected to require every supporting read to also carry an identical adjacent second mismatch; a real isolated C>T would show alt reads whose NM is just 1 above background (NM=1, MD with a lone C mismatch). The uniform GC->AT pair, all-reverse orientation relative to balanced reference strands, and a duplicate-flagged extra alt read are the signature of an alternate-haplotype/paralog or motif misalignment (possibly plus one-base damage/error), not a point SNV. The normal (0/60) does exclude a germline het and a clean normal NM of 0 argues this region aligns perfectly in normal reads, further incriminating tumor-side misalignment instead of a genuine divergent tumor haplotype. Per the task's caution that 3 alt reads is small, I keep confidence below high, but the co-mismatch haplotype is a specific, decisive artifact signature.\nVERDICT: artifact. p_real 0.08.",
+  "verdict_object": {
+    "variant_id": "VAR0312",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/4 alt-carrying reads share MD '...G0C...' - the same paired GC>AT double mismatch (G>A at chr14:81846097 + C>T at 81846098), never a lone C>T",
+      "alt-read NM=2.0 in 3/3 primary reads vs reference-read NM median 0.0 (mean 0.071, max 3) - one mismatch is unexplained by the variant",
+      "alt strand 0 fwd / 3 rev (+1 reverse dup read) while ref strands balance 72/69; alt-strand binom p=0.25",
+      "tumor VAF 0.0208 (3/144) and normal 0/60 reads, normal NM max 0",
+      "alt reads look individually clean (BQ 37-42, MAPQ 40-60, 0 softclip, 3 distinct starts) yet form a single two-base haplotype"
+    ],
+    "justification": "Superficially clean: 3/144 alt reads (VAF 0.0208), BQ 37-42, MAPQ 40-60, none within 5 bp of read ends, 0/60 alt in normal. But the alt reads do not independently support a C>T SNV: per-read MD tags show all 4 alt-carrying reads (3 primary + 1 dup, all reverse strand) share the identical adjacent double mismatch GC>AT (G>A at chr14:81846097 alongside the candidate C>T at 81846098); alt-read NM is uniformly 2.0 against a reference background of NM median 0 (only 3/141 ref reads NM>=2). A real 2% SNV would not require every supporting read to carry a second adjacent mismatch; this signature points to misaligned alternate-haplotype reads, reinforced by all-reverse orientation (ref 72f/69r) and a duplicate-marked alt read. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 144,
+      "tumor_alt_primary": 3,
+      "tumor_vaf": 0.0208,
+      "alt_reads_incl_duplicate": 4,
+      "alt_bq_median": 37.0,
+      "alt_bq_min": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_within_30bp_of_end": 0.667,
+      "ref_end_dist_median": 30.0,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.071,
+      "ref_nm_max": 3,
+      "alt_softclipped": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_start_gap_bp": 12,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "alt_strand_binom_p": 0.25,
+      "strand_bias_fisher_p": 0.24476,
+      "alt_reads_with_adjacent_G0C_double_mismatch": 4,
+      "alt_duplicate_marked_reads": 1,
+      "alt_secondary_or_supplementary": 0,
+      "normal_depth": 60,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_nm_max": 0
+    }
+  }
+}

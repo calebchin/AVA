@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 — Extractor run on chr3:168836999 A>T. TUMOR: depth 43, ref 42, alt 1, VAF 0.0233. NORMAL: depth 61, ref 60, alt 1, VAF 0.0164. The alt allele is present at 1 read in BOTH samples, i.e. germline/shared signal is ruled against by level (0.02 in tumor), but the identical 1-read evidence pattern in the matched normal means the tumor read provides no tumor-specific support — this is the signature of an independent random error in each library, not a somatic event.\n\nStep 2 — Alt-read quality. The single tumor alt read: strand '+' only (alt_strand_fwd=1, alt_strand_rev=0; SBp=1.0), MAPQ 40 versus a ref-read mean MAPQ of 60, NM=6 versus ref-read NM median, base quality 32, distance from read end only 25bp (alt_within_30bp_of_end=1, alt_frac_near_end_30=1.0), and it is 1 of 1 distinct fragment starts (no independent molecule support; no duplicate flag was set, so the count is 1 molecule regardless). The single normal alt read: strand '+' only, base quality 11 (alt_baseq_lt20=1) with median normal ref BQ 39 — a poor-quality base.\n\nStep 3 — Custom probe (VAR0025_probe.py; scan of each alt read's mismatches against the local pileup consensus within +/-30bp, using bam_access open_tumor/open_normal). The tumor alt read has SIX mismatches versus local consensus in that window: T at 168836997, 168836999 (the queried site), 168837002, 168837004, 168837005 and 168837006, i.e. erroneous T's on a 2-3bp cadence across the read. The normal alt read has 2 mismatches versus local consensus in the same window (T at 168836999 itself and G at 168837009). This is a run of coincident errors on one damaged/misquality read in tumor and a second independent error in normal, not a coherent single-base substitution carried by independent molecules.\n\nStep 4 — Integration. Points toward real that I checked and found absent or unusable: both-strand support (absent — forward only in both samples), many distinct fragments (absent — exactly 1 molecule per sample), clean end placement (read sits 25-26bp from the end — borderline, near the 30bp edge), and no other-bases elsewhere (true, other_base_count=0, but with n=1 this is meaningless). Points toward artifact that are actively present: 1-read VAF (~2%) in tumor AND matched normal at the same single-molecule level; forward-strand-only support in both samples; sub-ref MAPQ (40 vs 60) and NM=6 on the tumor alt read; BQ=11 on the normal alt read; 6-mismatch error cluster across the tumor read window; single distinct fragment start in each sample. The prompt's caveat about low alt-counts applies doubly here: not only is absence of artifact signature not evidence of real signal, the artifact signatures ARE present. A real somatic SNV at VAF 0.02 with depth 43 would be indistinguishable from noise, and here the one supporting read is itself demonstrably low-fidelity.\n\nStep 5 — Verdict: ARTIFACT (random read-error / single low-fidelity molecule in each sample, not a somatic SNV). p_real = 0.02. Confidence high that this is not real somatic signal: even the best-case reading (a true but sub-noise tumor VAF event) would be undetectable at 1/43 reads and is not what the deliverable asks me to call.",
+  "verdict_object": {
+    "variant_id": "VAR0025",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=1/43 (VAF 0.0233) and normal alt_count=1/61 (VAF 0.0164) — same single-molecule level in matched normal",
+      "tumor alt read NM=6 with 6 mismatches vs local consensus in a +/-30bp window (T errors at 168836997/999/002/004/005/006)",
+      "strand support forward-only in both samples (tumor f/r=1/0, normal f/r=1/0)",
+      "1 distinct fragment start in each sample (no independent molecule support)",
+      "tumor alt read MAPQ 40 vs ref mean 60; normal alt base quality 11 (alt_baseq_lt20=1)"
+    ],
+    "justification": "1/43 tumor reads and 1/61 normal reads carry A>T — identical single-molecule evidence in the matched normal, so the tumor gives no tumor-specific support. Both alt reads are forward-strand only, each 1 distinct fragment start. The tumor alt read has MAPQ 40 (ref mean 60), NM=6 and, by a custom probe, 6 mismatches vs local consensus within +/-30bp — a T-error cluster at 168836997/999/002/004/005/006. The normal alt read has BQ 11 and 2 window mismatches. One demonstrably low-fidelity read per library is a random-error pileup, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 43,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0233,
+      "normal_depth": 61,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0164,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "normal_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_mapq": 40,
+      "tumor_ref_mapq_mean": 60.0,
+      "tumor_alt_read_nm": 6,
+      "tumor_alt_read_end_dist": 25,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_baseq": 32,
+      "normal_alt_baseq": 11,
+      "normal_alt_read_nm": 2,
+      "normal_alt_read_end_dist": 26,
+      "normal_alt_distinct_fragment_starts": 1,
+      "tumor_alt_read_window_mismatches": 6,
+      "normal_alt_read_window_mismatches": 2,
+      "tumor_alt_read_window_mismatch_positions": [168836997, 168836999, 168837002, 168837004, 168837005, 168837006],
+      "normal_alt_read_window_mismatch_positions": [168836999, 168837009],
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "strand_bias_fisher_p_tumor": 1.0
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "variant_id": "VAR0251",
+  "reasoning_trace": "Blind read-level review of chr9:61533648 T>G. TUMOR: depth 38, 33 ref T, 5 alt G, other=0, read-VAF 0.132. NORMAL: depth 21 (20 primary), 0 alt -> germline excluded, and P(0 alt in 21 reads at VAF 0.13)~5%, so normal absence is only weakly pro-somatic. Stock extractor signals: alt BQ median 42 min 37 (all >=37, none <20), alt MQ median 41 but min 0 (one MAPQ0 read), 5/5 distinct fragment starts, 0 duplicates, 0 softclips, NM 1-2, only read strand 4f/1r, strand-bias p 0.038, and 5/5 alt reads within 30bp of a read end. I copied the extractor (VAR0251_extractor.py) and ran two custom probes (VAR0251_probe.py, VAR0251_control.py changes: a ref-vs-alt end-distance control, strand-stratified VAF, per-read cycle/CIGAR/NM/mate detail, and a +-50bp window scan for clustered context errors). CONTROL 1 - end-distance is strongly differential: ref reads span 8-145bp from the alignment end (median 48.5, 32% within 30bp) while ALL 5 alt reads are at 10,10,13,28,42 (median 13; 80% within 30bp; 2 of 5 within 10bp). If the variant were real, alt-base position in the read should mirror the ref-read distribution; P(5/5 <=30bp given 32% baseline) ~ 0.3%. This is the decisive artifact signature. CONTROL 2 - strand-stratified VAF: forward 4/13 = 31% but reverse 1/26 = 4%, and the sole reverse alt read is the MAPQ0 fragment (66M, ref_start 61533605), so essentially all credible alt support is one-strand. The 4/1 raw split is only weakly damning at n=5, but combined with the reverse arm carrying zero well-mapped alt support while ref shows 25 reverse reads, it corroborates. PRO-REAL checks come up short but real: the four forward alt reads are four distinct fragments (starts 61533523/533/541/545), proper pairs, MAPQ 60/60/23/41, BQ 37-42 even at cycles 103-125 of 117-138bp reads, no softclips, and NM 1-2 where the NM=1 reads carry exactly one mismatch (the variant itself) - so the alignments are locally clean, and a random per-base Illumina error at BQ>=37 cannot explain 4 independent G hits. But 'clean and high-quality yet systematically end-localized and one-stranded' is exactly the pileup shape of a repeat-adjacent tail artifact (the read tails here run into the downstream G-rich GTGT tract at 61533650-61533698), not of a real allele, and background singletons in the window run 0-1 reads per position vs 5 here. Integration: end-clustering LR strongly favors artifact; strand skew and the MAPQ0 reverse read favor artifact; normal absence and high BQ favor real but carry little weight at n=5. Verdict: artifact. p_real 0.2, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0251",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 tumor alt reads lie within 30bp of a read end (10,10,13,28,42; median 13) vs ref reads 32% within 30bp (median 48.5)",
+      "strand-stratified VAF: 4/13=0.31 forward vs 1/26=0.04 reverse; sole reverse alt read is MAPQ 0",
+      "strand-bias Fisher p=0.038 (alt 4f/1r vs ref 9f/25r)",
+      "5/5 alt reads from 5 distinct fragment starts with BQ 37-42 and NM 1-2, 0 softclips",
+      "normal: 0/21 alt reads at depth 21"
+    ],
+    "justification": "Tumor shows 5/38 G reads (VAF 0.13) at BQ 37-42, all distinct fragments, no softclip/duplicate, and 0/21 alt in the normal - superficially real. But the alt evidence is systematically clustered at read ends: all 5 alt reads sit 10-42bp from an alignment end (median 13) while ref reads span 8-145 (median 48.5, only 32% within 30bp); under a real-variant model this coincidence has ~0.3% probability. Strand support is also one-sided: 31% VAF forward vs 4% reverse, and the lone reverse alt read is MAPQ 0, so no well-mapped read on the opposite strand supports the allele despite 25 reverse ref reads. One MAPQ0 alt read, one MAPQ 23, and a read tail running into a G-rich GTGT tract complete the tail-artifact picture. High BQ cannot rescue it: the end-clustering and strand asymmetry dominate. Artifact, with residual chance it is a real low-VAF allele.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1316,
+      "normal_depth": 21,
+      "normal_alt": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_median": 41.0,
+      "alt_mapq0_count": 1,
+      "alt_strand_fwd_rev": "4/1",
+      "strand_bias_fisher_p": 0.03818,
+      "alt_end_dist_median": 13.0,
+      "ref_end_dist_median": 48.5,
+      "alt_frac_within_30bp_end": 1.0,
+      "ref_frac_within_30bp_end": 0.3235,
+      "forward_vaf": 0.308,
+      "reverse_vaf": 0.038,
+      "alt_distinct_fragment_starts": 5,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

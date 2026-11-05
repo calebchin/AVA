@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:28473069 (C>T) to obtain the tumor/normal pileup (saved as evidence.json). TUMOR: primary depth 81, 68 ref / 13 alt / 0 other, reads-level VAF 0.1605. NORMAL: primary depth 56, 56 ref / 0 alt / 0 other, VAF 0.0.\n\nStep 2: Weighed artifact signatures one by one on the tumor alt reads (n=13):\n- Strands: 7 forward / 6 reverse; Fisher strand-bias p = 0.77 against the ref split (33F/35R). No strand bias, unlike the one-sided signal expected from an oxidative-damage/pulse-error or end-remediation artifact.\n- Base quality: alt BQ median 42, min 32, mean 40.8, none below 20; indistinguishable from ref reads (median 42). Not a low-quality base-call artifact.\n- Mapping quality: all 13 alt reads MQ 60 (matches ref MQ 60), MQ0 = 0, none < 20. Rules out low-MQ mismapping (repeat/paralog signal).\n- Read position: alt base distance-to-read-end median 30 bp, mean 30.6; only 2/13 within 5 bp of an end (15.4%); 8/13 within the 30 bp SOP window, but that window covers ~40% of a 150 bp read by construction and the ref reads show no clustering. No end-clustering signature.\n- Mismatch/alignment burden: alt NM = 1 for all 13 reads (median 1, min 1, max 1); soft-clipped bases = 0 for all; 0 duplicates, 0 secondary/supplementary, 13/13 proper pairs. An artifact from misalignment to a divergent paralog or an indel neighborhood would show extra mismatches or clipping on alt reads; here NM=1 is exactly the variant itself.\n- Fragment independence: 12 distinct fragment starts among 13 alt reads (92.3%) with 0 duplicates -- not a PCR-duplicate stack.\n\nStep 3: Normal cross-check: 0/56 alt reads in the matched normal, both ref strands present (36F/20R), ref MQ all 60. The allele is absent from the normal, excluding germline/shared origin at this depth.\n\nStep 4: Derived checks (my modified copy VAR0040_extractor.py logic + scratch_context.py; no edits to the shared script): (a) local +-12bp consensus context from BQ>=20 primary reads is GACACACTTTTA(C/T)TCTTTTTATGGC in both tumor and normal -- not CpG, not a homopolymer, no polymerase-slippage context; (b) ref-supporting reads have NM median 0 (tumor mean 0.06, max 2; normal mean 0.11), so this is a cleanly aligning region; (c) scanning mismatch fractions across POS-12..POS+12, only the variant position itself is elevated (0.1605 in tumor vs <=0.019 everywhere else in both samples) -- no neighboring misalignment cluster; (d) alt reads are spread across 13 different fragment starts spanning ~160 bp of reference positions (28472948..28473066) with no start-position clumping.\n\nStep 5: Alternative explanations considered: FFPE C>T deamination would show apparent strand/strand-of-molecule bias and often C-to-T at read ends in one molecule orientation -- the balanced 7/6 strand split and mid-read placement argues against it; sequencing error would need ~13 independent high-BQ (median 42) errors to land on the same base across 12 independent fragments spread over both strands and both read positions, which is implausible; index-cross-contamination of germline T would show up in the normal (0/56). \n\nStep 6: Residual uncertainty: 13 alt reads is a modest count, so absence of artifact signatures is not by itself positive evidence; but VAF 0.1605 at depth 81 is in the classic clonal/subclonal somatic range and every quality, mapping, strand, position, and fragment-independence axis is clean while the matched normal has zero support. Verdict: real somatic SNV, p_real 0.92, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0040",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt = 0/56 reads (VAF 0.0) vs tumor alt = 13/81 (VAF 0.1605)",
+      "alt strand balance 7 fwd / 6 rev, Fisher p = 0.77 (no strand bias)",
+      "all 13 alt reads MQ 60 and alt BQ median 42 / min 32 (0 reads BQ<20); alt NM exactly 1 in all 13 (the variant itself)",
+      "12 distinct fragment starts among 13 alt reads, 0 duplicates, 0 soft-clipped, 0 secondary/supplementary",
+      "only 2/13 alt reads within 5 bp of a read end; +-12bp window shows no mismatch peak besides the variant itself (ref NM median 0)"
+    ],
+    "justification": "Tumor pileup: 13/81 alt (VAF 0.1605) on balanced strands (7 fwd/6 rev, Fisher p=0.77), alt BQ median 42 (min 32), all alt reads MQ 60, alt NM=1 in every read with zero soft-clipping, 2/13 within 5 bp of an end, and 12 distinct fragment starts with 0 duplicates -- no duplicate stack, no strand bias, no end clustering, no misalignment burden. Matched normal shows 0/56 alt at full MQ, excluding germline. My derived checks add: clean +-12bp context (no CpG/homopolymer, GACACACTTTTA(C/T)TCTTTTTATGGC), ref-read NM median 0, and no mismatch spike anywhere in the window except the variant itself (0.16 vs <=0.019). Artifact (FFPE deamination, error, misalignment, duplicate stack) signatures are all absent; evidence is consistent with a genuine low-VAF somatic C>T.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt_count": 13,
+      "tumor_ref_count": 68,
+      "tumor_vaf": 0.1605,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_vs_rev": "7/6",
+      "strand_bias_fisher_p": 0.77012,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_frac_near_end_5bp": 0.154,
+      "alt_reads_within_30bp_of_end": 8,
+      "alt_frac_near_end_30bp": 0.615,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 12,
+      "alt_frac_distinct_starts": 0.923,
+      "ref_read_nm_median_tumor": 0.0,
+      "ref_read_nm_median_normal": 0.0,
+      "context_25bp": "GACACACTTTTACTCTTTTTATGGC",
+      "non_cpg_context": true,
+      "homopolymer_at_site": false,
+      "window_other_mismatch_positions": 0,
+      "modified_extractor_path": "VAR0040_extractor.py (copy used for derived context/NM checks; shared script untouched)",
+      "scratch_checks_path": "scratch_context.py"
+    }
+  }
+}

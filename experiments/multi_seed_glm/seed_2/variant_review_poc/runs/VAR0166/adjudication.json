@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr2:242028396 T>C (VAR0166). STEP 1: ran the shared extractor unchanged; tumor depth 53, ref 47, alt C=6 (VAF 11.3%), normal depth 38, alt=0. STEP 2: copied the extractor into my workdir (VAR0166_extractor.py) and added per-read detail: read lengths/CIGARs, MD mismatch strings, mate coordinates, and strand-vs-end-distance profiles. The 6 alt reads are all forward strand, but from 6 DISTINCT reference starts (242028291/314/317/325/350/353) on different flowcell lanes/tiles (e.g. HKKFGBBXX:3:2214 vs :7:2203 vs :5:2202), with 0 duplicates, 0 secondary/supplementary and 0 soft-clipped bases - so no PCR-duplicate stack and no chimeric/partial-alignment support. Mates all map nearby (242028529-690) and none overlap the site, so each fragment confirms the call only once, but fragments are independent. STEP 3: end-distance. The flag '6/6 alt reads within 30bp of an end' looked alarming, but my strand-matched comparison shows 15/19 forward and 15/29 reverse REF calls are also within 30bp of an end (library has trimmed variable read lengths, 53-135bp); only 1/6 alt reads is within 5bp (that one 2bp, BQ 42). So near-end clustering is a coverage property, not an alt-specific artifact signature. STEP 4: quality. Alt BQ median 39.5 with 4/6 reads at BQ 42 (one weak read BQ 11/MQ 13, one MQ 19/BQ 37); alt MAPQ median 57.5, 4/6 at 55-60; ref MAPQ median 60 with min 7, so low-MQ reads exist among ref calls too and are not alt-specific. NM medians 1 (reads carry essentially only the variant mismatch, at most one extra). Reverse ref reads have healthy BQ at the site (37-42 in 27/29), so 0 reverse-strand alt support is not masked by base quality. STEP 5: systematic-error scan (VAR0166_window_scan.py): in a +/-60bp window, both samples show only scattered singleton mismatches (tumor 7 positions, normal 6 positions, ~1 read each, mix of strands); NO recurring forward-strand C-error motif anywhere else, and the 6 forward C hits at this single position are far above the ~1e-3-per-base background. Alt reads share no common secondary mismatch (one has an extra G at read pos 5, another an extra A at the final position) - a coherent polymerase/context artifact is not visible. STEP 6: normal. 0/38 alt reads (VAF 0.0; single A mismatch BQ 11/MQ 36 counted as 'other'), excludes germline heterozygote and makes a shared locus-specific artifact improbable (if the artifact rate equalled tumor's 11%, P(0/38)~0.01). Normal consensus/tumor consensus sequence identical, context ...CCGTGAGAGA[T]GGAGAAAGGT... identical, mildly repetitive but not homopolymeric. STEP 7: balance. The one real negative is 6/0 strand bias (Fisher p=0.0077; under the empirical 19:28 strand ratio of ref calls, P(all-6-forward)~0.0006). At 6 alt reads this happens by chance in roughly 1 in ~600 true variants; every other artifact signature is absent, all 6 calls are independent high-BQ/MQ fragments, and the normal excludes both germline and a sample-shared artifact. On balance the evidence reads like a true low-VAF (~11%) somatic SNV seen on 6 fragments, with the strand skew best attributed to small-number variance. Verdict: real, p_real 0.72, medium confidence (6 alt reads and forward-only support cap certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0166",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/38 reads, VAF 0.0",
+      "tumor 6 alt calls from 6 distinct fragment starts (242028291-242028353), 0 duplicates, 0 secondary/supplementary",
+      "alt BQ median 39.5 with 4/6 reads at BQ 42; alt MAPQ median 57.5 with 4/6 at 55-60",
+      "strand bias 6 fwd / 0 rev, Fisher p=0.0077",
+      "no systematic error motif: window scan shows only scattered singletons (tumor 7, normal 6) besides the alt site"
+    ],
+    "justification": "Tumor shows 6/53 alt C reads (VAF 11.3%), each from a distinct fragment start (242028291/314/317/325/350/353) on different lanes/tiles, 0 duplicates, 0 soft-clips, NM 1-2 (only the variant plus at most one unrelated mismatch), MAPQ 55-60 in 4/6 and BQ 42 in 4/6. The normal has 0/38 alt reads, excluding germline and a sample-shared artifact. The 'all within 30bp of read end' flag is not alt-specific: 15/19 forward and 15/29 reverse ref calls sit equally near read ends in this trimmed-length library. A +/-60bp scan finds no recurring C-error motif, only singleton mismatches elsewhere. The single counter-feature is 6/0 strand bias (p=0.0077); with reverse reads' site BQ healthy (37-42), this is most consistent with small-number sampling of a ~11% VAF subclone. Real somatic SNV, medium confidence.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_count": 6,
+      "tumor_alt_vaf": 0.1132,
+      "tumor_alt_strand_fwd_rev": "6/0",
+      "strand_bias_fisher_p": 0.00771,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_gt32_count": 5,
+      "tumor_alt_mapq_median": 57.5,
+      "tumor_alt_mapq_55_to_60_count": 4,
+      "tumor_alt_mapq_lt20_count": 2,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "ref_calls_within_30bp_of_end_pct_fwd": 0.789,
+      "ref_calls_within_30bp_of_end_pct_rev": 0.517,
+      "normal_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_reads_with_site_BQ_ge32_on_reverse": 27,
+      "window_singleton_mismatch_positions_tumor": 7,
+      "window_singleton_mismatch_positions_normal": 6
+    }
+  }
+}

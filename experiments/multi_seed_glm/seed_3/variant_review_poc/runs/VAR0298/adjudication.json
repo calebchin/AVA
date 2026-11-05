@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Candidate chr15:29529272 T>G. Extractor: tumor depth 35, ref 33, alt 2 (VAF 5.7%); normal depth 42, ref 42, alt 0. Only 2 alt reads, so per the template I treat absence of artifact signatures as non-evidence and instead characterize each read directly and build a site-specific error baseline with a modified extractor copy (VAR0298_extra.py: per-read NM for ref reads, base quality by read position, terminal-15bp low-BQ mismatch census, and an 80bp flanking pileup context; changes vs shared script noted in output).\n\nAlt read #1 (K00139:315...13095, '-'): BQ 37 looks strong, but the alt base sits 2bp from the read end, MAPQ 40 (site ref reads are 57-60), and NM=8. The site's 33 tumor ref reads have NM median 0, mean 0.42, max 4 (normal: median 0, max 4 for near-edge reads, one outlier 20). NM=8 is a severe outlier, so this read is locally misaligned at its edge and its terminal T>G can readily be an artifact of bad alignment.\n\nAlt read #2 (K00139:315...21200, '+'): alt base BQ 11 (error probability ~8%), 15bp from the read end, NM 1, MAPQ 60. A BQ-11 base call is exactly the site's own error mode: among the 35 tumor reads at the locus, 54.3% carry at least one low-BQ (<25) mismatch within their terminal 15bp (57 events, median BQ of those events = 11; normal 38.6% of reads, median event BQ 22). So a T>G misincorporation on a low-BQ edge base is routine background here, and this read's alt call matches that mode.\n\nBoth alt reads fall within 30bp of a read end (2/2; one within 5bp). Expected fragment-count check: the two reads are from 2 distinct starts and opposite strands -- consistent with two independent random errors, not a clonally supported fragment stack.\n\nNormal: 0/42 alt reads. This excludes a germline/somatic-in-normal explanation at typical power but does little to certify a somatic variant given only 2 alt reads; the discriminating question is tumor-specific error vs real low-VAF, and both tumor alt reads land squarely in the local error profile.\n\nContext: the immediate flank is an error hotspot biased toward G misincorporation on T-template positions in BOTH samples -- tumor columns at offsets -29, -38, -40, -44 show 3-5 non-consensus reads each, predominantly 'G' (e.g. offset -40: 3/3, -38: 4/4 G); normal at offsets -38: 6 G and -34: 5 C/2 G of 4-7 non-consensus. A context where adjacent T positions in both tumor and normal routinely show 3-7 G misreads makes two G misreads at this T in 35 tumor reads unremarkable.\n\nIntegration: positive-but-weak features (both strands, 2/2 distinct starts, no duplicates/softclips, MQ>=40, alt absent in normal 0/42) are what you would also see for two independent random errors, and at n=2 they cannot offset the specific artifact signatures: one alt read is misaligned at the read edge (NM 8 vs local max 4, 2bp from end), the other's alt base is BQ 11 matching the dominant local low-BQ edge-error mode; and the locus sits in a G-misincorporation hotspot. I judge this an artifact: p_real 0.12, confidence medium (limited by n=2).",
+  "verdict_object": {
+    "variant_id": "VAR0298",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=2/35 reads (VAF 5.7%); both alt reads within 30bp of a read end (end_dist 2 and 15; one <=5bp)",
+      "alt read #1 NM=8 vs site ref reads NM median 0 / max 4 (33 reads), MAPQ 40 vs ref 57-60 -> edge misalignment",
+      "alt read #2 alt base BQ=11; site low-BQ edge-mismatch baseline: 54.3% of tumor reads have a <BQ25 terminal-15bp mismatch, median event BQ=11",
+      "G-misincorporation hotspot: flanking tumor columns at -29/-38/-40/-44 show 3-5 G-leaning non-consensus reads; normal at -38/-34 shows 6 and 7 non-consensus",
+      "alt absent in normal 0/42 but both strands 1/1 and 2/2 distinct starts = independent errors, not fragment stack"
+    ],
+    "justification": "Tumor shows only 2 G reads in 35 (VAF 5.7%), normal 0/42. Per-read: one alt read is misaligned (NM 8 vs site ref-read NM median 0, max 4; MAPQ 40 vs ref 57-60) with the base 2bp from its read end; the other carries the alt on a BQ-11 base 15bp from its end, matching the locus's dominant error mode (54.3% of tumor reads have a low-BQ <=15bp terminal mismatch, median BQ 11). The 80bp flank is a T-to-G misincorporation hotspot in BOTH samples (tumor offsets -29..-44: 3-5 non-consensus; normal -38: 6 G, -34: 7 non-consensus). Both strands and 2 distinct starts are equally expected from independent random errors. Both alt reads carry artifact signatures; none carries clean support. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 42,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": [1, 1],
+      "alt_bq_median": 24.0,
+      "alt_bq_min": 11.0,
+      "alt_mapq_median": 50.0,
+      "alt_nm_median": 4.5,
+      "alt_nm_max": 8.0,
+      "alt_end_dist_min": 2.0,
+      "alt_end_dist_max": 15.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_distinct_starts": 2,
+      "alt_dup_or_secondary": 0,
+      "ref_read_nm_median_tumor": 0.0,
+      "ref_read_nm_max_tumor": 4.0,
+      "tumor_frac_reads_lowBQ_edge_mismatch": 0.5429,
+      "median_bq_lowBQ_edge_mismatch_events": 11.0,
+      "tumor_flank_cols_ge3_noncons": 5,
+      "normal_flank_cols_ge3_noncons": 4
+    }
+  }
+}

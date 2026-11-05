@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1 - Set up. locus chr15:29529272 T>G. Tumor: 35x, ref=33 / alt=2 / other=0, VAF=2/35=0.0571. Normal: 42x with alt=0. A true germline heterozygote would show ~21 alt reads in 42x, so 0/42 effectively closes the germline branch; the contest is real-subclonal vs technical noise.\n\nStep 2 - Red-flag scan (tumor). Strand: alt 1 fwd / 1 rev, Fisher p=1 -> no strand bias, but at n=2 any split is uninformative; minimal credit. Base quality: alt BQs are 37 and 11 (mean 24) vs ref mean 38.3 (median 42). One alt base has BQ=11 (~8% base-error probability) and fails even a lenient BQ>=20 gate; note ref BQ min is also 11, so low-quality bases exist in the background. Mapping: alt MQ 40 and 60 (mean 50); no MQ0/MQ<20, so alignment at the site is not grossly broken, but the MQ=40 read is below the reference distribution (59.91). Read position: alt dist-to-end = 2 and 15 (mean 8.5; within-5bp frac=0.5; within-30bp frac=1.0). One alt base sits 2bp from a read end - classic end-effect position - and BOTH alt reads are end-proximal by the 30bp SOP criterion. Mismatch burden: alt NM = 1 and 8 (mean 4.5); NM=8 over a short span is the hallmark of a misaligned fragment (paralog/repeat/adapter junction), so that read's bases reflect a source locus, not this locus. Soft-clip = 0 on both (rules out blatant local misalignment but does not rescue an NM=8 read). Fragments: 2 distinct start positions (29529218, 29529256), no duplicate/secondary/supplementary -> the two alt reads are independent molecules, not a PCR stack; positive, but 2 molecules is the minimum for multi-fragment support. Background clean: other=0, del/skip=0, ref split 14/19.\n\nStep 3 - Per-read audit. Alt read 1 (strand -, BQ=37, MQ=40, dist-to-end=2, NM=8): confident-looking G, but 2bp from the read end of a heavily mismatching read -> likely misaligned; BQ can be confidently wrong under misalignment. Alt read 2 (strand +, BQ=11, MQ=60, dist-to-end=15, NM=1): clean mapping and mid-read placement, but BQ=11 -> ~8% chance the call is simply an error; this is the only molecule that could be genuine evidence and it fails a conventional BQ>=20 gate.\n\nStep 4 - Gate arithmetic. No alt read simultaneously passes BQ>=20 (read2 fails at 11), end-distance>5bp (read1 fails at 2bp), and low NM (read1 fails at 8). Effective high-confidence alt support = 0 reads. With only 2 molecules, any single systematic effect (end-effect error, misalignment, motif/context error, trace contamination by a G-carrying genome) reproduces this exact pattern and nothing corroborates a real event.\n\nStep 5 - Why not real. A genuine ~5.7% VAF SNV would typically show alt BQs comparable to the ref distribution (median 42); here the two alt reads carry disjoint defects (positional/alignment vs base-quality), the strand balance is uninformative at n=2, and all alt evidence lies within 30bp of an end (frac=1.0). Per the low-count caution, absence of gross bias is not positive evidence - and here we observe positive artifact signatures, not just their absence.\n\nStep 6 - Bottom line. Normal-negative (0/42) removes germline, but tumor support rests on one artifact-shaped read plus one sub-BQ20 base. Weighing everything, technical artifact is the best explanation; residual p_real ~0.2 (small chance read 2 is a genuine low-VAF molecule with miscalibrated BQ, or contaminate G molecules exist). Certainty medium given the tiny counts.",
+ "verdict_object": {
+  "variant_id": "VAR0298",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt reads = 2 of 35, VAF = 0.0571",
+   "one alt read dist-to-end = 2bp (within-5bp frac = 0.5)",
+   "one alt read NM = 8 (alt NM mean 4.5) vs ref-normal pileup",
+   "one alt read BQ = 11 (<20; ~8% base error; both alt reads within 30bp of end, frac = 1.0)",
+   "normal alt = 0 of 42 (excludes germline, but 0 alt reads pass BQ>=20 + end>5bp + low NM simultaneously)"
+  ],
+  "justification": "Two alt reads among 35 (VAF 0.0571) show no strand bias (1/1) and 2 distinct fragment starts, and the normal is 0/42 alt, excluding germline. However, both alt reads fail standard QC: the BQ=37 read carries its G only 2bp from the read end with NM=8 and MQ=40 (misalignment/end-effect signature), while the otherwise clean read (MQ=60, NM=1, end=15) has BQ=11 (~8% error). Zero alt reads simultaneously pass BQ>=20, end-distance>5bp, and low NM. Effective clean alt support is essentially one marginal, error-prone base at 5.7% VAF; per-read noise plus a misaligned fragment best explains the signal.",
+  "key_features": {
+   "tumor_depth_primary": 35,
+   "tumor_alt_reads": 2,
+   "tumor_other_bases": 0,
+   "tumor_VAF": 0.0571,
+   "alt_strand_fwd_rev": "1/1",
+   "strand_bias_Fisher_p": 1.0,
+   "alt_BQ_min": 11,
+   "alt_BQ_mean": 24,
+   "alt_reads_BQ_lt20": 1,
+   "ref_BQ_mean": 38.33,
+   "ref_BQ_median": 42,
+   "alt_MQ_min": 40,
+   "alt_MQ_mean": 50,
+   "alt_MQ0": 0,
+   "ref_MQ_mean": 59.91,
+   "alt_dist_to_end_min": 2,
+   "alt_dist_to_end_mean": 8.5,
+   "alt_frac_within_5bp": 0.5,
+   "alt_frac_within_30bp": 1.0,
+   "alt_NM_max": 8,
+   "alt_NM_mean": 4.5,
+   "alt_softclip_max_len": 0,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicates_secondary_supp": 0,
+   "normal_depth": 42,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0.0,
+   "alt_reads_passing_BQ20_end5_lowNM": 0
+  }
+ }
+}

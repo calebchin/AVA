@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor on chr11:70349167 T>A. Tumor: depth 62 primary reads, 59 ref, 3 alt (read VAF 0.0484), 0 other; normal: depth 34, 0 alt. Step 2. Counted the alt support: only 3 reads. The template warns that at very low alt counts an absence of artifact signatures is not positive evidence, so I asked whether the 3 reads actually look clean. Step 3. They do not. (a) All three alt bases have BQ exactly 11 (alt_baseq mean=median=min=max=11), far below the ref median BQ of 42; all 3 sit below BQ 20. (b) Complete strand bias in the alt: 3 forward / 0 reverse (fisher p 0.545 is weak only because n=3, but 3/0 with a 38/21 ref background is the classic pattern). (c) All 3 reads fall within 30 bp of a read end (frac 1.0) and one is within 5 bp (end_dist 5). (d) Mismatch burden is elevated: NM median 2, max 4, versus a normally clean locus, and one alt read is softclipped at both ends (3S49M2S, 5 bp softclipped). (e) MAPQ is acceptable (48/40/60, no MQ0), and the 3 reads come from 3 distinct fragment starts with 0 duplicates, so it is not a pure duplicate stack. (f) Normal shows 0/34 alt with balanced 17/17 strand. Step 4. Cross-check with my own modified extractor (VAR0300_extract.py in the workdir): added per-read cigar/qname/end-distance detail and a +-50bp window scan; it confirmed the 3 same-run alt reads ('K00139:315:HK...' forward-only, BQ 11, one 3S49M2S) and 0 other-base reads at the site. The window scan in my copy compared every position against the single REF base, so its per-position counts are invalid and I discarded that output; only the alt-read table was used. Step 5. Integration: the two neutral-to-positive findings (distinct starts, decent MAPQ, absent in normal) cannot offset three simultaneous artifact signatures -- uniformly minimal BQ 11, strand-biased support to a single strand, and read-end/end-clipped placement with elevated NM and soft-clipping. This pattern matches localized sequencing/misalignment error (e.g., damage or context error) rather than a true ~5% VAF clone, which would show random strand distribution and near-continuous BQ. Verdict: artifact. Confidence medium because n=3 is small and the normal is 0/34, but every quality dimension of the alt evidence is degraded.",
+  "verdict_object": {
+    "variant_id": "VAR0300",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads have base-quality exactly 11 vs ref median 42 (3/3 below BQ20)",
+      "alt strand support 3 forward / 0 reverse against a 38/21 ref background",
+      "3/3 alt reads within 30bp of a read end; one within 5bp (frac_near_end30=1.0)",
+      "alt NM median 2, max 4, and one alt read softclipped 3S49M2S (5bp)",
+      "only 3 alt reads of 62 depth (VAF 0.048), all from the same run"
+    ],
+    "justification": "Only 3 of 62 tumor reads carry the A (VAF 0.048) and the normal is 0/34, but those 3 reads carry the artifact signature wholesale: base-quality exactly 11 on all three (ref median 42, all 3 alt bases <20), 100% forward-strand support (3/0 vs ref 38/21), every alt read within 30bp of a read end with one within 5bp, elevated mismatch burden (NM 2-4) with one read softclipped at both ends (3S49M2S). MAPQ is fine (48/40/60), starts are distinct, and there are no duplicates, yet a true ~5% clone would not sit on a single strand at uniformly minimal base quality at read ends. Best explained as a strand- and end-localized sequencing/misalignment error. p_real 0.18, medium confidence given n=3.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0484,
+      "normal_depth": 34,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_max": 11.0,
+      "alt_baseq_lt20_count": 3,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 1,
+      "alt_mapq_median": 48.0,
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "strand_bias_fisher_p": 0.54469
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared feature extractor exactly as instructed for chr14:96767888 C>G (GRCh38, 1-based) on the tumor and matched-normal BAMs and saved the full report to evidence.json.\n\nSTEP 2 - Tumor pileup profile. Depth 164 primaries, 28 ALT (G) reads, 136 REF, 0 other bases, 0 deletions/skips -> tumor VAF = 0.1707. This is a plausible somatic allele fraction, comfortably above single-read-noise territory.\n\nSTEP 3 - Strand balance. ALT is supported on both strands, 11 forward / 17 reverse, with a Fisher exact strand-bias p = 0.677 (REF split 62/74). No strand bias at all - a classic artifact pattern is absent.\n\nSTEP 4 - Base quality. ALT base qualities: mean 39.1, median 42, min 27, and 0 of 28 reads below Q20. REF reads are essentially identical (median 42, min 27). The ALT allele is called with maximal-quality bases, not the marginal-quality bases that define tail-error artifacts.\n\nSTEP 5 - Mapping quality. ALT MAPQ: median 60, min 40, with 0 reads at MAPQ 0 and 0 reads below MAPQ 20. REF MAPQ is uniformly 60. The reads carrying G align uniquely and confidently at this locus; the one MAPQ40 read is an isolated mild case, not a pattern.\n\nSTEP 6 - End position and misalignment context I derived myself. The extractor flagged 17/28 (60.7%) ALT reads within 30bp of a read end, which by itself could suggest end-clustering. I copied the extractor approach into a small script (VAR0269_ref_end_dist_check.py) that uses bam_access pileup to compute the same end-distance metric for REF reads as a background: REF reads show 79/136 (58.1%) within 30bp, 12/136 (8.8%) within 5bp, versus ALT 60.7% within 30bp and 3/28 (10.7%) within 5bp, median end distance 24.0 (REF) vs 25.5 (ALT), mean 27.9 vs 28.4. The ALT and REF distance distributions are statistically indistinguishable, so the 30bp fraction is a property of the local coverage geometry, not an artifact signature. Alt within 5bp of end (10.7%) is at background.\n\nSTEP 7 - Read cleanliness. ALT reads: NM median 2, mean 2.0, max 4, min 1 - modest mismatch burden consistent with a ~100bp short-read genome background; 0 soft-clipped reads; 0 secondary or supplementary alignments; 28/28 proper pairs. All 28 ALT rows in the per-read table are MAPQ 40-60 with BQ 27-42, spread across fragment starts 96767780 through 96767886.\n\nSTEP 8 - Fragment-level independence. 25 of 28 ALT reads (89.3%) carry distinct fragment start positions; only 3 are duplicates and none are secondary/supplementary. This is genuine independent molecule support across dozens of fragment positions, not a duplicate stack or one fragment read multiple times.\n\nSTEP 9 - Normal sample. Normal depth 71, ALT count 0, VAF 0.0; REF reads are high quality (median BQ 42, all MAPQ 60, strand split 30/41). If the variant were germline at the observed tumor VAF (~17%), the binomial probability of seeing 0 ALT reads in 71 normal depth reads is (1-0.1707)^71 = 1.69e-06. The allele is effectively absent in the matched normal, ruling out germline/shared origin at any plausible allele fraction.\n\nSTEP 10 - Integration. Every artifact axis checked comes back clean: no strand bias (p=0.677), high alt base qualities (median 42, none <Q20), high mapping qualities (median 60, none <40), alt end-position distribution identical to the ref-read background, low mismatch burden (max NM 4), zero soft-clipping, 25/28 distinct fragment starts, 3 duplicate reads only, and complete absence in the normal (0/71, binomial p 1.7e-06 against germline sharing at the observed tumor VAF). Per the task's caution, the clean absence of artifact signatures at 28 alt reads is not by itself proof, but the evidence volume is well above the low-alt-count regime where that caveat bites: 28 independent-molecule, both-strand, high-BQ/MQ reads with a germline-incompatible normal count. I judge this a real somatic SNV with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0269",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt = 0/71 reads (VAF 0.0; binomial P(0|p=0.1707) = 1.69e-06) - allele absent in matched normal",
+      "tumor alt 28/164 (VAF 0.1707) on both strands 11F/17R, Fisher strand-bias p = 0.677",
+      "alt base quality median 42, min 27, 0/28 reads below Q20",
+      "alt MAPQ median 60, min 40, 0 MAPQ0 and 0 MAPQ<20 reads",
+      "25/28 alt reads (89.3%) from distinct fragment starts; only 3 duplicates, 0 soft-clipped, 0 secondary/supplementary"
+    ],
+    "justification": "Tumor shows 28 ALT reads at 17.1% VAF supported on both strands (11F/17R, Fisher p=0.677) with median base quality 42 (min 27, none <Q20), median MAPQ 60 (min 40, no MAPQ0), NM median 2 (max 4), no soft-clipping, and 25/28 distinct fragment starts (89.3%) - real independent molecules, not a duplicate stack. I verified end-position myself: 60.7% of ALT reads within 30bp of an end is matched by 58.1% of REF reads within 30bp, so that fraction is local-coverage geometry, not end-clustering; only 10.7% of ALT reads within 5bp of an end, at REF background (8.8%). The matched normal has 0 ALT in 71 reads; binomial P(0 alt | 17.1% VAF) = 1.69e-06, excluding germline sharing. No artifact axis shows any signal - this is a real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 164,
+      "tumor_alt_count": 28,
+      "tumor_ref_count": 136,
+      "tumor_vaf": 0.1707,
+      "tumor_alt_strand_fwd": 11,
+      "tumor_alt_strand_rev": 17,
+      "strand_bias_fisher_p": 0.677,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 27,
+      "tumor_alt_baseq_lt20_count": 0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_min": 40,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_within_5bp": 0.107,
+      "tumor_alt_frac_near_end_30bp": 0.607,
+      "tumor_ref_frac_near_end_30bp_derived": 0.581,
+      "tumor_ref_frac_near_5bp_derived": 0.088,
+      "tumor_alt_nm_median": 2,
+      "tumor_alt_nm_max": 4,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 25,
+      "tumor_alt_frac_distinct_starts": 0.893,
+      "tumor_alt_duplicate_reads": 3,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "normal_primary_depth": 71,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_binomial_p_zero_alt_given_tumor_vaf": 1.69e-06
+    }
+  }
+}

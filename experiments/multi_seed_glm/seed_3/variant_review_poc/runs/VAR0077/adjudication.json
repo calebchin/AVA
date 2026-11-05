@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr9:133438313 A>C.\n\n1. Ran the shared extractor into evidence.json. Tumor: primary depth 49, ref 43, alt 6, read-VAF 0.1224, no other bases, no del/skip. Normal: depth 36, alt 0, VAF 0.0.\n2. Artifact signatures examined one by one:\n   - Base quality: all 6 alt bases BQ 37-42 (median 39.5), zero BQ<20; ref median 42. No low-Q support.\n   - Mapping quality: all 6 alt reads MQ=60, zero MQ0/MQ<20; ref reads also all MQ 60. No mappability problem at this site.\n   - Read-end clustering: 0/6 alt bases within 5 bp of a read end; minimum end distance 15 bp, median 27 bp. Not the end-of-read error pattern.\n   - Misalignment burden: alt NM median 1.0, max 2.0, soft-clipped bases 0.0 on all six; 6/6 proper pairs. A custom pileup scan (+/-150 bp, my copy of the extractor logic via bam_access: get_aligned_pairs pileup across the window) shows the only other non-reference signal nearby is a germline het T>C at chr9:133438133 at ~47% in tumor (15/49... 15 C of 49) and ~47% in normal (16/34) -- present in both samples at ~0.5, i.e. a constitutive heterozygote that plausibly explains the background NM=1 reads, not a local misalignment stack.\n   - Duplicate stack: 6 distinct fragment starts among the 6 alt reads (frac 1.0), starts spread over 133438238-133438289, 0 duplicates, 0 secondary/supplementary. Support is from independent fragments, not a PCR family.\n   - Strand: 5 forward / 1 reverse, Fisher SBp=0.0203. This is the one mildly unfavorable feature; however the ref pool at this site is itself strongly strand-skewed (13 F / 30 R), so the library mix here is not balanced to begin with, and with only 6 alt reads a 5/1 split is weakly informative (binomial p ~0.11 under a 65/35 model). Not enough evidence of a directional artifact, but it lowers certainty.\n3. Normal: 0 alt reads in 36, ref BQ/MQ normal, so no germline or shared-haplotype signal; the ~12% tumor VAF at 6/49 with complete absence in the matched normal at depth 36 is consistent with a low-VAF/subclonal somatic SNV (upper 95% CI on normal VAF with 0/36 is ~8%, not excluding a very-low-level germline mosaic, but nothing observed).\n4. Weighing: everything actionable is clean (BQ, MQ, ends, NM/softclip, fragment diversity, normal absence); only mild strand imbalance in a small count, on a background whose ref reads are also strand-skewed. Template warns not to over-credit absence of artifacts at n=6, so I stay at medium confidence rather than high, but the integrated evidence favors REAL.\n\nVerdict: real, p_real 0.75, confidence medium.\n\nNote on modified extractor: I ran the shared script unchanged for the primary evidence; my copy VAR0077_custom.py (in the workdir, using bam_access open_tumor/open_normal) added an aligned-pairs pileup over +/-150 bp to look for a neighboring misalignment cluster and to attribute the NM=1 reads to the nearby germline het at chr9:133438133.",
+  "verdict_object": {
+    "variant_id": "VAR0077",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/49 (VAF 0.122), normal alt 0/36",
+      "alt BQ median 39.5, min 37, zero BQ<20",
+      "alt reads all MQ 60, zero MQ<20",
+      "0/6 alt bases within 5bp of read end (min end-dist 15bp), 0 softclipped",
+      "6/6 distinct fragment starts, 0 duplicates, both strands (5F/1R, SBp=0.02)"
+    ],
+    "justification": "Six tumor reads support C at 12% VAF while the matched normal shows 0/36, arguing against germline or shared signal. Every artifact axis is clean: alt base qualities 37-42, all MQ 60, no read-end clustering (min 15bp from ends), no soft-clipping, NM median 1 explained by a nearby germline het at chr9:133438133 present ~0.5 in both samples, and 6/6 distinct fragment starts with no duplicates or secondary reads. The only unfavorable feature is mild strand imbalance (5F/1R, Fisher p=0.02), but the ref pool itself is strand-skewed (13F/30R) and six reads give little power, so it lowers confidence rather than flipping the call. Integrated, this reads as a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1224,
+      "normal_depth": 36,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 15.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.02032,
+      "ref_strand_fwd": 13,
+      "ref_strand_rev": 30,
+      "nearby_germline_het_chr9_133438133_T_C_tumor": "15/49 C",
+      "nearby_germline_het_chr9_133438133_T_C_normal": "16/34 C"
+    }
+  }
+}

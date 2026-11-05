@@ -1,0 +1,50 @@
+{
+  "variant_id": "VAR0098",
+  "candidate": "chr3:127619598 G>A (GRCh38)",
+  "reasoning_trace": "Blind read-level review of the tumor and matched-normal pileups at chr3:127619598, using the shared extractor plus a modified copy (VAR0098_extractor.py) and three follow-up scripts, all confined to the VAR0098 folder.\n\nSTEP 1 -- Base pileup (shared extractor).\nTUMOR: depth 53, ref 38, alt 15, VAF 0.283; alt on both strands (6 fwd / 9 rev, Fisher strand-bias p=0.372 -> no strand bias); alt base quality median 42, min 32, none <20; no duplicates, no secondary/supplementary; 12 of 15 alt reads have distinct ref_starts, resolving to 9 distinct fragments, 6 of which have BOTH mates supporting the alt. NORMAL: depth 45, ref 42, alt 3, VAF 0.067; alt reads on both strands; 2 distinct fragments.\nFirst pass reads like a plausible low-VAF somatic SNV (well-spread fragments, both strands, strong base qualities, near-absent in normal).\n\nSTEP 2 -- Mapping-quality separation (modified extractor, MQ bands).\nAll 38 tumor ref-supporting reads have MQ>=30 (median 60; mapqs 40-60, mostly 60). The 15 tumor alt reads have mapqs [0,1,6,10,11,11,24,29,29,34,34,42,44,49,60]: median 29, 6/15 below 20, one MQ0 (that one also 2bp soft-clipped, mate anchored elsewhere). This is a systematic, read-class-linked separation: whichever read carries the locus-A maps worse. A true somatic point mutation does not degrade the alignment of its own reads; reads that must be force-aligned with extra mismatches do.\n\nSTEP 3 -- Fragment-level (mate-pair) structure.\nOf the 9 tumor alt fragments: 3 are junk-grade (one insert-110 pair with MQ11/NM3 on both mates; one MQ0 soft-clipped read; one MQ1 read whose mate is anchored ~80,266,000bp away -> chimeric/decoy placement); two single-read fragments have mates on other contigs/positions (mate_ref_start 366896 and 80268088 -> not local proper pairs). The best-MQ fragment pair (577/578, MQ 60/42) still carries NM=2 on both mates even though only the locus and one other position differ from the pileup consensus within the read.\n\nSTEP 4 -- Neighboring-column mismatch audit (the decisive test).\nUsing the pileup consensus at every column in a +/-160bp window (computed from the reads themselves; no external reference), I asked: does a read that supports the locus-A differ from the local consensus elsewhere?\n  TUMOR: 15/15 alt-supporting reads carry >=1 additional non-consensus mismatch; 38/38 ref-supporting reads carry 0. Perfect segregation by allele class.\n  The recurring extra alleles: G at chr3:127619620 (+22, consensus A 47/53) in 5 alt reads at BQ 22-42; C at chr3:127619657 (+59, consensus T 34/34 tumor) in 3-4 reads at BQ 32-42; T at chr3:127619638 (+40, consensus C 44/47) in 2 reads BQ42; A/G at -30/-26 in one MQ11 fragment.\n  MATE-PRIVACY: in every fragment whose mates both overlap the +22 column, exactly ONE mate carries the +22 G (fragments 41399, 14976, 37338, 43333, 46375: carry pattern read1=F/read2=T at that offset while both overlap it). An allele embedded in the molecule (haplotype) appears in BOTH overlapping mates; a read-level forced mismatch appears in one. So the alternate-template alleles are read-private - each alt-supporting read is being force-aligned to a slightly different template. Only one fragment (41399) shares +40 C>T across mates, and only one normal fragment (32346) coherently carries {A@-25, A@locus, C@+59} on both mates.\n  The clean (NM=1, only-locus-differs) alt reads number 4, and their MQs are 10, 29, 49, 1 - two have mates anchored elsewhere on other chromosomes. Every well-mapped alt read carries extra mismatches; every clean alt read is poorly mapped. Anti-correlation expected for cross-mapping, impossible for a real SNV.\n  NORMAL: 5/42 ref reads show extra non-consensus mismatches in the same windows (background for this class of read exists there too), and the normal's one decent alt fragment carries its own {-25 G>A, +59 T>C} haplotype - a DIFFERENT allele combination from the tumor's alt molecules. A real somatic variant with 6.7% normal contamination would repeat the tumor's haplotype background in the normal; it does not.\n\nSTEP 5 -- Sequence context.\nThe reconstructed local context (CTGAGGCAGGAGAATCGCTTGAACCCGGGAGGCGGAGGGTGCAGTGAGCT...CACTGCACTCCAGCCTGGGTG) is Alu-like (CTGCAC/TCCAGCCTGGG/GGGTG motifs), i.e., a repetitive, low-mappability context where several near-identical copies feed cross-mapped reads. Consistently, other columns in the window show the same phenomenon at lower rates (2-6/53 non-consensus reads per column in tumor, 1-3/47 in normal).\n\nSTEP 6 -- Tumor-vs-normal enrichment.\nFisher test on alt counts (tumor 15/53 vs normal 3/45): p=0.0079 - the locus-A class of read IS enriched in the tumor (~4x). Rather than supporting a somatic point mutation (which this read-level evidence contradicts), this fits differential representation of the diverged template between libraries, e.g., a tumor copy-number gain of the paralogous/Alt-containing source, inflating the locally cross-mapped fraction from ~6.7% to ~28%.\n\nSTEP 7 -- Weighing.\nGeneric real-somatic features present: both strands (6/9), no strand bias (p=0.372), BQ median 42, 9 fragments, no strand/fragment clustering, no duplicates. But the specific read anatomy is incompatible with a point mutation: (a) 15/15 vs 0/38 extra-mismatch segregation between allele classes; (b) MQ separation (29 vs 60); (c) allele sets that are read-private instead of molecule-shared; (d) inconsistent alt 'haplotypes' across fragments and between samples; (e) 3 of 9 fragments junk-grade with mates off-target; (f) a normal signal (6.7%) containing the same class of diverged-template read with its own private allele combination. At most ~2-3 fragments (43333, 46375, 37338) would survive a strict fragment filter, and their mates still carry private extra mismatches.\n\nCONCLUSION: the A-supporting reads are cross-mapped reads from a related repetitive template, not an independent somatic G>A at chr3:127619598. Verdict: ARTIFACT. Residual doubt is limited to the possibility of a genuine somatic variant hidden under cross-mapping noise on 2 fragment-clusters; expressed through p_real=0.10 and confidence=medium.",
+  "verdict_object": {
+    "variant_id": "VAR0098",
+    "verdict": "artifact",
+    "p_real": 0.10,
+    "confidence": "medium",
+    "decisive_features": [
+      "15/15 tumor alt reads carry >=1 extra consensus-mismatch within +-160bp vs 0/38 ref reads",
+      "tumor alt MQ median 29 (6/15 <20, 1 MQ0) vs ref MQ median 60 (38/38 >=30)",
+      "+22 A>G in 5 alt reads (BQ22-42) but carried by only 1 mate in every overlapping pair (read-private, not molecular)",
+      "normal alt 3/45 = 6.7% (2 fragments incl. MQ0+11bp-softclip read) with its own {-25 G>A, +59 T>C} haplotype unlike the tumor's",
+      "tumor-vs-normal alt count Fisher p=0.0079 (tumor 28.3% vs normal 6.7%)"
+    ],
+    "justification": "Misalignment, not a point mutation. All 15 tumor alt reads carry >=1 additional mismatch vs the local consensus within +/-160bp; all 38 ref-supporting reads carry none. Alt mapping quality is degraded (median 29, six reads <20, one MQ0) versus 60 for every ref read. The implied alt haplotype is not molecular: chr3:127619620 shows non-consensus G in 5 alt reads (BQ22-42), yet in each overlapping mate-pair only ONE mate carries it. Neighbor-column mismatches (-30, -26, -25, +40, +59) form per-molecule combinations differing between fragments and samples - a paralogous, Alu-like template mixture. Normal carries the same read class (3/45; one proper fragment with private G>A/T>C alleles). Tumor enrichment (Fisher p=0.008) fits copy-gain of the source copy, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_ref": 38,
+      "tumor_alt": 15,
+      "tumor_vaf": 0.283,
+      "tumor_alt_strand_f_r": "6/9",
+      "tumor_alt_strand_fisher_p": 0.37175,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_mapq_median": 29,
+      "tumor_alt_mapq_lt20": 6,
+      "tumor_alt_mapq0": 1,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_distinct_fragments": 9,
+      "tumor_alt_fragments_both_mates_alt": 6,
+      "tumor_alt_reads_with_extra_mismatch_pm160bp": 15,
+      "tumor_ref_reads_with_extra_mismatch_pm160bp": 0,
+      "tumor_alt_clean_NM1_reads": 4,
+      "tumor_alt_junkgrade_fragments": 3,
+      "local_context_alu_like": 1,
+      "neighbor_nonconsensus_reads_tumor_max_per_column": "6/53 (+22 G)",
+      "normal_depth": 45,
+      "normal_ref": 42,
+      "normal_alt": 3,
+      "normal_vaf": 0.0667,
+      "normal_alt_distinct_fragments": 2,
+      "normal_alt_MQ0_softclip_reads": 1,
+      "normal_ref_reads_with_extra_mismatch_pm160bp": 5,
+      "fisher_tumor_vs_normal_alt_counts_p": 0.00791,
+      "p_real": 0.10
+    }
+  }
+}

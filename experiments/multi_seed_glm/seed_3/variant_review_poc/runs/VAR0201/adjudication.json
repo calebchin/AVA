@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor and read the full pileup report in evidence.json (tumor depth 111, alt 10, read-VAF 0.0901; normal depth 49, alt 1).\nStep 2: Strand check. All 10 tumor ALT reads are on the reverse strand (0 forward) while the REF background is balanced (53F/48R) and the reverse-strand REF reads are perfectly normal in quality (MQ med 50) - so the library itself is NOT strand-limited at this locus. Fisher strand-bias p = 0.00139; for 10 reads, P(all one strand | fair coin) ~ 0.001. That is a strong artifact signature.\nStep 3: Mapping quality. ALT reads MQ median 27 vs REF median 49; 2/10 ALT reads are MQ0 and 9/10 are MQ<30, versus only 7/101 REF reads MQ<30 and 0 REF MQ0. I tested the strand-confound hypothesis with a supplementary per-read pass in my workspace (supp_check.py, built on bam_access): reverse-strand REF reads still have MQ median 50, so the ALT reads are intrinsically poorer aligners than their local REF neighbors - a misalignment-flavored pattern, not a strand artifact of the library.\nStep 4: Read-position and per-read quality. 7/10 ALT reads have the variant within 30 bp of a read end and none has it near the read center (max end distance 38); REF reads reach end-dist 61 with median 20, so end-clustering is elevated among alts. Mitigating: ALT base qualities are high (median 42, min 32), NM is exactly 1 on every ALT read (the alt base is the only mismatch - reads are not generally sloppy), zero soft clips, and 10/10 distinct fragment starts (only 1 duplicate flag), so neither a duplicate stack nor a gross misalignment (excess-NM) story fits.\nStep 5: Normal. 1/48 (0.0204) ALT read, on the reverse strand with MQ 8 and the variant 6 bp from a read end - a single low-quality read consistent with background noise, not germline signal. Note the normal sample is also the only place we see a 'clean-looking' alt read at all.\nStep 6: Integration. The decisive pattern is: mono-strand support (p=0.0014) plus a distinctly degraded MQ distribution among the supporting reads, with the variant pushed toward read ends and never central in the read. The strong BQs and NM=1 argue against outright junk evidence, and with only 10 alts I cannot rule out an unlucky draw, so I keep p_real above zero - but an IGV reviewer would call this pileup artifact-flavored. Verdict: artifact, p_real = 0.15, medium confidence. Features I derived beyond the shared extractor (noted per template): per-read end-distance/MQ comparison of ALT vs reverse-strand REF reads via a scratch copy built on bam_access (supp_check.py); no changes made to the shared script.",
+  "verdict_object": {
+    "variant_id": "VAR0201",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 10 tumor ALT reads reverse-strand vs balanced REF 53F/48R, strand-bias Fisher p=0.00139",
+      "ALT MQ median 27 vs REF 49; 2/10 ALT reads MQ0 and 9/10 MQ<30 vs 7/101 REF MQ<30, 0 REF MQ0",
+      "7/10 ALT reads within 30bp of a read end and none central (max end distance 38; REF reaches 61, median 20)",
+      "reverse-strand REF reads have normal MQ (median 50), ruling out a strand-level confound for the low ALT MQ",
+      "normal 1/48 ALT read with MQ 8 and variant 6bp from read end - background noise, not germline"
+    ],
+    "justification": "The pileup shows textbook artifact geometry: 10/10 supporting reads on the reverse strand (Fisher p=0.00139) while REF is strand-balanced (53F/48R), and the same reads align distinctly worse than their neighbors - ALT MQ median 27 with 2 MQ0 and 9/10 below 30, versus REF median 49 with only 7/101 below 30. I confirmed this is not a strand confound: reverse-strand REF reads still have MQ median 50. The variant also sits 30bp or less from a read end in 7/10 alts and never near read center. BQ is high (median 42) and NM=1 on every ALT read with 10/10 distinct fragment starts, which is the only counter-evidence, and 10 reads is a small sample - so p_real is not zero. The lone normal ALT read (1/48, MQ 8, 6bp from read end) looks like noise. Artifact.",
+    "key_features": {
+      "tumor_depth": 111,
+      "tumor_alt_count": 10,
+      "tumor_read_vaf": 0.0901,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 10,
+      "tumor_strand_bias_fisher_p": 0.00139,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_alt_mapq0": 2,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_ref_mapq_median": 49.0,
+      "tumor_ref_rev_mapq_median": 50.0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 10,
+      "tumor_alt_duplicate_reads": 1,
+      "normal_depth": 49,
+      "normal_alt_count": 1,
+      "normal_read_vaf": 0.0204,
+      "normal_alt_mapq": 8.0,
+      "normal_alt_end_dist_bp": 6.0
+    }
+  }
+}

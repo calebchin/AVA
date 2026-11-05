@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as instructed (read-only). Result: TUMOR depth 70, ref 66 / alt 4 (VAF 5.7%); alt reads all forward (4/0), Fisher strand p=0.124; alt BQ median 16.5 (min 11, max 27), 2/4 below BQ20; alt MQ all 60 (MQ0=0); none within 5bp of a read end but 2/4 within 30bp; alt NM median 2.5 / max 5; softclip 0; 4/4 distinct fragment starts; dup 0; sec/supp 0. NORMAL depth 59, 0/59 alt, all MQ60. STEP 2 -- Recognized the limits: n_alt=4, so Fisher p=0.124 has almost no power despite being 4-vs-0 on strand; and normal alt=0/59 is uninformative at a 5.7% VAF (expected ~0.6 alt reads). Per the instructions, absence of artifact signatures at such counts cannot be taken as evidence FOR the variant -- so I went deeper at read level. STEP 3 -- Copied the shared extractor to VAR0129_extractor.py and added (nothing in the shared script was modified): per-alt-read cycle position and neighbor base qualities; mate-overlap concordance; a +-12bp local consensus rebuilt from primary reads; +-15bp per-column per-strand non-consensus counts; per-read mismatch lists typed into transitions; a baseline mismatch spectrum over 40 sampled ref reads; and a relaxed scan (all reads incl. non-primary/dup/qcfail) for T support in both samples. STEP 4 -- Local context: the consensus around the site is CCCCAGATTTTTCTGTTATATGAGC; 57432684 is a lone C flanked by T-homopolymer runs (TTTTT at 57432679-83 and T at 85), i.e. a C-to-T-prone, T-rich, homopolymer-adjacent context. STEP 5 -- ALT reads: the four alt reads have distinct start sites; only one mate pairs overlap the locus, so no overlap concordance info. Read 1 (NM=1): BQ 11, alt at cycle 50/57 (frac 0.893), neighbor BQs [42,42,37,11] -- it sits at the top of a quality cliff, effectively in the end-of-read decay zone. Read 2 (NM=1): BQ 27, alt at cycle 37/74 (frac 0.507), but the base immediately downstream is BQ 11 -- again a quality cliff; its only mismatch is the variant base itself. Reads 3 and 4 (NM=4, NM=5) are unambiguous sequencing-error reads: every single mismatch in each is an N>T miscall, packed in contiguous cycles (read 3: C>T@36 plus G>T@38, A>T@41, A>T@43, all BQ 11-22; read 4: C>T@13 plus G>T@15, A>T@18, A>T@20, G>T@22). They are not independently supporting the same allele -- they are reads with an error tail that happens to include the candidate position. STEP 6 -- Baseline error: 40 sampled ref reads at this site had ZERO mismatches against the local consensus, so a NM>=4 read is far outside local behavior, and the regional background is essentially clean. STEP 7 -- Neighbor columns: within +-15bp the only non-consensus bases in the tumor are forward-strand miscalls concentrated in the same two error reads: 2x T at 57432686 (G>T), 2x T at 57432689 and 2x T at 57432691 (A>T), 1x T at 57432693 (G>T), while all 31 reverse reads are consensus at every column. This is a forward-strand miscall hot zone, not a local variant cluster. STEP 8 -- Relaxed scan: no additional T reads in either sample beyond the 4 primary tumor reads (normal 0/59). STEP 9 -- Integration. PRO-real points: alt MQ all 60; no soft-clipping; no duplicates; 4 distinct fragment starts; alt base spread across cycles 0.20-0.89 (only 1 read near the end); only 1 alt read in the normal, absent. PRO-ARTIFACT points dominate: complete strand concordance (4 forward / 0 reverse while 31 reverse ref reads are perfectly clean, and all regional miscalls are forward-only); alt BQ median 16.5 vs ref median 42 with 2/4 alt bases below BQ20; one alt base at cycle 0.893 at BQ11 sitting on a quality cliff; half the alt reads (2/4) are multi-miscall error reads whose every mismatch is an N>T run in contiguous cycles; the C sits in a T-homopolymer-flanked context; and the 40-read baseline error rate here is zero. The single semi-clean read (BQ 27, mid-cycle, NM=1) is still forward-only, still below the local ref BQ norm, and still immediately followed by a BQ-11 base. Weighing the whole picture, this looks like forward-strand sequencing/quality-tail noise in a T-rich context, with at best one ambiguous supporting read. VERDICT: artifact. Given one genuinely ambiguous read among four, I do not call this 'high' confidence, but every read-level signal that can be measured at this locus points to a technical miscall, so p_real is low (0.10) with medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0129",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "Alt strand split 4 fwd / 0 rev (ref 35/31): all alt reads forward while all 31 reverse reads carry C, Fisher p only 0.124 because n=4",
+      "2 of 4 alt reads are multi-miscall error reads (NM=4 and NM=5): every mismatch is an N>T run in contiguous cycles (C>T@36+G>T@38+A>T@41+A>T@43; C>T@13+G>T@15+A>T@18+A>T@20+G>T@22)",
+      "Alt BQ median 16.5 / min 11 vs ref BQ median 42 (2/4 alt BQ<20); one alt base at cycle 50/57 (frac 0.893) with BQ 11 on a quality cliff, another immediately followed by a BQ-11 base",
+      "Mismatch spectrum of alt reads C>T=4, A>T=4, G>T=3 vs ZERO mismatches in 40 sampled ref reads; all +-15bp regional miscalls (2x G>T@57432686, 2x A>T@57432689, 2x A>T@57432691, 1x G>T@57432693) are forward-strand and confined to the same two error reads",
+      "Site is a lone C flanked by T-homopolymer runs (consensus ...TTT C TTT...); normal 0/59 (uninformative at VAF 5.7%), no dup/softclip and 4/4 distinct fragment starts"
+    ],
+    "justification": "Tumor 4/70 alt (VAF 5.7%), normal 0/59. Against: all 4 alt reads forward with all 31 reverse reads clean C; alt BQ median 16.5 vs ref 42, 2/4 below BQ20; one alt base at cycle 0.893 BQ 11; two alt reads are naked error reads - NM 4 and NM 5 with every mismatch an N>T miscall in contiguous cycles 36-43 and 13-22, against 40 ref reads with zero mismatches. The site is a lone C in T-homopolymer context; the only regional 15bp miscalls are forward-strand T's in those same reads. For it: alt MQ all 60, no dups/softclips, 4 distinct fragment starts, one mid-read BQ-27 read. That one read cannot outweigh the strand and quality-tail signatures: forward-strand miscall noise.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 31,
+      "ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.124,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_multibase_NT_miscall_run": 2,
+      "alt_mismatch_spectrum_CT_GT_AT": "4/3/4",
+      "ref_read_mismatches_sample40": 0,
+      "alt_cycle_fracs": "0.893/0.507/0.514/0.197",
+      "site_in_T_homopolymer_context": 1,
+      "regional_fwd_miscalls_57432686_89_91_93": 7,
+      "regional_reverse_miscalls_+-15bp": 0
+    }
+  }
+}

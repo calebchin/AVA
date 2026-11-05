@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr11:63241221 G>A.\n\nSTEP 1 - Ran the shared extractor. TUMOR: depth 117, ref 95, alt A 22 (VAF 0.188), other bases 0, deletions/skips 0. NORMAL: depth 67, ref 67, alt 0, other 0.\n\nSTEP 2 - Artifact signature scan on the 22 tumor alt reads: (a) strand balance: 12 forward / 10 reverse, strand-bias Fisher p = 0.814 -> no strand bias; (b) base quality: median BQ 42, min 32, zero alt bases below Q20 - the alt bases are as trustworthy as the ref bases (ref median 42); (c) mapping quality: every alt read MQ=60, MQ0 = 0, no low-MQ misalignment; (d) read-position: alt base median distance from read end 21bp, mean 24bp; 3/22 (14%) within 5bp of an end, which is within expectation for ~100-150bp reads; the per-read table shows positions spread from 3bp to 69bp from the ends, spread across 20 distinct reference start positions between 63241074 and 63241217, so the variant is not stacked at fragment ends or in one start family; (e) misalignment: NM = 1 for every alt read (median/max 1/1), i.e. exactly one mismatch - the variant itself - and zero soft-clipped reads; (f) duplication: 20/22 distinct fragment starts (91%), 2 duplicates, 0 secondary/supplementary - the alt support is not a duplicate stack.\n\nSTEP 3 - Normal comparison: 0/67 alt reads in the normal. Binomial: if this were germline heterozygous, P(0 alt in 67) = 6.8e-21; even under tumor-level VAF (0.188) in a contaminated normal, P(0 alt in 67) = 8.7e-7. The normal essentially rules out germline and rules out shared signal.\n\nSTEP 4 - Custom view (copied extractor logic into ~/VAR0171_custom.py using bam_access open_tumor/open_normal; counted ref/alt/other per position across POS-12..POS+12 in both samples, excluding duplicates/secondary/supplementary): flanking sites simply carry non-G reference bases identically in tumor and normal (shared reference context, not an error hotspot). Stray alt-A counts near the locus: 1/126 at 63241212 and 1/116 at 63241224 in the tumor, 0 in the normal - no local systematic noise burst around this site.\n\nSTEP 5 - Integration: every discriminator the template lists points toward a real somatic SNV and none points toward artifact. Alt count (22) is high enough that the absence of artifact signatures is meaningful (not just sparse-data silence). VAF 0.188 with balanced strands, full-quality bases, MQ 60, and 20 distinct fragment starts is the classic profile of a heterozygous somatic variant in a mixed tumor sample.\n\nVerdict: REAL somatic SNV, p_real = 0.93, confidence high (residual doubt only: no way to exclude a very rare unobserved artifact mode, and normal depth 67 limits negative-calls to VAF below ~4-5%).",
+  "verdict_object": {
+    "variant_id": "VAR0171",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 22/117 (VAF 0.188), normal alt 0/67 (P(0/67)=8.7e-7 under tumor-like VAF; 6.8e-21 under germline het)",
+      "alt strand balance 12 fwd / 10 rev, strand-bias Fisher p = 0.814",
+      "alt base quality median 42, min 32, zero alt bases < Q20",
+      "all 22 alt reads MQ = 60, MQ0 = 0, NM max = 1, soft-clips = 0",
+      "20/22 distinct fragment starts, 2 duplicates; only 3/22 alt reads within 5bp of a read end"
+    ],
+    "justification": "Tumor shows 22/117 A-supporting alt reads (VAF 0.188) with balanced strands (12/10, Fisher p=0.81), median BQ 42 (min 32, none <Q20), uniform MQ 60, NM exactly 1 per alt read (only the variant itself), zero soft-clips, and 20 distinct fragment starts (2 dups) with alt bases spread across read positions (median 21bp from ends). Normal has 0/67 alt reads (p=8.7e-7 under tumor-like VAF), excluding germline/shared signal. A custom +/-12bp scan found no surrounding error hotspot and no secondary noise burst. Every artifact signature is absent and alt support is ample; this is the profile of a real heterozygous somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 117,
+      "tumor_ref_count": 95,
+      "tumor_alt_count": 22,
+      "tumor_vaf": 0.188,
+      "tumor_alt_strand_fwd": 12,
+      "tumor_alt_strand_rev": 10,
+      "tumor_strand_bias_fisher_p": 0.81408,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_readend_dist_median": 21.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 20,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_other_base_count": 0,
+      "normal_primary_depth": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_p_zero_alt_if_germline_het": 6.776263578034403e-21,
+      "normal_p_zero_alt_if_VAF_like_tumor": 8.714730458069133e-07,
+      "custom_flanking_stray_alt_reads_tumor": 2,
+      "custom_flanking_stray_alt_reads_normal": 0
+    }
+  }
+}

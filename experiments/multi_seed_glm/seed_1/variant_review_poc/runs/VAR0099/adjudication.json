@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 - Baseline pileup (shared extractor). Tumor depth 81, ref 76, alt 5 (T>A), read VAF 6.2%. Normal depth 59, alt 0 (0.0%). The alt allele is completely absent from the matched normal at 59x, which rules out germline/shared signal; what remains to judge is tumor-low-VAF truth vs a technical error.\n\nSTEP 2 - Sequencing-quality of the alt reads. Alt base qualities: median 42, min 32, mean 40, none below 20 (median identical to ref-read BQ median 42). Alt mapping qualities: all 5 reads at MQ 60, MQ0=0, none <20 - identical to the ref reads (median 60). This is not a noisy-base or poorly-mapped signal.\n\nSTEP 3 - Misalignment/error-cluster check (custom feature). All 5 alt reads have NM=1, i.e. exactly one mismatch, which is the variant itself. I scanned a +/-10 bp window around chr14:25862917 in each alt read against the local per-position consensus: 0 extra mismatches in all 5, vs background ref reads also showing 0 mismatches in the window (76 reads scanned, mean 0, max 0). Zero soft-clipped alt reads. The local context is non-repetitive (read context around the site 'ACATA'; neighboring consensus ...A C [T>A] T A...). The 'A' at 25862917 in the alt reads therefore sits on otherwise perfectly aligned sequence - not a misalignment artifact and not part of a local cluster of errors/other alleles.\n\nSTEP 4 - Fragment-level check. 5 alt reads with 5 distinct leftmost reference starts (frac 1.0); one additional duplicate-marked alt read at a different start (25862875) - so ~6 independent molecules, not a duplicate stack. All 5 alt reads are proper pairs; 0 secondary/supplementary.\n\nSTEP 5 - Read-position check. End distances: 20, 1, 74, 27, 7. Only 1/5 within 5 bp of an end; 4/5 within 30 bp of an end (one read is only 1 bp from the read end with BQ 32, and one is 7 bp from an end), but the median distance is 20 and one read has the base at 74 bp from both ends. Mild end-lean, not tight end-clustering, and one near-end read is not itself disqualifying at n=5.\n\nSTEP 6 - Strand analysis (the main worry). All 5 alt reads are reverse strand (0 fwd / 5 rev) while ref reads split 33 fwd / 43 rev. I computed a Fisher exact test in the shared extractor: p = 0.07601 (two-sided) - all-reverse alt support is NOT statistically significant given the ref strand ratio (binomial P(all 5 reverse) ~= 0.565^5 ~= 0.057). The mates of the 5 alt fragments all start ~150-270 bp away (starts at 25862644, 25862369, 25862494, 25862617, 25862601) and none overlap the locus, so no independent forward-strand confirmation is available - all evidence comes from one read orientation. This is the classic incomplete-evidence pattern: it raises doubt but, by itself, is explainable by chance at alt n=5.\n\nSTEP 7 - Integration. Positive: absent in normal (0/59); alt BQ min 32 / median 42; all MQ 60; NM=1 with zero neighbor-window mismatches and no soft-clips (clean alignment, single clean substitution in a non-repetitive context); 5 distinct fragments. Negative: 5 reads only (VAF 6.2%, so a single false base would move VAF by ~2 points); complete strand skew (all reverse, mates never covering); 1 of 5 reads at 1 bp from the read end (BQ 32); 1 duplicate-marked alt read. At this alt count the absence of artifact signatures is weak positive evidence, not proof.\n\nSTEP 8 - Verdict. The read-level signal is internally clean and tumor-specific, and the one real red flag (all-reverse support) is not significant at this depth. I judge it a real (low-VAF) somatic SNV, but at only 5 alt reads with no mate-overlap confirmation and mild end-lean, I keep p_real modest (~0.62) and confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0099",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt=0/59 reads (VAF 0.0) - no germline/shared signal",
+      "alt base quality median 42, min 32, BQ<20: 0 of 5",
+      "alt mapping quality all 60, MQ0=0; NM=1 with 0 extra mismatches in +/-10bp window and 0 soft-clipped",
+      "5 alt reads from 5 distinct fragment starts (frac 1.0), all proper pairs, 1 duplicate-marked",
+      "all 5 alt reads reverse strand, Fisher exact p=0.076 (not significant vs ref 33f/43r)"
+    ],
+    "justification": "At chr14:25862917 the tumor shows 5/81 alt reads (VAF 6.2%) and the normal 0/59, so this is tumor-specific, not germline. The alt evidence is internally clean: base qualities median 42 (min 32, none <20), all 5 reads MQ 60, NM=1 on every alt read with zero extra mismatches in a +/-10 bp window and no soft-clipping, so this is not misalignment or an error cluster. Support comes from 5 distinct fragment starts (one extra duplicate-marked read), not a duplicate stack. The negatives: all 5 alt reads are reverse strand (Fisher p=0.076, not significant given 33f/43r refs) and no mate overlaps the locus, so there is no independent forward-strand confirmation; one read is 1 bp from the read end (BQ 32). At 5 reads, absence of artifact signatures is only weak positive evidence. Real somatic SNV, low-confidence.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0617,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "alt_all_reverse_strand": 1,
+      "alt_fwd_reads": 0,
+      "strand_bias_fisher_p": 0.07601,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_extra_mismatches_10bp_window_max": 0,
+      "ref_reads_extra_mismatches_10bp_window_mean": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_median_end_dist": 20.0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 1,
+      "alt_mates_overlap_locus": 0,
+      "local_context": "ref ...A-C-[T>A]-T-A...; alt-read context ACATA, non-repetitive"
+    }
+  }
+}

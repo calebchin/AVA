@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Blind read-level review of chr7:151467026 G>A (tumor depth 167, normal depth 53).\n\nSTEP 1 - Extractor run: I ran the shared extract_pileup_features.py unmodified first. Tumor: 8 alt / 159 ref reads (read VAF 0.0479), 0 other bases. Normal: 0 alt / 53 reads, VAF 0.0.\n\nSTEP 2 - Per-read table from the extractor: all 8 tumor alt reads carry strand='-' (alt_strand_fwd=0, alt_strand_rev=8, Fisher strand-bias p=0.0087), while ref reads are balanced (75 fwd / 84 rev). This is near-perfect strand exclusivity, not mild bias.\n\nSTEP 3 - Custom check (why I wrote a copy): I copied the extraction logic into Var0255_extra.py in my workdir to (a) pull every overlapping read per strand and print the raw base at the locus for each orientation, and (b) compare the alt reads' distance-from-read-end against the local background of ref reads. Notes on what I did: I fetched tumor and normal reads at the locus, classified each read forward/reverse via the reverse flag, and read SEQ as stored (reference orientation), plus computed end-distance = min(query index to alignment start, to alignment end) for every primary non-duplicate read. Two initial bugs in my draft: I complemented SEQ for reverse reads (double-complementing, since BAM SEQ is already reference-oriented) and initially used alignment-external query coordinates; I fixed both and the corrected run reproduces the extractor's per-strand counts (75/84/8). My modifications: per-read raw-base printout by orientation, and a ref-read end-distance baseline. No shared script was modified.\n\nSTEP 4 - What the custom check showed: every read spanning the locus is G on forward reads (75), G on reverse reads (84), or A on reverse reads (8) - zero A on forward reads. So the alt exists only on minus-strand-aligned reads. Mechanistically, a minus-aligned read with stored base A corresponds to a sequenced molecule carrying T at a position where that molecule's strand expects C: a C>T change on the read molecule itself - the canonical cytosine-deamination / FFPE-type damage signature, which by construction can only surface on one alignment orientation. Ref-orientation G>A on forward reads would be a different (non-damage) pattern; we see none.\n\nSTEP 5 - End-distance baseline: alt reads are 100% within 30bp of a read end (8/8, median end-distance 14, values 2,6,6,7,7,21,24,29), versus 68% of ref reads (167/167 set, median 22). The alt's positional clustering exceeds the local background, so it is not merely a positional artifact of read geometry; one alt read sits 2bp from the end.\n\nSTEP 6 - Other features weighed: base quality of alt reads is decent (median 32) but one read has BQ=11; mapping quality is fine (median 40, min 27, zero MQ0); no soft-clipping; NM median 2.5 / max 4 (mildly elevated but not decisive either way); 8 distinct fragment starts (no duplicate stack); 0 in the normal at 53x. These individually look compatible with a real low-VAF variant, and the normal's absence of the allele does favor somatic over germline.\n\nSTEP 7 - Integration: the two strongest signals - exclusive one-orientation support (p=0.0087) with the molecule-level C>T damage pattern, and end-clustering above background (100% vs 68% within 30bp) - are classic technical-damage signatures, and they cohere with a molecular mechanism that explains the exact observed orientation pattern. The pro-real features (distinct starts, decent MQ/BQ, normal negativity) are weaker and partly expected even for an artifact (low-level damage appears as scattered single fragments). Given the artifact mechanism is positively identified rather than merely unexcluded, I call this an artifact. p_real 0.15, medium confidence: 8 reads is a modest count and I cannot verify the damage hypothesis against neighboring C positions in this session, so I leave some probability mass on a genuine low-VAF somatic change.",
+  "verdict_object": {
+    "variant_id": "VAR0255",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt seen in 8/8 reverse-strand reads, 0/8 forward (Fisher SBp=0.0087) vs ref reads 75 fwd / 84 rev",
+      "all 8 alt reads within 30bp of a read end (100%, median end-dist 14) vs 68% of ref reads",
+      "minus-strand-only G>A = C>T change on the sequenced molecule (cytosine-deamination/FFPE-type damage pattern)",
+      "1 of 8 alt reads at base quality 11; another 2bp from the read end",
+      "normal: 0/53 alt reads"
+    ],
+    "justification": "All 8 alt reads (VAF 0.048, depth 167) sit on the reverse alignment strand (0 fwd/8 rev, p=0.0087) while ref reads split 75/84. A minus-aligned A at a ref-G locus is a C>T change on the sequenced molecule - the canonical cytosine-deamination/FFPE artifact, which only surfaces on one orientation. Alt reads also cluster near read ends (8/8 within 30bp, median 14) above the 68% ref background, with one BQ=11 read and one read 2bp from an end. MQ (median 40), soft-clips (0), and distinct starts (8/8) argue against misalignment or a duplicate stack, and the normal is clean (0/53), but a positively identified damage signature outweighs these; artifact, p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 167,
+      "tumor_alt_reads": 8,
+      "tumor_read_vaf": 0.0479,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 8,
+      "ref_strand_fwd": 75,
+      "ref_strand_rev": 84,
+      "strand_bias_fisher_p": 0.00869,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 27.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "ref_frac_within_30bp_of_end": 0.68,
+      "alt_end_dist_median": 14.0,
+      "ref_end_dist_median": 22.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 53,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

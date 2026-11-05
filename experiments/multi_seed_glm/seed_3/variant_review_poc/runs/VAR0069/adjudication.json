@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1: Extractor at chr7:12010615 G>A. Tumor: depth 74 (79 raw incl. non-primary), ref 72, alt 2 (VAF 0.027), 0 other. Normal: depth 89 (92 raw), ref 88, alt 1 (VAF 0.0112). Very low alt counts on both sides -- per instructions, absence of artifact signatures at n=2 cannot be positive evidence, so I hunted for positive artifact/germline signatures with a modified extractor copy.\n\nSTEP 2 (custom copy VAR0069_custom.py): I walked CIGARs read-by-read (extractor-copy change: replaced get_reference_positions with a CIGAR walk and added a +/-15bp window allele census plus per-read flanking sequence). Findings: (a) Tumor alt reads: both reverse strand, 0 forward. Read A (start 12010614, 81M, BQ 37, NM 1): the candidate base is its 2nd base from the read START -- extreme read-edge base. Read B (start 12010582, 57M, BQ 22, NM 2): base sits ~24bp from the read end (57bp read). Both alt bases are near read ends; both reads carry 1-2 extra mismatches (NM), 0 soft-clip, no duplicates, MQ 60, 2 distinct fragment starts.\n\n(b) Normal: I found 2 raw reads carrying A at this position (extractor reported 1 after excluding 1 duplicate): starts 12010588 (BQ 11, NM 2) and 12010590 (BQ 11, NM 2, is_duplicate=True). Both reverse strand, both very low base quality. Normal VAF 2/92 raw = 2.2% vs tumor 2/79 raw = 2.5% -- the tumor shows essentially NO enrichment of the allele over the normal.\n\n(c) Window census: adjacent base 12010614 also shows A noise in normal (2 reads), and 12010607 shows scattered 1C/1A among 77 T -- the region emits scattered random-error alleles in both samples; flanking sequences are homopolymer-rich (e.g. read context 'CAATTATAAAAAAAAATGGTG', 'CATTTATAAGAAAAAATGGTG'), a classic random-error/homopolymer error background.\n\nSTEP 3: Weighing. For real: alt base qualities in tumor are fine (22/37), MQ 60, no soft-clip, 2 distinct fragments. Against real: (i) n=2 reads total; (ii) the allele recurs in the NORMAL (2.2% raw, same strand restriction), and tumor/normal allele fractions are statistically indistinguishable -- a true somatic event should be enriched in tumor, so this signal is consistent with a shared low-frequency sequencing error rather than tumor presence; (iii) normal alt reads are BQ 11 with NM 2 -- poor-quality support; (iv) both tumor alt bases at read edges (2bp from one end; 24bp from the other on a 57bp read), edge position being error-prone; (v) both samples' alt reads are exclusively reverse strand; (vi) each alt read carries 1-2 additional mismatches, and the homopolymer-dense local sequence is error-prone. No single feature is dispositive, but the tumor-vs-normal parity (~2.5% vs ~2.2% with no enrichment) plus dual-read-edge placement plus 2-fragment support makes artifact/noise the parsimonious read-level conclusion.\n\nSTEP 4: Verdict artifact, p_real 0.20, confidence medium (a genuine 2.7% subclonal variant cannot be fully excluded with n=2 reads, but the read evidence lacks any tumor enrichment and shows error-like localization).",
+  "verdict_object": {
+    "variant_id": "VAR0069",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 2/74 raw 2/79 (VAF 0.027) vs normal alt 2/92 raw (2.2%): no tumor enrichment over normal",
+      "both tumor alt bases at read edges: one 2bp from read start (start=12010614, 81M), other 24bp from end of 57M read",
+      "all alt reads reverse strand in both samples (tumor 0 fwd/2 rev; both normal alt reads rev)",
+      "normal alt reads BQ 11 with NM 2, one is a duplicate (BQ11/NM2 at start 12010590)",
+      "alt reads carry 1-2 extra mismatches each (tumor NM median 1.5, max 2) in homopolymer-rich flanking context"
+    ],
+    "justification": "Tumor shows only 2/74 alt reads (VAF 0.027), and the normal shows the same A allele at a statistically indistinguishable raw rate (2/92, 2.2%; both BQ 11, one duplicate), i.e. no tumor enrichment over normal -- a real somatic SNV should be enriched. Both tumor alt bases sit at read edges (one 2bp from the read start; the other 24bp from the end of its 57bp read), all alt reads in both samples are reverse-only, each alt read carries 1-2 additional mismatches, and the homopolymer-dense local context shows scattered random-error alleles nearby (e.g. 1C/1A among 77 T at 12010607 in tumor). MQ 60 and BQ 22/37 are the only pro-real features and are insufficient at n=2 separate fragments. Read-level picture: shared low-frequency sequencing error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 74,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.027,
+      "normal_depth": 89,
+      "normal_alt_count_extraction": 1,
+      "normal_alt_count_raw_including_duplicate": 2,
+      "normal_alt_bq": 11,
+      "tumor_alt_bq_median": 29.5,
+      "tumor_alt_bq_min": 22.0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "normal_alt_strand_fwd_rev": "0/1_extraction_2_raw",
+      "normal_alt_duplicates": 1,
+      "normal_alt_nm": 2.0,
+      "normal_nearby_position_12010614_A_raw": 2,
+      "nearby_12010607_other_allele_noise": "C:1, A:1 of 77 T"
+    }
+  }
+}

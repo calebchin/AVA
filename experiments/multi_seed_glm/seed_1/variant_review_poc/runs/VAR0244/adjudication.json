@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor (extract_pileup_features.py) unmodified to get the base evidence: tumor depth 71, ref 58 / alt C 13 (VAF 0.183), normal depth 49 with 0 alt reads. Step 2 - copied the extractor to my private folder as VAR0244_extractor.py and additionally wrote VAR0244_extra.py, which re-derives the locus pileup from the tumor/normal BAMs via bam_access and computes supplementary features: (a) NM tag distributions for ref vs alt reads, (b) per-offset non-reference burden within +/-15 bp of the locus (local-consensus proxy from all reads), (c) CIGAR indel ops within +/-60 bp per read group, (d) fragment structure of alt reads (start positions, mate starts, template lengths, MQ>=30). Only change vs the shipped pipeline was to the helper import path: bam_access.py resolves its .bai relative to its own directory, so I imported the shared helper from the scripts directory rather than copying it; no shared file was modified. Extra output saved to evidence_extra.json. Step 3 - integrated evidence. Pro-real: (1) 13 alt reads on both strands (7 fwd / 6 rev, Fisher strand-bias p=0.184, no significant imbalance) even though ref reads are strand-skewed (43F/15R) - the alt reads do NOT follow that skew, arguing against a strand- or orientation-specific artifact; (2) alt base qualities median 42, min 37, none <20, indistinguishable from ref-read bases (median 42); (3) mapping quality median 60, min 40, MQ0=0, all 13 alt reads MQ>=30; (4) alt support from 13/13 distinct fragment starts, with 13 distinct mate starts and 13 distinct template lengths - 13 independent DNA fragments, not a duplicate stack or overlapping-mate inflation (0 duplicate, 0 secondary/supplementary reads); (5) no soft-clipping, and NM=1 on every alt read, i.e. the only mismatch vs reference is the candidate G>C itself; (6) my custom local-context scan found NO offset within +/-15 bp with >=10% non-reference reads (no local mismatch cluster that would indicate misalignment drive), and ZERO indel CIGAR ops in either sample within +/-60 bp, so this is not an Indel-context or homopolymer artifact; (7) the alt allele is completely absent in the matched normal (0/49, no del/other base), consistent with somatic and not germline. Step 4 - weighed the negatives. 10/13 alt bases fall within 30 bp of a read end and 2 within 5 bp; however read lengths here are short (insert 56-143 bp), the end-distance distribution is broad (min 2, median 17, max 51), which matches random positioning rather than end-clustered error, and importantly even the near-end reads have BQ 37-42 and MQ 40-60, so they are not low-quality edge calls. Normal depth 49 is modest, so 0/49 cannot exclude a VAF below ~6%; but a tumor VAF of 0.183 with 13 independent, well-mapped, high-BQ, both-strand fragments is well above that detection floor and looks like genuine mosaicism/subclonal signal, not leakage or a shared germline SNP (which would show ~18% alt in the normal too - it shows none). Tumor ref reads carry background single mismatches (NM 0 for 32, 1 for 26) typical of WGS noise, yet every alt read has exactly NM=1 and nothing more - the cleanest possible per-read signature. Step 5 - verdict: real somatic SNV. p_real 0.95, confidence high (the only residual doubt is the modest 71x/49x depth and 2 end-proximal alt reads, both with strong BQ/MQ).",
+  "verdict_object": {
+    "variant_id": "VAR0244",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt = 0/49 vs tumor alt = 13/71 (VAF 0.183)",
+      "alt on both strands 7 fwd / 6 rev, strand-bias Fisher p = 0.184",
+      "13/13 alt reads from distinct fragment starts (13 distinct mate starts, 0 duplicates)",
+      "alt BQ median 42 (min 37, none <20), alt MQ median 60 (min 40, MQ0 = 0)",
+      "NM = 1 on all 13 alt reads, softclip = 0, 0 indel ops within +/-60bp in either sample"
+    ],
+    "justification": "IGV-style read: 13/71 tumor reads (VAF 0.183) carry C on both strands (7F/6R, strand-bias p=0.184) from 13 independent fragments (13 distinct starts, mate starts and template lengths, no duplicates), with BQ median 42 (min 37, none under 20) and MQ 40-60 (MQ0=0). Every alt read has NM=1 - the variant is the only mismatch - softclips are zero, and my +/-15bp local scan shows no offset with >=10% non-ref reads and no indels within +/-60bp, ruling out a misalignment cluster. The matched normal shows 0/49 alt reads, so the signal is purely somatic. The 2 end-proximal alt reads (end_dist 5 and 2) still have BQ 37-42 and MQ 40-60, so end-effects do not explain them. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 71,
+      "tumor_alt_count": 13,
+      "tumor_vaf": 0.1831,
+      "tumor_ref_fwd_rev": "43/15",
+      "tumor_alt_fwd_rev": "7/6",
+      "strand_bias_fisher_p": 0.18378,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_median_end_dist": 17.0,
+      "alt_max_end_dist": 51.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_max": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 13,
+      "alt_distinct_mate_starts": 13,
+      "local_nonref_hotspots_within_15bp": 0,
+      "indel_ops_within_60bp": 0,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

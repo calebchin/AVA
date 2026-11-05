@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level judgement of chr4:114651204 A>T from tumor/normal pileups.\n\nSTEP 1 - Baseline counts (shared extractor). TUMOR: depth 83 (primary), ref 79, alt 4, VAF 4.8%, no other bases. NORMAL: depth 63, ref 63, alt 0. The alt exists only in the tumor at low VAF - consistent with a subclonal somatic call, but 4 reads is thin evidence, so I dug further rather than reading the low VAF as a positive sign.\n\nSTEP 2 - Strand. All 4 alt reads are forward strand (4/0) while ref reads are balanced 41F/38R. Two-sided Fisher p=0.121 (not formally significant with n=4 because of tiny-cell counts), one-sided binomial p=0.0625. So strand bias is suggestive, not decisive, but it is a strike against.\n\nSTEP 3 - Base quality. Alt base BQ = 22, 11, 22, 11 (median 16.5) versus ref bases at BQ median 42. Half the alt support sits at BQ 11, which is near the error floor. Strong strike against a real allele.\n\nSTEP 4 - Mismatch burden (my modified extractor copy). Ref reads at the locus have NM median 1, max 3 (hist: 0:5, 1:52, 2:21, 3:1). The 4 alt reads have NM 4, 7, 3, 4 - roughly 3-7x the background median and above the entire ref-read max except one read. Across the 16bp window I dumped (1-based 114651196-114651211), only 5 reads have NM>=3 and 4 of them are the alt-supporting reads: the alt support is essentially a small pile of outlier, error-laden reads.\n\nSTEP 5 - Per-read sequence context (custom view, bases printed ref-anchored). Reference context is T-rich: 196-201 TTTTTT, 202 C, 203 A, 204 A(ref), 205-208 TTTT, 209 C, 210 A, 211 T. Read 1 (starts 114651182): TTTTTTTTTTTTTCAT - 13 consecutive T, i.e. extra T at ref-C/A sites 202 and 203. Read 2 (starts 114651187), BQ at alt base 11, mq40, NM7: every one of the 16 window columns is T, including ref-C/A positions - a full multi-base error run. Read 3 (starts 114651187): TTTTTTATTTTTCAT - spurious A at 202 and T at 203. Read 4 (starts 114651192): TTTTTTCTTTTTTTAT - T at ref-A 203, 204 and ref-C 209 in read 4, all at BQ 22/11/11. Every supporting read carries a cluster of additional T miscalls in the same T-rich neighborhood, and 3 of the 4 also carry T at position 114651203 where 114651204-adjacent ref is A. This is the classic signature of homopolymer-slippage / cluster miscall T-error runs, not of an independent point allele.\n\nSTEP 6 - Read position and read shape. The alt base sits 11-21bp from a read end in all 4 reads (alt_within_30bp_of_end=4/4), and the supporting reads are short (qlen 54-58 for all four, against a mixed 53-151 read-length landscape at the locus). No per-read within 5bp of end, MQ is 60/60/40/60, no softclips, no dups, no secondary/supplementary, and 3 distinct fragments for 4 reads (two reads share start 114651187 but are distinct molecules by full read name and mate). Mapping is not broken; the problem is the base level, not alignment.\n\nSTEP 7 - Normal and integration. The normal shows zero alt at depth 63, so there is no germline signal, but that only says tumor-specific. Weighing everything: the alt evidence consists of exactly 4 reads that (i) all face forward (p_one-sided=0.0625), (ii) have BQ 11-22 when every ref base at this site is ~42, (iii) carry NM 3-7 vs a background max of 3, and (iv) show multi-base T-error clusters within a couple bases of the variant on every supporting read, near read ends of short reads. Any one of these could mislead, but here they all co-occur on the same reads and form a coherent miscall pattern. I judge this an artifact; residual probability it is real is small - I put it at 0.05 (confidence high, tempered only by the low absolute alt count).",
+  "verdict_object": {
+    "variant_id": "VAR0057",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 4/83 (VAF 4.8%), all 4 alleles forward-strand vs ref 41F/38R (one-sided p=0.0625)",
+      "alt base BQ 22/11/22/11 (median 16.5) vs ref median BQ 42; 2/4 alt reads at BQ 11",
+      "alt reads NM 3-7 (median 4) vs ref-read background NM median 1, max 3",
+      "every alt read carries clustered extra T's at neighboring ref C/A sites (202/203/209) in a T-rich 16bp window",
+      "alt base 11-21bp from read end in 4/4 short reads (qlen 54-58); normal 0/63 alt"
+    ],
+    "justification": "Tumor-only 4/83 alt (VAF 4.8%) with no alt in normal (0/63, depth 63). The supporting reads are 4 forward-strand (ref 41F/38R, one-sided p=0.0625) short reads (qlen 54-58), each carrying the T at BQ 11-22 against a ref background BQ median 42, with NM 3-7 vs a reference-read NM background of median 1/max 3. Per-read context shows clustered spurious T's at adjacent ref-C/A positions on all 4 reads (e.g. one read is T at all 16 window columns), the signature of homopolymer/cluster miscall runs in a T-rich tract, with the variant base 11-21bp from a read end in every read. Coherent miscall pattern on precisely the supporting reads -> sequencing artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0482,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "41/38",
+      "strand_binomial_one_sided_p": 0.0625,
+      "strand_fisher_two_sided_p": 0.12125,
+      "alt_baseq_mean": 16.5,
+      "alt_baseq_per_read": [22, 11, 22, 11],
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_nm_per_read": [4, 7, 3, 4],
+      "ref_nm_median": 1,
+      "ref_nm_max": 3,
+      "alt_end_dist_per_read": [21, 16, 16, 11],
+      "alt_within_30bp_of_end": 4,
+      "alt_within_5bp_of_end": 0,
+      "alt_read_lengths": [58, 54, 58, 54],
+      "alt_mapq": [60, 40, 60, 60],
+      "alt_softclip_count": 0,
+      "alt_duplicate_count": 0,
+      "alt_distinct_fragment_starts": 3,
+      "custom_per_read_16bp_window": "all 4 alt reads show clustered T miscalls at neighboring ref C/A sites (locus ref context TTTTTT-C-A-A-TTTT-C-A-T at 114651196-114651211)"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 - Ran the extractor. Tumor depth 51 with exactly 1 alt read (C>T, vaf 0.0196); normal depth 54 with 0 alt reads. Single-alt-read candidates are the hardest class: with no independent corroboration, absence of artifact signatures cannot be positive evidence.\n\nStep 2 - Extractor feature screen on the one alt read. Weak-negative signals: alt base quality 22 vs ref median 42 (a BQ22 base carries roughly 0.6 percent per-base error, so across 51x depth a single random BQ22 error is expected at a rate of the same order as the one observation); mapping quality 53 vs ref median 60; NM already 3 on a 58bp read; it is 22bp from the read end (inside the 30bp near-end band, though not within 5bp); only 1 distinct fragment start; alt seen on + strand only (1/0). Mild positives: not duplicated, not soft-clipped, not secondary/supplementary, no MQ0.\n\nStep 3 - Custom read-level decomposition (my own script VAR0163_extra.py, a copy of the extractor logic extended with: per-base NM decomposition against the pileup consensus, a mate-pair lookup, and a +/-3bp normal-pileup neighbor tally; run from my workdir). This was decisive. The alt read is a 58bp 58M read with exactly 3 mismatches versus the pileup consensus, and all three are 'T' substitutions clustered in 8bp: chr4:179201804 C>T (the candidate), 179201810 A>T, 179201811 C>T, each against a >=0.96 consensus. A genuine somatic SNV contributes exactly one such discrepancy to the read carrying it; a 3-substitution cluster in one read, in a region where every other pileup base (tumor and normal alike) is 100 percent concordant, is the signature of a damaged or erroneously sequenced molecule (or a contaminant read), not of a variant haplotype. The read also has 5 bases with BQ<20 and a minimum BQ of 11 (noise-heavy overall), and its MQ (53) is below the locus-wide 60.\n\nStep 4 - Mate check. The mate of the alt fragment (start 179202021) does not overlap the locus, so there is no second fragment-side observation; the candidate rests on one molecule and one base call. In the normal the site is uniformly C at 58/58 with zero T even in the flanking +/-3bp window.\n\nStep 5 - Integration. Real somatic SNV would require: (a) support on both strands (only + present), (b) multiple independent fragments (1 start only), (c) a clean read (3 clustered consensus discrepancies instead), (d) alt BQ at locus standard (22 vs 42 median here). Every one of those fails. The candidate molecule looks like an isolated error-bearing read; the germline alternative is excluded since the normal shows 0/54, and even that residual probability is dominated by the error-cluster explanation. Verdict: artifact, with the residual p_real kept near zero but nonzero for the small chance this is an early-clonal subpopulation whose reads happen to be error-depleted elsewhere.",
+  "verdict_object": {
+    "variant_id": "VAR0163",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "3 consensus-discrepancy 'T' substitutions clustered within 8bp on the single alt read (179201804 C>T, 179201810 A>T, 179201811 C>T; each >=0.96 consensus)",
+      "1 alt read of 51x tumor (VAF 0.0196) from 1 distinct fragment start; mate (start 179202021) does not overlap the locus",
+      "alt base quality 22 vs locus ref median 42; alt read also has 5 bases BQ<20; alt MQ 53 vs ref median 60",
+      "alt on + strand only (1/0), 22bp from the read end",
+      "normal: 0/54 alt reads, uniformly C at the site and at +/-3 flanking positions"
+    ],
+    "justification": "The candidate rests on a single 58bp read at 51x. That read is itself the evidence against the variant: its 3 mismatches versus the pileup consensus are T-substitutions clustered within 8bp (the candidate C>T at 179201804 plus A>T at 179201810 and C>T at 179201811, each against >=0.96 consensus), it has 5 bases below BQ20, alt base BQ 22 vs 42 for the 50 ref reads, MQ 53 vs 60, and it appears on + strand only, 22bp from the read end, from one fragment whose mate does not span the locus. A real SNV contributes one discrepancy, not three in 8bp. Normal is 0/54 with all-C pileup, excluding germline. This is an isolated error-bearing molecule: artifact.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0196,
+      "normal_depth": 54,
+      "normal_alt_reads": 0,
+      "alt_baseq_median": 22.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 53.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_total": 3,
+      "alt_read_length_bp": 58,
+      "extra_consensus_discrepancies_in_alt_read": 2,
+      "extra_discrepancy_span_bp": 7,
+      "alt_read_bases_bq_lt20": 5,
+      "alt_distinct_fragment_starts": 1,
+      "alt_strand_fwd_rev": "1/0",
+      "strand_bias_fisher_p": 1.0,
+      "alt_distance_from_end_bp": 22,
+      "mate_overlaps_locus": false,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_mapq0_count": 0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor unchanged (script copied nowhere needed; ran as-is via venv python) to build evidence.json for chr1:12700623 G>T. Tumor depth 54, ref 50, alt 4 (tumor VAF 7.4%), normal depth 53 with alt 0/53 (0 other-base support beyond 1 background mismatch).\n2. Alt support is thin: only 4 alt reads. STRAND: all 4 alt reads are on the FORWARD strand, 0 on reverse (ref reads split 28F/22R), Fisher SBp=0.137 -- borderline, but with only 4 reads the one-sidedness is weak evidence alone, not decisive.\n3. END PROXIMITY: all 4 alt reads sit within 30 bp of a read end (frac=1.0); one is 1 bp from the end with base quality 11 (BQ<20 count=1). End-of-read clustering is an artifact signature.\n4. MISMATCH BURDEN on alt reads: NM median 3.5, max 6.0 vs clean ref reads (MAPQ all 60). This is elevated.\n5. Per-read extraction over both files confirmed: alt MAPQ is decent (60/60/55/40, MQ0=0), alt distinct fragment starts 4/4, no duplicates/secondary/supplementary, softclip 0. So mapping itself is fine.\n6. DECISIVE per-read context (aux_check.py, my own script using bam_access): I extracted the full aligned mismatch list of each of the 4 tumor alt reads. Read 1 (span 12700570-12700624) has EXACTLY ONE mismatch: the candidate G>T itself, but at BQ 11 and 1 bp from read end. Read 2 has the site G>T at BQ 32 PLUS two more T substitutions at 12700626 (G>T, BQ 11) and 12700627 (A>T, BQ 11). Read 3 has the site at BQ 37 PLUS three more T substitutions at 12700625 (A>T, BQ 11), 12700627 (A>T, BQ 11), 12700628 (G>T, BQ 11). Read 4 has the site at BQ 32 PLUS five more T substitutions at 12700626/27/29/30/32 all at BQ 11/22. So 3 of the 4 alt reads carry a tight cluster of additional low-quality T substitutions within 10 bp -- a classic clustered-damage / misincorporation (8-oxoG-like G>T) pattern, not independent variant evidence.\n7. Normal check: 0/53 alt; the single 'other' base is a C at BQ 11 (background noise). No germline/shared signal either way, since the normal is clean -- but with this damage signature the site's tumor-only support is not trustworthy.\n8. Integration: 4-forward-strand-only reads, all within 30 bp of read end, one at the exact endpoint with BQ 11, NM up to 6, and adjacent low-BQ T substitutions in 3/4 reads -- these all point to a technical lesion (likely oxidative damage or polymerase/misbasecall error concentrated at read ends), not a real somatic SNV. Only 2 reads (the two BQ 32/37 core reads) carry clean-ish alt support on their own, which at 53-54x depth (VAF 7.4%) could not sustain a clonal call anyway.\n9. Note on modifications: I ran the shared extractor as-is for evidence.json and wrote aux_check.py in my own directory using bam_access to add per-read mismatch detail (positions, ref, base, BQ); I did not alter the shared script.\n10. Verdict: ARTIFACT. p_real lowered to account for the two BQ>30 core reads plus clean normal exclusion being the only pro-real evidence. Confidence: medium-high; the lesion signature is strong but the site count is small.",
+  "verdict_object": {
+    "variant_id": "VAR0065",
+    "verdict": "artifact",
+    "p_real": 0.10,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/4 tumor alt reads carry 2-5 extra T substitutions within 10 bp of the site, all at BQ 11-22",
+      "all 4 alt reads on forward strand, 0 reverse (ref 28F/22R), SBp=0.137",
+      "all 4 alt reads within 30 bp of a read end (frac=1.0); one 1 bp from end with BQ 11",
+      "alt NM median 3.5 max 6.0 vs ref MAPQ 60 baseline; alt MAPQ 40-60, MQ0=0"
+    ],
+    "justification": "Only 4 of 54 tumor reads carry the T (VAF 7.4%) and the normal is 0/53, so there is no germline signal. But the tumor support looks like damage, not a variant: all 4 alt reads are on the forward strand (0 reverse) and all fall within 30 bp of a read end, one exactly 1 bp from the end at BQ 11. Three of the four reads also contain a tight cluster of additional low-BQ T substitutions at positions 12700625-12700632 (BQ 11-22), the classic signature of clustered oxidative/misincorporation lesions at read ends. NM is elevated (median 3.5, max 6) consistent with misalignment/bad bases. MAPQ and fragment starts look fine, but the per-read lesion pattern outweighs that; at 4 reads an absence of further signals is not positive evidence. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0741,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 57.5,
+      "alt_mapq0_count": 0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.25,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 6.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_dup_count": 0,
+      "alt_secondary_or_supp": 0,
+      "fisher_strand_p": 0.13684
+    }
+  }
+}

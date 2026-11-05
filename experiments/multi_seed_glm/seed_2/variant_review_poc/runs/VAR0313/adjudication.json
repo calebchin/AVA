@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as-is. TUMOR chr8:66816933: depth 46, ref C = 0, alt G = 46, VAF 1.0. Strands 22 fwd / 24 rev (balanced). Alt BQ median 42, min 27, none < 20. All 46 alt reads MAPQ 60, zero MQ0. NM median 1 (max 2), soft-clip 0, 2 duplicates, 0 secondary/supplementary, 41/46 distinct fragment starts. NORMAL: depth 43, ref C = 43, alt G = 0, mean ref BQ 40.4, MQ 60.\n\nSTEP 2 -- Sanity of the record itself. The normal reads 43/43 C at MQ 60 / BQ 40.4, so the genomic reference base here really is C and 'C>G' is not a mis-annotated ref allele; and the G allele is entirely absent in a 43x normal, which rules germline/shared signal out (a germline homozygote would show G in the normal too; a heterozygote would show ~50%).\n\nSTEP 3 -- Artifact signatures, one by one (modified copy VAR0313_extractor.py + context_scan.py, which I wrote in my workdir; changes: added a +/-300bp then +/-2000bp per-position pileup of minor alleles, indel-event detection within +/-100bp, and a LOH cross-check at normal-het sites; no change to shared scripts): (a) strand bias -- none, 22/24; (b) low BQ -- none, median 42, min 27; (c) low MQ -- none, all 60; (d) end clustering -- 11/46 alt reads within 5bp of an end and 10 within 3bp because several read fragments start at 66816929-66816932 on both strands; their end-base BQs are 37/27/42/42/32/42, the bulk of reads (35/46) sit mid-read with end_dist up to 66 and median 22, and 41 distinct starts argue against one collapsed fragment; (e) misalignment burden -- NM median 1 means the variant base is essentially the only mismatch on each alt read, 0 soft-clips, and my scan +/-2000bp found NO other minor-allele site in the tumor and NO indel event within 100bp in either sample, i.e. no mismatch cluster or shifted-CIGAR phantom; (f) duplicate stack -- only 2 dups, 41/46 distinct starts; (g) normal presence -- 0/43.\n\nSTEP 4 -- The one atypical feature: VAF 1.0 (46/46, zero ref reads) in a ~46x tumor. Depth at the locus (46) matches the local depth (mean 100bp-bin depth within +/-500bp tumor 47.1 vs normal 42.2, and 62.5 vs 56.5 in the 500-2000bp ring), so there is no local deletion/amplification to explain allele loss mechanically. My LOH cross-check found only one germline-het site in +/-2000bp (chr8:66816358 G>T in normal, 5/21); the tumor keeps it het (4/31, 12.9%), so I could NOT confirm copy-neutral LOH -- but a single site is weak evidence in either direction, and purities near 100% (or loss of the wild-type allele in a clone that dominates the culture biopsy) make clonal-VAF-1.0 real SNVs a recognized pattern, whereas NO mechanism produces a technical artifact that turns 46 independent fragments on both strands, at MQ 60, BQ 42, NM 1, into the same substitution with no residual ref base anywhere.\n\nSTEP 5 -- Verdict. Every measurable artifact axis is negative; the germline comparator is 0/43; the only anomaly is the clonal VAF, which is a biological (purity/LOH) phenomenon rather than a read-level artifact signature. At 46 alt reads the absence of artifact signatures IS meaningful (unlike a 2-3 read call). Verdict REAL somatic SNV, likely clonal with loss of the wild-type allele; p_real 0.8, confidence medium because VAF=1.0 with no confirmed LOH marker in the window leaves residual uncertainty about the true somatic mechanism.",
+  "verdict_object": {
+    "variant_id": "VAR0313",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 46/46 reads, ref 0, both strands 22 fwd/24 rev",
+      "normal alt 0/43 reads at BQ med 40.4, MQ 60",
+      "all 46 alt reads MQ 60, alt BQ median 42 (min 27), 0 BQ<20",
+      "41/46 distinct fragment starts, only 2 duplicates, 0 soft-clips, NM median 1",
+      "no other tumor minor-allele site and no indel within +/-100bp in a +/-2000bp scan; local depth 47.1 vs 42.2"
+    ],
+    "justification": "Tumor: 46/46 G (VAF 1.0), zero ref reads, strands 22/24, all MAPQ 60, alt BQ median 42 min 27, NM median 1 (the variant is the only mismatch), 0 soft-clips, 2 duplicates, 41/46 distinct starts. Normal: 43/43 C, so reference C is correct and G is absent from the germline (not germline/shared). +/-2000bp scan: no neighboring mismatch cluster, no indel, no local depth change (47.1 vs 42.2), excluding misalignment or CNV. Near-end alt reads (11/46 within 5bp) still read BQ 27-42 across distinct fragments. The one oddity, clonal VAF=1.0, fits loss of the wild-type allele or near-total purity; no artifact mechanism turns 46 independent both-strand MQ-60 fragments to G with no residual C. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 46,
+      "tumor_alt_reads": 46,
+      "tumor_ref_reads": 0,
+      "tumor_vaf_from_reads": 1.0,
+      "tumor_alt_strand_fwd_rev": "22/24",
+      "tumor_alt_bq_mean_median_min": "41.0/42.0/27.0",
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_mean_median": "60.0/60.0",
+      "tumor_alt_mapq_lt20_or_mq0": 0,
+      "tumor_alt_within_5bp_of_end": 11,
+      "tumor_alt_within_30bp_of_end": 33,
+      "tumor_alt_nm_median_max": "1.0/2.0",
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_starts": 41,
+      "tumor_alt_frac_distinct_starts": 0.891,
+      "tumor_alt_duplicates": 2,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth_primary": 43,
+      "normal_alt_reads": 0,
+      "normal_ref_reads": 43,
+      "normal_ref_bq_median": 42.0,
+      "normal_ref_mapq": 60.0,
+      "neighbor_minor_allele_tumor_sites_within_2000bp": 0,
+      "neighbor_minor_allele_normal_sites_within_2000bp": 1,
+      "indel_events_within_100bp": 0,
+      "tumor_mean_depth_within_500bp_bin": 47.1,
+      "normal_mean_depth_within_500bp_bin": 42.2,
+      "tumor_mean_depth_500_2000bp": 62.5,
+      "normal_mean_depth_500_2000bp": 56.5,
+      "germline_het_site_in_window": "chr8:66816358 G>T normal 5/21 (0.238), tumor T 4/31 (0.129, kept het - no LOH confirmed)",
+      "tumor_alt_reads_end_dist_le3": 10,
+      "bq_of_end_reads_end_dist_le3": "37/27/42/42/32/42"
+    }
+  }
+}

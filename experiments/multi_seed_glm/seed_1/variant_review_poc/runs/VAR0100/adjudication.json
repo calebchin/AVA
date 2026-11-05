@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr16:4764292 A>G. TUMOR: depth 62, ref 58, alt 4 (VAF 6.45%), alt reads 4 forward / 0 reverse, Fisher strand-bias p=0.114, alt BQ median 34.5 / min 7, one alt BQ<20, alt MQ median 40 (MQ0=0), no alt within 5 bp of a read end but 4/4 within 30 bp, alt NM=1 for all, no soft-clip, no duplicates/secondary/supplementary, 4/4 distinct fragment starts. NORMAL: depth 70, ref 70, alt 0 (VAF 0.0). STEP 2 - I copied the extractor and, with pileup-based custom views (noting wide fetch() fails on the remote BAM, so all scans use per-column pileup), extended it to look at full per-read records, mates, terminal sequences, and read-end/start histograms. STEP 3 - Per-read detail: the 4 alt reads are all forward-strand flag-163 reads with reference_end == 4764299 exactly, i.e. the variant base sits 7 bp from the 3' end of every alt read. Their CIGARs are clean (86M/63M/59M/53M), NM=1, no soft-clip, MAPQ 60/40/40/40, and their mates align properly downstream (TLEN 428/395/457/522) without overlapping the site, so they are 4 distinct RF-oriented molecules from different lanes/tiles. STEP 4 - Read-end histogram at the tumor site (62 reads, one count per read): 4764299 is topped by 6 reads while every other endpoint appears 1-3 times; the normal also shows a mild pile (2 reads end at 4764299, 4 at 4764300). So the exact endpoint 4764299 defines an anomalous short-read subpopulation (tumor enders are 53-86 bp trimmed, vs 102.8 mean for the other 56 site reads). STEP 5 - Allele confinement test: among the six 4764299-enders, bases at 4764292 are A/A/G/G/G/G - 4 of 6 carry the alt - whereas the other 56 site reads are all A (60 A + 4 G totals). If a true 6.45%-VAF variant were distributed uniformly over reads, the probability that all 4 alt reads land in this 6-read subpopulation is C(6,4)/C(62,4) = 15/598190 = 2.5e-5 - incoherent for a real subclonal SNV, since fragment geometry cannot correlate with haplotype. The two normal reads that share the 4764299 endpoint both show A, so the endpoint phenomenon itself does not force a G call. STEP 6 - Strand: ref reads are balanced (29 F / 31 R), but all 4 alt reads are forward and all 31 reverse reads show A; under a true 6.45% VAF that alone has ~0.126 probability. STEP 7 - Base qualities at the site: alt reads read 42/42/7/27; read 7:1104:15088:35440 has BQ 7 exactly at the variant and read 1:1211:25735:18721 has a BQ dip 27/7/27 across 4764292-4764294 - a local quality-collapse signature in half the alt support. STEP 8 - Mismatch scan +/-10 bp against the per-column modal base: each alt read differs at exactly one column, the variant itself (consistent with NM=1), so the reads are otherwise cleanly aligned - the artifact is not misalignment-driven (no MQ0, no softclip, no local mismatch cluster), but a position/processing-level error tied to the anomalous terminal read subpopulation. STEP 9 - Synthesis: against a real call weigh the perfect confinement of alt to a shared-3'-endpoint read subpopulation (p=2.5e-5), 4/4 single-strand support, variant always 7 bp from the 3' read end, 2/4 alt reads with degraded base quality at the site, and alt MQ 40 vs ref median 60. For real weigh only 4 distinct fragments with clean NM=1 alignments and 0/70 alt in the normal (which excludes germline and any shared library-wide artifact, but a tumor-library-specific or trim-pipeline-specific error is not excluded - the tumor's 4764299-ending subpopulation is 3x enriched over the normal's). The limited-evidence caveat applies (only 4 alt reads), but the structural confinement signature is strong and positive; absence of classic artifact signatures (MQ0, duplicates, soft-clips) is not itself evidence of reality. VERDICT: artifact, p_real=0.15, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0100",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt reads terminate at the same reference coordinate 4764299 (6/62 site reads end there; other endpoints appear only 1-3 times); variant is 7 bp from the 3' end in all 4",
+      "alt confined to that subpopulation: 4/6 of the 4764299-enders carry G vs 0/56 of all other site reads (hypergeometric p=2.5e-5 under a uniform 6.45% VAF)",
+      "strand: alt 4F/0R while ref is 29F/31R; all 31 reverse reads show A (p~0.126 under real VAF)",
+      "alt base quality at the site: 42/42/7/27 - 2 of 4 alt reads show a quality dip spanning the position (27/7/27 across 4764292-4764294 in one)",
+      "normal has 0/70 alt (and its two 4764299-enders are both A)"
+    ],
+    "justification": "Tumor 4/62 alt (VAF 6.45%), normal 0/70. All four alt reads are forward-strand (ref 29F/31R), sit 7 bp from the 3' read end, and terminate at the identical reference coordinate 4764299 - an anomalous short-read endpoint cluster (6/62 site reads; other endpoints 1-3x). Four of those six endpoint reads carry G while 0/56 other reads do (hypergeometric p=2.5e-5): a real subclonal SNV cannot correlate with fragment geometry, but a position/trim error in that read subpopulation explains it. Two of four alt reads have degraded base quality at the site (BQ 7; a 27/7/27 dip). Cleanly aligned (NM=1, no MQ0/softclip/dups, 4 distinct fragments), yet the terminal confinement plus 4F/0R support makes this an artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0645,
+      "normal_depth": 70,
+      "normal_alt": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 29,
+      "ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.11359,
+      "alt_baseq_at_site": [42, 42, 7, 27],
+      "alt_baseq_lt20": 1,
+      "alt_mapq": [60, 40, 40, 40],
+      "ref_mapq_median": 60,
+      "alt_dist_to_3prime_read_end": [7, 7, 7, 7],
+      "alt_reference_end_common_coord": 4764299,
+      "site_reads_ending_at_4764299": 6,
+      "alt_reads_within_that_subpop": 4,
+      "alt_reads_outside_subpop": 0,
+      "other_site_reads": 56,
+      "hypergeom_p_all4_alt_in_endpoint_subpop": 0.0000251,
+      "alt_distinct_fragment_starts": 4,
+      "alt_NM_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_window_mismatches_pm10bp_each": 1,
+      "reverse_reads_at_site": 31,
+      "reverse_reads_with_alt": 0,
+      "normal_4764299_enders_bases": ["A", "A"],
+      "p_reverse_reads_all_ref_given_real_vaf": 0.126
+    }
+  }
+}

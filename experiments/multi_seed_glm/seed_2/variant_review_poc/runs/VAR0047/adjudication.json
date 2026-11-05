@@ -1,0 +1,68 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as instructed: tumor depth 46, ref 41, alt 5 (VAF 0.109); normal depth 51, alt 0. Per-read table shows all 5 tumor alt reads are FORWARD strand (5/0), alt BQ median 22 / min 11 (2 reads BQ<20; mean 17.6 vs ref median 42), alt MQ 40-60 (median 44, no MQ0), 0 reads within 5bp of a read end, NM median 2 max 4 (ref median 0), 0 soft-clips, 5/5 distinct fragment starts, 0 duplicates/secondary/supplementary, alt absent in normal (0/51). STEP 2 - The site's own strand skew (ref 30F/11R) makes the all-forward alt less extreme than it looks (Fisher p=0.317), so I did not judge on strand alone. STEP 3 - I wrote a modified extractor copy (VAR0047_extractor.py, noted in evidence.json) that (a) reconstructs a local consensus reference from the pooled reads and lists every per-read mismatch within +/-40bp of the site, (b) pulls per-read CIGAR/mate/template detail, (c) scans the normal for alt reads at any base quality, and (d) pileups both samples at every position 70554015-70554026. STEP 4 - Key extended findings. Local context 70554004-70554034 is CTGGCTAATTTTT GCA TTTTTAGTAGAGACA (T-homopolymer-rich): variant site = the 'A' of GCA. Against that consensus, only 1 of the 5 alt reads supports a clean single A>T; the other 4 carry a shared adjacent haplotype: 4/5 read a T at 70554017 (ref G), 2/5 a T at 70554018 (ref C, BQ 11 on one), and 1 reads a T at 70554025 (ref A, beyond the 3bp block). Four of five alt reads therefore show a TTT-in-place-of-GCA (or GCT) block, i.e. every converted base becomes T - a clustered, strand-and-fragment-shared error/misalignment signature, not an independent SNV. Ref reads are essentially clean nearby (mean other-mismatches 0.2, median 0, max 2, examples empty). STEP 5 - Neighborhood scan shows this locus is noisy: the tumor also has isolated 1-4 read T-conversions flanking the site (G>T x4 at 4017, C>T x3 at 4018, T>G at 4020, T>A at 4024, A>T x2 at 4025), all on the same all-forward low-BQ read style; even the NORMAL at 51x shows stray T calls at 4017 and 4025, so sporadic T-conversion noise is a property of the local sequence/homopolymer context rather than a tumor-specific signal. STEP 6 - Integrating an IGV-style judgement: the candidate's 5 alt reads are not a clean, independent cluster supporting a single SNV. They (i) are exclusively forward-strand, (ii) have markedly degraded base quality (mean BQ 17.6 vs ref 42; 2 reads at BQ 11), (iii) carry excess mismatches (NM median 2-4 vs ref 0) including 4/5 sharing the immediately adjacent T-at-ref-G and T-at-ref-C conversions - a 2-3bp coincident block that cannot be three independent somatic SNVs and instead indicates misaligned or damaged reads in the T-rich repeat context, (iv) coincide with scattered same-style T-conversion noise at flanking positions in BOTH samples. The features in favor of real (5 distinct fragment starts, MQ 40-60, no end-clipping, 0/51 in normal) merely show the reads are not PCR duplicates and do not rescue the adjacent-mismatch/strand/BQ signatures. Verdict: technical artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0047",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "4/5 alt reads share adjacent ref-G->T at 70554017 (2/5 also ref-C->T at 70554018): clustered TTT-vs-GCA block, not an isolated SNV",
+      "alt reads 5/5 forward strand (alt 5F/0R) with NM median 2 vs ref median 0",
+      "alt BQ mean 17.6 / median 22 / min 11 vs ref median 42 (2/5 alt reads BQ<20)",
+      "flanking scattered low-count T-conversions in tumor (G>T x4 @4017, C>T x3 @4018, T>G @4020, T>A @4024, A>T x2 @4025) and stray T in normal @4017/@4025 - locus noise",
+      "tumor alt 5 reads at VAF 0.109, all from 5 distinct starts but 4/5 carry the shared neighbor mismatches"
+    ],
+    "justification": "IGV-style read of the pileup kills this candidate. The 5 tumor T-supporting reads are all forward strand, base-quality degraded (mean 17.6, min 11 vs ref median 42), with excess mismatches (NM 2-4 vs ref median 0). Critically, only 1/5 is a clean single A>T; 4/5 share an adjacent ref-G->T at 70554017 and 2/5 a ref-C->T at 70554018, forming a TTT block replacing GCA in a T-homopolymer-rich local context - a coincident multi-base cluster that cannot plausibly be three independent somatic SNVs at VAF 0.109 and instead indicates misaligned/chemically damaged forward reads. The neighborhood pileup confirms systematic T-conversion noise: isolated 1-4-read conversions at six flanking positions in tumor, some also visible in the normal (stray T at 4017 and 4025). Absence in the normal (0/51) and distinct fragment starts show only that it is not a duplicate stack or germline call; they do not rescue the clustered-mismatch, strand and base-quality signatures. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 46,
+      "tumor_ref_count": 41,
+      "tumor_alt_count": 5,
+      "tumor_vaf_from_reads": 0.1087,
+      "alt_strand_fwd_over_rev": "5/0",
+      "ref_strand_fwd_over_rev": "30/11",
+      "strand_bias_fisher_p": 0.31721,
+      "alt_baseq_mean_median_min": "17.6/22.0/11.0",
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 44.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_mean_median_max": "2.4/2.0/4.0",
+      "ref_nm_other_mismatches_mean_median_max": "0.2/0/2",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "5/5",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 5,
+      "alt_reads_with_adjacent_T_at_refG_70554017": "4/5",
+      "alt_reads_with_adjacent_T_at_refC_70554018": "2/5",
+      "alt_reads_with_T_at_refA_70554025": "1/5",
+      "alt_reads_clean_single_SNV_only": "1/5",
+      "normal_primary_depth": 51,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "neighbor_pileup_tumor_70554015_70554026": {
+        "70554015": "T45",
+        "70554016": "T46",
+        "70554017(G)": "G42/T4",
+        "70554018(C)": "C43/T3",
+        "70554019(A)": "A41/T5",
+        "70554020(T)": "T46/G1",
+        "70554021": "T46",
+        "70554022": "T47",
+        "70554023": "T46",
+        "70554024(T)": "T45/A1",
+        "70554025(A)": "A45/T2",
+        "70554026(G)": "G46"
+      },
+      "neighbor_pileup_normal_selected": {
+        "70554017(G)": "G49/T1",
+        "70554018(C)": "C50",
+        "70554019(A)": "A51",
+        "70554025(A)": "A47/T1"
+      },
+      "local_context_70554004_70554034": "CTGGCTAATTTTTGCATTTTTAGTAGAGACA"
+    }
+  }
+}

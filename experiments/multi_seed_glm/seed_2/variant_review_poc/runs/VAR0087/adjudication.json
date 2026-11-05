@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as specified on chr3:75808337 G>A. TUMOR: depth 60, ref 53, alt 7, read-VAF 0.1167, alt BQ all 42, alt MAPQ median 25 (3/7 <20), all 7 alt reads on the reverse strand (Fisher strand-bias p=0.037), NM 4-7 on alt reads, softclips 0, 6/7 distinct fragment starts, 0 duplicates. NORMAL: depth 67, alt 1 read (VAF 0.0149), and that single read has MAPQ 0.\n\nStep 2 -- Wrote a modified extractor copy (VAR0087_extractor.py) to add: per-read qname/CIGAR/mate/qlen detail for every primary read at the site; the ref-read NM distribution (missing from the shared output); MAPQ histograms for ref vs alt; a +/-(60bp) pileup scan; and MD-tag mismatch traces. Changes vs the shared script are additive only (per-read detail, ref NM/MAPQ, MD mismatch offsets, window scan); all original fields are preserved. One early version of my window scan hard-coded ref=G at every column and produced a bogus 'whole region is non-reference' signal; I re-derived each column's reference base from MQ>=40 / NM=0 reads instead, which resolved it.\n\nStep 3 -- Ref-read baseline (tumor): 40/53 ref reads have NM=0, MAPQ median 49 (25 reads at MAPQ 60). The 7 alt reads sit in a completely different regime: NM 4-7 and MAPQ median 25 (hist 11,12,16,25,28,40,40). So the 'A'-carrying reads are systematically lower-quality alignments than the local reference reads -- not a base-calling problem (BQ is uniformly 42) but a mapping provenance problem.\n\nStep 4 -- Decisive test: traced the actual MD-tag mismatch positions of every alt read with offsets relative to the variant site. All 7 tumor alt reads carry ONE identical divergent haplotype: shared mismatches at offsets -62 (A>G), -51 (C>T), -48 (T>C), -31 (C>A), 0 (the candidate G>A), 67 (C>T), 75 (C>A), 92 (T>C), 99 (A>T); each read shows the subset its span covers, but the pattern is exact and non-random across 6 distinct fragment starts. That is the signature of reads originating from another (divergent) genomic source -- a paralog/distant homolog or diverged haplotype -- partially mis-mapped here, not of 7 independent sequencing errors at one base.\n\nStep 5 -- Cross-sample check: the normal's single ALT read (MAPQ 0, NM 4) carries the SAME haplotype (offsets -48, -31, 0, 67). The divergent-source read population therefore exists in BOTH tumor and normal, i.e. it is shared/technical, not tumor-restricted somatic signal. A real somatic SNV would show alt reads with a NM/MAPQ profile matching the local ref reads and would be absent from the normal.\n\nStep 6 -- Other checks: no soft-clipping, no duplicates, no secondary/supplementary, all 7 alt reads proper-pair; 1/7 alt reads within 5 bp of a read end and 3/7 within 30 bp -- mild end-skew (median end-dist 38) but not the driver. All-alt-reverse (0/7 forward vs ref 23 F / 30 R) reinforces one-sided misalignment. The 0.1167 tumor read-VAF overstates any real signal because it is the fraction of mis-mapped reads, not an allele fraction of this locus.\n\nStep 7 -- Integration: the candidate's entire alt support is a coherent mis-mapped divergent haplotype that also appears in the matched normal at low representation and maps at markedly lower MQ with uniformly elevated NM. Under an IGV-style review I would reject this candidate as an artifact. p_real = 0.02, confidence high; the residual 2% allows for the unlikely case that a genuine subclonal G>A is nested in these reads.",
+  "verdict_object": {
+    "variant_id": "VAR0087",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "all 7 tumor alt reads share one identical divergent haplotype (MD mismatches at offsets -62,-51,-48,-31,0,67,75,92,99 vs the locus) across 6 distinct fragment starts",
+      "the normal's 1 ALT read (1/67, MAPQ 0) carries the same haplotype (offsets -48,-31,0,67): shared, not somatic",
+      "tumor alt MAPQ median 25 (3/7 below 20) vs ref MAPQ median 49 with 25/53 reads at MAPQ 60",
+      "tumor alt NM 4-7 on all 7 alt reads vs 40/53 ref reads at NM 0",
+      "0/7 alt reads on the forward strand vs ref 23 F / 30 R (Fisher p=0.037)"
+    ],
+    "justification": "The tumor's 7 ALT reads (VAF 0.1167, BQ uniformly 42) are not evidence for a somatic G>A here: traced by MD tag, every one carries the same fixed block of extra mismatches at offsets -62,-51,-48,-31 relative to, and 67,75,92,99 past, the candidate base -- a coherent divergent haplotype from another genomic source, mis-mapped (MAPQ median 25 vs ref 49; NM 4-7 vs ref median 0; all 7 reads reverse-strand, p=0.037). The matched normal's only ALT read, at MAPQ 0, shares offsets -48,-31,0,67 of that same haplotype, so the signal is shared/germline-origin misalignment, not tumor-restricted. No soft-clips, duplicates, or secondary alignments modify this. Artifact.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_reads": 7,
+      "tumor_ref_reads": 53,
+      "tumor_read_vaf": 0.1167,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 7,
+      "tumor_ref_strand_fwd": 30,
+      "tumor_ref_strand_rev": 23,
+      "strand_bias_fisher_p": 0.03696,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 25.0,
+      "tumor_alt_mapq_min": 11.0,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_ref_mapq_median": 49.0,
+      "tumor_ref_mapq_ge60": 25,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_nm_min": 4.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_reads_nm0": 40,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_shared_haplotype_mismatch_offsets": [-62, -51, -48, -31, 0, 67, 75, 92, 99],
+      "normal_depth": 67,
+      "normal_alt_reads": 1,
+      "normal_read_vaf": 0.0149,
+      "normal_alt_read_mapq": 0,
+      "normal_alt_read_nm": 4,
+      "normal_alt_haplotype_mismatch_offsets": [-48, -31, 0, 67]
+    }
+  }
+}

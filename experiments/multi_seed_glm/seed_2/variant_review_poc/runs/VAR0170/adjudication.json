@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor verbatim; it wrote the structured pileup report to evidence.json. TUMOR: depth 76, ref 68, alt(A) 8 -> VAF 10.5%; NORMAL: depth 37, 0 alt reads. Step 2: Reviewed artifact signatures in the tumor alt reads. (a) Strand balance: alt 6 forward / 2 reverse; ref reads are 35F/33R, so the reference pileup is balanced and the alt strand split is not extreme; Fisher strand-bias p = 0.275 (n.s.). (b) Base quality of the alt base: median 42, 7 of 8 reads >= 27, one read at BQ 11 (read with ref_start 123356162); ref median BQ is also 42, so the alt base quality is normal for this locus. (c) Mapping quality: alt median 60, min 45; zero alt reads with MQ0 or MQ<20. (d) Read-position spread: alt read end-distances median 15, min 4, max 31; only 1/8 within 5 bp of a read end (that read still has BQ 37), and 7/8 within 30 bp -- a mild end-proximal skew consistent with short fragments rather than the tight single-position end clustering typical of polymerase/edge errors. (e) Alignment cleanliness: all 8 alt reads have NM = 1 exactly, soft-clip = 0, duplicates = 0, secondary/supplementary = 0; NM = 1 means the variant base is the ONLY mismatch in each alt read, so there is essentially no off-target misalignment burden. Step 3: Custom probe (my own script with the shared bam_access helper; the shared extractor was not modified) re-derived the NM/BQ pairs for the alt reads -- [(1,42)x5, (1,27), (1,11), (1,37)] -- and independently confirmed the normal sample has zero A reads at the site; a second optional probe (non-primary reads) failed on a transient remote-BAM seek error but was redundant with the extractor's dup/secondary/supplementary counts, so it is not needed. Step 4: Normal comparison. With tumor VAF ~10.5%, a germline or shared variant would be expected to show ~10% alt in the normal; 0 alt reads out of 37 gives P(0 | p=0.105) = 0.895^37 approx 0.02, i.e. the normal is unlikely if the variant were constitutive. Step 5: Molecule independence. 7 of 8 alt reads come from distinct fragment starts, so this is not a duplicate stack or a single molecular event; the one repeated start (123356157) is a forward and a reverse read, i.e. a normal mate pair. Step 6: Integration. The profile is clean across the standard artifact axes (strand, BQ, MQ, end position, NM, soft clip, duplicates, fragment starts) and the allele is absent from the matched normal at adequate depth. The count is low (8 reads, one weak BQ-11 read), so absence of artifact signatures at this count is not by itself strong positive evidence; I therefore settle on real rather than artifact, with p_real well short of certainty and medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0170",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/37 vs tumor VAF 10.5% (P(0 alt | p=0.105) ~ 0.02)",
+      "all 8 tumor alt reads have NM=1 (variant is the only mismatch) and 0 soft-clipped",
+      "alt strand split 6F/2R with Fisher strand-bias p=0.275 (no significant bias)",
+      "alt base-quality median 42 (7/8 reads >= 27) and alt MAPQ median 60, min 45, 0 reads MQ<20",
+      "7/8 alt reads from distinct fragment starts with 0 duplicates"
+    ],
+    "justification": "IGV-style read: tumor depth 76 with 8 A-supporting reads (VAF 10.5%); the alt appears on both strands (6F/2R, strand-bias Fisher p 0.275) with median base quality 42 (one weak read at BQ 11) and median MAPQ 60 (min 45, no MQ<20). All 8 alt reads carry NM=1 and zero soft-clips, so the variant base is their only mismatch -- no misalignment burden. Support comes from 7/8 distinct fragment starts with no duplicates or secondary reads, and only 1/8 alt reads sits within 5 bp of a read end. The matched normal shows 0 alt of 37 reads; at a 10.5% VAF, 0/37 is expected ~2% of the time for a shared variant. Mild end-proximal skew (7/8 within 30 bp) and the low alt count temper confidence, but the overall profile matches a real low-VAF somatic SNV rather than any artifact signature.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1053,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 2,
+      "tumor_strand_bias_fisher_p": 0.27514,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 45.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_reads_within_5bp_of_end": 1,
+      "tumor_alt_reads_within_30bp_of_end": 7,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 37,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "p_normal_0alt_if_p_equal_tumor_vaf": 0.02,
+      "custom_alt_read_nm_bq_pairs": [[1, 42], [1, 42], [1, 42], [1, 42], [1, 42], [1, 27], [1, 11], [1, 37]]
+    }
+  }
+}

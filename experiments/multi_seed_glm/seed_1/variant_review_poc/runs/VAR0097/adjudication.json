@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor. Tumor: depth 113 (primary), 105 ref G / 8 alt A / 0 other, read-VAF 0.0708. Normal: depth 59, 58 ref / 1 alt, VAF 0.0169. Naively real-leaning features: alt BQ median 42 (min 32), zero alt bases BQ<20; alt MQ median 59 (min 40), zero MQ0 or MQ<20; strand 6 fwd / 2 rev with Fisher p=0.162 (not significant); 7 of 8 alt reads from distinct fragment starts. At first glance this reads like a low-VAF somatic SNV. Step 2 - Because N_alt is only 8, I built a modified extractor copy (VAR0097_extractor.py) that records per-read qpos/readlen/reference-start-offset and computes REF-read baselines, so every alt statistic could be compared against the 105 ref reads at the same site rather than judged in isolation. What I changed: captured qpos, readlen and start_off (pos0 - reference_start) per read; added an 'extended' block with ref end_dist distribution (median 24, mean 25.98; 15.2% within 5bp, 58.1% within 30bp), ref NM histogram (102/105 NM=0; only 3 reads NM>=1), ref softclip count (0/105), ref vs alt fragment-start-offset and query-offset-along-read histograms; plus an absolute sys.path for bam_access since the copy lives in my run directory. Step 3 - End clustering, quantified against baseline. All 8 alt reads carry the variant within 21bp of the read end in query coordinates (qpos / read length 0.01-0.17; min end_dist 1, max 21, mean 9.875) and 5 of 8 within 10bp. Only 24/105 ref reads (22.9%) have the site within 21bp of read start, and only 17/105 (16.2%) within 10bp. If alt alleles landed at read positions like ref alleles, P(8/8 within 21bp) ~ 1.5e-5. The '58% of ref within 30bp of an end' baseline (a slightly end-heavy read pool) is accounted for: the alt excess persists at every tighter threshold. Step 4 - Mismatch burden. Every one of the 8 alt reads has NM 2-4 (6 reads NM=2, 2 reads NM=4), i.e. every alt read carries at least one additional mismatch beyond the variant base itself. The ref baseline at the same locus is nearly clean: 102/105 NM=0, max NM=5 on a single read. A real SNV's supporting reads should otherwise align like neighboring ref reads. Step 5 - Soft clipping. 0 of 105 ref reads are soft-clipped; 2 of 8 alt reads are (5bp and 10bp), and those two reads also have the lowest MAPQ in the alt set (52 and 40). Step 6 - Context probe (custom script) over a +/-15bp window: within the window, alt reads differ from the majority allele only at the candidate site itself, except two alt reads that share an additional G at 21636425 - the exact same flanking mismatch carried by the normal's only alt read. That positional concordance across both samples is the signature of a systematic, context-dependent base error rather than an independent somatic event. Scattered singleton mismatches at 21636430/21636431/21636434/21636443 are one-read errors, consistent with noisy error-rich subpopulation rather than a shared alternate haplotype. Step 7 - Normal sample. Exactly one alt read out of 59, and it is a poor-quality read: MQ 33 (ref median 60), NM 4 (54/58 ref reads NM=0), 5bp soft clip (0/58 ref reads soft-clipped), variant 30bp from read end. At 59x depth a true germline heterozygote would show ~28-30 alt reads; 1/59 is random-error noise. No germline/shared signal beyond noise. Step 8 - Integration. Real-leaning observations (7/8 distinct fragment starts, high BQ median 42, MQ median 59, no significant strand bias) are each explainable by a systematic position-dependent error: distinct starts do not argue against dispersed context errors, and BQ reflects instrument confidence, not correctness. Artifact-leaning observations are stronger because they are present on ALL 8 supporting reads (end clustering, NM>=2) and absent from essentially the entire 105-read ref baseline (NM excess 3/105, softclip 0/105). Weighing both sides, the evidence favors a sequencing/mapping artifact; I set p_real at 0.06 with high confidence in the artifact call.",
+  "verdict_object": {
+    "variant_id": "VAR0097",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "all 8/8 tumor alt reads have the variant within 21bp of read end (5/8 within 10bp) vs only 22.9% of 105 ref reads (P~1.5e-5)",
+      "all 8 tumor alt reads have NM 2-4 vs ref baseline 102/105 NM=0, max 5",
+      "2/8 tumor alt reads softclipped (5-10bp) vs 0/105 ref reads",
+      "normal has 1/59 alt reads, MQ=33, NM=4, softclip=5 (ref: median MQ 60, 54/58 NM=0, 0/58 softclipped)",
+      "identical flanking mismatch G at 21636425 on 2 tumor alt reads and the single normal alt read (systematic positional error)"
+    ],
+    "justification": "Eight tumor alt reads at 7.1% VAF look superficially clean (median BQ 42, median MQ 59, 6F/2R strand p=0.162, 7 distinct fragments), but every artifact signature concentrates on every alt read: all 8 carry the variant within 21bp of a read end (5/8 within 10bp) against a 22.9% ref baseline; all 8 have NM 2-4 while 102/105 ref reads are NM=0; 2/8 are softclipped (0/105 ref); 3/8 have MAPQ 40-53. The flanking G error at 21636425 recurs on tumor and normal alt reads, marking a systematic context error. The normal's lone alt read is low-grade noise (MQ 33, NM 4, 5bp clip, 1/59 depth). Misalignment/position-dependent error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 113,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.0708,
+      "alt_strand_fwd_rev": "6/2",
+      "strand_fisher_p": 0.16204,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 59.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 0.0,
+      "ref_nm0_count_of_105": 102,
+      "alt_end_dist_median": 9.5,
+      "alt_end_dist_max": 21.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "ref_end_dist_median": 24.0,
+      "ref_frac_qpos_le21": 0.229,
+      "alt_softclipped_reads": 2,
+      "ref_softclipped_reads_of_105": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 1,
+      "normal_depth": 59,
+      "normal_alt_reads": 1,
+      "normal_alt_vaf": 0.0169,
+      "normal_alt_mapq": 33,
+      "normal_alt_nm": 4,
+      "normal_alt_softclip": 5
+    }
+  }
+}

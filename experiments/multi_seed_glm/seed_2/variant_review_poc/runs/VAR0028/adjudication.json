@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr7:129657419 A>C (VAR0028) from the tumor/normal pileup extract (extract_pileup_features.py output in evidence.json) plus a custom per-read view (VAR0028_extractor.py copy -> custom_view.py, run via the shared bam_access helper; changes: I added my own fetch loop collecting per-read base, base-quality, MAPQ, NM tag, duplicate flag, mate/reference start, template length, and every mismatch position in each read relative to the site, to test whether alt-supporting reads carry co-occurring mismatches or end/local-error clustering).\n\n1. Scale of support. Tumor depth 87 primary reads with ref=82, alt=5, VAF 5.75%, nothing else (other=0). Normal: 56 reads, alt=0, VAF 0.0%. So the allele is tumor-exclusive at a ~5% subclonal fraction, not germline (a germline het would sit near 50% and appear in the normal) and not shared signal.\n\n2. Quality of the 5 alt reads. Every alt read: base-quality 42 (min=max=42; no BQ<20), MAPQ 60 (min=max=60; zero MQ0/MQ<20), zero soft-clip, no duplicate or secondary/supplementary flags. NM is exactly 1 on each — and my custom view shows that single mismatch is at offset 0, i.e. the alt base itself, so there is no accompanying misalignment on any alt read. A sequencing-error explanation would require five independent Q42 (p~6e-5 each) errors agreeing on C across five different molecules, which is not credible.\n\n3. Independence of the supporting molecules. All 5 alt reads come from distinct fragment starts (129657296/328/362/388/407) with heterogeneous mate positions and template lengths, 0 duplicates. So this is not a duplicate stack or PCR-family artifact.\n\n4. Position and strand. No alt base is within 5bp of a read end (min end distance 11bp, median 20). All 5 fall within the loose 30bp end window, but the distribution spreads across 11-30bp with no tight clustering; I do not treat the wide 30bp window as end-clustering. Strand split 1 fwd / 4 rev, Fisher p=0.399 — a 4:1 skew is unremarkable at n=5 when ref strands are 35F/47R, so no significant strand bias.\n\n5. Local error context (custom view). Among all tumor reads the only mismatches near the site are offset 0 (the 5 alt reads) and offset +6 on 2 ref-only reads (2/87, background error level, none on alt reads). The frequent offset +73 mismatch (4 tumor, 10 normal reads) is a nearby unrelated variant and appears on no alt read. Normal reads show no mismatch near the site. Local sequence context is not error-laden, and nothing clusters around the candidate.\n\n6. Weighting. The task warns that with few alt reads an absence of artifact signatures is not itself affirmative. Here, though, the affirmative evidence is positive, not just absent-artifact: five independent fragments, uniformly max-quality bases (BQ 42) on max-quality alignments (MQ 60), each read cleanly explained (NM=1 = the alt itself), zero duplicates, no strand skew (p=0.40), tumor VAF 5.75% with exactly 0/56 alt in the matched normal. The main residual risks are low-count statistical fluctuation and an artifact mode not visible in these features, so I stop short of high confidence.\n\nConclusion: REAL somatic SNV, p_real ~0.85, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0028",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/87 reads (VAF 5.75%) vs normal 0/56 (VAF 0.0%)",
+      "all 5 alt reads MQ=60 and BQ=42, zero MQ0/BQ<20",
+      "5/5 alt reads from distinct fragment starts, 0 duplicates/secondary",
+      "alt NM=1 on every read = the alt base itself, 0 softclip, no within-5bp-of-end",
+      "strand 1F/4R, Fisher p=0.399 (not significant)"
+    ],
+    "justification": "Five tumor reads support C over A at depth 87 (VAF 5.75%) and the matched normal shows 0/56. All five alt reads are max-quality (BQ 42, MAPQ 60), NM=1 with that sole mismatch being the alt base itself, no soft-clips, no duplicates or secondary alignments, each from a distinct fragment start with heterogeneous mates, so this is not a duplicate stack or misalignment. Position spreads 11-30bp from read ends with none within 5bp. Strand split 4R/1F is unremarkable at n=5 (Fisher p=0.399). My custom per-read view finds local mismatches (offset +6 on 2 ref reads; offset +73 common to both samples) never on alt reads. A Q42-five-independent-fragment error is implausible; germline would show in the normal. Real somatic, low-VAF subclonal.",
+    "key_features": {
+      "tumor_depth": 87,
+      "tumor_alt": 5,
+      "tumor_ref": 82,
+      "tumor_other": 0,
+      "tumor_vaf": 0.0575,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_is_only_alt_site": 1,
+      "alt_softclip_total": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 11.0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.39856,
+      "tumor_local_mismatch_offset_plus6_ref_only": 2,
+      "alt_reads_with_extra_nearby_mismatch": 0
+    }
+  }
+}

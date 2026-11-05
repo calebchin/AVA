@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "VAR0103 chr4:66898924 G>A. Step 1 - ran the shared extractor: TUMOR depth 52, ref 50, alt 2, VAF 0.0385; NORMAL depth 43, alt 0. Alt reads: 1 forward / 1 reverse, Fisher strand-bias p = 1.0, alt BQ median 39.5 min 37, alt MQ median 56 (52/60), end-distance 16/17bp (0 within 5bp of an end), NM median 1, softclip 0, 2/2 distinct fragment starts, no duplicates, no secondary/supplementary, both proper pairs. Normal is completely clean (0/43 alt).\n\nStep 2 - the alt count is only 2, so per the brief an absence of artifact signatures is weak positive evidence. I therefore wrote custom scripts in my workdir (deepdive.py, debug_alt_reads.py, inspect_base2.py, stray_check.py; I copied the extractor to VAR0103_extractor.py for reading). Two pysam traps surfaced: get_aligned_pairs returns (query_pos, ref_pos) tuples (I first had the order reversed, which is why my first mismatch-scan came back empty; after correcting, the reads were re-examined via MD tags) and query-length trimming gave odd qlens. Result: each of the two alt reads carries a MD tag ('68G16' and '38G17') showing exactly ONE substitution, landing precisely on the candidate position with reference base G - i.e. the alt base is the only mismatch in each read. That is why NM = 1 while the 54 ref reads at this locus have NM median 0 (mean 0.07, max 2). The alt reads are not dirtier than the ref baseline.\n\nStep 3 - fragment independence and mate corroboration: the two alt reads are from different tiles (flowcell 7 vs 1), different strands, distinct fragment starts (66898855, 66898885), not a duplicate stack. Neither mate spans the locus (read A's mate ends at 1-based 66898923, one base short; read B's mate starts ~330bp downstream), so there is no mate-overlap confirmation available - a genuine limitation.\n\nStep 4 - local error character: I scanned every position within +/-60bp for singleton 'A' calls against the majority base. In the tumor, 5 stray A's exist at offsets -75/-41/-35/-30/-15, but every one is low-quality (BQ 11/32/11/22/11, max 32); in the normal, 1 stray A at BQ 32. A scattered low-BQ single-base error rate of roughly 1 per ~50 positions among ~50 reads is consistent with ordinary per-base noise and shows no misalignment cloud centered on the candidate. The two candidate alt calls (BQ 42 and 37) sit ABOVE the maximum BQ of any stray error in the neighborhood - they look qualitatively different from local noise.\n\nStep 5 - integrate: positives: both strands, high BQ (37/42), MQ >= 52 with zero MQ0, alt base not at read end (16/17bp, qpos fractions 0.81/0.69), NM exactly 1 with no additional mismatches, no softclips, no duplicates/secondary, 2 independent fragments, zero alt in the 43x normal (excludes germline; a systematic same-rate artifact in normal is not supported either). Negatives: only 2 supporting reads at VAF 3.8%, below any comfortable threshold; no mate concordance possible (mates do not cover the locus); a G>A change is the strand-complement pattern of FFPE C>T deamination if the tumor were FFPE - can be neither confirmed nor excluded from reads; one alt read is only 56bp long with MQ 52. Given n=2, the clean picture gets limited weight and, conversely, random-error probability for two same-base high-BQ misincorporations at depth 52 is tiny but site-specific artifacts cannot be fully excluded. On balance the evidence is what one expects from a genuine low-VAF subclonal SNV, so I call it real with reduced confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0103",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 2/52 (VAF 0.0385) with normal alt 0/43",
+      "alt on both strands (1 fwd / 1 rev), strand-bias Fisher p = 1.0",
+      "alt base qualities 42 and 37 (min BQ 37) vs max BQ 32 of all stray error calls within +/-60bp",
+      "both alt reads NM = 1 with MD tags 68G16 / 38G17 showing the alt base is the only mismatch in each read",
+      "2/2 distinct fragment starts on distinct tiles, no duplicates, no softclips, 0 within 5bp of read ends"
+    ],
+    "justification": "Two tumor reads, one on each strand (Fisher p=1.0), from two distinct fragments (no dup/secondary), carry G>A with BQ 42/37 and MQ 52/60. MD tags 68G16 and 38G17 show the candidate base is the sole mismatch (NM=1) in each read; the 54 ref reads there have NM median 0, so the alt reads are not misaligned. Alt bases sit 16/17bp from read ends with no softclips. Within +/-60bp the only single-base errors are stray A's at BQ <= 32 (tumor: offsets -75/-41/-35/-30/-15 at BQ 11-32; normal: one at BQ 32), so the two high-quality alt calls are qualitatively unlike local noise. Normal has 0/43 alt, excluding germline. Limits: only 2 reads, no mate spans the locus (A's mate ends 1bp short), and G>A could mirror FFPE C>T deamination, so confidence stays low and p_real ~0.6 rather than higher.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0385,
+      "normal_depth": 43,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 52.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_bp": 16,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_alt_base_as_only_mismatch": 2,
+      "ref_read_nm_median": 0,
+      "ref_read_nm_mean": 0.07,
+      "stray_A_calls_flank_60bp_tumor_bq_max": 32,
+      "stray_A_calls_flank_60bp_normal_bq_max": 32,
+      "mates_of_alt_reads_spanning_locus": 0,
+      "alt_read_lengths": [85, 56]
+    }
+  }
+}

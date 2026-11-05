@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr7:130174400 G>A. Tumor: primary depth 94, 86 ref / 8 alt (VAF 8.5%), 0 other bases, 0 del/skip. Normal: depth 51, 51 ref / 0 alt (VAF 0).\n\nStep 2 - Strands. Alt reads are 3 forward / 5 reverse; Fisher strand-bias p = 1.0 (ref strand split 37/49 is similarly balanced). No strand bias signature, unlike typical FFPE/oxidation or end artifacts.\n\nStep 3 - Base quality. Alt base qualities: median 42, mean 40.1, min 37, max 42; zero alt reads with BQ<20. This is the same median as the ref reads (42). No low-quality base evidence even for the two end-proximal alt reads (BQ 37 and 42).\n\nStep 4 - Mapping quality. All 8 alt reads MAPQ 60 (min=median=max=60), identical to ref reads; no MAPQ 0 or <20 reads. Rules out the multi-mapping/repetitive-region artifact class.\n\nStep 5 - Read-position. Alt end distances: median 13.5, min 4, max 36. Strict near-end (<=5bp): 2/8 (fraction 0.25); <=30bp: 7/8 (0.875). I worried about end clustering, so I computed a baseline from the 88 ref-side tumor reads at the same column: fractions <=30bp = 0.568, <=15 = 0.409, <=5 = 0.182. Alt shows a mild excess (0.875 vs 0.568) but with n=8 this is weak (2/8 vs baseline 0.182 within 5bp is unremarkable), and a true end artifact would show degraded BQ at those positions - instead the end_dist=4 read carries BQ 37.\n\nStep 6 - Fragment independence. 8/8 alt reads from 8 distinct fragment start positions (130174313, 354, 363, 383, 384, 387, 388, 395), 0 duplicates, 0 secondary/supplementary, all proper pairs. Not a duplicate stack or PCR-only signal. The starts also span a ~80bp range, so the alt alleles are not all copies of one molecule.\n\nStep 7 - Misalignment check (my modified extractor additions). Alt-read NM median 1 / max 2 is fully explained by the variant base itself: ref-read NM baseline at the site is median 0 / max 2. In a +/-30bp window, extra mismatches vs the local pileup consensus (variant column excluded) are alt mean 0.125 (1 of 8 reads with any) vs ref baseline mean 0.093 (8.1% of ref reads with any) - no excess. Zero indel events and zero soft-clipped alt reads in the window; 0 other-base reads. No indel-induced or clipped-misalignment artifact.\n\nStep 8 - Normal. 0 alt reads in 51x normal depth. If this were germline/shared at tumor HET level, ~4 alt reads would be expected in 51; P(0/51 | VAF 8.5%) ~ 0.011, and any germline presence would be far more. Clean somatic separation. (Tumor and normal use different read lengths, 150bp vs 56bp mode - independent libraries.)\n\nStep 9 - Integration. Every canonical artifact signature is absent (no strand bias, excellent BQ/MQ, no indels/clipping, no excess mismatches, independent fragments with spread starts), the allele is absent in the matched normal, and 8 independent molecules support it. The only soft caveats are the low alt count (8 reads, VAF 8.5%, so absence of artifact signatures is weaker positive evidence at low count) and a mild end-proximity excess within 30bp. Given the quality profile and fragment independence, I judge this a real (subclonal/low-VAF) somatic SNV. Verdict: real, p_real 0.87, medium confidence (small alt-count floor to the confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0289",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt absent in normal: 0/51 reads (tumor VAF 8.5% would give ~4 expected if germline; P(0/51)~0.011)",
+      "no strand bias: alt 3 fwd/5 rev, Fisher p=1.0",
+      "high-quality alt bases: BQ median 42, min 37, zero BQ<20",
+      "8/8 distinct fragment starts, 0 duplicate, 0 secondary/supplementary reads",
+      "clean mapping/context: all alt MAPQ 60 (MQ0=0), NM=1 explained by variant, 0.125 extra mismatches/30bp window vs 0.093 ref baseline, 0 indels, 0 softclips"
+    ],
+    "justification": "Tumor 86 ref / 8 alt (VAF 8.5%) with the alt on 3 forward / 5 reverse reads (strand Fisher p=1.0). Alt base qualities are excellent (median 42, min 37, none <20) and all 8 alt reads map at MAPQ 60 with MQ0=0. The 8 alt reads come from 8 distinct fragment starts with no duplicates or secondary/supplementary hits, so this is not a duplicate stack. My added +/-30bp context check found no excess mismatches on alt reads (mean 0.125 vs 0.093 on ref), no indels, and no soft-clipping, and alt NM=1 is just the variant itself. The matched normal shows 0/51 alt, against ~4 expected for a germline allele. The only caveat is 7/8 alt reads within 30bp of a read end (ref baseline 0.568) and the small alt count; those end reads still carry BQ 37-42, so I read this as a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 94,
+      "tumor_ref_reads": 86,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.0851,
+      "tumor_alt_strand_fwd_rev": "3/5",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_ref_side_frac_enddist_le30": 0.568,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_extra_mismatches_30bp_mean": 0.125,
+      "tumor_ref_extra_mismatches_30bp_mean": 0.093,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_indel_events_30bp_window": 0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 51,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

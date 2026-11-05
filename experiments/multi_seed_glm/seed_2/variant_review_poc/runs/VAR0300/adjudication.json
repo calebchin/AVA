@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Blind read-level adjudication for chr11:70349167 T>A from tumor/normal pileups only.\n\nSTEP 1 - Ran the prescribed extractor. Tumor: depth 62, ref 59, alt 3 (VAF 4.84%), all 3 alt reads forward strand (0 reverse), Fisher strand-bias p=0.545, alt base quality median/min/max = 11/11/11 vs ref median BQ 42 (mean 36.1), all 3 alt reads in the BQ<20 bucket, alt MAPQ 40/48/60 (0 MQ0), alt within 5bp of end 1/3, within 30bp of end 3/3, alt NM median 2 max 4, one alt read softclipped 5bp, 3 distinct fragment starts among 3 alt reads, 0 duplicates, 0 secondary/supplementary, proper pairs. Normal: depth 34, 0 alt reads (VAF 0.0).\n\nSTEP 2 - Wrote my own deeper script (VAR0300_custom.py, using shared bam_access only) to add: modal read length, local consensus context, per-alt-read geometry (CIGAR, offset-in-read, distance to read end, mate positions), per-read mismatch lists vs consensus in a +/-50bp window, and strand/MQ of every noisy read. Merged into evidence.json under custom_features. Changes vs the shared extractor: I added read-length-normalized end distances, local consensus sequence, mate-fragment analysis and windowed per-read mismatch tallies; I did not change any extractor feature.\n\nSTEP 3 - Per-alt-read geometry. Reads are short (~53-54bp). The alt base sits at offsets 47, 32, 33 -> only 6, 21 and 22bp from the RIGHT read end (mean 15.3bp). So all 3 alt reads carry the candidate in the last ~40% of the read, one of them 6bp from the end. The extractor's near-end window is tied to typical 100-150bp reads; on these ~53bp reads, 'within 30bp of end' covers most of the read, but the offset distribution itself (47/53, 32/54, 33/54) is still tail-weighted.\n\nSTEP 4 - Base quality. All 3 alt reads have BQ exactly 11 at the candidate base; the third noisy read also shows BQ 11 there. Q11 is roughly an 8% per-base error probability, so 3 reads of BQ-11 support carry essentially no statistical weight against the 59 BQ~42 ref reads.\n\nSTEP 5 - Correlated neighborhood errors. 2 of the 3 alt reads ALSO read 'A' at offset -2 (consensus C) in the same window (BQ 11 and 27); a third read that is ref at center also reads A at -2 (BQ 11). Alt read 2 has extra mismatches at +8 and +9 (BQ 11/22, NM 4), alt read 3 has a mismatch at +9 (BQ 11) and is softclipped 3S/2S at both ends. Per-read window mismatch counts (tumor): 46 reads with 0 errors but 6/6/3 reads with 1/2/3 and 1 with 4; the normal shows almost none of this (28/5/1). The tumor-only error enrichment is concentrated at a handful of positions around the locus.\n\nSTEP 6 - Sequence context. The local consensus is ...TCTACTACC AAAAAAAAAAAAAAAAAAAAAA(22bp poly-A at offsets -31..-10) GGAAAAACA T GAAAT...: the candidate T sits 10bp downstream of a 22-bp poly-A tract with further A-runs at -7..-3 and at -1, i.e. an A-rich, low-complexity context prone to systematic A-misincorporation, and every tumor-only error at -2, center, +5, +12 is an error toward 'A' on forward-strand reads.\n\nSTEP 7 - Mates. The 3 alt fragments' mates (offsets +318, +290, +476) do not cover the locus, so no mate confirmation exists; mates are all reverse-strand far away, consistent with proper pairing.\n\nSTEP 8 - Points for a real variant: alt reads have good MAPQ (40-60, no MQ0), 3 distinct fragment starts, no duplicates, no secondary/supplementary, and 0/34 alt reads in the normal (which excludes germline heterozygosity: expected ~17 alt reads there). But 0/34 only excludes germline, not a sequencing error, and with only 3 alt reads the absence of stronger artifact signatures would not be positive evidence anyway (per the task's own caution). Here artifact signatures are plainly PRESENT, not absent.\n\nSTEP 9 - Integration. Converging, independent artifact signatures: (a) alt BQ 11 on all 3 reads; (b) 3/3 alt reads forward strand with the ref well represented on both strands; (c) 3/3 alt reads with the base in the last ~40% of a ~53bp read, one 6bp from the end; (d) correlated toward-A misincorporations at -2, +8, +9 in the same reads; (e) A-rich context 10bp downstream of a 22bp poly-A tract; (f) VAF 4.8% from only 3 fragments, far below any clonal heterozygote level at this depth; (g) no mate corroboration. The only real-variant-leaning features (good MAPQ, distinct fragments, 0 alt in normal) are explainable for a mapping-successful systematic error and are weak positive evidence at n=3. I judge this a technical artifact (strand-specific, low-BQ, tail-localized, poly-A-context sequencing error). p_real 0.08, verdict confidence medium because supporting-alt count is only 3 and the normal depth (34x) is modest.",
+  "verdict_object": {
+    "variant_id": "VAR0300",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt BQ = 11 on all 3 alt reads vs ref median BQ 42",
+      "3/3 alt reads on forward strand, 0 on reverse (ref 38F/21R)",
+      "alt base only 6/21/22bp from read end on ~53bp reads",
+      "2/3 alt reads also misread A at the C 2bp before the variant (BQ 11/27)",
+      "variant T sits 10bp downstream of a 22bp poly-A tract; VAF 3/62 = 4.8%"
+    ],
+    "justification": "Tumor 3/62 reads support T>A (VAF 4.8%), normal 0/34. All 3 alt reads are forward-strand with the candidate just 6, 21 and 22bp from the right end of ~53bp reads, and each has base quality exactly 11 (ref median 42) - Q11 errors carry almost no weight. The error is not isolated: 2 of the 3 alt reads also read A at the consensus C at offset -2 (BQ 11/27), with extra low-BQ mismatches at +8/+9 and one 3S/2S softclip, and the locus sits in an A-rich context 10bp from a 22bp poly-A tract - every tumor-only error cluster here is a misread toward A on forward strands. Good MAPQ (40-60), 3 distinct fragment starts and 0 duplicates do not rescue it, and 0/34 in the normal only excludes germline. Classic strand-biased, low-BQ, read-tail systematic error in a low-complexity region, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0484,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.54469,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 3,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 48.0,
+      "alt_mapq0": 0,
+      "alt_end_distances_bp": "6/21/22",
+      "modal_read_len_bp": 53,
+      "alt_nm_median_max": "2/4",
+      "alt_softclipped_reads": 1,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_reads_with_neighbor_mismatches": 2,
+      "polyA_tract_len_bp": 22,
+      "polyA_tract_offset_from_variant_bp": -31
+    }
+  }
+}

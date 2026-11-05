@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Task: blind read-level adjudication of chr22:31051727 A>G in matched tumor/normal WGS. Steps: (1) Ran the shared extractor exactly as specified into evidence.json. TUMOR: depth 53, ref 52, alt 1 (VAF 0.0189); alt on forward strand only, ref reads 18F/34R; alt BQ median 37, MQ 60; end_dist 0, within 5bp of end = 1/1; NM median 1; softclip 0; distinct alt fragment starts = 1; no dup/sec/supp. NORMAL: depth 36, alt 0. (2) The single alt read is so few that I opened the alignments directly with a custom pysam pass (bam_access open_tumor/open_normal) to characterize it: qname K00139:315:HKKFGBBXX:5:2210:7800:9913, cigar 85M, query length 85, the alt base sits at query index 84, i.e. it is the very LAST base of the read (distance from read end = 0). Its flanking read bases read GCTGAGGC then end; the reference A at this locus is confirmed by all other 52 tumor reads and 36 normal reads. (3) Context check across all tumor covering reads: 6/53 reads have the site within 4bp of their read end and all 6 of those read REF correctly with healthy BQ, so terminal-base calls at this locus are not generally failing, but a terminal-base miscall on one read is also the expected shape of an error here. (4) Weighing: the only strengths are decent nominal BQ (37) and MQ (60). Against reality: 1 supporting read of 53 (VAF 1.9%); the alt base is at the extreme terminal position of the read; support from a single distinct fragment start (no duplication-independent corroboration); single strand only (forward, versus 34 reverse ref reads, Fisher p=0.36 underpowered); NM=1 means this variant base is the only mismatch in that read - consistent with a one-off terminal sequencing error rather than a misaligned or contaminated read. Normal has zero alt reads in 36x, but at a claimed 1.9% VAF absence from 36 normal reads carries little information either way. Per the task's own guidance, non-artifact-looking single-read support is not positive evidence of reality. (5) Verdict: artifact - a single terminal-base, single-fragment, single-strand read cannot carry a somatic call; the nominal high BQ/MQ do not rescue the position. p_real 0.10, medium confidence (a lone read leaves residual uncertainty, but the read-end placement makes an error the strongly favored explanation).",
+  "verdict_object": {
+    "variant_id": "VAR0209",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor_alt_count=1 of 53 (VAF 0.0189)",
+      "alt base is terminal last base of 85M read (end_dist=0, within_5bp=1/1)",
+      "alt from 1 distinct fragment start (frac_distinct_starts=1.0)",
+      "alt strand fwd/rev = 1/0",
+      "normal alt = 0 of 36, but only 36x depth"
+    ],
+    "justification": "Single alt read out of 53 tumor reads (VAF 1.9%), and that read is degenerate support: the G is the very last base of an 85M read (query index 84, distance from read end 0), supported by exactly one distinct fragment start and one strand (forward; the other 6 end-adjacent tumor reads all read A correctly). NM=1 means the variant base is the read's only mismatch - the shape of a one-off terminal sequencing error, not misalignment. Nominal BQ 37 / MQ 60 are clean but prove little on a terminal base. Normal shows 0/36 alt reads, though 36x cannot meaningfully exclude a 2% VAF. A single terminal-base read cannot carry a somatic call: artifact.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0189,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_end_dist": 0.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end": 1.0,
+      "tumor_alt_withinh_30bp_of_end": 1,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_ref_strand_fwd": 18,
+      "tumor_ref_strand_rev": 34,
+      "strand_bias_fisher_p": 0.35849,
+      "tumor_reads_within_4bp_of_end_all_ref": 6,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

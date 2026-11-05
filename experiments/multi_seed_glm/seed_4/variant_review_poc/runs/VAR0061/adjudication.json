@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed and saved evidence.json. Tumor: primary depth 79, ref 74, alt 5 (VAF 0.063); normal: depth 65, alt 0. Step 2: Copied the extractor to VAR0061_extractor.py and wrote extra_check.py to add window-level features the base report lacks: per-read secondary mismatch counts within +/-30bp of the locus (using the consensus-majority base of each window position as the proxy reference), neighboring-position disagreement scan within +/-15bp, and per-alt-read BQ plus secondary-mismatch detail. Step 3: Weighed artifact signatures. (a) Random base error: all 5 alt reads carry C at Q37-42 (median 42, min 37, none <20), and across 79 reads at ~1e-4 per-base error the expectation under a pure-error model is ~0.008 mis-calls; observing 5 independent ones is vastly unlikely, so polymerase error does not explain it. (b) Fragment independence: alt_distinct_fragment_starts = 5/5 (frac 1.0), only 1 flagged duplicate, 0 secondary/supplementary, all proper pairs -> not a duplicate/orphan stack. (c) Mapping: all alt reads MAPQ 60 (median 60, MQ0=0, none <20), softclip 0 on all, matching ref reads exactly. (d) Misalignment: alt reads have NM 1-2, and my custom +/-30bp window check shows secondary mismatches 0,1,0,0,0 across the 5 alt reads vs median 0 (mean 0.056) for ref reads, with no neighbor position within +/-15bp carrying >=3 disagreeing reads besides the locus itself -> alt reads look like otherwise-clean reads carrying exactly one (the variant) mismatch, not part of an aligned-error hotspot. (e) Position in read: 0/5 within 5bp of an end (mean end distance 30.4, min 8, max 63); 2/5 within 30bp of an end is mild, not end-clustered. (f) Strand: 4 forward / 1 reverse alt vs 36/38 ref; Fisher p = 0.359 -> no significant strand bias. Step 4: Weighed germline/shared signal: normal is 65/65 ref with 0 alt reads and no other-base or indel reads at the locus; a heterozygote would show ~32 alt reads at this depth, so germline and shared artifact are effectively excluded. Step 5: Integration. Every checkable artifact signature is absent and the quantitative error-rate argument rules out a coincidental 5-fold base error; the only tempering factors are the very low alt count (5) itself, one flagged duplicate read, one read 8bp from an end with NM 2, and the 4:1 forward-strand skew - none individually or jointly compelling against the above. Per the prompt's caution, I do not treat zero observed artifact signatures as strong positive proof at n=5, so I set confidence medium rather than high. Final: real somatic SNV, p_real 0.85.",
+  "verdict_object": {
+    "variant_id": "VAR0061",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/79 (VAF 0.063) vs normal alt 0/65",
+      "all 5 alt reads MAPQ 60 with BQ median 42, min 37 (<20 count = 0), vs ~0.008 expected random-error reads at this depth",
+      "alt distinct fragment starts 5/5, duplicate flags 1, secondary/supplementary 0",
+      "strand split 4 fwd/1 rev, Fisher p = 0.359 vs ref 36/38",
+      "custom +/-30bp window: alt-read secondary mismatches 0,1,0,0,0 vs ref median 0; no neighbor position within +/-15bp with >=3 disagreeing reads"
+    ],
+    "justification": "5 alt/C reads in tumor (79 depth) against 0/65 in normal. Every artifact signature is absent: alt BQ median 42 min 37 (vs ~0.008 reads expected from per-base error), all MAPQ 60, MQ0 zero, softclip zero, NM 1-2, and my custom +/-30bp window shows alt reads carry only the variant mismatch (0,1,0,0,0 secondary mismatches, matching ref-read background) with no misaligned neighbor hotspot within 15bp. 5/5 distinct fragment starts, one duplicate flag, no secondary/supplementary. Strand 4/1, Fisher p 0.36. Not end-clustered (0/5 within 5bp). Normal 0/65 excludes germline. Low alt count tempers certainty but error-rate and fragment independence argue real.",
+    "key_features": {
+      "tumor.primary_depth": 79,
+      "tumor.alt_count": 5,
+      "tumor.vaf_from_reads": 0.0633,
+      "tumor.alt_baseq_median": 42.0,
+      "tumor.alt_baseq_min": 37.0,
+      "tumor.alt_baseq_lt20": 0,
+      "tumor.alt_mapq_median": 60.0,
+      "tumor.alt_mapq0_count": 0,
+      "tumor.alt_strand_fwd": 4,
+      "tumor.alt_strand_rev": 1,
+      "tumor.strand_bias_fisher_p": 0.35887,
+      "tumor.alt_within_5bp_of_end": 0,
+      "tumor.alt_mean_end_dist": 30.4,
+      "tumor.alt_nm_median": 1.0,
+      "tumor.alt_nm_max": 2.0,
+      "tumor.alt_softclip_mean": 0.0,
+      "tumor.alt_distinct_fragment_starts_frac": 1.0,
+      "tumor.alt_duplicate_reads": 1,
+      "tumor.alt_secondary_or_supp_reads": 0,
+      "normal.primary_depth": 65,
+      "normal.alt_count": 0,
+      "normal.vaf_from_reads": 0.0,
+      "custom.tumor_alt_reads_window_secondary_mismatches": [0, 1, 0, 0, 0],
+      "custom.tumor_ref_reads_window_mm_median": 0.0,
+      "custom.tumor_ref_reads_window_mm_mean": 0.0556,
+      "custom.tumor_neighbor_disagreement_positions_within_15bp": 0,
+      "custom.expected_random_alt_reads_at_depth79_q37plus": 0.008
+    }
+  }
+}

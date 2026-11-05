@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr7:57956027 A>G. TUMOR depth=139, ref=135, alt=4 (read-VAF 2.9%); NORMAL depth=48, ref=47, alt=1 (read-VAF 2.1%).\n\nStep 2: Modified my own copy (VAR0311_extractor.py; changes vs the shared script: (a) pointed imports at the shared scripts dir, (b) added extra_views(): ref-read NM baseline, mate-pair corroboration of each alt-supporting read, and a +/-120bp flanking-window mismatch-context scan with consensus/minor counts, (c) merged these under VAR0311_extra_tumor/normal in evidence.json). Re-ran it to produce the evidence record.\n\nStep 3: Counted the per-read tumor alt table. 4 alt reads: (+,BQ37,MQ49,end_dist 0,NM1), (+,BQ37,MQ50,end_dist 13,NM2), (-,BQ42,MQ40,end_dist 8,NM2), (+,BQ11,MQ18,end_dist 17,NM1,15bp softclip). Positives: 4/4 distinct fragment starts (starts 57955917/60/77/009), 0 duplicates, 0 secondary/supplementary, 0 MQ0, both strands represented (3F/1R, Fisher strand p=0.62), BQ median 37.\n\nStep 4: Weighed artifact signatures. All 4 tumor alt reads lie within 30bp of a read end (frac=1.00; mean end distance 9.5bp) and one sits at end_dist=0, i.e. the variant base is literally the terminal base of a read. One alt read is clearly poor: BQ11, MQ18 (vs tumor alt MQ median 44.5 and alt read MQ mean 39.25 vs ref MQ median 60), plus a 15bp soft clip. Match mismatch: alt reads NM median 1.5 / max 2 and NM>=1 in 4/4, whereas the 135 ref reads at the same site have NM mean 0.126, median 0, max 4, and only 2.2% with NM>=2; the single normal alt read likewise has NM=2 while 47 normal ref reads have NM mean 0.021. My flanking-window scan shows the region's own per-base minor-allele rate is ordinary background (~83 minor bases over ~523 columns at ~140x, ~0.1%), with no misalignment hotspot, so the alt reads' elevated NM is a property of the alt reads themselves.\n\nStep 5: Normal comparison. The alt is not tumor-exclusive: 1/48 reads in the matched normal carry G (BQ42, MQ40) at end_dist=5 (within 5bp of the read end) with NM=2. Tumor VAF 2.9% vs normal 2.1% shows no tumor enrichment; the allele level is ~2-3% in both tissues, consistent with shared sequencing error or very low-level shared noise rather than a tumor-restricted event. The normal alt read's end proximity and NM=2 are consistent with an isolated base error.\n\nStep 6: Mate-pair check: no tumour alt read's mate overlaps the site, so no corroboration or contradiction is available from the mates.\n\nStep 7: Integration. The only points for 'real' are 4 distinct fragment starts, absence of duplicates, both strands at Fisher p=0.62, and decent BQ/MQ on 3 of 4 alt reads. Against it: very low alt count (4) in which every read is end-proximal (1/4 within 0-5bp of an end, 4/4 within 30bp), 1 read with BQ11/MQ18/15bp-softclip, NM>=1 on all 4 alt reads against an essentially error-free ref background, and the same base appearing as a single end-proximal, NM=2 read in the normal at a similar allele fraction with no tumor enrichment. At this tiny alt count, absence of gross artifact signatures would not be positive evidence anyway; here several mild artifact signatures are present simultaneously. I adjudicate ARTIFACT, with residual uncertainty expressed via p_real.",
+  "verdict_object": {
+    "variant_id": "VAR0311",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=4/139 (VAF 2.88%) vs normal alt=1/48 (VAF 2.08%): allele present in the normal, no tumor enrichment",
+      "4/4 tumor alt reads within 30bp of a read end (mean end distance 9.5bp) and 1 read at end_dist=0",
+      "tumor alt NM median 1.5 (all NM>=1) vs 135 ref reads NM mean 0.126 / median 0 (only 2.2% NM>=2)",
+      "1 tumor alt read with BQ11, MQ18 and 15bp softclip (alt MQ median 44.5)",
+      "mitigating positives: 4/4 distinct fragment starts, 0 duplicates, both strands Fisher strand p=0.62"
+    ],
+    "justification": "Tumor shows only 4 alt reads of 139 (VAF 2.9%) and the normal 1 of 48 (2.1%), so the allele is not tumor-enriched. The 4 tumor alt reads all sit within 30bp of a read end (one at end_dist=0), one has BQ11/MQ18 with a 15bp softclip, and every alt read has NM>=1 versus an error-free ref background (NM mean 0.126, 2.2% NM>=2); the normal's single alt read is likewise end-dist=5 with NM=2. Both strands are represented and fragments are distinct, which prevents a confident 'artifact' call, but end clustering plus mismatch burden plus a normal read at matching low fraction reads like recurrent base error, not a somatic event.",
+    "key_features": {
+      "tumor_depth": 139,
+      "tumor_alt_count": 4,
+      "tumor_read_vaf": 0.0288,
+      "normal_depth": 48,
+      "normal_alt_count": 1,
+      "normal_read_vaf": 0.0208,
+      "tumor_alt_strand_fwd_rev": [3, 1],
+      "tumor_strand_bias_fisher_p": 0.6205,
+      "tumor_alt_baseq_median_min": [37.0, 11.0],
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 44.5,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_reads_within_5bp_of_end": 1,
+      "tumor_alt_reads_within_30bp_of_end": 4,
+      "tumor_alt_end_dist_mean_bp": 9.5,
+      "tumor_alt_nm_median_max": [1.5, 2.0],
+      "tumor_ref_nm_mean_median": [0.126, 0.0],
+      "tumor_ref_nm_ge2_frac": 0.022,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_max_softclip_bp": 15,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_mate_spanning_site": 0,
+      "normal_alt_end_dist_bp": 5,
+      "normal_alt_nm": 2,
+      "normal_alt_baseq": 42,
+      "normal_alt_mapq": 40,
+      "flanking_window_minor_alleles_tumor": 83,
+      "flanking_window_alt_base_minor_occurrences_tumor": 21,
+      "flanking_window_minor_alleles_normal": 48
+    }
+  }
+}

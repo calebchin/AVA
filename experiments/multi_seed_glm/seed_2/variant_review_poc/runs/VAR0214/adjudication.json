@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified; saved output to evidence.json. Tumor: depth 134, ref 127, alt 6 (VAF 4.5%), 1 other-base read; normal: 0 alt of 47. Step 2: Artifact signatures from the standard report. (a) Complete strand bias: all 6 alt reads on the forward strand, 0 reverse, Fisher p = 0.0073, while ref reads split 54f/73r. (b) Alt base quality is very low: median 11, min 11, max 22, 5 of 6 below Q20, versus ref BQ median 42 -- the sequencer itself says the base call is unreliable. (c) 5 of 6 alt reads are within 30 bp of a read end (frac 0.833, median end-dist 21.5, min 7), though none within 5 bp. (d) Alt NM median 3.5, max 5 -- elevated mismatch burden. (e) No reverse-strand mate support at all. Step 3: I copied the extractor approach into a private probe (VAR0214_probe.py, shared bam_access only) and added features: exact cycle position of the alt base, the full per-read mismatch position list from the MD-style query-vs-reference comparison, fragment orientation, and the identity of the 'other' base. Findings: the alt T sits at read-start cycles 7-37 in all 6 reads (all read-1 of RF-orientation pairs); in every one of the 6 reads the alt position lies INSIDE a tight block of adjacent mismatches (35,37 / 28,29,30,32 / 22,24,33,52 / 20,21,23 / 13,14,15,19,23 / 7). A real SNV shows one isolated mismatch; a contiguous 3-5 bp mismatch block containing the candidate base is the signature of local misalignment (indels/repeat or adapter-adjacent sequence) that misprojects as point substitutions. The same low-BQ (11) failure class also produced the 1 'other'-base read. Step 4: Countervailing points -- MQ59-60 (no MQ0), 6 distinct fragment starts (no duplicate stack), no soft-clipping, no dups/secondary/supplementary, normal 0/47. Those rule out the duplicate-stack and mapping-quality-only failure modes but do not address the observed error pattern, and at 6 alt reads their absence of other artifacts is not positive evidence. Step 5: Integration. Four independent artifact signatures converge (strand bias, Q11 base calls, mismatch blocks at the alt site in 100% of alt reads, end/start clustering plus RF-only fragments); nothing supports a true SNV beyond 'normal is zero', which at 47x only excludes germline, and a genuine 4.5% clonal-ish variant would normally show some reverse-strand support and isolated mismatches. Verdict: technical artifact (local misalignment / clustering of position-specific errors near read start), p_real low, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0214",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 6/134 (VAF 4.5%), all 6 forward-strand, 0 reverse; Fisher strand-bias p=0.0073",
+      "alt base quality median 11 (5/6 reads <Q20) vs ref median 42",
+      "alt position sits inside a block of adjacent mismatches in all 6/6 alt reads (e.g. 13,14,15,19,23; 28,29,30,32) -- local misalignment signature",
+      "alt base confined to read-start cycles 7-37, 5/6 within 30bp of read end, all RF-fragment read-1s",
+      "alt NM median 3.5 / max 5; normal has 0/47 alt"
+    ],
+    "justification": "Six of 134 tumor reads support A>T (VAF 4.5%); none in the normal (0/47). Every artifact signature present: perfect strand bias (6 fwd/0 rev, p=0.0073), alt BQ median 11 vs ref 42 (5/6 below Q20), 5/6 alt reads within 30bp of a read end at cycles 7-37, all RF read-1 fragments, NM median 3.5. My probe shows the T falls inside contiguous mismatch blocks (2-5 adjacent mismatches) in all six reads -- misalignment error clusters, not isolated substitutions; the sole 'other'-base read is likewise BQ 11. Clean MQ60 and 6 distinct fragments only rule out a duplicate stack. IGV read: strand-biased, low-quality, multi-mismatch read-start error pileup. Artifact; tiny residual doubt only from low alt count.",
+    "key_features": {
+      "tumor_depth": 134,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0451,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.0073,
+      "alt_baseq_median": 11,
+      "alt_baseq_min": 11,
+      "alt_baseq_max": 22,
+      "alt_baseq_lt20_count": 5,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_frac_near_end_30": 0.833,
+      "alt_cycle_positions_read_start": [7, 15, 21, 22, 30, 37],
+      "alt_reads_with_alt_in_adjacent_mismatch_block": 6,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 5,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_rf_fragment_read1_count": 6,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

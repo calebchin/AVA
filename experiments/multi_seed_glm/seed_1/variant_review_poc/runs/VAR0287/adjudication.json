@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor on chr4:46701463 C>T. Tumor: depth 58, ref 54, alt C>T 4 reads (VAF 6.9%). Normal: depth 69, alt 0 (VAF 0%). STEP 2: Custom copy (my modifications, noted below). First pass of my own copy flagged 6 tumor T-reads and 1 normal T-read; second pass proved these were FALSE alt calls from my own script's query-index shift across reads containing a 2bp insertion (cigars 59M2I85M, 30M2I117M in tumor; 42M2I105M in normal). CIGAR-walk verification showed all three actually carry C at the locus (NM=2 each, and NM would be ~50 if truly mismatched). The shared extractor's 4/58 and 0/69 are therefore the correct counts; I fixed my copy to call bases via cigar walk and to exclude indel-bearing reads from the consensus. STEP 3: Judged the 4 real alt reads individually. Strand: 2 forward (starts 46701416, 46701430; mates 46701577, 46701666) and 2 reverse (starts 46701357, 46701368; mates 46701100, 46701171) -> balanced (Fisher p=1.0), 4 distinct fragment starts, no duplicates/secondary/supplementary, all proper pairs. Quality: base quality 42 for all 4 alt bases (ref median 42, ref min 27); mapping quality 60 for all 4 (MQ0=0, none <20). Position: distance to nearest read end 24/55/46/32 bp; 0 of 4 within 5bp of an end, one within 30bp. Misalignment: alt reads are 130M/150M/133M/134M (no soft clips, no indels); consensus-based mismatch offsets per alt read are only [0, -96, -83], [0, -83], [0], [0] i.e. the only local mismatch is the alt base itself; the remaining mismatches sit >80bp away (incidental, and -83 recurs in ref reads too), so no mismatch/soft-clip clustering at or near the locus. STEP 4: Sequence context from read consensus is T(-1)-C(0)-T(+1) with G at +2 -> C>T in a 'TCT' context, NOT a CpG, so no cytosine-deamination (FFPE/aged-DNA) motif; deamination artifacts would also be strand-restricted, contrary to the 2/2 split. STEP 5: Normal: 0 of 69 reads carry T at this locus (95% upper bound ~4%), 68 C and 13 not spanning the base; no del/skip at the site; not germline. STEP 6: Integration. All artifact signatures (strand bias, low BQ/MQ, end clustering, duplicate stacks, mismatch/softclip burden, CpG deamination motif, normal presence) are absent or contradicted. The only weakness is the absolute alt count (4 reads, VAF 6.9%): at this count the absence of artifact signatures is weak positive evidence by itself, but strand balance, 4 distinct fragments, BQ42/MQ60, no end clustering, and 0/69 in the normal jointly carry real weight. Verdict: real somatic SNV, p_real 0.78, medium confidence (small alt count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0287",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support 4/58 reads (VAF 6.9%), split 2 forward / 2 reverse (strand-bias Fisher p=1.0)",
+      "normal alt support 0/69 reads (VAF 0.0%)",
+      "all 4 alt reads at base quality 42 and mapping quality 60 (MQ0=0, none<20)",
+      "alt reads from 4 distinct fragment starts, 0 duplicates/secondary/supplementary, 0 soft clips",
+      "alt bases 24-55bp from read ends; 0 of 4 within 5bp of an end"
+    ],
+    "justification": "Tumor pileup: 4/58 alt (VAF 6.9%), balanced 2 fwd / 2 rev (Fisher p=1.0). All 4 alt reads show BQ 42, MQ 60, no MQ0, alt base 24-55bp from read ends (none within 5bp), 0 soft clips, and consensus-derived mismatches only at offsets 0/-83/-96 (no local misalignment clustering). 4 distinct fragment starts, 0 duplicates; pairs proper with mates on both sides. Context is TCT, so this C>T is not a CpG deamination motif. Normal shows 0/69 alt reads. No artifact signature is present; the only caveat is the small alt count, which caps confidence rather than overturning the call.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.069,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_min_end_dist": 24,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_nm_max": 3,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 69,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "context_trinucleotide": "T-T-C-T-G (counts at -2,-1,0,+1,+2; not CpG)",
+      "alt_read_mismatch_offsets": "[0,-96,-83] / [0,-83] / [0] / [0]"
+    }
+  }
+}

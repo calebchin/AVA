@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr1:175397471 T>A. Tumor primary depth 80 with 9 alt (A) reads, 71 ref, 0 other bases; VAF from reads = 0.1125. Normal depth 62 with 60 ref, 0 alt.\nStep 2: copied the extractor to VAR0122_extractor.py in my workdir and added an 'other_read_table' dump per sample (records base, BQ, MAPQ, strand, end_dist, NM for reads whose base is neither ref nor alt). Changed nothing else. Re-ran the copy.\nStep 3: checked the strand support. Alt is on both strands: 2 forward / 7 reverse, Fisher strand-bias p = 0.1659, not significant (ref strands are 35F/36R, so the tumor pool is balanced; the 2/7 alt split is mild skew only).\nStep 4: base quality. Alt BQ median 42, min 32; zero alt bases < 20. Ref BQ distribution is similar (median 42). No evidence of degraded base calls driving the alt.\nStep 5: mapping quality. All 9 alt reads at MAPQ 60 (also median 60 in ref); zero MQ0, zero MAPQ<20. No misalignment-prone reads at this locus.\nStep 6: read-position context. Alt read-end distance mean 24, median 26, but 2/9 reads lie within 5 bp of a read end (one at end_dist 0, the very last base, BQ 32) and 6/9 within 30 bp. This is a mild caveat: 1-2 of the 9 alt reads sit close to ends, but the majority (5/9) sit at distances 16-46 bp across the read and the two end-proximal reads come from distinct fragment starts (175397465, 175397470), not one duplicated fragment.\nStep 7: fragment independence. 8 distinct fragment starts among 9 alt reads (frac 0.889); the only pair sharing a start is 175397454 (two reads, likely overlapping mates from the same fragment). Zero duplicates, zero secondary/supplementary flags among alt reads. So the support is not a duplicate stack.\nStep 8: mismatch/soft-clip burden. Alt reads have NM median 1, max 2, softclip 0 on all 9 (0 softclipped reads). Consistent with a clean single mismatch on each read plus at most one other mismatch; no sign of the alt arising in a misaligned block.\nStep 9: normal panel check. Normal: 0 alt out of 62 primary reads, and my added other_read_table shows the normal's 2 non-ref calls are G at BQ 11 (one at distance 8 from the read end, one at the very last base, NM 2-3) - classic low-quality end noise, not the T>A allele. So the alt allele is essentially absent in the matched normal at 62x.\nStep 10: integrate. A 9/80 (11%) alt fraction with both-strand support, median BQ 42, uniform MAPQ 60, no soft-clipping, 8/9 distinct fragments, and zero alt reads at 62x in the normal is the profile of a real low-VAF somatic SNV. The only blemishes are the mild 2/7 strand split and 2/9 reads within 5 bp of an end, neither individually damning and neither enough to overturn the normal-absence plus fragment-diversity picture. Low alt counts do mean absence of artifact signatures alone proves little, but here there are positive features (both strands, 8 unique fragments, BQ/MQ quality spread matching ref). Verdict: real somatic, p_real 0.85, medium-high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0122",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt = 0/62 reads (alt allele absent in matched normal)",
+      "tumor alt 9/80 reads with both-strand support (fwd/rev 2/7, SB p=0.1659)",
+      "8 distinct fragment starts among 9 alt reads (0.889); 0 duplicates",
+      "alt BQ median 42 (min 32), all alt MAPQ 60, 0 soft-clipped alt reads",
+      "2/9 alt reads within 5 bp of read end (mild end caveat)"
+    ],
+    "justification": "IGV-style read: tumor depth 80 with 9 A-supporting reads (VAF 0.1125) on both strands (2F/7R, Fisher p=0.166, not significant), alt BQ median 42 min 32 with none <20, and all alt reads at MAPQ 60 with zero soft-clipping and NM 1-2. Support is fragment-diverse: 8/9 distinct starts, no duplicate, secondary or supplementary alt reads, so not a duplicate stack. Matched normal shows 0 alt at 62x; its only non-ref calls are 2 G reads at BQ 11 (end noise, not the allele). Caveats: 2/9 alt reads lie within 5 bp of a read end and the strand split is mildly skewed, but the bulk of evidence is clean both-strand, multi-fragment support absent in the normal - consistent with a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 80,
+      "tumor_alt_count": 9,
+      "tumor_ref_count": 71,
+      "tumor_vaf_from_reads": 0.1125,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 7,
+      "tumor_strand_bias_fisher_p": 0.1659,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_30bp_of_end": 6,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 62,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_other_bases": "2 G reads at BQ 11 (end noise, not the alt allele)",
+      "custom_feature_added": "other_read_table (base/bq/mapq/strand/end_dist/nm of non-ref non-alt reads) in my extractor copy"
+    }
+  }
+}

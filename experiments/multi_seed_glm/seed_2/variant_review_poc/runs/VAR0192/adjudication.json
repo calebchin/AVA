@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Read the pileup evidence for chr2:115833229 T>A from the tumor/normal pair, then ran a supplemental local-copy extractor to add two views not in the stock report: (1) NM tag distribution of REF reads as a baseline against the alt reads, and (2) a +/-70bp window scan counting non-modal-base mismatch positions per read, split by alt-carrier vs ref reads, to detect co-misalignment or clustered error context.\n\nStep 1 -- Support and VAF. Tumor: 12/75 primary reads carry A (VAF 0.16), all 82 reads at the site are primary (0 del/skip, 0 other base), no other alt base present. Normal: 0/59 reads carry A (VAF 0.0). This is the shape of a genuine somatic SNV: subclonal/heterozygous-level tumor VAF with complete absence in the matched normal at adequate depth (59x, mean ref BQ 40.98, all ref MQ 60).\n\nStep 2 -- Mapping quality. All 12 alt reads have MQ 60 (tumor alt MQ min=max=60, MQ0=0, 0 reads MQ<20); identical to the ref-read MQ background. This rules out mis-mapped reads as the alt source.\n\nStep 3 -- Base quality. Alt BQ median 42, mean 39.5, min 22, zero reads below BQ 20. One alt read at BQ 22 is the only soft spot and is not enough to matter at n=12. Ref BQ median 42.\n\nStep 4 -- Strand and position balance. Alt on both strands: 9 fwd / 3 rev, Fisher strand-bias p=0.124 (not significant; ref reads are 31/32 balanced). End distance: median 20.5bp, mean 23.3, min 0 (two reads at end_dist=0), 3/12 within 5bp of a read end, 8/12 within 30bp. There is a mild near-end skew (25% within 5bp) but the distribution is spread (max 64bp) and the two end_dist=0 reads have BQ 42 and 32 with MQ 60, so they are not a low-quality end artifact cluster.\n\nStep 5 -- Fragment independence and cleanliness. 11/12 alt reads come from distinct fragment start positions (91.7%), 0 duplicates, 0 secondary/supplementary, all proper pairs -- this is not a PCR duplicate stack. Zero soft-clipping on all 12 alt reads.\n\nStep 6 -- Custom check (the decisive one). Tumor: every one of the 63 REF reads has NM=0, while every one of the 12 ALT reads has NM=1. The single mismatch on each alt read is therefore exactly the variant base itself -- no alt read carries any additional misalignment. In the +/-70bp window scan, alt reads contribute ZERO non-modal mismatches (vs a background of 4 scattered single-offset mismatches among ref reads in tumor, 10 in normal -- ordinary sequencing noise). Median window depth 75x (tumor) / 62x (normal), so the locus is not in a coverage drop-out or pileup distortion.\n\nStep 7 -- Integration. Weighed against the artifact criteria: no strand-bias signal (p=0.124), no low MQ, no low BQ, no soft-clip burden, no duplicate stack, no mismatch burden, alt absent from normal. The only blemishes are mild (3/12 reads within 5bp of an end; a 9:3 strand skew; one BQ-22 read), and at 12 alt reads none is individually informative. The NM=1-vs-0 split plus zero non-variant mismatches in a 70bp window is exactly what an IGV reviewer looks for to exclude 'miscellaneous misalignment noise' as the alt source.\n\nConclusion: real somatic SNV. p_real 0.93 (residual doubt kept for the modest near-end fraction and 9:3 strand skew at a small n), confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0192",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/59 (vaf 0.0) at 59x depth",
+      "tumor alt 12/75 reads (vaf 0.16), both strands 9 fwd / 3 rev, strand-bias Fisher p=0.124",
+      "all 12 alt reads MQ=60 with median BQ=42, 0 reads BQ<20 and 0 soft-clipped",
+      "NM split: all 12 tumor alt reads NM=1 vs all 63 tumor ref reads NM=0 -- the only alt-read mismatch is the variant base; 0 non-modal alt-read mismatches in a +/-70bp window",
+      "alt reads from 11/12 distinct fragment starts, 0 duplicate / 0 secondary / 0 supplementary"
+    ],
+    "justification": "Tumor shows 12/75 reads supporting A (VAF 0.16) while the matched normal shows 0/59 at 59x -- clean somatic separation. All 12 alt reads have MQ 60 and median BQ 42, with no BQ<20, no soft-clipping, 0 duplicates, and 11/12 distinct fragment starts, so this is not a duplicate stack or misalignment. Both strands carry the alt (9 fwd/3 rev, strand-bias p=0.124). Decisive custom check: every alt read has NM=1 while all 63 ref reads have NM=0, and alt reads contribute zero non-modal mismatches within +/-70bp -- the variant base is the sole mismatch, excluding a misalignment-error artifact. Mild caveats only: 3/12 alt reads within 5bp of an end and a 9:3 strand skew at small n.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_count": 12,
+      "tumor_vaf": 0.16,
+      "tumor_alt_strand_fwd": 9,
+      "tumor_alt_strand_rev": 3,
+      "tumor_strand_bias_fisher_p": 0.124,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_near_end_5bp": 3,
+      "tumor_alt_near_end_5bp_frac": 0.25,
+      "tumor_alt_near_end_30bp_frac": 0.667,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 11,
+      "tumor_alt_distinct_start_frac": 0.917,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_reads_nonmodal_mismatches_pm70bp": 0,
+      "tumor_window_median_depth": 75,
+      "normal_window_median_depth": 62
+    }
+  }
+}

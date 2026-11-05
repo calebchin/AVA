@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr1:57308622 T>C (VAR0034), tumor vs matched-normal short-read WGS, judged only from pileup evidence.\n\nStep 1 -- Ran the shared extractor exactly as specified (script at .../scripts/extract_pileup_features.py) to produce evidence.json. Headline: TUMOR depth=55, ref=45, alt=10 (VAF 0.1818); NORMAL depth=56, ref=56, alt=0 (VAF 0.0).\n\nStep 2 -- Extended the extractor in my own copy (VAR0034_extractor.py) with three features -- (a) site-wide NM distribution of ALL reads at the position for both samples, to compare alt-read NM against local background; (b) exact per-base consensus and mismatch fraction for the 10 flanking positions (pos-5..pos-1, pos+1..pos+5) in both samples, to expose any neighboring variant, complex context or indel-driven misalignment; (c) per-QNAME tally of alt reads, to detect overlapping mate pairs double-counting one fragment. Changes to my copy: added extra_features(), wired it into main() for both samples, and added the scripts directory to sys.path so bam_access resolves. Re-ran the copy writing to the same evidence.json (the record now carries an extra_VAR0034 sub-object per sample). The shared script was not modified.\n\nStep 3 -- Assessed artifact signatures on the tumor alt reads (n=10): strand split 3 forward / 7 reverse with Fisher strand-bias p=0.16442 (ref split 26/19), i.e. no significant strand bias; alt base-quality median 42, min 37, zero reads with BQ<20 (ref median 42, min 32) -- the minor 37/42 BQ read is at worst a single-Phred-difference allele call; all 10 alt reads at MAPQ 60, zero MAPQ 0 or <20; read-end distance median 36 (mean 35, range 1-65) with only 1/10 within 5 bp of an end and 3/10 within 30 bp -- mild end proximity, no end-clustering; NM uniformly 1 on every alt read, matching the site-wide background (n=56, median 0, max 1; alt reads carry exactly 1 mismatch = the variant base itself), plus zero soft-clipped bases; 10/10 alt reads from distinct fragment start positions, each QNAME seen once (no overlapping-mate double-count), 0 duplicates, 0 secondary/supplementary reads; 10/10 proper pairs.\n\nStep 4 -- Checked the sequence context: the flanking +/-5 bp in both samples is monomorphic (tumor mismatch_frac 0.000 at all 10 positions; normal 0.000 with one residual 1/60 at 57308624, i.e. a single low-level random read). No adjacent variant and no indel/soft-clip context that could seed a T>C misalignment; the surrounding consensus reads TCCC-AAC TTC ... with our T>C landing in a clean T context, not a homopolymer or C-to-T deamination-prone FFPE signature stack.\n\nStep 5 -- Checked the normal: depth 56, ref 56, alt 0 -- the variant allele is completely absent from the matched normal (0/56 < 11% at ~99% CI), while normal mapping quality is identical (all MAPQ 60), so the absence is not a coverage or mappability artifact.\n\nStep 6 -- Integration and the low-count caution: 10 alt reads is small, and the task warns that an ABSENCE of artifact signatures at low counts is not positive proof. But here the positive evidence is genuinely affirmative, not merely unblemished: the allele is on both strands with non-significant strand-bias p, at the highest base quality the platform emits (median 42), uniquely mapped (MAPQ 60), spread across ten different fragments with ten different start positions, embedded in a 55x tumor pileup with 18% VAF (a plausible clonal/subclonal heterozygous-or-subclonal fraction) and fully absent in 56x normal. Every classic technical-artifact signature (strand bias, low BQ/MQ, end clustering, mismatch/soft-clip burden, duplicate stacks, normal contamination) is individually checked and individually absent or negligible; the only soft spot is 1/10 alt reads with end_dist=1 and BQ 37, one read at worst, which cannot carry the call.\n\nConclusion: real somatic SNV. Small residual doubt from the modest alt count (10 reads) and one end-proximal alt read; expressed via p_real ~0.93 and confidence 'high'.",
+  "verdict_object": {
+    "variant_id": "VAR0034",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/56 (VAF 0.0) while tumor shows 10/55 alt (VAF 0.1818)",
+      "alt on both strands 3 fwd/7 rev, strand-bias Fisher p=0.16442 (not significant)",
+      "alt base quality median 42, min 37, zero reads with BQ<20",
+      "all 10 alt reads MAPQ 60 (MQ0=0), 10/10 distinct fragment starts, 0 dups/secondary/supplementary",
+      "alt NM=max 1 with zero soft-clips; only 1/10 alt reads within 5 bp of a read end"
+    ],
+    "justification": "Tumor pileup at 55x: 10 alt vs 45 ref (VAF 0.1818). Alt support is on both strands (3 fwd/7 rev, Fisher p=0.16442), base quality is high (median 42, min 37, no BQ<20), and every alt read maps uniquely at MAPQ 60. Reads are spread over ten distinct fragment starts (each QNAME once), with 0 duplicates, 0 secondary/supplementary, NM uniformly 1 (just the variant base; site background NM median 0, max 1) and no soft-clipping. End proximity is mild (1/10 within 5 bp; one read at end_dist 1). Flanking +/-5 bp is monomorphic in both samples, excluding misalignment context. The normal has 0/56 alt at depth 56 with identical MAPQ 60. No artifact signature is present and the allele is cleanly tumor-restricted; residual uncertainty from the modest 10-read count gives p_real 0.93.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_count": 10,
+      "tumor_ref_count": 45,
+      "tumor_vaf": 0.1818,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "3/7",
+      "ref_strand_fwd_rev": "26/19",
+      "strand_bias_fisher_p": 0.16442,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_median": 36.0,
+      "alt_readend_dist_min": 1.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "sitenm_median_all_tumor_reads": 0.0,
+      "sitenm_max_all_tumor_reads": 1.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": "10/10",
+      "alt_qname_max_count": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 10,
+      "flanking_bps_with_tumor_mismatch_frac_gt_0": 0,
+      "flanking_bps_with_normal_mismatch_frac_gt_0": 1
+    }
+  }
+}

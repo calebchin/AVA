@@ -1,0 +1,56 @@
+{
+  "reasoning_trace": "Step 1 -- Called the shared feature extractor as instructed (chr5:69019677 T>G, GRCh38). Tumor: depth 40, ref 37, alt 3, VAF 0.075. Normal: depth 94, ref 94, alt 0, VAF 0.0. Evidence record saved to evidence.json.\n\nStep 2 -- Built a modified copy (VAR0254_extractor.py in this folder) adding: +/-2bp neighborhood base counts, reference flank sequence inferred from a high-BQ read consensus, per-read placement (qpos relative to read ends), insert-size/template-length comparison alt-vs-ref, and a mate-pair corroboration scan by fetching reads over the locus. No labels, caller outputs, or external annotations were consulted; only the two alignment files via bam_access.\n\nStep 3 -- Read-level character of the 3 alt tumor reads: every alt read is technically clean -- base quality 42 (no BQ<20), mapping quality 60 (MQ0=0, none <20), NM=1 on all three, meaning each read's ONLY mismatch anywhere in the read is the variant itself (reference reads: mean NM 0.11, only 5.4% carry NM=1, so the alt reads are not in a locally misaligned cluster). Soft-clip burden 0 on all alt reads; 0 duplicates; 0 secondary/supplementary; all 3 proper pairs. The 3 alt reads come from 3 distinct unaligned-fragment start positions (69019554, 69019643, 69019651) and span two different lanes/tiles, so this is not a duplicate stack from a single fragment.\n\nStep 4 -- Placement: 0 of 3 alt bases within 5bp of a read end; end distances 23/33/25 on reads of length 146/111/61, so 2 of 3 fall within the loose 30bp SOP window. The qpos positions (122/146, 33/111, 25/61) are not a tight end cluster -- one read is central (25/61), one 30% from the start. Mild end-lean, not classic end-clipping artifact.\n\nStep 5 -- Strand: all 3 alt reads are forward strand, 0 reverse. Against the site composition (15 fwd / 19 rev ref reads) Fisher one-sided p=0.105 -- not significant. Under a true VAF of 0.075 over the 19 reverse-strand reads, P(zero reverse alt reads)=0.227, so the absence of reverse support is not improbable. Cross-sample check: normal forward reads show 0/47 G while tumor forward reads show 3/18 (Fisher p=0.019). A systematic forward-read error at this site (e.g. a directional sequencing error) should also light up the normal sample's 47 forward reads unless it were sample-specific, so this argues for tumor-specific signal rather than a shared platform error.\n\nStep 6 -- Context: inferred 13bp flank from read consensus is CCCACTTTAATGA with the variant as the middle T of a TTT homopolymer (offsets -1, 0, +1). T>G inside a short T-run is a mild caution for context error, but neighborhood bases at -2/+1/+2 (C, T, A) are unanimous in both samples, and across 137 reads total in the two samples only these 3 calls G (no other non-ref bases at the site), so this is not a broadly noisy column. T>G is also not the common FFPE/damage signature (C>T or G>T).\n\nStep 7 -- Normal/germline check: 0/94 normal reads carry G. A heterozygous germline allele at 94x has probability ~0.5^94 of yielding 0 alt reads; sample contamination or germline leakage is also excluded (the normal depth of 94 is ~2.4x the tumor depth of 40, so a fraction present in tumor should be well represented in normal if it were present in the sample DNA). The allele is tumor-specific at read level.\n\nStep 8 -- Weighing. For real: alt BQ max and MQ max on every alt read with each read's single mismatch being the variant, 3 independent fragments across 2 lanes, 0 duplicates/soft-clips, complete absence from 94x normal, and forward-read tumor-vs-normal enrichment p=0.019. For artifact: very low absolute support (3 reads), all support on one strand, 2 of 3 within 30bp of a read end, TTT homopolymer context and two insert-size outliers (tlen 585 and 742 vs ref median 428). Per instructions, absence of artifact signatures on only 3 reads is not strong positive evidence, so the low count and single-strand support temper confidence; the clean per-read quality profile, fragment independence, and tumor-specific forward-read enrichment still favor a real low-VAF somatic SNV over misalignment or damage artifacts.\n\nStep 9 -- Verdict: real somatic SNV, p_real=0.60, confidence low (support is only 3 reads, all forward strand; would need orthogonal validation).",
+  "verdict_object": {
+    "variant_id": "VAR0254",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 3/40 reads (VAF 0.075) vs normal alt 0/94 reads",
+      "alt base quality 42 and map quality 60 on all 3 alt reads; NM=1 on all 3 (only mismatch is the variant)",
+      "3 distinct fragment starts (69019554/69019643/69019651) across 2 lanes; 0 duplicates, 0 secondary/supplementary, 0 soft-clipped",
+      "all 3 alt reads forward strand; Fisher p=0.105 vs site reads; P(0/19 reverse alt | VAF 0.075)=0.227",
+      "tumor-forward 3/18 vs normal-forward 0/47 alt reads, Fisher p=0.019"
+    ],
+    "justification": "At 40x tumor depth only 3 reads carry G (VAF 0.075); the 94x normal shows 0/94, excluding germline or contamination. Alt reads are technically clean: BQ 42 and MQ 60 on all three, NM=1 on all three (the variant is each read's only mismatch), zero soft-clip, 0 duplicates/secondary, 3 distinct fragment starts across two lanes -- not a duplicate or misalignment stack. All 3 alt reads are forward strand, but Fisher p=0.105 and P(0/19 reverse alt | VAF 0.075)=0.227; normal forward reads show 0/47 G vs tumor forward 3/18 (p=0.019), arguing against a directional systematic error. Caveats: only 3 reads, TTT homopolymer context, 2/3 within 30bp of a read end. Low-VAF somatic SNV; needs validation.",
+    "key_features": {
+      "tumor_depth": 40,
+      "tumor_ref": 37,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.075,
+      "normal_depth": 94,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 0,
+      "fisher_p_alt_strand": 0.105,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_ref_frac_nm_eq1": 0.054,
+      "tumor_alt_end_dist_min": 23.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "alt_insert_sizes": [
+        585,
+        453,
+        742
+      ],
+      "ref_insert_size_median": 428.0,
+      "tumor_fwd_alt_frac": 0.1667,
+      "normal_fwd_alt_frac": 0.0,
+      "fisher_p_tumor_fwd_vs_normal_fwd": 0.0187,
+      "p_zero_reverse_alt_given_vaf_0.075": 0.2273,
+      "flank_consensus_13bp": "CCCACTTTAATGA",
+      "homopolymer_note": "variant is middle T of TTT run (offsets -1,0,+1)"
+    }
+  }
+}

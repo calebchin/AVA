@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "VAR0209 chr22:31051727 A>G, judged blind from reads only.\n\nStep 1 - Extractor run. Tumor depth 53, ref 52, alt 1 (VAF 1.9%); normal depth 36, alt 0. Alt metrics: 1 read, strand fwd=1/rev=0, BQ 37, MQ 60, softclip 0, dup 0, 1 distinct fragment start, NM median 1.0, and alt_within_5bp_of_end=1 with alt_readend_dist mean 0.0 - the alt base sits at a read terminus.\n\nStep 2 - Custom check (my script VAR0209_altread.py via bam_access; first custom pass had a get_aligned_pairs ordering bug I caught and fixed before drawing any conclusion). The single alt read is K00139:315:HKKFGBBXX:5:2210:7800:9913, CIGAR 85M, forward strand, spanning 31051643-31051727, proper pair, MQ 60. The variant base is qpos 84 of 85 - the FINAL aligned base of the read (distance to 3' end = 0 bp). MD tag 84A0 confirms it: 84 exact matches then a single terminal mismatch A>G. NM=1 is entirely this mismatch, so the rest of the read is clean, but all alt evidence rests on one terminal base.\n\nStep 3 - Boundary clustering. 2 of the 53 tumor reads terminate exactly at the reference boundary right after the site (this alt read plus one other, ref_start 31051654, 74M), and 1 read starts exactly at 31051727. The position is a fragment-trimming/alignment boundary hotspot; terminal bases at trim boundaries are a known source of spurious single-read alleles, and terminal base qualities can be miscalibrated.\n\nStep 4 - Normal. 0/36 reads carry G with no boundary anomaly, so nothing supports germline/contamination either way - the entire alt case is one read.\n\nStep 5 - Weighing. Points toward real: BQ 37, MQ 60, no softclip, no duplication, one fragment, absent in normal. Points toward artifact: alt support from a single read at VAF 1.9%; that base is the read's last aligned base (dist 0); the mismatch is terminal (MD 84A0); forward-only strand; the site coincides with a cluster of read termini/start; the read is a trimmed 85M fragment. A genuine subclonal variant at 1.9% would look like ~1 read, but an IGV reviewer would not call a variant supported only by the final base of a single trimmed read - and per the guidance, at 1 alt read a lack of other artifact signatures is not positive evidence. Verdict: artifact, with modest residual probability of a true low-VAF event.",
+  "verdict_object": {
+    "variant_id": "VAR0209",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is a single read: 1/53 (VAF 0.019), 1 distinct fragment start",
+      "alt base is the read's final aligned base: qpos 84/85, distance to 3' end = 0 bp (MD=84A0, terminal-only mismatch, NM=1)",
+      "2 of 53 tumor reads terminate exactly at the site boundary and 1 starts exactly at 31051727 (trim/alignment boundary cluster)",
+      "alt on one strand only (fwd 1 / rev 0)",
+      "normal alt = 0/36, so no germline signal, but also no corroboration anywhere"
+    ],
+    "justification": "The entire alt case is one tumor read at VAF 1.9% from a single fragment, forward strand, absent in normal (0/36). That read is clean except that the variant base is its very last aligned base (dist to 3' end 0 bp; MD=84A0, NM=1), within a boundary cluster where 2/53 reads terminate exactly at the site and 1 starts at it - the classic lone-terminal-base pattern of a sequencing/trimming artifact. Good BQ (37), MQ (60), no softclip, and no duplicates cannot outweigh single-read, read-end-only support. No real-variant corroboration exists anywhere. Called artifact; residual chance of a true subclonal SNV reflected in p_real 0.08.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0189,
+      "normal_depth": 36,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "alt_baseq": 37,
+      "alt_mapq": 60,
+      "alt_dist_to_3p_end_bp": 0,
+      "alt_qpos_in_85bp_read": 84,
+      "alt_MD": "84A0",
+      "alt_NM": 1,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "tumor_reads_ending_after_site_boundary": 2,
+      "tumor_reads_starting_at_site": 1,
+      "alt_frac_near_end": 1.0
+    }
+  }
+}

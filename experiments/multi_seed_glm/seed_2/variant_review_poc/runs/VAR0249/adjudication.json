@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged against chr9:131328480 A>G. TUMOR: depth 76, ref 71, alt 5 (read-VAF 6.6%), 0 other bases, 0 del/skip; alt strand 4 fwd / 1 rev, Fisher p=0.358 (no significant strand bias); alt BQ median 37, min 32, none <20; alt MQ median 60, min 13, 0 MQ0; no softclips, 0 duplicates, 0 secondary/supplementary; 5/5 alt reads from distinct fragment starts. NORMAL: depth 43, ref 42, alt 1 (2.3%). On the surface this looks like a plausible low-VAF somatic SNV, but alt counts are small, so I dug deeper with a modified copy (workdir-only; shared script untouched). STEP 2 -- Extended my extractor copy (VAR0249_extractor.py) to add: end_dist statistics and end-offset histograms for REF reads (the locus-internal background), per-alt-read qpos and query length, read1/read2 flag, and mate alignment positions. Findings: ref reads at this locus have end_dist median 16, 22.5% within 10bp of an end, 64.8% beyond 10bp -- reads here genuinely sit near read ends often. But the ALT is more extreme: all 5 tumor alt reads have the G within the last 8bp of the read (end_dist 0,1,6,6,8), 2/5 at the literal last/second-to-last base, and ALL 5 are read2 mates (ref background read2 = 54.9%). Under the locus's own position-in-read distribution, a real allele at this VAF should place ~3.2 of 5 alt reads outside the terminal-10bp zone; observed 0; P(all 5 in the tail zone) = 0.0054 -- an improbable ~200:1 outcome for the real-variant model. STEP 3 -- Fragment/mate concordance (VAR0249_mate_check.py): pulled both mates of every fragment covering the locus. (a) NORMAL: its only alt read (R2, qpos 54/55) is the LAST base of a read whose fully-overlapping R1 mate covers the same locus and calls REF A with BQ 42, NM=0, MQ 39 -- a same-fragment mate contradiction, i.e. demonstrated single-base terminal error, not a germline allele. (b) TUMOR fragment ...3:1105:3162:5360: overlapping mates both cover the locus; R1 calls A (NM=0, BQ 37), R2 calls G (NM=2, MQ 13) -- again internally discordant, so this alt read is an error. (c) The remaining 4 tumor alt fragments each cover the locus only through their R2 (their R1 mates start at 131328693-841 and do not reach 480), so no mate corroboration exists, and every one of them carries the G in the final 0-6bp of a forward read2 with NM=1. STEP 4 -- Integration: 4/5 alt reads are individually clean (high BQ 32-42, MQ 60, NM=1, distinct starts), which is why the pileup superficially looks real; but the alt is confined to the 3' tail of R2 reads in BOTH samples, the same failure mode that is directly proven to be a sequencing error by the two mate-contradicted fragments (one in tumor, one in normal). A true somatic allele at 6.6% VAF across ~52 fragments with end_dist>10 coverage (25+ reads) would almost certainly be seen at mid-read positions in at least one fragment; it never is. Conversely, an R2 tail-specific base-call error at this position, scaling with coverage, explains tumor 5 vs normal 1 and the read2 restriction. Residual doubt: only 5 alt reads, end_dist<=10 is common (22.5%) in this pileup, and tail bases at BQ 32-42 are unremarkable-looking, so I do not go below p_real 0.10; but read-position confinement is a classic artifact structure and it carries this call. VERDICT: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0249",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 tumor alt reads have the G within the last 8bp of the read (end_dist 0,1,6,6,8); under the locus background (64.8% of ref reads >10bp from an end) P(all 5 in tail zone if real) = 0.0054",
+      "expected 3.2 alt reads outside the terminal-10bp zone if the allele were real; observed 0",
+      "all 5 tumor alt reads are read2 mates (ref background read2 = 54.9%)",
+      "normal's sole alt read is the last base (qpos 54/55) of an R2 whose overlapping mate calls REF A at BQ42/NM0 -- same-fragment contradiction",
+      "tumor fragment 3:1105:3162:5360 internally discordant: R1 calls A (NM=0,BQ37) while overlapping R2 calls G (NM=2,MQ13)"
+    ],
+    "justification": "Tumor 5/76 alt (6.6%), normal 1/43: superficially somatic. But every alt read carries the G in the final 8bp of the read (end_dist 0,1,6,6,8; 2/5 at the literal terminal base) and all 5 are read2, while only 22.5% of ref reads are in that tail zone; a real 6.6% allele would put ~3.2 alts outside the tail (P(all-in-tail)=0.0054, observed 0). Mate checks expose the failure mode: the normal's only alt is the last base of an R2 whose overlapping mate calls A (BQ42, NM0), and tumor fragment 3:1105:3162:5360 shows A on R1 (NM0) vs G on R2 (NM2, MQ13). The 4 remaining tumor alts repeat that R2-tail-forward signature with no mate corroboration. Read-end sequencing error recurring at this position.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_reads": 5,
+      "tumor_read_vaf": 0.0658,
+      "tumor_alt_strand_fwd_rev": "4/1",
+      "tumor_strand_fisher_p": 0.35799,
+      "tumor_alt_bq_median_min": "37/32",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median_min": "60/13",
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dists": "0,1,6,6,8",
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_max_end_dist": 8,
+      "tumor_ref_enddist_frac_le10": 0.225,
+      "tumor_ref_enddist_frac_gt10": 0.648,
+      "tumor_alt_reads_all_read2": 1,
+      "tumor_ref_read2_fraction": 0.549,
+      "expected_alt_outside_tail_if_real": 3.24,
+      "observed_alt_outside_tail": 0,
+      "prob_all_alts_in_tail_if_real": 0.005413,
+      "tumor_alt_distinct_fragments": 5,
+      "tumor_alt_dups_or_sec_supp": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_nm_median_max": "1/2",
+      "tumor_mate_concordant_alt_fragments": 0,
+      "tumor_mate_contradicted_fragments": 1,
+      "normal_depth": 43,
+      "normal_alt_reads": 1,
+      "normal_read_vaf": 0.0233,
+      "normal_alt_end_dist": 0,
+      "normal_alt_read2": 1,
+      "normal_alt_nm": 2,
+      "normal_mate_contradicted_fragments": 1,
+      "normal_clean_alt_fragments": 0
+    }
+  }
+}

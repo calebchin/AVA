@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Run the shared extractor. TUMOR: depth 137, ref 127, alt 10 (T), VAF 0.073, zero other bases and zero del/skip, so the site is a clean two-allelic pileup. NORMAL: depth 65, ref 65, alt 0, VAF 0.0. Step 2 -- Artifact-channel sweep from the extractor: alt base quality median 42 (min 37) across all 10 alt reads, zero alt reads with BQ<20, so no base-calling weakness; alt MAPQ median 60 (min 40), zero MQ0 and zero MQ<20, so no mapping ambiguity; no secondary/supplementary/duplicate alt reads; alt softclip 0 on every read; NM exactly 1 for all 10 alt reads, i.e. the T at chr7:89868426 is the ONLY mismatch on each alt read -- there is no cluster of neighbouring mismatches that would indicate local misalignment being miscalled as a variant. Step 3 -- Fragment-level independence: 10/10 alt reads come from distinct unaligned-start positions (89868288, 89868315, 89868329, 89868335, 89868340, 89868347, 89868357, 89868361, 89868388, 89868394), spanning ~106 bp of fragment starts; 10/10 are proper pairs. This rules out a duplicate/PCR-stack artifact and an optical duplicate cluster: the alt is supported by 10 independent molecules. Step 4 -- End-position check, with a proper null. Raw flags say 1/10 within 5 bp of read end and 6/10 within 30 bp (SOP threshold), which superficially looks like end clustering. I copied the extractor and modified it (VAR0080_extractor.py) to record each alt read's read length, its distance to the 5-prime and 3-prime end separately, its read1/read2 flag, its read-local trinucleotide context, and a +/-12 bp pileup context window, plus a locus-wide baseline end-distance distribution. The locus reads have mixed lengths (55-151 bp) and the baseline fraction of ALL primary reads at this site within 30 bp of an end is 0.606 -- the 10 alt reads (6/10 = 0.60) sit exactly on that baseline, so there is no end-clustering signal. The single 5-bp read-end case is read #1 (len 138, alt at the 3-prime terminal base, qpos 137/138), i.e. 10% of alt reads, close to the ~7-10% chance expectation of any base landing within 5 bp of an end at these read lengths; its BQ is 42. Step 5 -- Read-pair orientation and context: the 10 alt reads are a mix of read1 (7) and read2 (3), nine forward / one reverse; read-local context is GT/A (ref GG before T, A after) -- not a CpG, not an 8-oxoG (C>A) or other classic damage context. The +/-12 bp pileup window shows the site clean and mono-allelic in flanks: exactly G127/T10 at 89868426 and 100% reference base at every other windowed position (isolated single mismatches elsewhere are at 89868375 C(1) and 89868381 C(1) -- unrelated positions, not adjacent). Step 6 -- Normal comparison: 0 T-supporting reads out of 65 normal reads at the same locus (normal ref BQ median 42, MQ median 60 -- same-quality data). A germline heterozygote at this VAF in the tumor would expect roughly 4-5 of 65 normal alts (binomial p(0 among 65 | het) ~ 2^-65 scale for a true het; even at 5% fraction, P(0/65) ~ 0.036); shared/germline signal is effectively excluded. Step 7 -- The one negative: strand balance. Alt reads are 9 forward / 1 reverse while ref reads are 61 fwd / 66 rev (Fisher exact p = 0.017). That is a genuine mild-to-moderate strand-bias flag and, at only 10 alt reads, one strand of support rests on a single molecule (the lone reverse read: len 64, alt at d5p 26 / d3p 37, BQ 42, MQ 40). However, every classical artifact co-signal that accompanies strand-biased errors is absent (MQ, BQ, NM, softclip, end clustering, duplicates all clean, and 10 independent fragments), and with 10 Bernoulli draws at ~equal strand rates, P(>=9 on one side) is ~2%, i.e. not rare at the few-alt-read sampling depth typical of a 7% subclonal VAF. Weighing the whole picture, this reads like a true low-VAF somatic SNV whose alt reads happen to draw strand-imbalanced. Step 8 -- Verdict: real somatic SNV, p_real 0.8, medium confidence (docked from high for the 9:1 strand imbalance and the small alt-support sample).",
+  "verdict_object": {
+    "variant_id": "VAR0080",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/65 reads (normal VAF 0.0) at same-quality locus (ref BQ med 42, MQ med 60)",
+      "10/10 tumor alt reads from distinct fragment starts (89868288..89868394), dup=0, sec/supp=0",
+      "alt BQ median 42 min 37 (0 reads BQ<20); alt MQ median 60 min 40 (0 reads MQ<20; MQ0=0)",
+      "NM=1 on all 10 alt reads (alt is the only mismatch) with softclip=0 on every alt read",
+      "alt end-frac<=30bp = 0.60 vs locus baseline 0.606 (no end clustering); only caveat: strand 9F/1R, Fisher p=0.017"
+    ],
+    "justification": "chr7:89868426 G>T: tumor VAF 7.3% (10/137), normal 0/65, excluding germline/shared signal. The 10 alt reads are high quality end to end (BQ min 37, MQ min 40, MQ0=0), carry no soft clips, are 10/10 from distinct fragment starts (no duplicate stack), and each has NM=1, so the T is the only mismatch -- no misalignment co-signal. Apparent end-clustering (6/10 within 30bp) matches the locus baseline of 0.606 for these mixed-length reads (55-151bp); only 1/10 within 5bp of an end, as expected by chance. The one artifact signature is mild strand imbalance, 9 fwd / 1 rev vs balanced ref (Fisher p=0.017), plausible sampling variance at 10 alt reads. Reads favor a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 137,
+      "tumor_alt_reads": 10,
+      "tumor_vaf": 0.073,
+      "normal_depth": 65,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 1,
+      "ref_strand_fwd": 61,
+      "ref_strand_rev": 66,
+      "strand_bias_fisher_p": 0.01744,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 40,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1,
+      "alt_nm_max": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary_reads": 0,
+      "alt_frac_within_30bp_of_end": 0.6,
+      "locus_baseline_frac_within_30bp_of_end_all_reads": 0.606,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_read_lengths": "80-151 bp (mixed)",
+      "alt_read_context": "GG[A] -> G[T]A (non-CpG, non-damage context)"
+    }
+  }
+}

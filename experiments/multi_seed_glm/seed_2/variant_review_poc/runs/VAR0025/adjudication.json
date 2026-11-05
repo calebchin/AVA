@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified (scripts/extract_pileup_features.py) on chr3:168836999 A>T; saved output to evidence.json. No extractor modifications were needed — all features I considered were already in the report, and I did not open any other files or services.\n\nStep 2: Tumor picture. Depth 43, ref/alt = 42/1, read-level VAF 2.3%. The single alt read is an outlier among the pileup on nearly every axis: MAPQ 40 while all 42 ref reads are MAPQ 60 (min=60); NM=6 mismatches in that one read (the reads elsewhere at this site are so clean the alt read stands out); the alt base sits 25 bp from the read end (within the 30 bp end window, so 1/1 alt reads near-end); it is forward-strand only; and the entire alt signal comes from 1 distinct fragment start. So the tumor's 'support' is one noisy, somewhat misaligned, end-of-read fragment.\n\nStep 3: Normal picture. Depth 61, ref/alt = 60/1, VAF 1.6%. A single alt read is also present here, forward-strand, 26 bp from the read end, with base quality 11 (alt_baseq_lt20=1) — well below the local ref median BQ of 42. An A>T event appearing once in the matched normal is germline/shared or coincidental noise; either way it kills a somatic call, and the BQ 11 makes a random sequencing error the likeliest origin.\n\nStep 4: Integration. With 1 alt read in the tumor, absence of artifact signatures could not prove realness — but here the artifact signatures are actually present, not merely absent: anomalous MAPQ (40 vs 60), high per-read mismatch load (NM=6), end-of-read clustering (end_dist 25/30 bp), single-fragment support, and a matching single low-quality (BQ 11) alt read in the normal on the same strand. The ref pileup is uniformly high-quality (ref BQ med 38-42, MAPQ 60, no strand imbalance), so the site itself is well covered and trustworthy; the alt is the only low-grade signal in it.\n\nStep 5: Verdict. Technical artifact — the sole tumor alt read is a degraded read whose T is as easily a read-level error as a true variant, and the normal carries the same count of alt evidence as the tumor (1 vs 1), which is incompatible with somatic origin. p_real low; confidence high that this is not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0025",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support is 1/43 reads (VAF 0.023) from 1 distinct fragment start",
+      "the single tumor alt read has MAPQ 40 while all 42 ref reads are MAPQ 60",
+      "the single tumor alt read carries NM=6 mismatches and sits 25 bp from the read end (within the 30 bp end window)",
+      "normal also shows the alt: 1/61 reads (VAF 0.016), forward strand, at base quality 11",
+      "ref pileup is clean and evenly covered (ref BQ med 42/42, MAPQ 60, 24 fwd/18 rev tumor) so the alt read is the lone low-grade signal"
+    ],
+    "justification": "IGV-style read of the pileup: the tumor's entire alt evidence is one read out of 43 (VAF 2.3%), from a single fragment start, forward-strand only, 25 bp from the read end, on a MAPQ-40 read carrying 6 mismatches while every ref read is MAPQ 60. That read is a misaligned, degraded outlier, not coherent allele support. The matched normal independently shows one alt read as well (VAF 1.6%), forward-strand, at base quality 11 — a classic random error, and 1 alt read in normal equals 1 in tumor, which is incompatible with a somatic event. The surrounding ref reads are uniformly high-quality (BQ median 42, MAPQ 60, no strand imbalance), so the locus is well covered; the A>T signal is confined to two single low-quality reads. Verdict: technical artifact.",
+    "key_features": {
+      "tumor_depth": 43,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0233,
+      "tumor_alt_mapq": 40,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_nm": 6,
+      "tumor_alt_baseq": 32,
+      "tumor_alt_dist_from_read_end_bp": 25,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_softclip": 0,
+      "normal_depth": 61,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0164,
+      "normal_alt_baseq": 11,
+      "normal_alt_mapq": 60,
+      "normal_alt_nm": 2,
+      "normal_alt_dist_from_read_end_bp": 26,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_ref_baseq_median": 42
+    }
+  }
+}

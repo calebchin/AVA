@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr4:79326548 A>T (VAR0276) from the extractor run (no modified extractor copy was needed; all features came from the shared script's output).\n\nStep 1 -- Tumor alt support. Tumor primary depth 62 with only 1 ref=61 vs alt=1 read supporting the T allele (tumor VAF 0.0161, i.e. 1.6%). A single alt read is the minimum possible alt support. At this raw count the template's caution applies directly: absence of artifact signatures in ONE read carries essentially no weight toward 'real'; the count itself is the dominant evidence, and it is marginal.\n\nStep 2 -- Location of the alt base within the tumor's single alt read. That read has end_dist=1: the variant base is 1 bp from the read end, and the extractor flags alt_within_5bp_of_end=1 out of 1 alt reads (alt_frac_near_end=1.0, alt_frac_near_end_30=1.0). Terminal-base calling errors are the single most common false-positive mechanism in short-read sequencing; an alt base sitting at the last observed position of the read is exactly where an erroneous base call lives. The same read has NM=1, so the alt base may be its ONLY deviation from the reference -- consistent with a terminal substitution error rather than a genuinely divergent fragment.\n\nStep 3 -- Normal sample. The matched normal shows 2 alt reads out of depth 55 (normal VAF 0.0364, 3.6%) -- HIGHER alt fraction than the tumor. A true somatic SNV is by definition absent from the matched normal; seeing the alt allele in the normal at a comparable-or-greater level than in the tumor is direct evidence this is not a tumor-specific somatic change. Both normal alt reads are on the forward strand only (fwd=2, rev=0), and one has a very poor base quality (min BQ 11, BQ<20 count=1), the other carries NM=5 (five mismatches across the read) at MAPQ 58 -- both reads look noisy. Their alt bases also fall only ~19-21 bp from read ends (within_30bp_of_end 2/2), an endward-biased error-like position.\n\nStep 4 -- Strand and other features. In the tumor the single alt read is forward-strand with ref reads well balanced (29 fwd / 32 rev), so a formal two-sided Fisher test on 1 vs 0 reads is uninformative (SBp 0.484) -- strand bias neither rescues nor damns here. The alt read has great BQ (42) and MAPQ 60, no soft clipping, not flagged duplicate/secondary/supplementary, and 1 distinct fragment start; these 'clean' attributes are expected of any single well-aligned read and are not positive evidence of reality at n=1. MQ0=0 and softclip=0 everywhere rule out the gross misalignment mechanisms but not this per-base error mechanism.\n\nStep 5 -- Integration. Weighing everything: minimal tumor support (1/62), that sole tumor read has the alt at the very end of the read (end_dist 1/1 reads near end), and the alt allele is independently present in the matched normal (2/55, 3.6%) on the same strand with degrading base qualities and multi-mismatch reads. This pattern reads as low-level random sequencing error at the same base in both samples plus a terminal-error read in the tumor, not as a clonal or subclonal somatic mutation. Verdict: ARTIFACT, with high confidence because every direction of residual uncertainty (e.g. 'could it be a real ultra-low VAF event?') is contradicted by the normal's higher alt fraction and by the tumor read's terminal position.",
+  "verdict_object": {
+    "variant_id": "VAR0276",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support only 1/62 reads (tumor VAF 0.0161); the sole alt read has alt base 1 bp from the read end (alt_within_5bp_of_end = 1/1, end_dist=1.0)",
+      "alt allele present in matched normal at 2/55 reads (normal VAF 0.0364), exceeding the tumor's alt fraction",
+      "all alt reads in both samples on the forward strand only (tumor 1/0 f/r; normal 2/0 f/r)",
+      "normal alt reads carry min BQ 11 (BQ<20 count = 1) and NM up to 5, with alt bases ~19-21 bp from read ends (within_30bp_of_end 2/2)",
+      "tumor alt read NM=1 (the alt is likely its only mismatch), consistent with a terminal single-base error"
+    ],
+    "justification": "Tumor shows a single alt read in 62 (VAF 0.016), and that read's alt base sits 1 bp from the read end (near-end 1/1) with NM=1 -- a textbook terminal-base substitution error. The matched normal independently shows 2 alt reads in 55 (VAF 0.036), a higher alt fraction than the tumor itself, both forward-strand, with one read at BQ 11 and the other carrying 5 mismatches, both bases ~20 bp from read ends. A somatic SNV must be absent from the matched normal; this allele instead recurs in the normal with degrading qualities. At n=1 tumor alt read, its clean BQ42/MAPQ60 is not positive evidence. Reading this pileup, I call sequencing error recurring independently in both samples, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 1,
+      "tumor_ref_count": 61,
+      "tumor_vaf": 0.0161,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_end_dist": 1.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end": 1.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_strand_bias_fisher_p": 0.48387,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_dup_secondary_supp": 0,
+      "normal_depth": 55,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0364,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_mapq_min": 58,
+      "normal_alt_nm_median": 3.0,
+      "normal_alt_nm_max": 5.0,
+      "normal_alt_end_dist_median": 20.0,
+      "normal_alt_within_30bp_of_end": 2,
+      "normal_alt_strand_fwd_rev": "2/0",
+      "normal_strand_bias_fisher_p": 0.20202
+    }
+  }
+}

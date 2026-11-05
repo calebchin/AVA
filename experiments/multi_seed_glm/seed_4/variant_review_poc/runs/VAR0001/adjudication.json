@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 32, ref 28 / alt 4 (VAF 0.125), normal depth 58 with 0 alt (0/58). The alt is tumor-specific at read level; a germline het would show ~50% in the normal, so germline sharing is effectively excluded by the normal evidence.\n\nStep 2 (custom copy, VAR0001_extractor.py): I modified the extractor to (a) group the 4 alt tumor reads by query name and record read1/read2 flag, mate start and template length (independent-molecule / duplicate-stack check), (b) build a per-position consensus from tumor reads in a +/-120bp window and list every off-consensus base in each alt read (local error-context check), and (c) profile non-consensus burden and G counts across that window in both samples (error-hotspot / background check).\n\nStep 3 Fragment independence: the 4 alt reads have 4 distinct query names (K00139:315:...:7:2211:8267:22641, :7:2209:13951:3479, :7:2124:9932:34596, :1:1220:29024:32223); each is a single mate of a separate template (mates ~300-500bp 5' of the site, negative tlen, all proper pairs), from different tiles. No duplicate/optical stack and no same-fragment double support. alt_distinct_fragment_starts 4/4.\n\nStep 4 Read quality: alt base quality 42 on all 4 reads (BQ<20 = 0), mapping quality 60 on all 4 (MQ0=0), 0 soft-clipped, 0 duplicated, 0 secondary/supplementary. Read-end distance 58/28/9/30: only 1/4 within 5bp of an end; 3/4 within 30bp is what a random position in ~100bp reads gives, so no end clustering signature.\n\nStep 5 Misalignment context: over a 240bp window each alt read has exactly one off-consensus base -- the variant itself (NM median 1, max 2). No cluster of secondary mismatches around the alt, which argues against a map-to-wrong-locus context error. Window-wide background: no offsite position with >=5% non-consensus among reads of depth>=10; max offsite non-consensus fraction 0.0345. The site is isolated, not part of a noisy patch.\n\nStep 6 The one negative feature: strand balance. All 4 alt reads are reverse strand (0 fwd / 4 rev) while ref reads split 14 fwd / 14 rev. Fisher p=0.113; for n=4 the most extreme imbalance has binomial p=0.125, so the observed imbalance is fully consistent with chance for a true variant. No supporting artifact signature accompanies it (BQ/MQ are maxed, no end clustering, no soft clips, independent fragments).\n\nStep 7 Normal check: 0/58 reads carry the alt in the normal (deep per-read check confirms normal_site_G_count=0), and the surrounding normal window G counts are just consensus G elsewhere, not low-level alt noise at this position.\n\nStep 8 Integration: 4 independent, high-quality, well-mapping fragments at 12.5% VAF, absent in a 58x normal, isolated clean reads; the only flag is strand imbalance at n=4, which is statistically weak. I judge this a real low-VAF somatic SNV, with medium confidence because support is only 4 reads and single-strand-only support at low counts is a known caveat.",
+  "verdict_object": {
+    "variant_id": "VAR0001",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=4/VAF=0.125 at depth 32 vs normal alt=0 at depth 58 (0/58)",
+      "4 alt reads = 4 distinct query names/mates on different tiles (no duplicate stack; starts 4/4)",
+      "alt base quality 42 and mapping quality 60 on all 4 reads; 0 soft-clipped; 0 near read end (<=5bp)",
+      "all 4 alt reads reverse strand (Fisher p=0.113) -- the only negative, weak at n=4",
+      "each alt read has exactly 1 mismatch vs local consensus in +/-120bp; no offsite hotspot (max 0.0345)"
+    ],
+    "justification": "Tumor shows 4 of 32 reads with G (VAF 0.125) while the matched normal is 0/58, excluding germline sharing. The 4 alt reads are independent molecules (distinct query names, singleton mates from different tiles), all BQ 42 and MQ 60, none soft-clipped, none within 5bp of a read end, and each carries only the variant as an off-consensus base over a 240bp window with no local error hotspot (max offsite 0.0345). The sole artifact-like feature is 0 forward / 4 reverse strand support (Fisher p=0.113), which is fully consistent with chance at n=4 given balanced ref reads (14/14). No misalignment, duplicate, or end-clustering signature accompanies it, so I call this a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 32,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.125,
+      "normal_depth": 58,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "0/4",
+      "ref_strand_fwd_rev": "14/14",
+      "strand_bias_fisher_p": 0.113,
+      "alt_baseq_median": 42,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median_max": "1/2",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_reads_single_offconsensus_base_in_240bp_window": 4,
+      "window_max_offsite_nonconsensus_frac": 0.0345,
+      "normal_window_G_at_site": 0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the provided shared extractor as-is for chr10:66126573 A>C. Headline: TUMOR depth=46, ref=0, alt=46, VAF=1.0; NORMAL depth=67, ref=67, alt=0, VAF=0.0. The locus is unanimous C in tumor and unanimous A in normal, with del_or_skip=0 and other-base=0 in both samples.\n\nSTEP 2 - Per-read quality screen on the 46 tumor alt reads. Strand 21 fwd / 25 rev (no strand bias). Alt base quality median 42, min 32 (~2 reads at 32, rest >=37), zero BQ<20. Alt mapping quality 60 on every read, MQ0=0, no MAPQ<20. No soft clipping on any read; no secondary/supplementary reads; only 2 duplicate-flagged reads. Read-position spread is good: end-distance median 26, mean 31.2, only 3/46 (6.5%) within 5 bp of a read end (and those carry BQ 32, not catastrophic), 39 distinct reference start positions spanning 66126441-66126567 (~126 bp span). No artifact signature on any classic axis.\n\nSTEP 3 - The one atypical axis is tumor VAF=1.0 (46/46 alt, zero ref). I therefore interrogated the neighborhood rather than treating the pileup numbers at face value: I copied the shared extractor to VAR0337_extractor.py and modified it to (a) count true distinct fragments by read QNAME (39 distinct starts could understate fragment redundancy in mate-overlap regions), (b) walk the pileup across pos-10..pos+10 and print per-position A/C/G/T/del/ins counts for tumor and normal, and (c) dump the NM tag distribution of all primary normal reads at the locus plus a full per-read table (cigar, qname, mate span).\n\nSTEP 4 - Neighborhood results. (1) Tumor and normal flank consensus strings over pos 66126563-66126583 are IDENTICAL except for the locus itself: CCTTAGAGAA [locus A->C] TGCTAATTCT. There are no other-base calls and no indel/insertion events anywhere in the +/-10 bp window in either sample. If this locus were a locally misread/realigned block, the tumor reads would diverge from the normal and reference at flanking positions or accumulate soft clips/indels; they do not.\n\nSTEP 5 - Reference-base sanity. 65/67 primary normal reads have NM=0 (two at NM=1), i.e. the normal reads match the reference exactly at the locus, confirming ref=A is the true GRCh38 base and the normal sample's A pileup is not a systematic artifact. Every one of the 46 tumor alt reads has NM=1: exactly one mismatch per read, which is the locus C itself. Together with the flank agreement this proves the locus is the ONLY divergence from the reference in every tumor fragment - there is no hidden multi-mismatch misalignment event masquerading as a clean SNV.\n\nSTEP 6 - Fragment structure. QNAME dedup gives 46 distinct fragments among 46 primary alt reads (no read shares a fragment with a mate carrying the alt, so the 39 distinct reference starts reflect genuinely different left-edge placement, not mate-overlap double counting). Fragment starts span ~126 bp, ruling out a duplicate stack or single-molecule PCR artifact. Sequencing-error artifacts at BQ 42 with MQ 60 do not occur unanimously across 46 independent molecules on both strands while the normal at 67x is unanimous reference on both strands (35 fwd / 32 rev).\n\nSTEP 7 - Interpretation of VAF=1.0. Zero ref reads out of 46 means the tumor genome at this locus carries no A-bearing copies: this is a homozygous (or copy-loss/LOH) clonal event, not a heterozygous SNV. That is an atypical but well-described presentation for a real somatic SNV (100%-purity or cell-line-like tumor material, or mutation followed by copy-neutral/terminal LOH). The read-level alternatives - mapping artifact, sequencing artifact, duplicate stack, end-clipping, germline/shared signal - are each individually excluded by the numbers above, and germline sharing is directly contradicted by the normal (0/67 alt at 67x with NM=0 reads).\n\nSTEP 8 - Verdict synthesis. Every artifact mechanism the checklist names is quantitatively absent, the neighborhood is context-perfect, the normal is clean and deep, and the fragment diversity is genuine. The only residual doubt is whether the 100% tumor VAF reflects an unmodeled copy-number context or a sample-pair anomaly that read-level evidence at one locus cannot resolve; that uncertainty caps confidence but does not flip the call. Verdict: REAL somatic SNV, p_real=0.85, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0337",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal 0/67 reads support alt (VAF 0.0) at 67x with NM=0 in 65/67 normal reads",
+      "tumor 46/46 alt from 46 distinct QNAME fragments (39 distinct ref_starts spanning 66126441-66126567)",
+      "alt reads balanced 21 fwd / 25 rev; MQ=60 on all 46, MQ0=0",
+      "alt BQ median 42 (min 32), BQ<20: 0; none within 5 bp of read end except 3/46",
+      "NM=1 on all 46 tumor alt reads and identical flank consensus over pos-10..pos+10 (no indels, soft-clip 0): locus is the only mismatch in every fragment"
+    ],
+    "justification": "IGV-style read: tumor pileup is unanimous C (46/46 reads, VAF 1.0) on balanced strands 21f/25r with BQ median 42 and MQ 60 on all reads; no soft clips, no indels, only 2 duplicates, 3/46 reads within 5 bp of an end, and 46 distinct fragments (39 distinct start positions over ~126 bp). My extended probe shows tumor and normal flank consensus is identical at all 20 positions within +/-10 bp, and every tumor alt read has NM=1 (only mismatch = the locus) while 65/67 normal ref reads have NM=0, excluding local misalignment and confirming ref=A. The normal is 0/67 alt at 67x, so the allele is not germline-shared. No artifact signature is present on any axis; VAF=1.0 implies homozygous/LOH clonality, the sole residual uncertainty.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_count": 46,
+      "tumor_ref_count": 0,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 21,
+      "tumor_alt_strand_rev": 25,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_near_end": 0.065,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_ref_starts": 39,
+      "tumor_alt_distinct_qname_fragments": 46,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 67,
+      "normal_ref_count": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_read_nm_zero": 65,
+      "flank_window_bp": 10,
+      "flank_positions_with_other_or_indel_tumor": 0,
+      "flank_positions_with_other_or_indel_normal": 0,
+      "flank_consensus_differences_tumor_vs_normal": 0
+    }
+  }
+}

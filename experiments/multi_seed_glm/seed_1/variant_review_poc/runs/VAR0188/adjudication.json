@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified on chr19:21756072 G>A. Tumor: depth 97 (101 raw), ref 91, alt 6, VAF 0.062. Normal: depth 50, alt 0. Saved to evidence.json.\n\nSTEP 2 - First-pass screen of extractor features. Favoring real: alt MQ median 60 (min 40, MQ0=0), 0 soft-clipped alt reads, 0 duplicates/secondary, 4/6 distinct fragment starts, alt absent in normal (0/50). Favoring artifact: strand bias - all 6 alt reads reverse (0 forward, Fisher p=0.0288); alt BQ median 11 with 4/6 reads at BQ=11 (the quality floor) vs ref BQ median 42; all 6 alt reads within 30bp of a read end (mean end-dist 20, min 9); alt NM median 3 / max 6. Individually each is suggestive; none is conclusive.\n\nSTEP 3 - Custom checks (scripts VAR0188_custom.py and VAR0188_custom2.py in my run dir; the shared extractor and bam_access were used unmodified - I imported the shared bam_access by its absolute shared path from my scripts; my scripts only re-derive consensus reference bases from high-BQ reference reads in a 240bp window).\n(a) NM comparison at this locus: alt reads NM median 3, max 6 (n=6) vs ref reads NM median 0, max 1 (n=91). The distributions are completely disjoint - every alt-carrying read carries multiple extra mismatches, while essentially no ref read does. This is the signature of locally misaligned / error-laden reads, not a clean mutant molecule.\n(b) Reference-informed end-scan over 338 reads: within the last 25 cycles of reads whose end falls within 35bp of the locus, alt reads average 2.67 mismatches (median 3) vs 0.01 (median 0) for ref reads - a ~270x error burden specific to the 6 alt reads.\n(c) Local sequence context: the locus G sits in a low-complexity poly-A tract (consensus ...G A [G] G A A A A A A A T...). The alt reads show additional spurious A calls at ADJACENT reference G/T positions within +/-10bp of the locus (2-6 extra A errors per read, e.g. read K00139:315:HKKFGBBXX:1:1218:13515:12779 has A-for-G/A-for-T errors at offsets -9,-8,-7,-2,+1 besides the offset-0 call), i.e. a cluster of read-end A-for-G/T errors in an A-run, the classic low-complexity sequencing-error pattern.\n(d) Normal re-check: 0/50 alt reads confirmed.\n\nSTEP 4 - Integration. The only pro-real facts are the normal's 0/50 (50x normal depth is weak evidence against germline anyway) and decent mapping quality. Against real: 6 alt reads all on one strand (p=0.029), alt BQ at the quality floor for 4/6, every alt read within 30bp of a read end, a completely disjoint NM distribution (3-6 vs 0-1), a localized A-error cluster in the alt reads inside a poly-A tract, and near-reverse-strand-confined G>A errors typical of end-of-read damage. The 'alt' reads are not a set of clean mutant molecules with one extra base; they are a set of read ends littered with errors. Verdict: TECHNICAL ARTIFACT. Given the number of independent negative signatures, confidence is high; p_real 0.04.",
+  "verdict_object": {
+    "variant_id": "VAR0188",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 6 tumor alt reads on reverse strand, 0 forward (Fisher strand-bias p=0.0288)",
+      "alt-read NM median 3 / max 6 vs ref-read NM median 0 / max 1 (n=91) - disjoint distributions",
+      "alt reads average 2.67 mismatches in their last 25 cycles vs 0.01 for ref reads",
+      "4/6 alt base qualities at BQ=11 (median 42 for ref) and all 6 alt reads within 30bp of a read end (min 9bp)",
+      "alt allele absent in normal (0/50) but alt reads carry 2-6 extra adjacent A-for-G/T errors in a poly-A tract"
+    ],
+    "justification": "Tumor shows only 6 alt reads out of 97 (VAF 0.062) and they fail every clean-molecule test at once: all 6 are reverse-strand (0 forward, Fisher p=0.029), 4/6 carry the alt call at BQ=11 (the quality floor; ref median BQ is 42), and every alt read sits within 30bp of a read end (min 9bp). My custom checks show the alt reads are globally and locally error-laden: NM 3-6 vs 0-1 for the 91 ref reads, and within their last 25 cycles they average 2.67 mismatches vs 0.01 for ref reads. The context is a poly-A low-complexity tract, and the alt reads also make spurious A calls at neighboring reference G/T positions (2-6 extra A-errors each) - a read-end error cluster, not a mutant molecule. Mapping quality (60) and the normal's 0/50 are the only pro-real signals and do not outweigh the error burden. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 97,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0619,
+      "normal_depth": 50,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.02884,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_eq11_count": 4,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_within_30bp_of_end": 6,
+      "alt_end_dist_min": 9,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 6.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1.0,
+      "alt_mism_last25_mean": 2.67,
+      "ref_mism_last25_mean": 0.01,
+      "extra_adjacent_A_errors_per_alt_read": [2, 2, 2, 3, 6, 2],
+      "alt_distinct_fragment_starts": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

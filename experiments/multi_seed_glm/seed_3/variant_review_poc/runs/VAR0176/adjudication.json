@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor; it reports tumor depth 45 with 8 T-supports (VAF 0.178) vs 37 C-supports, and normal depth 48 with 0 alt supports. Step 2: artifact screen on alt reads - strand 4 fwd / 4 rev (Fisher p=0.41, no strand bias); alt base quality median 42, min 11 (only 1 of 8 reads below BQ 20, 7 of 8 at 37-42); all 8 alt reads at MAPQ 60 with 0 reads at MAPQ<20; alt base sits mid-read (median 20 bp from the nearer read end, 0 reads within 5 bp of an end); 0 soft-clipped alt reads; 0 duplicate, secondary or supplementary alt reads; 7 distinct fragment starts among 8 alt reads, so the support is not a duplicate stack; NM is 2 on every alt read. Step 3: NM explanation - with a custom script (bam_access open_tumor/open_normal, +/-40-60 bp pileup, plus an off-by-one-corrected consensus pass; custom_view2.py superseded custom_view.py) I localized the second mismatch: all 37 ref reads have NM=0 while all 8 alt reads have NM=2, and the pileup shows the SAME 8 reads also carry C>T at the immediately adjacent base chr4:3410973 (8/46), while chr4:3410972/3410975-78 are clean (only one unrelated noisy low-BQ read). All 8 alt-read CIGARs are pure M (no indels), so NM=2 = the called C>T plus its adjacent co-mutation: a consistent CC>TT haplotype, not scattered misalignment error. Step 4: normal check - 48 normal reads are all C (NM 0/1 only, no T anywhere at 3410973/3410974), so the allele is absent from the germline. Step 5: alternative-artifact check - a localized context error or paralog misalignment would show MQ drops, soft-clips, or inconsistent mismatch patterns across fragments; instead the two adjacent changes are perfectly correlated on both strands across 7 fragment starts. Conclusion: real somatic event (called SNV is part of a CC>TT MNP). Doubt is expressed only over the modest 8-read support, hence p_real 0.88 / medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0176",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/45 (VAF 0.178) vs normal alt 0/48",
+      "alt strand split 4 fwd / 4 rev, Fisher p=0.41",
+      "alt BQ median 42 (7/8 reads at 37-42), all 8 alt reads MAPQ 60, MQ0=0",
+      "7 distinct fragment starts among 8 alt reads; 0 duplicates, 0 soft-clips",
+      "NM=2 on all alt reads = called C>T plus adjacent co-mutated chr4:3410973 C>T on the same reads (CC>TT haplotype)"
+    ],
+    "justification": "Eight tumor reads support C>T (VAF 0.178) on both strands (4/4, FB-p=0.41) from 7 distinct fragment starts, with alt BQ median 42 (only 1/8 below BQ 20), all 8 at MAPQ 60, alt base mid-read (0/8 within 5 bp of an end), and no soft-clips or duplicates. The normal has 0/48 T at the site. The NM=2 signature on alt reads resolves as a perfectly correlated adjacent C>T at chr4:3410973 on the same 8 reads (CC>TT, pure-match CIGARs, no indels) - a coherent haplotype, not scattered misalignment or a motif error, which would not reproduce identically across both strands and fragments while absent from 48 clean normal reads.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt": 8,
+      "tumor_ref": 37,
+      "tumor_vaf": 0.1778,
+      "normal_depth": 48,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/4",
+      "strand_bias_fisher_p": 0.40995,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 2,
+      "tumor_ref_nm_median": 0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicates": 0,
+      "alt_distinct_fragment_starts": 7,
+      "adjacent_3410973_alt_count": 8,
+      "adjacent_3410973_shared_with_974": true,
+      "alt_reads_with_indels": 0
+    }
+  }
+}

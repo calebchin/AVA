@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr10:78567403 T>C (VAR0168).\n\nStep 1: Ran the shared feature extractor (unmodified) and saved evidence to evidence.json. It reports TUMOR depth=31, ref=31, alt=0 (VAF 0.0) and NORMAL depth=38, ref=38, alt=0 (VAF 0.0).\n\nStep 2: Because alt support was zero, I verified this with a modified copy of the extractor logic (VAR0168_custom.py, in my workdir; changes: opened the alignments directly via bam_access, built an indel-delivered aligned-pairs pileup at the position rather than a base-by-base pileup read of the CIGAR, skipped secondary/supplementary/duplicate/unmapped records, and also scanned a +/-5bp window for any stray C bases). Results confirmed the extractor: TUMOR T=31, C=0, G=0, A=0, del=0, other=0; NORMAL T=38, C=0, G=0, A=0, del=0, other=0. No C at any adjacent position in the window either (the only C's in the window are at 78567401, which look like reference base matches in both samples, not mismatches).\n\nStep 3: The reference evidence at the site is itself high quality - tumor ref reads have median BQ 42 (mean 39.7, min 11) and all 31 at MQ 60, balanced strands 11 fwd / 20 rev; normal is 19 fwd / 19 rev, median BQ 42, all MQ 60. So this is not a position the aligner struggles with; if a real T>C existed even at low VAF we would expect some C reads among ~31-38x coverage.\n\nStep 4: Interpretation. There is literally zero alt-supporting evidence in either sample; therefore every artifact-flavored and real-flavored discriminator (strand bias of alt reads, alt base quality, alt mapping quality, end-clustering, mismatch/soft-clip burden, distinct fragment starts, normal contamination) is undefined because there are no alt reads to evaluate. The candidate is unsupported by the data: no reads carry the C allele in tumor or in normal. Under the required binary decision this is not a real somatic SNV; it behaves as an artifact/no-support false positive. Caveat: with 0 alt reads one cannot positively characterize the failure mode (sequencing error vs misalignment vs caller artifact), so p_real is not exactly 0 - a C read could in principle have been randomly absent under a true very low VAF (~1/1000 chance at 31x for VAF ~0.2), but that is highly unlikely and there is no positive evidence of any kind. p_real = 0.01, verdict artifact, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0168",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=0 of depth=31 (VAF 0.0)",
+      "normal alt_count=0 of depth=38 (VAF 0.0)",
+      "tumor ref median BQ=42 and 31/31 ref reads at MQ=60",
+      "custom indel-aware pileup: T=31/C=0 (tumor), T=38/C=0 (normal), no C within +/-5bp"
+    ],
+    "justification": "No read in either sample supports the C allele: tumor 0/31, normal 0/38 (VAF 0.0 both). A custom indel-aware pileup over the alignments (my modified copy, skipping secondary/supplementary/duplicate reads) confirms zero C bases at the position and none within +/-5bp. The locus itself is cleanly covered - tumor ref reads median BQ 42, all MQ 60, strands 11/20 - so absence of alt reads is not a masking artifact. With no alt read available, every artifact discriminator is undefined, and there is no positive evidence of a somatic event. Decisive: complete absence of alt support at both samples; verdict artifact (unsupported/false-positive candidate), p_real 0.01.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_alt_count": 0,
+      "tumor_vaf": 0.0,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_median_BQ": 42.0,
+      "tumor_ref_min_BQ": 11.0,
+      "tumor_ref_median_MQ": 60.0,
+      "tumor_ref_strand_fwd_rev": "11/20",
+      "normal_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_median_BQ": 42.0,
+      "normal_median_MQ": 60.0,
+      "normal_strand_fwd_rev": "19/19",
+      "alt_baseq_lt20": 0,
+      "alt_distinct_fragment_starts": 0,
+      "alt_softclipped_reads": 0,
+      "custom_pileup_tumor": "T=31,C=0,G=0,A=0,del=0",
+      "custom_pileup_normal": "T=38,C=0,G=0,A=0,del=0",
+      "custom_C_within_5bp_tumor": 0,
+      "custom_C_within_5bp_normal": 0
+    }
+  }
+}

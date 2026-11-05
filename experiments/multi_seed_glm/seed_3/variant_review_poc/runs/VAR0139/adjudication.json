@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0139 chr1:151033065 T>C (GRCh38).\n\n1. Coverage/counts. Tumor: 42 reads over the locus, 38 primary, ref=37 (T), alt=1 (C), VAF 2.6%. Normal: 41 reads, 39 primary, 39x ref (T), alt=0. The ONLY alt evidence in either sample is a single tumor read.\n\n2. Ran the shared extractor (extract_pileup_features.py) for baseline features; output saved to evidence.json. Then wrote two custom scripts in this workdir (custom_context.py, nm_detail.py) to (a) enumerate every read overlapping the locus within +/-30bp with base/NM/MAPQ/strand, and (b) reconstruct mismatches of the alt read against a consensus built from the 39 normal reads spanning 151032938-151033069 (no reference genome available to the BAM handles).\n\n3. The single alt-supporting tumor read (K00139:315:...:15890, flag 147): reverse strand only -> no bidirectional confirmation possible; MAPQ 60, BQ 37 (individually solid-looking); 132bp, cigar 132M, proper pair; alt base at query position 127, i.e. only 4 bp from the read's 3' end (alt_frac_near_end=1.0 at the 5bp threshold, 1.0 at 30bp too); NM tag = 7; the sole distinct fragment start (1 read = 1 fragment); no duplicates/secondary/supplementary, no soft-clipping.\n\n4. Mismatch analysis vs the normal-derived consensus: this read carries 7 mismatches, at offsets -64, -49, -44, -42, -39, -2, and 0 (0 = the candidate). The five clustered mismatches between offsets -39 and -64 plus the pair at -2/0 mean the read is locally misaligned or error-laden, not a clean allele carrier. Two adjacent C-vs-T substitutions in the final ~3 bp of the read (consensus ...CT[TC]... -> read ...CC[CC]... tail) are the classic signature of an error-laden read tail; the candidate itself is one of those two adjacent C calls.\n\n5. Contrast: every one of the other 37 tumor reads at the locus is clean (NM 0 or 1, MAPQ 40-60, balanced +23/-14 strands, median BQ 42). The alt read is the only NM>1 read at the locus, and it is also the only read that disagrees at the locus. No other base (G/A) and no indel/skip occurs at the locus in the tumor, so there is no competing real-variant interpretation; the single discrepant base is best explained by the read's own errors.\n\n6. Weighing the picture. Pro-alt points (BQ 37, MAPQ 60, proper pair, no soft-clip, no duplicate stack, absent in normal) are all properties of a single read and, per the template's caution at very low alt counts, carry little weight. Anti-artifact points are strong: single-read (VAF 2.6%) with no strand concordance possible; the alt base sits 4 bp from the 3' read end (alt_frac_near_end = 1.0); the read carries 7 mismatches vs 0-1 on all neighbors, including a second adjacent tail mismatch 2 bp away; 5 more mismatches mid-read indicate local misalignment; zero alt reads in 39 normal reads rules out germline/shared signal but not a random sequencing error.\n\n7. Conclusion. This is a single end-of-read base call on an error-laden, likely locally misaligned read, with no corroboration. I judge it a technical artifact (sequencing/alignment error at a read tail), with only a slim residual chance that one genuine mutant fragment was captured whose other reads were lost.\n\nConfidence in the artifact call: high, because the decisive signals (tail clustering + mismatch burden vs a uniformly clean local pileup) are all present and no feature argues for a real variant.",
+  "verdict_object": {
+    "variant_id": "VAR0139",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of 38 (VAF 0.0263), reverse strand only",
+      "the sole alt read has NM=7 while all 37 other tumor reads at the locus have NM 0-1",
+      "alt base sits 4 bp from the 3' read end; alt_frac_near_end(5bp) = 1.0",
+      "a second C-vs-T mismatch 2 bp upstream of the candidate on the same read tail (offsets -2 and 0)",
+      "normal: 0 of 39 reads show alt (alt_count=0, VAF 0.0)"
+    ],
+    "justification": "chr1:151033065 T>C rests entirely on one tumor read out of 38 (VAF 2.6%; normal 0/39). That read is reverse-strand only, MAPQ 60/BQ 37, but its alt base falls 4 bp from the 3' read end and the read carries NM=7 - the only read at the locus with NM>1 (all other 37 have NM 0-1). Reconstructing its mismatches against a normal-derived consensus: 7 mismatches, five clustered at offsets -39 to -64 (local misalignment) and two adjacent C-vs-T tail substitutions at offsets -2 and 0, one of which is the candidate; the read tail reads ...CC... where the consensus is ...TT.... An end-clustered base on an error-laden, likely misaligned read, with no bidirectional support, no distinct-fragment corroboration, and no other-base/indel alternative at the locus, is a sequencing/mapping artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 38,
+      "tumor_alt_count": 1,
+      "tumor_vaf_from_reads": 0.0263,
+      "normal_alt_count": 0,
+      "normal_depth": 39,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 1,
+      "alt_baseq_median": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_read_end_dist_bp": 4,
+      "alt_frac_near_end_5bp": 1.0,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_read_nm": 7,
+      "all_other_tumor_reads_nm_max": 1,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "mismatches_on_alt_read_vs_normal_consensus": 7,
+      "mismatch_offsets_vs_locus": [-64, -49, -44, -42, -39, -2, 0],
+      "alt_read_len_bp": 132
+    }
+  }
+}

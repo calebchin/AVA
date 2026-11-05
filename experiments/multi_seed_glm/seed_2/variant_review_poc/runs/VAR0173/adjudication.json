@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "VAR0173 chr10:131853141 G>T, judged purely from read-level pileup evidence.\n\nStep 1 - Ran the shared extractor exactly as instructed (evidence.json). TUMOR: primary depth 53, 49 G(ref) vs 4 T(alt) reads, VAF 0.0755, zero other bases. NORMAL: depth 40, 40/40 ref, 0 alt (VAF 0.0).\n\nStep 2 - Artifact axis by axis on the 4 tumor alt reads:\n  (a) Strand: 2 forward / 2 reverse; ref reads are 22F/27R. Fisher strand-bias p = 1.0 -- no strand bias at all.\n  (b) Base quality: alt baseq median 42.0 (mean 39.5, min 32.0); zero alt bases with BQ<20. Ref baseq distribution is essentially identical (mean 39.4), so the alt alleles are called at the same confidence as the reference calls. BQ 32 on the weakest read is still well above the noise band.\n  (c) Mapping quality: all 4 alt reads MQ 60 (median 60, min 60), zero MQ0, zero under MQ20 -- no misalignment signal.\n  (d) Read position: alt base distances from read ends are 45/20/20/12 bp; NOTHING within 5 bp of an end (frac near end 0.0). 3/4 reads fall within 30 bp of an end, a mild watch item, but the distances are 12-20 bp from the actual terminus and base qualities there remain 42/42/32, so terminal-context artifact is unlikely.\n  (e) Misalignment burden: alt-read NM median 1.5 (max 2) for ~100 bp WGS reads, which is ordinary background; softclip mean 0.0, zero softclipped reads.\n  (f) Fragment-level evidence: 4 alt reads from 4 DISTINCT fragment starts (frac 1.0); 0 duplicates, 0 secondary, 0 supplementary, all 4 proper pairs. This rules out the classic PCR-duplicate stack producing a false low-VAF call.\n\nStep 3 - Custom verification (my modified scripts VAR0173_diag.py / VAR0173_context.py; the shared extractor was not modified): an exact pysam pileup across 131853136-131853147 shows every neighbor position is 100% reference (e.g. 131853140: 54 G; 131853142: 52 G; 131853143: 52 A), while 131853141 is exactly 48 G + 4 T -- no other-base noise, no indels or refskips within +/-5 bp. A first window-based scan hinted at T one base away (at 131853140); a direct re-query of every read overlapping 131853140 found ZERO T alleles there, so that was an indexing artifact of my first script, and the variant is confirmed to sit at 131853141 only. Cigars of all 4 alt reads are pure M (103M/98M/55M/105M), so no local gapped alignment is pushing an adjacent base into this column. The only mildly unusual read is the 55 bp read (start 131853106), but it carries MQ 60 and BQ 42 and its mate anchors far away (131852735), so it does not read as an orphan/clip artifact.\n\nStep 4 - Normal comparison: 0 alt reads in 40x normal depth. With a 7.55% tumor VAF, a heterozygous germline allele would be expected around 45-50% in both samples; an expected ~1 read of germline T noise appearing as exactly 0/40 makes a germline origin unlikely, and the same 0/40 argues against any sample-level contamination.\n\nStep 5 - Balancing: the honest limitation is that alt support is only 4 reads, so per the task guidance, absence of visible artifact signatures is not itself strong positive evidence, and a low VAF in a shallow-ish tumor locus leaves real but modest doubt (e.g., an FPR at this position could plausibly hide in 4 reads). But every measurable artifact axis is clean: no strand bias, no duplicate stack, no soft-clipping, no indel context, no end clustering within 5 bp, alt BQ indistinguishable from ref BQ, and complete absence in the normal. I judge this a real, low-VAF somatic SNV with medium confidence; the residual ~25% is the honest uncertainty that follows from only 4 supporting fragments.",
+  "verdict_object": {
+    "variant_id": "VAR0173",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4 reads (VAF 0.0755) vs normal 0/40 alt (VAF 0.0)",
+      "strand balance 2 fwd / 2 rev, Fisher strand-bias p = 1.0",
+      "alt baseq median 42.0 / min 32.0 with 0 reads at BQ<20; all alt reads MQ 60",
+      "4 alt reads from 4 distinct fragment starts (frac 1.0); 0 dup / 0 secondary / 0 supplementary",
+      "exact pileup at 131853141 = 48 G + 4 T with 100% reference at all 11 neighbor positions; alt cigars pure M (103M/98M/55M/105M)"
+    ],
+    "justification": "At chr10:131853141 the tumor pileup is 49 G / 4 T (VAF 0.0755, no other bases) while the matched normal is 0 T in 40 reads. The 4 alt reads show every clean signature an IGV reviewer looks for: balanced strands (2 fwd / 2 rev, Fisher p = 1.0), high base quality (median 42, min 32, none <20), MQ 60 across the board, alt bases 12-45 bp from read ends with none within 5 bp, low NM (median 1.5, max 2), zero soft-clip, zero duplicates/secondary/supplementary, and 4 distinct fragment starts -- not a duplicate stack. A custom exact pileup over 131853136-131853147 showed 100% reference at all neighbors and pure-M cigars (103M/98M/55M/105M), excluding indel-driven misalignment; an initial hint of T one base away was shown by direct re-query to be an off-by-one in my own windowing script. With a germline expectation near 45-50% VAF, 0/40 in the normal argues against germline. Main caveat is the small alt count (4), so confidence stays medium.",
+    "key_features": {
+      "tumor_primary_depth": 53,
+      "tumor_ref_count": 49,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0755,
+      "tumor_other_base_count": 0,
+      "normal_depth": 40,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.75,
+      "alt_nm_median": 1.5,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "neighbor_positions_all_reference": 11
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as specified; output saved to evidence.json. TUMOR: depth 172, ref 171, alt 1 (VAF 0.0058), other 0; NORMAL: depth 68, ref 68, alt 0. The candidate rests on a single read.\n\nStep 2 -- Read-level quality of that one alt read: BQ 42 (not low), MQ 60 (not low), end_dist 49 (not near either read end; 0 of 1 within 5 bp or 30 bp), softclip 0 (plus 0 on the base), not duplicate/secondary/supplementary, proper pair. On the standard artifact checklist it looks clean -- but with n=1 those features carry no positive weight; per the task guidance, absence of artifact signatures on a single alt read is not proof of a real variant.\n\nStep 3 -- Strand and fragment evidence: 1 alt read, forward strand only (1/0), Fisher SBp=0.49419 which is meaningless at n=1; 1 distinct fragment start. There is no corroborating second fragment on the opposite strand, which for a real somatic SNV at this depth (172x) would be expected with probability of missing the second end roughly tens of percent -- so one-sided support is tolerable but adds no confidence.\n\nStep 4 -- I copied the extractor to VAR0326_extractor.py (changes: added ref-read NM/baseq/mapq stats, a full per-read mismatch list for alt reads computed from get_aligned_pairs/query vs reference, and a +/-15 bp window mismatch-burden scan; nothing else changed, only the shared BAM paths via bam_access) and reran it. Decisive finding: the single alt read carries TWO mismatches vs reference -- the variant base itself at 115563236 (C>T, BQ 42) AND a second mismatch immediately adjacent at 115563237 (C>T, BQ 42, dist_to_variant 1). Ref reads at this site: NM median 0.0, mean 0.082, max 3 (n=171); the alt read's NM=2 is a 2-sigma outlier vs the local background, and both mismatches are the same C>T error signature one base apart -- the classic single-read adjacent double-substitution sequencing-error pattern.\n\nStep 5 -- Local error background: tumor +/-15bp window has 8 non-ref bases across 30 positions (mean per-read errors in window 0.052); normal window has 2. So this is not a global error hotspot, which makes the adjacent-error read stand out even more as an isolated two-error read rather than a systematic hotspot artifact.\n\nStep 6 -- Normal: 0 alt of 68 reads (VAF 0), so there is no germline/shared signal; the artifact is not a normal-contamination or germline scenario but a single misread in tumor. Also, if it were a true low-VAF subclonal variant at 172x, seeing exactly 1 read with VAF 0.58% is possible, but combining that with the adjacent second error on the same read makes a misread far more likely: at ~0.6% VAF, one coincidental adjacent error would also be rare on a true variant read, whereas adjacent double errors are the known profile of clustered polymerase/flow-cell errors.\n\nConclusion -- Verdict: artifact. The variant is supported by exactly 1 read of 172, on one strand, from 1 fragment, and that read carries a second adjacent C>T sequencing error at 115563237 while every neighboring ref read shows median NM 0. p_real set low (0.05) with high confidence; a real variant is not excluded (BQ 42, MQ 60, mid-read base, absent from normal), but the evidence weight is entirely against it.",
+  "verdict_object": {
+    "variant_id": "VAR0326",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=1 of primary_depth=172 (VAF=0.0058)",
+      "the single alt read has a second adjacent mismatch at pos 115563237 (C>T, 1 bp away, BQ 42)",
+      "alt read NM=2 vs ref-read NM median 0.0 / mean 0.082 (n=171)",
+      "alt on 1 strand only (fwd=1, rev=0) from 1 distinct fragment start",
+      "normal alt=0 of 68 reads (VAF=0.0)"
+    ],
+    "justification": "1 alt read out of 172 tumor reads (VAF 0.0058), forward strand only, single fragment start, absent in normal (0/68). The alt look-alone reads as clean (BQ 42, MQ 60, dist from read end 49 bp, no softclip, no dup/sec/supp), but at n=1 that is not positive evidence. My modified extraction shows that single read carries a second mismatch immediately adjacent at 115563237 (C>T, BQ 42) -- an adjacent double-error read -- while the 171 ref reads have NM median 0.0 and the +/-15bp window shows only 8 other non-ref bases. A true somatic SNV would not co-occur with a second adjacent substitution on its only supporting read; this is a clustered single-read sequencing error, not a real variant.",
+    "key_features": {
+      "tumor_primary_depth": 172,
+      "tumor_ref_count": 171,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0058,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_end_dist": 49,
+      "tumor_alt_nm": 2,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.082,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_window_15bp_total_nonref_bases": 8,
+      "tumor_alt_read_second_mismatch_pos": 115563237,
+      "tumor_alt_read_second_mismatch_dist_bp": 1,
+      "normal_primary_depth": 68,
+      "normal_ref_count": 68,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

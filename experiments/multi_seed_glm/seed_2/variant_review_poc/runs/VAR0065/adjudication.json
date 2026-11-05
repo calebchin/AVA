@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr1:12700623 G>T (GRCh38, 1-based). TUMOR: depth 54, ref 50 / alt 4 / other 0, VAF 0.0741; alt strand 4 forward / 0 reverse vs ref 28F/22R (Fisher p=0.13684); alt BQ median 32, min 11, 1 read BQ<20; alt BQ mean 28.0 vs ref mean 40.8/median 42; alt MQ median 57.5, min 40 vs ref uniform 60; MQ0=0; alt end_dist mean 16.75 (min 1, max 30), 1 of 4 within 5bp of a read end, 4 of 4 within 30bp; alt NM median 3.5, max 6; softclip 0 on all; 0 duplicates, 0 secondary/supplementary; 4/4 distinct fragment starts; 4/4 proper pairs. NORMAL: depth 53, ref 52 / alt 0 / other 1, VAF 0.0.\n\nSTEP 2 -- Copied the extractor to VAR0065_extractor.py (kept unchanged, reference only) and wrote VAR0065_supplement.py, which re-streams the same two alignments via bam_access to derive comparison features the extractor lacks: (a) the REF-read end-distance distribution behind the 'within 30bp of end' statistic; (b) ref-read NM distribution to calibrate alt-read NM; (c) read lengths for alt vs ref; (d) alt-read query positions, CIGARs (all plain M-tuples, no indels/softclips) and mate starts; (e) identity of the one 'other' base in the normal. No shared file was modified; no labels, callers, web, or databases touched.\n\nSTEP 3 -- Calibrated the end-clustering signal. The extractor flagged 4/4 alt reads within 30bp of a read end, which looked alarming until compared with the REF-read background: 72% of the 50 tumor ref reads are themselves within 30bp of an end (median end-distance 25; p25=12, p75=34), a consequence of short reads at this site (lengths span 53-151bp). At the stricter 15bp threshold alt 1/4 (25%) is no higher than ref 38%. So end-clustering is NOT a real artifact signal here, except for one read.\n\nSTEP 4 -- The one true end/quality outlier: the only BQ<20 alt read (BQ 11) sits 1bp from the end of a 54bp read (end_dist=1, NM 1). That single T call is a typical read-edge low-quality error; it contributes little independent support. The remaining three reads: BQ 32/37/32, end_dist 30/19/17, NM 3/4/6, MQ 60/55/40.\n\nSTEP 5 -- The decisive misalignment/mismatch comparison. Tumor REF reads are essentially error-free: NM median 0.0, mean 0.02, max 1 across 50 reads (normal ref reads: NM median 0.0, mean 0.06, max 3). All 4 alt reads instead carry NM 1, 3, 4, 6 (median 3.5) within reads of only 53-63bp -- a ~3-6% per-base mismatch rate, 50x+ the ref baseline. Each alt read also has MQ 40-60 (vs ref's uniform 60), is one of the very shortest reads in the pileup (53, 54, 56, 63bp, well below the ref median read length), is forward-strand (ref 28F/22R), and its mate starts ~200-380bp downstream (starts 12700987, 12700792, 12700900, 12700886). Four structurally similar short, mismatch-laden, lower-MQ, one-strand fragments from distinct starts is the signature of a misaligned or damaged subpopulation (e.g. divergent-homology or oxidative-lesion fragments), not of a clean somatic SNV; a real somatic cell fraction would produce alt reads indistinguishable in NM (0-1), read length, and strand balance from their ref neighbors.\n\nSTEP 6 -- Balanced the favorable-somatic evidence: 4 distinct fragment starts (no duplicate stack), no softclips, no indels/secondary/supplementary, 3 of 4 alt reads with BQ>=32, and complete absence of the alt in the matched normal (0/53; the one off-call is a C, unrelated to the T). Under the task's warning that at 4 alt reads a clean-looking profile is weak positive evidence, these are exactly the features that would look normal for 4 real molecules.\n\nSTEP 7 -- Integration and verdict. Weighing: strand skew 4F/0R (ref 28F/22R), VAF only 0.0741 (4/54, far from a heterozygote and sub-clonal even for a diploid tumor), uniformly elevated NM on alt reads vs an error-free ref baseline, shorter read lengths and depressed MQ/BQ on the supporting molecules, and one call at a read edge with BQ 11 -- a coherent misalignment/damage profile. The counter-evidence (absence in normal at 53x, 4 independent fragments, no softclips) is expected also for 4 real molecules and cannot offset the misalignment signature. Probability the locus harbors a real somatic SNV judged low: p_real ~0.18, confidence medium because only 4 alt molecules limit certainty. Final verdict: ARTIFACT.",
+  "verdict_object": {
+    "variant_id": "VAR0065",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt NM 1/3/4/6 (median 3.5) vs tumor ref NM median 0.0, max 1 over 50 reads",
+      "alt strand 4 F / 0 R vs ref 28 F / 22 R",
+      "tumor VAF 0.0741 (4/54); normal alt 0/53",
+      "1 of 4 alt reads BQ 11 at 1bp from the read end (54bp read)",
+      "alt reads 53-63bp (shortest in pileup) with MQ 40-55 vs ref uniform 60"
+    ],
+    "justification": "Four supporting tumor reads all forward-strand (ref 28F/22R), VAF only 0.0741. The decisive comparison is mismatch burden: the 50 ref G reads are error-free (NM median 0.0, max 1), while every alt read carries NM 1-6 across very short 53-63bp fragments, with MQ 40-55 vs ref's uniform 60, lower BQ (median 32 vs 42), and one BQ-11 call 1bp from a read end. That is a coherent misaligned/oxidative-damage fragment profile; the '4/4 within 30bp of end' flag is misleading since 72% of ref reads are also within 30bp. Favorable signs -- 4 distinct fragment starts, no softclips, alt absent in normal (0/53) -- are uninformative at only 4 alt molecules. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt": 4,
+      "tumor_ref": 50,
+      "tumor_vaf": 0.0741,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 28,
+      "tumor_ref_strand_rev": 22,
+      "tumor_strand_bias_fisher_p": 0.13684,
+      "tumor_alt_bq_median": 32.0,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_bq_lt20_count": 1,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_mapq_median": 57.5,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 3.5,
+      "tumor_alt_nm_max": 6.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 1.0,
+      "tumor_alt_read_lengths_bp": [54, 63, 53, 56],
+      "tumor_alt_end_dist_bp": [1, 30, 19, 17],
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_ref_frac_within_30bp_of_end": 0.72,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_normal_depth": 53,
+      "tumor_normal_alt": 0,
+      "tumor_normal_vaf": 0.0
+    }
+  }
+}

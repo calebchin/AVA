@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor unmodified for VAR0217 at chr13:42710567 A>G; it reported TUMOR depth 99 (108 total incl. secondary), ref 93 / alt 6 / no other bases, VAF 0.0606; NORMAL depth 75, ref 74 / alt 0 / one 'other' base. Step 2: copied the extractor approach into a local custom pass (custom_check.py) using bam_access to tabulate every read in a +/-10bp window, and appended those derived features to evidence.json. Step 3: judged the alt evidence in the tumor. Quality: all 7 G reads (6 non-duplicate fragments + 1 duplicate-marked copy at start 42710434) have BQ 42 and MQ 60 -- no low-quality or low-MQ support, zero MQ0. Alignment: every alt read has NM=1, exactly the variant base itself, and 0 softclip; the reads carrying the G show the identical local haplotype 'ACATCTGGTGG...' that differs from the reference window consensus 'ACATCTGGTGA...' only at the variant position, so the G is not riding on a misaligned or error-riddled read (background ref reads with NM>0 exist, ~1/6, but none of the alt reads carry extra mismatches). Strand and independence: 2 forward / 4 reverse, Fisher p=0.68 (no strand bias), spanning 6 distinct non-duplicate fragment starts (42710434, 42710458, 42710462, 42710536, 42710538, 42710543) -- not a duplicate stack, though one supporting read at 42710434 is duplicate-flagged and sits at exactly the read end (end_dist=0), two mild negatives that reduce but don't overturn the case; 5 of 6 fragments are >=23bp from the read end. Step 4: judged the normal. 0/75 G-supporting reads. The one non-A base in the normal belongs to a poorly aligned MQ40, NM=4 read whose 10bp window ('TGTACATTATATGTTTTATTT') is a different local haplotype, so it is not evidence of a low-level germline G. A germline het would show ~35-40/75 G reads; a shared artifact would typically be visible on both samples. Step 5: weighed the whole picture. This is a low-alt-count call (6 reads, VAF 6%): by the stated guidance, the absence of any artifact signature is not itself strong positive evidence, so confidence is capped at medium. But every quality gate the evidence can test passes cleanly, the allele is on both strands across 6 independent fragments, the local context is haplotype-clean, and the allele is entirely absent from the matched normal at depth 75 -- the expected picture of a small true somatic subclone. Verdict: real, p_real capped below 0.9 because of the low read count and the one end/duplicate read.",
+  "verdict_object": {
+    "variant_id": "VAR0217",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt_support 0/75 (VAF 0.00) vs tumor 6/99 (VAF 0.0606)",
+      "alt reads all MQ60 and BQ42, with NM=1 (the variant only) and 0 softclip",
+      "alt on both strands 2 fwd / 4 rev, Fisher strand-bias p=0.68",
+      "6 distinct non-duplicate fragment starts among alt reads (1 duplicate-flagged copy excluded)",
+      "all 7 G-reads share window haplotype ACATCTGGTG[G], 5/6 fragments >22bp from read end"
+    ],
+    "justification": "Tumor shows 6 non-duplicate G-supporting fragments (7 reads, 1 duplicate) at VAF 0.0606 against a depth-75 normal with 0 alt reads. Every quality gate passes: all alt reads MQ 60, BQ 42, NM=1 (only the variant itself), zero softclip, no extra window mismatches. Support is on both strands (2 f / 4 r, Fisher p 0.68) from 6 distinct fragment starts. Negatives are minor: one read lies at exactly the read end and one is duplicate-flagged. At this alt count absence of artifact signatures is only weak positive evidence, matching the ~85% confidence expressed.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt_reads_supporting": 6,
+      "tumor_alt_reads_total_with_dup": 7,
+      "tumor_vaf": 0.0606,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.67773,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_nondup_fragment_starts": 6,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 75,
+      "normal_alt_reads": 0,
+      "normal_other_base_reads": 1,
+      "normal_other_read_mapq": 40,
+      "normal_other_read_nm": 4,
+      "ref_reads_with_nm_gt0_tumor": 16,
+      "alt_haplotype_consistent_with_ref_context": 1
+    }
+  }
+}

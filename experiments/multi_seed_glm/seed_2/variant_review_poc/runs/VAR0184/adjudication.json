@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Blind read-level review of chr2:227732226 G>T, run solely from streamed pileups of the tumor/normal BAMs.\n\nSTEP 1 - Candidate support. Tumor primary depth 121, ref G 115, alt T 6, no other bases, no del/skip. Read-level VAF = 6/121 = 4.96% (subclonal-scale). Normal primary depth 79: G 79, T 0, VAF 0.0. The alt allele is completely absent from the normal at a locus where the normal is pristine (ref NM median 0, max 1; zero mismatches within +/-10bp of the site). A germline/shared signal is excluded; even a heterozygous germline call would predict ~39/79 T reads in the normal, and 0 were observed.\n\nSTEP 2 - Sequencing-quality of the alt reads (6 rows in the per-read table). BaseQualities: median 42, min 37, none below 20. Mapping quality: all 6 exactly 60, zero MQ0, none <20. These are the highest-quality bins the platform emits; a random sequencing error at Q37-Q42 is individually ~1e-4 and 6 such errors at one base in one sample would be wildly improbable against a background of 115 ref reads with NM mean 0.078.\n\nSTEP 3 - Misalignment/artifact burden. All 6 alt reads have NM exactly 1 and 0 soft-clipped bases; my custom +/-10bp true-reference window shows the single NM mismatch IS the variant itself (window_mm=1 for all 6, and 0 beyond it). Alt reads are otherwise perfectly aligned to the reference - no local misalignment, no indel-adjacent slippage, no repeat/paralog collapse signature. Only ~1% of ref reads carry ANY nearby mismatch, so the locus itself is not noisy.\n\nSTEP 4 - Fragment independence and strand balance. Alt read fragment starts: 227732123 (x2, opposite strands - one overlapping pair, i.e. one fragment), 227732168, 227732190, 227732199, 227732214: 5 of 6 reads come from distinct fragments (frac 0.833); 0 duplicates, 0 secondary/supplementary, 6/6 proper pairs. Strand: 4 forward / 2 reverse, Fisher strand-bias p=1.0 (no bias). This rules out a PCR-duplicate stack or an artifact confined to one strand.\n\nSTEP 5 - Read-position structure. Distances from the nearest read end: 12, 15, 3, 35, 26, 11. One read sits 3bp from an end (its Q37 base, mildly soft), and 5/6 fall within the loose 30bp near-end band, but the offsets are scattered rather than a tight end cluster, and 4/6 are >=11bp from any end. This is the weakest aspect of the evidence yet is not the tight end-clustering pattern seen in edge artifacts.\n\nSTEP 6 - Alternative artifact models. Read-end polymerase/Oxford-style edge error: rejected (positions scattered, NM=1 elsewhere, 5/6 not at ends). Mapping/paralog artifact: rejected (MQ 60 across all supporting reads, no soft clips, MQ0=0, normal identical MQ distribution). Duplicate stack: rejected (5 distinct fragments, 0 duplicate-flagged reads). Germline: rejected (0/79 in normal). Oxidative/FFPE single-sample damage: the main residual alternative - it would be expected to also leak into the matched normal library at a low rate at this depth; 0/79 with zero background mismatch argues against it, but only 6 reads support the call, so per the task guidance the absence of artifact signatures at n=6 is not strong positive proof.\n\nSTEP 7 - Integration. Every artifact axis the pipeline can measure is clean in the tumor, and the normal gives a hard zero at 79x. The count (6 reads, 5% VAF) is small, which is the only real limitation - typical of a low-VAF subclonal somatic event. I call this REAL, with p_real=0.8 and medium confidence: the evidence quality is uniformly high but the alt-read count is small and one read is 3bp from a read end.",
+  "verdict_object": {
+    "variant_id": "VAR0184",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt evidence 0/79 reads (VAF 0.0) while tumor shows 6/121 (VAF 4.96%)",
+      "alt supported on both strands, 4 fwd / 2 rev, strand-bias Fisher p=1.0",
+      "alt base quality median 42 / min 37 with 0 reads under Q20, alt MQ all 60 (MQ0=0)",
+      "5 of 6 alt reads from distinct fragment starts, 0 duplicates / 0 secondary-supplementary",
+      "all 6 alt reads NM exactly 1 (= the variant itself) and 0 soft-clipped bases; normal ref window mismatches 0"
+    ],
+    "justification": "At 121x the tumor shows 6 T-supporting reads (VAF 4.96%) on both strands (4F/2R, Fisher p=1.0) from 5 distinct fragment starts with 0 duplicates, all MQ 60 and BQ 42/37 (none <Q20). My plus/minus 10bp true-reference check shows each alt read carries exactly one mismatch - the variant itself - with zero soft clipping, so there is no misalignment or end-clustering pattern; only one read sits 3bp from an end. The matched normal is a hard zero: 0/79 with pristine alignment. Germline and mapping/duplicate artifacts are excluded; the main residual is sample-specific damage, which 0/79 in normal argues against. Small alt count (6) is the limiting factor: real, p_real 0.8.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_reads": 6,
+      "tumor_ref_reads": 115,
+      "tumor_vaf": 0.0496,
+      "normal_depth": 79,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1,
+      "alt_softclip_mean": 0.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_readend_dist_median": 13.5,
+      "alt_readend_dist_max": 35.0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 0.833,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 6,
+      "ref_read_nm_median_tumor": 0.0,
+      "ref_frac_nm_gt1_tumor": 0.017,
+      "ref_window_pm10_mismatch_max_tumor": 1,
+      "ref_frac_any_window_mm_tumor": 0.009,
+      "alt_reads_window_mm_beyond_variant": 0
+    }
+  }
+}

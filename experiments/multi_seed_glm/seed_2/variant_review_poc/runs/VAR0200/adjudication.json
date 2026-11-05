@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as-is (no modification, no copied script needed) to build the pileup report at chr1:159049177 T>C for tumor and normal. Tumor: depth 24, ref 20, alt 4, VAF 0.1667, 0 other bases, 0 del/skip. Normal: depth 34, ref 34, alt 0.\nStep 2: Strand evidence. All 4 tumor alt reads are on the forward strand (fwd/rev = 4/0); ref reads are 5 fwd / 15 rev. Fisher strand-bias p = 0.01186. Complete absence of reverse-strand alt support in a 4-read pileup is a classic artifact signature - forward-strand-only error stacks (e.g. from FFPE-like deamination or a systematic context error) look exactly like this. The ref-strand skew (5/15) shows the pileup is strand-asymmetric overall, which makes a single-strand alt cluster much easier to generate and less remarkable, not more convincing.\nStep 3: Read-quality profile of the 4 alt reads. Base qualities are high (median BQ 39.5, min 37, none <20), so this is not a low-BQ random error. Mapping qualities are mixed: three reads at MAPQ 40 but one read at MAPQ 3 (alt_mapq_lt20 = 1, mean 30.75 vs ref mean 43). Per-read mismatch burden: NM median 1, max 4 - one alt read carries 4 mismatches, and every alt read carries at least 1, versus a clean ref consensus; no soft-clipping (0). End position: end-distance mean 22.75, min 8, so 1/4 reads has the alt only 8bp from a read end and 2/4 are within 30bp of an end (alt_within_5bp_of_end = 0), a mild end-clustering trend rather than a strong one.\nStep 4: Fragment independence. Only 3 distinct fragment starts among the 4 alt reads (frac 0.75): reads at ref_start 159049108 and 159049108 (both '+') share a start, i.e. a probable unflagged duplicate/overlapping fragment pair; no duplicate flag, no secondary/supplementary. Effective independent pieces of alt evidence are therefore ~2-3 fragments, all forward-strand, one of them the MAPQ=3 read.\nStep 5: Normal comparison. 0 alt reads out of 34 in the normal (normal VAF 0.0) - the allele is absent in the matched normal. This is consistent with a somatic variant but equally consistent with a tumor-only technical artifact (strand-biased systematic error also produces zero normal reads at these counts).\nStep 6: Integration. At only 4 alt reads, absence of further artifact signatures carries little weight; but the signatures that ARE present are the ones a caller would filter on: total strand bias (4/0, p=0.01186), one MAPQ-3 read, one NM=4 read, two of four alt reads within 30bp of a read end, and a shared fragment start collapsing support to ~2-3 independent fragments. High base quality alone is not sufficient - a systematic context error at this position would be called with high BQ every time it occurred. The read evidence pattern (one-strand, partially end-clustered, fragment-stacked, one badly mapped read) outweighs a plausible-somatic-but-unproven 16.7% VAF with zero normal read support.\nConclusion: verdict = artifact, p_real = 0.2, confidence medium (low alt count limits how strongly any signal can be read, but the artifact signatures present are coherent and mutually reinforcing).",
+  "verdict_object": {
+    "variant_id": "VAR0200",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 4 fwd / 0 rev (Fisher strand-bias p=0.01186) in tumor",
+      "1 of 4 alt reads at MAPQ=3 (others 40)",
+      "only 3 distinct fragment starts among 4 alt reads; two share ref_start 159049108",
+      "2/4 alt reads within 30bp of a read end (min end_dist 8bp); 1 read with NM=4",
+      "alt 0/34 reads in matched normal"
+    ],
+    "justification": "Tumor depth 24, alt 4 (VAF 16.7%); normal depth 34, alt 0. The four alt reads all sit on the forward strand (4/0, strand-bias p=0.01186) while ref reads are 5/15 - the only somatic-convincing feature is the normal absence, which a tumor-only strand-biased error also explains. Alt read quality is otherwise weak: one MAPQ=3 read (alt MQ mean 30.75 vs ref 43), one NM=4 read, 2/4 within 30bp of a read end (min 8bp), and only 3 distinct fragment starts with two alt reads sharing ref_start 159049108 (a duplicate stack, duplicate-flag unset). High base quality (median 39.5) is expected from a systematic context error and does not rescue it. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.1667,
+      "tumor_alt_fwd": 4,
+      "tumor_alt_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.01186,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_mapq_min": 3.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_flagged": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 34,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

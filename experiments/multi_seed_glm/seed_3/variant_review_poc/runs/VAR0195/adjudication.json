@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr2:8550639 G>A (VAR0195), IGV-style.\n\nStep 1 - Base evidence (shared extractor, output unchanged in evidence.json):\nTUMOR: depth 60 primary, ref 54 / alt 6 / other 0, read-derived VAF 0.100. No deletions or skips at the site. NORMAL: depth 51, ref 51, alt 0 -> alt allele entirely absent from the matched normal.\n\nStep 2 - Artifact-signature screen on the 6 tumor alt reads:\n- Strand balance: 3 forward / 3 reverse; Fisher strand-bias p = 0.686 vs ref 22f/32r -> no strand bias.\n- Base quality: alt BQ median 42, min 37, 0 reads < Q20; ref BQ median 42, min 27 -> alt bases are among the highest-quality bases in the pileup. A random sequencing error at Q37-42 (~1e-4 each) occurring identically on all 6 reads is essentially impossible.\n- Mapping quality: all alt and ref reads MQ 60 (median 60, min 60, 0 MQ0, 0 < MQ20) -> no misalignment-prone mappability signal at this locus.\n- Read-position: end-dist min 14 bp, median 17.5, mean 19.8; 0 of 6 reads within 5 bp of a read end. Not end-clustered. (All 6 fall within 30 bp of an end, but that is true of ordinary interior bases on short reads and is not the near-end signature.)\n- Mismatch/soft-clip burden: NM = 1 on every alt read (median/max 1.0/1.0), i.e. the ONLY mismatch on those alignments is the candidate base itself; 0 soft-clipped, 0 secondary/supplementary, 0 qcfail -> not a regional misalignment read set.\n- Fragment support: 5 distinct fragment start positions among 6 alt reads (0.833), 1 duplicate-flagged read, 6 proper pairs. The two ref_start-8550622 rows are opposite strands (different mates), so the 6 reads are effectively 5 independent templates, not a duplicate stack.\n\nStep 3 - Germline/shared check: normal 0/51 alt at depth 51 (VAF 0.0); a germline variant would sit at ~0.5 VAF in both samples. No shared or germline signal.\n\nStep 4 - Region context (my modifications, noted here): I copied the shared extractor to VAR0195_extractor.py (unmodified behavior) and wrote VAR0195_neighborhood.py, which scans every column within +/-30 bp of the locus in both BAMs for non-modal primary bases (BQ >= 20). Result: the only noisy column in either sample is the locus itself (tumor 6 non-modal of 60 at 8550639); all flanking columns carry 0 non-modal reads. The locus is therefore not inside a misalignment/sequencing-error hotspot, and the flanking A-rich columns are modal reference sequence, not competing alt signal. Ref pileup confirms modal base G at the locus, matching the stated REF.\n\nStep 5 - Integrate and calibrate: every single artifact axis (strand, BQ, MQ, read position, mismatch burden, soft-clip, duplicate/fragment support, normal absence, local context) is clean, which is unusual for an artifact and is the canonical profile of a genuine low-VAF somatic SNV. The residual caveats are (a) only 6 alt reads / 5 independent templates, so a sample of this size can miss an artifact signature that a larger sample would expose, and (b) VAF 0.10 is consistent with a low-purity or subclonal tumor, which is exactly the regime where artifacts also live, so I do not award maximal certainty. Per the guidance that absence of artifact signatures at low alt counts is not by itself positive proof, I temper p_real but the evidence is nonetheless uniformly favorable: the variant is concordant in genotype direction across 5 independent fragments on both strands at Q37-42 with MQ60 in tumor and absent in 51 normal reads.",
+  "verdict_object": {
+    "variant_id": "VAR0195",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/51 reads (VAF 0.0) vs tumor alt 6/60 (VAF 0.100)",
+      "alt on both strands 3f/3r, strand-bias Fisher p=0.686",
+      "alt base quality median Q42, min Q37, 0 reads below Q20",
+      "all alt reads MQ 60 with NM=1 and 0 soft-clipped (only mismatch is the variant itself)",
+      "5 distinct fragment starts among 6 alt reads, 0 within 5bp of read end (min end-dist 14bp)"
+    ],
+    "justification": "IGV-style judgment: tumor shows 6/60 (VAF 0.10) non-reference A reads balanced 3 forward / 3 reverse (Fisher strand-bias p=0.686) with base qualities Q37-42, all MQ 60, NM=1 on every alt read so the variant is the sole mismatch, no soft clips, no end clustering (min 14 bp from read ends, 0 within 5 bp), and 5 distinct fragment starts among the 6 alt reads (1 duplicate-flagged). The matched normal has 0/51 alt at depth 51, excluding germline or shared origin. My +/-30 bp neighborhood scan finds no other noisy column in either sample, ruling out a local misalignment or error hotspot. Every artifact axis is clean across 5 independent templates; residual uncertainty is only the small alt count, tempered by the low-VAF regime.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 54,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1,
+      "tumor_other_bases": 0,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.68624,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_enddist_min": 14.0,
+      "tumor_alt_enddist_median": 17.5,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_dup_reads": 1,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 51,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "neighborhood_noisy_columns_tumor": 1,
+      "neighborhood_noisy_columns_normal": 0,
+      "residual_caveat_alt_count": 6
+    }
+  }
+}

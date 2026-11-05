@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:105598606 G>T. Tumor: 47x primary depth, 38 ref / 9 alt (VAF 0.19), normal: 25x with 0 alt reads. Initial impression: real-like VAF, but strong strand bias (9/0 forward, Fisher p=0.0025). Step 2: Wrote a custom probe (VAR0081_probe.py) using bam_access fetch + get_aligned_pairs to obtain per-read MD/CIGAR/strand/pair structure and the sequence context from ref reads. (Two extractor-level quirks found: pysam get_aligned_pairs returns (qpos, refpos) tuples, so my first pass mis-keyed positions; fixed. Remote BAM reads occasionally failed over the network, so fetch calls were retried.) Step 3: Context. Ref reads spanning the locus show the candidate G sits immediately 3' of a homopolymer of >=17 consecutive T on the plus strand ( ...T(17) G A G A ... ). Every ALT read has T at the locus preceded by the full 17-T run, i.e. 18 consecutive T, where REF reads have 17 T + G. Sequence-wise an 18T-AGA read is locally identical to a true G>T SNV read (T(17)T-AGA), so this poly(17)T context cannot by itself exclude the SNV - but it is exactly the context where one-base slippage/insertion or chemistry errors project as a G>T at the run junction, and the aligner's MD tags (all all-M CIGARs, single 'G' mismatch at the run end) show the alternate allele is an extra T abutting the run rather than an isolated point substitution. Step 4: Read-end structure. 3/9 ALT reads have the variant as the terminal read base (end_dist 0, 0, 1; one of them BQ=11, another BQ=42), 2/9 ALT bases have BQ<20. Ref reads show some terminal clustering too (8/38 within 1bp; many short 52-60bp reads exist in both tumor and normal), so end-clustering is partly a library property - but the alt-specific concentration at the very last base remains a classic read-position artifact signature. Step 5: Mismatch/clip burden. REF reads are clean (33/38 NM=0); ALT reads all have NM>=1 at the candidate (required) and 5/9 carry additional A/C mismatches 1-22bp downstream (NM 2-4), 2/9 soft-clipped, and 6/9 form a 52-57bp cohort whose fragment starts cluster in a 14bp window (105598571-105598584) ending ~30bp past the locus. Step 6: Countervailing points: 9 distinct fragment starts (9/9), MAPQ mostly 60 (5/9 at 60, all >=35), median alt BQ 32, no duplicates, and 0/25 alt in the normal. Note per instructions that at only 9 alt reads, absence of a normal signal is weak positive evidence (normal depth is only 25x, so a <=20% normal VAF could hide within noise at these counts). Step 7: Integrated judgment. The single most discriminative feature is strand/orientation: all 9 ALT reads are forward first-in-pair while tumor ref reads split 17F/21R and 22/16 read1/read2, and normal ref reads split 8F/17R. A real heterozygous somatic SNV appears equally on both read orientations of mutant molecules; observing 9/0 (Fisher p=0.0025) is a ~1:400 event under the real hypothesis and is the classic asymmetric signature of strand-specific chemistry/slippage artifacts. That positive anomaly, combined with the terminal-base calls in 3/9 alt reads (BQ 11 in one), the poly(17)T slippage-prone context, and an alt-read cohort with extra A/C mismatches and soft-clips, outweighs the 'absence of problems' signals (distinct starts, decent MQ, clean normal at modest depth). Verdict: artifact (most plausibly a T-insertion/slippage-type error in the poly-T run projected as G>T at the junction), with p_real left at 0.15 for the possibility that a true low-VAF G>T or +T indel lies underneath.",
+  "verdict_object": {
+    "variant_id": "VAR0081",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: 9/9 ALT reads forward, 0 reverse (ref 17F/21R), Fisher p=0.0025",
+      "3/9 ALT bases at terminal read base (end_dist 0,0,1); 2/9 ALT bases BQ<20 (BQ11 terminal)",
+      "locus G sits 3' of a poly(17)T homopolymer; ALT reads carry 18 consecutive T (extra T at run end, all-M CIGARs)",
+      "ALT mismatch burden: 5/9 NM 2-4 with additional A/C mismatches, 2/9 soft-clipped, vs 33/38 ref reads NM=0",
+      "normal 0 ALT / 25x; 9/9 ALT distinct fragment starts; MAPQ mostly 60 (partial counter-evidence)"
+    ],
+    "justification": "Tumor 47x: 38 G / 9 T (VAF 0.19); normal 0/25 T. Two features dominate. (1) Orientation: all 9 ALT reads are forward first-in-pair (ref splits 17F/21R, 22/16 read1/read2; Fisher p=0.0025). A real heterozygous SNV appears on both read orientations of mutant molecules; a 9/0 split is a ~1:400 event under 'real' and the classic asymmetry of single-strand chemistry/slippage errors. (2) Read structure: the locus G is 3' of a 17-T homopolymer and ALT reads show 18 consecutive T with all-M CIGARs (MD '106G0', '52G0', '55G1') - an extra T at the run end projected as G>T; 3/9 calls are at the terminal cycle (BQ 11 in one), and 6/9 ALT reads form a tight 52-57bp, start-clustered cohort with extra A/C mismatches (5/9 NM 2-4, 2/9 soft-clipped) versus 33/38 ref reads NM=0. Distinct fragment starts (9/9), MAPQ 60, and a clean normal at only 25x are weak counterweights. Read evidence favors a strand-specific homopolymer artifact, not a point substitution.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_ref": 38,
+      "tumor_alt": 9,
+      "tumor_vaf": 0.1915,
+      "normal_depth": 25,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_fwd_reads": 9,
+      "alt_rev_reads": 0,
+      "ref_fwd": 17,
+      "ref_rev": 21,
+      "strand_bias_fisher_p": 0.00251,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 35.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_end_dist_hist": {"0": 2, "1": 1, "18": 1, "22": 1, "24": 2, "25": 1, "26": 1},
+      "ref_within_1bp_of_end": 8,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "ref_nm0_fraction": 0.868,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "upstream_T_homopolymer_len_ref": 17,
+      "consecutive_T_in_alt_reads": 18,
+      "alt_read_len_range": "52-107",
+      "short_read_cohort_starts": "105598571-105598584"
+    }
+  }
+}

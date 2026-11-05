@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor as-is (no modifications; shared script invoked read-only, output written to my workdir). It produced evidence.json for chr9:73008278 C>T, streaming reads from the tumor and matched-normal BAM/CRAM over the network via bam_access.\n2. Tumor pileup: depth 50, 42 ref vs 8 alt reads, read-level VAF 0.16, 0 other bases, no del/skip. Modest alt count.\n3. Strand check: all 8 tumor alt reads are on the reverse strand, 0 forward; ref reads are balanced (22 fwd / 20 rev). Fisher strand-bias p = 0.00638. This is a strong strand-bias artifact signature, not explainable by chance at n=8.\n4. Position-in-read check: 0 of 8 alt reads are within 5 bp of a read end, but all 8 fall within 30 bp of an end (mean end distance 10.75 bp, median 8, max 18). The alt base is systematically clustered near read ends, where context-dependent misincorporation/misalignment concentrates.\n5. Fragment independence: the 8 alt reads come from only 2 distinct fragment start positions (73008269 x3, 73008271 x5). They are largely overlapping reads from the same two fragments, so the '8 reads' of support collapse to ~2 independent molecules; no flagged duplicates, but the effective support is a small fragment stack.\n6. Alignment quality on alt reads: mapping quality is fine (all MAPQ 60, MQ0=0), but NM on alt reads is elevated (median 1, max 2) and 3 of 8 carry soft clips (up to 12 bp), vs ref reads at median BQ 42. Two alt-base base qualities are below 20 (11 twice). This is consistent with local misalignment/misincorporation clusters rather than clean variant support.\n7. Normal comparison: the matched normal shows the same alt allele at 2/56 (VAF 0.036), again reverse strand only, again near read end (distances 6 and 21), with poor supporting base qualities (19 and 11, one <20), elevated NM (median 2.5, max 4) and soft clipping (15 bp on one read), all from a single distinct fragment start. The artifact signature in the tumor is reproducible in the normal, arguing against a somatic origin.\n8. Integration: positive signals for a real variant are limited to MAPQ 60 and mostly decent alt base Q (median 29.5) -- both of which are also compatible with a sequencing/alignment error in otherwise high-quality reads. The weight of evidence sits on the artifact side: complete reverse-strand restriction (p=0.006), uniform end-of-read clustering, only 2 independent fragments, clipped/elevated-NM reads, and two low-quality alt reads in the normal showing the same bias. Per the guidance that low alt counts with no visible artifact signature are not positive evidence, I down-weight the absence of gross MAPQ failures.\n9. Verdict: technical/sequencing artifact (likely an end-of-read, strand-limited error or context misalignment), not a real somatic SNV. p_real = 0.10, confidence medium (a real low-VAF subclonal variant cannot be fully excluded, but the normal leak and structural artifact signatures make it unlikely).",
+  "verdict_object": {
+    "variant_id": "VAR0146",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand fwd/rev = 0/8 (Fisher SB p=0.00638)",
+      "8/8 tumor alt reads within 30bp of read end (median end distance 8bp, max 18)",
+      "8 tumor alt reads from only 2 distinct fragment starts (frac 0.25)",
+      "normal alt present at 2/56 reads, reverse strand, from 1 fragment start, BQ 19/11",
+      "3/8 tumor alt reads soft-clipped (up to 12bp) with NM up to 2; 2 alt BQ <20"
+    ],
+    "justification": "All 8 tumor alt reads are reverse strand (0 forward, SB p=0.00638) and all sit within 30bp of a read end (median 8bp, max 18bp), a classic end-of-read strand-limited artifact pattern. The 8 reads derive from only 2 distinct fragment starts, so true independent support is ~2 fragments. Alignment quality is formally fine (all MAPQ 60) but alt reads carry soft clips (3/8, up to 12bp) and elevated NM (up to 2), with 2 alt base qualities below 20 (11). The same C>T appears in the normal at 2/56 reverse-strand reads from a single fragment with BQ 19/11 and NM up to 4, reproducing the artifact signature. MAPQ 60 and alt median BQ 29.5 are the only real-variant points; they do not overcome the strand bias, read-end clustering, fragment collapse, and normal leakage. Artifact.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.16,
+      "tumor_alt_strand_fwd_rev": "0/8",
+      "tumor_strand_bias_fisher_p": 0.00638,
+      "tumor_alt_baseq_median": 29.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 2,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 8,
+      "tumor_alt_end_dist_median": 8.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0357,
+      "normal_alt_strand_fwd_rev": "0/2",
+      "normal_alt_baseq_median": 19.0,
+      "normal_alt_nm_median": 2.5,
+      "normal_alt_distinct_fragment_starts": 1
+    }
+  }
+}

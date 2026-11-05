@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Run the shared extractor exactly as specified on chr4:46574681 G>A and read the tumor/normal pileup features from evidence.json. STEP 1 - Tumor support: depth 86, ref 76, alt 10, no other-base calls, VAF 11.63%. Ten alt reads is a small but not trivial count, so I weigh every artifact signature rather than assuming absence-of-signature is proof. STEP 2 - Strand balance: alt reads split 4 forward / 6 reverse; ref reads split 38/38; Fisher strand-bias p = 0.7391, i.e. no strand bias at all. Classic polymerase/oxidation artifacts (which strand-bias exposes) are not present. STEP 3 - Base quality: alt base qualities median 42, min 32, max 42, with 0 reads below Q20 - the alt allele is called as confidently as the ref bases (ref median 42). This is not a low-quality miscall; it is not an error-type signal at all, and errors essentially never recur 10 times at Q32-42. Binomial check: at an error rate of 0.5% the chance of >=10 A-calls in 86 reads is 2.4e-11 (3.3e-18 at 0.1% error), so the alt support is 10-100x above any plausible sequencing-error expectation. STEP 4 - Mapping quality: every alt read has MAPQ 60, 0 reads at MQ0 or below MQ20; ref reads likewise all MQ 60. No misalignment-prone mapping context. STEP 5 - Position within reads: alt bases sit at read positions with median distance-from-end 29.5 bp (mean 28.1, range 3-57); only 1 of 10 alt reads is within 5 bp of a read end; 5 of 10 are within 30 bp, which is expected for ~150 bp reads spanning an internal position and is not end-clustered. The single end-proximal read (3 bp from the end, BQ 42) is a lone case, not a pattern. STEP 6 - Misalignment burden: all 10 alt reads have NM exactly 1, i.e. the only mismatch in each read is the variant itself - zero extra mismatches; 1 of 10 has any soft-clipping (8 bp, MAPQ 60, NM 1) and no reads are hard-clipped; 0 duplicates, 0 secondary, 0 supplementary alignments. STEP 7 - Fragment independence: the 10 alt reads come from 10 distinct fragment start positions (frac 1.0), starting positions spread over 109 bp (46574568 to 46574677). This is not a duplicate or PCR/flowcell-concentration artifact stacking one fragment. STEP 8 - Normal: 94 ref, 0 alt, VAF 0.0 at depth 94 with clean ref qualities (median 42, min 27) - the alt allele is completely absent in the matched normal; the 95% upper bound on any normal VAF is ~3.1%, far below a heterozygous germline ~50% or an expected 11.6%, so a germline/shared signal is excluded. STEP 9 - Integration: VAF 11.6% with both-strand support, identical high base qualities, no end clustering, zero extra mismatches, ten independent fragments, and complete normal absence is precisely the read-level picture of a low-VAF clonal or subclonal somatic SNV, and lacks every artifact signature the checklist warns about. Remaining residual doubt is only the modest alt count (10 reads), so I keep p_real below 1.0 with high - not absolute - confidence. No extractor modifications were needed; I added derived binomial/upper-bound/fragment-spread features under 'derived_adjudicator_features' in evidence.json.",
+  "verdict_object": {
+    "variant_id": "VAR0039",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 10/86 (VAF 11.6%) with 0 other alleles at depth 86",
+      "alt reads split 4 forward / 6 reverse, strand-bias Fisher p = 0.7391 (no strand bias)",
+      "alt base Q median 42, min 32, 0 reads below Q20; binomial p vs 0.5% error = 2.4e-11",
+      "10 alt reads from 10 distinct fragment starts spanning 109 bp, 0 duplicates/secondary, NM = 1 on all 10 (no extra mismatches)",
+      "normal alt 0/94 at depth 94 (95% upper VAF ~3.1%) - allele absent in matched normal"
+    ],
+    "justification": "Tumor: 10 alt of 86 (VAF 11.6%), split 4 forward / 6 reverse, strand-bias Fisher p = 0.74 - no strand bias. Alt base Q median 42 (min 32), all MQ 60. Alt bases interior (median end distance 29.5 bp; 1 of 10 within 5 bp of an end). All 10 alt reads have NM = 1 (variant only, no extra mismatches), 0 duplicates or secondary alignments, and 10 distinct fragment starts spanning 109 bp - not a duplicate stack. Versus 0.5% error, 10 alt reads has binomial p = 2.4e-11. Normal: 0 alt of 94 (95% upper VAF ~3.1%), excluding germline/shared signal. No artifact signature is present; this reads as a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1163,
+      "tumor_other_base_count": 0,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 6,
+      "tumor_strand_bias_fisher_p": 0.7391,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_end_dist_median": 29.5,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 10,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 94,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_binom_p_vs_err_0.005": 2.4471494156284513e-11,
+      "tumor_alt_binom_p_vs_err_0.001": 3.304472321891678e-18,
+      "normal_alt_upper_95pct_vaf": 0.03136701207878767,
+      "tumor_alt_reads_with_extra_mismatches_beyond_variant": 0,
+      "tumor_alt_start_span_bp": 109
+    }
+  }
+}

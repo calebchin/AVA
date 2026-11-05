@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr3:75808337 G>A. TUMOR: depth 60, ref 53, alt 7 (VAF 0.117), alt base quality 42 on all 7 reads, strand 0 fwd / 7 rev (Fisher p=0.037 vs ref 23f/30r), alt MAPQ median 25 (range 11-40) vs ref MAPQ median 49, MQ0 0, 1/7 reads within 5bp of a read end (3/7 within 30bp), alt NM median 5 (max 7), 0 soft-clipped, 6/7 distinct fragment starts, no duplicates/secondary/supplementary. NORMAL: depth 67, ref 66, alt 1 (VAF 0.015), and that single alt read is MAPQ=0. On its face this looks like a plausible low-VAF somatic call: good base qualities, spread read positions, many distinct fragments, one MAPQ0 read dismissed in the normal. Step 2 - The red flags I could not ignore: all 7 tumor alt reads on one strand, and a pronounced MAPQ gap between alt reads (median 25, three reads with MQ 11/12/16) and ref reads (median 49). I copied the shared extractor to VAR0087_extractor.py in my run directory and modified it to (a) compute REF-read NM and MAPQ as a baseline, (b) keep qnames/mates/CIGARs for alt reads, and (c) count each read's disagreements with the pileup modal base in a window around the site. Step 3 - The baseline check was decisive in the opposite direction from the naive read: tumor REF reads have NM median 0 (mean 0.41, max 3) - they match the reference essentially perfectly - while all 7 ALT reads have NM 4-7 (median 5). Their CIGARs are all pure-M (131M/110M/149M/140M/114M/112M/107M), so the excess mismatches are genuine base differences, not indel misalignment offset. Step 4 - I walked each alt read's aligned pairs: the mismatches fall at only 8 fixed positions flanking the candidate site - 75808275 (G vs modal A), 75808286 (T vs C), 75808289 (C vs T), 75808306 (A vs C), 75808404 (T vs C), 75808412 (A vs C), 75808429 (C vs T), 75808436 (T vs A) - i.e. 30-100bp from the site. Every tumor alt read carries the exact subset of this haplotype its span allows, and the mismatch pattern is identical across reads from independent fragments on different lanes/tiles (lanes 1, 3, 5, 7 of HKKFGBBXX): 3 reads share 75808275G/75808286T/75808289C/75808306A, 5 read share 75808404T/75808412A/75808429C(/75808436T, where covered). Random sequencing error scatters mismatches; a shared 4-7-mismatch haplotype across independent molecules is the signature of reads deriving from a divergent sequence source (paralogous/divergent-copy misalignment or a rare divergent haplotype), which also explains the depressed MAPQ. Step 5 - Tumor-wide, the divergent read population is bigger than the alt count: 12 reads disagree at 75808404/75808412 (the 5 site-alt reads that cover them plus 7 more reads starting right of the site, several MAPQ 0 and MAPQ 16-26), 11 at 75808429, 9 at 75808436. So ~19% of reads at the neighboring block carry the divergent haplotype while the site itself shows 11.7%. Step 6 - The normal carries the same divergent haplotype: 4 reads (starts 75808361x2/75808363/75808410, MAPQ 40/20/40/29) share the identical downstream block T-A-C-T at 75808404/8412/8429/8436, i.e. ~6% haplotype level in the normal too (not germline, a low-level divergent-copy signal). The normal's ONLY alt read at the site is MAPQ=0 and itself carries 75808289C/75808306A/75808404T - the same divergent flavor, so the 'normal alt 1' is one more divergent-copy read, not residual germline signal for a clean point mutation. Step 7 - Synthesis as an IGV reviewer: a genuine somatic SNV at 12% would sit on reads otherwise identical to the reference on both strands. Here the candidate allele exists only on reads that carry a coherent divergent haplotype plus 4-7 extra mismatches, with MAPQ 11-40 (median 25) vs ref MAPQ 49, exclusively on the reverse strand (Fisher p=0.037), and the same divergent population recurs in the matched normal (4 reads at the downstream block; the one normal site read is MAPQ 0). Every alt read is explained by the divergent-copy population; none is a clean point-mutation read. Verdict: ARTIFACT - the G>A is a passenger base on misaligned/divergent-haplotype reads, not a somatic SNV. Residual doubt: the tumor does show more of this population than the normal (12 vs 4-5 reads), so a small copy-number difference in the divergent source or a very-low-level co-occurring true variant cannot be excluded from reads alone; I take p_real=0.04, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0087",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "All 7 tumor alt reads have NM 4-7 (median 5) with pure-M CIGARs, vs ref reads NM median 0 (mean 0.41, max 3)",
+      "Alt-read mismatches sit at 8 fixed positions 30-100bp away (75808275/286/289/306/8404/8412/8429/8436), shared coherently across independent fragments/lanes",
+      "Tumor alt MAPQ median 25 (3 of 7 below 20: 11, 12, 16) vs ref MAPQ median 49",
+      "Complete strand bias: 0 fwd / 7 rev alt (Fisher p=0.037) against ref 23 fwd / 30 rev",
+      "Same divergent haplotype in NORMAL: 4 reads (MAPQ 40/20/40/29) share the 75808404T/8412A/8429C/8436T block; the normal's only site-alt read is MAPQ=0"
+    ],
+    "justification": "Not a point mutation. All 7 tumor alt reads (VAF 0.117, BQ 42) carry 4-7 extra mismatches each versus a reference baseline of NM 0, and those mismatches land at 8 fixed neighboring positions (75808275/286/289/306/8404/8412/8429/8436) shared across independent fragments from different lanes - a coherent divergent haplotype, not scattered error. The alt reads also align poorly (MAPQ median 25, three at 11-16, vs ref median 49) and are exclusively reverse-strand (0/7, Fisher p=0.037). The matched normal shows the same divergent population (4 reads with the downstream T-A-C-T block; its only alt read is MAPQ=0 carrying two of the same bases), so the allele is not tumor-specific. Every alt read is explained by the divergent-copy population: artifact, not a somatic G>A.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1167,
+      "tumor_alt_strand_fwd_rev": "0/7",
+      "tumor_strand_bias_fisher_p": 0.03696,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_mapq_median": 25,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_ref_mapq_median": 49,
+      "tumor_alt_nm_median": 5,
+      "tumor_alt_nm_min": 4,
+      "tumor_alt_nm_max": 7,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_mean": 0.407,
+      "tumor_ref_nm_max": 3,
+      "tumor_alt_window_mismatch_median_vs_modal": 4,
+      "tumor_ref_window_mismatch_median": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_divergent_reads_at_downstream_block_75808404_8412": 12,
+      "tumor_divergent_reads_at_75808429": 11,
+      "tumor_divergent_reads_at_75808436": 9,
+      "tumor_haplotype_positions": [75808275, 75808286, 75808289, 75808306, 75808404, 75808412, 75808429, 75808436],
+      "normal_depth": 67,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0149,
+      "normal_site_alt_read_mapq": 0,
+      "normal_divergent_reads_at_downstream_block": 4,
+      "normal_downstream_block_mapq": [40, 20, 40, 29]
+    }
+  }
+}

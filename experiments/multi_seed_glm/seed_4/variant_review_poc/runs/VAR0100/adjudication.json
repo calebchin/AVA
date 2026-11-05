@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Started from the standard extractor run: tumor depth 62 with 4 G-supporting reads (VAF 0.0645), 0/70 alt reads in the matched normal at depth 70. First-pass numbers looked mostly healthy: alt MAPQ 40-60 (no MQ0), NM=1 on every alt read, zero soft-clip, 4/4 distinct fragment starts, no duplicates/secondary/supplementary, and the alt sits 8bp from the 3' end rather than at the terminal base. However, several features immediately stood out as inconsistent with a real 6.5%-VAF somatic SNV: (1) strand collapse - all 4 alt reads are forward strand while the 58 ref reads split 28 forward / 30 reverse, so the 30 reverse reads show zero G at all; (2) 1 of 4 alt bases has BQ 7 and another BQ 27 (alt min BQ=7, mean 29.5 vs ref mean 38.1) while the normal's 70 ref bases show the usual quality profile; (3) all 4 alt reads share the IDENTICAL read-end distance of 8bp from 3' end - a coincidence with probability ~0 for independent observations. I therefore opened the alignments with a custom script (bam_access helper; scripts inspect_reads.py, context2.py, terminal.py in my run directory; the shared extractor was not modified) to see where these reads actually terminate. Result: every one of the 4 alt-aligned reads ends at exactly the same reference coordinate (4764299, i.e. 7bp past the variant), and in the whole tumor pileup exactly 6 reads end there - all 6 are forward-strand read2s, and 4 of the 6 show G at the target while the other 2 show A. So the candidate allele is 100% confined to a single terminal read group defined by one strand and one read-end coordinate. The mates of the alt reads are reverse-strand read1s lying 395-460bp away (inserts of varying size) and none overlaps the target, so no independent internal confirmation exists. The matched normal is not only 0/70 for the G allele; it also has only 2 reads ending at that coordinate (vs 6 in the tumor, Poisson(2) P(X>=6)~0.017) - i.e. the tumor shows a local excess of fragmentation/termination at that exact point, the classic mark of local DNA damage or a context-specific terminal sequencing artifact, with the A>G misincorporation sitting right at the termini. Weighing it: a bona fide 6.5%-VAF SNV should distribute across strands, read positions and fragment ends; here every observation of the allele is a forward read terminating at one coordinate, 2 of the 4 supporting bases are low quality, and the reverse strand (depth 30, ref BQ mean 38) is silent. The favorable features (distinct fragment starts, NM=1, decent MAPQ) are largely side effects of these being distinct, well-mapped reads rather than positives for a true mutation. Verdict: technical artifact, most consistent with a strand- and endpoint-confined terminal misincorporation/damage cluster, not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0100",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4/4 alt reads forward strand, 0/30 reverse reads show alt (Fisher strand p=0.114)",
+      "all 4 alt reads end at the identical reference coordinate 4764299, each 8bp from the 3' read end; 4/6 forward reads ending there show G",
+      "2 of 4 alt bases at BQ 7 and 27 (alt mean BQ 29.5 vs ref 38.1)",
+      "matched normal 0/70 alt reads at depth 70",
+      "tumor shows 6 reads terminating at 4764299 vs 2 in the normal (poisson p~0.017): local fragmentation/damage at that endpoint"
+    ],
+    "justification": "Tumor depth 62, 4 G reads (VAF 0.0645); normal 0/70. The only alt support is one forward-strand terminal-read group: all 4 alt reads end at exactly chr16:4764299, 8bp from the read 3' end, and of the 6 tumor reads that end there (all forward), 4 show G. A real 6.5%-VAF SNV would not place 100% of alt evidence on one strand (0/30 reverse), one read-end coordinate, and would not show alt BQs of 7 and 27 in 2/4 reads (alt mean 29.5 vs ref 38.1). Distinct fragment starts and NM=1 are expected side effects, not positives. The tumor's endpoint excess at 4764299 (6 vs 2 normal reads) indicates local DNA damage/fragmentation. Terminal-context artifact, not somatic.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0645,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "fisher_strand_p": 0.114,
+      "alt_baseq_mean": 29.5,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_dist_to_3p_end_all_reads_bp": 8,
+      "tumor_reads_ending_at_4764299": 6,
+      "alt_reads_ending_at_4764299": 4,
+      "reverse_reads_ending_at_4764299": 0,
+      "normal_reads_ending_at_4764299": 2,
+      "alt_distinct_fragment_starts": 4,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0,
+      "alt_duplicate_count": 0
+    }
+  }
+}

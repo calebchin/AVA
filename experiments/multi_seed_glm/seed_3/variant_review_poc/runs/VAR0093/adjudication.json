@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Ran the shared extractor to produce evidence.json, then copied/modified it as VAR0093_custom.py to open the alignment files directly and inspect the two alt-supporting reads (query_position, CIGAR, tiles, mate coords, ref-read NM distribution). Note from the custom view: the extractor's 53 'total_reads_at_site' vs 52 primary is minor; custom pileup gives 50 G / 2 T in tumor.\n\nStep 1 - Scale of support. Tumor: 2 alt reads out of 52 primary (VAF 3.85%). This is the regime where artifacts dominate; per instructions, absence of artifact signatures is not positive evidence at n=2.\n\nStep 2 - Strand. Both alt reads are forward (2 fwd / 0 rev), flag=99 read1. Ref reads are balanced (26/24). Fisher p=0.49321 is non-significant only because n=2; the complete absence of reverse-strand support is consistent with a strand-dependent error.\n\nStep 3 - Mapping quality. Both alt reads have MAPQ=27, versus ref reads median 60 (mean 55.9, min in bulk 0). Reads at half the neighborhood's quality are the classic misalignment-prone subset.\n\nStep 4 - Read-end position. The alt base sits 14-15 bp from the read's inner/start-side end (pos_in_read 15-16 of 150/147); both within the 30 bp end window (alt_frac_near_end_30 = 1.0), though not within 5 bp.\n\nStep 5 - Misalignment burden. Both alt reads have NM=4 (identical), while the highest NM among the 50 ref reads at this exact position is 3 (tumor) and 5/55 in normal bulk. The two alt reads are uniformly the worst-matched reads at the site.\n\nStep 6 - Complexity vs different fragments. No soft clipping, no duplicates/secondary/supplementary, 2 distinct fragment starts; different tiles (5:1201:8348 vs 7:1102:27451) and mate positions differ, so not optical duplicate or PCR duplicate stack. This weakens but does not remove the artifact interpretation - a sequence-context-specific polymerase/misalignment error can recur across independent fragments.\n\nStep 7 - Normal. Normal has 55/55 ref, 0 alt (VAF 0.0) - no germline signal, which is necessary but trivially weak evidence given the tumor's 3.85% VAF.\n\nStep 8 - Base quality. Alt BQ=42 (high), no BQ<20 - the only genuinely favorable feature, insufficient against steps 2-5.\n\nIntegration: at 2 alt reads, every artifact-associated feature (strand bias, half-height MAPQ, read-end proximity, elevated NM, adjacent fragment starts) is present and no artifact is exonerated by any feature except high BQ and an empty normal. I call artifact with residual probability for a true low-VAF subclone.",
+  "verdict_object": {
+    "variant_id": "VAR0093",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support 2/52 reads (VAF 3.85%), both forward strand, 0 reverse",
+      "both alt reads MAPQ=27 vs ref median 60",
+      "both alt reads NM=4 vs max NM=3 among 50 tumor ref reads",
+      "alt base 14-15 bp from read end; both within 30 bp end window (frac 1.0)",
+      "normal 0/55 alt reads (VAF 0.0)"
+    ],
+    "justification": "Only 2 tumor reads support T (2/52, 3.85% VAF) and both carry the same artifact profile: forward strand only (2 fwd/0 rev vs 26/24 ref), MAPQ 27 versus ref median 60, NM=4 versus max NM=3 on all 50 ref reads at the site, and the alt base sits 14-15 bp from the read end inside the 30 bp end window. Fragment starts 24163932/24163933 are adjacent (though different tiles, no dups/soft-clip). High BQ (42) and an empty normal (0/55) mitigate, but at this support level the clustered artifact signatures dominate; reads at half the local MAPQ with worst-in-site NM misplacing a G>T near a read end is the classic error pattern.",
+    "key_features": {
+      "tumor_depth_primary": 52,
+      "tumor_alt_count": 2,
+      "tumor_ref_count": 50,
+      "tumor_vaf": 0.0385,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd_rev": "26/24",
+      "strand_bias_fisher_p": 0.49321,
+      "alt_baseq_median": 42.0,
+      "alt_mapq_median": 27.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_median": 4.0,
+      "tumor_ref_nm_max": 3,
+      "alt_end_dist_bp": "14-15",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0
+    }
+  }
+}

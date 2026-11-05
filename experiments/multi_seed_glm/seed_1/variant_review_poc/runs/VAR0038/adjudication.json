@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP-BY-STEP REASONING TRACE (blind, read-level only)\n\n1. Ran the shared extractor as-is into evidence.json. TUMOR: depth 109, ref 91, alt 18, VAF 0.1651. NORMAL: depth 67, ref 67, alt 0, VAF 0.0. Initial read: candidate shows ~16.5% tumor VAF with complete absence in a well-covered normal.\n\n2. Checked classic artifact flags in the extractor output:\n   - Strand balance: alt 7 fwd / 11 rev, ref 31/60, Fisher p = 0.788 -> no strand bias (contrast: ref reads themselves are 31/60, so 7/11 mirrors the library's skew).\n   - Alt base quality: median 42, min 37, 0 reads < 20 (ref min 11 belongs to a ref read). Solid.\n   - Alt mapping quality: all 18 reads MQ 60, 0 reads MQ0, 0 < 20. No mapping ambiguity.\n   - End clustering: 0/18 alt calls within 5bp of a read end; min end-to-read-end distance 14bp (median 30). 9/18 within the 30bp SOP window, but with BQ 37-42 and no clustering signal, not end-clip artifact.\n   - Soft clips: 0 reads soft-clipped. Secondary/supplementary: 0. Duplicates: 1 of 19 alt reads flagged duplicate.\n   - Distinct fragment starts: 19/19 alt reads at unique alignment start positions -> 19 independent DNA molecules, not a PCR/duplicate stack.\n   - Normal sensitivity: extractor used min_base_quality 0; normal is 0 alt / 0 other at any base quality, with 67 x MQ60 coverage -> allele genuinely absent in matched normal.\n\n3. Derived supplemental features (my own copy, VAR0038_extra.py; the shared script was NOT modified). I built a per-position consensus from the REF reads in a +/-60bp window and compared every alt and ref read against it:\n   - NM tags: alt reads have NM exactly 2 (17 reads) or 4 (2 runs); REF reads are 87/92 NM=0. So alt reads carry essentially ONLY two mismatches.\n   - Mismatch offsets vs consensus: alt reads mismatch at offset -1 (19/19) and offset 0 (19/19, the candidate itself); only 2 reads carry one additional scattered mismatch (offset +6/+8 or +21/+24, single-molecule, no recurrence). REF reads show no mismatch at -1 or 0 (one base at -2/-1 with BQ 11 in a ref read).\n   - MD tags on alt reads read e.g. \"110T0G25\": a T->G substitution at offset -1 immediately adjacent to the G->A at offset 0. The alternative haplotype is therefore a contiguous dinucleotide substitution TG->GA, present in every alt molecule across 19 distinct fragments and both strands.\n   - Local sequence (ref consensus, offsets -/+12): GTAGTATATTCTGAAGTCAGACTGT vs alt-majority GTAGTATATTCGAAAGTCAGACTGT -- the only difference is TG->GA at offsets -1/0.\n\n4. Interpretation: the candidate G>A is not a solo SNV on those molecules; it is part of a 2bp MNV. Is that a reason to call artifact? Considered mechanisms:\n   (a) Systematic sequencing error -- would not produce the SAME two-base substitution identically in 19 independent molecules from 19 distinct fragments and both strands. Rejected.\n   (b) Misalignment from a paralogous locus carrying the GA haplotype -- reads align 137-151M contiguously with NM=2 total, MQ=60; a true alternate origin would require hundreds of bp of near-identity and would show elevated NM or low MQ here. Rejected (also 0 soft clips, 0 secondary/supplementary).\n   (c) End/quality artifact -- min end-dist 14, BQ>=37. Rejected.\n   (d) Germline -- at VAF 0.50+ expected in the normal; normal is 0/67. Rejected. In the tumor 0.165 VAF fits a clonal or subclonal somatic event; a germline heterozygote would be ~50%.\n   (e) Real somatic dinucleotide (MNV) substitution -- consistent with every measurement. Somatic MNVs are a recognized mutation class (UV/other contexts often produce adjacent base changes).\n\n5. Weighing: 18 (19 incl. 1 dup) independent molecules, balanced 8 fwd / 11 rev, MQ 60, BQ 37-42, no end or soft-clip pathology, allele absent in a 67x normal. The only atypical feature is the linked adjacent T>G on the same reads, which itself shows the same clean read-level behavior and is what NM=2 on every alt read already encodes. An IGV reviewer would call this a real somatic (dinucleotide) event.\n\nVERDICT: real somatic SNV (delivered as part of an MNV haplotype). p_real = 0.9, confidence high. The residual 0.1 accounts for the possibility that a systematic two-base chemistry/context error could in principle mimic an MNV, though nothing in the read evidence supports that.",
+  "verdict_object": {
+    "variant_id": "VAR0038",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 18/109 (VAF 0.1651) with 0/67 alt reads in matched normal",
+      "alt reads 7 fwd / 11 rev, strand-bias Fisher p=0.788 (no bias)",
+      "19/19 alt reads from distinct fragment starts; only 1 duplicate, 0 secondary/supplementary",
+      "alt BQ median 42 (min 37), all 18 alt reads MQ 60, 0 within 5bp of read end (min end-dist 14bp)",
+      "all alt reads NM=2 and MD shows linked T>G at offset -1 plus the G>A at offset 0 (TG->GA dinucleotide); normal 0 supporting reads at any base quality"
+    ],
+    "justification": "Tumor shows 18/109 alt reads at VAF 0.1651 with zero alt support in a 67x normal (0 reads at any BQ, MQ all 60). Alt evidence is balanced on both strands (7F/11R, Fisher p 0.79), base qualities are solid (median 42, min 37, none <20), all alt reads map at MQ 60, and calls sit at least 14bp from any read end (0/18 within 5bp) with no soft clips. Support comes from 19 distinct fragment starts on 19 molecules (1 duplicate) rather than a duplicate stack. My supplemental consensus analysis shows every alt read mismatches only at offsets -1 and 0 (NM=2; MD 110T0G25): the alt haplotype is a contiguous TG->GA dinucleotide. An identical two-base change across 19 independent, both-strand, high-MQ molecules cannot be a stochastic sequencing error, and misalignment is excluded by NM=2/MQ60/137-151M cigars. A germline origin is excluded by 0/67 normal support. Best explanation: real somatic dinucleotide substitution carrying the candidate G>A.",
+    "key_features": {
+      "tumor_depth": 109,
+      "tumor_ref": 91,
+      "tumor_alt": 18,
+      "tumor_vaf": 0.1651,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "7/11",
+      "strand_bias_fisher_p": 0.78811,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 14.0,
+      "alt_end_dist_median": 30.0,
+      "alt_within_30bp_of_end": 9,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_zero_fraction": "87/92",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 19,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "linked_mismatch_offset_minus1": "T>G in 19/19 alt reads, 0/92 ref reads (MD 110T0G25)",
+      "alt_haplotype_change": "TG->GA at offsets -1/0 (contiguous 2bp MNV)",
+      "alt_reads_with_extra_scattered_mismatch": 2,
+      "normal_alt_support_at_bq0": 0
+    }
+  }
+}

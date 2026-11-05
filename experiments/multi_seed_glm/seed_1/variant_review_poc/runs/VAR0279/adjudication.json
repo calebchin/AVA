@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr12:115906968 A>G into evidence.json: TUMOR depth 25, ref 20, alt 4 (VAF 0.1667); NORMAL depth 27, ref 26, alt 1 (VAF 0.037).\n\nStep 2 - Screened artifact signatures in the tumor. All 4 alt bases are high quality (BQ mean/median 37, min 32; alt_baseq_lt20=0). Mapping quality is solid (alt MQ min 35, median 39.5; alt_mapq_lt20=0, MQ0=0). Strand balance is even: 2 forward / 2 reverse, Fisher strand-bias p=0.61, versus the ref reads being 7F/13R - no strand skew. Mismatch burden is low (NM median 1.5, max 2.0) and there is no soft clipping (0 clipped reads). No duplicates, no secondary/supplementary alignments among alt reads.\n\nStep 3 - Checked fragment independence, since a duplicate or mate-pair stack is a common false somatic. All 4 alt reads come from distinct reference start positions (115906875/891/914/915), and my mate check (custom script VAR0279_mates.py) shows 4 different query names with different mate positions and template lengths, no overlapping mate pairs counted at the site, so 4 independent molecules carry the alt.\n\nStep 4 - Interrogated read-position clustering, the one flagged concern (alt_frac_near_end_30=1.0). I built a custom script (VAR0279_extra.py) computing the REF-read end-distance baseline: reads at this locus are short/trimmed (ref read lengths 53-151bp), 90.5% of tumor REF reads are themselves within 30bp of a read end. The alt reads (end_dist 1, 13, 13, 14) sit inside that same baseline distribution, and only 1/4 is strictly within 5bp of an end (vs 14.3% of ref reads) - so there is no alt-specific end clustering beyond the locus-wide pattern. Only the single end_dist=1 read is mildly end-adjacent, and it still has BQ 32 and MQ 60. The local context is TCCAGCCTGG[A]TGACAGAGTG - no homopolymer or obvious error-prone motif.\n\nStep 5 - Assessed germline/shared signal in the normal. Normal alt support is exactly 1 read out of 27, and that read has base quality 11 (well below the normal ref BQ median 42) with NM=2: a low-quality base, characteristic of a random sequencing error, not a second allele. 26/26 other normal reads support ref. No fragment-consistent normal support.\n\nStep 6 - Weighted the limitations: only 4 alt reads, tumor VAF 16.7% is based on 25x, one alt read (115906892, + strand) has a discordant mate (mate_pos 26891594, not a proper pair), and one alt read has MQ 35. Per the guidance, absence of artifact signatures at very low alt counts is not itself proof. However, the positive features are all concordant: both strands, high BQ and MQ, distinct fragments, low mismatch burden, and the normal allele is a quality-11 single read. Integrating these, the evidence is most consistent with a genuine low-VAF somatic SNV; the residual doubt is coverage-limited, hence p_real 0.8 with medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0279",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/25 (VAF 0.167) balanced on both strands: 2 fwd / 2 rev, Fisher strand-bias p=0.61",
+      "all 4 tumor alt base qualities 32-42 (alt_baseq_lt20=0), min alt MQ 35 with alt_mapq0_count=0",
+      "4/4 tumor alt reads are independent molecules: 4 distinct fragment starts / mates, 0 duplicates, 0 softclip",
+      "normal alt support is 1 read with base quality 11 vs tumor alt BQ median 37 - an isolated low-quality base, not a shared allele",
+      "alt read-end pattern (1,13,13,14bp) matches the ref-read baseline (90.5% of ref reads already within 30bp of an end; only 1/4 alt within 5bp)"
+    ],
+    "justification": "Tumor shows 4 alt reads of 25 (VAF 0.167) with even strand support (2/2, SBp=0.61), uniformly high base qualities (32-42, none <20) and good mapping (alt MQ min 35, median 39.5, zero MQ0 or <20). All four alt reads are independent fragments - four distinct starts and mate positions, no overlapping mates, duplicates or soft clips - with low mismatch burden (NM median 1.5). The apparent end-clustering (all within 30bp) is baseline-driven: 90.5% of ref reads at this trimmed-read locus are also within 30bp, and only 1/4 alt reads is within 5bp of an end. The normal carries a single alt base at BQ 11 (vs normal ref BQ median 42), i.e. a random error, not germline. Concordant quality, strand and fragment evidence outweigh the low coverage and one discordant-mate read: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.1667,
+      "tumor_alt_strands_fwd_rev": "2/2",
+      "tumor_strand_bias_fisher_p": 0.61462,
+      "tumor_alt_bq_min_median": "32/37",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_min_median": "35/39.5",
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_overlapping_mate_pairs": 0,
+      "tumor_alt_end_dist_min1_frac_within5": 0.25,
+      "tumor_ref_frac_end_within30_baseline": 0.905,
+      "normal_depth": 27,
+      "normal_alt_reads": 1,
+      "normal_alt_bq": 11,
+      "normal_vaf": 0.037
+    }
+  }
+}

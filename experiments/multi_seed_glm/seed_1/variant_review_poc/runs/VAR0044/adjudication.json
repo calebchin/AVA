@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as instructed and saved evidence.json. Headline: TUMOR depth=91, alt=7 (VAF 0.0769), all 7 alt reads reverse-strand (0 fwd), Fisher strand-bias p=0.00473; NORMAL depth=52, alt=2 (VAF 0.0392), both reverse-strand.\n\nStep 2 -- Copied the extractor to VAR0044_extractor.py and extended it (noting here what I changed, per instructions): (a) per-read query offset from both read ends and read length; (b) template-name grouping so fragment multiplicity is template-true rather than inferred from ref_start alone; (c) NM baseline over ALL primary reads (ref vs alt comparison); (d) a full-read mismatch scan via get_aligned_pairs(with_seq=True) to locate every non-match base on each alt read and its base quality; (e) mate positions and read1/read2 flags. Two implementation notes: this pysam build returns oriented pairs as (query_pos, ref_pos, ref_base), which I confirmed and validated by reproducing the NM tag on 20 reads per sample (20/20 agreement); and a first version had an indentation bug that recorded only the last pileup read, caught by the n_span sanity counter and fixed before use.\n\nStep 3 -- Fragment structure. The 7 tumor alt reads are 7 DISTINCT templates (no duplicate stack, dup=0, no secondary/supplementary). Only 4 distinct ref_start values, with 4 reads starting at ref 30118350 (1-based); ref reads also stack at single starts (6 ref reads at 30118347), so start-stacking alone is not diagnostic. All mates map ~2.5-6kb upstream as proper pairs; all 7 alt reads are R2/reverse, i.e. identical mate+orientation class.\n\nStep 4 -- Per-read error profile. Alt base quality: 3/7 tumor alt reads have BQ=11, mean 24.4 vs ref mean 36.8; 4/7 alt bases sit within 5bp of a read end (median end-dist 2bp); 7/7 within 30bp. Mapping quality is clean (60/7, no MQ0) -- the one genuinely real-looking feature. NM contrast: all 84 tumor ref reads have NM 0-1 (78/84 exactly 0); every alt read has NM 1-3 (median 2). All alt-read CIGARs are M-only, so the NM excess is base substitutions, and locating them shows a COMPANION MISMATCH at chr22:30118359 (A>G, 7bp downstream), 7bp distal, present in 5/7 tumor alt reads, plus one read with two extra low-BQ substitutions at 30118341 (C>A, BQ7) and 30118343 (G>C, BQ7).\n\nStep 5 -- Is the companion a real linked haplotype? Surveying every read at the locus: the 30118359 A>G mismatch occurs in 5 reverse / 0 FORWARD tumor reads and 3 reverse / 0 forward normal reads. Forward reads exist in bulk at this locus in both samples (47 fwd tumor, 29 fwd normal) and read the reference cleanly (NM ~0) at both 30118352 and 30118359. A genuine alternate haplotype carried on real DNA molecules cannot be visible only on reverse-strand reads; a strand-exclusive fixed multi-mismatch signature is the classic systematic reverse-read artifact. The same conclusion applies to the candidate base itself: 0/91 covering reads on the forward strand show G at 30118352 in either sample.\n\nStep 6 -- Matched normal. The normal carries the allele too: 2/52 primary reads (VAF 0.0392), both reverse-strand, both R2, both starting at ref 30118346, NM 2-3 each, one with a 25bp softclip, both carrying the same 30118352+30118359 signature (one also a third mismatch at 30118349 A>C, BQ42). One additional duplicate-flagged alt read exists in the site pileup. So the allele is shared by tumor and normal, which excludes a somatic call on its own.\n\nStep 7 -- Integration. Real-somatic case: 7 distinct templates, MQ 60 across the board, 4 alt reads at BQ 32-37, no soft-clone/indel noise in the tumor alt reads, normal alt only 2 reads. Artifact case: zero forward-strand support in both samples (Fisher p=0.00473) while ref strands are balanced; alt bases clustered at read edges (4/7 within 5bp, median 2bp) with machine-flagged low confidence (3/7 BQ11); NM profile of alt reads (all >=1, median 2) vs near-perfect ref reads (78/84 at 0); a fixed companion mismatch 7bp downstream that is likewise reverse-strand-exclusive in tumor AND normal, i.e. the two bases move together as one systematic error signature rather than as independent evidence for one variant; and the allele not being absent from the normal. Per the brief, absence of artifact signatures is needed for a real call at low alt counts -- here the artifact signatures are present and convergent. At most 4 of the 7 alt reads are individually clean-looking (BQ 32-37, MQ 60), and 5 of those 4-or-7 even carry the companion mismatch, so the real-candidate case rests on reads that are themselves compromised.\n\nStep 8 -- Verdict. The probability that a true somatic SNV would (i) appear on 7/7 and 2/2 reverse strands only while forward reads abound and are clean, (ii) travel with a fixed second mismatch in 5/7 (tumor) and 2/2 (normal) supporting reads visible on 0 forward reads, and (iii) sit at a read-edge position in 4/7 reads with BQ11 in 3/7, jointly with normal carriage, is very small. I set p_real=0.04, confidence high, verdict artifact (systematic reverse-strand sequencing/alignment artifact, shared by tumor and normal).",
+  "verdict_object": {
+    "variant_id": "VAR0044",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt strand: 0 forward / 7 reverse (Fisher p=0.00473); normal 0 forward / 2 reverse, while ref strands are balanced (47f/37r tumor)",
+      "alt-read NM 1-3 (median 2) vs ref-read NM 0-1 (78/84 exactly 0) across 84 ref reads",
+      "companion mismatch chr22:30118359 A>G in 5/7 tumor alt reads and 2/2 normal alt reads, seen in 0 forward reads in either sample",
+      "4/7 tumor alt bases within 5bp of read end (median end-dist 2bp); 3/7 alt bases BQ=11, alt BQ mean 24.4 vs ref 36.8",
+      "alt allele present in matched normal: 2/52 reads (VAF 0.0392), both reverse, NM 2-3, one 25bp softclip"
+    ],
+    "justification": "All 7 tumor alt reads are reverse-strand R2 (0 forward, Fisher p=0.00473) with ref reads balanced 47F/37R; the normal's 2 alt reads are also reverse. Alt bases cluster at read ends (4/7 within 5bp, median 2bp) and 3/7 carry BQ11 (mean 24.4 vs ref 36.8). Alt reads have NM 1-3 (median 2) while all 84 ref reads have NM 0-1; 5/7 alt reads also mismatch at chr22:30118359 (A>G), a companion present in 0 forward reads of either sample. The same reverse-only 30118352+30118359 signature appears in the normal (2/52, VAF 0.0392, NM 2-3, one 25bp softclip). Shared allele, strand exclusivity, read-edge clustering, degraded-quality alt bases and a fixed companion mismatch make this a systematic artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.0769,
+      "tumor_alt_forward_reads": 0,
+      "tumor_alt_reverse_reads": 7,
+      "tumor_alt_all_read2": 1,
+      "tumor_strand_bias_fisher_p": 0.00473,
+      "tumor_alt_distinct_templates": 7,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 3,
+      "tumor_alt_within_5bp_of_end": 4,
+      "tumor_alt_median_end_dist_bp": 2.0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 1,
+      "tumor_alt_reads_with_companion_mismatch_30118359": 5,
+      "tumor_forward_reads_with_30118359_mismatch": 0,
+      "tumor_softclipped_alt_reads": 0,
+      "tumor_duplicate_alt_reads": 0,
+      "normal_depth": 52,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0392,
+      "normal_alt_forward_reads": 0,
+      "normal_alt_reverse_reads": 2,
+      "normal_alt_nm_max": 3,
+      "normal_alt_softclipped_reads": 1,
+      "normal_alt_duplicate_reads": 1,
+      "normal_forward_reads_with_30118359_mismatch": 0
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0118 chr7:77064413 G>A (GRCh38), tumor/normal short-read WGS.\n\nSTEP 1 -- Ran the provided extractor unmodified (its copy VAR0118_extractor.py in this workdir is byte-identical; all extra features derive from my own probe scripts VAR0118_probe.py, probe3/4/5.py, written and run only in this workdir, using bam_access). Report: TUMOR depth 105, ref 98, alt 7 (VAF 0.0667); NORMAL depth 70, ref 69, alt 1 (VAF 0.0143).\n\nSTEP 2 -- First-pass feature scan. Favorable-to-real observations: alt BQ median 42 / min 37, 0 reads BQ<20; 7/7 distinct fragment starts; 0 duplicates, 0 secondary/supplementary; 0 soft-clipped alt reads; 0/7 alt bases within 5bp of a read end (min end-distance 8, median 23). Red flags: 0/7 alt reads on the forward strand (27 forward ref reads available; Fisher SBp=0.186, weak); alt MQ median 27 with 2/7 MQ=0 vs site-wide ref MQ median 40; alt NM median 2 (max 3). At 7 alt reads, absence of an artifact signature is weak evidence, so I probed deeper.\n\nSTEP 3 -- Per-read MD-tag mismatch profiling (probe1, probe3). All 7 tumor alt reads carry a SECOND, concurrent mismatch 7bp upstream: reference T at chr7:77064406, read base C. All 7 alt reads are the reverse-strand reads. Mismatch sets per alt read: [-69C,-7C,0], [-7C], [-7C], [-26T,-7C,0], [-14G,-7C,0], [-7C] (MQ0), [-7C] (MQ0); i.e. 7/7 with the -7 C, 5/7 with a third mismatch. ZERO alt reads are mismatch-free.\n\nSTEP 4 -- Is the -7 T>C tied to the candidate, or a shared artifact? (probe4/probe5). It is NOT tied to the candidate: the same T>C appears on 7 tumor REF-center reads and on 11 normal REF-center reads (12 normal reads total, 1 of which is center-A). It is strand-restricted (14/14 tumor T>C reads reverse; 11/12 normal reverse) and low-MQ enriched (tumor T>C MQ list [0,0,0,0,0,18,27,27,27,27,27,30,33,36] vs site median 40), and it co-segregates with further mismatches (G>C at -69 in 4 tumor + 4 normal reads; G>A at -105; C>A at +52) in both samples -- a sample-shared, misalignment/error-prone reverse-read subpopulation, not tumor-specific evidence.\n\nSTEP 5 -- Co-occurrence statistics. Among informative tumor reads, C@-7 occurs in 7/93 ref reads vs 7/7 alt reads: Fisher exact p = 2.14e-07. If the center G>A were an independent real somatic allele, the probability that every one of 7 independent tumor molecules also carries the shared -7 mismatch is ~0.19^7 = 6e-6. The only mechanisms producing correlated per-read double mismatches at fixed offsets are systematic sequencing-context errors or misalignment -- both artifacts. The single normal alt read is itself multi-error (NM=3: -32 T>C bq11, -7 T>C, center G>A), i.e. no clean read anywhere in either sample carries G>A.\n\nSTEP 6 -- Tumor-vs-normal specificity. 7/105 vs 1/70 alt reads: Fisher p = 0.147; the tumor-specificity claim is not significant, and the lone normal alt read shows the same artifact signature.\n\nSTEP 7 -- Integration. A real 6.7%-VAF somatic SNV should be drawn from the site's read pool: spread across strands (27 forward refs -> expect ~2 forward alt reads, saw 0), with pool-like MQ (median 40, saw 27 with 2/7 zero), and with alt reads otherwise clean (saw NM 2-3, 0/7 clean vs 81/98 ref clean). Every discriminator points the same way: the G>A exists exclusively inside the strand-restricted, low-MQ, multi-mismatch read lineage that both samples share. Verdict: technical ARTIFACT (systematic error / misalignment lineage), not a real somatic SNV. p_real = 0.02, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0118",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "7/7 tumor alt reads carry a concurrent T>C mismatch 7bp upstream (chr7:77064406) vs 7/93 ref reads: Fisher co-occurrence p=2.14e-07",
+      "0/7 alt reads mismatch-free (alt NM median 2, max 3) vs 81/98 ref reads clean; the 1 normal alt read is also multi-error (NM=3)",
+      "strand bias: 0/7 alt reads forward vs 27 forward ref reads",
+      "alt MQ median 27 with 2/7 MQ=0 vs site ref MQ median 40",
+      "tumor vs normal alt counts 7/105 vs 1/70: Fisher p=0.147 (no significant tumor specificity)"
+    ],
+    "justification": "The G>A exists only inside an artifact-prone read lineage. All 7 tumor alt reads are reverse-strand, MQ 27 median (2 MQ0), NM 2-3 with zero mismatch-free reads, and ALL carry a second T>C mismatch 7bp upstream that also recurs on tumor ref (7/93) and normal reads (11/61 rev-biased, low MQ, co-segregating with G>C@-69 and G>A@-105) in both samples. Under independence that co-occurrence gives Fisher p=2.14e-07, so alt reads are drawn exclusively from this misaligned/systematic-error subpopulation; no clean read in either sample supports the alt. Base qualities (median 42) are high because these are systematic, context-linked errors, not random miscalls. Tumor-vs-normal 7 vs 1 read is not significant (p=0.147). Verdict: artifact.\n(Note: extractor ran unmodified; extra MD-tag/stratified features derived via probe scripts in this workdir.)",
+    "key_features": {
+      "tumor_primary_depth": 105,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.0667,
+      "normal_primary_depth": 70,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0143,
+      "tumor_vs_normal_fisher_p": 0.147,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 7,
+      "ref_strand_fwd": 27,
+      "strand_bias_fisher_p": 0.18644,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_mapq_median": 27,
+      "alt_mapq0_count": 2,
+      "ref_mapq_median": 40,
+      "alt_nm_median": 2,
+      "alt_nm_max": 3,
+      "alt_clean_reads": 0,
+      "tumor_ref_clean_reads": "81/98",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 6,
+      "alt_min_end_dist_bp": 8,
+      "alt_distinct_fragment_starts": "7/7",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supp": 0,
+      "alt_softclipped_reads": 0,
+      "minus7_co_mismatch_in_alt_reads": "7/7 tumor, 1/1 normal",
+      "minus7_co_mismatch_in_ref_reads": "7/93 tumor, 11/61 normal",
+      "minus7_cooccurrence_fisher_p": 2.14e-07,
+      "minus7_co_mismatch_reads_all_reverse": true
+    }
+  }
+}

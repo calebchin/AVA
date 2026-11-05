@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr2:79135461 C>A. First run died on a transient\nBGZF/network read error against the remote tumor BAM; the rerun completed cleanly.\n\nSTEP 2 -- Read the extractor report (evidence.json, original run). TUMOR: primary depth 42,\nref 34, alt (A) 8, other 0, VAF 0.1905. NORMAL: depth 65, ref 65, alt 0 (VAF 0.0, 0/65 alt reads).\n\nSTEP 3 -- Artifact signatures checked in the tumor alt reads (8 rows in alt_read_table):\n  - Strand balance: 4 forward / 4 reverse; Fisher strand-bias p = 0.69391 -> no strand bias\n    (ref reads are 13f/21r, so the alt is not tracking one strand).\n  - Base quality of the alt base: median 42.0 (mean 36.25), min 11.0; only 1/8 alt reads has BQ<20.\n  - Mapping quality: all 8 alt reads at MQ 60 (min = median = max = 60), MQ0 = 0, none <20.\n  - Read-position: alt base lies median 15 bp from the nearest read end (mean 18.9); only 1/8\n    reads has the variant within 5 bp of an end; 7/8 within 30 bp (SOP convention) reflects\n    normal short-read coverage, not end-clustering.\n  - Per-read mismatch burden: NM median 1, i.e. most alt reads carry exactly ONE mismatch --\n    the variant base itself. Max NM 5 with 1 soft-clipped read.\n  - Fragment support: 7 distinct fragment starts out of 8 alt reads (frac 0.875), 0 duplicates,\n    0 secondary/supplementary, all 8 proper pairs. This rules out a duplicate-stack artifact.\n  - Normal: zero alt evidence over 65x ref coverage (ref BQ median 42, MQ 60) -- the allele is\n    not germline and not shared.\n\nSTEP 4 -- One alt read is noisy and I discounted it: strand '-', BQ 11, NM 5, 1 soft-clipped bp,\nvariant base only 1 bp from the read end. It looks like an end-of-read misalignment; the other\n7 alt reads are clean on every axis.\n\nSTEP 5 -- Custom extractor (my copy VAR0150_extractor.py in my run folder). Modifications vs the\nshared tool: (a) added a LOCAL-ARTIFACT scan -- for a +/-30 bp window around the locus, for every\nprimary non-duplicate read I counted columns where that read's base disagrees with the column's\npileup majority consensus, excluding the variant column, requiring >=3 reads per column call;\n(b) reported per-column discordance positions and per-read detail (qname-derived key, qpos/qlen).\nRationale: a misalignment/clustered-mismatch artifact shows extra discordance concentrated in the\nsame reads near the variant even when the whole-read NM looks acceptable.\nRESULTS: tumor alt reads extra local mismatches median 0, min 0, max 4; only 1/8 alt reads shows\nany extra local discordance (the same noisy read; its 4 extra mismatches sit at -7, -19, -21, -24\nrelative to the variant, consistent with one bad read, not a misaligned block). Reference reads in\nthe same window: median 0, max 1. Tumor variant-column majority consensus = C (ref base confirmed).\nNORMAL window scan: zero alt reads, no discordant columns. No evidence of a locally misaligned\nregion; artifact-like signal is confined to one already-suspect read.\n\nSTEP 6 -- Integration. After discounting the single noisy read, 7 independent fragments support\nC>A exclusively in the tumor: both strands, BQ>=32 (six at 42), MQ 60 all, variant base mid-read,\nNM=1 (variant-only mismatch), no soft-clipping, 0/65 alt in the normal at 65x. This is the profile\nof a genuine somatic SNV: subclonal VAF ~0.19 with clean, balanced, independent read support and\ncomplete absence in the matched normal. Weighing the low count (8 reads, one of which is suspect),\nI still see no artifact signature across 12 features and no normal signal, so I call it real with\nhigh confidence, p_real ~0.90.",
+  "verdict_object": {
+    "variant_id": "VAR0150",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/65 at depth 65 (vaf 0.0) -- allele absent in matched normal",
+      "tumor alt 8/42 (vaf 0.1905) balanced on both strands 4f/4r, Fisher strand-bias p=0.69391",
+      "all 8 alt reads at MAPQ 60 (MQ0=0) and 7/8 at distinct fragment starts, 0 duplicates",
+      "alt base BQ median 42.0 with only 1/8 read below BQ20",
+      "per-read NM median 1 (variant-only mismatch); custom +/-30bp scan: 7/8 alt reads have 0 extra local mismatches"
+    ],
+    "justification": "Seven independent tumor fragments call C>A cleanly: both strands (4f/4r, strand-bias p=0.694), alt BQ median 42 (single exception BQ11), MAPQ 60 for all 8, variant base median 15bp from read ends, NM median 1 (the alt is the only mismatch), 7/8 distinct fragment starts, 0 duplicates/secondary, 1 soft-clipped bp. One alt read (BQ11, NM5, base 1bp from read end, 4 extra local mismatches) is end-of-read noise and discounted. My custom +/-30bp consensus scan shows no clustered discordance in the other 7 alt reads, excluding a local misalignment block. The allele is absent from the normal (0/65 alt at 65x). Balanced, independent, high-quality tumor-only support at VAF 0.19: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt_count": 8,
+      "tumor_ref_count": 34,
+      "tumor_vaf": 0.1905,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 0.69391,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 5.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 65,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "custom_alt_reads_with_extra_local_mism": 1,
+      "custom_alt_local_mism_median": 0.0,
+      "custom_alt_local_mism_max": 4,
+      "custom_ref_local_mism_max": 1,
+      "custom_variant_column_majority": "C"
+    }
+  }
+}

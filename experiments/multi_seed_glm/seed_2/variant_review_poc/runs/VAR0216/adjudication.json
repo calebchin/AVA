@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim into evidence.json: TUMOR depth=79, ref=65, alt=14 (vaf 0.177); NORMAL depth=55, alt=0 (0/55). The alt allele is completely absent from the matched normal, and the normal shows no other-base or indel noise (55/55 ref). STEP 2 -- Strand: alt reads split 9 fwd / 5 rev (Fisher p=0.562), vs ref 35/30; no strand bias, so not a single-phase or strand-specific artifact. STEP 3 -- Base quality: alt BQ median 42, min 27, mean 38.4, zero alt bases under BQ20; ref BQ median 42. The alt bases are called confidently. STEP 4 -- Mapping: all 14 alt reads MAPQ=60 (min=max=60); 0 reads at MAPQ0 and 0 under MAPQ20; zero secondary/supplementary; only 2 duplicates. Mapping is perfect, so no mis-mapping artifact. STEP 5 -- Alignment quality: every non-duplicate alt read has NM=1 (exactly the variant, no other mismatches) and zero soft-clipping; there are 0 other-base reads and 0 del/skip reads at the site, i.e. one clean G>A on otherwise perfectly aligned reads. STEP 6 -- End-position control (my modification): I wrote custom_checks.py (copied logic, not the shared script) that walks every read's aligned pairs and compares end-distance of alt vs ref reads and checks local context. Result: 5/14 non-duplicate alt reads have the variant within 5 bp of a read end (dist 0,0,1,2,2) vs 8/68 ref reads (frac 0.357 vs 0.118; Fisher p=0.023). This is the ONLY negative feature: a ~3x enrichment of end-proximal alt reads. However, alt support appears on BOTH strands even among these near-end reads (fwd 3 / rev 3), the near-end alt bases have high BQ (42,42,32,37,37) and MAPQ 60 with NM=1, and alt read positions also spread across the middle of reads (median end-dist 19, max 53), which is not the signature of end-misalignment artifacts (those cluster near one end/strand with low BQ and extra NM). STEP 7 -- Fragment independence: 13 distinct fragment start positions among 14 non-dup alt reads (frac 0.93), spanning 48508230-48508360, plus both strands -- not a duplicate stack or a single-molecule burst. STEP 8 -- Local sequence: context GTAGCAG | G | ATGAGGT (center=ref G); not a homopolymer or repetitive motif, and 9 reads show the expected A-containing context GTAGCAAATGAGGT, confirming real A bases in context rather than misalignment. STEP 9 -- Synthesis: 14/79 VAF with perfect MAPQ, high BQ, no strand bias, no soft-clip/NM burden, 13 distinct fragments, and 0/55 alt in the normal is an otherwise textbook somatic SNV. The moderate near-end enrichment (p=0.023 on a small sample; 9 of 14 alt reads are NOT near an end) is consistent with the fragment-overlap layout at this depth, and crucially none of the near-end alt reads carry BQ/MQ/NM/clip artifacts. Verdict: real somatic SNV; p_real 0.86, confidence medium (the one caveat is the mild end-position enrichment, which lowers me slightly from a 0.9+ call).",
+  "verdict_object": {
+    "variant_id": "VAR0216",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/55 reads (tumor vaf 0.177, 14/79)",
+      "strand 9 fwd / 5 rev, Fisher p=0.562 (no bias)",
+      "alt MAPQ=60 on all 14 reads, 0 at MQ<20; alt BQ median 42, 0 below BQ20",
+      "13 distinct fragment starts among 14 non-dup alt reads; NM=1 on all, softclip=0",
+      "one caveat: 5/14 alt reads within 5 bp of read end vs 8/68 ref (Fisher p=0.023), but these remain high-BQ/MQ60/NM=1 on both strands"
+    ],
+    "justification": "IGV view: tumor 14/79 reads carry G>A (vaf 0.177) at chr7:48508362, while the matched normal shows 0/55 alt reads. Alt reads split 9 fwd / 5 rev (p=0.562), all MAPQ=60, alt BQ median 42 (min 27, none <20), NM=1 and zero soft-clips on every non-duplicate alt read, 13 distinct fragment starts, only 2 duplicates. Local context GTAGCAG|ATGAGGT is not a homopolymer. The single negative signal is mild end clustering (5/14 alt reads within 5 bp of a read end vs 8/68 ref, p=0.023), but those reads still show BQ 32-42, MQ60, NM=1 on both strands, so end-misalignment artifact signatures are absent. Reads elsewhere in reads (median end-dist 19) and full absence in normal make this a real somatic SNV rather than an artifact.",
+    "key_features": {
+      "tumor_depth_primary": 79,
+      "tumor_alt_nondup": 14,
+      "tumor_vaf": 0.1772,
+      "normal_depth": 55,
+      "normal_alt": 0,
+      "normalt_vaf": 0.0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.56168,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 27.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max_nondup": 1.0,
+      "alt_softclip_total": 0,
+      "nearend5_alt_frac": 0.357,
+      "nearend5_ref_frac": 0.118,
+      "nearend5_fisher_p": 0.023,
+      "alt_frac_near_end_30": 0.643,
+      "non_dup_distinct_fragment_starts": 13,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supplementary": 0,
+      "other_base_count": 0,
+      "del_or_skip_count": 0,
+      "local_context": "GTAGCAG[G>A]ATGAGGT"
+    }
+  }
+}

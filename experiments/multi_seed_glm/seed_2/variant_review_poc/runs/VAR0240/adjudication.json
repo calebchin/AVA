@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged and read the full record (tumor depth 62, ref 60, alt 2, VAF 0.0323; normal depth 58, ref 57, alt 1, VAF 0.0172). Step 2: The most striking feature is base quality: every alt call in BOTH samples has BQ=11 (tumor 2/2, normal 1/1), while the reference bases at the same site run median BQ 42 (tumor mean 39.5). An 11 is an order of magnitude below the surrounding evidence. Step 3: To test whether BQ~11 calls are routine noise here rather than a rare event, I copied the extractor (VAR0240_extractor.py) and wrote a small derived script (VAR0240_derived.py; note my first direct probe silently used pysam's default min_base_quality=13, which dropped exactly these reads -- rerun with min_base_quality=0/no-filter to match) that counts BQ<=12 base calls across a 61 bp window centred on the locus. Result: low-quality miscalls are common in both files -- tumor window 4437 calls with 82 at BQ<=12 (G=27, A=23, T=23, C=9, 1.8%), normal window 3689 calls with 87 at BQ<=12 (G=19, 2.4%). So a low-quality G is not exceptional; these look like ordinary tail-of-read noise in both samples. Step 4: Normal carries the same allele at similar VAF (1/58 G, BQ 11, forward strand). A somatic SNV should be absent from the matched normal; a shared BQ-11 forward-strand singleton points to a recurrent low-quality G miscall, not tumor specificity. Step 5: Other artifact signatures: both tumor alt reads forward strand (2/0; Fisher p=0.17, not significant at n=2, but same-direction as the normal read, i.e. reads supporting this base are consistently the forward strand at this locus); alt reads sit 15-20 bp and 24 bp from read ends (within the 30 bp end zone; nearEnd_5bp=0), with elevated NM on tumor alt reads (3 and 5 vs 2 in the normal alt read; site median NM context is low), i.e. the alt base sits in a locally misaligning, end-of-read stretch. Step 6: Counters to consider: alt MAPQ 60, no MQ0, no soft clips, no duplicates, no secondary/supplementary, 2 distinct fragment starts among the 2 tumor alt reads (so not a duplicate stack). But at 2 alt reads these absences carry little weight -- the task note that absence of artifact signatures at tiny alt counts is not positive evidence applies squarely. Step 7: Integration: decisive are (a) alt BQ=11 in all alt calls in both samples while ref BQ is ~42, (b) the identical low-quality singleton in the normal at similar VAF, (c) forward-strand-only support in both samples, (d) end-of-read placement with elevated NM. Weighing these, the G signal is a low-quality error that recurs in both samples, not a clonally supported somatic change. Verdict: artifact; p_real 0.08; confidence medium (counts are small, but the evidence points one way).",
+  "verdict_object": {
+    "variant_id": "VAR0240",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt BQ=11 on both alt reads vs ref median BQ=42",
+      "alt also present in matched normal (1/58, VAF 0.0172 vs tumor 0.0323), same BQ=11",
+      "all alt reads forward strand in both samples (tumor 2/0 f/r; normal 1/0)",
+      "tumor alt reads 15-20 bp from read end, NM 3-5 (misalignment at read tail)",
+      "derived: 27 low-BQ(<=12) G calls in tumor window and 19 in normal window, i.e. low-quality G is routine noise"
+    ],
+    "justification": "The only G-supporting reads are two tumor reads and one normal read, every one with base quality 11 while the 117 reference bases at this position average BQ 39-42. That is classic low-quality miscall territory. The allele appears at similar VAF in the matched normal (0.0172 vs 0.0323), so there is no tumor specificity. Support is forward-strand only in both samples, and the tumor alt base sits 15-20 bp from the read end with NM 3-5, indicating a locally misaligned read tail. My custom window scan confirms BQ<=12 miscalls are common in both files (tumor 27 low-BQ G, normal 19), so these G calls look like recurrent end-of-read noise. Clean MAPQ 60 / no duplicates is expected at n=2 and carries little weight. Artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0323,
+      "normal_depth": 58,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0172,
+      "tumor_alt_baseq_median": 11.0,
+      "normal_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_strand_fwd_rev": "2/0",
+      "normal_alt_strand_fwd_rev": "1/0",
+      "tumor_strand_bias_fisher_p": 0.17187,
+      "tumor_alt_readend_dist": "15-20 bp (within 30bp end zone; 0 within 5bp)",
+      "tumor_alt_nm_median_max": "4.0 / 5.0",
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts_tumor": 2,
+      "derived_tumor_lowBQ12_calls_in_61bp_window": 82,
+      "derived_tumor_lowBQ12_G_calls": 27,
+      "derived_normal_lowBQ12_calls_in_61bp_window": 87,
+      "derived_normal_lowBQ12_G_calls": 19
+    }
+  }
+}

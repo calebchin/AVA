@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified against chr10:128607929 C>T; output saved as evidence.json. Tumor depth 96, alt reads 2, VAF 0.0208; normal depth 67, alt reads 0. Step 2: Because n_alt=2 is too small for the aggregate stats to be informative, I wrote a one-off custom view (in my working dir, run via python - <<EOF with the shared bam_access helper on sys.path; I did not create or keep a modified extractor copy) that re-fetched the +/-15bp region and pulled per-read qualities, context sequence, cigars, and mate starts. It confirmed the same 2 alt reads: read 1 (K00139:315:HKKFGBBXX:1:2*, forward, cigar 122M, refstart 128607889, mate 128608240) and read 2 (K00139:315:HKKFGBBXX:5:1*, forward, cigar 55M, refstart 128607906, mate 128608129). Step 3: Base-quality comparison at the exact site: the 94 ref reads average BQ 40 (median 42, min 11); BOTH alt-called reads have BQ = 11, i.e. a Phred-11 base call carrying only ~1-in-12.8 accuracy. That is the decisive artifact signature: the allele call is at the very bottom of the site's quality distribution. Step 4: Context: the site is TCT[C]TG, a T immediately 5' of the candidate C — the classic context where a low-quality base-call error reads T. Both alt reads are on the forward strand only (2 fwd / 0 rev); Fisher strand p = 0.50 is uninformative at n=2, but the pattern (no reverse-strand corroboration at all) is weakly negative. Step 5: Mapping is clean (both MQ 60, no MQ0, no softclips, no duplicates, 2 distinct fragment starts) and the normal shows 0/67 alt — so this is not a misalignment or duplicate-stack artifact and not germline-shared; but per the instructions, absence of artifact signatures at n=2 is NOT positive evidence. Step 6: Read 2 is a short 55M alignment (its only other mismatch, NM=2, may sit in its overhang), and the alt NM values (1 and 2) offer no corroboration. Weighing everything: a 2% VAF call resting entirely on two Phred-11 base calls at a C in a CT-rich context, on one strand, in a 96x depth sample, is a sequencing-error readout, not a somatic SNV. Verdict: artifact, p_real 0.07, confidence medium (limited read count keeps me from 'high' even though the BQ evidence is decisive-directional).",
+  "verdict_object": {
+    "variant_id": "VAR0131",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt base quality 11 on both alt reads vs ref median 42 (Phred-11 = ~8% per-base error)",
+      "alt count 2/96 (VAF 0.0208) at 96x tumor depth",
+      "alt reads all forward strand: 2 fwd / 0 rev",
+      "site context TCT[C]TG: candidate C immediately 3' of a T (error-prone CT context)",
+      "second alt read is a short 55M alignment with NM=2"
+    ],
+    "justification": "The entire alt call is two reads, and both carry the T at base quality 11 while the 94 ref reads at the site average BQ 40 (median 42). A Phred-11 base is wrong ~8% of the time, so two such calls at a 2.1% VAF is exactly what random sequencing error looks like, and the error-prone CT context (TCT[C]TG) plus forward-strand-only support (2/0) reinforce that. Mitigating factors are real but weak: MQ 60 on both alt reads, no softclips, 2 distinct fragment starts, 0 alt in 67 normal reads. Clean mapping at n=2 is not positive evidence; the low BQ is decisive. Artifact.",
+    "key_features": {
+      "tumor_depth": 96,
+      "tumor_alt_count": 2,
+      "tumor_ref_count": 94,
+      "tumor_vaf": 0.0208,
+      "alt_baseq_median": 11,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42,
+      "ref_baseq_mean": 40.021,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.50022,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 22,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_nm_median": 1.5,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "site_context_pos_minus3_plus3": "TCTCTG"
+    }
+  }
+}

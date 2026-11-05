@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1) Ran the provided extractor unmodified at chr16:14031338 G>A. Tumor: primary depth 53, ref 44, alt 9 (VAF 0.1698), no other bases, no del/skip. Normal: depth 25, 25 G / 0 A (VAF 0.0).\n2) Ran my modified copy (VAR0032_extra.py, written in my workdir; changes: added -- reference-context consensus from tumor reads, per-read indel scan within +/-15bp of the locus, alt read-cycle position (fractional query offset) spread, and fragment-level mate corroboration via bam_access open_tumor/open_normal) to look for localized misalignment, cycle bias, and mate discordance the base report does not give. Saved as evidence_extra.json and merged into evidence.json under derived_features. Also checked depth 53 at 14031327 to confirm the '?' in the context string was a keying offset in my first context print, not a coverage gap.\n3) Allele quality: all 9 alt reads MQ=60 (median/mean/min/max all 60), base quality median 42, min 37, none <20; ref reads have min BQ 11 so alt reads are if anything cleaner than ref reads. NM is exactly 1 on every alt read (the variant base alone) with 0 soft-clipped reads, so alt reads carry no extra mismatch burden to suggest misalignment/paralog mapping.\n4) Structure: 9 alt reads from 9 distinct fragment starts (frac 1.0), 1 duplicate flag, 0 secondary/supplementary, 9/9 proper pairs. My fragment scan confirms all mates that overlap the locus agree (no fragment with a G-reading mate + A-reading mate), so support is not a duplicate stack or one fragment counted twice.\n5) Read placement: end_dist median 19, spread 5-61bp; only 1/9 within 5bp of an end. The 8/9 'within 30bp' figure is unremarkable for ~100-150bp reads. My cycle check: alt fractional read positions 0.082-0.853, mean 0.448 vs ref mean 0.533 -- alt bases are spread across the read with no cycle/end clustering, arguing against an error-prone cycle or end-localized damage.\n6) Strand: 2 fwd / 7 rev alt vs ref 11 fwd / 33 rev -- alt strand proportions match the site's own background (Fisher p=1.0), so no strand-specific artifact beyond site-wide skew. NM=1, MQ=60 and both strands visible also argue against a strand-restricted misalignment artifact.\n7) Local context: 0 reads (tumor or normal) carry an insertion/deletion within 15bp of the locus, so no local indel-driven misalignment. Context is ...GCAGTG[G]AGCCGAG... (locus G followed by A, not CpG); alt counts are exactly G44/A9 in tumor and G25/A0 in normal, no other substitutions anywhere in the window, which does not fit a repeat/paralog or a deamination (C>T) artifact pattern.\n8) Normal comparison: 0/25 alt in the normal with median ref BQ 37 and MQ 60. If the variant were germline heterozygous at ~0.17 VAF, 25 reads would show ~4 alt reads; P(0 alt | VAF 0.17, n=25) ~= 0.010. The tumor-vs-normal contrast therefore argues somatic rather than germline, though the normal depth is modest and a very low-level mosaic/germline fraction below ~10% could hide in 25 reads.\n9) Weighing: this sits in the low-support regime (9 alt reads), where absence of artifact signatures alone is weak evidence. But here the positives are strong, not merely absent: perfect MQ60, BQ 37-42, 9/9 distinct fragments with corroborating mates, both strands in proportion to the site background, mid-read cycle spread, NM exactly 1 with zero soft-clips, zero nearby indels, and a clean 0/25 normal. The only counts against: 7/9 alt reads on reverse strand (but matching ref background) and 1 near-end read. Net: real somatic SNV with moderate confidence; residual uncertainty comes from the 9-read support level and modest normal depth.",
+  "verdict_object": {
+    "variant_id": "VAR0032",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 9/53 alt reads (VAF 0.1698) vs normal 0/25 (VAF 0.0); P(0 alt in 25 if germline VAF 0.17) ~= 0.010",
+      "all 9 alt reads MQ=60 and BQ median 42 / min 37 (0 reads BQ<20)",
+      "9/9 alt reads from distinct fragment starts, 1 duplicate, 0 secondary/supplementary, mates corroborating",
+      "alt strand 2 fwd/7 rev matches ref background 11/33 (Fisher p=1.0), no strand bias beyond site baseline",
+      "alt read positions spread 0.082-0.853 of read length (mean 0.448 vs ref 0.533); NM=1 (variant only), 0 soft-clips, 0 indels within 15bp"
+    ],
+    "justification": "Tumor shows 9/53 A-supporting reads (VAF 0.17) on both strands in the site's own proportion (2f/7r vs ref 11f/33r, Fisher p=1.0), each from a distinct fragment start with corroborating mates (9/9 distinct starts, 1 dup, 0 secondary). Alt base quality is high (median 42, min 37, none <20) and map quality uniform 60. Read placement is mid-read (end_dist median 19, spread 5-61; cycle frac 0.08-0.85, mean 0.45 vs ref 0.53), so no end- or cycle-clustering; NM is exactly 1 (the variant alone) with 0 soft-clips and no indel within 15bp, excluding local misalignment. The normal is 25 ref / 0 alt, inconsistent with germline heterozygosity (P~=0.010). Limits: 9-read support, modest normal depth. Real somatic SNV, p_real 0.85.",
+    "key_features": {
+      "tumor_primary_depth": 53,
+      "tumor_alt_reads": 9,
+      "tumor_vaf": 0.1698,
+      "normal_depth": 25,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/7",
+      "ref_strand_fwd_rev": "11/33",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median_min": "60/60",
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_end_dist_median_min_max": "19/5/61",
+      "alt_cycle_frac_mean": 0.448,
+      "ref_cycle_frac_mean": 0.533,
+      "alt_nm_median_max": "1/1",
+      "alt_softclipped_reads": 0,
+      "alt_reads_with_indel_within_15bp": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supplementary": 0,
+      "alt_proper_pair": 9,
+      "normal_prob_of_zero_alt_if_somatic_vaf_0.17": 0.0095,
+      "locus_context_not_cpg": 1
+    }
+  }
+}

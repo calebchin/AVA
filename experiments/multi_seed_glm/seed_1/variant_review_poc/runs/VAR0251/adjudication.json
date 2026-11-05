@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor (extract_pileup_features.py) unmodified to produce the structured tumor/normal pileup report for chr9:61533648 T>G. Tumor depth 38, ref 33, alt 5 (VAF 13.2%); normal depth 20/21, alt 0 (VAF 0%).\n\nStep 2 - Copied the extractor to VAR0251_extractor.py as a scratchpad and wrote a custom reader (same bam_access helper) to add features the base report lacks: (a) read names/strand/MQ/start-end and MD/NM tags for every read at the locus so mate-pair double-counting and per-read mismatch placement could be inspected; (b) a 500bp window pileup to look for locus-like alt noise nearby; (c) mismatch-to-read-terminus distances for alt reads. Changes vs the shared script are additive only; the shared scripts directory was not modified.\n\nStep 3 - Read-independence check: the 5 tumor alt reads belong to 5 distinct fragments (distinctStarts 5/5, dup=0), and in each case only ONE read of the pair spans the locus (the opposite mate starts beyond it), so the 5 reads are 5 independent molecules, not one fragment counted twice. This removes the duplicate-stack artifact explanation.\n\nStep 4 - Per-read inspection of the 5 alt reads. BQ at the variant base is 37-42 (all high), so weak base quality is not the issue. But three things are: (a) ALL 5 alt reads place the variant 10-28bp from a read end (median 13); zero alt reads have the variant in the read interior, while the site's 33 ref reads - which include forward reads with the same geometry (dist_to_end 22-85) - are uniformly clean (MD = full-match on 7 of 9). (b) 2 of the 5 alt reads carry a SECOND mismatch exactly at a read terminus (MD '1A122T13': an A at offset 1 of a 138bp read; MD '102T27G0': a G at offset 130 of 131) - end-misalignment debris bracketing the variant. The remaining 3 alt reads have NM=1 (only the variant itself). (c) One alt read maps at MQ0 (a 66bp read), one at MQ23, versus ref median MQ 52; 4 of 5 alt reads are forward-stranded while 24/33 ref reads are reverse.\n\nStep 5 - Strand and coverage structure. Tumor forward coverage at the locus is only 13 reads (33 ref split 9F/24R). The ALT is carried on 4/13 forward reads (31%) but only 1/25 reverse reads (4%), Fisher strand-bias p=0.038. A real ~13% VAF somatic SNV should follow the ~1:2 forward:reverse coverage split (expect ~1.7F/3.3R); instead the alt concentrates on the forward strand and every alt read terminates 10-28bp away from the position. This is the classic pattern of a short-read misalignment in repeat sequence rather than an independent-molecule variant.\n\nStep 6 - Sequence context. The locus sits inside a GT-dinucleotide rich low-complexity tract (read consensus ...GTGTGTGTATAG[T]TGTGTGTGTAGTTTA...). In (GT)n sequence a 1-2bp misalignment or an end-repair error transposes G and T, exactly the T>G call seen. The 500bp window pileup confirms the ONLY T>G signal in the region is at this one site (tumor 5/37 G; normal site = 21x T, 0x G), so it is not part of a wider error field - but it also shows the tumor 'noise' is tightly localized to reads ending inside this repeat.\n\nStep 7 - Normal comparison. Matched normal has 20-21x depth and zero G-support. With only ~20x, an absence of alt is weak-positive evidence; it rules out a germline/shared signal above ~8% but cannot rule out artifact in the tumor, and it does not counterbalance the read-end clustering, strand asymmetry, MQ0 read and terminal mismatch debris.\n\nStep 8 - Integration. Positive for reality: 5 independent fragments, high alt BQ, absent from normal. Negative for reality: alt confined to read ends (5/5 within 30bp, median 13bp), 4:1 forward strand concentration against a 9/24 forward/reverse reference split (p=0.038), terminal extra mismatches on 2/5 alt reads, one MQ0 and one MQ23 alt read, and a GT-repeat context that mechanistically produces T/G swaps at misaligned read ends. The artifact signatures are multiple and mechanistically coherent; the real-variant signatures are the weak 'absence of artifacts' kind that the instructions say to downweight at n=5. Verdict: ARTIFACT.\n\np_real 0.15, confidence medium: the evidence for artifact is strong but the alt count is small, BQs are excellent, and the normal is clean, so certainty (high) is not warranted.",
+  "verdict_object": {
+    "variant_id": "VAR0251",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 alt reads carry the variant 10-28bp from a read end (median 13; alt_frac_within_30bp_of_end = 1.0)",
+      "strand bias: alt 4 fwd/1 rev vs ref 9 fwd/24 rev among only 13 forward reads, Fisher p=0.038",
+      "2 of 5 alt reads have a second mismatch exactly at a read terminus (MD 1A122T13 and 102T27G0)",
+      "alt mapping quality min 0 (one 66bp MQ0 alt read) and one MQ23 vs ref MQ median 52",
+      "locus sits in a GT-dinucleotide repeat where a 1-2bp misalignment swaps G/T; normal is 0/21 alt"
+    ],
+    "justification": "Tumor 38x, 5/38 G (VAF 13%); normal 21x, 0 alt. Alt BQ is high (37-42) and the 5 alt reads are distinct fragments (dup=0, no mate overlap), but artifact signatures dominate: all 5 alt reads hold the variant 10-28bp from a read end (median 13) while ref forward reads of the same geometry are clean; alt concentrates on the forward strand (4/13 fwd vs 1/25 rev, Fisher p=0.038) against a 9F/24R reference split; 2/5 alt reads carry an extra mismatch exactly at a read terminus; one alt read is MQ0 (66bp), one MQ23, vs ref MQ 52. The locus sits in a GT-dinucleotide repeat where 1-2bp misalignment swaps T<->G. Read-end misalignment damage, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.132,
+      "tumor_other_base_count": 0,
+      "normal_depth": 21,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "4/1",
+      "ref_strand_fwd_rev": "9/24",
+      "forward_read_coverage": 13,
+      "reverse_read_coverage": 25,
+      "alt_frac_on_forward_reads_fwd": 0.308,
+      "alt_frac_on_reverse_reads_rev": 0.04,
+      "strand_bias_fisher_p": 0.0382,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 0.0,
+      "alt_mapq_median": 41.0,
+      "alt_mapq0_count": 1,
+      "alt_dist_to_read_end_median": 13.0,
+      "alt_dist_to_read_end_min": 10.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_reads_with_extra_mismatch_at_read_terminus": 2,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_reads_supported_by_mate_overlap": 0,
+      "ref_forward_reads_with_clean_md_same_geometry": 7,
+      "locus_context": "GT-dinucleotide rich repeat (T flanked by GT units)",
+      "window_T_over_G_noise_positions_500bp": 0
+    }
+  }
+}

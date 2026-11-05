@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on VAR0096 chr17:52606256 G>A and saved evidence.json. TUMOR: depth 33, 30 ref / 3 alt / 0 other, VAF 0.0909. NORMAL: depth 53, 53 ref / 0 alt (VAF 0.0). Step 2: judged strand support: alt reads 2 forward / 1 reverse; ref reads 18 fwd / 12 rev; Fisher strand-bias p = 1.0, i.e. no strand bias at all. Step 3: base/mapping quality: all 3 alt reads BQ exactly 42 (min=42), MQ exactly 60, 0 reads with BQ<20 or MQ<20 or MQ0; ref reads likewise MQ 60 all around. This is as clean as base/mapping quality gets on an Illumina run. Step 4: read-position placement: 0/3 alt reads within 5bp of a read end (distances 17/19/31 bp), although 2/3 fall within the looser 30bp Barnell-SOP end window -- a mild remark, not a red flag, since the strict 5bp clustering test is clean and all three are still far from the terminal bases. Step 5: misalignment burden: alt reads NM median 1, max 2; softclip 0 on all three; 0 duplicates, 0 secondary/supplementary; 3/3 distinct fragment starts (52606186, 52606224, 52606238), so no duplicate-stack or PCR-stutter pile-up; all 3 proper pairs. Step 6 (custom probe): no reference FASTA is exposed by bam_access, so I wrote context_check.py, which reconstructs the reference from each read's MD tag (pysam get_aligned_pairs(with_seq=True)) and enumerated every non-ref mismatch in a +/-50bp window in both BAMs. Result: 0 mismatch positions in the tumor window (78 reads scanned) and 0 in the normal window (100 reads) besides the candidate itself; the 3 alt reads carry exactly one mismatch each -- the candidate. So the locus is NOT part of a local misalignment or error cluster, which is the common confounder I most feared for a 3-read call. Step 7: normal comparison: 0/53 alt reads at BQ up to 42, MQ 60 in the matched normal. A true germline het would show ~26/53; clonal artifact shared with normal would show some alt traffic. None: excludes germline/shared. Step 8: integration and calibration. The supporting evidence is uniformly clean on every artifact axis (both strands, BQ 42 / MQ 60, no end-clustering, no softclips, no duplicates, 3 independent fragments, no local error cluster, absent in normal at 53x). A random base-call error of Q42 at one base has ~1e-4 rate; seeing three such errors at the SAME base in three independent fragments is vanishingly unlikely (order 1e-9 under an independent-error model), so the alt reads are far better explained by real molecules. The genuine caveat, which I weight honestly per the template: only 3 alt observations (~9% VAF) -- a low-abundance subclonal call -- and at this count an absence of artifact signatures is not itself positive proof. The positive evidence (3 independent fragments at Q42/Q60, no strand bias, 0/53 normal) does carry real weight. Verdict: real somatic SNV with moderate confidence; p_real 0.8 rather than higher solely because of the small alt-read count.",
+  "verdict_object": {
+    "variant_id": "VAR0096",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 3/33 alt reads, VAF 0.0909, on BOTH strands (2 fwd / 1 rev), strand-bias Fisher p=1.0",
+      "all 3 alt reads BQ=42 and MQ=60, zero BQ<20, MQ<20, or MQ0",
+      "0/3 alt reads within 5bp of a read end (min end-dist 17bp); 3/3 distinct fragment starts; 0 softclip, 0 dup",
+      "custom +/-50bp probe: 0 other non-ref mismatch positions in tumor (78 reads) or normal (100 reads) besides the candidate itself",
+      "normal: 0/53 alt reads (BQ up to 42, MQ 60) -- germline/shared excluded"
+    ],
+    "justification": "The 3 tumor alt reads are as clean as IGV evidence allows: BQ 42 and MQ 60 on every alt read, both strands (2 fwd/1 rev, Fisher p=1.0), none within 5bp of a read end, NM median 1 (the candidate only), no softclips, no duplicates, and 3 distinct fragment starts. My custom window probe (MD-tag based, since no FASTA is exposed) found zero other mismatch positions within +/-50bp in either sample, ruling out a misalignment or local error cluster. The matched normal shows 0/53 alt reads at BQ 42/MQ 60, excluding germline and shared-sequencing error. A triple Q42 error at the same base in independent fragments is implausible. Verdict: real somatic SNV. Confidence is medium only because support is 3 reads (~9% VAF), where artifact absence is not itself proof.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0909,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_min": 42,
+      "alt_mapq_min": 60,
+      "alt_within_5bp_of_end": 0,
+      "alt_readend_dist_min": 17,
+      "alt_frac_near_end_30": 0.667,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "tumor_window_other_mismatch_positions": 0,
+      "normal_window_other_mismatch_positions": 0,
+      "window_reads_scanned_tumor": 78,
+      "window_reads_scanned_normal": 100
+    }
+  }
+}

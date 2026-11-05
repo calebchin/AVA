@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "VAR0222 chr1:183067824 G>T, blind read-level review.\n\nSTEP 1 -- baseline pileup (shared extractor). Tumor: depth 79, ref 75, alt 4, VAF 5.1%; normal: depth 63, alt 0. The candidate rests on exactly 4 non-duplicate tumor reads (a 5th supporting read is flagged duplicate). No 'other' allele, no del/skip, no soft-clipped alt reads, no MQ0 reads, alt MAPQ 60/60/60/42, 4/4 distinct fragment starts. Superficially clean, but at n=4 these positive signals are weak evidence (many pass trivially at low counts).\n\nSTEP 2 -- artifact signatures in the extractor output. (a) Alt base quality is poor: median 16.5, 2 of 4 at Q11, 2 at Q22, vs ref base quality median 42, min 22 at the same site. (b) All 4 alt reads are forward strand, 0 reverse; ref reads are 53F/22R. Fisher two-sided p = 0.57157 -- I verified by hand that P(>=4 alt forward | 57 forward of 79 reads) gives a two-sided p of 0.57, so the strand skew is NOT significant (the library itself is ~71% forward at this site); still, a real 5% allele has no reverse corroborating read. (c) Alt bases sit 16-26 bp from a read end; 0 within 5 bp but 4/4 within the 30 bp SOP zone. (d) Alt reads carry NM 2-5.\n\nSTEP 3 -- custom features (modified copy VAR0222_extractor.py: pseudo-reference from high-BQ reads, per-read mismatch context +/-30 bp, position-matched BQ, window noise scan; plus targeted scripts for per-read quality/mates, CIGAR/RG, and length bins). Findings:\n  - Position-matched BQ control kills the 'it's just a read-end position effect' excuse: among ref reads at the locus, bases within 30 bp of a read end average BQ 39.2 (median 42, min 22). The alt bases (22/22/11/11) are therefore specifically low-quality, not position-typical.\n  - Mismatch clustering: of 145 ref-read window observations, ZERO mismatches within +/-10 bp of the locus. In contrast, 3-4 of the 5 alt reads carry an ADDITIONAL mismatch within +/-7 bp (offsets -6, +1 twice, +5, +7) and one read holds a T at offset +1 (the adjacent G) at Q27; all extra mismatches are Q11-27. Every alt read also shows a quality collapse immediately after the locus: BQ 42 at offsets -4..-1, then 22/11 at the locus and Q11/Q11 at +1/+2. The T at the locus is one of many scattered low-quality T ('G>T'-type) errors inside these same reads (offsets -6, +1, +5, +7, +14, +16).\n  - Read length: all 5 alt-supporting reads are only 53-59 bp, while ref reads at the locus span 95-151 bp. Length-bin split: reads <=60 bp are 10 G vs 4 T; reads >60 bp are 65 G vs 0 T. If the allele were length-independent, the chance all 4 alt reads land in the 14 short reads is ~0.0007. The 5.1% overall VAF is really ~28.6% in a degraded short-read subset and 0.0% in the well-covered long reads. No CIGAR clipping (0 hard/0 soft) and the same RG (WGS_IL_T_1) -- these are simply degraded/truncated reads whose signal collapses right where the variant sits.\n  - Mates: every alt read's mate aligns 180-490 bp away and does not cover the locus, so no mate-pair confirmation is possible; the alt evidence is single-read1 only.\n  - Normal: 0/63 reads support T (both length bins all G, 10 short + 53 long), i.e. no corroboration -- though absence in the normal is expected equally for a true 5% somatic allele and for a stochastic error, so this is weak evidence either way.\n\nSTEP 4 -- integration. Pro-real: 4 distinct independent molecules (different lanes/tiles), high MAPQ, no soft-clip/MQ0, absent in normal. Pro-artifact: alt bases specifically low-quality (Q11-22 where ref bases are Q42 in the same read-position zone); alt base sits exactly at the Q42->Q11 quality-collapse boundary in every supporting read; extra Q11 mismatches within +/-7 bp in most supporting reads while ref shows zero mismatch within +/-10 bp; ALL alt support confined to a 53-59 bp read subpopulation (4/14 short vs 0/65 long, p~0.0007); zero reverse-strand support. The in-read scatter of T errors at six other offsets makes the locus T indistinguishable from the same error process. No single feature is conclusive alone, but the length-dependence + quality-collapse-boundary + mismatch clustering point the same way as a coherent error mechanism.\n\nVERDICT: ARTIFACT. p_real = 0.05, confidence high. The 5% tumor VAF is an aggregation of four degraded read-tail errors, not a somatic allele.",
+  "verdict_object": {
+    "variant_id": "VAR0222",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt support confined to short reads: <=60bp bin 4 T / 14 reads vs >60bp bin 0 T / 65 reads (p~0.0007)",
+      "alt base BQ 22/22/11/11 (median 16.5) vs ref base BQ median 42 (min 22) at the same site",
+      "BQ collapse 42 -> 11 immediately 3' of the locus in all 5 alt reads (offsets +1/+2 = Q11)",
+      "alt reads carry 3-4 extra Q11 mismatches within +/-7 bp (offsets -6,+1,+5,+7); ref reads: 0/145 within +/-10 bp",
+      "alt reads 4F/0R (Fisher p=0.57, ref itself 53F/22R); mates of all alt reads do not cover the locus"
+    ],
+    "justification": "All alt support (4 reads, 5.1% VAF, absent in normal 0/63) comes exclusively from degraded 53-59 bp reads (short bin 4/14 T vs long bin 0/65; p~0.0007 if length-independent). In every supporting read the alt base is the last Q22/Q11 base at the exact boundary of a Q42->Q11 quality collapse, and the same reads carry additional Q11 T mismatches within +/-7 bp (ref reads show 0/145 mismatches within +/-10 bp). Alt BQ 16.5 median vs position-matched ref 42, zero reverse-strand corroboration, mates uninformative (180-490 bp away). The T is one of many scattered low-quality G>T errors in these reads -- technical artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0506,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "53/22",
+      "strand_bias_fisher_p": 0.57157,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_reads": 2,
+      "ref_baseq_median_at_locus": 42.0,
+      "ref_baseq_mean_within_30bp_of_read_end": 39.162,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 42.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_max": "16-26",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median_max": "2.5/5.0",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_duplicate_reads": 1,
+      "ref_read_mismatches_within_10bp_of_locus": 0,
+      "ref_read_window_observations": 145,
+      "alt_reads_with_extra_mismatch_within_7bp": "3-4 of 5",
+      "alt_read_lengths_bp": [53, 54, 56, 58, 59],
+      "ref_read_length_range_bp": "95-151",
+      "alt_rate_le60bp_bin": "4/14",
+      "alt_rate_gt60bp_bin": "0/65",
+      "p_all_alt_in_short_bin_if_length_independent": 0.000665,
+      "alt_mate_covers_locus": false,
+      "all_alt_reads_same_readgroup": "WGS_IL_T_1"
+    }
+  }
+}

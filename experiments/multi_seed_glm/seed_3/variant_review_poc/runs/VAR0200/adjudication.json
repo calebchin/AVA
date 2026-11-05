@@ -1,0 +1,47 @@
+{
+  "variant_id": "VAR0200",
+  "reasoning_trace": "Blind read-level adjudication of chr1:159049177 T>C (GRCh38, 1-based) from tumor/normal pileups.\n\nSTEP 1 -- Extractor run: tumor depth 24, ref 20, alt 4 (VAF 0.1667); normal depth 34, ref 34, alt 0. Alt base quality is high (median 39.5, min 37, none <20) and alt mapping quality is mostly solid (median 40; 0 MAPQ0). No soft-clipping on any alt read, no duplicates, no secondary/supplementary; 3 distinct fragment starts among the 4 alt reads; alt reads are proper pairs. These are the clean-looking features.\n\nSTEP 2 -- Strand analysis (extractor + my custom view): ALL 4 alt reads are forward strand, 0 of 15 reverse-strand reads carry the alt (Fisher strand-bias p = 0.01186). Reference reads themselves are unevenly distributed (5 fwd / 15 rev), so reverse coverage is the deeper half of the pileup and it shows zero alt support. Conditional on a strand-independent real allele, the chance that 4/4 alt reads land on the minority forward half of coverage is (9/24)^4 ~ 0.02, so this exact strand pattern is ~25-50x more likely under a strand-restricted artifact model than under a strand-independent real variant. Forward-strand VAF is 4/9 = 44% while reverse-strand VAF is 0/15 = 0%, an incoherent picture for a single somatic allele.\n\nSTEP 3 -- Per-read detail (custom script, workdir copy VAR0200_custom.py using bam_access open_tumor/open_normal; added: full per-read pileup with read position, end distances, +/-5bp window mismatches, and a +/-60bp neighborhood scan): two of the four alt reads end only 12 bp and 8 bp from the read end (readpos 68/81 and 44/53); one alt read has MAPQ 3 (badly placed read carrying the alt); the near-end alt read also carries a second low-quality mismatch a>C(Q11) and NM=4 (vs median NM=1 for the locus), a mild misalignment signature. All four alt reads' C calls are high-quality (Q37-42), but at n=4 high base quality is weak evidence, and per the template's caveat an absence of overt artifact signatures at such low alt counts must not be read as positive evidence of realness -- here we additionally have an ACTUAL artifact signature (complete strand restriction).\n\nSTEP 4 -- Normal check: 0/34 normal reads show the alt, with 14/20 fwd/rev reference coverage and healthy qualities; germline/shared signal is excluded. The +/−60 bp neighborhood scan shows no tumor-restricted cluster of other minor-allele positions (the few >20% alternate positions nearby are shared between tumor and normal, i.e. background), so this is not part of a localized misalignment/damage tract -- the artifact evidence is confined to the strand pattern and the marginal per-read flags.\n\nSTEP 5 -- Integration: the clean features (high BQ, MAPQ40, 3 fragment starts, no soft clips, normal-negative) are individually weak at 4 alt reads, while the strand restriction is a first-class artifact signal with p=0.012 and an all-on-minority-coverage-likelihood ratio of roughly 25-50x, reinforced by one MAPQ3 read and two end-proximal alt reads. Net judgement: technical artifact (strand-limited error) is the more plausible explanation; a real somatic variant is still possible given the small alt count and the normal-absent/high-BQ profile, hence p_real ~0.2 and confidence medium rather than high.\n\nNOTES on scope: I read only the alignment files via the extractor and bam_access (as instructed), my workdir copies, and my own outputs. I sought no labels, VAFs, FILTER values, or annotations.",
+  "verdict_object": {
+    "variant_id": "VAR0200",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 4 fwd / 0 rev vs 5/15 ref coverage (Fisher p=0.01186, all alt on minority forward half)",
+      "1 of 4 alt reads at MAPQ 3",
+      "2 of 4 alt reads within 30bp of read end (distances 12bp and 8bp)",
+      "near-end alt read carries extra low-Q mismatch a>C(Q11), NM=4 vs locus median NM=1",
+      "normal alt 0/34; tumor alt only 4 reads from 3 distinct fragment starts"
+    ],
+    "justification": "Tumor 4/24 alt (VAF 16.7%) with all 4 alt reads on the forward strand while 15 reverse reads show zero alt (Fisher p=0.01186); forward VAF 44% vs reverse 0% is incoherent for one somatic allele, and P(4/4 alt on the 9/24 forward half) ~0.02 under a real strand-independent variant. Only 3 distinct fragment starts; 2/4 alt reads end-proximal (12bp, 8bp); one alt read MAPQ 3 and one with NM=4 plus an extra Q11 mismatch. High alt BQ (min 37) and normal absence (0/34) argue real but are weak at n=4. Strand-restricted error best explains the pattern, so artifact with residual real probability.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_reads": 0.1667,
+      "tumor_alt_fwd": 4,
+      "tumor_alt_rev": 0,
+      "tumor_ref_fwd": 5,
+      "tumor_ref_rev": 15,
+      "strand_bias_fisher_p": 0.01186,
+      "tumor_fwd_vaf": 0.4444,
+      "tumor_rev_vaf": 0.0,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 3.0,
+      "alt_mapq_lt20": 1,
+      "alt_readend_dist_median": 23.0,
+      "alt_readend_dist_min": 8.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "normal_vaf_reads": 0.0
+    }
+  }
+}

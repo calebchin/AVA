@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1. Extractor run: tumor depth 92 primary (101 incl. non-primary), 88 REF C vs 4 ALT T, VAF 0.0435; normal depth 55, 0 ALT reads. First impression: 4/92 is a plausible low-VAF somatic signal, and complete absence in the normal (0/55) rules out a germline heterozygote (a germline het would show ~27/55 in the normal).\n2. Since the call rests on only 4 reads, I ran my own modified extractor copy (VAR0281_ext.py) to locate the alt base inside each alt read (query offset vs alignment span) because end-distance alone can hide which end the base sits at.\n3. Strand: all 4 alt reads are FORWARD strand, 0 reverse (ref reads: 58F/30R). The Fisher p is 0.30, so strand bias alone is not significant (P(4/4 fwd) ~ 0.19 given the 0.66 forward ref fraction), but it is one-sided in a low-count setting.\n4. Base quality: 2 of 4 alt bases have BQ=11 (two reads called T with essentially no confidence); the other two are 32 and 42. Ref-read median BQ is 42, so half of the alt support is from very weak calls.\n5. Read position: all 4 alt bases lie within 30bp of a read end; one alt base is only 2bp from its read's right end (classic end-error position), and the other three sit 27-30bp from an end of 56-58bp short reads (right half, near-terminal for those lengths). None is comfortably mid-read.\n6. Alignment quality: alt read NM values are 1, 3, 5, 6 (median 4) - 3 of 4 reads carry multiple mismatches, more than a clean read set should. Alt MAPQs are 40-60 with 0 at MQ0, and alt MQ is somewhat lower than the uniform ref MQ of 60.\n7. Fragment/duplicate controls are clean: 4 distinct fragment starts, 0 duplicates, 0 supplementary/secondary, 0 soft-clip; no indel/skip at the site.\n8. Context: C>T at ~4% VAF with all-forward support and end-weak base calls also matches oxidative/FFPE-type damage (C deamination to U reads as C>T on one strand only).\n9. Integration: no single feature is decisive, but the only truly supportive facts (4 distinct fragments, absent in normal, decent MAPQ) are exactly the controls that are expected to stay clean for a damage/misalignment artifact too. Conversely every quality-based feature (strand one-sidedness, 2x BQ11, 4/4 end-proximal, high NM in 3/4) points to artifact. Per the instructions, at very low alt count the absence of artifacts cannot be positive evidence, and here artifacts ARE present. Verdict: artifact; residual probability of a genuine low-VAF SNV kept at ~0.25.",
+  "verdict_object": {
+    "variant_id": "VAR0281",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/92 (VAF 4.35%): all 4 alt reads forward strand, 0 reverse (ref 58F/30R)",
+      "2 of 4 alt bases have BQ=11 (alt median BQ 21.5 vs ref median 42)",
+      "4/4 alt bases within 30bp of a read end; 1 only 2bp from the read end",
+      "alt-read NM median 4.0 (values 1,3,5,6): 3/4 alt reads carry >=3 mismatches",
+      "normal 0/55 alt reads (rules germline out, but not damage/misalignment)"
+    ],
+    "justification": "The call rests on 4 alt reads out of 92 (VAF 4.35%) with 0/55 alt in the normal. All 4 alt reads are forward strand (0 reverse), 2 of 4 alt bases have BQ 11 (median 21.5 vs ref 42), all 4 alt bases sit within 30bp of a read end and one only 2bp from the end, and alt NM is 1/3/5/6 (3 of 4 reads with >=3 mismatches). Clean MAPQ (40-60, no MQ0), 4 distinct fragment starts, no dups/soft-clips, and normal absence are expected to stay clean even for damage-induced C>T errors, so they do not rescue the call. One-sided strand support plus weak, end-clustered, mismatch-laden reads favors a sequencing/damage artifact over a real 4% VAF somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 92,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0435,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 58,
+      "tumor_ref_strand_rev": 30,
+      "strand_bias_fisher_p": 0.29954,
+      "alt_baseq_median": 21.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 55.5,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 4.0,
+      "alt_nm_max": 6.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

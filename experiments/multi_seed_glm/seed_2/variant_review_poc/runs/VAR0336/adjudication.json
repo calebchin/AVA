@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor unchanged (script: /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_2/variant_review_poc/scripts/extract_pileup_features.py, command exactly as specified) producing evidence.json. Step 2: Read the full JSON. TUMOR: depth 302, ref 265, alt 37 (VAF 0.1225); alt on both strands (16 F / 21 R, Fisher p=0.726, no strand bias); alt BQ excellent (median 42, min 32, none <20). NORMAL: depth 113, ref 104, alt 9 (VAF 0.0796), alt BQ median 42, 2F/7R. Step 3: Red flags in tumor alt reads: alt MAPQ median 20 vs ref MAPQ median 60 (ref mean 48); 18/37 (49%) alt reads MAPQ<20 and 6/37 MAPQ=0, while only 27/246 ref reads (11%) are MAPQ<20. Alt soft-clip burden: 24/37 (65%) alt reads soft-clipped, median 14 bp, up to 49 bp, vs only 21/246 (8.5%) of ref reads clipped (median 0). NM on alt reads median 5, max 7. Fragment starts: only 14 distinct starts among 37 alt reads (378/1000), with 12 alt reads sharing the identical start 61025187 (a soft-clipped, low-MQ stack) and 6 more at 61025188-61025196 region starts in the normal mirroring the same pattern. Step 4: I wrote ref_context.py (custom, in my workdir) using bam_access.open_tumor/open_normal to quantify the same misalignment signature on REF reads as a control: tumor alt soft-clip frac 65% vs ref 8.5%; tumor alt MAPQ median 21 vs ref 60; normal alt MAPQ median 15 vs ref 60; normal alt MAPQ<20 4/8. Step 5: The decisive finding is the NORMAL: 9 alt reads at VAF 0.0796 with base qualities of 42, both strands, 4 distinct fragment starts — far above any plausible sequencing-error rate (expected <<1 read at 0.1% error). The alt allele is genuinely present in the matched normal. Tumor VAF 0.1225 vs normal 0.0796 are nearly the same, consistent with a shared/germline allele whose reads map poorly (repetitive/paralogous context, hence soft-clips, low MQ, collapsed starts) in BOTH samples, rather than a tumor-restricted event. Step 6: Integration: no strand bias or low BQ argues for real; but near-identical tumor/normal VAFs, explicit alt-in-normal support, and alt-read-only misalignment signatures (65% softclip vs 8.5% ref; MAPQ 20 vs 60; 49% alt MAPQ<20 vs 11% ref; 38% distinct starts) mark this as reference-bias-driven misalignment carrying a shared germline/paralog allele. Verdict: artifact (shared/germline + mapping artifact), p_real=0.08, confidence medium because a low-purity somatic with normal contamination cannot be fully excluded at read level.",
+  "verdict_object": {
+    "variant_id": "VAR0336",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt present in NORMAL: 9/113 reads, VAF 0.0796, altBQ median 42",
+      "tumor VAF 0.1225 vs normal VAF 0.0796 (near-identical, shared signal)",
+      "tumor alt MAPQ median 20 vs ref MAPQ median 60; 18/37 alt MAPQ<20 vs 27/246 ref",
+      "tumor alt soft-clip: 24/37 (65%) clipped, median 14bp, vs 21/246 ref (8.5%) clipped",
+      "tumor alt distinct fragment starts only 14/37; 12 alt reads share start 61025187"
+    ],
+    "justification": "Against real: the alt allele is present in the matched normal (9/113, VAF 0.0796, base qualities 42, both strands, 4 distinct starts) — far above sequencing-error expectation — and tumor and normal alt VAFs are nearly identical (0.1225 vs 0.0796), the signature of a shared/germline allele, not a somatic event. The alt is also carried almost exclusively by misaligned reads: tumor alt MAPQ median 20 vs ref 60, 18/37 alt reads MAPQ<20 (6 MQ0) vs 11% of ref reads, 24/37 alt reads soft-clipped (median 14 bp) vs 8.5% of ref reads, and only 14 distinct fragment starts among 37 alt reads with 12 stacked at 61025187. This is a repetitive-context mapping artifact amplifying a shared allele. p_real 0.08; a low-purity somatic with normal leakage cannot be fully excluded.",
+    "key_features": {
+      "tumor_depth": 302,
+      "tumor_alt": 37,
+      "tumor_vaf": 0.1225,
+      "normal_depth": 113,
+      "normal_alt": 9,
+      "normal_vaf": 0.0796,
+      "tumor_alt_strand_f_r": "16/21",
+      "tumor_strand_bias_fisher_p": 0.72642,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 20.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 18,
+      "tumor_ref_mapq_lt20": 27,
+      "tumor_alt_mapq0": 6,
+      "tumor_alt_softclipped_reads": 24,
+      "tumor_ref_softclipped_reads_control": 21,
+      "tumor_ref_softclip_frac_control": 0.085,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_distinct_fragment_starts": 14,
+      "tumor_alt_frac_distinct_starts": 0.378,
+      "alt_within_5bp_of_end": 6,
+      "alt_frac_near_end_30": 0.865,
+      "normal_alt_mapq_median": 21.0,
+      "normal_alt_mapq_lt20": 4,
+      "normal_alt_softclipped_reads": 6,
+      "normal_alt_frac_near_end_30": 0.889
+    }
+  }
+}

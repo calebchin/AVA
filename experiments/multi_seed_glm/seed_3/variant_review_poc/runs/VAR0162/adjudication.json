@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Ran the shared extractor at chr8:83388879 C>T and then three custom analyses (context_check.py, ctx2.py, ctx3.py, copies/derivations inside my workdir using bam_access open_tumor/open_normal) to (a) baseline NM for ref reads, (b) build a per-read mismatch profile over an ~120bp window via a pileup consensus, and (c) print the per-base quality sequence of the 4 alt-supporting reads.\n\nStep 1 - extractor summary: tumor depth 66, ref 62, alt 4 (VAF 0.0606), 0 other bases; normal depth 74, alt 0 (VAF 0). Alt reads: all 4 on the forward strand (Fisher strand-bias p=0.024), alt BQ median/min/max all 11 while ref BQ median 42, alt MQ 60, NM median 3 (max 4), no soft clips, no duplicates, 4 distinct fragment starts, alt bases 14-30bp from a read end (not within 5bp).\n\nStep 2 - BQ sanity check: a pysam pileup at default min_base_quality=15 shows ZERO T at this site in the tumor - all 63 visible records are C. Every one of the 4 alt calls sits at BQ Q11, below the usual Q15/Q20 quality floor; ref reads at the site are BQ 27-42. A real variant's supporting bases should have a quality distribution like the ref reads'; 4/4 alt bases at exactly Q11 is not that pattern.\n\nStep 3 - ref NM baseline: among the 62 ref reads NM mean 0.7, median 1, max 2. The 4 alt reads have NM 2-4, i.e. all of their extra mismatches localize to one region.\n\nStep 4 - mismatch profile over 83388871-83388890: every one of the 4 alt reads carries an isolated patch of 4-6 consecutive/scattered BQ=11 bases inside this window, and within the same patch those reads also disagree with consensus at neighboring positions - reads from starts 83388834/83388841/83388844/83388847/83388865 (1-based) show non-consensus calls at 83388873, 83388874, 83388877, 83388878 and/or 83388880, all at BQ 11. Four reads even carry a 'T' at 83388877. The reads are otherwise cleanly aligned (BQ 32-42 elsewhere, MQ 60, no soft clips), so their mismatches are call errors, not a different haplotype misalignment.\n\nStep 5 - normal check: in the normal the same neighborhood has only 0-2 Q11 bases per position and 0 reads with non-C at 83388879. The error burst is tumor-library specific (run K00139:315), affecting a handful of forward-strand fragments.\n\nStep 6 - synthesis: a discrete 6% VAF somatic SNV cannot explain (i) 100% of alt bases at Q11 when 90% of the locus's reads are Q42, (ii) co-occurring Q11 miscalls at 5 neighboring positions in the same reads, and (iii) one-strand-only support. This is a localized sequencing-quality failure on a few forward fragments. Verdict: artifact, though with only 4 alt reads I keep the probability from reaching absolute confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0162",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 4/66 alt reads all BQ=11 while ref BQ median=42 (100% below the Q15 pileup floor - 0 alt reads visible in a Q>=15 pileup)",
+      "all 4 alt reads on the forward strand, 0 on reverse (Fisher strand-bias p=0.024)",
+      "the same 4 reads also carry Q11 non-consensus calls at neighboring 83388873/74/77/78/80 - a co-occurring Q11 error burst, not a single discrete SNV",
+      "alt read NM 2-4 vs ref reads NM median 1 max 2 (all extra mismatches confined to one Q11 patch)",
+      "normal 0/74 reads with alt allele"
+    ],
+    "justification": "In IGV terms this pileup screams artifact: 4 of 66 tumor reads support T, every alt base is Q11 (a Q>=15 pileup shows no T at all), all four sit on the forward strand (p=0.024), and MQ is fine (60). The smoking gun is context: each alt read additionally has an isolated patch of 4-6 Q11 bases spread over 83388871-83388890 and disagrees with consensus at neighboring positions there; four reads even show a 'T' at 83388877. Ref reads score NM median 1 (max 2) vs 2-4 for the alt reads. A discrete 6%-VAF SNV cannot co-occur with five other Q11 miscalls in the same reads at one-strand-only support. The normal (74x) has zero alt and almost no Q11 bases at this neighborhood. Verdict: quality-degradation sequencing error burst, artifact.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0606,
+      "normal_depth": 74,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.02435,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "ref_read_nm_median": 1,
+      "ref_read_nm_max": 2,
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "q11_nonconsensus_calls_in_alt_reads_at_neighbors": true,
+      "reads_carrying_T_at_83388877": 4,
+      "lowBQ15_counts_83388873_to_83388880": "6,5,4,6,5,4",
+      "normal_lowBQ15_at_83388879": 0
+    }
+  }
+}

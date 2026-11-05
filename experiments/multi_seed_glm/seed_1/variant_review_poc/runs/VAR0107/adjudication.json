@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Blind read-level review of chr14:33969764 T>G from the pileup evidence only.\n\nSTEP 1 - Baseline counts. TUMOR: primary depth 84 (88 reads incl. 4 excl. dup/qcfail), ref T=80, alt G=4, other=0, read-derived VAF = 4/84 = 4.76%. NORMAL: depth 67, ref=67, alt=0, other=0 (0/67). The variant is tumor-restricted.\n\nSTEP 2 - Germline check. If T>G were a germline heterozygote we expect ~50% G in the normal (~34 of 67 reads). P(0 G reads in 67 | het) ~ 0.5^67 = 6.8e-21. Normal ref base qualities median 42, MQ all 60, so 0 alt in the normal is a real absence, not a quality dropout. Germline/shared is excluded. (Conversely, 0/67 cannot reject a low tumor VAF ~4.8%: binomial p of 0 alt at that rate is 1.0, so normal absence is consistent with, but does not alone prove, somatic status.)\n\nSTEP 3 - Artifact signatures in the 4 tumor alt reads. (a) Mapping quality: all 4 alt reads MQ=60.0, zero at MQ<20, MQ0=0; ref reads median 60. No mappability hit. (b) Base quality: alt BQ 37/37/42/37 (median 37, min 37), none <20, comparable to ref (median 42). (c) Strand: 3 forward / 1 reverse; ref is 39/41; Fisher strand-bias p=0.616 - no significant strand bias. (d) Read position: end distances 4/34/73/28. One read is within 5 bp of a read end (a true IGV-style flag), and 2/4 within 30 bp; but the other three sit 28-73 bp in from the ends, including one dead center (73/74 of a 148 bp read). Spread is not uniformly end-clustered. (e) Alignment integrity: no soft clips on any alt read (0 total), no secondary/supplementary alt reads, all 4 proper pairs. NM: median 1, max 2. The MD tags I extracted show that in three of the four alt reads ('132T4', '100T34', '73T74') the ONLY mismatch in the whole read is the variant base itself (NM=1); the fourth ('28T20C7') has exactly one additional mismatch 21 bp away, 1.5 mismatch per alt read median 1.0 - clean alignment, not a misaligned read pile. (f) Fragment independence: 4/4 distinct fragment starts (33969631, 33969663, 33969690, 33969735) and, in my extended pass, 4 distinct query names with distinct mate starts (33969366/33969879/33969908/33970058); none is the mate of another, so these are four independent molecules, not duplicate stacks (only 1 read carries a duplicate flag yet still has a unique start). (g) Local error context +/-30 bp: tumor ref reads show NM median 0 (80/80 clean) and the substitution-error census (T>A 1, T>C 4, A>T 2, A>C 4, G>T 1, G>C 2, A>G 1, C>A 1) contains ZERO T>G events at any nearby position; likewise the normal window has no T>G. The ref base itself is T with 0/80 G calls, so T>G is not a background error class at this site or its neighborhood.\n\nSTEP 4 - Weighing. Against REAL: only 4 alt reads (VAF 4.76%) - the instruction that absence of artifact signatures at very low alt counts is not positive proof applies squarely; one read 4 bp from its 3' end; one read carries an extra mismatch and one duplicate flag. Against ARTIFACT: germline excluded with overwhelming force by 0/67 in the normal; three of four alt reads have the variant as their single mismatch with no soft clipping; MQ 60 and BQ >=37 on all four; four genuinely independent fragments on both strands; no strand bias (p=0.616); and a T>G error class never appears in the surrounding ~30 bp window, making a random/base-caller error origin unlikely - the 4 Gs all at one exact position with otherwise perfect reads look like a genuine low-VAF subclonal event (~4.8%).\n\nSTEP 5 - Verdict. The artifact-checklist item that usually kills a low-VAF call (strand bias, end clustering of the majority, low BQ/MQ, duplicate stack, normal support, misalignment) is absent in every case except a mild 1/4 end proximity. I judge REAL SOMATIC, with probability tempered by the fact that only four molecules carry it.\n\nModified-extractor note: I copied the shared script to VAR0107_extractor.py and added (1) MD/NM per-read mismatch detail for alt reads, (2) mate/qname identity to verify fragment independence, (3) 5'/3' side annotation of near-end reads, (4) a substitution-error census over +/-30 bp in both samples; no shared files were modified.",
+  "verdict_object": {
+    "variant_id": "VAR0107",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0 of 67 reads (P~6.8e-21 under germline het) - germline excluded",
+      "4 of 4 alt reads are independent fragments: distinct starts 33969631/33969663/33969690/33969735, unique qnames, non-overlapping mates",
+      "MD tags show variant is the ONLY mismatch in 3 of 4 alt reads (NM median 1), softclip=0 on all",
+      "alt BQ min 37, MQ 60 on all 4, MQ0=0; no T>G error anywhere in +/-30bp window (T>C:4, T>A:1, others)",
+      "strand 3F/1R, Fisher p=0.616, only 1/4 alt reads within 5bp of read end (3' dist=4)"
+    ],
+    "justification": "Tumor shows 4/84 G calls (VAF 4.76%) with 0/67 in the normal (P~6.8e-21 under germline het): tumor-restricted. The four alt reads are independent molecules (distinct starts, unique names), all MQ 60 and BQ 37-42, no soft clips, and MD tags show the variant is the sole mismatch in 3 of 4 (NM median 1). Strand 3F/1R, Fisher p=0.616: no bias. A +/-30bp error census finds zero T>G near the locus, ruling out a background error class. Only caution: one read 4bp from its 3' end, one NM=2. A genuine low-VAF subclonal SNV; doubt stems purely from the small alt count.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0476,
+      "normal_depth": 67,
+      "normal_alt_reads": 0,
+      "p_zero_normal_alt_given_germline_het": 6.8e-21,
+      "alt_strand_fwd_rev": "3/1",
+      "strand_bias_fisher_p": 0.616,
+      "alt_baseq_median_min": "37/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_bp": 4,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 2,
+      "alt_nm_median_max": "1.0/2.0",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_unique_qnames": 4,
+      "alt_duplicate_flagged_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_nm_median": 0.0,
+      "tumor_TG_errors_in_plusminus_30bp_window": 0
+    }
+  }
+}

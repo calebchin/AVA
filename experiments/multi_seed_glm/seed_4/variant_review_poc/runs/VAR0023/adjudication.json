@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Baseline pileup. TUMOR: 79 primary reads, 76 ref (C), 3 alt (A), read-VAF 0.038, no other-base or indel/skip noise. NORMAL: 75 primary reads, 73 ref, 2 alt, VAF 0.0267. So the candidate is supported by only 3 tumor reads and 2 normal reads - a very low-count call where any single feature is weak evidence.\n\nStep 2 - Strand behavior. Tumor alt reads are 0 forward / 3 reverse, while the 76 ref reads are split 42/34. Fisher p=0.098 - with n=3 all-on-one-strand is not individually damning, but zero forward support is unfavorable. Normal alt is 1/1 (balanced).\n\nStep 3 - Read quality of alt bases. Tumor alt BQ median 32, min 32, none <20: base qualities are solid, which alone argues against a crude sequencing miscall. Tumor alt MAPQ median 53 (min 40, max 60) vs ref median 60 - alt reads map slightly worse than background but nothing near MQ0. No soft clipping anywhere; no secondary/supplementary reads.\n\nStep 4 - End placement. All 6 alt reads (tumor and normal) fall within 30 bp of a read end (100%), though none within 5 bp; tumor alt end-dist min 13, normal 6. This is modest end-of-read clustering, but the site itself is read-end-heavy in general (ref within-30bp = 44/76 tumor, 51/73 normal), so read ends naturally occur here and this is only mildly suggestive.\n\nStep 5 - Custom feature: mismatch burden baseline (added to my extractor copy). Tumor REF reads: NM mean 0.55, median 1, MAX 3, and ref_nm_ge4 = 0 of 76. The 3 TUMOR ALT reads have NM 4, 5, 5 (median 5). Every alt read is more mismatch-laden than any ref read at the site. Normal ref: NM max 2; the NM-5 normal alt read is likewise an outlier. Mismatch-heavy alt reads are the classic signature of misalignment or a degraded/low-quality read family, and here it cleanly separates alt (NM>=4, 3/3) from ref (NM<=3, 0/76). This is the single strongest artifact signal in the record.\n\nStep 6 - Custom feature: fragment-level redundancy and ref/alt mixing within fragments. Tumor alt reads come from only 2 distinct fragment starts (66855944, 66855967) and 1 of the 3 is duplicate-flagged, so independent support is ~2 molecules. Both of those starts ALSO carry ref-allele reads (alt_starts_also_in_ref = 2): the 66855944 family contains a ref read (NM 0) and the NM-5 alt read, and the 66855967 family contains a ref read (NM 0) plus both alt reads (NM 4 and 5, one dup). Fragment start 66855967 has both mates calling A while a same-start read calls C - internally discordant families. Normal alt support is even thinner: the 2 alt reads are the two mates of a SINGLE fragment (start 66855951), one with BQ 11 and NM 1, the other BQ 32 with NM 5 - so the normal 'alt' evidence is effectively 1 noisy molecule.\n\nStep 7 - Normal comparison. Normal alt VAF 2.7% at depth 75. This is far too low for germline heterozygosity (~50%), so it is NOT a shared germline allele; it is better explained by coincidental low-level error at this error-prone locus (the normal support being one low-quality fragment is consistent with that). Conversely, tumor alt evidence being only 2-3 discordant, mismatch-heavy molecules means the VAF-3.8% call in tumor rests on very little.\n\nStep 8 - Integration, real vs artifact. Points toward real: solid tumor alt BQ (>=32), decent MAPQ (>=40), no soft clipping, no MQ0, no dup-driven-only support, and mild (n.s., p=0.098) rather than extreme strand bias. Points toward artifact: (a) all 3 tumor alt reads exceed the mismatch ceiling of all 76 ref reads (NM 4-5 vs max 3, ref_nm_ge4=0); (b) MAPQ dip (median 53 vs 60); (c) only 2 distinct fragment starts collapsed to ~2 molecules, 1 duplicate; (d) both alt fragment starts also contain REF reads - ref/alt discordance inside fragment families, the hallmark of a base/mapping error rather than a true allele; (e) no forward-strand support in tumor; (f) the normal call is 1 low-quality fragment (BQ 11 / NM 5) and adds no germline or replicating support. Given the explicit caution that at very low alt counts, absence of artifact signatures is not positive evidence of realness, the signature burden here (mismatch-heavy reads + family discordance + end-of-read clustering + worse MAPQ) is actively negative, not merely absent-positive. I judge this an artifact.\n\nStep 9 - Verdict. Verdict: artifact, p_real 0.05, confidence medium (low alt counts in both samples temper certainty, but the direction of every combined signal points artifact).",
+  "verdict_object": {
+    "variant_id": "VAR0023",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt NM 4-5 on all 3 reads vs ref NM max 3 across 76 reads (ref_nm_ge4=0)",
+      "tumor alt support = 2 distinct fragment starts, each start also holding REF reads (alt_starts_also_in_ref=2), 1 duplicate",
+      "tumor alt strand 0 forward / 3 reverse (SBp=0.098), no forward support",
+      "tumor alt MAPQ median 53 vs ref 60 (alt min 40)",
+      "normal alt = 2 reads / 75 depth (VAF 0.027) from a single fragment, BQ 11 and NM 5"
+    ],
+    "justification": "Tumor shows 3 alt reads (VAF 0.038), all reverse-strand (0/3, Fisher p=0.098), MAPQ median 53 vs ref 60, and NM 4-5 on every alt read while 0 of 76 ref reads exceed NM 3 - the alt reads are uniformly more mismatch-laden than any ref read, a misalignment signature. Alt support collapses to 2 fragment starts (1 duplicate), and both starts also carry ref-allele reads (alt_starts_also_in_ref=2), i.e. ref/alt-discordant fragment families, with all alt reads within 30 bp of a read end. Normal support is 2 reads at VAF 0.027 - too low for germline, and both are the mates of a single fragment with BQ 11 / NM 5. Fragment-level discordance plus mismatch burden and end clustering outweigh the decent BQs; the normal shows no genuine replicating support either. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 79,
+      "tumor_alt_count": 3,
+      "tumor_read_vaf": 0.038,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_strand_bias_fisher_p": 0.09826,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_mapq_median": 53,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_nm_median": 5,
+      "tumor_ref_nm_max": 3,
+      "tumor_ref_nm_ge4": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_starts_also_in_ref": 2,
+      "tumor_alt_softclipped_reads": 0,
+      "normal_primary_depth": 75,
+      "normal_alt_count": 2,
+      "normal_read_vaf": 0.0267,
+      "normal_alt_distinct_fragment_starts": 1,
+      "normal_alt_baseq_min": 11,
+      "normal_alt_nm_max": 5,
+      "normal_alt_within_5bp_of_end": 0,
+      "normal_ref_nm_max": 2
+    }
+  }
+}

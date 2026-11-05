@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr2:240185712 A>G. Tumor: depth 79, ref 73, alt 6, VAF 0.076. Normal: depth 56, ref 55, alt 1 (VAF 0.018). Low-VAF candidate; question is whether the 6 tumor alt reads are a real subclonal signal or a small artifact stack.\n\nStep 2 - Checked the obvious artifact signatures in the extractor report. Strand: alt 5F/1R, Fisher p=0.079 (ref 29F/44R) - mild skew, not significant, and 6 reads can easily give 5/1 by chance. MQ0=0; only 1 alt read with MQ<20. Softclips 0; duplicates 0; secondary/supplementary 0. Alt distinct fragment starts = 6/6, so this is NOT a single-molecule duplicate stack. Alt base qualities median 27 (min 11, only 1 read < BQ20) against ref median 42.\n\nStep 3 - The report alarmed on alt_within_30bp_of_end = 6/6. To test whether that is meaningful I copied the extractor approach into custom_view.py (modified: built via fetch-on-pileup, added ref-read end-distance baseline, read1/read2 breakdown, alt-read names/lengths/NM detail) and derived_stats.py (added exact Fisher tests of alt-vs-ref end-distance enrichment and ref NM distribution). Result: with median read length 89, ref reads themselves have 48/73 (0.657) within 30bp of their nearest end; alt-vs-ref enrichment within 10bp is 3/6 vs 19/73, Fisher one-sided p=0.34, and within 20bp 5/6 vs 32/73, p=0.093. The apparent end-clustering is a property of this short-read library, not the variant.\n\nStep 4 - NM context. Ref reads: 68/73 NM=0 (NM=1 in 3). Alt reads NM = 1,1,1,2,2,3. NM counts the site mismatch itself, so NM=1 means the alt base is the ONLY mismatch - clean. 4 of 6 alt reads are high grade (MQ 54-60, BQ 27-32, NM<=2): starts 240185646, 240185647, 240185655, 240185666. The 2 weak reads are start 240185683 (MQ 29, BQ 22, NM 3, 28bp from end) and start 240185699 (MQ 3, reverse strand) - the likely artifact-flavored reads strip out to 4/6 solid support in a depth-79 pileup.\n\nStep 5 - Fragment independence and pairing. All 6 alt fragment starts distinct; the near-identical starts 240185646/647 are from different lanes/tiles (K00139:315:1:1126 vs :3:2218), i.e. independent molecules. Alt mates 5x read2 + 1x read1 mirrors the strand skew; no alt read has a duplicate-marked or secondary mate pattern.\n\nStep 6 - Normal comparison. The single normal alt read has BQ=11 (well below that sample's ref median 42), 6bp from read end, MQ 36, in 56x depth. A germline variant would show ~28/56; 1 low-BQ read in 56 is consistent with random sequencing error and, importantly, does not look like shared germline signal. Tumor-specific presence with normal effectively 0/56.\n\nStep 7 - Integration. Positive: 6/6 distinct fragments, 4 high-quality reads (MQ>=54, BQ>=27, NM=1 on 3 of them), alt absent from the normal, no softclips/duplicates/MQ0, and both superficial alarm flags (near-end clustering, NM) dissolve against sample baselines. Negative: low count (6 reads), strand skew 5/1 (p=0.079), 2 of 6 alt reads low grade (MQ 3 and 29), one alt read BQ 11, median alt BQ 27 below ref 42. With only 6 alt reads an absence of artifact signatures is mildly reassuring rather than strongly confirmatory. Verdict: real somatic SNV, p_real 0.70, medium confidence (low VAF subclonal call resting on 4 clean reads).",
+  "verdict_object": {
+    "variant_id": "VAR0290",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/79 VAF 0.076 with 6/6 distinct fragment starts (no duplicate stack)",
+      "4/6 alt reads clean: MQ 54-60, BQ 27-32, NM=1 (site is the only mismatch)",
+      "normal alt 1/56 with BQ=11; VAF 0.018 vs 0.5 expected if germline",
+      "end-clustering not significant: alt 3/6 vs ref 19/73 within 10bp (Fisher p=0.34)",
+      "strand skew mild: alt 5F/1R Fisher p=0.079; MQ0=0, softclips 0, dup 0"
+    ],
+    "justification": "The 6 tumor alt reads are not a duplicate stack: 6/6 distinct fragment starts, 0 dup/secondary/softclipped, MQ0=0. Four of six are clean (MQ 54-60, BQ 27-32, NM=1, i.e. the variant base is their only mismatch) from independent starts spanning the locus. The two alarming summary flags dissolve against baselines I derived from ref reads at the same site: end-dist within 10bp is 3/6 alt vs 19/73 ref (Fisher p=0.34), and alt NM>=1 is expected since NM counts the variant mismatch itself. Normal shows a single BQ=11 read (1/56) - a random error, not germline (would be ~28/56). Weakeners: strand skew 5F/1R (p=0.079), two low-grade alt reads (MQ 3 and MQ 29/BQ 22/NM 3), and small absolute counts. Net: real low-VAF (7.6%) somatic SNV, moderately confident.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0759,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_alt_bq": 11,
+      "alt_distinct_fragment_starts": 6,
+      "alt_reads_clean_mq_ge54": 4,
+      "alt_strand_fwd_rev": "5F/1R",
+      "strand_bias_fisher_p": 0.07919,
+      "alt_baseq_median": 27,
+      "alt_baseq_min": 11,
+      "alt_mapq_median": 57,
+      "alt_mapq_min": 3,
+      "alt_nm_median": 1.5,
+      "ref_nm_nonzero_frac": 0.068,
+      "ref_frac_enddist_le30": 0.657,
+      "fisher_enddist_le10_alt_vs_ref_p": 0.34033,
+      "fisher_enddist_le20_alt_vs_ref_p": 0.0931,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_read1_read2": "5 read2 / 1 read1"
+    }
+  }
+}

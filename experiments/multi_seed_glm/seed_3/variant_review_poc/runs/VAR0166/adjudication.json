@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr2:242028396 T>C. Tumor: depth 53, ref 47, alt 6 (read-derived VAF 11.3%); normal: depth 38, ref 37, 0 alt (one other-base read, an A with BQ 11 / MQ 36 / forward / 59M -- a singleton low-quality misincorporation). No germline signal either way.\n\nStep 2: STRAND. Alt reads: 6 forward, 0 reverse; ref reads: 19 forward, 28 reverse. Fisher p = 0.0077. Reverse strand holds 28 reads at this locus, all T; under an 11% VAF allele you would expect ~3/28 reverse alt reads (P~0.887^28 ~ 3.7%). A perfectly one-stranded alt signal against a well-balanced 47-read ref pool is the classic artifact signature.\n\nStep 3: POSITION IN READ. I wrote a modified copy of the extractor (VAR0166_extract.py in my workdir) to dump per-read CIGAR/query-length/position-along-read. All 6 alt reads are forward, pure-match CIGARs (60M-133M, no indels/softclips), read lengths 60/65/74/93/110/133, and every one has the variant in its outer third: fraction along read 0.72-0.97, bp from read end 27/27/13/2/18/16 -- 6/6 within 30bp of the read end, one at 2bp. The alt is thus carried only in the last 2-27bp of forward mates -- textbook end-of-read/one-strand error clustering. With variable-length reads spanning 133 down to 60bp, the invariant end-adjacency is not explained by short reads alone.\n\nStep 4: PURITY of the alt reads. 5/6 have NM=1 (the variant is their only mismatch) and 1 has NM=2; no duplicates, no secondary/supplementary, 6/6 distinct fragment starts (spanning ~62bp of starts), 6/6 proper pairs, median alt BQ 39.5 (42/32/42/42 on the four clean ones). So this is not a duplicate stack or a misalignment stack; it looks like a coherent local misincorporation signal, and mostly high base qualities. But the template's own caution applies here in reverse: clean-looking bases are not positive evidence of a real variant; the structural evidence (6/0 strand, 6/6 end-clustered) is what is decisive, and it is what an IGV reviewer would flag first.\n\nStep 5: NORMAL. 0/38 alt reads. The single non-ref normal read (A, BQ 11) shows this locus does occasionally produce singleton call errors, reinforcing that the context can misincorporate.\n\nStep 6: WEIGHING. Points for real: absent in normal (0/38), 6 distinct fragment starts, no dup/softclip/misalignment, decent MQ (median 57.5) and BQ on 4 of 6 reads. Points for artifact: total strand bias 6/0 fwd against a balanced 19/28 ref pool (p=0.0077); 6/6 alt reads within 30bp of read end (min 2bp, all in the read's last third); 2/6 alt reads with MQ 13 and 19 and one with BQ 11; a normal singleton error at the same base. With only 6 alt reads, absence of more artifact signatures is weak positive evidence, while the strand and end-position pattern is a direct artifact signature. Also noted from a +/-8bp window scan: every neighboring position shows unanimous bidirectional consensus, so there is no neighboring variant/context that would force the alt reads elsewhere.\n\nDecision: artifact (strand-biased, end-clustered error), p_real 0.15, medium confidence (alt reads are individually clean and normal-negative, so not high confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0166",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand fwd/rev = 6/0 vs ref 19/28; Fisher strand-bias p = 0.0077",
+      "6/6 alt reads within 30bp of read end (bp-from-end 27/27/13/2/18/16, min 2bp; variant at 72-97% along every read)",
+      "2/6 alt reads with MAPQ 13 and 19; 1/6 alt read with base quality 11",
+      "normal alt count 0/38, and only one other-base normal read (A, BQ 11)",
+      "6/6 distinct fragment starts, 0 duplicates/secondary/supplementary, 0 softclipped, NM median 1.0 on alt reads"
+    ],
+    "justification": "Tumor: 6/53 alt (11.3%), but all six alt reads are forward-strand (0/28 reverse, ref pool 19F/28R, Fisher p=0.0077) and every one carries the variant in the last 2-27bp of the read (6/6 within 30bp, one at 2bp; 72-97% along read), the classic one-strand/end-of-read error pattern. Two alt reads have MAPQ 13/19 and one has BQ 11; the matching normal has a singleton A (BQ 11) at the same base, showing this context does misincorporate. Supporting-real points (0/38 normal, 6 distinct fragment starts, no dup/softclip, NM=1 on 5/6 alt reads) are not enough against complete strand bias plus end clustering at n=6. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1132,
+      "alt_strand_fwd_rev": "6/0",
+      "ref_strand_fwd_rev": "19/28",
+      "strand_bias_fisher_p": 0.0077,
+      "alt_bp_from_read_end": [27, 27, 13, 2, 18, 16],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_along_read_range": [0.719, 0.973],
+      "alt_bq_median_min": "39.5/11.0",
+      "alt_bq_lt20": 1,
+      "alt_mapq_median_min": "57.5/13.0",
+      "alt_mapq_lt20": 2,
+      "alt_nm_median_max": "1.0/2.0",
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_query_lengths": [133, 110, 93, 74, 65, 60],
+      "alt_cigars_all_pure_match": true,
+      "normal_depth": 38,
+      "normal_alt": 0,
+      "normal_other_reads": 1,
+      "normal_other_read_detail": "A, BQ=11, MAPQ=36, forward, 59M",
+      "window_scan": "every -/+8bp neighbor position shows unanimous consensus on both strands"
+    }
+  }
+}

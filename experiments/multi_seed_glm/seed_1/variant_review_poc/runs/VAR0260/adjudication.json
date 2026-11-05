@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Extractor run: default script (extract_pileup_features.py) run as-is, unmodified; no custom extractor copy needed because the report already covers every feature I would have computed (strand split, BQ, MQ, end-distance, NM, soft-clip, fragment starts, normal counts). Output saved to evidence.json.\n\nStep 2 - Tumor pileup at chr6:122104208 T>G: primary depth 125, ref 100, alt 25, no other bases, no del/skip, read-level VAF 0.20. A 20% VAF is squarely in the somatic/heterozygous-in-mixed-sample regime and is not the tiny fraction (1-5 reads) where artifacts dominate.\n\nStep 3 - Strand balance: alt reads split 12 forward / 13 reverse, Fisher strand-bias p = 0.655 (ref reads 55/45). This is the opposite of the strong one-strand-only pattern that flags sequencing/oxidation or mapping artifacts.\n\nStep 4 - Alignment quality on alt reads: all 25 alt reads have MAPQ 60 (MQ0 = 0, no alt read below 20). Per-read NM is uniform: median = mean = max = 1, i.e. every alt read carries exactly one mismatch across its whole alignment - the variant base itself, nothing else - and soft-clip burden is 0.0 on all reads. Misalignment-driven artifacts typically show elevated NM and soft-clipping; here they are absent.\n\nStep 5 - Base quality: alt BQ median 42, mean 39.96, max 42; ref BQ median 42 - identical quality profiles. Only 1 of 25 alt bases has BQ < 20 (the single BQ=11 read with end_dist 0), so 24/25 alt calls are high-confidence base calls.\n\nStep 6 - Read position: 2/25 alt bases within 5 bp of a read end (frac 0.08); median end-distance 35 bp, mean 35.3. 12/25 fall within 30 bp of an end, but for ~100 bp reads spread over 23 distinct fragment starts this is just the read-geometry distribution, not end-clustering - end_dist ranges 0-69 and is well mixed across the table. No sign of localized end-error clustering.\n\nStep 7 - Fragment independence: 23 distinct fragment start positions among 25 alt reads (frac 0.92), 1 duplicate, 0 secondary/supplementary. Support comes from independent molecules, not a duplicate stack or overlapping pairs.\n\nStep 8 - Normal check: normal depth 81, ref 80, and exactly 1 alt read (VAF 0.012). That single read fails every quality test: BQ 11 (<20), MAPQ fine at 60 but the base sits 4 bp from a read end (end_dist 4, i.e. near-end clustering), and NM = 3 - three mismatches in one read, a misalignment / random sequencing error signature. This is a textbook isolated erroneous base, NOT germline-sharing or contamination signal. All 80 normal ref reads are BQ >= 22, median 42.\n\nStep 9 - Integration: strong VAF (0.20), balanced strands, uniform MAPQ 60, NM=1-and-softclip=0 on every alt read, 23 independent fragments, and an essentially alt-free normal where the one alt count is visibly spurious. Every artifact criterion is negative and every real-somatic criterion is positive. The only mild caution is the 2 near-end alt reads and the one BQ=11 tumor base, which are 2/25 of the support and do not change the conclusion.\n\nVerdict: real somatic SNV, high confidence. p_real = 0.95.",
+  "verdict_object": {
+    "variant_id": "VAR0260",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 25/125 reads (VAF 0.20), 0 reads with other bases",
+      "alt strand split 12 fwd / 13 rev, Fisher strand-bias p = 0.655",
+      "all 25 alt reads MAPQ 60, NM = 1 exactly, softclip = 0",
+      "23/25 alt reads from distinct fragment starts (frac 0.92); median alt BQ 42 (1/25 below 20)",
+      "normal alt support = 1 read of 81 that is BQ 11, 4 bp from read end, NM 3 (spurious)"
+    ],
+    "justification": "Tumor shows 25/125 alt reads (VAF 0.20) with no other alleles, balanced across strands (12/13, SB p=0.655). Alt reads are uniformly high quality: MAPQ 60 on all 25, median BQ 42, NM exactly 1 and zero soft-clipping on every read - the only mismatch is the variant itself, ruling out misalignment. Support comes from 23 distinct fragment starts (0.92), not a duplicate stack, and only 2/25 alt bases sit within 5 bp of a read end (median end-distance 35 bp), arguing against end-clustering error. The normal carries a single alt read out of 81 at BQ 11, 4 bp from its read end with NM 3 - a clear one-off sequencing error, not germline or contamination. Every artifact signature is absent; the evidence matches a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 125,
+      "tumor_alt_count": 25,
+      "tumor_vaf": 0.2,
+      "tumor_other_base_count": 0,
+      "tumor_alt_strand_fwd": 12,
+      "tumor_alt_strand_rev": 13,
+      "tumor_strand_bias_fisher_p": 0.65469,
+      "tumor_alt_median_bq": 42.0,
+      "tumor_alt_mean_bq": 39.96,
+      "tumor_alt_bq_lt20": 1,
+      "tumor_alt_median_mapq": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_median_nm": 1.0,
+      "tumor_alt_max_nm": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_frac_within_5bp_of_end": 0.08,
+      "tumor_alt_median_end_dist": 35.0,
+      "tumor_alt_distinct_fragment_starts": 23,
+      "tumor_alt_frac_distinct_starts": 0.92,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 81,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0123,
+      "normal_alt_bq": 11.0,
+      "normal_alt_end_dist": 4.0,
+      "normal_alt_nm": 3.0,
+      "normal_alt_is_duplicate_or_secondary": 0
+    }
+  }
+}

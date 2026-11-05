@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:6135306 C>T. Tumor depth 69 total / 67 primary, ref 64, alt 3, VAF 0.0448. Normal depth 36 primary, alt 0. Step 2: Copied and rewrote a custom per-read view (custom_view.py in my workdir) because I wanted MD-tag-level mismatch positions for the three alt reads; I verified pysam ref positions returned 0-based here, used MD tags (remote BAM has no reference fasta; my first attempt with get_reference_sequence produced systematic off-by-one 'mismatches' and was discarded), and recomputed end distances from cigar-corrected query positions. Step 3: Findings on the 3 tumor alt reads. All three are forward strand (strand breakdown 3/0 against a ref breakdown of 23/41; Fisher SB p=0.054). Alt base qualities are 11, 11, 22 (median 11) vs a ref median of 42; 2/3 alt bases have BQ<20. Distances from the alt base to the nearest read end are 6, 16 and 20 bp (extractor alt_readend_dist min/median/max, mean 14), so 3/3 alt alleles fall within 30 bp of a read end. Every alt read carries additional non-variant mismatches: read 1 has NM=2 with an extra mismatch at 6135310 (4 bp further, itself near the read end); read 3 (mapq 40 instead of 60) has NM=5 with an adjacent double mismatch at 6135305+6135306 plus extra mismatches at 6135310, 6135313 and 6135328 - a local error/misalignment cluster rather than a clean single-base substitution. The mismatch at 6135310 is shared by two of the three alt reads, consistent with a common sequencing-error motif near the read ends. No soft clipping, indels, duplicates, secondary/supplementary reads; the 3 alt reads come from 3 distinct fragment starts, so it is not a simple duplicate stack - but with n=3 and all the above error signatures, that is the minimum expected for random errors anyway. Step 4: The normal shows 0 alt reads at depth 36, which is compatible with both a very-low-VAF somatic call and an artifact; it cannot rescue a call that has no other support. Step 5: Integration. Applying the task's own guidance - at ~3 alt reads the absence of artifact signatures would not be positive evidence, and here the artifacts are present in force: complete strand bias (3/0, p=0.054), alt base quality ~25% of ref quality (11 vs 42), 100% of alt alleles within 30 bp of a read end (2/3 within 17 bp), elevated NM with adjacent-mismatch clusters and shared secondary mismatches. The reference-fragment context I printed for the normal confirms the reads around the locus are normal, high-quality ref calls with no local complexity that would explain a real subclonal C>T. Verdict: sequencing/mapping error at read ends of forward-strand reads, not a real somatic SNV. p_real ~0.1 (residual chance the locus is a genuinely subclonal variant whose few true reads happen to coincide with end-of-read errors, and the normal missed it at depth 36); confidence: medium (decisive direction, but tiny alt count).",
+  "verdict_object": {
+    "variant_id": "VAR0072",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/67 (VAF 0.0448) with perfect strand bias 3/0 (Fisher SB p=0.054) vs ref 23/41",
+      "alt base quality median 11 vs ref median 42; 2/3 alt bases BQ<20",
+      "all 3 alt alleles within 30 bp of a read end (distances 6/16/20 bp; extractor end_dist mean 14)",
+      "all 3 alt reads carry extra mismatches (NM 1/2/5): read 3 has adjacent double mismatch 6135305+6135306, mapq=40; mismatch at 6135310 is shared by 2 alt reads",
+      "normal alt=0/36 (no independent support)"
+    ],
+    "justification": "Only 3/67 tumor reads support C>T (VAF 4.48%), all forward strand (3/0, SB p=0.054) vs ref 23/41. Alt base qualities are 11, 11, 22 (median 11) vs ref median 42; 2/3 have BQ<20. All three alt bases sit within 30 bp of the nearest read end (6/16/20 bp). Every alt read carries extra mismatches (NM 1/2/5): adjacent double mismatch 6135305+6135306 plus a cluster through 6135328 on the mapq-40 read; mismatch 6135310 is shared by 2 alt reads - an error/misalignment motif near read ends. No soft clips, indels, or duplicates; 3 distinct fragment starts, but with n=3 that is weak support. Normal: 0 alt reads at depth 36. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth_primary": 67,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0448,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd_rev": "23/41",
+      "strand_bias_fisher_p": 0.05427,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30": 1.0,
+      "alt_readend_dist_mean": 14.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "alt_softclipped_reads": 0,
+      "alt_indel_cigars": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "normal_depth_primary": 36,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_reads_with_extra_mismatches": 3,
+      "shared_secondary_mismatch_position": 6135310
+    }
+  }
+}

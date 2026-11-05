@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 -- Extractor run at chr2:99761202 A>T. TUMOR: primary depth 32, ref 28, alt 4 (VAF 0.125), no other bases. NORMAL: depth 22, alt 0 (one read shows A>C, bq11 -- a random error, not A>T). The variant is tumor-exclusive at this depth. Step 2 -- Alt-read count is low (n=4), so absence of artifact signatures is not itself evidence; I inspected every alt read individually. Step 3 -- Strand: all 4 alt reads are forward ('+'); tumor ref reads are 5 forward / 23 reverse, i.e. the locus is normally reverse-dominated. Fisher strand-bias p=0.0035. A low-VAF candidate that appears only on the minority strand is a classic chip-end/error signature. Step 4 -- Base quality: every alt base has BQ=11 (median/min/max all 11.0); ref bases at the same position have median BQ 37 (mean 33.1). The caller that emitted this candidate had to override the basecaller, which itself scores these bases at ~10x lower quality than consensus bases. Step 5 -- Read-position: one of the 4 alt reads has the variant base 1 bp from its read end (custom view: ref_start 99761150, alen 53, end_dist right = 1bp); all 4 fall within 30 bp of an end. Step 6 -- Mismatch burden / error cluster (my custom per-read pass, using get_aligned_pairs(with_seq=True) on all reads overlapping 99761202): alt-read NM mean 3.25, max 6. Every one of the 4 alt reads carries additional concurrent mismatches, almost all A>T/G>T at BQ 11 (read 99761175+: G>T@99761200, A>T@99761204, G>T@99761205, A>T@99761210, A>T@99761228; read 99761171+: G>T@99761200, A>T@99761204, G>T@99761215). The neighborhood mismatch census (99761187-99761217) shows a T-error cloud: 99761200 T=2, 99761204 T=2, 99761205 T=2, 99761210 T=1, 99761215 T=2 -- the candidate sits inside a localized run of T errors on forward reads, not an isolated allele. Step 7 -- Mapping: alt MQ median 53.5 (40/47/60/60) vs ref MQ uniformly 60; MQ0=0, no duplicates, no secondary/supplementary, soft-clip 0, 3 distinct fragment starts out of 4 alt reads. Mapping is mildly degraded on alt reads but not a duplicate stack; the other artifact axes carry the signal. Step 8 -- Normal: 0/22 alt reads, so no germline/shared signal. Step 9 -- Integration: tumor-only at 12.5% VAF is compatible with a real clonal event, but the alt support is confined to 4 reads that share a single failure mode -- same strand (the minority strand), same uniform BQ=11, clustered within a 20bp window of concurrent T errors, one at the very read end. IGV review would reject this. Verdict: TECHNICAL ARTIFACT (strand-restricted low-quality sequencing/mapping error cluster). p_real 0.03, confidence high."
+  , "verdict_object": {
+    "variant_id": "VAR0108",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "alt reads 4/4 forward strand vs ref 5f/23r; Fisher SB p=0.0035",
+      "all 4 alt bases BQ=11 vs ref BQ median 37 (alt BQ<20: 4/4)",
+      "alt NM mean 3.25 max 6; all 4 alt reads carry concurrent T errors (e.g. 99761204/99761205)",
+      "neighborhood T-error cloud: 99761200 T=2, 99761204 T=2, 99761205 T=2, 99761210 T=1, 99761215 T=2",
+      "1/4 alt reads have variant 1bp from read end; alt MQ 40-60 vs ref MQ 60"
+    ],
+    "justification": "TUMOR: 4 alt / 28 ref (VAF 0.125); NORMAL: 0/22, so tumor-exclusive. Alt support is entirely forward-strand (4/4) vs ref 5f/23r (Fisher p=0.0035); every alt base has BQ=11 vs ref median 37; alt-read NM mean 3.25, max 6 (ref reads show only scattered tail errors); one alt read carries the variant 1bp from its end. My per-read pass shows every alt read also carries concurrent G>T/A>T errors at 99761200-99761215, so the candidate sits inside a T-error cloud on forward-strand low-BQ read ends. Alt MQ median 53.5 vs ref 60; MQ0, dup, soft-clip clean; 3 distinct fragment starts of 4. Strand-restricted low-quality error cluster, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 32,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.125,
+      "normal_depth": 22,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "5/23",
+      "strand_bias_fisher_p": 0.0035,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 37.0,
+      "alt_baseq_lt20": 4,
+      "alt_mapq_median": 53.5,
+      "ref_mapq_median": 60.0,
+      "alt_readend_mean_bp": 18.5,
+      "alt_readend_min_bp": 1,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_mean": 3.25,
+      "alt_nm_max": 6.0,
+      "ref_read_mismatch_pattern": "scattered 1-3 mismatches per affected read at tail positions (e.g. 99761170, 99761176, 99761181), vs concurrent clustered T errors on every alt read near the candidate",
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": "3 of 4",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "neighborhood_T_error_alleles_tumor": "99761200 T=2; 99761204 T=2; 99761205 T=2; 99761210 T=1; 99761215 T=2",
+      "neighborhood_mismatch_normal": "99761200 T=1; 99761202 C=1 (no A>T)"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor: depth 47, ref 44, alt 3 (VAF 6.4%); normal: depth 34, ref 33, alt 0, one random C mismatch. So the candidate rests entirely on 3 tumor reads.\n\nStep 2: Strand support. All 3 alt reads are forward-strand (3/0); ref reads are 18 fwd / 26 rev. With ref 18/44 = 41% forward, P(3/3 alt reads forward) ~= (0.41)^3 ~= 0.068 (extractor Fisher p = 0.082). Not conclusive at n=3, but there is zero reverse-strand confirmation, which a true low-VAF SNV would normally show.\n\nStep 3: Base quality. The three alt bases have BQ 42, 11, 11 (median 11) versus ref-read median BQ 42. Two of the three independent molecules carry the alt at BQ 11, i.e. basecaller confidence below the usual noise threshold; ref bases at exactly the same position in the same reads have BQ 22-32, so the alt calls sit in a degraded tail. At BQ11 the per-base error probability is ~8%, so 2 of 3 alt observations are individually unreliable.\n\nStep 4: Position within read. End distances are 8, 8, 11 bp from the read end; 3/3 within the 30bp SOP end window, 1.0 fraction. Custom script (+/-60bp per-read context, extra_context.py) confirms all three alt fragments end around ref ~3563120, so the alt is consistently in the 3' tail of forward reads - the classic position-error zone.\n\nStep 5: Neighbor quality/context. In both BQ11 reads the flanking bases T(-1) and G(+1) have BQ 22 and 32, and read 3 degrades further at +9/+10 (BQ 7, 11). Custom context shows the local consensus is G-A-[T]-G-A-T (no homopolymer), so sequence context itself does not explain the calls; a low-quality 3' tail does.\n\nStep 6: Misalignment indicators. NM of the alt reads is 2/2/3 over ~150bp reads - unremarkable, not a misalignment signature; soft-clip 0; MQ all 60, MQ0 = 0; no duplicates, secondary or supplementary; 3/3 distinct fragment starts, so not a duplicate stack.\n\nStep 7: Normal. 0/34 reads show the alt; the only site-level non-ref in the normal is one C at BQ42 on a reverse read 32bp from its end - ordinary random error, no A anywhere.\n\nIntegration: The variant is supported by only 3 molecules, all forward-strand, all in the 3' read-end window, 2 of 3 with BQ 11, with degraded flanking base qualities. Independently sampled fragments argue against a PCR duplicate artifact, but independent polymerase errors at read ends in the same strand are the standard explanation for this exact pattern, and the absence of any reverse-strand alt makes an end-repair/sequencing-tail error far more likely than a true somatic SNV. Clean mapping and a clean normal do not rescue two BQ11 end-calls from one strand. Verdict: technical artifact; p_real 0.10, confidence medium (with only 3 supporting reads, residual doubt that one BQ42 observation is real keeps the probability slightly above zero).",
+  "verdict_object": {
+    "variant_id": "VAR0021",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3 reads, VAF 6.4%, all forward-strand (3/0), Fisher strand p=0.082, ref fwd/rev=18/26",
+      "alt base qualities 42/11/11: 2 of 3 alt bases at BQ 11 vs ref median BQ 42",
+      "alt read-end distances 8/8/11 bp, 3/3 within 30bp of the 3' read end (frac 1.0)",
+      "normal shows 0 alt reads in 34 (only a random C mismatch, BQ 42)",
+      "clean mapping/flags: alt MQ all 60, NM 2-3, softclip 0, dup 0, 3/3 distinct fragment starts"
+    ],
+    "justification": "In the tumor the variant is carried by 3 reads, all forward-strand (3/0, ref 18/26) with the alt base 8/8/11bp from the 3' read end, and 2 of the 3 alt bases have BQ 11 (flanking bases BQ 22/32) versus the site's BQ42 consensus. That is the textbook single-strand, low-Q, read-end error pattern: independent polymerase/sequencing errors in forward-read tails, since no reverse read confirms the A. Mapping quality (60), no soft-clipping, no duplicates and 3 distinct fragments exclude misalignment and PCR-stack artifacts, and the normal has 0/34 alt reads, but absence of artifacts does not make a low-count signal real. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0638,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.08202,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_end_dist_bp": "8/8/11",
+      "alt_within_30bp_of_end_frac": 1.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median_max": "2/3",
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": "3/3",
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_frag_prob_all_forward_given_ref_fwd_18_44": 0.068
+    }
+  }
+}

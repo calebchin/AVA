@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr7:150918417 A>T.\n\n1. Ran the shared extractor to evidence.json. Tumor depth 169 (177 total incl. 8 flags; 1 'other' base), ref=164, alt=4, read VAF=0.0238. Normal depth 93, alt=0 (VAF 0.0).\n2. Alt-read count is very low (4/169). Per the template, absence of artifact signatures at such low counts is not positive evidence, so I weighed every signature the 4 reads do show.\n3. Strand bias: all 4 alt reads are forward strand, 0 reverse; ref reads are balanced (65 fwd / 99 rev). Fisher SBp = 0.027. Ref balance makes this a property of the alt reads specifically, not a strand-mapping artifact of the locus.\n4. Base quality: alt BQ median 16.5 (min 11, max 22); 2 of 4 alt bases have BQ<20. Ref reads at the same position have median BQ 42. The alt allele is being called from low-confidence base calls on otherwise high-quality reads.\n5. End proximity: alt bases sit 19-27 bp from the read end; all 4 (100%) fall within 30 bp of an end, none within 5 bp (the extractor's end_near threshold). Borderline end-clustering: outside the strict 'near end' cutoff but clearly concentrated toward read ends.\n6. Mismatch burden / misalignment: the 4 alt reads have NM 2-4 (median 3). As a custom check (see note), I fetched all reads in the 120 bp window: NM median is 0 (tumor mean 0.09; normal mean 0.14). So the alt reads carry 2-4 extra mismatches against a clean regional baseline -- they are sequence-error-prone or locally misaligned reads, not well-behaved reads with one real difference.\n7. Clean-looking counts: alt MAPQ all 60 (no MQ0), no soft-clipping, no duplicates, no secondary/supplementary, 4 distinct fragment starts, all proper pairs. These rule out duplicate stacks and gross misalignment, but they do not rescue the strand bias, low BQ, and elevated NM.\n8. Normal: 0/93 alt reads. No germline/shared signal, so this is not a normal-contamination or germline artifact class -- but with 4 sparse tumor reads and strong artifact signatures, absence in the normal is weak support for somatic truth.\n9. Integration: four alt reads, all forward-strand, all low-BQ (median 16.5 vs ref 42), all within 30 bp of a read end, all carrying NM 2-4 where the regional baseline NM is 0. This is the classic profile of a random sequencing/mapping error cluster concentrated in one direction of the fragment set. I modified nothing in the shared extractor; my custom script (VAR0322_custom.py, run with -I against a copied bam_access.py in my workdir) only computed the regional NM baseline. No labels, FILTER, caller VAF, or databases were consulted.\n\nConclusion: technical artifact, judged primarily from strand concentration (4/4 fwd, p=0.027), depressed alt BQ (2/4 below 20), end-proximal placement (4/4 within 30 bp), and elevated per-read NM (2-4 vs regional 0). Residual real-variant probability kept at 0.12 for the off-chance this is a genuine very-low-VAF subclone whose reads happen to share orientation; confidence medium.\n",
+  "verdict_object": {
+    "variant_id": "VAR0322",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: 4/4 alt reads forward, 0 reverse (fisher p=0.027) vs ref 65/99",
+      "alt base quality median 16.5 (2/4 alt bases BQ<20) vs ref median 42",
+      "all 4 alt bases within 30 bp of read end (dist 19-27)",
+      "alt reads NM 2-4 (median 3) vs regional NM baseline median 0",
+      "normal 0/93 alt reads at depth 93"
+    ],
+    "justification": "IGV-style view: only 4 of 169 tumor reads carry T (VAF 0.0238), and every one is a poorly behaved read. All 4 are forward-strand with zero reverse support (Fisher p=0.027) against a well-balanced ref pileup (65 fwd/99 rev); alt base qualities are depressed (median 16.5, 2 of 4 under 20) while ref bases run median 42; all alt bases sit 19-27 bp from a read end; and the alt reads carry NM 2-4 where reads in the surrounding 120 bp window are essentially perfect (NM median 0, mean 0.09). No duplicate stack or soft-clip story (all MAPQ 60, 4 distinct starts), and normal shows 0/93. The pattern is a one-direction cluster of low-quality, mismatch-laden reads near read ends: sequencing/mapping error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 169,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0238,
+      "normal_depth": 93,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 65,
+      "ref_strand_rev": 99,
+      "strand_bias_fisher_p": 0.027,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 19.0,
+      "alt_end_dist_max": 27.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "regional_NM_median_from_custom_check": 0.0,
+      "regional_NM_mean_tumor": 0.09,
+      "regional_NM_mean_normal": 0.14,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 4
+    }
+  }
+}

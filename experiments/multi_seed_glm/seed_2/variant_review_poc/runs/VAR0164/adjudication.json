@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed; saved its full report to evidence.json. TUMOR: depth 75, ref 67 (A), alt 8 (G), VAF 0.1067, no other base. NORMAL: depth 53, ref 51, alt 1 (VAF 0.0192) plus 1 other base (C at BQ 11) -- both low-value single reads.\n\nStep 2: Wrote a custom script (extra_features.py) using the bam_access helper to look at every read aligned at chr1:199636528 directly so I could (a) confirm base identities, (b) identify the normal 'other' base and its quality, (c) confirm tumor alt fragment starts, and (d) test whether 8 alts could plausibly arise from random base-calling error. Findings: tumor site shows only A(67) and G(8) -- no third-allele noise; normal site shows A(51), C(1, BQ 11), G(1, BQ 11, NM 3, quality-of-base far below the median ref BQ 42). The 8 tumor G-reads start at 8 DIFFERENT fragments (199636398/440/451/480/502/505/517/523). Binomial tail of >=8 errors in 75 calls is ~1.6e-14 at p=1e-3 and ~1.7e-22 at p=1e-4, so a sequencing-error explanation is rejected.\n\nStep 3: Weighed artifact signatures. (a) Strand bias: alt 3 fwd/5 rev, Fisher SBp 0.4611 -- balanced, matches ref strand ratio (37F/30R). (b) Base quality: alt BQ median 42, min 37, none <20 -- same as ref (median 42); normal's lone alt read has BQ 11 plus NM 3, a clear noisy read, supporting genuine absence of the allele in normal. (c) Mapping: all 8 alt reads MQ 60 (mean/median/min/max 60), zero MQ0, zero <20; ref MQ min 55. (d) Mismatch/misalignment burden: NM median 1.0, max 1.0 -- the ONLY mismatch in every alt read is the variant base itself; softclip 0 on all reads. This rules out a misalignment-driven artifact (reads elsewhere match the reference perfectly). (e) Fragment support: 8 distinct starts / 8 alt reads (frac 1.0), 0 duplicates, 0 secondary/supplementary, all proper pairs -- not a PCR duplicate stack, and independent molecules. (f) Position in read: 2/8 within 5 bp of a read end (end_dist 2 and 4, both BQ 37, MQ 60), 5/8 within 30 bp; median end_dist 23.5, max 47. Six reads are mid-read and clean, so the two near-end reads do not dominate and even the near-end ones have BQ 37.\n\nStep 4: Real-vs-germline: normal depth 53 with 0 supporting G reads other than one BQ-11/NM-3 noisy read; a real heterozygous germline variant would show ~50% VAF in normal. Tumor VAF 10.7% is consistent with a subclonal or low-purity somatic event. Depth modest (75/53), so VAF has wide error bars, but read count and quality are sufficient.\n\nStep 5: Integration. Every positive real-somatic criterion is met (both strands, BQ median 42, MQ 60, spread across positions, zero extra NM, zero softclip, 8/8 distinct fragments, no duplicate/secondary flags, binomial significance to error model), the normal shows no clean alt support, and the only artifact-flavored signals are 2/8 alt reads within 5 bp of an end and a modest VAF at lowish depth. Verdict: REAL somatic SNV, p_real 0.92, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0164",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=8/75 reads on both strands (3 fwd/5 rev), Fisher strand-bias p=0.4611",
+      "all 8 tumor alt reads: BQ median 42/min 37, MQ all exactly 60, NM=1 (variant is the only mismatch), softclip=0",
+      "8/8 tumor alt reads from distinct fragment starts (starts 199636398..199636523), 0 duplicates/secondary/supplementary",
+      "binomial tail of >=8 G calls in 75 depths under per-base error rate 1e-3 is 1.6e-14 (error model rejected)",
+      "normal alt = 1 read only, BQ 11 and NM 3 (clean alt reads absent in normal at depth 53)"
+    ],
+    "justification": "Tumor chr1:199636528 A>G: 8 of 75 reads support G (VAF 10.7%) on both strands (3 fwd/5 rev, SBp 0.4611) with BQ median 42 (min 37), MQ all 60, NM exactly 1 per alt read (no other mismatches), zero soft-clipping, 8/8 distinct fragment starts and 0 duplicate/secondary/supplementary reads. P(>=8 erroneous G calls | error 1e-3) is 1.6e-14, so base-call noise cannot explain it. The normal shows no clean alt support: its single G read has BQ 11 and NM 3, a noisy read, arguing against germline. Only caveat is 2/8 alt reads within 5 bp of read ends; the rest are mid-read and clean. Real somatic.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1067,
+      "tumor_alt_strand_fwd_rev": "3/5",
+      "tumor_strand_bias_fisher_p": 0.4611,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median_min": "60/60",
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median_max": "1.0/1.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_reads_within_5bp_end": 2,
+      "tumor_alt_reads_within_30bp_end": 5,
+      "tumor_alt_median_end_dist": 23.5,
+      "tumor_other_base_count": 0,
+      "normal_depth": 53,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 3,
+      "normal_vaf": 0.0192,
+      "normal_other_base_count": 1,
+      "tumor_binom_tail_ge8alt_p0.001": 1.6e-14
+    }
+  }
+}

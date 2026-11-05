@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Candidate VAR0246: chr9:28004285 T>C (GRCh38). Evidence gathered from the shared extractor (evidence.json) plus one custom check I ran from my own copy of the workflow (custom_check.py, using bam_access open_tumor/open_normal): per-read mismatch density in a +/-15 bp window around the locus for ALT vs REF reads, nearby-indel CIGAR detection, and the immediate flanking sequence context from REF reads.\n\n1) Tumor support: depth 74, 67 REF / 7 ALT reads, VAF 0.095. Low VAF, so this is either a subclonal/low-purity tumor event or a small artifact; the read quality decides which.\n\n2) Strand behavior in tumor: ALT reads split 3 forward / 4 reverse (Fisher strand-bias p = 1.0). No directional strand bias, which argues against a strand-specific synthesis or damage artifact.\n\n3) Base quality: ALT base BQ median 42, min 32, mean 39.1; zero ALT reads with BQ < 20. REF reads are similarly clean (median 42). These are high-confidence base calls, not base-caller noise.\n\n4) Mapping quality: every ALT read has MAPQ 60 (median/mean/min/max all 60), same as REF reads; zero ALT reads at MAPQ 0 or MAPQ < 20. No evidence that alt-carrying reads are misaligned repeats or poorly placed reads.\n\n5) Read-position profile: none of the 7 ALT reads falls within 5 bp of a read end (alt_frac_near_end = 0.0). Five of seven fall within 30 bp of an end (end distances 6,13,14,18,26,35,47; mean 22.7), which is mild and not a clustered, end-only signature -- the ends-within-30bp fraction partly reflects short read coverage geometry, and the ends-within-5bp strict test, the artifact-sensitive one, is clean.\n\n6) Mismatch / misalignment burden: NM of every ALT read is exactly 1 (median, mean, max all 1.0), i.e. the only mismatch on each alt read is the candidate base itself. My custom window check confirms this independently: ALT reads carry a mean of 1.0 mismatches within +/-15 bp (max 1), indistinguishable from the variant call itself, while REF reads carry 0.014 on average. Zero soft-clipped or supplementary reads among the ALT set, and zero reads with an indel CIGAR op near the locus. There is no local misalignment zone, no indel-induced false SNV context.\n\n7) Fragment independence: the 7 ALT reads come from 7 distinct fragment start positions (frac 1.0), zero duplicates, zero secondary/supplementary. This is 7 independent DNA molecules, not a duplicate or optical stack inflating one molecule.\n\n8) Normal comparison: normal depth 74, 73 REF / 1 ALT read (VAF 0.014). The single normal ALT read is on the forward strand only, BQ 32, MAPQ 60, end distance 30, NM 1, from a fragment start (28004254) distinct from every tumor alt fragment start. One read at BQ 32 in 74 is consistent with a random sequencing error (expected error reads at this quality are far below one per position) and is not the ~50%/100% VAF pattern of a germline allele, so the signal is not shared-germline. It is a modest caveat: an ultra-low-level mosaic or recurrent-error site cannot be fully excluded from one read, but neither is there evidence of a real normal-carrier signal.\n\n9) Sequence context: REF-read-consensus context around the locus is A[T]T -- a single T flanked by A and T, not a homopolymer run or a repetitive motif, so polymerase-slippage-type artifacts are unlikely. T>C is also not the C>T / G>A FFPE deamination signature.\n\n10) Integration: every artifact axis that can be measured is clean (balanced strands, high BQ, high MQ, not end-5bp-clustered, NM = exactly the variant, no soft-clips/indels/secondary/supplementary, fully independent fragments), and the normal is negative at any usable level. The only soft spots are the small absolute alt count (7 reads) and the low 9.5% VAF, which limit how much certainty 7 reads can carry, plus one low-quality-tier normal read. Per the blinding guidance, absence of artifact signatures at low alt counts is not by itself positive proof, but here the alt reads are independently high quality on both strands, which is mildly positive evidence in its own right. Net: real somatic SNV with medium confidence; p_real ~0.85.",
+  "verdict_object": {
+    "variant_id": "VAR0246",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7/74 reads, split 3 fwd / 4 rev, strand-bias Fisher p = 1.0",
+      "alt base quality median 42 (min 32), zero alt reads at BQ < 20",
+      "all 7 alt reads MAPQ 60 with MQ0 = 0",
+      "NM exactly 1.0 on every alt read and mean 1.0 extra mismatches within +/-15 bp, i.e. the variant is the only mismatch; 0 soft-clips, 0 nearby indels",
+      "7 alt reads from 7 distinct fragment starts (0 duplicates), normal alt 1/74 at BQ 32"
+    ],
+    "justification": "Tumor shows 7 alt reads of 74 (VAF 9.5%) balanced across strands (3 fwd / 4 rev, p = 1.0), alt BQ median 42 min 32 with none below 20, and MAPQ 60 on all. NM is exactly 1 on every alt read and my custom +/-15 bp window check shows no additional mismatches, soft-clips, or nearby indel CIGAR ops, ruling out local misalignment. Support comes from 7 distinct fragment starts with zero duplicates. None of the alt reads sits within 5 bp of a read end. Normal has 1/74 alt read at BQ 32 on one strand from an unrelated fragment, consistent with random error rather than germline. Context A[T]T is not a homopolymer and T>C is not a FFPE signature. Low alt count caps certainty.",
+    "key_features": {
+      "tumor_depth": 74,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0946,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_mean": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "custom_tumor_alt_mean_extra_mismatches_pm15bp": 1.0,
+      "custom_tumor_ref_mean_extra_mismatches_pm15bp": 0.014,
+      "custom_tumor_alt_reads_with_nearby_indel": 0,
+      "custom_ref_flanking_context": "A[T]T",
+      "normal_depth": 74,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0135,
+      "normal_alt_strand_fwd": 1,
+      "normal_alt_bq": 32.0,
+      "normal_alt_mapq": 60,
+      "normal_alt_distinct_fragment_start": 28004254
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor for chr10:115405496 G>T. TUMOR: depth 61, G(ref)=58, T(alt)=3, VAF=0.0492; alt strand 3 fwd / 0 rev while ref is 22 fwd / 36 rev; fisher strand-bias p=0.064. Alt BQ median 32, min 11 (1 of 3 alt bases below BQ20); alt MQ median 60, no MQ<20, MQ0=0; end_dist 23/14/14 bp (0 reads within 5bp of an end, but 3/3 within 30bp, frac_near_end_30=1.0); NM median 1, max 4 (one read NM=4, the other two NM=1); softclips=0; duplicates=0; secondary/supplementary=0; alt_distinct_fragment_starts=2/3. NORMAL: depth 75, alt=0 (VAF 0.0); normal has its own scattered single-base noise at neighbours (C 1/77, G 1/77, T 1/78, A 1/76, T 1/74) so the local error background is ~1.3%.\nSTEP 2: Since three alt reads is a very small sample, I opened the alignments directly (custom probe_context.py using scripts/bam_access open_tumor/open_normal; the shared extractor was not modified) to test whether the two alt reads sharing reference start 115405481 are one fragment. They are NOT: distinct qnames (K00139:...:3:1123:25613:30289 vs K00139:...:3:2210:19452:14484), different mate positions (next_reference_start 115405684 vs 115405746) and different template lengths (277 vs 391), from different flowcell tiles (HKKFGBBXX 3:1123 vs 3:2210; the third read is lane 7). So the alt support is 3 genuinely independent molecules, not a duplicate stack. All three are read2 on the + strand in proper FR pairs with MQ=60 and no soft-clipping.\nSTEP 3: Neighborhood scan chr10:115405491-115405501. Tumor shows only isolated single-read stray bases (T 1/61 at 115405498, T 1/62 at 115405501), i.e. background ~1%; the 3/61 alt at the candidate position is ~4x the local error rate and 10x the normal's rate. The normal shows the same class of 1-read strays but ZERO T at 115405496 (0/75). If the G>T were a position-specific sequencing artifact it should also appear in the normal's 78 reads; it does not. The variant is a G>T transversion, which random Illumina errors (overwhelmingly transitions) rarely generate at 4.9% VAF.\nSTEP 4: Negative signals weighed: (a) 3/0 strand bias - with only 3 alt reads fisher p=0.064 is unremarkable, and ref itself is unbalanced 22F/36R; (b) one alt base at BQ=11 and one read with NM=4 - both confined to the single read HKKFGBBXX:3:1123:25613:30289, whose alt base coincides with 3 other mismatches, so it may be misaligned noise, but it is independently corroborated by two NM=1, BQ=32 reads from other tiles; (c) end clustering - the alt base sits 14-23bp from a read end in all 3 reads (never within 5bp), a mild signal typical of ordinary library coverage at short read ends rather than misalignment (no soft-clips, MQ=60).\nSTEP 5: Synthesis. The artifact hallmarks (strand bias, low BQ, NM=4, end-proximal bases) are all weak, single-cause, or traceable to a single read, while the positive evidence (3 independent fragments from different tiles, MQ 60, BQ 32 on the two clean reads, ~4x local error rate, transversion class, and complete absence in the 75x normal at a site where the normal demonstrably records same-magnitude errors elsewhere) is internally consistent with a low-VAF somatic SNV. Per the task warning, absence of artifact is not proof at n=3, so I keep p_real well below certainty and set confidence low. FINAL: real, p_real=0.62, confidence=low.",
+  "verdict_object": {
+    "variant_id": "VAR0128",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt=0/75 reads",
+      "tumor alt 3/61 (VAF 4.9%) on 3 independent fragments (distinct qnames/mates/tiles, frac_distinct_starts=0.667)",
+      "alt BQ median 32 but 1/3 alt base BQ=11",
+      "strand 3 fwd / 0 rev (fisher p=0.064) vs ref 22F/36R",
+      "alt base 14-23bp from read end in all 3 reads (within-30bp fraction 1.0)"
+    ],
+    "justification": "Tumor 3/61 G>T (VAF 4.9%), normal 0/75. Custom probe shows the two same-start alt reads are distinct fragments (different qnames, mate positions 115405684 vs 115405746, tlen 277 vs 391, different tiles), so 3 independent molecules, not a duplicate stack. Two clean reads: NM=1, BQ=32, MQ=60, no softclips. The artifact-like signals concentrate in one read (NM=4, alt BQ=11), and 3/0 strand bias (p=0.064) is unremarkable at n=3. Local error background is ~1.3% (isolated strays in both samples), so 4.9% is ~4x background, and a G>T transversion is rare as random error. Not germline (0/75 normal). Leaning real but low-confidence given only 3 alt reads, all read2+, all within 30bp of a read end.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 58,
+      "tumor_vaf": 0.0492,
+      "normal_depth": 75,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 22,
+      "ref_strand_rev": 36,
+      "strand_bias_fisher_p": 0.06391,
+      "alt_bq_median": 32.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_end_dist_min": 14.0,
+      "alt_end_dist_max": 23.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_frac_distinct_starts": 0.667,
+      "alt_independent_qnames_after_probe": 3,
+      "local_error_background_rate": 0.013
+    }
+  }
+}

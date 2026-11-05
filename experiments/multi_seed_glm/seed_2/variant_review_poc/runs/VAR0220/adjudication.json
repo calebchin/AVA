@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified against chr12:106452675 C>G (VAR0220). TUMOR: primary depth 56, ref 47, alt 9 (VAF 0.1607, other=0, del/skip=0). NORMAL: primary depth 88, ref 88, alt 0, other 0. Step 2: Copied the extractor to VAR0220_extractor.py in my workdir and wrote a supplementary script (extra_features.py) that reuses bam_access to compute context features the base report lacks: (a) full pileup composition across a +/-30bp window with min_base_quality=0 in both samples, (b) CIGAR indel events in that window, (c) MQ0/low-MQ reads in the window, (d) NM distribution of tumor ref reads as a background for the alt reads' NM. Modifications made to my copy: none to the base logic (kept as reference); the window/NM/mate features were added in extra_features.py. I did not modify the shared venv or scripts. Step 3: Interpreted the added features. The window scan flagged positions where the ALT letter (G) appears elsewhere, but that is simply G acting as the reference base at those loci, not ALT support; the informative outputs were: zero indel events anywhere in the 61bp window in either sample (none within 5bp of the locus), MQ0=0 and no MAPQ<20 reads in the window in both samples, and at the locus itself with BQ threshold 0 the normal still shows alt=0 of 91 reads. Step 4: Weighed the alt-read profile. All 9 tumor alt reads: BQ exactly 42, MAPQ exactly 60, NM exactly 1 (the single mismatch being the candidate itself), softclip 0, no duplicates/secondary/supplementary, all proper pairs, 9 distinct fragment starts out of 9 (no duplicate stack). Both strands represented: 7 forward / 2 reverse, Fisher strand-bias p=0.2737, not significant; the ref reads are themselves balanced (25F/22R), so the mild skew is consistent with sampling at n=9. Position spread: end-distance median 35 (range 12-66), 0 of 9 within 5bp of a read end; 3 of 9 within the looser 30bp SOP threshold, but the minimum is 12bp and end-proximal sequencing errors overwhelmingly cluster within a few bp. Step 5: Misalignment check. Background tumor ref reads have median NM=0 and none with NM>2 (n=48); the alt reads are therefore no more mismatched than reference reads, arguing against a locally misaligned repeat/paralog. Also, no indels and no low-MQ reads near the locus rules out the common indel-adjacent and repeat-mapping artifact modes. Step 6: Normal comparison. The matched normal has 88 primary reads, all C, at good BQ (median 42, min 32) and MAPQ 60, and even including all 91 reads at BQ=0 there are 0 G-supporting reads. With 0/88, the 95% upper bound on the normal VAF is about 3.4%, far below the tumor's 16.1%, so a germline/shared explanation is excluded and the allele is tumor-specific. Step 7: Integration. The task warns that at low alt counts an absence of artifact signatures is not itself positive evidence; here the evidence is genuinely positive on several independent axes: consistent high base quality (42 on all 9), consistent high MAPQ (60 on all 9), both strands, 9 independent fragment starts, non-clustered read positions, NM=1 only, no indel/low-MQ context, and total absence in a well-covered normal. Residual doubt is limited to the modest alt count (9 reads) and the mild 7:2 strand ratio, which lowers confidence from high to medium but does not overturn the picture. Verdict: real somatic SNV, p_real 0.90, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0220",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=9/56 (VAF 0.161) vs normal alt=0/88 at BQ0 as well (0/91) — allele tumor-specific",
+      "all 9 alt reads at BQ=42, MAPQ=60, NM=1; tumor ref reads NM median 0, none >2 (n=48)",
+      "alt on both strands 7F/2R, Fisher p=0.274; 9 distinct fragment starts out of 9; 0 dup/secondary/supplementary",
+      "0/9 alt reads within 5bp of read end (end-dist min 12, median 35), softclip 0 on all 9",
+      "61bp window in both samples: 0 indel columns, 0 MQ0 and 0 MAPQ<20 reads"
+    ],
+    "justification": "IGV-style read: 9/56 tumor reads support G (VAF 0.161) while the matched normal shows 0/88 (and 0/91 counting all base qualities), ruling out germline or shared signal. Every alt read is high quality: BQ 42, MAPQ 60, NM 1 (just the variant itself), no soft-clipping, no duplicates, 9 independent fragment starts. Support appears on both strands (7F/2R, p=0.274, not significant) and away from read ends (0 of 9 within 5bp; min distance 12bp). No indels or low-MQ reads in a 61bp window in either sample argues against indel-adjacent or repeat-mapping artifact modes. Only the modest alt count (9) and mild strand skew temper confidence to medium.",
+    "key_features": {
+      "tumor_primary_depth": 56,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1607,
+      "normal_primary_depth": 88,
+      "normal_alt_count": 0,
+      "normal_alt_count_bq0": 0,
+      "normal_depth_bq0": 91,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.2737,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_readend_dist_median": 35.0,
+      "alt_readend_dist_min": 12.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "ref_nm_median_tumor": 0.0,
+      "ref_nm_over2_tumor": 0,
+      "indel_cols_within_30bp": 0,
+      "mq0_reads_within_30bp": 0
+    }
+  }
+}

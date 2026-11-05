@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Core pileup (extractor): TUMOR depth 70, ref 65, alt 5 (VAF 7.1%), alt on both\nstrands (1 fwd / 4 rev, SB Fisher p=1.0), alt BQ median 32 / min 22 with 0 reads BQ<20,\nalt MQ median 60, MQ0=0, no alt read within 5bp of read end, NM median 1 (max 1),\n5 alt reads over 3 distinct ref_starts, 0 duplicates. NORMAL depth 70, ref 68, alt 2\n(VAF 2.9%), alt BQ 26.5 median / 11 min (1 read BQ<20), NM max 2, 2 distinct starts.\n\nSTEP 2 - Statistical test of the tumor/normal split: 5/70 vs 2/70, Fisher exact\np=0.4411. The tumor has NO statistically significant excess of alt reads over the\nmatched normal. For a real 7%-VAF somatic variant with ~0.3% background error, the\nnormal would be expected to show ~0 alt reads; observing 2 is already unlikely\n(P=0.03 against the BQ-weighted error model). Both samples thus show an excess of A\nat this position, which points to a locus-level systematic error rather than a\ntumor-specific change.\n\nSTEP 3 - Error-mass model (sum of 10^(-BQ/10) over the pileup): 0.29 expected\nerroneous bases in tumor and 0.27 in normal. Observed non-ref bases: 5 and 2. Even at\nface value these are 17x and 7x the calibrated error expectation, i.e. the locus is a\nhotspot of context-dependent error (base quality calibration does not capture it),\nnot a single clean mutation event.\n\nSTEP 4 - Fragment-level inspection (VAR0111_fragments.py): the 5 tumor alt reads come\nfrom 5 distinct fragments. One (47M6S, mapq 40) is soft-clipped and DISAGREES with its\nown overlapping mate: the mate read (r1, reverse, covering the locus at BQ42) calls\nREF (G). Two others sit at BQ22 - well below the ref median BQ of 42. Only 2 of 5\n(BQ37 MQ60 59M; BQ32 MQ44 50M) are fully clean. The normal's 2 alt reads both carry\nartifact signatures: one is BQ11 with NM=2 (an extra mismatch beyond the variant), the\nother is soft-clipped 5S with mapq 40 - the SAME signature class as the tumor's\nsoft-clipped alt read (both forward, 5-6S, mapq40, BQ42, variant ~16-23bp into the\nread), indicating a shared systematic misread class present in both samples.\n\nSTEP 5 - Position/origin checks (VAR0111_origin.py): all 5 tumor alt reads carry the\nbase at read-start offset 15-18bp, but this exactly matches a background mode (12/65\nref reads also start at 28190231-28190234), so it is NOT alt-specific end clustering.\nFraction-from-read-end for alt reads (0.21-0.32) sits inside the ref background\n(38/65 ref reads at 0.2-0.3). No indels in CIGARs within +/-25bp of the locus,\nexcluding a SNV-next-to-indel artifact. NM=1 on all tumor alt reads, so they are\notherwise well-aligned.\n\nSTEP 6 - Sequence context (VAR0111_errmass.py): the +/-40bp context\nGATCCGCCTGCCTGGGCCTCAGAGTGCTGGGATTACAGGC[G/A]TGAGCCACCATG... matches the Alu\nconsensus (...CCTGCCTGGGCCTCAGAGTGCTGGGATTACAGGC...). An Alu element is exactly the\nsetting where multi-copy paralogous alignment and systematic context errors produce\nlow-level spurious SNV support in both tumor and normal.\n\nSTEP 7 - Integration: positive for real: both strands, 5 distinct fragments, 2 fully\nclean BQ>=32/MQ>=44 reads with NM=1. Against real: (a) no significant tumor-vs-normal\nseparation (p=0.44); (b) normal itself carries an alt excess over the error model\n(P=0.03), with both normal alt reads artifact-flagged; (c) the identical soft-clip\nmapq-40 alt-read signature appears in BOTH samples; (d) one tumor alt read is\ncontradicted by its own mate; (e) 2/5 tumor alt reads are BQ22, far below the ref\nmedian of 42; (f) the locus sits in an Alu repeat. Weighted together, the\ntumor-specific content is at most 2 clean reads, which is weak positive evidence at a\nlocus demonstrably producing systematic alt-base noise in both samples.\n\nVERDICT: artifact. p_real = 0.18 (residual probability reflects the two fully clean\ntumor alt reads and the low count sizes). Confidence: low - with n=5 alt reads this\ncannot be resolved more sharply from reads alone.",
+  "verdict_object": {
+    "variant_id": "VAR0111",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor vs normal alt counts 5/70 vs 2/70, Fisher p=0.44 (no significant excess)",
+      "error-mass model: 0.27 expected vs 2 observed alt reads in normal, P=0.03 (systematic locus error, both samples)",
+      "2/5 tumor alt reads at BQ=22 vs ref median BQ 42; one alt read contradicted by its overlapping mate (mate calls REF G at BQ42)",
+      "soft-clipped mapq-40 alt read signature present in BOTH samples (tumor 47M6S, normal 5S52M)",
+      "locus context matches Alu consensus (...ATTACAGGC[G/A]TGAGCCACCATG...)"
+    ],
+    "justification": "Tumor shows 5/70 alt reads (~7% VAF) vs 2/70 in normal (Fisher p=0.44) - no significant tumor excess. A BQ-weighted error model predicts 0.29/0.27 alt reads; observing 5 and 2 shows a systematic locus error hitting both samples, not a tumor-specific change. Fragment-level check: one tumor alt read is soft-clipped (6S, MQ40) and contradicted by its own overlapping mate (REF at BQ42); 2 of 5 are BQ22 vs ref median 42. The normal's two alt reads are also artifact-flagged (BQ11/NM2; 5S/MQ40 - same signature as the tumor soft-clip read). No indels nearby and no alt-specific end clustering, but the locus sits in an Alu-consensus repeat. Tumor-specific clean support is only 2 reads (BQ37/32, MQ60/44, NM=1) - weak at a noisy repeat locus. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0714,
+      "normal_depth": 70,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0286,
+      "fisher_tumor_vs_normal_p": 0.4411,
+      "tumor_alt_strand_fwd_rev": "1/4",
+      "strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_near_end_5bp": 0,
+      "tumor_alt_frac_distinct_starts": 0.6,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_softclipped_reads": 1,
+      "normal_alt_baseq_median": 26.5,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_softclipped_reads": 1,
+      "tumor_error_mass_BQweighted": 0.29,
+      "normal_error_mass_BQweighted": 0.27,
+      "normal_alt_excess_vs_error_model_p": 0.0305,
+      "tumor_fragment_mate_contradiction": 1,
+      "cigar_indels_within_25bp": 0,
+      "context_Alu_like": 1
+    }
+  }
+}

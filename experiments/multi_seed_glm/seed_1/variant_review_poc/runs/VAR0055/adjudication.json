@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Candidate VAR0055 chr11:48195115 T>C judged from read-level pileup evidence only (blind; no caller status/labels consulted).\n\nSTEP 1 -- Ran the shared extractor exactly as instructed, writing evidence.json. Read the full JSON including the per-alt-read table.\n\nSTEP 2 -- Read the tumor pileup: depth 61 (62 reads incl. 1 removed by filters), ref 55 / alt 6 / other 0, VAF 0.0984. Six alt reads is a small stack, so per the instructions I treated every feature cautiously and looked for any artifact signature rather than counting absence of signatures as positive proof.\n\nSTEP 3 -- Artifact checks on the 6 alt reads, one signature at a time:\n  (a) Strand balance: 3 forward / 3 reverse; Fisher strand-bias p = 1.0. No strand bias.\n  (b) Base quality: median 42, min 37, zero bases under Q20; ref-read median is also 42, so alt bases look as good as the background.\n  (c) Mapping quality: all 6 alt reads MQ 60 (identical to all 55 ref reads); zero MQ0, zero below Q20.\n  (d) Read-end position: no alt base within 5 bp of either read end (0/6); mean distance to nearest end 36.5 bp (median 40). One read sits 11 bp from an end and 2/6 are within the loose 30 bp SOP window -- a mild positional cluster on one read, but nothing near the ends and the other four reads are 35-51 bp inboard.\n  (e) Misalignment burden: NM = 1 on every alt read (median 1, max 1), zero soft-clipped bases on any alt read, 0 duplicates, 0 secondary/supplementary, all 6 proper pairs.\n  (f) Fragment independence: 6 distinct fragment starts among 6 alt reads (frac 1.0) at ref_starts 48195009/030/038/052/065/079 -- not a duplicate stack or PCR re-pickup. Cross-checked on raw reads: all six query names are distinct.\n  (g) Normal sample: 71 reads at the site (68 primary), 68 ref, 0 alt, 0 other, VAF 0.0. No germline/shared signal at 68x.\n\nSTEP 4 -- Derived extra features with my own supplementary script VAR0055_extra.py (loaded raw reads via bam_access around chr11:48195115 +-25bp; extractor copy VAR0055_extractor.py itself was an unmodified copy -- my additions live in VAR0055_extra.py): (i) leave-one-out consensus mismatch scan across the window: each of the 6 alt reads has exactly 1 disagreement, and it is the variant base itself, i.e. zero extra mismatches beyond the variant, while ref reads have median 0 extra mismatches -- so the alt reads are not misaligned or locally degraded; (ii) local consensus context +-10 bp, identical in tumor and normal (TAATTAATAATTATAAAATTA): the site is an AT-rich stretch (TATAAA-like) but not a homopolymer, and the tumor/normal contexts agree, arguing against a context-specific consensus error; (iii) mate starts of the six alt fragments are spread (48194582-48195492), consistent with six independent molecules; (iv) no reads carry any other non-reference base at the site in either sample.\n\nSTEP 5 -- Integration. Everything an IGV reviewer checks is clean: biallelic-strand support with SBp = 1.0, Q42 alt bases, MQ60 across the board, no end clustering (0/6 within 5 bp), zero evidence of misalignment (NM=1 = the variant only; no soft clips; 0 extra window mismatches beyond the variant), six independent molecules, correct-pair, non-duplicate, and the allele is wholly absent from the matched normal at 68x. The two residual cautions: only 6 alt reads (9.8% VAF) means the evidence base is thin -- absence of artifact signatures on 6 reads is weaker assurance than on 60 -- and one alt read is within 30 bp of a read end (11 bp out), a mild positional note. Weighing all of it, the signature is that of a genuine low-VAF somatic SNV rather than a sequencing, mapping, or duplicate artifact; the thin support is reflected in p_real and confidence rather than in a different verdict.\n\nFINAL -- verdict: real, p_real 0.8, confidence medium. Note: no truth/label, caller filter, VAF calls, or external databases were consulted; every number above comes from the alignment reads via the extractor / bam_access helper.",
+  "verdict_object": {
+    "variant_id": "VAR0055",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/61 (VAF 0.098), balanced 3 fwd/3 rev, strand-bias Fisher p=1.0",
+      "normal: 0/68 alt reads (VAF 0.0) at the same locus",
+      "alt base quality median 42 / min 37, 0 bases <Q20",
+      "all 6 alt reads MQ 60, 0 MQ0; 6/6 distinct fragment starts, 0 duplicates",
+      "0/6 alt bases within 5bp of read end; NM=1 (variant only) and 0 soft-clipped bp on all alt reads"
+    ],
+    "justification": "Tumor: 6 alt reads of 61 (VAF 0.098), balanced 3 fwd/3 rev (Fisher p=1.0), alt base-quality median 42 (min 37, none <Q20), MQ60 on every supporting read. No variant base within 5bp of a read end (0/6; median 36.5bp inboard); all six NM=1 with zero soft-clipping, and leave-one-out consensus shows the variant base is the only extra mismatch. Six distinct fragment starts, proper pairs, 0 duplicates/secondary/supplementary. Matched normal: 0/68 alt. Residual cautions: thin 6-read support, one alt read 11bp from an end. Signature fits a genuine low-VAF somatic SNV, not a sequencing/mapping/germline artifact.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0984,
+      "tumor_alt_fwd_rev": "3/3",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_readend_dist_median": 40.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_leave_one_out_extra_mismatches_pm25": "1 per alt read (= variant base only), ref median 0",
+      "local_consensus_context_pm10": "TAATTAATAATTATAAAATTA (no homopolymer at site; identical in tumor and normal)",
+      "normal_depth": 68,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

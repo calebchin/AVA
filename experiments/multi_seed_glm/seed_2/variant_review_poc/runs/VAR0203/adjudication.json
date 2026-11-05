@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr11:127384987 G>T. Tumor: depth 52, ref 50 vs alt 2 (VAF 0.0385); Normal: depth 77, alt 0 - normal is clean, so no germline/shared signal. Step 2 - Low alt count (n=2), so per task guidance I treated absence of artifact signatures as non-evidence and looked for affirmative artifact signatures. Both tumor alt reads have decent BQ (32) and perfect MQ (60), 0 softclips, 0 duplicates, 2/2 distinct fragment starts, both proper pairs - initially favorable. Step 3 - But strand structure is bad: 2/2 alt reads on the forward strand, 0 on reverse, while ref reads split 19F/31R. Step 4 - I copied the extractor and added custom pysam views via bam_access: MD-tag mismatch maps for all 56 tumor reads, and read-pair/orientation breakdown. The two alt reads are BOTH second-in-pair (R2), forward-strand, tail-degraded (read lengths 92 and 59 bp vs a ref-read background of 54-151 bp, median ~130). In read 1 (start 127384896) the variant base is query index 90 of 92 - it is literally 1 nt from the 3' read end; in read 2 (start 127384939) it is 11 nt from the 3' end. Step 5 - Mismatch context: the background is very clean - 48/54 ref reads have NM=0 and only 3/54 have any mismatch in the last 12 bp of the read. In contrast, read 1 has NM=2 and read 2 has NM=3, and ALL of their mismatches fall in the final 12 bp of the read; read 2 carries an extra mismatch (C) just 2 bp past the variant and another (G) 8 bp away, next to a Q11 base. This is the signature of polymerase/repair errors accumulating at read tails, not a discrete somatic allele. Step 6 - Local check: a +/-29 bp non-ref base scan shows a second 2-read T-support site at 127384989 (2 bp away) while every other nearby site has at most 1 stray non-ref base - locally elevated noise around this locus, consistent with error-prone reads rather than an isolated real SNV. Step 7 - Integration: an actual low-VAF somatic SNV captured in two reads would appear in otherwise NM=0-grade reads spread across strands; here every alt read shows tail-clustered multi-mismatch degradation, same strand, same read-in-pair, one base at the extreme read end. The favorable-looking features (MQ 60, BQ 32, distinct fragments, normal 0/77) are all weak negatives at n=2. Verdict: technical artifact, p_real 0.15, medium confidence (only two alt reads, but they both carry affirmative artifact signatures).",
+  "verdict_object": {
+    "variant_id": "VAR0203",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "2/2 alt reads on forward strand only (0 reverse) vs ref 19F/31R (both also second-in-pair R2)",
+      "alt read-end distances 1 bp and 11 bp; one variant base is 1 nt from the 3' read end",
+      "both alt reads have ALL mismatches in the last 12 bp (NM 2 and 3) vs 48/54 ref reads NM=0 and only 3/54 with any tail mismatch",
+      "second alt-read mismatch sits 2 bp from the variant with a Q11 base adjacent (NM=3 read)",
+      "tumor alt 2/52 (VAF 0.0385); normal alt 0/77"
+    ],
+    "justification": "Normal is clean (0/77 alt), alt reads are duplicate-free, 2/2 distinct fragments, MQ 60, BQ 32 - none of which is positive evidence at n=2. The affirmative signatures say artifact: both alt reads are forward-strand second-in-pair reads, one variant base is 1 nt from the 3' read end (query index 90 of 92) and the other 11 nt; both reads' complete mismatch sets (NM 2 and 3) fall within the final 12 bp, with an extra mismatch 2 bp past the variant and a Q11 base beside it. Background is clean (48/54 ref reads NM=0; 3/54 with any tail mismatch), and a nearby site at 127384989 also shows 2 stray T's - tail-degraded reads, not a somatic allele.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0385,
+      "normal_depth": 77,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "19/31",
+      "strand_bias_fisher_p": 0.158,
+      "alt_baseq_median": 32,
+      "alt_mapq_median": 60,
+      "alt_readend_dist_1": "1 bp",
+      "alt_readend_dist_2": "11 bp",
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_per_read": "2 and 3",
+      "alt_mismatches_all_in_last_12bp": "2 of 2 reads",
+      "ref_reads_with_nm0": "48/54",
+      "ref_reads_with_tail_mismatch": "3/54",
+      "alt_distinct_fragment_starts": "2/2",
+      "alt_softclip": 0,
+      "alt_duplicate": 0,
+      "alt_reads_both_R2_forward": true,
+      "nearby_site_127384989_nonref_T": 2
+    }
+  }
+}

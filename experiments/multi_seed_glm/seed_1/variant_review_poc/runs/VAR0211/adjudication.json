@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed and saved evidence.json. Tumor chr3:131680246 A>T: depth 67, ref 61, alt 6 (VAF 0.0896); normal depth 46, alt 0. VAF 9% is subclonal-low, so on its own neither convincing nor disqualifying.\n\nStep 2: Strand evidence. All 6 alt reads are reverse strand (0 fwd / 6 rev), Fisher strand-bias p=0.00476, while ref reads are nearly balanced (38 fwd / 23 rev). The site clearly has coverage on both strands among ref reads, so one-sided alt support is not a coverage artifact of the locus - it is classic directional-bias artifact support.\n\nStep 3: Read-position evidence. 6/6 alt reads have the variant within 30bp of a read end and 3/6 within 5bp (alt end-dist median 6.5, min 5, max 27 by one measure; per-read q_end_dist 26-48 on the other side of the 5' end of the short alignments). End clustering of the ENTIRE alt set is a strong error-neighborhood signature.\n\nStep 4 (custom check A - fragment identity, via my modified copy + custom_check.py): distinct QNAMEs 6/6, distinct ref_starts only 3 (131680219/238/241), mates all distinct - so not a duplicate/PUR stack; PCR duplication is NOT the mechanism. However, all alt reads are short (aligned query length 53-55bp vs ref median 84, up to 151) and three of six start within 5bp of the variant.\n\nStep 5 (custom check B - misalignment context, the decisive feature): I re-derived each alt read's true base with CIGAR-aware aligned pairs (my first naive index-by-offset pass was wrong because of indel offsets; corrected run confirms exactly 6 tumor alt reads, 0 normal alt). 6/6 alt reads carry an indel within 10bp of the variant, and 5/6 share the SAME signature: a 1bp insertion placed 8bp after the site. Alt reads have NM 2-3 (median 2.5) while ref reads at the same site have NM median 1, mean 0.61, and only 3% of ref reads have NM>=2. A real somatic SNV is not expected to appear exclusively in reads that share one local realignment/indel misalignment; this is a shifted-alignment phantom SNV next to an indel error.\n\nStep 6 (custom check C - normal): re-checked the normal with the same CIGAR-correct code: 0 alt reads at 46x depth (and 0 deletions at the site). Absence in the matched normal is the only feature pointing real, and with only 46x it has limited power (a 9% allele would show ~4 reads here though, so it does mildly argue against germline; it does not rescue the technical signatures).\n\nStep 7 (quality): alt BQ median 24.5 (min 11, one BQ<20) vs ref BQ median 42; alt MQ median 50 vs ref 60, alt MQ range 40-60 (no MQ0). Alt support is therefore on systematically lower-quality bases and slightly more weakly mapped reads.\n\nStep 8: Integration. Independent artifact signatures all point the same way: (a) total strand bias, (b) all alt reads near read ends, (c) shared 1bp insertion misalignment context in 5/6 alt reads, (d) elevated NM on alt vs ref reads, (e) low alt base qualities, (f) clustered fragment starts (3 starts / 6 reads), (g) systematically short alt alignments. Only one feature (normal alt 0/46) points real, and low-BQ/low-count normal absence is weak positive evidence. Verdict: technical artifact (mapping/realignment error around an indel motif), p_real 0.10, high confidence in the artifact call.",
+  "verdict_object": {
+    "variant_id": "VAR0211",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "high",
+    "decisive_features": [
+      "strand bias 0 fwd / 6 rev alt (Fisher p=0.00476) vs balanced ref 38/23",
+      "5/6 alt reads share a 1bp insertion exactly 8bp after the site (shifted-alignment phantom SNV)",
+      "alt NM median 2.5 (range 2-3) vs ref NM median 1; only 3% of ref reads have NM>=2",
+      "6/6 alt reads within 30bp of a read end; 3/6 within 5bp",
+      "alt BQ median 24.5 (min 11, one <20) vs ref BQ median 42; alt MQ median 50 vs ref 60"
+    ],
+    "justification": "Tumor depth 67, 6 alt reads (VAF 9%), normal 0/46. All 6 alt reads map reverse strand (0/6, Fisher p=0.00476) against balanced ref strands (38:23); 6/6 fall within 30bp of a read end, 3/6 within 5bp. My CIGAR-correct per-read check shows every alt read carries an indel within 10bp and 5/6 share the same 1bp insertion 8bp past the site; alt NM 2-3 vs ref NM median 1 (3% of ref reads NM>=2) - a shared local-realignment error, not a shared somatic haplotype. Alt bases are low-quality (BQ median 24.5, min 11) and only 3 distinct fragment starts / 6 reads. Normal absence (0/46) is the lone real-pointing feature and is weak at 46x. Phantom SNV from indel-motif misalignment: artifact.",
+    "key_features": {
+      "tumor_depth": 67,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.0896,
+      "normal_depth": 46,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "0/6",
+      "strand_bias_fisher_p": 0.00476,
+      "alt_baseq_median_vs_ref": "24.5 / 42.0",
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median_vs_ref": "50 / 60",
+      "alt_mapq0_count": 0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.5,
+      "alt_nm_median": 2.5,
+      "ref_nm_median_tumor": 1.0,
+      "ref_nm_frac_ge2_tumor": 0.03,
+      "alt_reads_with_indel_within_10bp": 6,
+      "alt_reads_with_1bp_insertion_at_offset8": 5,
+      "alt_distinct_fragment_starts": 3,
+      "alt_distinct_qnames": 6,
+      "alt_duplicate_reads": 0,
+      "alt_query_len_range_bp": "53-55 (ref median 84)"
+    }
+  }
+}

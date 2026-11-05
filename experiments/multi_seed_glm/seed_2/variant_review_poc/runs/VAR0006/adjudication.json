@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor exactly as specified; output saved to evidence.json. Tumor: primary depth 152, ref 123, alt 29 (other 0), VAF 0.1908. Normal: primary depth 82, ref 82, alt 0 (VAF 0.0). Step 2: Read the full per-alt-read table (29 rows). Every alt read has BQ>=27 (median 42, mean 39.9, 0 reads below 20), MAPQ exactly 60 on every alt and ref read (0 MQ0, 0 <20), NM exactly 1 on every alt read (only the variant base itself -- no co-located mismatch damage), zero soft-clipped bases, zero duplicate reads, zero secondary/supplementary alignments. Step 3: Strand balance. Alt reads split 15 forward / 14 reverse, Fisher strand-bias p = 0.40531 -- no strand bias; a read-end polymerase/oxidation artifact classically shows alt on essentially one strand, which is not present here. Step 4: Fragment-level support. 24 distinct fragment-start positions among the 29 alt reads (82.8%); alt reads are not a duplicate stack or a single-molecule event (0 duplicates, all proper pairs). Step 5: Read-end positioning. 3/29 alt reads (10.3%) fall within 5bp of a read end; 19/29 (65.5%) within 30bp. The 30bp figure alone could suggest end-bias, so I wrote VAR0006_custom.py (my extension -- it opens the tumor and normal via the shared read-only bam_access helper, computes the ref-read and alt-read distance-to-end distributions at the SAME site, and dumps custom_features.json; the shared extractor was run unmodified and my script does not touch the shared scripts/venv). Result: the ref reads at this same locus show the same 30bp near-end rate (60.2% tumor ref; 59.8% normal ref, normal-depth 82), so the near-end mass is the local fragment-start layout, not an alt-specific artifact signature. Mild excess within 5bp (3/29 alt vs 4/123 ref tumor, 3.2%) is driven by 2 alt reads at end_dist=1 (BQ 32 and 37); a normal ref-read at distance 1 with BQ 42 indicates such edge bases occur here by chance. Step 6: Normal specificity. 0 alt reads out of 82 well-covered normal bases (ref BQ median 42, MAPQ 60, balanced 37F/45R) -- the allele is absent from the matched normal, ruling out a germline or shared-sequencing-batch artifact given a 82x normal depth; a germline heterozygote would appear at ~50% and even low-level contamination would show some reads. Step 7: Integration per the task's weighing rubric. All positive criteria are met (both strands, high alt BQ, perfect MQ, read-position spread with no 30bp end-specific excess, mismatch/softclip burden zero, 24 distinct fragments, absent in normal) and all artifact criteria absent or trivially mild. The VAF of 0.19 (29/152) is compatible with a heterozygous clonal (~50%) or subclonal (~20%) somatic event; nothing in the pileup suggests an alternative interpretation. Caveat noted in the rubric: 29 alt reads is a modest count, but this is far from the low-count regime (depth 152 in tumor and 82 in normal gives ample power); the normal provides 0/82 alt and the tumor provides balanced, high-quality, multi-fragment support. Final adjudication: REAL somatic SNV, p_real 0.95, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0006",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt count = 0/82 reads (matched normal absent)",
+      "tumor alt 29 / 152 reads, VAF 0.1908",
+      "alt strand balance 15 fwd / 14 rev, Fisher SB p = 0.40531",
+      "alt base qualities median 42, min 27, 0 reads below BQ 20",
+      "24 distinct fragment starts among 29 alt reads (82.8%)"
+    ],
+    "justification": "Tumor pileup: 29/152 alt (VAF 0.19), balanced on both strands (15F/14R, SB p=0.41), alt BQ median 42 (min 27, none <20), MAPQ uniformly 60, NM 1 on every alt read and zero soft-clip bases -- no mismatch-damage or misalignment signature. Support is fragment-diverse: 24 distinct fragment starts, 0 duplicates, 0 secondary/supplementary. Near-end mass on alt reads (0.655) matches ref reads at the same site (0.602), so the layout, not the allele, explains distance-to-end; only 2 alt reads at 1bp from an end. Matched normal: 0/82 alt, ruling out germline. All artifact criteria absent; VAF compatible with subclonal or clonal heterozygous somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 152,
+      "tumor_alt_count": 29,
+      "tumor_ref_count": 123,
+      "tumor_vaf": 0.1908,
+      "tumor_alt_strand_fwd": 15,
+      "tumor_alt_strand_rev": 14,
+      "tumor_strand_bias_fisher_p": 0.40531,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_supp_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 24,
+      "tumor_alt_frac_distinct_starts": 0.828,
+      "tumor_alt_frac_within_5bp_of_end": 0.103,
+      "tumor_alt_frac_within_30bp_of_end": 0.655,
+      "tumor_ref_frac_within_5bp_of_end": 0.0325,
+      "tumor_ref_frac_within_30bp_of_end": 0.6016,
+      "normal_ref_frac_within_30bp_of_end": 0.5976,
+      "normal_primary_depth": 82,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 -- Baseline counts. Tumor depth 96, ref 94, alt 2 (VAF 2.08%). Normal depth 67, alt 0 (VAF 0%). Other bases: 0. So the candidate rests on exactly 2 tumor reads; the matched normal is clean.\n\nSTEP 2 -- What a real 2% VAF somatic SNV should look like. Two independent fragments each showing the alt by chance of sequencing error is already improbable, and each alt call should be a high-confidence base call (BQ ~35-42 like the surrounding pileup, ref median BQ 42).\n\nSTEP 3 -- Base quality of the alt calls (decisive). Both alt bases have BQ=11, while ref reads at the same site have median BQ 42 (mean 40.0). Both alt reads' own median BQ is 42, and the 8 bases flanking the alt site score 37-42, so BQ=11 is an isolated low-confidence call, not a degraded read. The machine itself is saying 'I am not sure this base is T'.\n\nSTEP 4 -- Local quality-dip context (my derived feature). Using my modified copy plus local_view.py (added per-read BQ windows around the locus), the second alt read (55 bp, idx 22) shows a cluster of adjacent low-quality bases at/near the site: BQ window after = 42,11,11,22,37,42,11,11. That is a localized quality-dip / error-prone region, exactly where a random misread of C as T would land. The first alt read (122 bp, idx 39, end_dist 39) is flanked by clean 37-42 calls but still calls this base at BQ 11.\n\nSTEP 5 -- Strand and position. Both alt reads are forward strand (2/2) vs ref 51F/43R; Fisher p=0.50 is non-significant only because n=2, but directional support is entirely one strand. End distance 39 and 22, none within 5 bp, so not a classic end-of-read error pattern; one read is within 30 bp of the end (22/55 bp read). NM 1-2, softclip 0, MQ 60 on both, 2/2 distinct fragment starts, 0 duplicates/secondary -- no misalignment or duplicate-stack signature.\n\nSTEP 6 -- Normal. 0/67 T reads; the allele is absent in the matched normal. This alone does not distinguish a low-VAF somatic variant from tumor-sample sequencing noise, since random errors are also sample-specific.\n\nSTEP 7 -- Integration. The task guidance applies directly: at very low alt-read counts, absence of artifact signatures is not positive evidence. Here the artifact signatures are POSITIVE and concrete: 2/2 alt calls at BQ 11 against a BQ 42 background, one embedded in a flanking cluster of BQ 11/22 calls, all on one strand, at VAF ~2%. Two BQ-11 calls is well within the expectation of random base errors at 96x depth (a per-base error probability of ~1e-3 to 1e-4 at BQ 11 gives order-of-magnitude 1-2 such calls across a genome's covered sites). MQ 60, distinct starts, and no soft-clips merely rule out mapping artifacts; they do not rescue two low-confidence base calls.\n\nCONCLUSION -- Verdict artifact, p_real 0.12, confidence medium (limited evidence: only 2 alt reads, so residual uncertainty).\"\"",
+  "verdict_object": {
+    "variant_id": "VAR0131",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt_baseq median=11 on both alt reads vs ref median BQ=42",
+      "both alt reads' own median BQ=42, so BQ=11 is an isolated low-confidence call",
+      "2nd alt read has a flanking BQ cluster 11,11,22,37,42,11,11 at the site",
+      "alt reads 2/2 forward strand (ref 51F/43R), no reverse-strand support",
+      "tumor alt=2/96 (VAF 2.08%), normal alt=0/67"
+    ],
+    "justification": "The candidate rests on exactly 2 of 96 tumor reads (VAF 2.08%) and both alt calls carry BQ=11 against a ref median of 42 at the same site. My per-read BQ-window view shows each alt read's own median BQ is 42, so BQ=11 is an isolated low-confidence call, and the second alt read sits inside a cluster of adjacent BQ 11/11/22/11/11 bases -- a localized error-prone region. Alt support is 2/2 forward strand with no reverse reads, at end distances 22/39. MAPQ 60, 2 distinct fragment starts, NM 1-2 and no soft-clips rule out mapping or duplicate-stack artifacts, so the remaining explanation is base-call/sequencing noise: two BQ-11 calls at 96x is well within random-error expectation. Normal is 0/67, which does not separate noise from somatic at this count. Artifact.",
+    "key_features": {
+      "tumor_depth": 96,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0208,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "alt_baseq_median": 11,
+      "ref_baseq_median": 42,
+      "alt_read_own_median_bq": 42,
+      "alt2_flanking_bq_cluster": "42,11,11,22,37,42,11,11",
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "51/43",
+      "alt_end_dist_min": 22,
+      "alt_within_5bp_of_end": 0,
+      "alt_mapq_median": 60,
+      "alt_nm_median": 1.5,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "strand_bias_fisher_p": 0.50022,
+      "ref_local_bq_mean": 40.42
+    }
+  }
+}

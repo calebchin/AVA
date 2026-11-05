@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed to build pileup evidence at chr5:175899578 (T>C) for tumor and normal; it wrote evidence.json. I did not need to modify it: it already produced every feature class I would have wanted (depth, allele counts, strand counts + Fisher p, base quality, mapping quality, end-distance, NM, soft-clip, fragment starts, duplicates, and a per-alt-read table), so no custom extractor copy was created and no additional features were derived beyond those present in the report.\n\nStep 2: Tumor read support. primary_depth=79, ref=74, alt=5, other=0, tumor VAF=0.0633. This is a low-VAF candidate, so per the task guidance I treat 'no visible artifact signature' as weak rather than positive evidence and check each artifact axis directly.\n\nStep 3: Strand behavior. alt reads split 4 forward / 1 reverse; ref reads are balanced (36 fwd / 38 rev). Fisher strand-bias p=0.35887, i.e. the alt strand split is not significant and is compatible with 5 random draws from a balanced pool. The classic artifact pattern (all alt on one strand) is not present. One alt read is on the reverse strand, so the allele is observed from both strands.\n\nStep 4: Base and mapping quality. alt base qualities: mean 40.0, median 42, min 37, and 0 reads with BQ<20 -- the min alt BQ (37) is far above the usual error mode (~<20) and matches the ref reads (median 42). All 5 alt reads have MAPQ 60 (median/mean/min/max all 60), identical to the 74 ref reads, with 0 alt reads at MAPQ 0 and 0 below 20. There is no low-mappability or ambiguous-alignment signal.\n\nStep 5: End-clipping / positional artifact. Read-end distances for the alt base: mean 30.4 bp, median 32, min 8, max 63. 0 of 5 alt reads fall within 5 bp of a read end (alt_frac_near_end=0.0); 2 of 5 fall within 30 bp. The single closest read is 8 bp from the end with BQ 37 and MAPQ 60, which is not the terminal-cycle error pattern. No alt read sits at the read termini.\n\nStep 6: Misalignment burden. Alt-read NM: mean 1.2, median 1, min 1, max 2. NM=1 is exactly the variant base itself, so the median alt read carries no other mismatches; only one read (NM=2, end_dist=8) has a single extra mismatch. Alt soft-clipping is 0 on all 5 reads (alt_softclipped_reads=0). The reads are clean, uniquely, cleanly aligned alignments -- no local misalignment/indel-adjacent failure mode.\n\nStep 7: Molecular independence (no duplicate stack). The 5 alt reads come from 5 distinct fragment start positions (alt_distinct_fragment_starts=5, alt_frac_distinct_starts=1.0; starts 175899514, 175899531, 175899541, 175899545, 175899564), alt_proper_pair=5. Only 1 of 5 is flagged duplicate, and even ignoring it, 4 independent molecules support the allele. The support is not a PCR duplicate stack.\n\nStep 8: Matched-normal. The normal at the same site has depth 65 with ref=65, alt=0, normal VAF=0.0, and 0 alt reads on either strand. With 65x of normal breadth, a germline heterozygous site would show ~30 alt reads; even a low-level shared artifact would usually leak. The alt allele is absent in the normal, which is the core somatic requirement.\n\nStep 9: Integration. Every artifact axis I checked is clean: both strands present Fisher p=0.36 (not biased), alt BQ 37-42 (0 below 20), alt MAPQ uniformly 60 (0 below 20, 0 MAPQ0), 0 alt reads within 5 bp of an end, NM ~1 and no soft-clipping (no misalignment), 5/5 distinct fragment starts (no dup stack, 1 dup flag only), and 0/65 alt reads in the matched normal. The only limitations are the small support (5 reads, VAF 6.3%) and one duplicate-flagged read, which is the expected profile of a subclonal somatic SNV at low VAF rather than any specific artifact signature. Per the guidance, at 5 alt reads the absence of artifact signals is not strong positive proof, so I keep confidence at medium rather than high, but the evidence is uniformly consistent with a real somatic variant and against an artifact or germline signal.\n\nDecision: REAL somatic SNV, p_real=0.85, confidence=medium.",
+  "verdict_object": {
+    "variant_id": "VAR0061",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0 of 65 reads (normal VAF 0.0)",
+      "alt on both strands 4 fwd/1 rev, strand-bias Fisher p=0.359",
+      "alt BQ median 42, min 37, 0 alt reads BQ<20",
+      "all 5 alt reads MAPQ 60 (0 below 20, 0 MAPQ0)",
+      "5/5 alt reads distinct fragment starts, 0 within 5 bp of read end, softclip 0"
+    ],
+    "justification": "Tumor depth 79 with 5 alt reads (VAF 6.3%) and 0 alt reads in a 65x matched normal, so no germline or shared signal. Alt support is clean on every artifact axis: present on both strands (4 fwd/1 rev, Fisher p=0.359, no significant strand bias), base qualities 37-42 with none under 20, all five reads at MAPQ 60 like the ref pileup, no read within 5 bp of a read end (min end-distance 8 bp, median 32), NM median 1 (just the variant base) and zero soft-clipping, so no misalignment burden. Support comes from 5 distinct fragment starts (only 1 duplicate flag), ruling out a duplicate stack. At 5 alt reads the absence of artifact signatures is not strong proof, but the profile matches a low-VAF subclonal somatic SNV.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0633,
+      "tumor_ref_count": 74,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 1,
+      "ref_strand_fwd": 36,
+      "ref_strand_rev": 38,
+      "strand_bias_fisher_p": 0.35887,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_readend_dist_min_bp": 8.0,
+      "alt_readend_dist_median_bp": 32.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 5,
+      "normal_depth": 65,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

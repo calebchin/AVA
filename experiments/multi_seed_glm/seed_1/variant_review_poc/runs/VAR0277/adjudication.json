@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Candidate: chr5:84428650 A>G, short-read matched tumor/normal WGS. Tumor: depth 78, 54 A / 24 G / 0 other, VAF 0.308, G on both strands (10 fwd / 14 rev, Fisher p=0.807). Normal: depth 56, 48 A / 8 G / 0 other, VAF 0.143 (1 fwd / 7 rev, p=0.123). Surface read: both-strand tumor support, median alt BQ 42 (0 reads BQ<20), no soft-clipped alt reads, 19/24 distinct fragment starts, only 2/24 alt bases within 5bp of a read end. Taken alone these would argue real. But every deeper cut I made (via my modified extractor copy, VAR0277_extractor.py, plus cooccur.py and confirm_haplotype.py) fails the variant. (1) Alt reads map poorly while ref reads map perfectly: alt MQ median 31 vs ref MQ median 60, with 3/24 MQ0 and 7/24 MQ<20 in tumor; in normal alt MQ median 26 (min 9) vs ref 60. (2) Alt reads are misaligned relative to the local consensus: tumor alt NM median 2, mean 2.46, min 1, max 4 (ref NM median 0, mean 0.06, max 1); normal alt NM median 3. (3) Scanning +/-120bp, the locus sits inside a cluster of co-present minority alleles in BOTH samples: 84428696 C (tumor 42/92=45.7%, normal 21/78=26.9%), 84428761 A (19/61, 19/91), 84428774 T (15/57, 17/93), 84428815 A (3/49, 8/83), 84428825 A (2/50, 5/86). (4) Haplotype assembly on per-read bases: in tumor, 23/24 G-reads that cover 84428696 carry C there (haplotypes GC---- x19, GCA--- x2, GCAT-- x2, G---- x1) while A-reads carry the reference alleles (AT---- x26, A----- x15, ATTATT... ); in normal, 8/8 G-reads carry C@84428696 (GCAT-- x2, GC---- x4, GCA--- x2). The exact same divergent haplotype G-C-A-T is present in tumor AND normal. (5) The alt reads' excess NM is fully accounted for by that haplotype: among tumor G-reads, computed NM minus (1 G-base + number of covered divergent sites) was 0 for 21/24 reads (3 reads +2); normal 6/8 diff 0, remaining -1/+1. So the G-carrying reads are a family of reads from a related but divergent sequence (foreign/mismatched-genome mixture or paralogous/segmental-duplication origin) mapping onto this position, not reads carrying a single discrete SNV on an otherwise-identical local sequence. (6) The divergent family shows positional decay in both samples: minority fraction falls from ~46%/27% at 84428696 to ~4-6% at 84428825, and the supporting reads' mapping quality collapses downstream (normal supportive MQ median 32->26->24->15->17 in tumor and 22->7->6->6.5->7 in normal), i.e. the further from the pileup center the family extends, the less confidently it maps -- a misalignment trail, not a haplotype of discrete heterozygous SNVs (which would sit at ~50% in a diploid germline or ~equal fractions in a mixture). (7) The candidate allele is NOT absent from the normal: 8 independent-start reads carry G@84428650 (7/8 reverse strand), and they carry the same C@696 co-mutation, so the normal signal is the same artifact family, not coincidental base-error noise (which would not co-segregate 8/8 across 46bp). Conclusion: this is a shared germline/divergent-source mapping artifact. A real somatic SNV is excluded primarily by (a) the allele and its haplotype being present in the matched normal, (b) the co-segregating multi-site haplotype with NM fully explained by co-mutations, and (c) the systematic alt-vs-ref MQ/NM split. The strand-balanced, high-BQ tumor support is exactly what you would see for a small family of confidently-enough mapped divergent reads. p_real set very low (0.03): the only residual scenario would be a true somatic G coincidentally stacked on the artifact family in tumor exactly at the family's own allele frequency, which the normal-haplotype evidence effectively rules out. Verdict: artifact, high confidence. Modified-extractor changes noted in evidence.json 'derived_extra_views.note'; scratch scripts cooccur.py / confirm_haplotype.py saved alongside.",
+  "verdict_object": {
+    "variant_id": "VAR0277",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "Normal carries the alt: 8/56 reads G (VAF 0.143), all 8 also C@84428696 (same haplotype)",
+      "Divergent haplotype co-segregates: 23/24 tumor G-reads also C@84428696; GC---- x19, GCA--- x2, GCAT-- x2",
+      "Alt reads misaligned vs ref: alt NM median 2 (max 4) / MQ median 31 w/ 3 MQ0 vs ref NM median 0 / MQ median 60; 21/24 tumor alt reads' NM exactly = 1 + covered divergent sites",
+      "Divergent-family MQ collapses downstream: normal supportive MQ median 22@84428696 -> 7@84428761 -> 6@84428774 -> 6.5@84428815",
+      "Minority trail decays across ~130bp in both samples: tumor 45.7%@84428696 -> 31%@84428761 -> 26%@84428774 -> 6%@84428815 -> 4%@84428825"
+    ],
+    "justification": "Not a somatic SNV. The tumor's G support looks clean superficially (24/78 reads, 10/14 both strands, BQ 42, 19/24 distinct starts), but the G-reads are a divergent-haplotype family: 23/24 tumor alt reads and 8/8 normal alt reads co-mutate C at 84428696 (46bp away), with A@84428761 and T@84428774 downstream. Alt reads carry NM 2-4 and MQ 31 (3 MQ0) vs ref reads NM 0 / MQ 60, and 21/24 alt reads' NM is exactly explained by those co-mutations. The same family recurs in the normal (8/56, VAF 0.143), so the allele is not absent from germline/normal material, and its support MQ decays to ~6 downstream in both samples. This is mis-mapped/divergent-source (shared) signal, not a real somatic A>G.",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_ref": 54,
+      "tumor_alt": 24,
+      "tumor_vaf": 0.3077,
+      "tumor_alt_fwd_rev": "10/14",
+      "tumor_strand_bias_fisher_p": 0.80699,
+      "tumor_alt_BQ_median": 42.0,
+      "tumor_alt_BQ_lt20": 0,
+      "tumor_alt_MQ_median": 31.0,
+      "tumor_alt_MQ0": 3,
+      "tumor_alt_MQ_lt20": 7,
+      "tumor_ref_MQ_median": 60.0,
+      "tumor_alt_NM_median": 2.0,
+      "tumor_ref_NM_median": 0.0,
+      "tumor_alt_distinct_starts": "19/24",
+      "tumor_alt_within5bp_of_end": "2/24",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_C_at_84428696": "42/92 (0.457)",
+      "tumor_G_reads_also_C_at_84428696": "23/24",
+      "normal_depth": 56,
+      "normal_ref": 48,
+      "normal_alt": 8,
+      "normal_vaf": 0.1429,
+      "normal_alt_fwd_rev": "1/7",
+      "normal_alt_MQ_median": 26.0,
+      "normal_alt_NM_median": 3.0,
+      "normal_G_reads_also_C_at_84428696": "8/8",
+      "normal_divergent_family_MQ_medians_by_pos": "22@84428696, 7@84428761, 6@84428774, 6.5@84428815, 7@84428825",
+      "tumor_divergent_family_MQ_medians_by_pos": "32@84428696, 26@84428761, 24@84428774, 15@84428815, 17@84428825"
+    }
+  }
+}

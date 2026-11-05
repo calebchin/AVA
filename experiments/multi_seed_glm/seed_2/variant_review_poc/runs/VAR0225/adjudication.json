@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:155513178 A>C. TUMOR primary depth 231, ref 207 / alt 24 / other 0 (VAF 0.1039); NORMAL primary depth 71, ref 71 / alt 0 (VAF 0.0). Step 2: Checked the classic artifact signatures one by one. (a) Strand balance: tumor alt 11 fwd / 13 rev vs ref 102/105, Fisher p=0.8308 -- no strand bias. (b) Base quality: alt BQ median 42, min 27, 0 reads with BQ<20 -- equal to the ref BQ profile (median 42); not a quality-masked miscall. (c) Mapping quality: ALL 24 alt reads at MAPQ 60, 0 reads at MQ0 or MQ<20 -- no poorly-mapped/misplaced support. (d) Read-end clustering: distances to nearest read end in the 24-row table are spread (1,1,2,2,7,9,9,14,18,19,20,21,21,23,24,26,27,29,34,36,37,52,68,70); only 4/24 (0.167) within 5 bp of an end, so no end-tethered artifact. The 18/24 within 30 bp is just read-length geometry (median end-distance 21), not clustering. (e) Mismatch/soft-clip burden: all alt reads NM=1 (i.e., the variant itself is the ONLY mismatch), 0 alt reads with NM>1, 0 softclipped; ref reads NM median 0 / mean 0.048 / max 3 -- alt reads carry no excess misalignment, which argues against a collapsed paralog or motif misalignment artifact. (f) Fragment independence: 22/24 alt reads have distinct fragment starts (only 1 duplicated pair beyond the 3 flag-duplicates), 0 secondary/supplementary -- this is not a duplicate stack. (g) Normal compartment: 0/71 reads show the alt allele; even a low-VAF germline/mosaic bleed-through is unlikely (P[0 alt reads at depth 71 if true VAF=0.01] ~ 0.49, but if the tumor VAF 0.104 applied the probability is ~0.0004 -- the sharp alt-allele presence in tumor alone is clear signal). Step 3: Derived extra features with my modified copy (VAR0225_extractor.py, in my run dir): differences vs shared script = ref-read NM/softclip aggregates, an alt-vs-other base count at pos-2..pos+2, and a count of alt reads with NM>1; I also fixed the scripts-dir sys.path line so the copy runs from my directory. Neighborhood scan: at pos-2, -1, +1, +2 (tumor, ~230x) the alt base appears in 0 reads and other non-reference mismatch bases are ~0 at those offsets, so the alt is not part of a co-occurring local damage cluster or misalignment island. Step 4: Integration. Every artifact mode I can see in the pileup is contradicted by a concrete number; the alt count is 24 across ~22 independent fragments, both strands, high BQ/MQ, and the allele is entirely absent from 71x of matched normal. The one soft caveat: 24 reads is a modest count and 3 are flagged duplicates, so I stop short of maximal certainty, but the evidence direction is unambiguous. p_real ~ 0.93, confidence high with slight residual uncertainty about a low-level normal subclone/bleed hidden below 1/71 read.",
+  "verdict_object": {
+    "variant_id": "VAR0225",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/71 reads while tumor alt=24/231 (VAF 0.1039)",
+      "alt strand balance 11 fwd / 13 rev, Fisher p=0.83 (no strand bias)",
+      "all 24 alt reads MAPQ 60 and 0 with BQ<20 (alt BQ median 42, min 27)",
+      "only 4/24 alt reads within 5 bp of a read end; alt reads NM=1 exactly, 0 with NM>1",
+      "22/24 alt reads from distinct fragment starts; 0/1 at pos+1 or pos-1 neighbors at ~230x"
+    ],
+    "justification": "IGV-review read: tumor depth 231 with 24 alt reads (VAF 0.1039) vs normal 0/71. Alt support sits on both strands (11 fwd/13 rev, Fisher p=0.83), at full MAPQ 60 on every read (0 MQ0/MQ<20), with high base quality (median 42, min 27, zero BQ<20). End positioning is spread (only 4/24 within 5 bp of an end; distances up to 70). Every alt read has NM=1 -- the variant is the sole mismatch, matching ref reads (NM median 0) -- and 0 soft-clips, so it is not riding on misalignment; 22/24 distinct fragment starts (3 flagged dups) rule out a duplicate stack; 0 alt reads at pos-2..+2 argues against a local damage cluster. No artifact signature survives; verdict real somatic.",
+    "key_features": {
+      "tumor_primary_depth": 231,
+      "tumor_alt_count": 24,
+      "tumor_vaf": 0.1039,
+      "tumor_other_base_count": 0,
+      "normal_primary_depth": 71,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "11/13",
+      "strand_bias_fisher_p": 0.83081,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 4,
+      "alt_frac_near_end": 0.167,
+      "alt_readend_dist_median": 21.0,
+      "alt_readend_dist_max": 70.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "custom_ref_nm_median": 0.0,
+      "custom_ref_nm_mean": 0.048,
+      "custom_alt_nm_gt1": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 22,
+      "alt_frac_distinct_starts": 0.917,
+      "alt_duplicate_reads": 3,
+      "alt_secondary_or_supp_reads": 0,
+      "custom_neighbor_pos_2": {"depth": 234, "alt": 0},
+      "custom_neighbor_pos_1": {"depth": 235, "alt": 0},
+      "custom_neighbor_pos_plus1": {"depth": 230, "alt": 0},
+      "custom_neighbor_pos_plus2": {"depth": 228, "alt": 0}
+    }
+  }
+}

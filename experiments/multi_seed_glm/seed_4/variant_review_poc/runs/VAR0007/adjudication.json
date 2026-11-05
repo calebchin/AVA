@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 - Run the shared extractor at chr13:23686766 G>A. Tumor primary depth 68, ref 66, alt 2 (VAF 2.9%); normal depth 78, alt 0 (0%). So the only question is whether the 2 tumor alt reads are trustworthy.\n\nSTEP 2 - Per-read table (from evidence.json): both alt reads are on the reverse strand (alt_strand_fwd=0, alt_strand_rev=2, while ref reads are balanced 33 fwd / 33 rev), both have end_dist=1 (alt base exactly 1 bp from the read end; alt_frac_near_end=1.0, alt_within_5bp_of_end=2/2), both from the same leftmost reference start 23686764 (alt_distinct_fragment_starts=1, alt_frac_distinct_starts=0.5), NM median 1.0, softclip 0, MQ 60, BQ 37 and 32, both flag 147 (read2), no duplicates, no secondary/supplementary, both proper pairs.\n\nSTEP 3 - Custom check (my copy VAR0007_extractor.py, changed from the shared script by adding read-name/flag/mate inspection and a +/-50bp base-count window): the two alt reads are K00139:315:HKKFGBBXX:1:1101:17879:29410 and K00139:315:HKKFGBBXX:3:1208:4846:6450 - different fragments with different mate starts (23686486 and 23686433), so this is not a PCR-duplicate stack, but both are read2/flag-147, both reverse-strand, and in both the only deviation from the reference (NM=1) is the variant base itself sitting 1 bp from the read boundary. The +/-50bp window shows no neighboring error hot-spot and both samples' counts agree with the reference context.\n\nSTEP 4 - Weighing: in favor of real - alt absent from the normal (0/78), decent base qualities (37/32), MQ 60, no softclip, reads otherwise reference-perfect. Against real - the entire support is 2 reads from a single alignment-start cluster, all on one strand (0 forward), with the alt base 1 bp from the read end in both reads. End-proximal single-strand substitution on identical alignment coordinates is the textbook profile of a terminal sequencing/alignment error or an edge-misaligned fragment end; at 2 alt reads there is no strand corroboration and no independent fragment redundancy (both reads share one start point). The prompt's warning applies directly: at this alt count, good BQ/MQ and a clean normal carry almost no weight, while the visible artifact signatures (end clustering 2/2, single strand, 1 distinct start) are all present.\n\nSTEP 5 - Decision: artifact. The normal is 0/78 only because a random terminal error also has ~2% probability of appearing in 78 normal reads; absence in the normal does not rescue a 2-read, end-clustered, single-strand signal. p_real ~ 0.12, confidence medium (small numbers, but the artifact signatures are specific and concordant).",
+  "verdict_object": {
+    "variant_id": "VAR0007",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support 2/68 reads (VAF 2.9%)",
+      "alt base 1 bp from read end in 2/2 alt reads (end_dist=1, alt_frac_near_end=1.0)",
+      "all alt evidence single-strand: 0 fwd / 2 rev vs ref 33/33",
+      "both alt reads share one alignment start (distinct_fragment_starts=1/2); no duplicate reads though (dup=0, different fragment names)",
+      "normal alt 0/78 - only negative-evidence weight at this alt count"
+    ],
+    "justification": "Only 2 of 68 tumor reads carry G>A (VAF 2.9%), and both share the same artifact signature: reverse strand (flag 147) with the alt base exactly 1 bp from the read end (end_dist=1 in 2/2 reads), from a single leftmost alignment start (distinct_fragment_starts=1 of 2). NM=1 with MQ60 and BQ 37/32 means the reads are otherwise clean, and no neighboring error hot-spot appears in the +/-50bp window, but isolated terminal-base substitution with no forward-strand and no second-fragment corroboration is a classic end/edge error profile. The 0/78 normal cannot outweigh, at this depth of alt evidence, the concordant terminal single-strand pattern. I call this an artifact (p_real 0.12, medium confidence).",
+    "key_features": {
+      "tumor_depth": 68,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0294,
+      "normal_depth": 78,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 2,
+      "ref_strand_fwd": 33,
+      "ref_strand_rev": 33,
+      "strand_bias_fisher_p": 0.49298,
+      "alt_end_dist_mean_bp": 1.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 1.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_median": 34.5,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_frac_distinct_starts": 0.5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_30bp_of_end": 2,
+      "window_nonref_ne hotspot_50bp": 0
+    }
+  }
+}

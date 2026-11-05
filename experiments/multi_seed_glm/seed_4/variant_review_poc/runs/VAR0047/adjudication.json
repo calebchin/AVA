@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr8:70554019 A>T. Tumor: primary depth 46, ref 41, alt 5, read-VAF 0.109, no other bases, no indels/skips. Normal: depth 51, alt 0 (VAF 0.000). The candidate is tumor-only, so germline/shared contamination is excluded. With only 5 alt reads, absence of artifact signatures is weak positive evidence, so I dug further with a modified extractor copy (VAR0047_extractor.py) and three custom probes in my working directory (VAR0047_probe.py/_probe2/_probe3): local sequence context, per-read flags/orientation, and per-read mismatches against a normal-sample consensus at this locus.\n\nSTEP 2: Context. Reference around the site: ...TTTTT(70554012-16)-G(17)-C(18)-A(19)-TTTTT(70554020-24)-A... \u2014 the variant sits in an A between two T-homopolymer runs.\n\nSTEP 3: Orientation/flag structure. All 5 alt reads are exactly flag 163 (read2, forward). Among the 41 tumor ref reads only 15 are read2-forward (15/147/99/83 = 15/15/7/4; normal reads similar mix, 13/51 flag 163). P(5/5 alt reads fall in that 0.366 class) ~ 0.0066. So alt support is confined to one read-class/orientation, with zero reverse-strand confirmation. The extractor's Fisher SBp=0.317 looks reassuring but is diluted by the 30/11 ref strand split; the read-class confinement is far stronger than the raw strand test suggests.\n\nSTEP 4: Base quality. Alt BQ mean 17.6, median 22, min 11; 2/5 alt bases below BQ20 \u2014 versus ref BQ median 42 in the tumor. Every alt allele and every alt-read neighboring 'error' base carries BQ exactly 11 or 22, a degraded-quality signature.\n\nSTEP 5: My decisive check \u2014 mismatch cluster vs normal consensus. Ref tumor reads have only 0.17 mismatches/read vs the normal consensus (5 of 41 reads with any mismatch, 0 at the variant site). The 5 alt reads average 2.4 mismatches/read, and they cluster: 4/5 alt reads also show G>T at 70554017 (2bp upstream, 0/41 ref reads), 2/5 show C>T at 70554018, and all mismatches sit within a 3bp window immediately adjacent to the downstream TTTTT homopolymer (70554020-24). Only ALT1 (NM=1, BQ 11) is clean. This is a correlated multi-base error burst running T-runs backwards into the GCA, not the isolated single-base signature of a true SNV.\n\nSTEP 6: Other features. Alt MAPQ median 44 vs ref median 60 (min 40; 0 MQ0); ALT2 has NM=4 plus a further A>T at 70554025 (BQ 42, likely coincidental noise). Alt bases fall 9-31bp from the read right end (3/5 within 30bp) \u2014 mildly end-tilted but not end-clustered (0 within 5bp). No soft-clip, no duplicates, no secondary/supplementary; 5/5 distinct fragment starts, so not a duplicate stack. Alt fragments' mates (read1, mapping 289-513bp away) do not cover the locus, so no independent fragment-level confirmation exists.\n\nSTEP 7: Integration. For a real 11%-VAF somatic SNV I would expect support on both strands across a mix of read1/read2, good alt BQ, no accompanying neighboring mismatches, and mates able to confirm. Instead I see: 5/5 one read-class (p~0.007), BQ 11-22 vs ref 42, and a 3bp GCA>T?T error cluster hugging a T-homopolymer on 4/5 of the supposed 'supporting' reads, with NM 1-4 on those reads (i.e. reads genuinely carry multi-base damage/misincorporation, not foreign misalignment \u2014 softclip 0, low NM elsewhere). Normal fully ref (0/51). The A>T is the third base of a localized degradation/error burst; treat the 5-read cluster as one damaged-molecule event, not an independent somatic allele. Verdict: artifact. I set p_real 0.05 with medium-high certainty; the residual 5% covers the chance that a low-VAF real A>T co-occurred on damaged read2-forward molecules.",
+  "verdict_object": {
+    "variant_id": "VAR0047",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "all 5 alt reads are read2-forward (flag 163) vs 15/41 ref reads in that class, P~0.007; 0 reverse-strand alt support",
+      "alt BQ mean 17.6 / min 11 (2/5 below 20) vs ref BQ median 42 in tumor",
+      "4/5 alt reads ALSO carry G>T 2bp upstream (70554017) and 2/5 C>T (70554018), 0/41 ref reads; 3bp error cluster hugging the TTTTT homopolymer 70554020-24",
+      "ref reads 0.17 mismatches/read vs normal consensus, alt reads 2.4/read",
+      "alt MAPQ median 44 vs ref 60; alt bases 9-31bp from read ends, 3/5 within 30bp"
+    ],
+    "justification": "The A>T has only 5 supporting tumor reads (VAF 0.109, depth 46), all read2-forward (flag 163) while only 15/41 ref reads are in that class (P~0.007), with zero reverse-strand confirmation. Alt base qualities are poor (mean 17.6, min 11; 2/5 below 20) versus ref median 42, and alt MAPQ median 44 vs 60. Decisively, the alt reads form a 3bp error cluster here: 4/5 also show G>T at 70554017 and 2/5 C>T at 70554018 (0/41 ref reads), upstream of the TTTTT homopolymer 70554020-24 \u2014 a degraded-molecule multi-base misincorporation burst, not an isolated SNV profile. Alt reads are not foreign misalignments (NM 1-4, softclip 0, 5/5 distinct starts, no duplicates); mates do not overlap the locus. Normal is 0/51 alt. Artifact.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.1087,
+      "normal_depth": 51,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "alt_all_read2_forward_flag163": 5,
+      "ref_reads_read2_forward_tumor": 15,
+      "prob_alt_all_in_read2fwd_class": 0.0066,
+      "alt_bq_mean": 17.6,
+      "alt_bq_median": 22.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_below20": 2,
+      "ref_bq_median_tumor": 42.0,
+      "alt_mapq_median": 44.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_median": 2.0,
+      "ref_mismatch_per_read_vs_normcons": 0.171,
+      "alt_mismatch_per_read_vs_normcons": 2.4,
+      "neighbor_GT_70554017_alt_reads": 4,
+      "neighbor_CT_70554018_alt_reads": 2,
+      "ref_reads_with_neighbor_mismatch": 0,
+      "T_homopolymer_70554020_24": true,
+      "alt_distinct_starts": "5/5",
+      "alt_softclip": 0,
+      "alt_dup_sec_supp": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "strand_bias_fisher_p": 0.31721
+    }
+  }
+}

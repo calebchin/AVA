@@ -1,0 +1,47 @@
+{
+ "reasoning_trace": "Setup: candidate G>A at 1.76% VAF (3 alt reads / 170 depth) in tumor; matched normal has zero alt reads (0/75).\n\n1) Germline check: normal alt=0/75 and tumor is 167/3 ref/alt, so this is definitely not a germline/heterozygous shared variant. The only live alternatives are a real very-low-VAF somatic SNV versus a technical/biochemical artifact.\n\n2) Support level: only 3 alt reads. Per the stated principle, absence of artifact signatures at this count would not be positive evidence - but here there ARE artifact signatures.\n\n3) Strand: alt fwd/rev = 0/3 - all three alt reads are reverse strand, while ref is well balanced (90 fwd / 77 rev, ~54%/46%). Fisher p=0.1021 is formally non-significant, but with n=3 the test is nearly powerless; under strand symmetry the probability all 3 alt copies land on reverse is ~ (77*76*75)/(167*166*165) = 9.6%. Complete mono-strand support is the classic single-strand artifact pattern, and pipelines commonly require two-strand support for low-VAF SNVs.\n\n4) Base context: on a reverse read, the reference G is read as C, so the alt A corresponds to T in read space - a strand-specific C>T change, which is the canonical cytosine-deamination / damage artifact signature (also a common FFPE-type error). 3/3 alt reads reverse-strand G>A fits this exactly.\n\n5) Position in read: read starts (85048632, 85048641, 85048669) against the locus imply ~70bp reads. Distance-to-nearest-end is 17, 12, 15 - nothing within 5bp (strict), but 3/3 (frac 1.0) within the 30bp SOP window. All alt copies cluster in the outer ~30bp of the read, where damage and cycle errors concentrate.\n\n6) Base quality: alt BQ 22/27/32 (mean 27) vs ref median 42. Part of this drop is explained by end-proximal positions (BQ decays at read ends), but the alt evidence is built entirely on the weakest bases in the pileup.\n\n7) Mismatches: alt NM 1-4 (mean 2.33) on ~70bp reads is mildly elevated, consistent with slightly degraded/erroneous reads; not decisive alone since MQ is high.\n\n8) Mapping/stack checks that REFUTE crude artifacts: alt MQ all 60 (alt MQ0=0, none <20), zero soft-clips, no duplicates/secondary/supplementary, proper pairs, and 3 distinct fragment start positions - so this is NOT a duplicate stack, not an MQ0/multimapping misalignment, and not a clip-induced error. Contamination would appear on both strands; it does not.\n\n9) Integration: the features that survive elimination are mono-strand support (all 3 reverse, random-chance p~0.10), end-proximal clustering (3/3 within 30bp), depressed alt BQ, and mild NM elevation, on a G>A (read-space C>T) change. A real ~2% subclonal SNV would have to be, coincidentally, all-reverse (~10%) AND end-proximal (~11%), jointly ~1%, plus drawn from low-BQ bases. The artifact hypothesis (strand-specific damage/context error) explains every observation simultaneously and more parsimoniously.\n\n10) Decision: artifact. p_real = 0.20 - not near zero because at n=3 the strand split alone is not statistically significant and MQ/clip/fragment evidence genuinely excludes the crude misalignment artifacts; but the concordant mono-strand + end-cluster + low-BQ + C>T-in-read-space pattern tips the balance clearly toward artifact. Confidence medium: three alt reads cannot produce a high-confidence rejection, but the artifact signatures are coherent and mutually reinforcing.",
+ "verdict_object": {
+  "variant_id": "VAR0334",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strand fwd/rev = 0/3 (all 3 alt reads reverse-strand; Fisher p=0.1021)",
+   "all 3 alt bases 12-17bp from a read end; frac within 30bp = 1.0",
+   "alt BQ mean 27 (min 22) vs ref median 42",
+   "alt NM range 1-4 (mean 2.33)",
+   "tumor VAF 0.0176 (3/170); normal alt = 0/75"
+  ],
+  "justification": "Three alt reads, all reverse strand (0/3; Fisher p=0.1021 is underpowered, but all-reverse occurs ~10% of the time by chance). Every alt base sits 12-17bp from a read end (3/3 within the 30bp SOP window). Alt BQ mean 27 (min 22) vs ref median 42; NM 1-4 (mean 2.33). MQ all 60, no soft-clips, 3 distinct starts rule out mapping and duplicate-stack artifacts; normal 0/75 rules out germline. G>A observed only on reverse reads is C>T in read space - the classic strand-specific damage signature. At 1.76% VAF, this mono-strand, end-clustered, low-BQ pattern is most consistent with a technical artifact.",
+  "key_features": {
+   "tumor_depth": 170,
+   "tumor_alt_reads": 3,
+   "tumor_vaf": 0.0176,
+   "alt_strand_fwd": 0,
+   "alt_strand_rev": 3,
+   "strand_bias_fisher_p": 0.1021,
+   "alt_bq_mean": 27,
+   "alt_bq_min": 22,
+   "alt_bq_max": 32,
+   "ref_bq_median": 42,
+   "alt_bq_lt20_count": 0,
+   "alt_mq_mean": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_end_min": 12,
+   "alt_dist_to_end_max": 17,
+   "alt_within_5bp_frac": 0.0,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.333,
+   "alt_nm_max": 4,
+   "alt_softclip_total": 0,
+   "alt_distinct_starts": 3,
+   "alt_duplicate_count": 0,
+   "alt_secondary_supplementary_count": 0,
+   "normal_depth": 75,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "ref_strand_fwd": 90,
+   "ref_strand_rev": 77
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "VAR0223 chr6:119669708 C>T, blind read-level adjudication.\n\nSTEP 1 -- Ran the shared extractor into evidence.json. Tumor: primary depth 115, ref 103, alt 12 (T), no other bases, no del/skip; VAF 0.1043. Normal: depth 72, ref 72, alt 0 (VAF 0.0).\n\nSTEP 2 -- Base and mapping quality. All 12 alt reads have MAPQ 60 (min=max=60, no MQ<20, no MQ0), identical to the 103 ref reads. Alt base Q: median 42, min 22 (a single read at Q22; all others Q32-42); 0 reads below BQ 20. This is not an error-pile profile -- errors at 1 read/position in this region sit at low or single-copy BQ, while here 10 of 12 alt calls are Q37-42.\n\nSTEP 3 -- Strand balance. Alt reads 6 forward / 6 reverse (Fisher p=0.767, no strand bias); ref reads are also balanced (57f/46r). No strand asymmetry to suggest deamination (C>T) or strand-specific damage.\n\nSTEP 4 -- Position within reads. Alt base distance from read ends: mean 31.75 bp, median 36, min 8, max 52; 0 of 12 within 5 bp of an end; 5 of 12 within 30 bp, which matches ordinary read geometry at this depth rather than end-clustering. Soft clips: 0 on all 12 alt reads.\n\nSTEP 5 -- Fragment independence. 12 alt reads over 10 distinct fragment starts (0.833); 0 duplicates, 0 secondary/supplementary, 12 proper pairs. Support comes from independent molecules, not a duplicate stack or one fragment read twice.\n\nSTEP 6 -- Misalignment/mapping-artifact context (custom scripts VAR0223_context.py / VAR0223_context2.py in the workspace). I tallied observed bases vs each position's reference base in chr6:119669578-119669837 for BOTH samples. Exactly one systematic position exists in tumor: 119669630 (ref A) where 144/145 tumor reads show C while normal is het (49 C / 42 A) -- a sample-wide germline/reference-base difference, shared by ref and alt reads equally, which explains NM=1 background and why 5 alt reads are NM=2. Apart from that and the locus itself, ~21 tumor positions show single-read noise (a normal ~1/120 error floor) and the SAME pattern holds in normal (21 such positions). Critically, ZERO alt reads carry any alt-read-specific extra mismatch: each alt read's only mismatches are the locus C>T plus, when it overlaps 119669630, that shared germline difference. The five reads with NM=2 are exactly the five whose alignments include position 119669630. No local soft-clip pileup, no indel, no end-localized noise, no hotspot misalignment around the locus. (Note: my first context draft compared all positions to 'C' and falsely looked like a global mismatch storm; that was my script bug, corrected in VAR0223_context2.py, and I verified the 119669630 signal is A>C-against-reference, not an artifact of my tallying.)\n\nSTEP 7 -- Normal. 0/72 alt reads in normal, all 72 ref C at Q27-42, no strand imbalance. A germline heterozygote at ~10% VAF is excluded (expected ~50%); a low-VAF germline subclone/contamination signature would show some normal alt reads at depth 72 with none seen (binomial/Poisson 95% upper bound on normal VAF with 0/72 is ~4%, below the tumor's 10.4%).\n\nSTEP 8 -- Alternative artifact hypotheses weighed. (a) Isolated random error: rejected -- 12 reads agree on the same substitution at Q37-42 on both strands across 10 independent fragments. (b) Systematic context/misalignment error: rejected -- no soft clips, all MAPQ 60, no alt-specific secondary mismatches, clean local background. (c) Duplicate/molecular stack: rejected -- 10/12 distinct starts, 0 dups. (d) Oxidative/FFPE-type damage: these favor specific strand asymmetric signatures; here strand balance is perfect (6/6, p=0.767). (e) Overlapping-mate double count: 12 fragments have exactly one read at the locus; no double-counting.\n\nSTEP 9 -- Residual uncertainty: alt count is only 12, and one alt read is Q22 at 8 bp from the read end (both minor); two alt reads share a fragment start with another. Per the template's caution, low alt counts cap certainty, but there is no positive artifact signature anywhere in tumor or normal. Verdict: real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0223",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 12 alt / 115 reads (VAF 0.104), 6 fwd + 6 rev, strand-bias Fisher p=0.767",
+      "normal 0 alt / 72 reads (95% CI upper bound ~4%, below tumor VAF)",
+      "all 12 alt reads MAPQ 60 and median BQ 42 (0 reads BQ<20, one Q22 outlier)",
+      "10/12 alt reads on distinct fragment starts; 0 duplicates/secondary/supplementary",
+      "0 alt-read-specific extra mismatches and 0 soft clips; only shared germline diff at 119669630 (144/145 tumor reads)"
+    ],
+    "justification": "IGV-style read-through: tumor 12/115 T reads (VAF 0.104) split evenly 6 forward/6 reverse (Fisher p=0.767), all MAPQ 60, median BQ 42 with zero BQ<20, mid-read placement (max 52 bp from an end, none within 5 bp), no soft clips, 10/12 distinct fragment starts and no duplicates. Normal has 0/72 alt reads, excluding germline and any ~4%-level shared signal. Custom per-position scanning of the +/-120 bp window found no artifact hotspot: the only systematic difference (A>C at 119669630, 144/145 tumor reads) is a shared germline/reference-base difference present on ref and alt reads alike. Alt reads carry no read-specific spurious mismatches. All classic artifact signatures absent; verdict real.",
+    "key_features": {
+      "tumor_depth": 115,
+      "tumor_alt_count": 12,
+      "tumor_vaf": 0.1043,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.76682,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_fragment_starts": 10,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_normal_depth": 72,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_read_specific_extra_mismatches": 0,
+      "local_systematic_mismatch_positions_tumor": 1,
+      "shared_germline_diff_pos": 119669630
+    }
+  }
+}

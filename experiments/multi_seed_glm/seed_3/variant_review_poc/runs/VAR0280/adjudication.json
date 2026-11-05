@@ -1,0 +1,32 @@
+{
+  "reasoning_trace": "VAR0280 chr11:1690549 C>G. I ran the shared extractor, then three custom pysam scripts (declared in evidence.json custom_checks) examining (a) read-tail geometry of ALT vs REF reads, (b) local pileup +/-10bp, (c) base-by-base context of every read covering the site, (d) indel/CIGAR structure in a 100bp window.\n\n1) Extractor summary: TUMOR 5/39 alt (VAF 12.8%), NORMAL 3/52 alt (5.8%). Alt present in the normal is an immediate concern, but counts are low. Tumor alt: strand 4F/1R (Fisher p=0.363, not significant alone); alt BQ median 27 (min 11) vs ref BQ median 42; alt MAPQ median 36 (min 19) vs ref 60; alt_softclip=0; distinct starts 4/5; NM median 1 (max 3).\n\n2) Custom tail-geometry check (decisive): in the tumor, 4 of the 5 ALT reads have the site within 1-3 bp of the ALIGNED right read end (distances 2,2,1,3), and the fifth at 13bp. The site itself is well covered in read MIDDLES: of the ~36 REF reads, only 1 is within 3bp of the right end, and REF right-end distances spread 0-78. So the alt allele is observed exclusively in the base-tail zone where Illumina error rates are highest, while the ref allele is seen across the full read body. A true variant in this coverage should appear in mid-read bases; this concentration is the classic read-tail artifact signature.\n\n3) Local sequence context: the locus sits in a G-heavy (GC-rich) region. At position 1690542 (7bp upstream), BOTH samples show a high rate of T->G mismatch on forward reads: tumor 3/22 (14%), normal 5/27 (19%) -- not a real variant (20% in both tissues, two different alt bases G and A at that position). This is a local G/chemistry error hotspot. Crucially, 2 of the 5 tumor ALT reads at our site ALSO carry the T->G error at 1690542 (with BQ 42 and 32, i.e. confidently wrong). The 1690542 T->G and our C->G share the same motif/error class, indicating these alt calls arise from the same local misalignment/chemistry pattern rather than a specific somatic allele.\n\n4) Normal alt reads (3/52) are junky: one 45M9S read with 9bp softclip and NM=5 (BQ 22 at site), one MAPQ 0 read, one 56M MAPQ 33 at right-end dist 1 with NM 2 and BQ 22. Their properties mirror the tumor's error pattern, consistent with this site being a background error-prone position, not germline (and 5.8% is far from a germline 50% het).\n\n5) Not a duplicate stack: 4 distinct fragment starts among the 5 tumor alt reads, no dup/sec/supp reads; strand coverage is 4F/1R. Base qualities on two alt reads are decent (37) but their BQ is systematically below ref (median 27 vs 42) and one is BQ 11 with MAPQ 19.\n\nIntegration: the alt is confined to read tails (4/5 within 1-3bp), on mostly-forward reads that carry the neighboring T->G hotspot error, at reduced BQ/MQ, and the same error pattern is visible in the normal. No distinct-fragment stack argues against a pure duplicate artifact, but every other signature points to a localized tail/chemistry error rather than a somatic allele. Weighting the very low alt count (5 reads) as the template advises, absence of some artifact signatures is weakly informative, but the POSITIVE artifact signatures here are strong.\n\nVerdict: artifact (read-tail C->G error in a G-error-prone local context). p_real ~0.18, confidence medium (small counts leave residual uncertainty; one alt read sits 13bp from the end with MQ 60, a partially clean read).",
+  "verdict_object": {
+    "variant_id": "VAR0280",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/5 tumor alt reads have the variant base within 1-3 bp of the aligned right read end (vs 1/36 ref reads)",
+      "2/5 tumor alt reads also carry a T->G error at 1690542, a G-error hotspot present in BOTH samples (tumor fwd 3/22, normal fwd 5/27)",
+      "tumor alt BQ median 27 (min 11) vs ref BQ median 42; alt MAPQ median 36 vs ref 60",
+      "alt present in normal at 3/52 (5.8%) with junky reads (MAPQ 0, 9S softclip, NM 5, BQ 22)",
+      "tumor alt depth only 5 reads, 4 distinct starts, strand 4F/1R"
+    ],
+    "justification": "Tumor shows 5/39 alt (12.8% VAF) and normal 3/52 (5.8%). The decisive feature is geometry: 4 of the 5 tumor ALT reads place the variant base at the last 1-3 bp of the aligned read while only 1 of ~36 ref reads is in that tail zone, so the non-ref base is only ever observed where error rates peak. The region is GC-rich and two ALT reads also carry a T->G mismatch at 1690542, where BOTH tumor and normal already show 14-19% forward-strand G-mismatch noise, indicating a shared local chemistry/misalignment error class. Alt BQ (median 27, min 11) and MAPQ (median 36) are well below ref (42 / 60), and the normal shows the alt only in junky reads (MAPQ 0, 9S softclip). No duplicate stack (4 distinct starts), but every positive artifact signature outweighs the thin two-strand support, which is expected noise at this count.",
+    "key_features": {
+      "tumor_depth": 39, "tumor_alt": 5, "tumor_vaf": 0.1282,
+      "normal_depth": 52, "normal_alt": 3, "normal_vaf": 0.0577,
+      "tumor_alt_strand_f_r": "4/1", "tumor_strand_bias_fisher_p": 0.36341,
+      "tumor_alt_baseq_median": 27.0, "tumor_alt_baseq_min": 11.0, "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 36.0, "tumor_alt_mapq_min": 19.0, "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 1.0, "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclip_reads": 0, "tumor_alt_distinct_starts": 4, "tumor_alt_dup": 0, "tumor_alt_sec_supp": 0,
+      "tumor_alt_within_3bp_right_end": 4, "tumor_ref_within_3bp_right_end": 1,
+      "tumor_alt_right_alend_dists": [2, 2, 1, 3, 13],
+      "tumor_alt_reads_with_TG_at_1690542": 2,
+      "tumor_fwd_TtoG_rate_1690542": 0.136, "normal_fwd_TtoG_rate_1690542": 0.185,
+      "tumor_fwd_CtoG_at_site": 0.182, "tumor_rev_CtoG_at_site": 0.059,
+      "normal_alt_reads_junky": "1x MAPQ0, 1x 9S softclip NM5 BQ22, 1x dist1-from-end BQ22"
+    }
+  }
+}

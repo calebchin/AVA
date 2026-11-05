@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed (chr9:32260558 A>C; tumor 5/31 alt, vaf 0.1613; normal 0/36 alt). Step 2: The headline flags were immediate: all 5 alt reads are on the forward strand while ref reads split 8 forward / 18 reverse (Fisher strand-bias p=0.00757), and 2 of the 5 alt bases have base quality 7 (median 27); alt-read NM median 3 vs ref median 2, and 2 alt reads carry 5-prime soft-clips (4bp and 9bp). Step 3: Because the locus sits inside a C-rich segment (32260553-557 CCCCC upstream, 559-560 CC downstream) and many reads in BOTH samples carry a shared 1bp deletion at 32260540 (18/31 tumor, 17/36 normal), I feared a homopolymer/indel-shift artifact displacing a neighboring C into 32260558. I copied the extractor (VAR0082_extractor.py) and wrote extra_view.py/extra_view2.py/extra_view3.py to (a) dump every read's CIGAR alignment events between read start and the site, (b) re-derive the ref-aligned displayed base at 32260553-32260564 per read. Note extra_view2 had an off-by-one (0-based vs 1-based ref keys), so its 'DEL' column is invalid; its CIGAR strings are valid; extra_view3 corrects it. Step 4: The shift hypothesis is REFUTED: the five alt reads agree with the ref reads at every one of the 11 neighboring displayed positions (upstream CCCCC at 553-557 and downstream C,C,T,G,C,C at 559-564) and differ only A->C at the site itself, so the alt C is a genuine base call in its local context, not a shifted copy of 559/560. Step 5: The two BQ=7 alt reads (starts 32260521 + 1D@540, and 32260542 + 9S) are below any usable threshold; effective support is 3 reads at BQ 27-32 -- and all three are still forward-strand. Step 6: The soft-clips are informative: four tumor reads starting exactly at 32260542 carry 4S/9S clips while no normal read at the same start clips, indicating tumor-side alignment trouble at the poly-C run boundary; NM excess (3 vs 2) consistent with the same misalignment. Step 7: Pro-real evidence is real but thin: 0/36 C in the normal at MQ60 ref depth 36, no duplicates/secondary, 4-5 distinct fragments and mates (starts 32260514/20/21/41x2, mates all distinct), alt base not at read ends (min end distance 12bp, query offsets 20-43), and no shift signature. However, the site demonstrably generates spurious calls (normal has 1/36 non-ref: a single BQ7 G on a reverse read), which is direct evidence this base position is error-prone; the normal holds only 3-4 forward reads, so a forward-strand-specific error at this site would be nearly invisible in the normal while strongly visible in the tumor's 13 forward reads. Step 8: Integration. The only unambiguous pro-real fact is absence in the normal, and at 5 alt reads with 2 sub-threshold bases that carries limited weight; the artifact signatures (5/5 strand bias p=0.0076, 38% of the site's error calls confined to one strand, 2/5 BQ7, NM excess, tumor-only soft-clips at the alt reads' starts, all in a C-run-adjacent context that rewards run-extension errors) all point in one consistent direction, and the misalignment-shift mechanism I originally suspected was tested and replaced by this error-prone-context interpretation. Verdict: technical artifact; residual doubt kept because the three good-quality reads are individually clean (MQ60, mid-read, context-concordant). p_real=0.2, confidence medium."
+, "verdict_object": {
+    "variant_id": "VAR0082",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 alt reads forward strand vs ref 8f/18r, Fisher strand-bias p=0.00757",
+      "2/5 alt bases have base quality 7 (alt BQ median 27, BQ<20=2)",
+      "alt-read NM median 3 vs ref-read NM median 2",
+      "2/5 alt reads carry tumor-only 5'-softclips (4bp/9bp) at start 32260532/32260542 region; 3/5 carry a shared 1D at 32260540",
+      "normal has 0/36 C but 1/36 BQ7 G error, and only 3 forward reads"
+    ],
+    "justification": "Tumor 5/31 A>C (vaf 0.16), normal 0/36. Against real: all 5 alt reads on the forward strand (ref 8f/18r, Fisher p=0.00757), 2 of 5 alt bases at BQ7, alt NM median 3 vs ref 2, and 2 alt reads 5'-soft-clipped (4S/9S) where no normal read at the same start clips, at a locus flanked by C-runs with a shared 1D@32260540 in both samples. Custom CIGAR audit refutes an indel-shift artifact (alt reads match ref at all 11 neighboring positions), but the normal holds only 3 forward reads and itself shows one BQ7 site error, so 0/36 barely constrains a one-strand error mechanism. Effective evidence is 3 forward-only reads. Calling artifact; residual doubt for the 3 clean mid-read, MQ60 calls.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1613,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.00757,
+      "ref_strand_fwd": 8,
+      "ref_strand_rev": 18,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 3.0,
+      "ref_nm_median": 2.0,
+      "alt_near_end_within5bp": 0,
+      "alt_min_end_dist_bp": 12,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "tumor_reads_with_1D_at_32260540": 18,
+      "normal_reads_with_1D_at_32260540": 17,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_nonref_at_site": 1,
+      "site_fwd_reads_normal": 3
+    }
+  }
+}

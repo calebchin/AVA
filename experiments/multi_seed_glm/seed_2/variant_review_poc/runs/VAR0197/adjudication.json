@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged on chr9:134617418 G>T. TUMOR: primary depth 59, ref 50, alt (T) 9, other 0, read VAF 0.1525. NORMAL: primary depth 51, ref 51, alt 0, other 0, VAF 0.0. STEP 2 - Copied the extractor to my run dir and wrote custom_check.py (a custom pass, not modifying the shared script) to add four derived views: (a) mate-pair agreement among alt fragments, (b) read1/read2 x orientation breakdown for an OxoG-style signature, (c) variant offset within alt reads, (d) neighborhood mismatch burden in a +/-50bp window. (a) 9 alt reads = 9 distinct query names, none with a mate also overlapping the site, so no both-mate confirmation available but also no evidence of the same molecule stacked twice; combined with 8 distinct fragment starts / 9 alt reads and 0 duplicate-flagged reads, the alt support comes from ~9 largely independent molecules. (b) orientation is mixed (read1_fwd=5, read1_rev=3, read2_fwd=1) - no OxoG-style single-orientation enrichment; combined with 6 fwd / 3 rev at the site (Fisher strand-bias p=0.72, essentially no strand bias). (c) variant read-offset fraction spans 0.053-0.661 (mean 0.373), i.e. spread through the read interior; 0/9 alt reads within 5bp of a read end (7/9 exceed 15bp); the extractor's 5/9 within-30bp is a wide window and those reads are on both strands, not a soft-clip or boundary cluster. (d) +/-50bp window shows only 3 tumor columns with exactly 1 mismatching read each and 1 normal column with 1 - background single-base error rate, no localized misalignment or damage region. STEP 3 - Integrated read-quality axes on the 9 alt reads: base quality median 42 (min 32, none <20), mapping quality uniformly 60 (no MQ0, none <20), NM median 1 / max 2 (the variant itself plus at most one additional mismatch per read), soft-clipping 0, 0 secondary/supplementary, 9/9 proper pairs. No artifact signature (strand bias, end clustering, low base quality, low mapping quality, soft-clip/mismatch burden, duplicate stack) is present. STEP 4 - Normal check: 0/51 alt reads at 51x depth (ref BQ/MQ equivalent to tumor), so the allele is absent from the matched normal - not germline and not a shared artifact. STEP 5 - Chance assessment: a random polymerase/sequencing error would have to recur 9 times at this exact base (9/59) and 0 times in normal; with a ~1e-3 error scale and near-identical error footprint in both samples this is not plausible, and every systematic artifact class is excluded by the mixed-strand/mixed-orientation, interior-position, high-quality, distinct-molecule, clean-neighborhood pattern. The main limitation is molecule count: 9 alt fragments is a small sample, and the absence of visible artifact signatures at low counts is only weak positive evidence by itself - however here it is combined with genuinely positive features (both strands, many independent fragments, high base qualities), so I read this as a real somatic SNV. VERDICT: real, p_real 0.88, confidence medium (limited by 9-alt-read molecule count).",
+  "verdict_object": {
+    "variant_id": "VAR0197",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 9/59 (VAF 0.1525) vs normal 0/51 at 51x",
+      "alt on both strands 6F/3R, Fisher strand-bias p=0.72",
+      "8 distinct fragment starts among 9 alt reads, 0 duplicate-flagged",
+      "alt BQ median 42 (min 32), 0 reads BQ<20; alt MQ uniformly 60, 0 MQ0",
+      "0/9 alt reads within 5bp of a read end; variant offset fraction 0.053-0.661"
+    ],
+    "justification": "The pileup looks like a real somatic SNV when IGV-reviewed: 9/59 T-supporting tumor reads (VAF 0.1525) on both strands 6F/3R (Fisher p=0.72), from 8 distinct fragment starts with 0 duplicates - ~9 independent molecules, not a duplicate or orphan-end stack. Alt base qualities are high (median 42, min 32, none <20) and mapping quality is 60 on every alt read; no alt read lies within 5bp of a read end and the variant sits at varied interior offsets (0.053-0.661). NM is median 1 (max 2) with zero soft-clipping and zero secondary/supplementary support. The matched normal shows 0/51 alt reads. Mixed read1/read2 x strand orientation argues against an OxoG-style orientation artifact, and a +/-50bp window scan shows only background single-read mismatches (3 tumor, 1 normal column at 1 read each). Only caveat: 9 alt fragments is a small sample, so p_real 0.88 with medium confidence.",
+    "key_features": {
+      "tumor_primary_depth": 59,
+      "tumor_ref_count": 50,
+      "tumor_alt_count": 9,
+      "tumor_other_base_count": 0,
+      "tumor_vaf_from_reads": 0.1525,
+      "normal_primary_depth": 51,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd_rev": "6/3",
+      "strand_bias_fisher_p": 0.71988,
+      "alt_baseq_median_min": "42.0/32.0",
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median_min": "60.0/60.0",
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_readend_dist_mean": 27.556,
+      "alt_nm_median_max": "1.0/2.0",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_fragments_distinct_query_names": 9,
+      "fragments_both_mates_ALT": 0,
+      "alt_orientation_read1fwd_read1rev_read2fwd": "5/3/1",
+      "alt_variant_read_offset_frac_mean": 0.373,
+      "tumor_mismatch_cols_pm50bp": 3,
+      "normal_mismatch_cols_pm50bp": 1,
+      "ref_baseq_median": 42.0,
+      "ref_mapq_median": 60.0
+    }
+  }
+}

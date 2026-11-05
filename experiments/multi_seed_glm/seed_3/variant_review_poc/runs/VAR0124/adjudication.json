@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "1) Extracted the stock pileup report for chr8:73953148 T>A into evidence.json: TUMOR depth 41, ref 37, alt 4 (read-VAF 0.098); NORMAL depth 55, alt 0. 2) The 4 alt reads are 100% on the reverse strand (fwd=0, rev=4) while ref reads split 14 fwd / 23 rev, so forward-orient coverage exists and supports no alt at all. 3) Alt base qualities are weak: 2 of 4 alt bases are BQ 11 (median 26.5, min 11, two below 20) versus ref median 42. Alt MAPQ is 40/40/60/60 vs a uniform 60 on ref reads. 4) All 4 alt reads sit 15-16 bp from their read end (4/4 within the 30 bp SOP end zone, though not within 5 bp), and 2 of the 4 share the same fragment start (73953111), with all 4 starts within 3 bp (73953111-73953113) and all are mate2, so the support is very fragment-poor. 5) I copied the extractor and added a +/-5 bp window pileup and a per-alt-read full-span mismatch audit (custom_view.py): the local consensus is C AAAAA T AC AAAA (73953142-73953154). Every one of the 4 alt reads carries A not only at the candidate T (73953148) but also 2 bp away at 73953150 where 39 tumor and 58 normal reads are unanimously C; and across the whole 11bp window the alt reads read 'AAAAAAAAAAA', i.e. they present as an A homopolymer run through a sequence that contains T and C. 6) Mismatch burden corroborates misalignment: alt reads have NM 2-5 while 34/37 ref reads have NM 0 (rest 1), and one alt read's MD tag (30C0C5T1C13) shows the same A-cluster. 7) The normal shows 0/55 alt. 8) Integration: a clean somatic T>A SNV would show alt reads matching the reference everywhere else and support on both strands; here every alt read is reverse-only, half are BQ11, and all four are discordant with the consensus at BOTH the candidate site and a co-located C site 2 bp away inside an A-rich tract - the classic signature of reads misaligned/dropped into a homopolymeric A-run (or of reads originating from a poly-A locus elsewhere), not of a single-nucleotide substitution. The zero normal alt count provides no protection from a tumor-specific mapping artifact. Even though the Fischer strand-bias p is a weak 0.28 (small count caveat) and MQ is not zero, the multi-site discordance, strand confinement and quality dilution together make artifact the only coherent read-level story. VERDICT: artifact, p_real 0.04, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0124",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 tumor alt reads are reverse strand (0 forward) while ref reads split 14 fwd / 23 rev",
+      "2 of 4 alt bases have BQ 11 (median 26.5) vs ref median BQ 42",
+      "all 4 alt reads also carry A at chr8:73953150 where 39 tumor + 58 normal reads are unanimously C",
+      "alt-read NM 2-5 vs ref-read NM 0 in 34/37 reads (mismatch cluster, MD 30C0C5T1C13)",
+      "alt support from only 3 distinct fragment starts (two read share start 73953111), all 4 within 3 bp and all mate2, 15-16 bp from read end"
+    ],
+    "justification": "This is not a clean T>A SNV. Support is 4 reads at 0.098 read-VAF, all reverse strand with two reads at BQ 11 and MAPQ 40 versus uniform MQ 60 on ref reads. My custom window/mismatch probe shows every alt read disagreeing with the consensus at TWO positions 2 bp apart (T->A at 73953148 and C->A at 73953150, where 39 tumor and 58 normal reads are unanimous C), and reading as an A homopolymer across the whole 73953143-73953153 window; alt-read NM 2-5 versus 0 for 34/37 ref reads and one alt read's MD tag (30C0C5T1C13) confirm a clustered mismatch set. That pattern is homopolymer-run misalignment/sequencing error, not a point mutation. Normal shows 0/55 alt, but that does not rescue a tumor-side mapping artifact.",
+    "key_features": {
+      "tumor_depth": 41,
+      "tumor_alt_reads": 4,
+      "tumor_read_vaf": 0.0976,
+      "alt_strand_fwd_rev": "0/4",
+      "ref_strand_fwd_rev": "14/23",
+      "strand_bias_fisher_p": 0.28023,
+      "alt_baseq_median_min": "26.5/11",
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq40_reads": 2,
+      "ref_mapq_uniform": 60,
+      "alt_end_dist_15_16bp_reads": 4,
+      "alt_within_30bp_of_end": 4,
+      "alt_distinct_fragment_starts": 3,
+      "alt_fragment_starts_1based": [73953111, 73953111, 73953112, 73953113],
+      "alt_nm_values": [4, 5, 2, 2],
+      "ref_read_NM_zero_fraction": "34/37",
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "co_located_mismatch_73953150_consensus_C_reads": "tumor C=39/A=4(alt reads), normal C=58",
+      "alt_reads_polyA_across_window": "4/4",
+      "normal_depth": 55,
+      "normal_alt_reads": 0,
+      "normal_alt_vaf": 0.0
+    }
+  }
+}

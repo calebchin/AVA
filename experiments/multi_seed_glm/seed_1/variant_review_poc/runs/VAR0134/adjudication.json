@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- baseline (shared extractor, run as-is): tumor depth 101, 96 ref C, 5 alt T, VAF 0.0495; normal depth 59, 0 alt (0/59). Alt reads: all 5 forward strand, 0 reverse; ref reads are balanced (51 fwd / 45 rev). Fisher strand-bias p=0.06365 (not significant at n=5, but the direction is complete monotony on one strand). Step 2 -- base quality: 4 of 5 alt bases are BQ=11 (median 11, one read 32); ref median BQ 42. A real ~5% somatic SNV in high-quality (ref BQ 42) data normally shows alt BQ comparable to ref; BQ 11 means the base caller itself is unsure, one step above the noise floor. Step 3 -- mapping: all alt reads MQ 60, no MQ0, 0 duplicate/secondary/supplementary, 5 distinct fragment starts out of 5, no soft clipping. So this is not a duplicate stack and not a mis-mapped-read pileup. Step 4 -- position within reads: alt end_dist 12/14/18/26/37 bp; 0 within 5bp but 4 of 5 within the Barnell-SOP 30bp end zone. Step 5 -- mismatch burden within reads: alt NM median 3, range 1-3, whereas the 96 ref reads at this column have NM median 0. Every alt read is a read that already contains other errors. Step 6 -- custom extractor copy (VAR0134_extractor.py, same baseline features plus per-read qpos/qlen and a +/-100bp strand x cycle-band mismatch spectrum vs per-column consensus): the spectrum shows essentially no background mismatching in the window (ref columns are clean in both samples), so the tumour-only errors concentrate in exactly these five forward-strand reads. Step 7 -- decisive new check (context_check.py): each alt read's mismatches resolved against the local consensus. Three of the five alt reads ALSO show an independent C>T conversion at the immediately adjacent 1-based position 2503015 (reads starting 2502974, 2502990, 2502998), and one has an extra A>T at Q11. The site itself sits 2bp downstream of an 8-copy poly-T homopolymer (local consensus ...TTTTTTT[C]TCATGTT...). Independent C>T events at two adjacent cytosines, seen in the same forward-strand, low-BQ reads, is a coordinated strand-specific error -- not a single molecule-level somatic mutation; one molecule carrying two C>T changes within 3bp with matching read families is not how a real point SNV presents. Step 8 -- normal: 0/59 alt is compatible with both a real low-VAF variant and an artifact, so it adds little; the discriminator is the tumour read pattern itself. Integration: coherent artifact program (forward-strand-only, BQ 11, end-proximal, error-rich reads, coincident adjacent C>T) against only the generic pro-real features (MQ 60, distinct starts, absent in normal). Verdict: artifact, p_real 0.08, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0134",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "5/5 alt reads forward strand, 0 reverse, vs ref 51/45 (SBp=0.06365)",
+      "4/5 alt bases BQ=11 (median 11) vs ref BQ median 42",
+      "3/5 same alt reads carry an independent C>T at adjacent 1-based 2503015",
+      "4/5 alt bases within 30bp of read end (dist 12-37bp)",
+      "alt reads NM 1-3 (median 3) vs site ref reads NM median 0"
+    ],
+    "justification": "Tumor: 5/101 T reads (VAF 0.0495), all 5 forward-strand (0 reverse) vs ref 51/45. Four of five alt bases are BQ=11 vs ref median 42; 4/5 sit within 30bp of a read end (dist 12-37). Every alt read carries other mismatches (NM 1-3; site-ref NM median 0). Against the local consensus, 3/5 alt reads ALSO convert the adjacent cytosine 2503015 C>T, one adds A>T Q11 -- two independent C>T events 2bp apart in the same forward-strand low-BQ reads, right after an 8bp poly-T homopolymer: a coordinated strand-specific error cluster, not one mutation. Mapping is clean (MQ 60, 5 distinct starts, no dups/softclips), so not misalignment -- but the base-level pattern is technical. Normal 0/59 is non-informative at this VAF. Artifact.",
+    "key_features": {
+      "tumor_depth": 101,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0495,
+      "normal_alt_count": 0,
+      "normal_depth": 59,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 51,
+      "ref_strand_rev": 45,
+      "strand_bias_fisher_p": 0.06365,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_count": 4,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_within5bp": 0,
+      "alt_readend_dist_within30bp": 4,
+      "alt_nm_median": 3.0,
+      "alt_nm_min": 1.0,
+      "site_ref_nm_median": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "coincident_C>T_at_adjacent_1based_2503015_on_n_alt_reads": 3,
+      "extra_A>T_at_adjacent_1based_2503018_on_n_alt_reads": 1,
+      "n_homopolymer_T_copies_immediately_upstream": 8,
+      "window_plusminus100bp_ref_read_background_mismatch_rate": 0.0
+    }
+  }
+}

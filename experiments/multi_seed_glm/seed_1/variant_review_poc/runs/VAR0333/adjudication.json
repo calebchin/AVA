@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr14:84553147 G>T. Tumor: depth 172 primary, ref 167, alt 5 (VAF 0.0291); normal: depth 75, ref 74, alt 1 (BQ 11). STEP 2 - Copied the extractor to VAR0333_extractor.py in my run dir (kept unmodified for provenance) and wrote VAR0333_custom.py as a second-stage pass to compute features the shared script lacks: (a) a ref-read NM baseline to contextualize alt-read NM; (b) forward vs reverse per-base counts at the locus; (c) per-alt-read detail incl. read start, position, BQ, MAPQ, NM, and mate-read base at the locus; (d) flanking +/-10bp non-ref counts. Changes vs shared script: added ref-NM baseline aggregation, strand-stratified full base-count at the column, and a mate-read lookup via bam.mate(); note the reference-sequence fetch was unavailable so per-mismatch coordinate profiling fell back to NM tags alone, and the flanking pileups hit remote-seek errors and returned empty (both are gaps, neither favors the alt). STEP 3 - Strand analysis: tumor alt reads are 5 forward / 0 reverse, while 73/176 informative tumor reads at the column are reverse (G on all 73). A real ~3% VAF somatic allele present in 5 sampled fragments would be expected to appear on the reverse-strand reads (~2 of 5); 0/5, with the entire alt population confined to one read orientation, is the classic single-strand error/damage signature (G>T on one strand is also the textbook 8-oxoG/oxidative-damage artifact direction). STEP 4 - Base-quality: alt BQ median 22, mean 21.6, with 2/5 reads at BQ 11, versus ref-read BQ median 42 (mean 39.2). The alt population is carried substantially by low-quality bases. STEP 5 - End clustering under the 30bp SOP: all 5/5 alt reads have the variant base within 30bp of a read end (mean 15.4, min 0.0 - one read's alt base sits exactly at the read terminus), versus ref reads spread across the fragment. STEP 6 - Alignment quality: alt MAPQ is fine (median 60, min 53, MQ0=0, no soft-clip, no dups/secondary/supplementary, 5/5 distinct fragment starts across different lanes/tiles), so this is not a duplicate stack or an obviously misplaced alignment. BUT the alt reads' NM tags (1,2,5,3,3; median 3, max 5) are wildly elevated against the ref-read baseline I computed (162/167 ref reads NM=0, mean 0.05): the five reads carrying the alt each also carry several other mismatches, i.e., they are individually errored reads rather than a clean haplotype. STEP 7 - Normal: the single alt read has BQ 11, MAPQ 51, NM 2, near-end distance 10. At depth 75 with ~BQ11 bases (~3% per-base error), ~2 random-error reads are expected; one BQ11 forward read is noise, not germline signal. STEP 8 - Integration: the alt evidence is 5 reads, all one orientation, half of them low-BQ, all within 30bp of read ends, each carrying 1-5 additional mismatches, with the only normal alt read at BQ11 and with good MAPQ/fragment diversity merely failing the one artifact check it can fail. Per the SOP, absence of a few artifact signatures at 5 alt reads is not positive evidence. The coherent pattern - forward-strand-only G>T, low BQ, end-clustered, multi-mismatch reads - is a single-strand oxidative/damage or random-error stack, not a somatic SNV. I cannot fully exclude an ultra-low-VAF subclonal allele, hence p_real is not 0, but the aggregate read evidence decisively favors artifact. Verdict: artifact, p_real 0.08, confidence medium (limited alt count prevents high confidence in the negative too).",
+  "verdict_object": {
+    "variant_id": "VAR0333",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 5 forward / 0 reverse while 73/176 informative reads at the column are reverse",
+      "alt-read NM median 3 (range 1-5) vs 162/167 ref reads NM=0",
+      "all 5/5 alt bases within 30bp of a read end (mean dist 15.4, min 0.0)",
+      "alt BQ median 22 with 2/5 reads at BQ 11 vs ref BQ median 42",
+      "normal alt support = 1 read at BQ 11 (VAF 0.0133, depth 75) - noise-level"
+    ],
+    "justification": "IGV review of chr14:84553147 G>T: 5 alt reads in tumor (VAF 0.029), all forward strand while 73 reverse-strand reads at the column all show G - a real ~3% VAF allele should hit ~2 of 5 reverse reads. Alt BQ median 22 (2/5 at BQ 11) vs ref median 42; all alt bases sit within 30bp of a read end (one at distance 0). My computed ref baseline (162/167 NM=0) makes the alt reads' NM median 3 (max 5) a misalignment/errored-read signature. Good MAPQ (median 60), 5 distinct fragment starts and no dups are the only features favoring real, but at 5 alt reads that is weak. Normal's sole alt read is BQ 11 - indistinguishable from random error. Pattern fits single-strand oxidative damage/8-oxoG + low-BQ errors. Artifact.",
+    "key_features": {
+      "tumor_depth": 172,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0291,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_reverse_reads_at_locus": 73,
+      "tumor_strand_bias_fisher_p": 0.15782,
+      "tumor_alt_bq_median": 22.0,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_bq_lt20": 2,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_end_dist_mean": 15.4,
+      "tumor_alt_end_dist_min": 0.0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 5.0,
+      "tumor_ref_nm0_fraction": 0.970,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "normal_depth": 75,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0133,
+      "normal_alt_bq": 11.0,
+      "normal_alt_mapq": 51.0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Candidate: chr7:137907092 G>A (GRCh38, 1-based) in a matched short-read WGS tumor/normal pair. Judged only from read-level pileup evidence at this locus. I ran the shared extractor exactly as specified, then wrote a private derived-features copy (VAR0182_extractor.py in this run directory) to add five views the shared tool does not emit: (a) qname-level fragment accounting of the tumor alt reads, (b) checking whether each alt read's MATE also covered the site and carried the alt allele, (c) a +/-5 bp neighbor-pileup context scan in both samples, (d) the NM distribution of the tumor REF reads for comparison, and (e) start-position clustering within 5 bp. Changes vs the shared script: standalone scratch script, direct bam_access use, qname/mate/context views; nothing else was altered and the shared scripts/ and venv/ were untouched.\n\nStep 1 - Tumor pileup. Depth 98 primary reads (103 total at site; 5 non-primary). REF G = 91, ALT A = 7, other base 0, no deletions/skips at the site. Read VAF = 0.0714.\n\nStep 2 - Strand balance. The 7 alt reads split 5 forward / 2 reverse. The 91 ref reads split 54F/37R. Fisher exact strand-bias p = 0.69934 -- effectively no strand bias. This is the single most discriminating artifact feature and it is clean.\n\nStep 3 - Base quality. Alt base quality: n=7, mean 37.571, median 42, max 42, min 11. Only 1 of 7 alt reads carries BQ < 20 (the single reverse-strand read at BQ 11). Ref reads: median 42, min 11. Alt BQ is statistically indistinguishable from ref BQ.\n\nStep 4 - Mapping quality. Every alt read has MAPQ 60 (n=7, median 60, min 60); MQ0 = 0 and MAPQ<20 = 0. Ref reads are likewise all MAPQ 60. No mapping-quality signature of misalignment.\n\nStep 5 - Position within read. Alt distances to nearest read end: mean 28, median 10, range 1-70. One read sits 1 bp from the read end (BQ 42); 4/7 within 30 bp (SOP convention), only 1/7 within 5 bp. Three other reads are well internal (70, 56, 44 bp from the ends). So 4/7 sit nearer ends than the middle, but the true end-clustering signal (<=5 bp) is 1 read with high BQ.\n\nStep 6 - Mismatch and soft-clip burden. All 7 alt reads have NM = 1 exactly -- their only mismatch vs the reference is the variant G>A itself; the reads are otherwise perfectly aligned. For comparison, the 91 tumor ref reads have NM median 0, mean 0.055, max 3. Soft-clipped bases on alt reads: mean 0, 0/7 soft-clipped. No evidence of a locally misaligned read population.\n\nStep 7 - Fragment/de-dup check (derived). The 7 alt reads have 7 distinct read names and 7 distinct fragment start positions (137906980, 137906984, 137907014, 137907035, 137907047, 137907081, 137907084); duplicate qnames: none. No secondary, no supplementary, no duplicate-flagged reads among the alt. The start positions do form two within-5 bp clusters (starts 137906980/137906984 both forward; 137907081/137907084 both reverse), an echo of small PCR families, but with distinct names/starts and no shared mates this is ordinary independent fragmentation rather than a duplicate stack. None of the alt reads' mates covered the site (mate-region queries returned no alt-carrying mates), so there is no paired-read double counting either.\n\nStep 8 - Normal sample. 61 reads at site, 55 primary, all REF G: alt count 0/55, normal alt VAF 0.000. At n=55, a zero-count observation bounds the germline VAF below roughly 3/55 = 5.5% at the 95% level (rule of three). The tumor VAF of 7.1% sits above that bound; the shared allele hypothesis is therefore not supported, though this normal has only modest power against a low-VAF mosaic.\n\nStep 9 - Local context (derived). Pileup of the +/-5 bp neighborhood in both samples shows a homogeneous, error-free block (tumor: 137907087-137907091 'T,G,A,A,A' and 137907093-137907097 'A,A,A,G,G' each with zero discordant reads; normal alike, save a single 1/60 stray C at 137907093, which is a different base and not part of this call). There is no neighboring mismatch or indel cluster that would indicate a shifted/incorrectly placed read family. Two AAA trinucleotide runs adjoin the site (137907089-137907091 and 137907093-137907095), a context where slippage artifacts occur, but this variant is a G>A substitution with no indel component and no read shows any indel (del_or_skip = 0 in both samples).\n\nStep 10 - Integration. Every canonical artifact axis is clean: no strand bias (5F/2R, p=0.699), alt BQ equal to ref BQ (median 42 vs 42, one BQ-11 outlier of 7), all alt MAPQ 60, alt reads carry exactly one mismatch (the variant itself), zero soft-clipping, zero duplicates/secondary/supplementary, 7/7 distinct independent fragments, complete absence in the normal (0/55), and a silent +/-5 bp neighborhood in both samples. The residual weaknesses are the small absolute alt count (7 reads) at a low VAF (0.0714), one BQ-11 read, one read 1 bp from an end, and mild start-position family structure (two within-5 bp start pairs) -- none of which reach a conventional artifact threshold, and any of which alone could mislead. Per the task guidance, the absence of artifact signatures at n_alt=7 is not itself positive proof; it is simply non-exculpatory. Weighing the full picture: the concordant absence of every artifact axis across seven independent fragments plus a perfectly clean matched normal weighs in favor of a real low-VAF somatic SNV, with genuine uncertainty from the small count.\n\nVerdict: real. p_real = 0.78, confidence medium (clean multi-axis evidence, but only 7 supporting reads and ~5.5% upper-bound residual risk from the normal's power).",
+  "verdict_object": {
+    "variant_id": "VAR0182",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7/98 reads, both strands 5F/2R, strand-bias Fisher p=0.69934",
+      "normal alt 0/55 reads (95% upper bound on shared VAF ~5.5%)",
+      "all 7 alt reads MAPQ=60, MQ0=0; alt BQ median 42 vs ref median 42 (1/7 BQ=11)",
+      "7/7 alt reads from distinct read names/fragment starts, 0 duplicates, 0 secondary/supplementary",
+      "alt NM=1 in 7/7 reads (variant is the only mismatch; ref NM median 0), 0/7 soft-clipped"
+    ],
+    "justification": "Tumor: 7/98 reads support G>A (VAF 0.0714), on both strands (5F/2R, Fisher p=0.699 -- no strand bias). All 7 alt reads are MAPQ 60 with BQ median 42 (one BQ-11 of 7), NM=1 in every read (the variant itself is their only mismatch vs NM median 0 for ref), 0 soft-clipped, 0 duplicates/secondary/supplementary, and 7 distinct read names and fragment starts (mates query clean; two within-5bp start pairs are mild family structure, not a duplicate stack). Normal: 0/55 alt reads, bounding shared/germline VAF below ~5.5% at 95%, under the observed 7.1%. No neighboring mismatch or indel cluster at +/-5bp in either sample. Every canonical artifact axis is clean; residual doubt is the low alt count (7 reads), hence medium confidence.",
+    "key_features": {
+      "tumor_primary_depth": 98,
+      "tumor_alt_count": 7,
+      "tumor_vaf_reads": 0.0714,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 2,
+      "tumor_strand_bias_fisher_p": 0.69934,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 11,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_nm_max": 1,
+      "tumor_ref_nm_median": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_qnames": 7,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_primary_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf_reads": 0.0,
+      "context_clean_plus_minus_5bp": 1,
+      "alt_mates_carrying_alt": 0
+    }
+  }
+}

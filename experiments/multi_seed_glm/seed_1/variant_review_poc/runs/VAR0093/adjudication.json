@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as instructed. TUMOR: depth 52, ref 50, alt 2 (all T), VAF 0.0385; alt strand 2F/0R (Fisher p=0.49, uninformative at n=2); alt BQ 42/42 (strong); alt MQ median 27 vs ref median 60 (flag); alt reads 14-15 bp from one end, so 2/2 within the 30bp SOP end window; NM 4/4; softclip 0; distinct fragment starts 2/2; dups 0. NORMAL: 0/55 alt reads.\nStep 2 - Because n_alt is only 2, absence of visible artifact signatures cannot be taken as positive evidence, so I copied the extractor to VAR0093_extractor.py and extended it to compute: ref-read NM distribution, ref MAPQ histogram, alt NM histogram, and per-alt-read detail (qname, mate position, CIGAR, every mismatch across the full aligned span, local 15bp context).\nStep 3 - The ref-read profile is healthy: ref NM median 2, max 3 (hist {0:16,1:2,2:31,3:1}), ref MAPQ mostly 60 (38/50 at 60, min 0 on one read). So NM=4 is the max-possible-plus-one for this region's ref reads: both alt reads carry an unusually noisy alignment.\nStep 4 - Per-read mismatch mapping is the decisive evidence. BOTH alt reads carry an IDENTICAL 4-mismatch haplotype: read G vs ref A at 24163945 (-2), the candidate T at 24163947 (0), read A vs ref C at 24163949 (+2), and read G vs ref C at 24163985 (+38). A real somatic SNV at 3.8% VAF would appear as reads differing from reference ONLY at the variant site, from independent molecules. Instead one 'variant molecule' pattern appears twice, with three mismatches packed into a 5-bp window plus one more 38 bp away, and all four mismatches at BQ 42 while the reads themselves sit at MQ 27.\nStep 5 - Corroborating artifact signals: the two alt reads start 1 bp apart (24163932 and 24163933), both forward strand, both within 30 bp of read end (dist 14-15), and both at MQ 27 where the site's ref median is 60 - a coherent picture of two closely related, poorly placed reads rather than two independent informative fragments. Low MQ on alt reads with a strong haplotype of mismatches is the classic mis-mapping / paralog signature; the clustered mismatches are what the aligner and the mapper are disagreeing about, and the 'T' at the candidate site is just one of them.\nStep 6 - What favors real: alt allele absent from the normal (0/55), good alt base quality, no dups/dupe stack, no softclipping. But with only 2 alt reads, none of this outweighs the shared mismatch-haplotype + low-MAPQ + adjacent-start + single-strand cluster. The normal's 0/55 carries little weight for a 2-read call anyway.\nVerdict (step 7): ARTIFACT - mis-mapped reads carrying a foreign haplotype, not a somatic G>T. p_real set low (0.05); confidence high because the haplotype identity is essentially dispositive.",
+  "verdict_object": {
+    "variant_id": "VAR0093",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "both tumor alt reads share an identical 4-mismatch haplotype (24163945 A->G, site, 24163949 C->A, 24163985 C->G); ref reads have NM median 2, max 3",
+      "alt NM=4 on both reads vs ref NM median 2 / max 3 in tumor",
+      "alt MAPQ 27/27 vs ref MAPQ median 60 (38 of 50 ref reads at 60)",
+      "2/2 alt reads within 30 bp of read end (dist 14 and 15), both forward strand, fragment starts 1 bp apart (24163932, 24163933)",
+      "alt allele absent in normal: 0 of 55 reads (weak positive only, n_alt=tumor 2)"
+    ],
+    "justification": "Tumor shows only 2/52 T reads (VAF 3.85%), and both are the same artifact signature, not independent molecules: identical mismatches at 24163945 (A->G), the candidate site, 24163949 (C->A) and 24163985, i.e. a 3-mismatch cluster within 5 bp plus one 38 bp out, NM=4 each when every ref read is NM<=3 (median 2). Both sit at MAPQ 27 vs site median 60, both are forward-strand, both 14-15 bp from a read end, and their fragments start 1 bp apart - a mis-mapped read pair/paralog pattern, not a variant haplotype. High BQ 42 and no normal alt support (0/55) do not rescue two such reads. In IGV terms: two noisy single-strand end reads in the wrong place. Verdict: artifact (p_real 0.05).",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0385,
+      "tumor_alt_strand_fwd_rev": "2/0",
+      "tumor_strand_fisher_p": 0.49321,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_mapq_at_60": 38,
+      "tumor_alt_nm_median": 4.0,
+      "tumor_ref_nm_median": 2.0,
+      "tumor_ref_nm_max": 3,
+      "alt_end_dist_min_max": "14-15",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_fragment_start_positions": "24163932,24163933",
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "identical_mismatch_haplotype_across_alt_reads": 4,
+      "shared_site_mismatches": "24163945(-2),24163947(0),24163949(+2),24163985(+38)",
+      "normal_depth": 55,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

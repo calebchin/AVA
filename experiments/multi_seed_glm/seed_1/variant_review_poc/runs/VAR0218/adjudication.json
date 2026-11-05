@@ -1,0 +1,51 @@
+{
+  "variant_id": "VAR0218",
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr1:17845756 A>G: tumor depth 50, 45 ref / 5 alt (VAF 0.10); normal depth 44, 0 alt (VAF 0.00). Normal is clean, so this is not germline/shared signal; the question is real-somatic (10% clone) vs technical artifact.\n\nStep 2 - First-pass feature read (IGV-style): alt BQ median 32 (min 22), no BQ<20; alt MQ median 60 (min 40), no MQ0; no soft-clips; no indels within 10bp; 4/5 distinct fragment starts; 1 duplicate flag among the alt-supporting reads. Individually none of these is disqualifying. But two things worried me: strand breakdown is 5 forward / 0 reverse (Fisher SB p=0.054, borderline), and all 5 alt reads fall within 30bp of a read end (frac 1.0; 1 within 5bp).\n\nStep 3 - I copied the shared script to VAR0218_extractor.py and extended it (see custom_features.added) to compute, per alt read: MD-tag mismatch list in a +/-30bp flank (base, BQ, fractional read position), read1/read2 flags, apparent mate overlap via TLEN (none - no mate double-counting), indels and soft-clips near the site (all zero), plus local sequence context at +/-1..+3bp (clean consensus both samples, non-ref frac <=0.02): no reference-context explanation for misalignment. The alt reads also turned out to all be R2, length 53/53/54/73/53, with the site at fractional position 0.37-0.92.\n\nStep 4 - Ref-vs-alt window comparison (chr1:17845660-17845806, site excluded, single-counted): all 5 alt reads are fwd-R2 while the 45 ref reads split 13 fwd-R1 / 9 fwd-R2 / 9 rev-R1 / 14 rev-R2 (P all-5-fwd-R2 ~ 0.002 under the ref orientation mix; the 5/0 fwd/rev split alone gives p~0.054). Alt reads carry 12 mismatches in the window vs 8 scattered singletons across all 45 ref reads (39/45 ref reads have zero), and ref reads' site BQ median is 42 vs alt 37/37/32/22/22.\n\nStep 5 - The decisive check: the alt reads' flank errors are not random background - they recur at the same reference sites with the same alternate base across different fragments, exclusively in the alt/fwd-R2 molecules: 17845749 C>A in 3 reads (BQ22/11), 17845750 T>G in 3 reads (BQ11), 17845760 T>G in 2 reads (BQ7), 17845770 T>C in 3 reads (BQ11/11/7), plus a run of BQ7 errors (17845760-17845770) on the one alt read with MQ40 and NM=7. No ref read supports any of these alternate bases; in the normal those sites show only scattered singleton low-BQ errors at different positions. The pairwise alt-read co-error subsets are inconsistent and non-overlapping (read@706: 45749+45750; read@720: 45770; read@721: 45750+45760+45770; read@728a: clean; read@728b: 45749+45760+45764+45766+45768+45770), which is a stochastic error-cluster signature, not a co-inherited multi-SNV haplotype.\n\nStep 6 - Integration. Toward real: 3 of 5 molecules look individually clean (BQ37/37/32 at the site, MQ60, few/no flank errors; one read is fully clean: 53->73bp, NM=0), 4-5 distinct fragment starts, a properly paired, duplicate-sparse set, and 0/44 alt in the normal argues against germline. Toward artifact: an all-fwd-R2, all-near-end, short-read (53-54bp) alt sub-population with site BQ 22-37 (vs ref 42), 1/5 duplicate, 1/5 MQ40+NM7, and a mutually recurring low-BQ co-mismatch cluster at 4 nearby sites confined to exactly the alt-supporting molecules. Given only 4-5 independent molecules (per instructions, absence of artifact signatures at low counts is not positive evidence - here the signatures are present rather than absent), and because a genuine 10% clone with 4+ additional low-BQ co-SNVs concentrated in a 20bp window and a single library orientation is not biologically credible, I judge this a localized sequencing/error-cluster artifact. p_real reflects the 3 individually clean molecules: 0.2. Verdict: artifact, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0218",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt orientation 5/5 fwd-R2 vs ref xt fwdR1/fwdR2/revR1/revR2 = 13/9/9/14 (P~0.002; strand alone 5f/0r p=0.054)",
+      "alt molecules carry 12 recurring low-BQ (7-11) flank mismatches at 17845749/50/60/70 confined to alt reads; 45 ref reads show 8 scattered singletons only",
+      "site BQ on alt reads 37/37/32/22/22 vs ref median 42; 2/5 reads at BQ22",
+      "1 duplicate + 1 MQ40/NM=7 read among 5 alt; ref MQ min 42, ref window-NM max 3 (39/45 ref reads have 0)",
+      "all 5 alt reads within 30bp of a read end, lengths 53/53/53/54/73 vs ref median 75; 4 distinct fragment starts; normal 0/44 alt"
+    ],
+    "justification": "Tumor 5/50 (VAF 0.10), normal 0/44 at 50x-44x. On its face (MQ 60 median, BQ 32 median, 4-5 fragments, no softclip/indel) this passes, but the alt evidence is confined to one orientation: all 5 alt reads fwd-R2 (ref splits 13/9/9/14, P~0.002) and all within 30bp of an end. Extended per-read MD analysis shows the alt molecules form a short-read (53-54bp), lower-quality sub-population carrying a cluster of recurring BQ7-11 co-mismatches at 17845749/50/60/70 that no ref read carries, with inconsistent pairwise subsets - characteristic of a localized end/error cluster, not a shared multi-SNV haplotype. Ref-read site BQ median 42 vs alt 22-37; 1/5 dup, 1/5 has MQ40 and NM7 with six BQ7 errors. Only 3 of 5 molecules look clean, keeping p_real at 0.2.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1,
+      "normal_depth": 44,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "strand_bias_fisher_p": 0.05398,
+      "alt_orientation_all_fwd_R2": 1,
+      "ref_orientation_xt_fwdR1_fwdR2_revR1_revR2": "13/9/9/14",
+      "p_all5_fwdR2_given_ref_mix": 0.0017,
+      "alt_site_bq_list": [37, 32, 37, 22, 22],
+      "alt_site_bq_median": 32.0,
+      "ref_site_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.2,
+      "alt_read_lens": [53, 53, 53, 54, 73],
+      "ref_read_len_median": 75,
+      "alt_window_mismatch_count": 12,
+      "ref_window_mismatch_count": 8,
+      "recurring_flank_error_sites": "17845749(C>A x3), 17845750(T>G x3), 17845760(T>G x2), 17845770(T>C x3)",
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 7.0,
+      "alt_duplicate_flagged": 1,
+      "alt_distinct_fragment_starts": "4/5",
+      "alt_softclipped_reads": 0,
+      "indels_within_10bp": 0,
+      "mate_overlap_site": false,
+      "local_context_nonref_frac": "<=0.02 (positions -3..+3)",
+      "normal_flank_recurring_alt_support": 0
+    }
+  }
+}

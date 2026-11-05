@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "The extractor ran cleanly: tumor depth 25, ref 22 / alt 3 / other 0 (VAF 0.12); normal depth 38, alt 0. Extracted artifact signatures: tumor alt reads 0 fwd / 3 rev (one strand only), Fisher strand-bias p = 0.0152; alt base at read end for all 3 (alt_readend_dist mean 0.0, 3/3 within 5 bp, frac_near_end 1.0); alt_distinct_fragment_starts = 1 (frac 0.333) which looked like a duplicate stack; alt MQ all 60, alt BQ 32-37 (no <20), NM median 1, softclip 0, no duplicates/secondary/supplementary flagged. Two extracted features (NM=1, softclip=0) argue against gross misalignment, and high BQ/MQ argue against a low-quality-error explanation.\n\nBecause 'distinct fragment starts = 1' was the one feature pointing at a duplicate stack, I built a small custom view (custom_view.py, run with the shared venv python -I) using the shared bam_access helper to fetch read names, flags, alignment starts, ends, mate positions, template lengths, and per-read base/query-position at the pileup column. Results: the 3 alt reads (K00139:315:HKKFGBBXX:3:1214:32160:33471, :3:1224:16915:26966, :5:1228:21675:28355) all have flag 83, all have reference_start = 164755095, and all show the G at query_position = 0 -- the very first aligned base. Template lengths are -502, -468, -452 and mate starts 164754648, 164754744, 164754775 with distinct read names, so these are 3 INDEPENDENT fragments, not a duplicate stack; I record alt_distinct_fragments_corrected = 3 in evidence.json. The identical alignment start is itself the informative fact: the variant base is the terminal base of every alt read, and for these reverse-strand read1s the leftmost aligned base is the 3'-end of the originally sequenced read, the classic error-prone read edge.\n\nThe decisive segregation: 9 reads cover the position internally (query positions ~7 to ~132) with reference-anchored C at BQ 40-42; none carries the G. Every single alt-supporting read is one of the 3 reads that begin exactly at the variant, and 3/3 reads at that exact start position show G. If this were a genuine somatic allele present at ~12% VAF, random fragmentation would put the allele inside some body of some reads; the complete absence of internal support plus 100% alt among reads starting at that position fits a systematic, start-position- and context-dependent misincorporation rather than a real allele. Add one-strand-only support (Fisher p = 0.0152), 0/38 alt in the normal, and 3-of-25 total depth (well below the reliable end-cluster regime), and the read-level picture is coherent for artifact. My judgment is artifact; residual doubt is only that 3 fragments sharing one behavior could be coincidence, so p_real stays small but not zero.",
+  "verdict_object": {
+    "variant_id": "VAR0236",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 3/25 (VAF 0.12) but 0/22 reads whose query position puts the variant inside the read carry the G",
+      "alt base is the first aligned base (end_dist=0) in 3/3 alt reads, alt_frac_near_end=1.0, and 3/3 reads at that exact start show G",
+      "alt on one strand only: 0 fwd / 3 rev, strand-bias Fisher p=0.0152",
+      "normal alt 0/38 (VAF 0.0)",
+      "corrected read-identity check: the 3 alt reads are 3 independent fragments (tlen -502/-468/-452), not duplicates, yet all begin exactly at 164755095"
+    ],
+    "justification": "Tumor 25x with 3 G-supporting reads (VAF 0.12), but every alt read is one of the 3 reads whose alignment starts exactly at the variant, and G sits at the read edge (end_dist=0, 3/3 near-end, one strand, Fisher p=0.0152). My custom view shows those 3 are independent fragments (distinct read names, template lengths -502/-468/-452), so this is not a duplicate stack; instead the error is confined to a read-edge start-position artifact, with 3/3 reads at that start showing G while all 9 reads passing through the position internally (qpos 7-132, BQ 40-42) are C. Alt is absent in the normal (0/38). Alt BQ 32-37, MQ 60, softclip 0, NM=1 rule out gross misalignment but not read-end misincorporation. A real 12% VAF allele would not perfectly segregate to read termini; verdict artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_ref_count": 22,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.12,
+      "normal_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_vs_rev": "0/3",
+      "strand_bias_fisher_p": 0.01522,
+      "alt_frac_near_end_within_5bp": 1.0,
+      "alt_end_dist_all": 0,
+      "alt_query_position_all": 0,
+      "alt_reads_starting_exactly_at_variant": 3,
+      "tumor_reads_starting_exactly_at_variant": 3,
+      "reads_covering_position_internally_with_alt": 0,
+      "internal_covering_read_count": 9,
+      "alt_distinct_fragment_starts_extractor": 1,
+      "alt_distinct_fragments_corrected": 3,
+      "alt_template_lengths": [-502, -468, -452],
+      "alt_max_mapq": 60,
+      "alt_mapq0_count": 0,
+      "alt_min_baseq": 32,
+      "alt_baseq_lt20": 0,
+      "alt_nm_median": 1,
+      "alt_softclip": 0,
+      "alt_duplicates_secondary_supplementary": 0
+    }
+  }
+}

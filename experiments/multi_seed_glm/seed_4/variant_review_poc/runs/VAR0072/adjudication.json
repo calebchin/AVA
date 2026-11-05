@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor: depth 67, ref 64, alt 3 (VAF 0.045); alt reads 3 forward / 0 reverse (Fisher strand-bias p = 0.054); alt BQ median 11 (min 11, max 22), ref BQ median 42; alt MQ median 60 (min 40), MQ0 = 0; all 3 alt reads within 30 bp of a read end (end distances 6/16/20 bp, none within 5 bp); NM median 2, max 5; no soft-clipping, no duplicates/secondary; 3 distinct fragment starts among 3 alt reads. Normal: depth 36, alt 0 (VAF 0.0).\n\nStep 2: Wrote a modified extractor copy (VAR0072_extractor.py, run with the shared -I-clean venv interpreter) that adds: (a) verification that the locus consensus base is C (64/67 tumor reads, 34/34 normal reads -> the C>T change is against the true reference); (b) per-alt-read base-by-base BQ over a +/-12 bp window; (c) per-alt-read mismatch lists against a local read-derived consensus within +/-30 bp; (d) a neighbourhood 'T-noise' spectrum counting how many reads show T at every nearby position; (e) the same features for the normal. Positions below are 0-based (variant site = 6135305 = chr7:6135306 1-based).\n\nStep 3: Per-alt-read inspection. All three alt reads show the T at the variant site with BQ 11, 11, 22 (two of three below Q20; ref reads at the site average BQ 36.8, median 42) - these are sequencing-error-accuracy bases, not confident calls. All three reads also carry OTHER mismatches in the same 30 bp window: read K00139:315:...40380 has an additional T at 6135309 (BQ 22) plus NM 2; read ...46674 has a C against the local T-homopolymer at 6135309 (BQ 11), NM 1; read K00139:1:...31097 has FIVE mismatches (T at 6135304 BQ 32, the variant T at 6135305 BQ 22, T at 6135309, T at 6135312 BQ 22, G at 6135327 BQ 11) and NM 5 with MAPQ 40. So the variant-supporting reads are precisely the low-quality, error-prone reads at this site.\n\nStep 4: Context. The local reference is strongly T-rich: positions 6135298-6135303 and 6135306-6135311 read as T in ~99-100% of reads, i.e. the candidate C sits between two T homopolymers, a classic C-to-T misread-prone context. The T-noise spectrum confirms this error mode fires at the neighbouring C bases too: T appears at 6135304 in 3/69 tumor reads (4.3%), at 6135309 in 3/70 (4.3%), and at 6135312 in 1/68 - the same approximate frequency as the candidate site itself (3/67 = 4.5%). The signal is indistinguishable from the positions' baseline error rate.\n\nStep 5: Normal. 0/36 alt, but the same site shows 2/36 other-base (A) calls in the normal - independent evidence that this position produces low-level misreads in both samples.\n\nStep 6: Integration. Points for a real variant: 3 distinct fragment starts (not a duplicate stack), MAPQ mostly 60, normal negative. But at 3 alt reads those are weak positive evidence, and the artifact signatures are affirmative, not just absent: complete strand bias (3 fwd / 0 rev), alt BQ median Q11 vs Q42 ref, every alt read 6-20 bp from a read end, every alt read carrying co-occurring nearby mismatches, an error-prone T-homopolymer-flanked context, and the identical C-to-T error signature at adjacent C positions at ~4.3% frequency. Verdict: artifact (sequencing error cluster in a T-rich context), p_real ~ 0.15, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0072",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is only 3/67 reads (VAF 0.045), all on the forward strand (3 fwd / 0 rev, strand-bias Fisher p = 0.054)",
+      "alt base BQ median 11 (11/11/22) vs ref BQ median 42 (mean 36.8)",
+      "all 3 alt reads carry extra mismatches within 30 bp (NM 1-5; e.g. read K00139:1:1123 has 5 mismatches incl. T at 0-based 6135304 and 6135312)",
+      "neighbouring C positions show the same C-to-T error at 4.3% (T at 0-based 6135304 in 3/69; 6135309 in 3/70), matching the 3/67 at the candidate site",
+      "all 3 alt reads sit 6-20 bp from a read end in a T-homopolymer-flanked context (0 alt reads in normal, depth 36)"
+    ],
+    "justification": "Only 3 tumor reads support C>T out of 67 (VAF 4.5%), all forward-strand (0 reverse), with alt base qualities of 11/11/22 vs a ref median of 42 - sequencing-error-range BQ. Custom read inspection shows each alt read also carries co-occurring nearby mismatches within 30 bp (NM 1-5, one read with 5 mismatches incl. two other T misreads), and all sit 6-20 bp from a read end. The locus is flanked by T homopolymers, and identical C-to-T misreads appear at the adjacent C bases at 4.3% (3/69 and 3/70 reads), the same frequency as the candidate itself. The normal is negative (0/36) but also shows 2/36 other-base noise at this site. Artifact in an error-prone context, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 67,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0448,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "alt_strand_bias_fisher_p": 0.05427,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_max": 22.0,
+      "ref_baseq_mean": 36.828,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_max_end_distance_bp": 20,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "alt_reads_with_extra_nearby_mismatches": 3,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "neighbour_C_to_T_error_frac_0based_6135304": 0.043,
+      "neighbour_C_to_T_error_frac_0based_6135309": 0.043,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_other_base_count": 2,
+      "normal_vaf": 0.0
+    }
+  }
+}

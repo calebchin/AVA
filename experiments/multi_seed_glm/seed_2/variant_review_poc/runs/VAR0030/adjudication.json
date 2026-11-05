@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor verbatim, producing evidence.json for chr1:87671432 A>T. Tumor primary depth 157, ref 152, alt 5 (VAF 0.0318, low). Step 2: Read the per-alt-read table and noted three co-occurring anomalies. (a) Strand: all 5 alt reads are forward-strand and 0 are reverse, while ref reads split 60 fwd / 92 rev; Fisher strand-bias p = 0.01108. A true heterozygous/mosaic somatic SNV shows alt on both strands. (b) Base quality: alt BQ median 11, min 11, 3 of 5 reads below BQ20 (values 11,11,22,11,27), versus ref BQ mean 39.9 / median 42. Errors, not real alleles, carry such low quals. (c) Read position: every alt read sits within 30 bp of a read end (end distance 27,26,26,18,8; 1.0 fraction within 30 bp) — polymerase error rates rise 3-5x near read ends. Step 3: Copied the extractor and wrote a small custom script (extra_features.py, reads-only via bam_access open_tumor/open_normal) to compare NM on alt reads against ref reads. Alt reads carry NM = 5,4,2,1,4 (median 4, mean 3.2) while the 152 tumor ref reads have NM median 0 and mean 0.06 (150 of 152 with NM<=1); the same clean background holds in the normal (NM median 0). This is a large, specific excess of mismatch burden confined exactly to the reads carrying the putative alt base, i.e. low-complexity/contour misalignment or systemic miscall rather than a clean allele. Step 4: Weighed the features that initially look favorable: MAPQ is uniformly 60 with zero MQ0 reads, soft-clip burden is 0, no duplicates or secondary/supplementary reads, and 4 of 5 alt reads come from distinct fragment starts. Those argue against a mapping/duplicate-stack artifact, but they do not rescue alt reads that are simultaneously low-qual, one-strand-only, end-biased and mismatch-rich — the expected pattern for isolated sequencing errors (MQ 60 simply means each erroneous fragment still maps confidently to the right place). Step 5: Normal check. The matched normal shows 0/73 reads carrying the alt (VAF 0.0), which is compatible with somatic, but at 73x depth a genuine ~3% VAF variant would only be expected in ~2 reads, so this absence has little power and is not independently convincing either way. Conversely nothing in the normal contradicts the error hypothesis — sequencing errors are stochastic. Step 6: Integration. The task guidance warns that at very low alt-read counts (here n=5) absence of a stronger artifact signature is not positive evidence, and that the integrated picture must drive the call. Here four independent artifact hallmarks (total strand confinement with p=0.011, BQ 11 on 3 of 5 reads, 100% of alt reads within 30 bp of a read end, NM 3.2 mean vs 0.06 on ref reads) all point the same way, and the positive-alignment features (MAPQ 60, no soft-clips, distinct starts) are consistent with ordinary sequencing error. Decision: ARTIFACT. Given how concordant the negative evidence is I set confidence high; p_real = 0.10 reflects a small residual chance that a few of these molecules are genuine, since a true low-VAF clone can in principle be sampled strand-unluckily.",
+  "verdict_object": {
+    "variant_id": "VAR0030",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt strand 5 fwd / 0 rev (Fisher SB p=0.011) vs ref 60/92",
+      "alt base-quality median 11, 3 of 5 alt reads BQ<20; ref median 42",
+      "all 5 alt reads within 30 bp of a read end (end dist 8-27 bp)",
+      "alt-read NM median 4 / mean 3.2 vs tumor ref NM mean 0.06 (150/152 ref reads NM<=1)",
+      "tumor alt count only 5 of 157 reads (VAF 0.0318); normal 0/73"
+    ],
+    "justification": "Sequencing error, not a somatic SNV. All 5 tumor alt reads are forward-strand (0 reverse, Fisher p=0.011 vs ref 60/92), alt base quality is poor (median BQ 11 on 3 of 5 reads vs ref median 42), all 5 sit within 30 bp of a read end (end dist 8-27), and alt reads carry NM median 4 vs a pristine ref background of NM mean 0.06 (150/152 ref reads NM<=1). MAPQ 60 throughout with no soft-clips, duplicates, or shared starts rules out mapping/duplicate artifact but matches confidently-placed erroneous fragments. Normal 0/73 lacks power. Four concordant artifact hallmarks outweigh the weak positives; p_real 0.10 for strand-sampling chance.",
+    "key_features": {
+      "tumor_primary_depth": 157,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 152,
+      "tumor_vaf": 0.0318,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 60,
+      "tumor_ref_strand_rev": 92,
+      "strand_bias_fisher_p": 0.01108,
+      "tumor_alt_baseq_median": 11,
+      "tumor_alt_baseq_min": 11,
+      "tumor_alt_baseq_max": 27,
+      "tumor_alt_baseq_lt20_count": 3,
+      "tumor_ref_baseq_mean": 39.928,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_values": [27, 26, 26, 18, 8],
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 4,
+      "tumor_alt_nm_mean": 3.2,
+      "tumor_ref_nm_mean_custom": 0.06,
+      "tumor_ref_nm_median_custom": 0,
+      "tumor_ref_nm_le1_count_custom": 150,
+      "tumor_alt_softclip_mean": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_read_count": 5,
+      "normal_depth": 73,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_nm_mean_custom": 0.07
+    }
+  }
+}

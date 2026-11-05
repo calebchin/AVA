@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor verbatim; it produced evidence.json (tumor 45x, 37 ref / 8 alt, VAF 0.178; normal 48x, 0 alt). Step 2: Inspected the per-read alt table. No artifact signature: strand 4 fwd / 4 rev (Fisher SBp=0.41, no bias), all 8 alt reads MQ 60 (MQ0=0), median alt BQ 42 with 6/8 reads at Q42 and only 1 read at Q11, 0/8 within 5bp of a read end, 0 softclips, 0 duplicates, 0 secondary/supplementary, 7/8 distinct fragment starts (two reads share start 3410860 and are a forward/reverse mate pair from the same fragment, so 8 distinct (start,end,strand) fragment records). Step 3: Every alt read had NM=2 while the 37 tumor ref reads had NM=0 and normal ref reads NM<=1 (median 0). A uniform NM of exactly 2 on alt reads but 0 on ref reads called for explanation: an unmodeled second mismatch shared by all alt reads. Step 4: Wrote a modified extractor copy (VAR0176_extractor.py, run with -I against the shared venv) adding a +/-30bp alt-read mismatch-sharing scan plus ref-read NM/softclip/MQ/readlen background and fragment-level records. It shows all 8/8 alt reads carry a second T at 3410973, i.e. the true haplotype is CC->TT at 3410973-3410974, median adjacent BQ 39.5 (min 27): a somatic doublet that fully accounts for NM=2. Step 5: Wrote VAR0176_context_check.py to scan read-base composition for -10..+10bp in tumor and normal. Every flanking position 3410968-3410980 (context TTTT-C-C-TTACATG) is monomorphic in both samples; only 3410973 (C38/T8) and 3410974 (C37/T8) show alt in tumor, and the normal is 48C/0T at both positions, with no mismatch hotspot anywhere in the normal reads. Step 6: Weighed artifact hypotheses. Oxidative or FFPE C>T damage is strand-biased, end-biased, and single-base; here it is absent on that profile (4/4 strands, mid-read, high BQ). A misalignment artifact (the usual cause of clustered same-position mismatches, e.g. a repeat) contradicts the data: ref reads spanning the same region align perfectly (NM=0, MQ60), the variant block extends over two adjacent bases with the same 8/8 concordance on 7-8 independent fragments on both strands, and 8/8 co-occurrence is not compatible with independent base-call errors. The normal depth is 48 with zero alt reads (99%/97% binomial-type exclusion at either position), so it is not germline. Step 7: Conclusion: the C>T at chr4:3410974 is the 3' component of a real somatic CC>TT doublet, VAF 0.178 in the tumor, no artifact signature anywhere. Small residual uncertainty: the event is a doublet and, at 8 reads, one noisy read (BQ 11) exists; a truth panel that represents the locus as a single-base SNV is very likely to still call this base affected. Verdict: real. p_real 0.9, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0176",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 8/45 reads (VAF 0.178) on both strands 4fwd/4rev, Fisher strand-bias p=0.41",
+      "all 8 alt reads MQ 60 (MQ0=0) and 7/8 distinct fragment starts, 0 dup / 0 secondary / 0 supplementary / 0 softclipped",
+      "alt BQ median 42 (6/8 reads Q42, only 1/8 <20), 0/8 alt bases within 5bp of a read end",
+      "normal 0/48 alt reads (48C/0T) at the site and no alt anywhere in the +/-30bp normal window",
+      "all 8 alt reads carry a second T at 3410973 (som CC>TT doublet, adj BQ median 39.5) fully explaining uniform NM=2; 37 tumor ref reads have NM=0"
+    ],
+    "justification": "IGV-style view: tumor 45x with 8 T reads (17.8%), balanced on both strands (4/4, Fisher p=0.41), spanning 7-8 independent fragments, all MQ60, BQ 42 on 6/8, no end clustering, no duplicates, no soft-clips, and only 0.5x a read of any base other than C/T. The normal is 48x, 48C/0T. The single oddity, alt NM=2, resolves cleanly: my window scan shows every alt read also has T at 3410973 (CC>TT somatic doublet, adjacent BQ >=27), while all 37 tumor ref reads (NM=0) and all normal reads align perfectly, refuting misalignment. Damage-type C>T artifacts are strand- and end-biased; this is neither. Conclusion: real somatic doublet, candidate is its 3' base. Small residual doubt: only 8 supporting reads, one at BQ 11.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_ref": 37,
+      "tumor_alt": 8,
+      "tumor_vaf": 0.1778,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 0.40995,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 6,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_distinct_fragment_records": 8,
+      "tumor_alt_duplicate": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 0.0,
+      "adjacent_3410973_alt_reads_tumor": 8,
+      "adjacent_3410973_normal_reads": 0,
+      "adjacent_3410973_alt_baseq_median": 39.5,
+      "normal_depth": 48,
+      "normal_ref": 48,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_nm_max": 1.0,
+      "window_3410968_3410980_other_nonref_reads": 0
+    }
+  }
+}

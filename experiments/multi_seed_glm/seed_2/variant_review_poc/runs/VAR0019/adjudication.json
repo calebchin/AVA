@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor unchanged on chr22:23941275 G>T. Tumor: depth 45, ref 38 (G), alt 7 (T), other 0; VAF 0.1556. Normal: depth 32, alt 0. On its face that is somatic-like (normal-clean, discrete T calls). Step 2 (custom views, in run dir): But the alt reads are not clean. 3 of 7 alt reads have MAPQ exactly 0 while 0 of 38 ref reads do; the 4 remaining alt reads have MAPQ 27/33 vs ref median 60. Step 3: checked secondary mappings (XA tags) because BWA emits them for near-equal placements. Every one of the 7 tumor alt reads carries an XA alternate placement on chr22 at ~23999982-24000051 (~58 kb downstream) with NM=0, i.e. the read matches that OTHER interval perfectly, while its primary placement here has 1-2 mismatches. Ref reads in contrast: 27/38 also carry chr22 XA hits there but every one has NM>=1 (distribution 1,2,3,4,5). So alt-carrying reads uniquely prefer the other interval. Step 4: looked for a shared secondary mismatch to test the haplotype: 3 of the 4 well-mapped alt reads share an extra mismatch A at -12 bp (23941263) vs local consensus (BQ 42, 42, 11); ref/normal reads are uniformly G there (39/39 tumor MQ>=20; 34/34 normal). A co-occurring non-target mismatch on the alt molecule set is itself an artifact flag. Step 5: identified the other interval as a near-identical duplicated copy and read its own pileup at the homologous position chr22:24000079 (offset between read starts: 24000030-23941226 = 58804; 23941275+58804 = 24000079): reference base there is T - 135/135 tumor reads and 79 normal reads all T. The ALT allele I am adjudicating IS the duplicate copy's reference base. Step 6: integration. Everything the extractor flagged as suspicious (MQ0 in alt only, MAPQ degradation in alt only, alt-only secondary mismatch, 6/7 alt reads within 30 bp of a read end, 1 fwd/6 rev with Fisher p 0.39) has one coherent cause: reads from the T-bearing duplicate copy are mis-placed into this G locus as their primary or secondary placement and the site-level T counts (7 reads, 7 distinct fragment starts, BQ 37-42, no soft clips, no duplicates) are the signature of that bleed-through, not of a somatic substitution at 23941275. The tumor-only apparent VAF is also consistent with copy-B placement patterns differing between the two libraries rather than with tumor specificity. Weighing: the perfect-match alternate placements on 7/7 alt reads plus ref-T at the homologous duplicate position are decisive against a real G>T here. Verdict: artifact (mis-mapped reads from duplicated locus), p_real 0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0019",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "7/7 tumor alt reads have an XA alternate placement at chr22:~24000000 with NM=0 (perfect match there; primary placement here has 1-2 mismatches)",
+      "ref reads' XA hits at the same interval all have NM>=1 (27/38 reads, NM dist 1-5): only alt-carrying reads prefer the other copy",
+      "paralog copy B at chr22:24000079 is reference T: 135/135 tumor and 79 normal reads T there, so the ALT base IS the duplicate's ref base",
+      "MAPQ degradation is allele-specific: 3/7 alt reads MQ=0 and alt MQ 27/33 vs ref median 60, 0/38 ref reads MQ=0",
+      "3/4 well-mapped alt reads share a second non-target mismatch (A at 23941263, BQ 42) while all ref/normal reads are G there"
+    ],
+    "justification": "Tumor shows 7 T reads (VAF 0.156), normal 0/32, which alone would look somatic. But read-level evidence is decisively artifactual: all 7 alt reads have a secondary placement (XA) ~58kb away with NM=0 perfect match, whereas 27/38 ref reads' alternate hits all have NM>=1; 3/7 alt reads are MQ0 and the rest MQ 27-33 vs ref median 60. The duplicated copy at chr22:24000079 has reference T (135/135 tumor reads, 79 normal). The candidate T is that copy's ref base bleeding into this G locus as mis-mapped reads, consistent with the 1fwd/6rev strand pattern (p=0.39) and 6/7 alt reads within 30bp of read ends. Not a somatic G>T.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_ref_count": 38,
+      "tumor_alt_count": 7,
+      "tumor_vaf_from_reads": 0.1556,
+      "normal_depth": 32,
+      "normal_alt_count": 0,
+      "tumor_alt_mapq0_count": 3,
+      "tumor_alt_mapq_median": 27,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_reads_XA_NM0_count": 7,
+      "tumor_ref_reads_XA_NM0_count": 0,
+      "tumor_ref_reads_with_XA_NM_ge1": 27,
+      "tumor_alt_reads_with_shared_second_mismatch_at_-12bp": 3,
+      "tumor_alt_strand_fwd_rev": "1/6",
+      "tumor_strand_bias_fisher_p": 0.39287,
+      "tumor_alt_frac_within_30bp_of_read_end": 0.857,
+      "tumor_alt_baseq_median": 37,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "paralog_site_chr22_24000079_tumor_T_fraction": 1.0,
+      "paralog_site_chr22_24000079_normal_T_fraction": 0.987,
+      "tumor_alt_supporting_reads_that_are_MQ27_or_less": 7
+    }
+  }
+}

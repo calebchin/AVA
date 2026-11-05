@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "Step 1 - Scale of the claim: tumor VAF is 4/92 = 0.0435. With only 4 alt reads, artifact prior is high, and per the brief, absence of artifact signatures would carry little weight. Here the alt reads DO carry artifact signatures, so I weigh them directly.\n\nStep 2 - Strand: alt = 4 forward / 0 reverse, while ref = 58/30. Fisher p = 0.2995, so strand bias alone is not significant (P(all 4 forward) ~ (58/88)^4 ~ 0.19 by chance). However, zero reverse-strand confirmation combined with other systematic patterns adds weight against the call.\n\nStep 3 - Position within reads: alt dist-to-end mean 20.75, median 27, min 2; 1/4 within 5bp and 4/4 within 30bp (SOP flag = 100% end-proximal). Real variants are spread across read positions; expecting roughly half of bases to fall in terminal 30bp at ~110bp read length, seeing 4/4 - including one at just 2bp from the end - is a systematic end signal. Critically, the only 'clean' alt read (BQ=32, MQ=60, NM=1) is the 2bp-from-end read; its support is discounted as an end-of-read error.\n\nStep 4 - Base quality: alt mean 24, median 21.5 vs ref mean 39.5; alt table shows BQ = 32/11/11/42, so 2 of 4 supporting calls are barely above noise (BQ<20: 2 reads). The only high-BQ call (42) sits on a read with NM=6 and MQ=40 - a globally poor read.\n\nStep 5 - Alignment quality: alt MQ mean 52.75 with reads at 40 and 51, while all 88 ref reads are MQ=60. Alt NM mean 3.75 with three reads at NM=1/3/5/6 (two reads NM>=5). Mismatch-rich alt reads with reduced MQ but clean, MQ60 ref coverage is the classic signature of misalignment to a homologous/paralogous region or error-prone fragments; misaligned reads systematically carry the wrong source-locus base, producing consistent-looking but false alt support.\n\nStep 6 - Fragment structure: soft-clip=0, dup=0, secondary/supplementary=0, 4 distinct start positions - so no duplicate stack. But 3 of 4 starts cluster within 3bp (37507899/900/902), all forward strand, all with the alt base exactly 27bp from the read end: most 'support' comes from one shared read-context neighborhood, not independent orthogonally-placed molecules. The three clustered reads have NM=3/5/6.\n\nStep 7 - Normal: 0/55 alt reads. For a true 4.35% VAF site, ~2.4 alt reads would be expected in the normal at depth 55, so observing 0 is null-information: it excludes germline/mosaic-in-normal but cannot rescue failed quality checks in the tumor.\n\nStep 8 - Integration: pro-real points are only Fisher p=0.30, no dup/soft-clip, all alt MQ>=40, 4 distinct starts, normal 0/55. Pro-artifact points: 4/0 strand support, 100% of alt bases end-proximal (min 2bp), 2/4 alt BQ=11, NM mean 3.75 with NM=5-6 and MQ 40-51 on alt reads vs uniform MQ60 refs, and the remaining three starts clustered on one strand/context. This is the coherent misalignment/end-error constellation, and the single best-quality read is itself end-flanked. Verdict: technical artifact. Residual uncertainty comes from n=4 and the one MQ60/BQ32 read, so p_real ~0.15, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0281",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt strands fwd/rev = 4/0 (zero reverse-strand alt reads)",
+   "4/4 alt bases within 30bp of a read end; min distance 2bp",
+   "2/4 alt base qualities BQ=11 (alt mean 24 vs ref 39.5)",
+   "alt NM mean 3.75 (max 6) with alt MQ 40-51 vs all 88 ref reads at MQ=60",
+   "3/4 alt fragment starts clustered within 3bp on one strand (37507899-37507902)"
+  ],
+  "justification": "Only 4 alt reads at VAF 0.0435. All 4 are forward-strand (0 reverse; Fisher p=0.2995) and 4/4 sit within 30bp of a read end - one just 2bp away, so the lone clean call (BQ32, MQ60, NM1) is end-flanked. Half the alt bases have BQ=11 (mean 24 vs ref 39.5); alt NM mean 3.75 with reads at NM=5-6 and MQ dropping to 40-51 while all 88 ref reads are MQ60 - the misalignment/end-error constellation. Three of four alt starts cluster within 3bp on the same strand, so support is one shared read context, not independent fragments. Normal 0/55 is expected for a true 4% VAF and is uninformative. Verdict: technical artifact.",
+  "key_features": {
+   "tumor_depth_primary": 92,
+   "tumor_alt_reads": 4,
+   "tumor_ref_reads": 88,
+   "tumor_VAF": 0.0435,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 58,
+   "ref_strand_rev": 30,
+   "strand_bias_fisher_p": 0.2995,
+   "alt_BQ_mean": 24,
+   "alt_BQ_median": 21.5,
+   "alt_BQ_min": 11,
+   "alt_BQ_below20_reads": 2,
+   "ref_BQ_mean": 39.5,
+   "alt_MQ_mean": 52.75,
+   "alt_MQ_min": 40,
+   "ref_MQ_min": 60,
+   "alt_MQ0_reads": 0,
+   "alt_end_dist_min_bp": 2,
+   "alt_end_dist_median_bp": 27,
+   "alt_within5bp_frac": 0.25,
+   "alt_within30bp_frac": 1.0,
+   "alt_NM_mean": 3.75,
+   "alt_NM_max": 6,
+   "alt_softclipped_reads": 0,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_supplementary_reads": 0,
+   "alt_distinct_start_positions": 4,
+   "normal_depth": 55,
+   "normal_alt_reads": 0,
+   "normal_VAF": 0
+  }
+ }
+}

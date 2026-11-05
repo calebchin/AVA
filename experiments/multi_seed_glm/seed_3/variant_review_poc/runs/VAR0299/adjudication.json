@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:44185002 T>A. Tumor: depth 51, ref 46, alt 5 (read-VAF 0.098), alt on both strands (+3/-2, Fisher strand p=1.0), alt BQ median 27 (min 11), alt MQ median 60 (min 33, no MQ0), no soft clips, 0 duplicates, 5/5 distinct fragment starts. Normal: depth 50, ref 49, alt 1 (VAF 0.02); that single alt read is itself flagged as a duplicate. Superficially this looks like a clean low-VAF somatic candidate. Step 2: Copied the extractor (VAR0299_extractor.py) and wrote a custom per-read dump to ask a question the report could not answer: WHERE in each read does the alt base fall, and how does that compare with the whole pileup? My dump prints, for every primary read at the locus, read length, distance to both read ends, strand, start, clip and mate flags. Step 3: The dump showed that ALL 5 tumor alt reads carry the A only 6-12 bp from a read end (min end-dist 12, 8, 6, 9, 10), while among the 46 ref reads only 8/38-loci comparable reads fall within 12 bp of an end (8 ref in end zone vs 38 in interior). A 2x2 Fisher test (alt/ref x end-zone/interior) gives p=0.00055: zero of 38 interior reads show A, and every alt read is an end-zone read. A real ~10% VAF heterozygous/mosaic variant would place its alt bases uniformly across read positions; the conditional concentration of ALL alt evidence in the ~25% end zone is incompatible with that. Step 4: The error mode is shared with the normal: the normal's single alt read (BQ 27, MQ 60, NM 1) has its A exactly 12 bp from the right read end, the same geometry as tumor alt read 1, and it is a PCR duplicate, so the normal's 'background' for this position is an end-of-read error, not germline signal. Tumor-vs-normal counts (5/51 vs 1/50) are not significantly different (Fisher p=0.20), consistent with one recurring position-specific edge error seen once in normal and five times in tumor. Step 5: Artifactual character of the alt support itself: the 2 reverse-strand alt reads carry NM 3 and 4 with BQ 11 / 22 and one MQ 33; only 3 '+' reads are clean (BQ 27/37/32, NM 1, MQ 60), and even those all sit 6-12 bp from their right ends. Mean alt BQ 25.8 is below ref median 37; mean alt NM 2.0 above ref typical. Step 6: Synthesis, IGV-style: 5 alt reads on both strands with decent Qs, but every single one is an end-clustered A, 2 of 5 are noisy misaligners, the pattern exists once in the matched normal, and the conditional association (0/38 interior) is what a reviewer would call a read-edge/context error, not a mosaic allele. Verdict: artifact, low residual probability of real given only 3 genuinely clean reads and the striking end-clustering.",
+  "verdict_object": {
+    "variant_id": "VAR0299",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5 tumor alt reads carry the A only 6-12 bp from a read end (min end-dist 12/8/6/9/10)",
+      "Fisher alt x end-zone 2x2 p=0.00055: 5/5 alt reads in end zone vs 0/38 ref reads with alt in interior (8/46 ref in end zone)",
+      "normal's only alt read shows the same 12 bp-from-end geometry and is a PCR duplicate (1/50, VAF 0.02)",
+      "2 of 5 tumor alt reads are degraded: NM 3 BQ 11 MQ 33 and NM 4 BQ 22",
+      "5/5 distinct alt fragment starts and both strands (3+/2-) are the only clean signs of realness"
+    ],
+    "justification": "Tumor shows 5/51 reads with A on both strands (+3/-2), MQ 60 median, 5 distinct fragment starts, no soft clip or end-proximal(<5bp) calls - superficially a clean ~10% VAF somatic candidate. But my per-read dump shows every alt base lies 6-12 bp from a read end, while only 8 of 46 ref reads fall in that end zone and none of 38 interior reads are alt (Fisher p=0.00055). A real mosaic allele would place alt bases position-uniformly; this is read-edge error. The normal's single, duplicate-flagged alt read has the identical 12bp-from-end position, marking this T>A as a recurring context error rather than germline or tumor signal. Two reverse-strand alt reads add NM 3-4, BQ 11/22 and one MQ 33. Counts tumor-vs-normal (5/51 vs 1/50, p=0.20) do not separate. Verdict: read-end artifact.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt": 5,
+      "tumor_ref": 46,
+      "tumor_vaf_from_reads": 0.098,
+      "normal_depth": 50,
+      "normal_alt": 1,
+      "normal_vaf_from_reads": 0.02,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 2,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 33.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_min_end_dist_list": [12, 8, 6, 9, 10],
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_12bp_of_end": 5,
+      "tumor_ref_reads_within_12bp_of_end": 8,
+      "tumor_alt_reads_in_read_interior": 0,
+      "fisher_p_alt_by_endzone": 0.000548,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclipped": 0,
+      "normal_alt_read_end_dist": 12,
+      "normal_alt_read_is_duplicate": 1,
+      "fisher_p_tumor_vs_normal_alt_counts": 0.2047
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor verbatim to produce the base evidence record (tumor depth=47, ref=44, alt=3, read-VAF=0.0638; normal depth=34, ref=33, alt=0). STEP 2 - Copied the extractor to my working dir as VAR0021_extractor.py and extended it (features added: (a) consensus sequence of a +/-20bp window built only from ref-supporting reads in each sample; (b) per-read mismatch profiles vs that consensus for every read at the site, with each mismatch's offset from the candidate position and its own base quality; (c) 5'/3' read-side geometry of the variant base (dist_to_5p_read / dist_to_3p_read) and query positions; (d) detail on every non-ref, non-alt read). Changes are confined to my copy; the shared script was not modified. Reran my copy into evidence.json, so evidence.json = base extractor output + extra_context. STEP 3 - Weighed the base record. Favoring real: alt MAPQ all 60 (0 reads <20), no duplicates/secondary/supplementary, 3 distinct fragment starts out of 3 alt reads, no soft-clipping, and the alt allele is absent from the matched normal (0/34). Favoring artifact: (i) complete one-strand support - alt 3 forward / 0 reverse vs ref 18F/26R, Fisher p=0.082 (not significant only because n_alt=3; the pattern is total strand bias); (ii) poor alt base quality - 2 of 3 alt bases at BQ=11 (median 11) vs ref median BQ 42; (iii) all 3 alt bases sit near a read end - 8, 8 and 11 bp from the 3' end of their reads (0 within 5bp, 3/3 within the 30bp SOP window); (iv) elevated mismatch burden on alt reads, NM 2/2/3 (median 2, max 3) with no soft-clips to explain it. STEP 4 - The extended context features settled it. (v) All three alt reads carry an identical adjacent mismatch 1bp 5' of the candidate (reference A -> read T), so the read haplotype is a 2-bp transposition ATG->TAG; independent reads sharing an adjacent second mismatch is a systematic-error signature, not an independent allele. (vi) This adjacent mismatch is effectively unique to alt reads: tumor ref reads average 0.09 window mismatches (38/44 with zero; max 2), i.e. the alt reads' NM 2-3 is not a property of the locus's read quality. (vii) Two alt reads are short 53bp fragments starting 3bp apart (3563067, 3563070), the class of read-end proximal support that end-damage and motif-driven errors produce. STEP 5 - Normal integration: the single normal non-ref observation is a C (T>C, reverse strand) at the same position from a different fragment at BQ 42 and with 24 other window mismatches in that one read - an isolated low-quality/dirty read, not the alt; so there is no germline/shared signal, but with 34x normal depth a 6% tumor VAF SNV would also frequently be missed in the normal, meaning the normal's absence of the allele is only weak positive evidence. STEP 6 - Verdict. No single feature decides this, but four independent artifact signatures converge (total strand bias, alt BQ 11 on 2/3 reads, end clustering 8-11bp from the 3' end, shared adjacent mismatch), while the pro-real features (MAPQ 60, distinct fragments, no duplicates, absent in normal) are all features that artifact reads still commonly pass. A true somatic SNV would not show a strand-locked, end-locked, low-BQ allele that is always accompanied by the same second mismatch. Calling ARTIFACT, with residual uncertainty because only 3 alt reads exist and none of the error classes is individually conclusive.",
+  "verdict_object": {
+    "variant_id": "VAR0021",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt reads 3 forward / 0 reverse vs ref 18F/26R (Fisher strand-bias p=0.082, n_alt=3)",
+      "2 of 3 alt bases at BQ=11 (median 11) vs ref median BQ 42",
+      "all 3 alt bases 8/8/11 bp from the 3' read end (3/3 within 30bp)",
+      "all 3 alt reads share an adjacent mismatch at -1bp (A>T); tumor ref reads average 0.09 window mismatches (38/44 zero)",
+      "alt reads NM 2/2/3 with normal showing 0/34 supporting reads"
+    ],
+    "justification": "Classic systematic-error profile. The 3 alt reads are all forward-strand (3F/0R vs ref 18F/26R, Fisher p=0.082), all sit 8/8/11 bp from their 3' read end, and 2/3 carry BQ=11 (ref median 42). My extended extractor shows all 3 share an adjacent -1bp A>T mismatch (ATG->TAG), a 2-bp transposition repeated across independent reads - a known motif/alignment-error signature; ref reads average 0.09 window mismatches, so the alt NM 2-3 is not locus noise. MAPQ 60, 3 distinct fragment starts, no dups, and 0/34 alt in normal do not rescue it, since artifacts routinely pass those. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 44,
+      "tumor_read_vaf": 0.0638,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 18,
+      "ref_strand_rev": 26,
+      "strand_bias_fisher_p": 0.08202,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_3p_bp": [8, 8, 11],
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_values": [2, 2, 3],
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "adjacent_minus1bp_A_to_T_mismatch_shared_by_alt_reads": 3,
+      "tumor_ref_read_window_mismatch_mean": 0.091,
+      "tumor_ref_reads_zero_window_mismatches": 41,
+      "normal_depth": 34,
+      "normal_alt_count": 0,
+      "normal_other_base_count": 1,
+      "normal_other_base_identity": "C",
+      "normal_other_base_bq": 42
+    }
+  }
+}

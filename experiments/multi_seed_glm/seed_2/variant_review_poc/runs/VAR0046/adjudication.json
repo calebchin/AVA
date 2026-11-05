@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Blind read-level review of chr7:42794970 T>C, tumor vs matched normal.\n\nSTEP 1 - Ran the shared extractor unmodified (copy saved as VAR0046_extractor.py) to produce evidence.json. Tumor: depth 92, ref 82, alt 10, VAF 10.9%. Normal: depth 78, alt 0, VAF 0%.\n\nSTEP 2 - Strand support. Alt reads split 5 forward / 5 reverse (Fisher strand-bias p = 0.736), i.e. no strand bias at all; ref reads are 33/49. A common artifact class (e.g. polymerase/sequencing single-end error, oxidative damage) is excluded by balanced two-strand support.\n\nSTEP 3 - Base and mapping quality. Alt base qualities are median 42, min 32, with 0 alt bases below Q20 (mean 40.5, actually higher than the ref mean of 38.8, whose min is 11). All alt reads map at MQ 60 exactly like all ref reads; MQ0 = 0, no alt read below MQ20. This is not a low-quality- or misalignment-driven artifact.\n\nSTEP 4 - Position within reads. No alt base within 5bp of a read end (0/10); median distance from nearest end is 32bp, mean 31.9, min 6 (one read at 6bp, BQ 32). 4/10 falls within 30bp of an end, which on ~110-150bp reads is unremarkable and spread across both ends by inspection of the per-read table (end_dist values 22,48,52,48,6,31,35,33,26,18). No end-clustering signature.\n\nSTEP 5 - Alignment cleanliness. Alt soft-clip burden is 0 on all 10 reads; 0 duplicates, 0 secondary/supplementary, 10/10 proper pairs. NM: 8/10 alt reads have NM=1 (the variant itself is the only mismatch), 2/10 have NM=2 (one extra mismatch). To judge whether NM>=1 marks a bad-locus artifact I derived (custom scan) the NM histograms of ALL reads: tumor ref reads are 84/82 with NM=0 (only 2 ref reads with NM>0) and normal ref reads show 8/78 with NM=1 - a ~10% per-read background mismatch rate. The two extra mismatches among alt reads sit well inside that background, so there is no evidence of a locally misaligning repetitive region.\n\nSTEP 6 - Fragment diversity. All 10 alt reads carry 10 distinct fragment start positions (frac 1.0), starting at 42794880 and running every few bases up to 42794951 - a 71bp spread. This rules out a duplicate/PCR-stack or single-molecule artifact inflating the count: 10 independent DNA molecules support the allele.\n\nSTEP 7 - Normal comparison. The matched normal has 78 primary reads at the site, 0 supporting C (VAF 0), with good depth and clean ref qualities (median BQ 42). With 0/78 normal alt reads, a germline/shared origin is effectively excluded (a true heterozygote would show ~39 reads; even a 5% trace would show ~4). The custom span scan confirms no normal read carries C at the position.\n\nSTEP 8 - Integrate. Every artifact axis is clean (strand balance, BQ, MQ, end position, soft-clip, duplicates, fragment diversity, alignment NM profile) and the allele is absent from the normal at depth 78. VAF 10.9% (10/92) is a plausible low-clonality somatic level. Caveat: at 10 alt reads, absence of artifact signatures is not strongly positive on its own, but here the decisive weight is the conjunction of independent-molecule support from both strands, high BQ/MQ, and 0/78 in the normal. I estimate p_real around 0.95, high confidence.\n\nVerdict: REAL somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0046",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/78 reads (VAF 0.0) at depth 78",
+      "alt strand split 5 fwd / 5 rev, Fisher SB p=0.736",
+      "alt BQ median 42 (min 32), 0 bases below Q20",
+      "all 10 alt reads MQ 60, MQ0=0, softclip=0, dup=0",
+      "10/10 alt reads from distinct fragment starts spread over 71bp"
+    ],
+    "justification": "IGV-style review of chr7:42794970 T>C: tumor alt=10/92 (VAF 10.9%), both strands 5/5 (SB p=0.736), median BQ 42 (min 32, none <Q20), all alt reads MQ60 - no MQ0, soft-clip, duplicate, or secondary/supplementary. No alt base within 5bp of read end (median end-dist 32bp); fragment starts span 71bp, ruling out a duplicate stack. NM: 8/10 alt reads carry only the variant; 2 with NM=2 match the ~10% background mismatch rate in normal ref reads (8/78) - no local misalignment. Normal is 0/78 alt reads, excluding germline. All artifact axes clean; a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1087,
+      "normal_depth": 78,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "5/5",
+      "strand_bias_fisher_p": 0.73561,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_med_end_dist": 32.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_reads_nm1_only": 8,
+      "alt_reads_nm2": 2,
+      "normal_bg_mismatch_rate_per_read": 0.1026
+    }
+  }
+}

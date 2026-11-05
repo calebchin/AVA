@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Candidate: chr7:104907465 G>A (GRCh38). Evidence was extracted from the tumor/normal BAMs with the shared extractor; the deep chr7 offset streamed over HTTPS failed mid-read with transient BGZF errors on the first attempts, so I ran a modified copy (VAR0242_extractor.py) in my own directory that wraps open+pileup in retry/backoff (10 attempts, exponential delay) and persists tumor/normal results independently; feature definitions are unchanged. I also ran a custom context probe (var0242_context_probe.py) computing the full base-composition pileup and read NM mean over chr7:104907465 +/-10bp in both samples.\n\nSTEP 1 - Tumor pileup. Primary depth 133; ref G 119; alt A 14; other base 0; 0 del/skip; read VAF 0.1053 (~10.5%). A 10.5% VAF in a bulk WGS tumor is consistent with a subclonal or low-purity clonal mutation, and far below the ~50% expected for germline heterozygous, which foreshadows the normal check.\n\nSTEP 2 - Strand balance. Alt reads: 7 forward / 7 reverse; ref strand 59/60; Fisher exact strand-bias p = 1.0. The alt is carried by both orientations in near-perfect proportion to the reference. This is the single hardest artifact class to defeat (strand-biased sequencing/map error, and the classic deamination/FFPE pattern), and the data show no trace of it.\n\nSTEP 3 - Base quality. Alt base qualities: mean 40.2, median 42, min 32; 0 of 14 alt bases below Q20 (tumor ref reads: median 42, min 11). No weak-calling bases among the alt carriers.\n\nSTEP 4 - Mapping quality. All 14 alt reads MAPQ 60 (min = median = max = 60, mean 60); 0 reads with MAPQ 0 or <20; all 14 are proper pairs. Reference and background reads also sit at 60, and tumor +-10bp depth is flat (~129-138 reads), so there is no localized depth spike or MAPQ collapse that would indicate a copy-number/event breakpoint or a paralog misalignment concentrated at the site.\n\nSTEP 5 - Per-read alignment health. NM: median 1.0, min 1.0, max 1.0 across all 14 alt reads - each alt read diverges from the reference at exactly this one base and nowhere else along its aligned length. Soft-clipped reads among alt: 0; secondary/supplementary alt support: 0; duplicate-flagged alt reads: 1 (of 14, and that read has a distinct fragment start, so it is not a stack).\n\nSTEP 6 - Read-position spread. Alt end-distance: mean 43.4, median 47, min 1, max 70; only 1/14 (7.1%) within 5bp of a read end, 4/14 (28.6%) within the 30bp SOP end window. Only one read touches the end (the single BQ 32 reverse-strand read at end_dist 1); the other 13 alt bases sit in well-centered read positions, so end-truncation/edge-error artifacts explain at most 1 read, not 14.\n\nSTEP 7 - Fragment-level support. 14 distinct fragment start positions among 14 alt reads (fraction 1.0). The alt is not a duplicate stack or a few molecules counted repeatedly; 14 independent DNA fragments support the allele.\n\nSTEP 8 - Normal check. Normal primary depth 80, ref 80, alt 0 (VAF 0.0); normal ref bases are high quality (median BQ 42, MAPQ 60 read across the board). The allele is absent in a 80x normal, effectively excluding a germline heterozygous variant and confirming a somatic-only signal in the tumor.\n\nSTEP 9 - Neighbor context (my derived feature). The +/-10bp pileup is clean: tumor depth is uniform (~130) across the whole window with the only alt base in the entire window at 104907465 itself (14 A reads; one stray G at 104907457 and one C in normal at 104907475 are single-read noise consistent with per-base error). This rules out a nearby variant cloud or alignment-shift event creating apparent alt support, and the local context ...TG|G|AA... contains no homopolymer or repeat sequence prone to systematic base errors.\n\nSTEP 10 - Integration. Every artifact signature is absent: no strand bias (7/7, p=1.0), no low qualities (min BQ 32, MQ 60 throughout), no end clustering beyond 1 read, no extra mismatches (NM exactly 1 on all alt reads), no soft clips, no duplicate collapse (14/14 distinct starts), no local depth/misalignment anomaly, and the allele is completely absent in the matched normal. The supporting count is modest (14 reads), so absence of artifact signatures is not itself proof; but here the positive evidence is not merely 'no red flags' - the strand balance, uniformly high quality, fully distinct fragment starts, exactly-one-mismatch alignment, and clean neighbor context collectively constitute affirmative support for genuine mutant molecules. An FFPE/damage C>T-type deamination artifact could in principle be strand-balanced, but it would not sustain 10.5% VAF with median BQ 42 across 14 independent fragments while the 80x matched normal carries zero such bases.\n\nVERDICT: real somatic SNV, p_real 0.90, high confidence. The residual 10% reflects the modest alt-read count inherent to a low-VAF call, not any observed defect.",
+  "verdict_object": {
+    "variant_id": "VAR0242",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal_alt=0 at normal_depth=80 (allele absent in matched normal)",
+      "tumor alt=14/119 ref, vaf_from_reads=0.1053",
+      "alt strand balance 7 fwd/7 rev, strand_bias_fisher_p=1.0",
+      "alt NM median=min=max=1 with 0 softclipped alt reads (only divergence is the variant base)",
+      "14/14 distinct alt fragment starts, all alt MAPQ=60, median alt BQ=42 (min 32)"
+    ],
+    "justification": "Tumor: 14 alt A reads of depth 133 (VAF 10.5%), split 7 forward/7 reverse (Fisher p=1.0) - no strand bias. Alt bases are high quality (median BQ 42, min 32; zero BQ<20) on MAPQ-60, proper-pair reads. All 14 alt reads carry NM exactly 1 (no mismatches beyond the variant) with zero soft clips, and come from 14 distinct fragment starts (1 dup-flagged but non-stacked), spread across read positions (median end-dist 47; 1/14 near an end, 4/14 within the 30bp SOP window). The matched normal shows 0/80 alt reads. The +-10bp pileup is uniform (~130x, flat) with no neighbor mismatch cloud or depth spike, excluding misalignment/breakpoint artifacts. No artifact signature survives; verdict real, high confidence.",
+    "key_features": {
+      "tumor_primary_depth": 133,
+      "tumor_ref_count": 119,
+      "tumor_alt_count": 14,
+      "tumor_vaf_from_reads": 0.1053,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 7,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_readend_dist_median": 47.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 14,
+      "alt_dup_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 14,
+      "normal_primary_depth": 80,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "context_window_local_depth_range_tumor": "129-138 over chr7:104907455-104907475"
+    }
+  }
+}

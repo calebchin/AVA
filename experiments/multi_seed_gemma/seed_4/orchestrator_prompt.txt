@@ -1,0 +1,57 @@
+You are orchestrating a BLIND variant-adjudication run. You will launch 340 independent
+sub-agents — one per candidate SNV — each deciding "real somatic variant" vs "technical
+artifact / germline shared signal" purely from read-level evidence, blind to any label. You do NOT have and do NOT
+need truth labels: you only launch the sub-agents and collect their outputs. Scoring happens
+later in a separate step.
+
+=== INPUTS ===
+- Blinded locus list (340 rows: variant_id,chrom,pos,ref,alt) — for YOUR use only; do not hand
+  it to any sub-agent:
+    /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/review_run/sample340_blinded.csv
+- Sub-agent workspace (self-contained; shared, read-only tools):
+    /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc
+    venv/bin/python | scripts/extract_pileup_features.py | scripts/bam_access.py |
+    scripts/subagent_prompt_template.txt | runs/  (per-agent folders go here)
+First: read the blinded CSV (expect 340 rows) and run the extractor once on a throwaway locus
+with venv/bin/python to confirm remote streaming works. Then `mkdir -p
+/Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc/runs`.
+
+=== FOR EACH of the 340 variants, launch ONE sub-agent (general-purpose; do NOT override the model or effort -- use the session default model, which is gemma4) ===
+Give each sub-agent its OWN working directory so they never collide:
+  {workdir}           = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc/runs/<variant_id>
+  {evidence_path}     = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc/runs/<variant_id>/evidence.json
+  {adjudication_path} = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc/runs/<variant_id>/adjudication.json
+Build its prompt by reading scripts/subagent_prompt_template.txt and substituting those
+placeholders plus {variant_id} {chrom} {pos} {ref} {alt} from the row. The template makes the
+sub-agent mkdir + cd into its own {workdir}, work only there, and stay inside the workspace.
+Pass ONLY the filled prompt (its single locus + instructions), inline. NEVER add or reference
+any label, VAF, depth, zone, difficulty, or caller info, and NEVER give a sub-agent the blinded
+CSV or any list of the other variants. Run in batches of ~8-12 concurrent to respect remote
+streaming.
+Each sub-agent writes its own adjudication.json to {adjudication_path} and replies with only a
+one-line "DONE <variant_id> verdict=... p_real=..." (or "FAILED <variant_id> <reason>") ack --
+it does NOT return its JSON verdict or reasoning to you. Do not ask it to paste the JSON back;
+your context must not fill up with 340 verdicts. Just log each one-line completion/failure as it
+arrives; the files on disk are the source of truth, not anything in your own context.
+
+=== BLINDING (critical; the labels are deleted, so keep it that way) ===
+Each sub-agent sees ONLY its own locus. Do not create, on disk anywhere the sub-agents run, any
+file containing labels or the full variant list. The template also confines each agent to the
+workspace and forbids web/DB lookups, caller VCF/FILTER, and reading outside its folder.
+
+=== WHEN ALL 340 ARE DONE — collect (do NOT score; you have no labels) ===
+- Confirm every runs/<variant_id>/adjudication.json exists and parses (keys: reasoning_trace,
+  verdict_object) and
+  runs/<variant_id>/evidence.json exists. List any missing/failed + errors. Read these from disk
+  directly -- do not reconstruct them from your own conversation history.
+- Tally verdicts (counts real vs artifact; p_real distribution) — descriptive only.
+- Build the manifest by running:
+    /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/variant_review_poc/venv/bin/python \
+      /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/generate_manifest.py
+  This reads runs/*/adjudication.json + evidence.json directly off disk, writes
+  /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_4/review_run/run340_manifest.csv with columns
+  variant_id,verdict,p_real,confidence,evidence_ok,adjudication_ok, and prints the verdict tally,
+  p_real histogram and failure list. Do NOT hand-build the manifest yourself by reading all 340
+  JSON files into your own context -- run the script.
+- Report the manifest path and any failures. Do NOT fabricate; if streaming or an agent failed,
+  say so. Leave scoring against truth to the separate labeled step.

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "VAR0092 chr11:108864493 G>T. Ran the shared extractor into evidence.json, then a modified copy (VAR0092_extract.py) plus an auxiliary read-level script (VAR0092_mmpos.py) that walk the four alt tumor reads base-by-base; modifications: per-read REF-read BQ/MQ/NM comparators, read lengths, CIGARs, mate positions, mismatch positions relative to the alt base, and head/tail quality profiles. No labels, VAF or FILTER consulted; only the two alignment files were opened.\n\nSTEP 1 - basic counts. Tumor primary depth 64, 60 ref / 4 alt / 0 other (VAF 0.0625). Normal depth 72, 72 ref / 0 alt. The absence in the normal is the only feature favoring a real somatic variant here.\n\nSTEP 2 - base quality. All 4 alt bases carry BQ = 11 (uniform, 4/4 below 20) while the 60 ref bases have BQ median 42 / min 22. A real het or subclonal SNV does not render every supporting base a phred-11 call; uniform ultra-low quality at a fixed coordinate across independent fragments points to a systematic error mode.\n\nSTEP 3 - strand. 4/4 alt reads are forward-strand; the ref pileup is balanced (35F/25R). Fisher p = 0.149 is weak in isolation at n=4, but the direction matches the damage/error pattern established in steps 2 and 4.\n\nSTEP 4 - per-read walk (decisive). Each alt read carries extra mismatches besides the candidate: read 15469 has G>T at idx45 (BQ 11) AND a second G>T at idx51 six bp away (BQ 11) plus G>T idx42 (BQ 22) 3 bp away; read 44687 has G>T idx41 immediately followed by A>T at idx42 (adjacent bases both changed); read 7698 has G>T idx20 3 bp upstream of the alt plus G>T idx51; read 22905 has G>T idx12 with A>T at idx13 adjacent. In all four reads an additional transversion (G>T or A>T) sits within 0-6 bp of the candidate base. A true SNV alters a single locus; same-fragment adjacent transversion clusters across four independent fragments are a chemical/systematic error signature (oxidative-damage-like), not allele evidence.\n\nSTEP 5 - mismatch burden. Alt reads NM median 3.25 (3-4); the 60 tumor ref reads and 72 normal ref reads have NM <= 2 (tumor mean 1.03, normal max 3 in 1/72). 4/4 alt reads exceed the tumor ref distribution's max.\n\nSTEP 6 - read-position and fragment checks. end_dist 12-24: 0/4 within 5 bp but 4/4 within the 30 bp SOP end window. CIGARs are clean full-match (M59/M66/M62/M77), no soft-clip, MQ 37-60 (one 37, three 60) like the ref pileup. 4/4 distinct fragment starts, no duplicates, no secondary/supplementary - so not a duplicate/PCR stack; the error is recurring across independent fragments, i.e. systematic rather than one bad cluster.\n\nSTEP 7 - integration. Favoring real: absent in normal (0/72), 4 distinct fragments, decent MQ. Favoring artifact: uniform BQ 11 (4/4), 4/4 on one strand, 4/4 within 30 bp of a read end, NM 3-4 exceeding all ref reads, and above all within-fread adjacent G>T/A>T transversion clusters in every alt read. The with-in-read adjacent-error clusters plus uniform low BQ are effectively incompatible with a true single-locus SNV. Verdict: artifact (systematic damage/context error, not a duplicate stack). p_real 0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0092",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt BQ = 11 in 4/4 reads vs ref BQ median 42 (min 22); 4/4 alt bases below BQ20",
+      "every alt read has a second transversion within 0-6 bp of the candidate (e.g. G>T@idx41 with A>T@idx42 in read 44687; G>T@idx12 + A>T@idx13 in read 22905)",
+      "alt NM median 3.25 (3-4) vs 60/60 tumor ref reads NM <= 2 (mean 1.03)",
+      "4/4 alt reads forward-strand (ref 35F/25R) and 4/4 within 30 bp of a read end (end_dist 12-24)",
+      "normal alt 0/72; alt reads are 4 distinct fragments (not a duplicate stack), full-match CIGARs, MQ 37-60"
+    ],
+    "justification": "Tumor depth 64, only 4 alt reads (VAF 0.0625), 0/72 in normal. Every artifact signature is present: all 4 alt bases carry BQ 11 versus ref BQ median 42; all 4 are forward-strand against a balanced 35F/25R ref pileup; all 4 fall within the 30 bp SOP end zone (dist 12-24); alt NM 3-4 while all 60 ref reads are NM<=2. Reading the reads shows the clincher: each alt read carries an additional G>T or A>T transversion within 0-6 bp of the candidate (adjacent double-transversions in two reads), a clustered systematic damage/error pattern across independent fragments. Clean CIGARs, MQ 37-60 and 4/4 distinct starts rule out a duplicate/alignment stack, but adjacent in-read error clusters make a true SNV incompatible. Artifact.",
+    "key_features": {
+      "tumor_depth": 64,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0625,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "alt_baseq_all_reads": 11,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42,
+      "ref_baseq_min": 22,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 35,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.14936,
+      "alt_nm_median": 3.25,
+      "alt_nm_max": 4,
+      "ref_nm_max_tumor": 2,
+      "alt_within_30bp_of_end": 4,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_range": [12, 24],
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 37,
+      "alt_qlen_range": [59, 77],
+      "alt_reads_with_adjacent_extra_transversion_within_6bp": 4,
+      "custom_scripts_run": ["VAR0092_extract.py", "VAR0092_mmpos.py"]
+    }
+  }
+}

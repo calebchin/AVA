@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged. TUMOR depth 76, ref 72, alt A = 4 (VAF 0.0526); NORMAL depth 57, ref 57, alt 0. First run of the normal sample failed on a transient network error; the retry completed cleanly with identical structure.\n\nSTEP 2 - Initial read of the extractor output. Red flags: all 4 alt reads are on the reverse strand (0 forward) while the ref pileup is balanced (35 fwd / 37 rev); the one-sided Fisher p of 0.11975 is not significant only because n_alt=4, but 0/4 vs 35/37 is maximal strand confinement. Alt base qualities are poor: median 16.5, min 11, 2 of 4 reads at BQ<20 (11, 11) versus ref median 42. All 4 alt reads fall within 30 bp of a read end (end-distances 10, 13, 16, 27), none within the strict 5 bp threshold. Favorable-looking features: mapping quality is fine (60, 60, 60, 40; no MQ0), 4/4 distinct fragment starts (not a duplicate stack), no soft clips, no dups/secondary/supplementary, and the alt is absent in the normal (0/57).\n\nSTEP 3 - Because the variant sits at only 4 supporting reads, I built a modified extractor copy (VAR0178_extractor.py; changes: ref-read NM/BQ/end-distance baselines, per-alt-read mismatch detail, and a +/-10 bp window count scan in both samples) to test whether the alt reads are otherwise clean molecules, which is the real discriminator for a true low-VAF SNV.\n\nSTEP 4 - Result: the ref baseline is essentially a pristine pileup - ref-read NM median 0.0, mean 0.181 over 72 reads. Every one of the 4 alt reads, in contrast, carries NM 2, 3, 4, 5 - i.e. 1-4 ADDITIONAL mismatches beyond the candidate itself. That is not what a genuine SNV looks like against a clean pileup.\n\nSTEP 5 - Mismatch-clustering probe (probe_flanks.py): the extra mismatches are concentrated in an ~8 bp window to the right of the candidate and sit ON THE SAME ALT READ MOLECULES. At chr3:18745247 (ref G) three A's come from the alt reads with ref_starts 18745216, 18745227, 18745233 (BQ 11/37/11); at chr3:18745250 (ref T) three A's from ref_starts 18745183, 18745216, 18745227 (BQ 11/11/42); at chr3:18745251 (ref G) three A's from ref_starts 18745183, 18745216, 18745227 (BQ 11/22/42). So at least 3 of the 4 alt molecules each bear 3-4 base substitutions spread over ~8 bp, all on reverse strands. Three independent fragments showing identical clustered multi-base substitutions in both an A-enrichment sense and strand confinement is the signature of local chemical damage (e.g. oxidative 8-oxoG-type transversion signature) or of fragments that only spuriously align here - not four coordinated somatic point mutations within 8 bp at identical VAF, whose normal absence at 57x would additionally require four separate somatic events.\n\nSTEP 6 - The window scan also shows one-off singleton mismatches at :234, :235, :236 (forward read, BQ 11), :241 in the tumor; the normal scan shows zero non-reference bases at all 21 scanned positions (depth ~55-57 each), so the local noise floor is tumor-specific damage, not alignment noise.\n\nSTEP 7 - Weighing everything: candidate VAF is only 5.3% (4/76). The alt evidence has every classic artifact signature at once: perfect strand confinement (4/4 reverse with ref 35/37), degraded base quality on half the reads (median BQ 16.5 vs ref 42), all 4 reads near read ends (10-27 bp, vs ref-read end-distance median 23.5 but on much longer effective span at the pileup - the alt molecules all carry the base in the terminal region), and above all multi-mismatch reads (NM 2-5 with clustered G>A / T>A partners at :247/:250/:251) against a pileup whose 72 ref reads have median NM 0. The clean-looking features (MQ 60, distinct starts, no soft clips, absent in normal) do not rescue a molecule set where every supporting read is itself an outlier; per the task note, absence of one artifact type is not positive evidence. The normal cannot refute it (4 reads is below reliable detection at 57x anyway, and 0/57 is compatible with both). Verdict: artifact; chance it is nevertheless a true somatic SNV that happens to sit on damaged molecules is small - p_real 0.06, confidence medium (low alt count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0178",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand(f/r) 0/4 for alt vs 35/37 for ref (all alt support on one strand)",
+      "alt NM 2-5 (median 3.5) vs ref-read NM median 0.0 (mean 0.18) in the same pileup",
+      "3 alt molecules (ref_starts 18745183/18745216/18745227) also carry G>A chr3:18745247, T>A :18745250, G>A :18745251 - clustered 3-4 mismatches per read",
+      "alt BQ median 16.5, 2/4 reads at BQ 11 vs ref median 42",
+      "alt VAF 0.0526 (4/76) with 4/4 alt reads within 30 bp of read end (10-27 bp)"
+    ],
+    "justification": "Candidate is 4/76 (VAF 0.0526); normal 0/57. Alt support fails an IGV-style scrub: all 4 alt reads are reverse-strand (0/4) against a balanced 35/37 ref pileup; alt BQs 11/11/42/22 (median 16.5 vs ref 42); every alt read lies 10-27 bp from a read end; alt reads carry NM 2-5 versus ref-read NM median 0.0 in this pristine pileup. The flanking probe shows the same alt molecules also bear the neighboring mismatches (G>A at :18745247 and :18745251, T>A at :18745250, ref_starts 18745183/18745216/18745227): 3-4 clustered substitutions within ~8 bp per read - local damage/misalignment, not a point mutation. Clean features (MQ 60, 4 distinct starts, no soft clips, normal absence) do not outweigh every alt read being an outlier. Artifact.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 57,
+      "normal_alt_reads": 0,
+      "alt_strand_f_over_r": "0/4",
+      "ref_strand_f_over_r": "35/37",
+      "strand_bias_fisher_p": 0.11975,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_readend_dist_bp_each": [10, 13, 16, 27],
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 3.5,
+      "alt_nm_each": [2, 3, 4, 5],
+      "ref_read_nm_median": 0.0,
+      "ref_read_nm_mean": 0.181,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "flank_18745247_G_to_A_reads_among_alt_reads": 3,
+      "flank_18745250_T_to_A_reads_among_alt_reads": 3,
+      "flank_18745251_G_to_A_reads_among_alt_reads": 3,
+      "normal_nonref_bases_in_10bp_window": 0
+    }
+  }
+}

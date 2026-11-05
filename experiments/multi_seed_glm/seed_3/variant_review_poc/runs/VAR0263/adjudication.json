@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor unmodified. Tumor chr14:90695175 T>G: depth 49, ref 44, alt 5, read-derived VAF 0.102, zero other-base or del/skip reads. Normal: depth 25, ref 25, alt 0. STEP 2: Alt-read composition. All 5 alt reads are REVERSE strand (0 fwd / 5 rev) while ref reads split 35 fwd / 9 rev, giving Fisher strand-bias p=0.00105. The reverse strand is only ~20% of the local pileup, so 5-for-5 reverse is a strong bias, not a plausible sampling accident. STEP 3: Position-in-read. All 5 alt reads carry the variant at qpos fraction 0.83-0.96 of the read, i.e. within the terminal ~25 bases of the sequenced molecule (end_dist 9/25/12/5/16, median 12; 1 read within 5bp). Contextualizing against ref reads (my modified companion script, fetch+get_aligned_pairs): ref end_dist median 26, only 48% of ref reads within 25bp of an end. So 100% vs 48% - clear end clustering. STEP 4: Fragment-start clustering, the strongest single finding: all 5 alt reads start at 90695049-90695067, and the earliest-aligned ref read starts at 90695072 (ref start span 90695072-90695171). Every alt-supporting read is in the sliver of coverage left of ALL 44 ref reads, and every read covering this locus from that upstream start window (5 reads) carries G. This is not a random 10% sample of the fragment distribution; the alt allele is confined to reads that reach this base only in their terminal cycles. If the variant were real at ~10% VAF, alt-carrying fragments would be spread across the ~123bp ref start span like the ref reads. STEP 5: Local sequence context derived purely from the tumor pileup in a +/-15bp window: TATACATATAAAATAA|T|GTATATTTTATATAC - an AT-rich low-complexity repeat track flanked by TATAA and AAAA motifs, and there are sporadic isolated single-read mismatches within 3bp of the variant (1 read with T at offset -3, 1 at +3 amid ~52 reads), the kind of background noise low-complexity AT sequence produces, plus terminal-cycle systematic errors that are strand-restricted. STEP 6: Counterevidence for a real variant: uniformly high alt BQ = 42 (all 5), 5 distinct fragment starts among 5 alt reads (no duplicate stack), no soft-clips, no secondary/supplementary, low NM (median 1, max 2 - the variant base alone roughly explains it), alt MQ median 39 with only one read at 18 while ref MQs here also spread to 1/3/15/21/25, and the alt is absent from the normal (0/25). But these are largely ABSENCES of artifact signatures, and at n=5 alt reads the template's guidance applies: absence of visible artifact signatures is not positive evidence. One alt read at MQ 18 in a region whose ref reads also include MQ 1-25 keeps some residual misalignment concern. STEP 7: The normal (0/25) rules out nothing for a somatic-vs-tumor-artifact comparison: with tumor VAF 10% even a real variant would show 0/25 about 7% of the time, and a tumor-only read-level artifact is 0/25 exactly. What matters is the systematic structure inside the tumor: 0/5 strand balance (p=0.001), 5/5 within 25bp of a read end, and 5/5 start positions all upstream of every ref-start - three correlated, mechanistically coherent signatures of a one-strand, terminal-cycle artifact in AT-rich low-complexity sequence. VERDICT: artifact; the small chance remains that all three coincidences arose by chance on 5 reads, and a real 10% VAF subclonal variant plus an unlucky strand/position draw cannot be fully excluded, so p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0263",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias 0/5 alt reads forward vs ref 35F/9R, Fisher p=0.00105",
+      "end clustering: 5/5 alt reads within 25bp of read end (median 12bp, one <=5bp) vs 48% of ref reads",
+      "fragment-start confinement: all 5 alt starts 90695049-90695067, upstream of every ref start (ref span starts 90695072)",
+      "normal alt count 0/25 reads (depth 25), consistent with either a somatic event or a tumor-only artifact at 10% VAF",
+      "context is AT-rich low-complexity (TATAA/AAAA motifs) with sporadic 1-read mismatches at offsets -3 and +3 in the tumor"
+    ],
+    "justification": "Tumor depth 49, 5 alt reads, VAF 10.2%. All 5 alt reads are on the reverse strand (ref reads 35F/9R, Fisher p=0.00105) and all carry the variant 5-25bp from the read end (qpos 0.83-0.96; ref-read end_dist median 26, only 48% of ref reads within 25bp). Most telling, all 5 alt fragments start at 90695049-90695067, upstream of every one of the 44 ref-read starts (span from 90695072): the allele exists only in the terminal-coverage slice of the pileup. Alt BQ is uniformly 42, 5 distinct starts, no soft-clips, NM median 1, and normal is 0/25 - but at 5 alt reads these absences are weak positives. The local context derived from the pileup is AT-rich low-complexity (TATAA/AAAA) with sporadic single-read mismatches at -3/+3. One-strand, end-restricted, start-restricted support in a repeat track is the signature of a terminal-cycle/misalignment artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_vaf_from_reads": 0.102,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 5,
+      "ref_strand_fwd": 35,
+      "ref_strand_rev": 9,
+      "strand_bias_fisher_p": 0.00105,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 42,
+      "alt_mapq_median": 39,
+      "alt_mapq_min": 18,
+      "alt_mapq_lt20": 1,
+      "alt_readend_dist_median": 12,
+      "alt_frac_within_25bp_of_end": 1.0,
+      "ref_readend_dist_median": 26,
+      "ref_frac_within_25bp_of_end": 0.477,
+      "alt_qpos_frac_max": 0.96,
+      "alt_qpos_frac_min": 0.83,
+      "alt_start_span": [90695049, 90695067],
+      "ref_start_span": [90695072, 90695171],
+      "alt_distinct_fragment_starts": 5,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "window_minority_cols_within_30bp": "{\"0\": {\"G\": 5}}",
+      "derived_local_seq_context": "TATACATATAAAATAA[T>G]GTATATTTTATATAC"
+    }
+  }
+}

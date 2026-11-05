@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "I ran the shared extractor and inspected its full JSON, then wrote and ran two probe scripts on a copy-based workflow (probe.py, probe2.py; bam_access imported read-only from the shared scripts dir after my copied helper failed on relative path resolution).\n\n1. Extractor summary: tumor depth 76, alt A=4/76 (VAF 0.053), ref 72, no other bases. All 4 alt reads are on the REVERSE strand (0/4 forward) while the background is balanced (35F/37R ref). Fisher strand-bias p=0.12 (weak alone because n=4). Alt BQ median 16.5 with 2/4 reads at BQ=11 (ref median 42). Alt MQ median 60 (min 40), no MQ0. Variant sits 10-27bp from a read end: 0/4 within 5bp of the very end but 4/4 within 30bp. NM 2-5, median 3.5, no soft-clipping, 0 duplicates, 4 distinct fragment starts. Normal at depth 57 shows 0 alt reads.\n\n2. Key follow-up (probe.py): I pulled each alt read's full alignment and scanned +/-10bp for additional mismatches. Every one of the 4 alt reads carries 2-4 EXTRA mismatches in that window beyond the candidate itself: 18745250 T>A and 18745251 G>A recur on 3 reads each, 18745247 G>A on 3 reads, 18745234 G>T on 1 read. The same small read set diverges from reference at a cluster of positions.\n\n3. probe2.py checked the neighbors' pileups: 18745247/18745250/18745251 each have exactly 3 A-supporting reads, all reverse strand, with zero forward-strand support, and all absent in the normal (0/55-57). Across all four positions combined there are 0 forward-strand alt calls against roughly 35 forward reads each (~15+ independent forward observations per site).\n\nInterpretation. A genuine 5%-VAF somatic SNV would distribute over both strands (background here is 35F/37R); seeing 0 A-carrying forward reads at this and three flanking positions is itself far below chance once the cluster is considered jointly. Two of the four alt calls sit at BQ=11, so those reads alone cannot support anything. All four alt calls fall within 30bp of read ends. Most decisive: the candidate is not an isolated substitution but one element of a strand-restricted, multi-position mismatch cluster carried by the same 4 reads -- the signature of localized misalignment/sequence divergence or a strand-specific error cluster, not a clean single-nucleotide event. A real haplotype carrying 4 co-occurring SNVs within 7bp should reveal itself on the forward strand too; it never does. The positive features (4 distinct fragments, MQ60, no soft-clip, absent in normal) are consistent but non-specific, and the template warns not to over-read the absence of classic artifact signatures at n=4 alt reads. Verdict: artifact. p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0178",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/76 (VAF 0.053), all 4 on reverse strand, 0 forward support vs 35F/37R ref background",
+      "every alt read carries 2-4 extra mismatches within 10bp (18745250 T>A and 18745251 G>A on 3 reads; 18745247 G>A on 3 reads)",
+      "flanking positions 18745247/18745250/18745251 each show only the same 3 reverse-strand reads, 0 normal support (n=55-57)",
+      "2/4 alt bases at BQ=11 (alt BQ median 16.5 vs ref median 42); 4/4 alt hits within 30bp of read end",
+      "normal: 0/57 alt; alt reads MQ median 60, 4 distinct fragment starts, 0 soft-clipped"
+    ],
+    "justification": "The candidate is not an isolated base change: the same 4 reverse-strand tumor reads that support C>A at 18745244 also diverge from the reference at 2-4 neighboring positions (18745234 G>T, 18745247 G>A, 18745250 T>A, 18745251 G>A), a strand-restricted mismatch cluster. All alt support is minus-strand (0/4 forward against a 35F/37R background), 2 of 4 alt bases have BQ=11 (ref median 42), and all hits fall within 30bp of a read end. Forward-strand coverage at each of the four positions shows zero A calls, effectively ruling out a real co-occurring haplotype. Normal is clean (0/57), but the multi-position, single-strand, low-BQ pattern marks this as misalignment/strand-specific error. Artifact; residual doubt because two alt bases are BQ 42/22 with MQ 60 and 4 distinct fragments.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0526,
+      "alt_strand_fwd_rev": "0/4",
+      "fisher_strand_p": 0.11975,
+      "alt_bq_median": 16.5,
+      "alt_bq_lt20": 2,
+      "ref_bq_median": 42.0,
+      "alt_mq_median": 60.0,
+      "alt_mq_min": 40.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 3.5,
+      "alt_softclipped": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "normal_depth": 57,
+      "normal_alt": 0,
+      "extra_mismatches_within_10bp_per_alt_read": [2, 3, 4, 1],
+      "neighbor_pos_alt_tumor": {"18745247 G>A": 3, "18745250 T>A": 3, "18745251 G>A": 3, "18745234 G>T": 1},
+      "neighbor_pos_alt_tumor_fwd": 0,
+      "neighbor_pos_alt_normal": 0
+    }
+  }
+}

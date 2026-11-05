@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr11:132405477 A>T. TUMOR: 50 reads, 44 REF(A) / 6 ALT(T), read-VAF 0.12, no other bases, no deletions. NORMAL: 84 reads, 83 REF / 0 ALT, read-VAF 0.000. The alt allele is completely absent from an 84x normal, which excludes germline/shared origin at any normal VAF above ~4% (95% upper bound ~ 3.6/84). Evidence.json saved.\n\nStep 2 - Copied the extractor to VAR0024_extractor.py and extended it (my changes: fixed pysam get_aligned_pairs tuple order (query_pos, ref_pos, refbase); added ref-read NM/end_dist/softclip baselines; read-length stats; per-read other-mismatch signatures from MD tags; alt-read fragment/insert/mate info; and a +100/-100 bp window scan of per-position minor-allele fractions split by strand, in both samples).\n\nStep 3 - Per-alt-read detail (tumor): 5 of 6 alt reads are reverse-strand with BQ=42, MQ=60, NM=2, no soft-clipping, and fragment starts 132405340/352/388/445/450 with insert sizes 323-549 bp (all distinct fragments, 0 duplicates, 0 secondary/supplementary). Alt base never within 5 bp of a read end (end_dist min 7, median 24; read lengths 53-151, median 117.5, so distance 7-31 bp is not end-clustering).\n\nStep 4 - Mismatch-signature check: every tumor read at this locus carries one shared mismatch G>T at chr11:132405401 (MD tags e.g. '60G75A7'), consistent with a reference/haplotype discrepancy (normal shows 29/73 T across both strands = germline het; tumor 100% T = apparent LOH). Because ref reads all carry this same mismatch (ref NM median 1, max 1), the alt reads' NM=2 represents exactly one extra mismatch: the candidate itself. Alt reads are NOT burdened by extra errors relative to the ref baseline. Only the single forward-strand alt read is noisy: BQ=11, NM=3, 4 bp soft-clip, plus two additional low-quality (BQ=11) mismatches at 23 bp downstream and 4 bp upstream - I treat that read as unusable, leaving 5 clean supports.\n\nStep 5 - Regional-error check: scanning tumor +100/-100 bp, chr11:132405477 is the ONLY position with a minor-allele fraction >3% (0.12). There is no neighboring error patch that could produce this signal, and the tumor normal-depth is adequate (MQ=60 everywhere, MQ0=0).\n\nStep 6 - Strand assessment: alt strand split 1 forward / 5 reverse vs ref 21/23 (Fisher p=0.21, non-significant). However the lone forward alt read is the junk read from Step 4, so all usable alt support is on the reverse strand while ~44% of locus reads are forward. This is the strongest argument against, but with n=5 usable reads and p=0.21 it lacks significance, the 5 clean supports come from 5 different lanes/tiles with different read lengths (144/148/98/70/107) and different positions within reads (qpos 26-136), so a single-family, flowcell-specific, or end-effect artifact mechanism is not supported.\n\nStep 7 - Verdict: the profile matches a low-VAF somatic SNV - clean high-BQ MQ60 alt reads on distinct fragments with no excess misalignment, alt absent in the matched normal, no regional error cluster, only a weak, non-significant strand skew. Chose real; uncertainty from the all-reverse usable support and the small alt count is expressed via p_real=0.75 and confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0024",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal_alt=0 of normal_depth=84 (normal read-VAF 0.000) vs tumor 6/50 (VAF 0.12)",
+      "5/6 clean alt reads: BQ=42, MQ=60, 0 duplicates, 6 distinct fragment starts (132405340/352/388/445/450)",
+      "alt read NM excess over ref baseline exactly 1: ref NM med 1 (shared G>T ref-haplotype mismatch at 132405401) vs alt NM med 2, so no extra misalignment burden on alt reads",
+      "no alt base within 5 bp of a read end (min end_dist 7, median 24) and chr11:132405477 is the only >3% minor-allele position within +/-100 bp of the tumor window",
+      "strand skew alt 1 fwd/5 rev vs ref 21/23, Fisher p=0.21 non-significant; the only forward alt read is junk (BQ=11, NM=3, softclip=4)"
+    ],
+    "justification": "Tumor depth 50 with 6 alt reads (VAF 0.12), normal depth 84 with 0 alt reads - the allele is tumor-specific, excluding germline. The 5 usable alt reads are all BQ=42/MQ=60 on 6 distinct fragment starts with insert sizes 323-549 bp, no duplicates, none within 5 bp of a read end. Their NM=2 decomposes as one shared reference-haplotype mismatch (G>T at 132405401, carried by every tumor read, ref NM med 1) plus the candidate itself, so there is no excess mismatch or soft-clip burden versus ref reads. A +/-100 bp scan shows no regional error patch; this site is the only elevated-minor position. The main negatives are the nonsignificant strand skew (1F/5R, p=0.21) and a junk forward read (BQ=11, NM=3): all clean support is reverse-strand. That residual doubt, plus small alt counts, is captured in p_real=0.75.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_ref": 44,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.12,
+      "tumor_alt_fwd": 1,
+      "tumor_alt_rev": 5,
+      "tumor_strand_fisher_p": 0.21087,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_lt20": 1,
+      "tumor_alt_mq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist_median": 24.0,
+      "tumor_alt_end_dist_min": 7.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_median": 1.0,
+      "tumor_ref_nm_max": 1,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_starts": 6,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supplementary": 0,
+      "tumor_shared_refhap_mismatch_pos_1based": 132405401,
+      "tumor_window_minor_gt3pct_positions": 1,
+      "normal_depth": 84,
+      "normal_ref": 83,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_other_base_reads": 1,
+      "normal_alt_upper_bound_95pct": 0.036,
+      "usable_clean_alt_reads": 5
+    }
+  }
+}

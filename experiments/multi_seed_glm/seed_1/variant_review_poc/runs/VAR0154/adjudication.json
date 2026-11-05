@@ -1,0 +1,55 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as-is on chr7:53260314 C>T. TUMOR: depth 92, ref 86, alt 5, VAF 0.0549, alt strand fwd/rev 5/0, alt BQ median 32 min 11, alt MAPQ median 60 (one read at 40), MQ0 0, near-end(30bp) 5/5, alt NM median 4 max 7, softclips 0, distinct fragment starts 4/5, duplicates 0. NORMAL: depth 73, ref 73, alt 0, VAF 0. STEP 2 -- Copied the extractor to VAR0154_extractor.py and modified it to add: (a) reference-read NM and end-distance baselines, (b) per-read local +-10bp query window (sequence, low-quality count, indel ops) for every read at the site, (c) read-length and other-base detail. Fixed one bug in my copy (array.array has no .min()). STEP 3 -- Baseline comparison: all 86 tumor ref reads and all 73 normal ref reads have NM<3 (ref NM mean 0.09); 4 of the 5 tumor alt reads have NM>=3 (3,4,5,7). So the alt-only excess of mismatches is real, not a property of the locus. STEP 4 -- Local context: the consensus +-10bp window per read is TTCTTTTTGTCTGGCTTGCTT (center = ref C; 71/92 tumor, 60/73 normal reads). Only 1 of the 5 alt reads (BQ42, MAPQ60, NM1, end_dist 14, frac_pos 0.907) shows exactly the expected clean C>T context TTCTTTTTGTTTGGCTTGCTT. The other 4 alt reads (BQ 32/27/37/11; NM 3/5/7/4; read lengths 66/59/54/60) show windows that diverge sharply from the consensus: long stretches of T (e.g. TTCTTTTTTTTTTTTTTGCTT, TTCTTTTTTTTTTTTTTTCTT, TTCTTTTTTTTTTGTTTGCTT) where consensus reads GTCTGGCTTGCTT, plus 2 extra adjacent mismatches in read 2 (positions 12-13: TT vs GG) and 2-4 bases with Q<20 inside each window; none carry indel CIGAR ops or softclips, i.e. these mismatches are recorded as substitutions. Four short (54-66bp) reads with poly-T local sequence and no indel/clip marker aligning as pure-mismatch reads at a locus whose consensus is not T-rich is the classic signature of reads misaligned from a T-homopolymer/paralogous region, and the variant site sits inside that misaligned tract for those reads. STEP 5 -- Other artifact dimensions: strand bias 5/0 forward vs ref 43/43 balanced (Fisher p=0.0575, borderline with n=5 but directionally adverse); 1 alt read at BQ 11 (below Q20), 1 at MAPQ 40; all 5 alt reads within 30bp of a read end (though the ref baseline is also end-heavy: 61% of ref reads within 30bp, so this is weak); 4/5 distinct fragment starts and 0 duplicates argue against a duplicate stack rather than misalignment. STEP 6 -- Normal: 0/73 alt reads; absence in the normal is consistent with somatic but is not informative against a misalignment artifact, since misalignment signatures are sample/run specific. STEP 7 -- Synthesis: the tumor shows at most ONE clean, well-quality supporting read; the other four alt reads carry locus-inconsistent sequence (poly-T tracts, adjacent mismatches, NM>=3 where no ref read reaches 3), all forward strand, one low-BQ and one low-MAPQ. A real somatic SNV expected to leave several clean reads leaves only one here, and the rest of the pileup is explained by misalignment. Weighing the whole picture, the candidate is a technical (mapping) artifact; residual uncertainty is because n=5 and exactly one read is clean, so p_real is not driven to zero.",
+  "verdict_object": {
+    "variant_id": "VAR0154",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt-read NM median 4 / max 7 while 86/86 ref reads have NM<3 (4/5 alt reads NM>=3)",
+      "4/5 alt reads' +-10bp windows diverge from consensus (poly-T runs e.g. TTCTTTTTTTTTTTTTTGCTT vs consensus GTCTGGCTTGCTT)",
+      "alt strand 5 fwd / 0 rev vs ref 43/43 balanced (Fisher p=0.0575)",
+      "only 1/5 alt reads shows the clean expected C>T context (TTCTTTTTGTTTGGCTTGCTT, BQ42 NM1 MAPQ60)",
+      "normal alt 0/73 with tumor alt BQ min 11 and one alt read MAPQ 40"
+    ],
+    "justification": "Tumor: 5/92 reads support T (VAF 0.0549); normal: 0/73. Four of the five alt reads have NM 3-7 and +-10bp windows inconsistent with the site consensus -- long poly-T tracts where all 86 ref reads read GTCTGGCTTGCTT, 2-4 Q<20 bases in-window, no indel/soft-clip ops, i.e. substitution-only misalignment of T-rich reads here; no ref read in either sample exceeds NM 2 (mean 0.03-0.09). Only 1/5 alt reads (BQ42, NM1, MAPQ60) matches the expected clean C>T context. All 5 alt reads are forward-strand against a 43/43 balanced ref pileup (Fisher p=0.0575); one BQ11, one MAPQ40. Counters (4 distinct fragment starts, 0 duplicates, normal alt 0) do not rescue a pileup dominated by misaligned reads. Artifact (mapping).",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0549,
+      "normal_depth": 73,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "ref_strand_fwd_rev": "43/43",
+      "strand_bias_fisher_p": 0.05752,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_40_count": 1,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 4.0,
+      "alt_nm_max": 7.0,
+      "alt_nm_ge3_count": 4,
+      "ref_nm_mean_tumor": 0.093,
+      "ref_nm_ge3_count": 0,
+      "ref_nm_ge3_count_normal": 0,
+      "alt_reads_within_30bp_of_end": "5/5",
+      "ref_reads_within_30bp_of_end_frac": 0.605,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_with_consensus_context": 1,
+      "alt_reads_divergent_context": 4,
+      "alt_read_lengths": [
+        151,
+        66,
+        59,
+        54,
+        60
+      ],
+      "consensus_context_window": "TTCTTTTTGTCTGGCTTGCTT",
+      "expected_snv_context_window": "TTCTTTTTGTTTGGCTTGCTT"
+    }
+  }
+}

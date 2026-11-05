@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr14:31824554 C>T. Tumor: depth 90, 3 T alt reads (VAF 3.3%), 87 C ref. Normal: depth 74, 1 T alt read (VAF 1.35%). All MAPQ=60 everywhere, MQ0=0, no soft-clipping, no duplicates, alt reads from 3 distinct fragment starts (so not a duplicate stack) and no del/skip at the position. STEP 2 -- Mapped the coordinate convention empirically: fetch(chr14, 31824553, 31824554) returns reads whose spans cover the locus directly (e.g. a 150M read starting 31824412 reaches 31824561), and the nofilter pileup column lands on reference_pos 31824553 with n=95, matching the extractor. Confirmed base counts by direct per-read extraction: tumor 92 C / 3 T (+3 del-or-skip/dup-filtered), normal 74 C / 1 T; no A/G/other bases at the site. STEP 3 -- Pulled MD tags per alt read. Tumor alt read #1 (K00139:315:...:7:2226:14215:42894, 54M): clean read, NM=1, BQ=32, only mismatch is the variant itself, BUT the variant base is 1bp from the read end (54M read, variant at query pos 52). Tumor alt read #2 (...:5:1119:4999:41030, 103M): BQ=11, NM=7, mismatches cluster tightly at query positions 28,29,32,33,34,36,37 -- the variant at position 29 sits inside a run of consecutive base-substitution errors (MD '28C0C2A0A0A1G0A65' shows adjacent G0A error pairs), a textbook localized damage/error cluster. Tumor alt read #3 (...:1:1106:26862:28302, 55M): BQ=11, NM=3, mismatches at 9,11,12 flank the variant at position 9 -- again an error cluster. STEP 4 -- Same check in the normal: the single normal T read (...:7:1113:23188:26403, 82M) carries NM=6 with mismatches clustered at 22,23,25,26,27,28 (MD '22C0C1G0A0A0A53') -- an identical clustered-error signature one read away from the tumor's. By contrast, ref reads almost never carry more than one isolated mismatch (2/92 tumor, 4/74 normal), so the clustered-mismatch pattern seen on 2/3 tumor and 1/1 normal alt reads is specifically characteristic of the T-supporting reads, i.e. local damage/chemistry noise rather than a true allele. STEP 5 -- Strand and consistency: all tumor alt support is forward-strand (3/0, Fisher-ish p=0.248 given n=3) and the normal's single T is also forward; support spans read-end distances 1/29/9 -- all within 30bp of an end, one within 5bp. Tumor 3/90 vs normal 1/74 alt fractions are statistically indistinguishable (two-sided Fisher p ~ 0.64), so the normal shows the same weak forward-strand T noise at the same locus, not an absenct. STEP 6 -- Weigh: mapping quality, duplicates, and soft-clip features are uninformative here (all clean); the discriminating signals are (a) 2/3 alt reads embedded in clustered misincorporation with BQ 11, (b) the only clean alt read having the variant 1bp from the read end, (c) zero reverse-strand support in either sample, and (d) indistinguishable alt fractions vs the matched normal with the same error-cluster signature. At 3 alt reads the absence of MQ/clip/dup artifacts carries little weight (per the instructions, absence of visible artifact signatures at very low alt counts is not positive evidence), and the signatures that ARE present all point to sequencing noise. Verdict: ARTIFACT (low-level forward-strand sequencing error cluster around a C>T misincorporation), p_real ~ 0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0213",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt BQ: 2 of 3 alt reads at exactly BQ=11 (median 11 vs ref median 42)",
+      "tumor alt-read NM/mismatch clustering: NM=7 with 7 mismatches at positions 28-37 on one read, NM=3 at 9-12 on another (2/3 reads in error clusters) and identical NM=6 cluster at positions 22-28 on the 1 normal alt read",
+      "strand support: tumor 3 alt forward / 0 reverse; normal 1 forward / 0 reverse",
+      "read-end placement: end_dist = 1/29/9 bp; 3/3 tumor alt reads within 30bp of an end, 1 within 5bp",
+      "tumor vs normal alt fraction indistinguishable: 3/90 vs 1/74 (Fisher two-sided p ~ 0.64)"
+    ],
+    "justification": "Only 3 of 90 tumor reads (VAF 3.3%) support T, all forward-strand (0 reverse). Two of the three alt reads carry BQ=11 and have 7 and 3 mismatches clustered within ~10bp of the variant base (MD runs like G0A adjacent-error pairs), and the single clean read (BQ=32, NM=1) has the variant just 1bp from the read end; all 3 alt reads sit within 30bp of a read end. The one alt read in the matched normal (1/74) shows the same clustered-error signature (NM=6, 6 consecutive mismatches at positions 22-28). Tumor and normal alt fractions are statistically indistinguishable (p~0.64). MAPQ=60 everywhere, no soft-clip, no duplicates -- the artifact signature is error-cluster + strand + end-bias, classic low-level misincorporation noise, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0333,
+      "tumor_alt_strand_fwd/rev": "3/0",
+      "tumor_alt_bq_median": 11.0,
+      "tumor_alt_bq_lt20": 2,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 7.0,
+      "tumor_alt_readend_dist_median": 9.0,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "normal_depth": 74,
+      "normal_alt": 1,
+      "normal_vaf": 0.0135,
+      "normal_alt_strand_fwd/rev": "1/0",
+      "normal_alt_nm": 6.0,
+      "fisher_p_tumor_vs_normal_alt_fraction": 0.638,
+      "strand_bias_fisher_p_tumor": 0.24757
+    }
+  }
+}

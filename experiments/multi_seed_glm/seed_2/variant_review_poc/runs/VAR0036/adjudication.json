@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor (after 2 transient network/BGZF failures, succeeded on attempt 3) for chr3:67167174 C>A. TUMOR: depth 48, ref 45, alt 3 (VAF 0.0625), 0 other bases, 0 del/skip. NORMAL: depth 50, ref 50, alt 0 (VAF 0.0).\nSTEP 2 -- Verified the strand/base convention independently by raw fetch of stored base letters with my own script, since strand support was going to be a decisive feature: tumor has 22 forward C, 23 stored G reverse (=C on the forward strand, consistent ref reads), and 3 stored A reverse reads (=A at the site). Fetch and pileup agreed for all 48 reads (0/48 discrepancies). So the 3 alt reads are genuine A calls at the locus, all on the reverse strand, while ref reads are strand-balanced (22F/23R).\nSTEP 3 -- Wrote a modified copy of the extractor (VAR0036_extractor.py) to add: ref-read NM/end-distance/read-length distributions, per-alt-read MD-tag mismatch-offset mapping, and per-read detail. No base logic of the shared script was changed; all additions are new comparison features.\nSTEP 4 -- Compared alt reads to ref reads on error burden. This is the decisive contrast: ref reads at this locus are pristine (NM mean 0.089, 44/45 reads NM 0, max 3), whereas all 3 alt reads carry extra mismatches (NM 2, 3, 4). Parsing their MD tags: read 1 (starts 67167124, BQ 32) has 1 extra mismatch 10bp from the site; read 2 (starts 67167137, BQ 37) has 3 extra mismatches at MD offsets 28/31/35, i.e. 1-8bp from the variant; read 3 (starts 67167151, BQ 11) has extra mismatches 8+bp away. Every alt read is thus a locally dirty read with errors clustered around the candidate site, the classic signature of a localized sequencing/damage error cluster rather than an isolated, clean substitution. Additionally all 3 alt reads are short (55/61/80bp vs ref median 85bp) with the variant base in the outermost ~20-25% of the read (end-distance 22/24/30bp, frac-from-end 0.75-0.80), one alt base has BQ 11 (ref BQ mean 37.3), and all 3 are on the reverse strand (Fisher p=0.239, not significant at n=3 but the direction is uniform).\nSTEP 5 -- Features that do NOT support artifact: MQ 60 on all 3 alt reads with 0 MQ<20, no soft-clipping, 3 distinct fragment starts (only 1 duplicate-flagged read excluded, not a duplicate stack), and the alt allele is completely absent from the normal (0/50 reads). These rule out mapping-error and PCR-stacking explanations, but they say nothing about base-level (per-read chemistry) error, which is what the NM/MD evidence shows.\nSTEP 6 -- Integration. Support comes from only 3 reads (VAF 6.25%), the task's own guidance applies: at this alt depth the absence of a signature is not positive evidence, and the signatures present (strand-restricted support, clustered extra mismatches on every alt read, one low-quality base, short end-biased reads) all point to a recurrent local error in a subset of reads, not a true somatic event. The perfect cleanliness of the other 45 tumor reads and of the 50 normal ref reads makes the neighborhood's baseline error rate ~0, so the NM 2-4 reads stand out as outliers. Normal exclusion (0/50) is expected equally for a very-low-VAF true variant and for a tumor-batch-specific artifact, so it cannot rescue the alt reads. Verdict: artifact. p_real 0.15, confidence medium (given only 3 alt reads, some residual chance an independent reviewer would call the NM elevation incidental).",
+  "verdict_object": {
+    "variant_id": "VAR0036",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt NM = 2/3/4 (all 3 alt reads) vs ref NM median 0, 44/45 ref reads NM 0, max 3",
+      "extra mismatches on alt reads cluster within 1-8bp of the site (MD offsets 28/31/35 and 3/14; one read 10bp) while every other read at the locus is perfectly clean",
+      "3/3 alt reads on the reverse strand (0 fwd) vs ref reads 22F/23R; Fisher p=0.239",
+      "tumor VAF = 3/48 = 6.25%, alt absent in normal (0/50)",
+      "one alt base BQ=11 and all 3 alt reads short (55/61/80bp) with variant in outermost ~20-25% of read (end-dist 22/24/30bp)"
+    ],
+    "justification": "Only 3 tumor alt reads (VAF 6.25%), normal 0/50. Favoring artifact: all three alt reads are reverse strand (ref reads balanced 22F/23R); every one carries extra mismatches (NM 2-4) while 44/45 ref reads have NM 0, and MD tags show those extra mismatches within 1-10bp of the variant (offsets 39+49, 28/31/35, 3/14/22) -- a localized error cluster, not a clean substitution. One alt base is BQ 11 (ref mean 37.3); all alt reads are short (55-80bp) with the variant in the outer ~20-25% of the read. Favoring real: MQ 60 all, no soft-clips, 3 distinct fragment starts, alt absent in normal -- these exclude mapping/stacking artifacts but not base-level strand-restricted error at 3-read depth. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0625,
+      "normal_depth": 50,
+      "normal_alt": 0,
+      "alt_strand": "0_fwd_3_rev",
+      "ref_strand": "22_fwd_23_rev",
+      "strand_bias_fisher_p": 0.23936,
+      "alt_baseq": [32, 37, 11],
+      "ref_baseq_mean": 37.333,
+      "alt_nm": [2, 3, 4],
+      "ref_nm_mean": 0.089,
+      "ref_nm_median": 0,
+      "ref_nm_max": 3,
+      "alt_md_extra_mismatch_min_dist_bp": [10, 1, 8],
+      "alt_mapq_all": 60,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_qlen": [80, 61, 55],
+      "alt_end_dist": [30, 24, 22],
+      "alt_frac_from_read_end": [0.75, 0.79, 0.8],
+      "alt_dup_reads_among_52_site_reads": 1,
+      "normal_ref_baseq_median": 42
+    }
+  }
+}

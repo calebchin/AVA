@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Blind, read-level adjudication of chr17:73387878 G>T (GRCh38). 1) Ran the shared extractor as-is to produce evidence.json (tumor depth 60, ref 55 / alt 5 / other 0; normal depth 52, ref 52 / alt 0). 2) Copied the extractor to my working dir as VAR0052_extractor.py and wrote an additional script VAR0052_extra.py to check per-read features the base report does not expose: background NM distribution in ref reads and mate/fragment placement of the alt reads. Findings: (a) TUMOR alt support is 5 reads out of depth 60, VAF 0.0833 - a low-VAF but multi-read signal, with no other-base reads at the site (other=0), so the site is a clean bi-allelic pileup. (b) Strand support is balanced: 3 forward / 2 reverse, Fisher strand-bias p = 0.64, i.e. no strand bias at all - the classic oxog/strand-artifact signature is absent. (c) Alt base qualities are high: median 42, min 37, zero alt bases with BQ<20, matching the ref-base-quality distribution (median 42). No sequencer-error-quality signature. (d) All 5 alt reads map with MAPQ 60 (min 60, zero MAPQ0, zero MAPQ<20) - identical to ref-read mapping quality, so no mappability/misalignment explanation. (e) Position within the read: median end distance 20 bp; only 1/5 reads (20%) is within 5 bp of a read end (that read at 4 bp, BQ 37); 3/5 are within 30 bp, which is unremarkable for ~50%-of-read positions in short WGS reads. There is no end-clustering concentration. (f) Alignment hygiene: alt reads have NM = 1 for every read (median 1, max 1), while tumor ref reads have NM median 0, mean 0.04, max 1 and normal ref reads median 0, max 4 - meaning the single mismatch in each alt read is exactly the candidate G>T and there is no extra misalignment burden on alt reads; soft-clip burden is 0 on all alt reads; 0 duplicates, 0 secondary/supplementary among alt reads. (g) Fragment independence: all 5 alt reads come from 5 distinct fragment start positions (frac distinct starts = 1.0), with read starts spread across ~80 bp (73387788, 73387825, 73387836, 73387838, 73387869) and different read groups/tiles - so the alt evidence is 5 independent molecules, not a duplicate stack, an optical repeat, or a single over-calling fragment. (h) Matched normal: 0 alt reads out of depth 52 (VAF 0.0) with no other-base reads, so the allele is absent in the normal, ruling out germline/shared signal at this coverage; the tumor-only 5 alt reads against 0/52 normal is somatic in direction. Weighing it: every artifact axis probed (strand balance, base quality, mapping quality, end placement, NM/soft-clip, duplication, fragment independence) comes up clean, and the normal is negative at depth 52. The residual caveats are only the small alt count (5 reads) and low VAF (8.3%), which most affect how confidently one calls it subclonal/real vs a 5-read fluke; background error at this locus is effectively nil (0 T reads among 56 tumor ref and 55 normal ref reads at BQ ~42), and 5 independent, both-strand, high-BQ, high-MQ reads is far from a plausible single-error or index-hopping pattern (which would also likely show in the normal). I therefore judge the candidate a real somatic SNV with medium-high confidence; p_real 0.90 reflects the clean multi-axis evidence tempered by the small absolute alt-read count.",
+  "verdict_object": {
+    "variant_id": "VAR0052",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/60 (VAF 0.083) vs normal alt 0/52 (VAF 0.0)",
+      "alt strand balance 3 fwd / 2 rev, strand-bias Fisher p=0.64",
+      "alt base quality median 42 (min 37), zero alt bases with BQ<20",
+      "all 5 alt reads MAPQ 60; NM=1 (the variant) with 0 soft-clips, 0 duplicates",
+      "5 alt reads from 5 distinct fragment starts (frac 1.0)"
+    ],
+    "justification": "IGV-style read-level review favors a real somatic SNV. Tumor support is 5 alt / 55 ref / 60 depth (VAF 0.083) with 0 other-base reads; the matched normal is 0/52 alt, so the allele is absent from germline at this depth. Alt reads sit on both strands (3 fwd / 2 rev, Fisher p=0.64 - no strand bias), carry base Q>=37 (median 42) and MAPQ 60 uniformly, are not end-clustered (median 20 bp from read end; only 1/5 within 5 bp), and show no misalignment burden: NM=1 on every alt read (exactly the variant; tumor ref reads have NM median 0), 0 soft-clips, 0 duplicates, 0 secondary/supplementary. All 5 alt reads come from distinct fragment starts, so support is 5 independent molecules rather than a duplicate stack. Local error rate is effectively nil (no T among 111 ref reads at BQ~42).",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 55,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0833,
+      "tumor_other_bases": 0,
+      "normal_depth": 52,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.64048,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 20.0,
+      "alt_end_dist_min": 4.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_5bp": 0.2,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.04,
+      "alt_softclip": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged; it wrote the structured pileup record to evidence.json. TUMOR: depth 85, ref 82, alt 3 (VAF 0.0353), all 3 alt reads on the reverse strand (0 fwd / 3 rev, Fisher p=0.24), alt base-quality median 11 with 2/3 reads BQ<20 (BQ 11, 11, 32), alt MAPQ all 60 with zero MQ0, no alt read within 5bp of a read end but all 3 within 30bp (end dist 9/25/29), alt softclips 0, 0 duplicates/secondary/supplementary, 3/3 distinct fragment starts. NORMAL: depth 57, alt 1 (VAF 0.0175), also reverse strand, BQ 32, MAPQ 60, distinct start. Step 2 - On my own copy of the extractor and with three small probe scripts I added features the starter report lacks: (a) read-wide quality profile and in-read position of each alt read; (b) the NM baseline of the 82 ref reads vs the alt reads; (c) a nucleotide-by-nucleotide map of each alt read against the local ref-read consensus over 54594700-54594723, which resolves where NM mismatches actually sit and sidesteps MD/strand-orientation ambiguity; (d) consensus/alt-read rows over that window. Step 3 - Added features: ref reads at the site have NM median 0 (mean 0.22, n=82) while the 3 tumor alt reads have NM 3/4/5 and the normal alt read NM 3, i.e. every alt read carries several extra mismatches elsewhere. Mapping those extra mismatches against the consensus localizes them: ALL 3 tumor alt reads show G>T/A consensus positions 54594710 and 54594711 reading as A in addition to the candidate A at 54594713, and read 2113:2999:37848 adds another G>A at 54594675 while 1223:27897:11601 adds T>A at 54594705 and 54594708; the single normal alt read shows the same family (G>A at 54594707, T>A at 54594711). Every extra mismatch turns a consensus G/T into an A. Step 4 - Consensus over 54594700-54594722 is GGAAATAGTAGTAGAAAAAAAGT: the candidate 54594713 sits immediately upstream of a 7bp A-homopolymer (54594714-54594720). The alt reads (all gapless CIGAR, zero indels near the locus) show the A run repeatedly elongated upstream across what are G/T positions in the consensus - the classic polymerase run-slippage signature on an A-tract, which gap-free alignment renders as multiple false A substitutions including the candidate G>A. Step 5 - Quality corroboration: the co-error positions carry BQ 11-22 in the alt reads dropping toward the run (read1 site BQ 11 with the run downstream at BQ 11), and ref reads have BQ min 22/median 42. Step 6 - Integration: tumor alt support is only 3/85 with 2/3 alt bases at BQ 11; all alt reads share a systematic error cluster rather than independent support; alt reads are end-of-read-proximal (all 3 within 30bp, one at 9bp) and read-slippage-proximal; alt-read NM is inflated 3-5 vs ref NM median 0; and the allele is present in the normal (1/57, 1.75%) with the identical co-error pattern, so the signal is not tumor-specific. Even though MAPQ is uniformly 60, softclips 0, duplicates 0 and starts are distinct (which on their own would look clean), the shared multi-base A-overhang on a poly-A tract is a positive artifact signature, not merely an absence of artifact signs, and at 3 alt reads it dominates the picture. Verdict: technical artifact (homopolymer run-slippage, not a real somatic SNV). p_real 0.02, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0172",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "All 3 tumor alt reads and the normal alt read show the same co-occurring consensus G/T>A mismatches at 54594710 and 54594711 (shared error cluster, not independent support)",
+      "54594713 sits 1bp upstream of a 7bp A-homopolymer (54594714-54594720); every extra mismatch extends that A run upstream (run-slippage)",
+      "tumor alt base BQ median 11, 2/3 alt reads BQ=11 (ref BQ median 42, min 22)",
+      "alt reads NM 3/4/5 vs ref-read NM median 0 (mean 0.22, n=82)",
+      "alt present in normal at 1/57 (1.75%) with the identical co-error pattern; tumor 3/85 (3.53%)"
+    ],
+    "justification": "Tumor alt support is 3/85 (VAF 3.53%), normal 1/57 (1.75%) - not tumor-specific. Superficially clean (MAPQ all 60, MQ0 0, no softclip, 0 duplicates, 3/3 distinct starts), but mapped against the local ref-read consensus all 3 tumor alt reads plus the normal alt read carry extra A's at 54594710/54594711 where consensus is G/T, alongside the candidate A at 54594713. The locus sits 1bp upstream of a 7bp A-homopolymer and every extra mismatch is G/T-to-A: A-run elongation by polymerase slippage, gaplessly aligned as false substitutions. Alt bases are low quality (median BQ 11, 2/3 at BQ 11 vs ref median 42) and alt NM 3-5 vs ref NM median 0. Systematic homopolymer artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0353,
+      "tumor_alt_all_reverse_strand": true,
+      "tumor_strand_fisher_p": 0.2437,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_values": [11, 11, 32],
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist": [9, 25, 29],
+      "tumor_alt_all_within_30bp_of_end": true,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm": [4, 3, 5],
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.22,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "tumor_normal_alt_count": 1,
+      "normal_depth": 57,
+      "normal_vaf": 0.0175,
+      "normal_alt_baseq": 32,
+      "shared_co_error_positions_tumor_and_normal": [54594710, 54594711],
+      "extra_alt_read_mismatches_vs_consensus": {
+        "tumor_2113:2999:37848": [54594675, 54594710, 54594711, 54594713],
+        "tumor_2128:3537:41980": [54594710, 54594711, 54594713],
+        "tumor_1223:27897:11601": [54594705, 54594708, 54594710, 54594711, 54594713],
+        "normal_1107:4522:29972": [54594707, 54594711, 54594713]
+      },
+      "downstream_A_homopolymer": "54594714-54594720 (7bp)",
+      "indels_near_locus": 0,
+      "all_extra_mismatches_are_consensus_G_or_T_to_A": true
+    }
+  }
+}

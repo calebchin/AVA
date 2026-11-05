@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged. TUMOR: depth 60, ref 56, alt 4, VAF 0.0667; NORMAL: depth 63, ref 63, alt 0. Tumor alt: 0F/4R strand (Fisher p=0.288), alt BQ median/min 24.5/11.0, alt BQ<20 = 1, alt MAPQ all 60, MQ0 0, no alt reads within 5bp of read end, alt NM median 3.0 max 4.0, no soft-clipping, 4/4 distinct fragment starts, 1 duplicate alt read, 0 secondary/supplementary. Normal alt 0/63.\n\nSTEP 2 - Built a modified extractor copy (VAR0123_extractor.py + merge_extras.py) to add features the base report lacks: (a) ref-read NM distribution for a baseline; (b) per-alt-read full mismatch mapping (get_aligned_pairs with_seq) within +-15bp; (c) neighbor pileups at 65861035/39/40/41/42/43/44/45/46 in both samples; (d) read-length context. First extras script segfaulted (exit 139, likely pysam get_aligned_pairs on a malformed alignment), so I re-ran the logic in a smaller form (merge_extras.py) run with -I.\n\nSTEP 3 - Ref-read NM baseline. Tumor primary ref reads: NM=0 for 55/56 (one NM=2). Normal: NM=0 for 57/63, rest NM=1. So the alt reads' NM of 1/2/4/4 is far outside the local read population: 3 of 4 dedup alt reads carry extra mismatches where essentially all ref reads are clean.\n\nSTEP 4 - Per-alt-read detail (4 dedup alt reads, all reverse strand, all MAPQ 60):\n - 33031: readlen 71, BQ(site) 27, NM 4, mismatches {65861035 A>C, 65861040 A>T, 65861041 A>T, 65861044 A>G}\n - 11249: readlen 55, BQ 37, NM 4, mismatches {65861035 A>C, 65861040 A>T, 65861041 A>T, 65861044 A>G}\n - 4903:  readlen 53, BQ 11, NM 2, mismatches {65861040 A>T, 65861044 A>G}\n - 47060: readlen 53, BQ 22, NM 1, mismatch {65861040 A>T} only\nA 5th raw A-read (45320) is a duplicate and carries the same signature (40/41/44).\nSo 3 of 4 supporting reads share a tight cluster of adjacent X->A mismatches within 9bp of the candidate, and every deviant base observed on these reads converts to A.\n\nSTEP 5 - Neighbor pileups. Tumor: 65861041 T>A 3/58 raw and 65861044 G>A 4/58 raw, but these deviant reads ARE the candidate's own alt reads (plus the duplicate). Normal: 65861041 T>A 2/67 and 65861044 G>A 1/71 and 65861035 C>A 1/66 -- every single normal deviant base is BQ 11 noise (one at MAPQ 0, two duplicates). So the neighborhood is NOT a germline haplotype the tumor alt reads could be riding; instead the same positions show up in the normal as isolated low-quality A errors, i.e. this A-rich neighborhood (ref shows a run of A at 65861039/45/46) is error-prone, and the tumor \"cluster\" is consistent with the same systematic error mode.\n\nSTEP 6 - Correlated artifact signatures all concentrate on exactly the 4 supporting reads. All 4 are reverse strand (ref 23F/33R); all 4 are short reads (53/53/55/71bp) while only 23/62 pileup reads are <=72bp (hypergeometric ~P=0.016 for all 4 alt reads being short); site BQ median 24.5 vs ref 42 with one read at BQ 11 versus 20; NM 1-4 versus ref NM ~0.\n\nSTEP 7 - Points FOR real: 4 distinct fragment starts (no duplicate stack once the dup is excluded), MAPQ 60 on every read, no end-clustering (0/4 within 5bp), no soft-clipping, alt absent in 63 normal reads, and one supporting read (47060) is clean apart from the site. But with only 4 alt reads, absence of visible artifact signatures is not positive evidence, and here artifact signatures are present and mutually consistent.\n\nDECISION - The decisive signal is that the candidate's own supporting reads carry a coherent X->A mismatch cluster (65861035/40/41/44) that behaves like a misalignment/systematic-error signature rather than a haplotype: it is absent from both normal and all 56 ref tumor reads, every occurrence converts to A, all supporting reads sit in the short-reverse-strand-low-BQ corner of the pileup. A genuine single-nucleotide somatic change would not require 3 of its 4 supporting reads to invent three other adjacent conversions. I judge this an artifact (p_real 0.15, medium confidence: 4 alt reads from 4 distinct fragments leaves some chance this is a rare true subclone with a coincident local hypermutation cluster).",
+  "verdict_object": {
+    "variant_id": "VAR0123",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "3 of 4 dedup alt reads share an adjacent X->A mismatch cluster at 65861035/65861041/65861044 besides the site",
+      "alt NM median 3.0 max 4.0 vs tumor ref reads NM=0 in 55/56 (normal 57/63) - alt reads are mismatch outliers",
+      "alt strand 0F/4R vs ref 23F/33R",
+      "alt BQ median 24.5 (min 11) vs ref median 42; one alt read BQ 11",
+      "normal 0/63 alt; normal's only deviant neighbors are BQ11 error reads at 65861041/65861044"
+    ],
+    "justification": "Tumor 4/60 alt (VAF 0.067), normal 0/63. The 4 supporting reads (all reverse strand, all 53-71bp, MAPQ 60) each carry NM 1-4 while 55/56 ref tumor reads have NM=0, and 3 of 4 share an X->A cluster at 65861035/40/41/44 - every deviant base converts to A. The normal shows those same neighbor positions only as isolated BQ11 errors, so it is not a shared haplotype; it is a recurrent systematic-error signature in this A-rich neighborhood. Alt BQ median 24.5 vs ref 42, one read BQ 11, one duplicate stack. Real-somatic positives (4 distinct starts, no end clustering, clean MAPQ) are weak at n=4. Misalignment/systematic-error artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt": 4,
+      "tumor_ref": 56,
+      "tumor_vaf": 0.0667,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 33,
+      "strand_bias_fisher_p": 0.28798,
+      "alt_bq_median": 24.5,
+      "alt_bq_min": 11.0,
+      "ref_bq_median": 42.0,
+      "alt_bq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "tumor_ref_reads_nm0": 55,
+      "tumor_ref_reads_total": 56,
+      "normal_ref_reads_nm0": 57,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "neighbor_X_to_A_cluster_reads": 3,
+      "alt_reads_short_53_71bp": 4,
+      "pileup_reads_le_72bp": 23,
+      "normal_neighbor_deviant_bq_all_11": 1
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Blind read-level review of chr14:28467332 A>G (VAR0219). Step 1: ran the standard extractor. Tumor depth 63, alt count 2 (VAF 3.2%), normal depth 44, alt count 1 (2.3%). Alt counts this low carry little information by themselves, so I opened the reads directly (custom pysam inspection via bam_access; extractor copy VAR0219_extract.py unchanged, extra MD-tag/per-base-quality profiling added) to examine the quality geometry of each alt observation. Step 2: per-read inspection. TUMOR alt read 1 (K00139:315:HK...:25788): BQ 37, but the G sits at query offset 67 of a 68bp read -- it is literally the last base; MD 67A0 means the rest of the read matches perfectly, i.e. exactly one mismatch at the extreme tail of the read, the classic end-of-read error geometry. TUMOR alt read 2 (K00139:315:HK...:37409): BQ 11 at the site and MD 19A0A1A5A7C1C0C1G23 = 8 read-wide mismatches, all clustered in a ~16bp window spanning the site; every base immediately downstream has BQ 7-11 -- a contiguous error/misalignment block, where a G at the site is simply one more error inside it. NORMAL alt read (K00139:316:HK...:8542): BQ 11 at the site, MD 32A9T2C0A7 (4 mismatches), with the same signature -- BQ-11 run downstream and additional mismatches adjacent to the site. Because a genuine somatic het or subclonal event cannot appear as 1 read in the matched normal, the normal read must be a sequencing error -- and it shows the identical error-cluster signature (low BQ + adjacent mismatches) as the tumor's second alt read. Step 3: integrative weighing. (a) All 3 alt observations across BOTH samples are on the forward strand only. (b) Tumor alt reads: 1 of 2 within 5bp of the read end (dist 0) and 2 of 2 within 30bp of an end. (c) Alt base quality is poor where it matters: median alt BQ per read set includes 11 in all three reads or, for the BQ37 read, the base is the terminal one. (d) Distinct fragment starts are fine (2/2 tumor) but with only 2 reads that carries no weight. (e) NM of the tumor alt reads (median 4.5, max 8) vs ref reads is elevated and MD shows the mismatches are spatially clustered at/next to the site -- misalignment/error-block signature, not an isolated clean base. The only read with high base quality is confounded by being the absolute read end, where the sequencer's accuracy is worst. Conclusion: every alt observation is either a terminal-base error or an obvious low-quality error block, the allele recurs at the same low-grade error level in the matched normal, and there is no strand-balanced, mid-read, high-quality alt support anywhere. This is a technical artifact (sequencing-error pileup at a weak genomic position), not a real somatic SNV. Verdict: artifact, p_real ~0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0219",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=2/63 (VAF 3.2%) with 1/2 reads at read end (site BQ 37 but terminal base, query offset 67/68)",
+      "tumor alt read 2: BQ 11 at site, NM=8, MD shows error cluster adjacent to site with downstream BQ 7-11 run",
+      "normal alt=1/44 at BQ 11 with the identical error-cluster signature (NM=4, adjacent mismatch block)",
+      "all alt reads in BOTH samples forward-strand only (tumor 2/0 fwd/rev, normal 1/0)",
+      "both tumor alt reads within 30bp of a read end (frac_near_end_30 = 1.0)"
+    ],
+    "justification": "Tumor support is 2/63 reads, and read-level inspection kills both: one G is the last base of a 68bp read (query offset 67, otherwise a perfect 67bp match) -- a terminal-base error despite BQ 37; the other is BQ 11 with NM 8 and an error block (mismatches plus BQ 7-11 run) spanning the site per MD. The normal has 1/44 alt at BQ 11 with the same adjacent-mismatch/low-BQ signature, so the allele is present in the matched normal as pure error. All alt reads are forward-strand and end-clustered. No clean, mid-read, both-strand support exists; this is a sequencing-error artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0317,
+      "normal_depth": 44,
+      "normal_alt": 1,
+      "normal_vaf": 0.0227,
+      "tumor_alt_strand_fwd_rev": "2/0",
+      "tumor_alt_baseq_median": 24.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_frac_near_end": 0.5,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_nm_median_max": "4.5/8.0",
+      "tumor_alt_distinct_starts": 2,
+      "tumor_alt_mapq_median": 50.5,
+      "tumor_alt_softclip": 0,
+      "alt_terminal_base_read": 1,
+      "alt_bq11_reads_with_adjacent_mismatch_cluster": 2,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 4.0,
+      "normal_alt_strand": "+"
+    }
+  }
+}

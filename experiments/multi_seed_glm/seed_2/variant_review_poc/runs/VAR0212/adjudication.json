@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr6:67381711 (A>G). Tumor: depth 49 primary, 44 ref / 5 alt (VAF 0.102), 0 other, 0 del/skip. Normal: depth 66, 65 ref / 0 alt / 1 other (a stray C), 0 del/skip. Step 2: Wrote a custom copy (VAR0212_extractor.py) to derive features the shared report does not emit: per-read exact base identity at the site, per-read NM distribution, and confirmation of alt-read independence. Changes vs shared script: fetches tumor and normal directly with bam_access open_tumor/open_normal, extracts each read's base and base-quality at the target, tabulates NM tags for every overlapping read, and merges these as 'custom_extra' into evidence.json. Key additions found: in the tumor every read carrying G at the site has exactly NM=1 (the variant base is the only mismatch in those reads, no additional misalignment errors), while 42 A-reads have NM=0 and 10 A-reads have NM=1 from mismatches elsewhere (unrelated to the candidate); in the normal all 66 base-called reads are A except one C (NM spread 0/1/2), i.e. G is entirely absent. Step 3: Weighed evidence for real somatic. (a) Alt allele is completely absent in the matched normal: 0 G of 66 reads. (b) Alt base quality is high: BQ 37-42 (median 42, 0 below 20). (c) Mapping quality is uniformly 60 for all 5 alt reads (0 MQ0, 0 below 20), identical to the 44 ref reads, so no misalignment-prone placement. (d) No soft-clipping on any alt read and 0 duplicates, secondary or supplementary alignments. (e) Alt support comes from 4 distinct fragment starts out of 5 reads (starts 67381575, 67381594, 67381629 x2, 67381697), so it is not a duplicate stack or one fragment seen twice (the two reads at 67381629 are opposite-ish mates/differing pairs at same start, plus a single read at that start is common at 10% VAF). (f) Strand balance: 4 forward / 1 reverse against a ref split 21/23, Fisher exact p=0.349, i.e. no significant strand bias; the modest 4:1 skew is expected at n=5. (g) Position in read: end distances 9-51 bp (median 34), only 0 reads within 5 bp of an end; 2 of 5 within 30 bp, mostly mid-read - at least one read at 51 bp and 43 bp from the ends is fully interior. Step 4: Weighed evidence for artifact. The only counterpoints are the small alt count (5 reads) and VAF 10.2%, which limits statistical power; and one alt read is 9 bp from an end. At 5 alt reads the absence of any artifact signature is not confirmatory on its own, but here every check is clean rather than merely uninformative: MQ60, NM=1 (variant only), no clipping, multiple independent fragments, both strands, and complete absence in the normal. No feature of the pileup mimics a known artifact mode (oxidation, strand-specific error, end-clipping, duplicate collapse, mapping hotspot). Step 5: Integrated call. The normal exclusion (0/66 with 66x depth, so a 95% upper bound on normal VAF ~4.4% at 3 reads) plus uniformly high base and mapping quality plus multi-fragment support on both strands favors a genuine low-VAF somatic SNV. Residual uncertainty comes from the small alt-support count (5), leaving medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0212",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/66 (alt VAF 0.0)",
+      "alt base quality median 42, min 37 (0 reads BQ<20)",
+      "alt mapping quality 60 on all 5 reads, 0 MQ0",
+      "4 distinct fragment starts among 5 alt reads, 0 duplicates",
+      "strand 4 fwd/1 rev with Fisher p=0.349 (no significant bias)"
+    ],
+    "justification": "Tumor pileup shows 5 alt reads (VAF 0.102) out of 49, all MQ60 and BQ 37-42, with NM=1 on every alt read (the variant is the only mismatch - no broader misalignment), zero soft-clipping, and 4 distinct fragment starts. Strand split is 4 forward/1 reverse (Fisher p=0.349), consistent with the 21/23 ref split, so no strand bias. One read is 9 bp from an end, but the median end distance is 34 bp. Critically, the matched normal shows 0 G among 66 reads at the same site, excluding germline or shared signal. Clean on every artifact axis; only 5 alt reads limits statistical weight - a low-VAF but genuine somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_ref": 44,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.102,
+      "normal_depth": 66,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_count": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 0.8,
+      "alt_dup_count": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_end_dist_median": 34.0,
+      "alt_end_dist_min": 9.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 1,
+      "ref_strand_fwd": 21,
+      "ref_strand_rev": 23,
+      "strand_bias_fisher_p": 0.34868,
+      "normal_nm_distribution": {"0": 58, "1": 7, "2": 2},
+      "tumor_nm_distribution": {"0": 42, "1": 10},
+      "tumor_alt_reads_nm_all_1": 5,
+      "normal_other_base_count": 1,
+      "tumor_other_base_count": 0
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 Ran the shared extractor on chr15:61397584 G>T. Tumor depth 106, ref 100, alt 6 (VAF 0.0566); normal depth 66, alt 0. Initial red flags from the standard report: all 6 alt reads on the forward strand (ref 45F/55R, Fisher p=0.011), alt BQ median 27 vs ref 42, alt MQ median 53.5 vs ref 60 (all-alt min 40), all 6 alt calls flagged within 30bp of a read end, NM median 2.5, one read with 5bp soft-clip. Encouraging flags: 6/6 distinct fragment starts, proper pairs, 0 duplicates, 0 secondary/supplementary, 0 alt reads in the normal.\n\nSTEP 2 Because 'within 30bp of end' is meaningless without a site baseline, I wrote a modified extractor copy (VAR0274_extractor.py in this run dir; changes documented in evidence.json > custom_extension.description) with pysam/bam_access to compute: (A) end-proximity over ALL primary reads at the site; (B) which end (5'/3') and read length per alt read; (C) full per-alt-read mismatch lists vs window consensus; (D) a +/-60bp minority-call landscape for tumor and normal; (E) a scan for indel CIGAR ops in all site-spanning reads.\n\nSTEP 3 Baseline normalization. At this site 60.4% of ALL tumor reads place the variant base within 30bp of a read end (median end-distance 24.0 for all reads; reads here are short, 53-92bp). So 6/6 alt reads within 30bp is consistent with read geometry, NOT an error signature per se; ends are also mixed (2 x 3', 4 x 5'). I did not weight the SOP end-clustering heavily.\n\nSTEP 4 Coherent block change (decisive). Mapping every mismatch of the 6 alt reads against the tumor consensus showed the alt reads are not isolated G>T calls: 5/6 reads carry G>T at 61397584 AND C>T at 61397585 (BQ at the two positions: 32/32, 22/11, 22/11, 32/27, 37/32); 2/6 extend to a 4-base change GCAC>TTTT (adding A>T at 61397589 and C>T at 61397590); only 1/6 reads (NM=1) shows a lone G>T, and that read's consensus C at 61397585 is called at BQ 11. The reference context is TTTTT-GC-TTT-AC-TTTTT (61397579-61397595): every alt read converts the GC (and in 2 reads the AC) to T, i.e. extends the T homopolymer run, with ZERO indel CIGAR ops at any site-spanning read in either sample -- the run-length shift is being absorbed into substitutions by the aligner. A single-nucleotide somatic event does not produce a coordinated multi-base G->T/C->T (and GCAC->TTTT) block at 5.7% VAF; this is a homopolymer/slippage-type artifact representation.\n\nSTEP 5 Error environment. The +/-60bp tumor window contains 19 positions whose minority calls occur only 6-30bp from read ends (1-2 reads each, e.g. 1T at 61397564, 1A at 61397579, 1A at 61397586, 2T at 61397589, 2T at 61397590, 1A at 61397595, 1T at 61397600, 1A at 61397602), i.e. a recurring end-of-read mismatch background specific to the tumor pileup. The normal window over the identical span has ZERO minority calls at any position (0/0 across ~66-72x), so this sample-specific error environment is not reproduced in the normal.\n\nSTEP 6 Weighing. Against real: (i) the block-change coherence in 5/6 and 2/6 reads -- the candidate never travels alone; (ii) strand ratio 6/6 forward vs 45/55 on ref (p=0.011); (iii) low alt BQ (median 27, three reads BQ 22; companion calls BQ 11) against ref median 42; (iv) extended T-run motif with no supporting indel representation; (v) tumor-specific end-error background. For real: 6 distinct fragment starts, proper pairs, no dup/secondary, MQ 60 on 3/6 reads, and 0/66 in the normal. The normal-zero is the one genuinely somatic-looking feature, but at 6 alt reads the absence of visible artifact signatures in the normal is weak negative-only evidence and cannot offset three independent misalignment/error signatures. Verdict: technical artifact. p_real 0.04, confidence high (driven by the block-change evidence; the mechanism -- a T-run representation error -- is coherent across reads, positions and BQs).",
+  "verdict_object": {
+    "variant_id": "VAR0274",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "5/6 alt reads carry a second change C>T at 61397585; 2/6 extend to a 4-base GCAC>TTTT block (adds A>T 61397589, C>T 61397590)",
+      "strand ratio 6/6 forward-strand alt vs 45F/55R ref (Fisher p=0.011)",
+      "alt BQ median 27 vs ref 42; companion calls at BQ 11; alt MQ 47/40 on the 4-mismatch reads",
+      "reference context TTTTT-GC-TTT-AC-TTTTT: alt reads extend the T-run with 0 indel CIGAR ops in 172 site-spanning reads",
+      "19 neighboring positions show 1-2 read-end minority mismatches in tumor (0 in normal); tumor-only end-error background"
+    ],
+    "justification": "Tumor: 6/6 alt reads forward-strand (ref 45F/55R, Fisher p=0.011), VAF 0.0566, alt BQ median 27 vs ref 42, all calls 12-25bp from a read end in short 53-92bp reads. Decisive: the alt reads do not support an isolated G>T. 5/6 also carry C>T at +1 (BQ 11-32) and 2/6 add A>T/C>T at 61397589-90, jointly converting TTTTT-GC-TTT-AC-TTTTT into an extended T-homopolymer, with zero indel CIGARs in 172 reads -- an aligner-absorbed run-length/slippage artifact, not a monoallelic point mutation. Normal is 0/66, the one pro-real feature, but the tumor window shows a sample-specific end-error background (19 positions with 1-2 end-proximal minorities, none in normal). Calling artifact; the G>T never appears alone except in one BQ22 read whose neighbor call is BQ11.",
+    "key_features": {
+      "tumor_depth": 106,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.0566,
+      "normal_depth": 66,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 45,
+      "ref_strand_rev": 55,
+      "strand_bias_fisher_p": 0.01056,
+      "alt_bq_median": 27.0,
+      "ref_bq_median": 42.0,
+      "alt_bq_min": 22.0,
+      "alt_mapq_median": 53.5,
+      "ref_mapq_median": 60.0,
+      "alt_read_end_dist_min": 12.0,
+      "alt_read_end_dist_mean": 18.0,
+      "all_reads_end_dist_le30_frac_tumor": 0.604,
+      "all_reads_end_dist_median_tumor": 24.0,
+      "alt_reads_with_companion_C_T_at_61397585": 5,
+      "alt_reads_with_extended_block_GCAC_TTTT": 2,
+      "alt_reads_with_lone_G_T_only": 1,
+      "indel_cigar_reads_within_40bp_tumor": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "tumor_window_positions_with_end_proximal_minorities": 19,
+      "normal_window_positions_with_minorities": 0,
+      "alt_read_lengths": [56, 58, 92, 53, 53, 58],
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 4.0
+    }
+  }
+}

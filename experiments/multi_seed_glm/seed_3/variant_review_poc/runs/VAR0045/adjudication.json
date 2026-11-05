@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1 -- Baseline pileup (shared extractor): TUMOR primary depth 95, ref 90 / alt 5 / other 0, read-VAF 5.3%; NORMAL depth 35, ref 34 / alt 0 (1 other base). The variant is absent from the normal (0/35), which argues against germline heterozygosity, but the normal is only 35x deep, so normal-clean is not by itself confirmatory of somatic.\n\nStep 2 -- Strand support (decisive): all 5 tumor alt reads are forward strand (5F/0R) while ref reads are 32F/56R (36% forward). Fisher strand-bias p = 0.0075. Under a strand-symmetric model, P(5/5 forward | 36% forward) = 0.36^5 = 0.006, consistent with the exact-test p. This is the classic single-strand artifact signature; a real 5% VAF subclonal SNV in 95x would be expected to have both strand components (P(0 of 5 reverse) is very small under any sampling scenario here).\n\nStep 3 -- Base quality: alt BQ mean 17.6 / median 22 / min 11, with 2 of 5 alt bases below Q20, versus ref BQ mean 39.1 / median 42 / min 11. Alt bases are called at roughly half the certainty of ref bases -- consistent with sequencing error rather than true presence, but not uniformly Q0-Q10.\n\nStep 4 -- Mapping: alt MQ mean 57.8 / median 60 / min 49; 0 alt reads at MQ<20 or MQ0; no soft-clipping on any alt read; all 5 proper pairs; 0 duplicates; 0 secondary/supplementary. Mapping argues against classic misalignment artifact, EXCEPT:\n\nStep 5 -- Alignment cleanliness / mismatch burden (my derived feature, copy at VAR0045_extra.py): ref reads median NM 0, only 9.1% of ref reads have NM>=2, ref NM mean 0.34. Alt reads: NM median 2, mean 2.6, max 5; 4 of 5 alt reads have NM>=2. The alt reads are ~10x enriched for extra mismatches relative to the ref-read baseline, indicating a damaged/noisy subset of the library rather than clean molecules. Per-read inspection shows these extra bases sit at BQ 11-27 (one alt read has a BQ-11 non-consensus T at the base immediately adjacent to the variant, 95038127), so error is concentrated in this strand/direction cohort.\n\nStep 6 -- Read position / fragment support: alt base falls at frac_along 0.51-0.78 of ~54-59M reads, median 12 bp from read end, never within 5 bp of an end (all 5 within 30 bp, which for 73 bp reads spans most of the read and is weakly informative). Alt reads come from 4 distinct fragment starts (0.8); every qname and mate start is unique, so no duplicate stack. However, 3 of 5 alt reads start within 1 bp of each other (95038085 x2, 95038086) -- a tight, partly overlapping family consistent with one error-prone sequencing direction/tile region.\n\nStep 7 -- Discrepancy resolution (custom check): my v2 fetch-based recount initially found 7 alt reads, 2 on reverse strand with 27S27M / 17S37M cigars. Direct CIGAR-walk + pileup verification against those two read names showed both are actually REF T at BQ 42 at the locus; the shared extractor's pileup base-call is authoritative, so the real support is 5 alt reads, ALL forward strand, alt on reverse strand = 0 (my v2 script had a get_reference_positions index bug; corrected before judging).\n\nStep 8 -- Weighing: positives for real = absent in normal, solid MQ, no softclip, not at read ends, 4 distinct fragments, non-damage-type T>A transversion context (context TTATTA, no homopolymer). Negatives = 5 reads all on one strand (p=0.0075), alt BQ half of ref with 2/5 below Q20, 4/5 alt reads with NM>=2 vs 9% of ref reads, VAF 5.3% entirely from one direction. The template guidance that absence of artifact signatures at very low alt counts is weak positive evidence applies with extra force since I DO see the artifacts. Integrated verdict: technical artifact (single-strand, lower-quality read subset), with residual possibility of a genuine very-low-VAF subclone. p_real ~0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0045",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 5F/0R vs ref 32F/56R, strand-bias Fisher p=0.0075",
+      "alt BQ mean 17.6 (2/5 below Q20) vs ref BQ mean 39.1",
+      "4/5 alt reads NM>=2 vs 9.1% of 88 ref reads (ref NM median 0)",
+      "normal alt 0/35 reads",
+      "alt at median 12 bp from read end, 0/5 within 5 bp, MQ median 60"
+    ],
+    "justification": "All 5 of 5 tumor alt reads are on the forward strand (ref 32F/56R), Fisher p=0.0075 at 5.3% VAF -- the dominant single-strand artifact signature. Alt bases are degraded: BQ mean 17.6 with 2/5 under Q20 vs ref 39.1, and 4/5 alt reads carry NM>=2 versus 9% of ref reads, one with a BQ-11 non-consensus base immediately next to the variant. MQ (median 60), fragment diversity (4/5 distinct starts), no softclip, no duplicates, absence in normal (0/35) and mid-tail read position argue partly against artifact, but at this alt count the strand + quality + mismatch burden outweigh them. Verdict: artifact / very-low-level noise; residual chance of a true 5% subclone. p_real 0.15.",
+    "key_features": {
+      "tumor_primary_depth": 95,
+      "tumor_alt_reads": 5,
+      "tumor_read_vaf": 0.0526,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.00752,
+      "alt_baseq_mean": 17.6,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_mean": 39.144,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 49.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "alt_nm_ge2_frac": 0.8,
+      "ref_nm_median": 0.0,
+      "ref_nm_frac_ge2": 0.091,
+      "alt_end_dist_median_bp": 12.0,
+      "alt_end_dist_min_bp": 11.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_along_min": 0.508,
+      "alt_frac_along_max": 0.782,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 35,
+      "normal_alt_reads": 0,
+      "adjacent_nonconsensus_base": "BQ-11 T at 95038127 in one alt read",
+      "derived_script": "VAR0045_extra.py (ref-NM baseline, per-read frac-along/CIGAR verification, alt-read mismatch profiles, local context)"
+    }
+  }
+}

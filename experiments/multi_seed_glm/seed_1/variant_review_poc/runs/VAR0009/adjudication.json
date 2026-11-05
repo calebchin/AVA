@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged (no custom modifications needed; the pileup record already covers strand, BQ, MQ, end distance, NM, soft-clip, fragment starts, duplicate/secondary counts, and normal support) and saved its output to evidence.json.\n\nStep 2 - Tumor scale: depth 77 primary (81 including 4 non-primary), ref 74, alt 3, other 0 -> VAF 0.039. Three alt reads is the minimum unit of signal and, per the blinding guidance, absence of clean artifact signatures at such low counts cannot be treated as positive evidence.\n\nStep 3 - Strand: alt strands are 3 forward / 0 reverse (Fisher strand-bias p 0.243, not significant at n=3, but the support is 100% single-stranded while the ref reads are balanced 38F/36R). Forward-only support is how random base errors of a single strand context present.\n\nStep 4 - Base quality of the alt base: median 11 (mean 19.7), min 11, max 37; 2 of 3 alt reads carry the T at BQ 11, versus ref BQ median 42 (mean 37.8). Two of the three observations are effectively at the Illumina error floor; the single decent read (BQ 37, MQ 40, NM 5) is itself the highest-mismatch read.\n\nStep 5 - Position in read: no alt base within 5bp of a read end (0/3), but all 3 alt reads fall 24-26bp from an end (alt_frac_near_end_30 = 1.0) - i.e., every alt observation sits in the low-quality tail region of its read, consistent with the BQ pattern.\n\nStep 6 - Alignment quality: alt MQ median 60, min 40, MQ0=0, no soft-clipping, no duplicates, no secondary/supplementary, all proper pairs, 3 distinct fragment starts out of 3. So this is NOT a duplicate stack or a mapping artifact in the low-MQ/misaligned-read sense. However every alt read carries NM >= 3 (median 3, max 5), meaning each is a repeat/misalignment-prone read already accumulating errors.\n\nStep 7 - Normal: 0 alt of 53 primary reads (VAF 0.0, ref BQ median 42, MQ 60). Germline/shared signal is absent, which only weakly supports somatic - it cannot rescue 3 low-quality stranded observations.\n\nStep 8 - Integrate: The neutral features (good MQ, distinct fragments, no soft-clip, absent in normal) mostly rule out mapping-level and duplicate-stack artifacts, but the features that directly model sequencing error all point the other way: only 3 alt reads at VAF 3.9%, all on one strand, 2/3 at BQ 11, all 3 near the read-end tail, and NM >= 3 on all. This is the classic profile of a strand-coincident sequencing error / tail-region error rather than a true somatic SNV, whose alt reads would show clean base qualities across both strands away from read ends. At this count, even 3 clean reads would be borderline; these are not clean.\n\nVerdict: ARTIFACT. p_real low at 0.12 with medium confidence (the alt-read count is small enough that a real deeply-clonal subclone's 3 reads could in principle look degraded, and MQ/fragment features are favorable, so complete certainty is not possible from reads alone).",
+  "verdict_object": {
+    "variant_id": "VAR0009",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support only 3/77 reads (VAF 0.039)",
+      "all 3 alt reads on forward strand, 0 reverse (3/0)",
+      "alt base quality median 11; 2 of 3 alt reads at BQ<20 (vs ref median 42)",
+      "all 3 alt reads 24-26 bp from a read end (alt_frac_near_end_30 = 1.0)",
+      "alt read NM median 3, max 5 on every alt read"
+    ],
+    "justification": "Only 3 of 77 tumor reads carry T>VAF 0.039 - and they are all flawed: all 3 on the forward strand (3F/0R) while ref is balanced 38F/36R; 2 of 3 carry the alt at base quality 11 (median 11 vs ref 42); all 3 fall 24-26bp from a read end; every alt read has NM>=3 (median 3) and the one higher-quality read is the highest-mismatch read (NM 5). Favorable MQ (60/40, MQ0=0), no soft-clip, 3 distinct fragment starts and normal depth 0/53 rule out duplicate or mapping-stack artifacts, but they do not rescue strand-coincident, low-quality, end-of-read error signal. At n=3 this is a sequencing/mapping-error signature, not a callable somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 77,
+      "tumor_ref": 74,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.039,
+      "alt_strand_fwd_rev": "3/0",
+      "alt_baseq_median": 11.0,
+      "alt_baseq_mean": 19.667,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_end_dist_median": 26.0,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 53,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "strand_bias_fisher_p": 0.24334
+    }
+  }
+}

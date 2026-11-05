@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged. TUMOR: depth 90, ref 85 / alt 5, VAF 5.6%; NORMAL: depth 60, ref 59 / alt 1, VAF 1.7%. Superficially plausible low-VAF somatic profile. Step 2 - Checked the standard artifact features from the report: alt reads are NOT end-clustered (min end-dist 13 bp, 0 within 5 bp), base qualities are solid (median 32, min 27, none <20), mapping qualities are solid (median 60, min 36, MQ0=0), no soft clips, no duplicates/secondary/supplementary, and the 5 alt reads come from 5 distinct fragment starts. So the artifact is not a classic end-damage or duplicate stack. Step 3 - But STRAND: all 5 tumor alt reads are '+' strand with 0 on '-' strand, against a 42/43 fwd/rev split among ref reads. Fisher p = 0.057 - suggestive but underpowered at 5 reads, not decisive alone. Step 4 - The NORMAL carries 1/60 alt (1.7%), also '+' strand with NM=3; tumor 5/90 vs normal 1/60 is not enriched in tumor (Fisher ~0.6), so tumor-vs-normal separation is weak. Step 5 - Derived features with my copy (VAR0033_deepdive.py): the 85 ref reads at this locus have NM median 0, mean 0.06, max 1 - essentially perfect reads - while ALL 5 alt reads carry NM 3-6. The alt-supporting reads are systemically mismatch-laden reads, not clean reads that happen to carry one variant. Step 6 - Parsed MD tags (mm_bq.py / altread_debug.py) for the 5 alt reads: every one contains extra C>T mismatches besides the candidate, recurring at identical offsets in independent fragments: fragments starting at 129752502, 129752509 and 129752527 all repeat a CC>TT at rel -7/-6 (chr10:129752534/535, BQ 22-42); fragments 129752509 and 129752524 both repeat C>T at rel +3/+4/+7 (chr10:129752544/545/548); fragment 129752507 has C>T at rel +4 (BQ 11) and +17 (BQ 11). Step 7 - Verified per-position with neighbor_scan.py on the raw pileup: 1-based 129752534 shows C100:T4 - exactly the 3 alt reads plus one BQ11 NM=1 stray read, all '+' strand; rel +4 shows C85:T3 - reads 129752509/129752511/129752524, all '+' strand. These neighbor C>Ts are therefore NOT real nearby variants (a real variant at 90x would appear on both strands and in ~half of covering reads); they occur only in the same small mono-strand read set and some carry BQ as low as 11. Step 8 - Interpretation: the candidate C>T never occurs as an isolated change; it is always embedded in a localized cluster of 2-3 additional mono-strand C>T substitutions on '+'-strand reads only, against a reverse-strand coverage of 43 ref reads with zero alt - the signature of a strand/fragment-specific error process (localized misalignment or C>T chemistry damage band), not a discrete somatic SNV. Low alt count (5) itself limits evidence, and absence of the usual end/BQ/Q signatures does not help - but the co-occurring recurring error cluster and strand restriction are independent, mutually reinforcing artifacts signatures. Final: artifact, with residual uncertainty for a kataegis-like coincident subclone (p_real 0.12, medium confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0033",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 tumor alt reads + strand, 0/5 - strand (ref split 42/43), Fisher p=0.057",
+      "alt reads NM 3-6 vs 85 ref reads NM median 0 / mean 0.06 / max 1",
+      "3/5 alt reads repeat CC>TT at -7/-6bp (chr10:129752534/535)",
+      "neighbor C>T support 4/109 and 3/85 reads, all + strand, some BQ 11",
+      "normal alt 1/60 (1.7%), also + strand NM=3; tumor-vs-normal alt counts p~0.6"
+    ],
+    "justification": "IGV-style read: 5/90 tumor reads (VAF 5.6%) support C>T, but all 5 are '+'-strand (0 on 43 ref '-' reads, Fisher p=0.057) and every one carries NM 3-6 while the 85 ref reads are essentially perfect (NM median 0, max 1). MD tags show each alt read also carries extra C>T mismatches, recurring at identical offsets in independent fragments: CC>TT at -7/-6 (chr10:129752534/535) in fragments 129752502/509/527, and C>T at +3/+4/+7 (chr10:129752544/545/548) in fragments 129752509/524. Verified per-position: 129752534 pileup C100:T4 (3 alt reads + one BQ11 NM=1 stray, all '+') and +4 site C85:T3, all '+'; reverse strand shows zero extra C>T at 90x. The candidate is thus never an isolated clean variant but one position in a strand-restricted, recurring C>T error cluster, with normal showing 1/60 (1.7%) similar reads - a localized mono-strand misalignment/chemistry artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0556,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_fisher_strand_p": 0.0568,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 27.0,
+      "alt_mapq_median": 60.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_lt20": 0,
+      "alt_readend_min_dist": 13.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicates": 0,
+      "alt_nm_median": 4.0,
+      "alt_nm_list": [4, 3, 6, 4, 3],
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.06,
+      "ref_nm_max": 1,
+      "neighbor_129752534_pileup": "C100:T4_all_plus_strand",
+      "neighbor_rel_plus4_pileup": "C85:T3_all_plus_strand",
+      "normal_depth": 60,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0167,
+      "normal_alt_strand_fwd": 1,
+      "tumor_vs_normal_alt_fisher_p_approx": 0.6
+    }
+  }
+}

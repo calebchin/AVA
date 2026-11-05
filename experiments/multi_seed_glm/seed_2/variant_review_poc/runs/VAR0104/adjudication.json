@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr16:24926611 G>C, tumor vs matched normal. Step 1: ran the shared extractor (unmodified) to produce evidence.json: TUMOR depth=103, ref=91, alt=12 (VAF 0.1165); NORMAL depth=71, ref=71, alt=0. Step 2: because VAF is only ~12% and alt count is 12 (lowish), I ran my own custom script (VAR0104_extra.py, copied in spirit from the extractor but implemented independently in my workdir; the shared scripts/ dir was not modified) to add per-read detail: NM distribution of alt reads (10/12 NM=1, meaning the only mismatch on the read is the variant itself; 2/12 NM=2, i.e. one extra mismatch or small indel somewhere on a ~150bp read), alt read lengths (57-150bp, several distinct lengths/fragments), alt read fragment start positions, and an independent end-distance metric on both alt and ref reads. Step 3: evaluated artifact signatures one by one.\n\n(a) Sequencing-quality artifact? Alt base qualities are uniformly 42 (all 12 reads; 0 alt reads with BQ<20), identical to ref reads (median 42). No support for a low-quality base error. Alt MAPQ is uniformly 60 (0 reads with MQ<20 or MQ0), same as refs - no mapping ambiguity around the locus.\n\n(b) End/position artifact? Extractor reports 0/12 alt reads within 5bp of a read end; end distances range 18-57bp (mean 37.5), i.e. uniformly mid-read. With my independent metric the 12 alt reads are actually FARTHER from read ends than the 91 ref reads (alt mean 37.5 vs ref median 23) - the opposite of end-clustering. The 4/12 alt reads within 30bp of an end are at 18-30bp distance, no clustering at any specific distance.\n\n(c) Misalignment/soft-clip artifact? Zero soft-clipping on all 12 alt reads; 0 duplicates, 0 secondary/supplementary; all 12 proper pairs. NM burden is minimal (10 reads carry only the variant mismatch). If this were a paralog/mapping error stacking several reads in the same spot, we would expect low MQ, soft-clips or clustered starts - none present.\n\n(d) PCR/duplicate stack? alt_distinct_fragment_starts = 12 of 12 (frac 1.0); every alt read comes from a different fragment (start positions 24926505..24926584, spread over ~80bp) and read names span 3 lanes and 6+ tiles. A single-molecule error cannot be reproduced across 12 independent fragments on both strands.\n\n(e) Strand bias? 8 forward / 4 reverse alt reads with Fisher p=0.7573, consistent with the reference strand ratio (53/38). No strand specificity, which argues against a directional chemistry/FFPE-type error (and G>C is not a classic FFPE C>T/G>A deamination signature).\n\n(f) Germline/shared signal? The matched NORMAL has depth 71 with 71 REF and 0 ALT reads. A heterozygous germline SNV would show ~50% alt (roughly 35 reads expected, >25 even at 95% sensitivity); even the lowest somatic-contamination expectations would not be 0/71. Binomial upper bound for alt fraction in the normal at 0/71 is ~4% at the 95% level, well below the tumor's 11.7%. This allele is tumor-specific.\n\nStep 4: integrate. All canonical artifact signatures are absent, the signal is built from 12 independent fragments on both strands with perfect base/map qualities at mid-read positions, and the allele is completely absent from the matched normal. Per the task's caveat, at low alt counts an absence of artifact signatures is not by itself positive evidence - so the positive weight here comes from the 12 independent fragments (12 distinct starts, both strands), the exact VAF consistency with a subclonal population, and the 0/71 normal. Residual risk (the 2 NM=2 reads, and the modest 12-read support) is small. Verdict: REAL somatic SNV, p_real=0.9, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0104",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/71 reads (0.0% VAF) vs tumor VAF=11.65% - tumor-specific allele",
+      "12/12 alt reads from distinct fragment starts, 0 duplicates",
+      "strand balance 8 fwd/4 rev, Fisher p=0.7573 (matches ref 53/38)",
+      "alt BQ=42 on all 12 reads and MQ=60 on all 12 (0 MQ0, 0 BQ<20)",
+      "no end clustering: 0/12 within 5bp of end, end-dist 18-57bp, alt farther from ends than refs (mean 37.5 vs ref median 23)"
+    ],
+    "justification": "IGV-style read: tumor shows 12 alt G>C reads out of depth 103 (VAF 11.65%, subclonal-consistent); matched normal shows 0/71 alt reads, so this is not germline. All 12 alt reads are Q42 base / Q60 map, none soft-clipped, none duplicated, none secondary/supplementary, all proper pairs, and all come from distinct fragment start positions spread over ~80bp across 3 lanes - so this is not a duplicate stack or a single-molecule error. Strand split 8F/4R (Fisher p=0.76) with no strand bias. Alt bases sit mid-read: 0/12 within 5bp of a read end, distances 18-57bp, and alt reads sit farther from ends than ref reads (mean 37.5 vs ref median 23 with my own metric). Mismatch burden is minimal: 10/12 alt reads have NM=1 (the variant is their only mismatch), 2/12 NM=2. No artifact signature is present; the allele is tumor-specific across independent fragments. Residual doubt comes only from the modest 12-read support and 2 reads with one extra mismatch; I integrate this as a small discount and call it real with high confidence, p_real 0.9.",
+    "key_features": {
+      "tumor_depth": 103,
+      "tumor_alt_reads": 12,
+      "tumor_vaf": 0.1165,
+      "normal_depth": 71,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 8,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.7573,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_min_max": [18.0, 57.0],
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_nm_eq1_count": 10,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 12,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair_count": 12,
+      "other_base_count_tumor": 0,
+      "del_or_skip_count_tumor": 0,
+      "tumor_alt_base_position_vs_ref_end_dist_median": 23,
+      "tumor_alt_end_dist_mean": 37.5
+    }
+  }
+}

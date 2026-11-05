@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr22:16031389 G>A. TUMOR: depth 60, ref 51 / alt 9 (VAF 0.15), 0 other-base reads. NORMAL: depth 81, ref 81 / alt 0 (VAF 0.0). Step 2 - Artifact screen, feature by feature. (a) Strand: alt on both strands (3 fwd / 6 rev), Fisher SBp = 0.482 - no strand bias; ref arm is balanced (25/26). (b) Base quality: alt BQ median 42, min 32; 0 alt bases < BQ20 - matches ref-arm quality (median 42). (c) Mapping quality: alt MQ median 50, MQ0 = 0; only 2/9 alt reads below MQ20 (one MQ5, one MQ12) - 7/9 are MQ31-60. (d) End clustering: 2/9 alt reads within 5bp of a read end (end_dist 0 and 2), 6/9 within the 30bp Barnell-style end window; but 3 reads sit well internal (end_dist 33, 52, 61) and the median end_dist is 17, so the alt base is spread across read positions, not piled at ends. (e) Misalignment burden: all 9 alt reads have NM = 1 exactly (the G>A itself), no indels in their cigars, and my +/-10bp window probe found zero additional mismatch columns among alt reads; alt softclip = 0. (f) Fragment diversity: all 9 alt reads come from 9 distinct fragment starts (frac 1.0), 0 duplicates, 0 secondary/supplementary, 9/9 proper pairs - not a duplicate stack. (g) Normal: 0/81 reads carry the alt - the allele is absent in the matched normal, ruling out germline/shared signal; a germline het would show ~50% VAF, not 15%. Step 3 - Counter-features weighed. The two low-MQ alt reads (MQ5, MQ12) and the two reads with the variant <=5bp from the read end are genuine local caveats; worst case they are two artifact reads, leaving ~7 clean supporting reads on both strands from distinct fragments. Ref-arm NM background is mild (41/51 NM0; a few NM2-9 reads, and the normal sample shows the same background pattern, so it is local-reference/repetitive-context noise, not alt-specific). Step 4 - Integration. With only 9 alt reads, absence of artifact signatures alone would be weak evidence, but here the positive signals are substantive: biallelic-strand support, 15% tumor VAF vs 0/81 in normal, high BQ, fragment diversity, and uniformly clean NM=1 alignments. I conclude a real somatic SNV, with residual doubt kept in p_real for the two low-MQ/end-near reads. Step 5 - Derived-feature note: I copied the shared extractor to VAR0177_extractor.py in my workdir and additionally ran VAR0177_context.py, my own +/-10bp probe via bam_access, adding ref-arm NM distribution, alt-read cigar/indel check, alt-read relative offsets along reads, and neighborhood mismatch columns; results merged into evidence.json under derived_extra_features. No shared file was modified.",
+  "verdict_object": {
+    "variant_id": "VAR0177",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/81 (VAF 0.0) vs tumor alt=9/60 (VAF 0.15)",
+      "alt on both strands 3fwd/6rev, strand-bias p=0.482",
+      "9/9 alt reads from distinct fragment starts; dup=0, sec/supp=0",
+      "all 9 alt reads NM=1, no indels, softclip=0; zero extra mismatch columns in +/-10bp",
+      "alt BQ median 42 (min 32); 7/9 alt reads MQ>=31, MQ0=0"
+    ],
+    "justification": "Tumor pileup shows 9/60 alt reads (VAF 0.15) vs 0/81 in the matched normal - the allele is absent on the germline side and sits at a clonal-to-minor tumor fraction, not the ~50% of a germline het. Support is on both strands (3 fwd / 6 rev, SBp 0.482), from 9 distinct fragment starts with 0 duplicates, 0 secondary/supplementary. Alt base quality is high (median 42, min 32, BQ<20: 0) and mapping quality solid (median 50, MQ0=0). All 9 alt reads have NM=1 - just the variant itself - with no indels, no soft-clipping, and no additional mismatches within +/-10bp. Caveats: 2/9 alt reads have MQ<20 (5, 12) and 2/9 fall within 5bp of a read end (end_dist 0, 2), 6/9 within 30bp; these could contribute a little artifact signal but do not explain 7 cleanly aligned, internally placed, dual-strand reads absent from the normal. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 51,
+      "tumor_alt": 9,
+      "tumor_vaf": 0.15,
+      "normal_depth": 81,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.48202,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq0": 0,
+      "alt_mapq_lt20": 2,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_reads_within_30bp_of_end": 6,
+      "alt_end_dist_median": 17.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip": 0,
+      "alt_indel_cigar_reads": 0,
+      "alt_other_window_mismatch_cols": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_dupe_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

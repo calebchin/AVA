@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared feature extractor unmodified to produce the pileup report for chr15:66390385 C>G; output saved as evidence.json. Tumor: 121 reads at site, 115 primary depth, 99 ref, 15 alt (G), 1 other, VAF 0.1316. Normal: 80 primary depth, 80 ref, 0 alt reads (VAF 0.0). Step 2: Judged read-level artifact signatures one by one. (a) Strand support: alt 6 forward / 9 reverse, Fisher strand-bias p=0.788 - no strand bias; ref strands 44/55 are similarly balanced, so the alt tracks the ref pattern. (b) Alt base quality: all 15 alt reads BQ 32-42, median 42, zero BQ<20 - matches ref median 42; not a random misincorporation. (c) Mapping quality: all 15 alt reads MAPQ exactly 60, zero MAPQ0, zero MAPQ<20; ref MAPQ median 60 (min 53) - no poorly mapped alt stack. (d) Position within read: alt end-distance spread 1-57 bp (median 28, mean 32); only 1/15 (6.7%) within 5 bp of a read end; 8/15 (53%) within 30 bp, but those distances (12-28, 19, 18, 15) are scattered rather than clustering at one end, consistent with ordinary fragment positioning on ~100bp reads rather than end-damage. (e) Misalignment burden: every alt read has NM exactly 1 (the variant base itself; min=median=max=1) and zero softclipping - if this were a collapsed paralog/mapping artifact or a nearby indel realigning reads, we would expect extra mismatches or clips. (f) Fragment independence: 15 alt reads from 15 distinct fragment start positions (frac 1.0), 0 duplicates, 0 secondary/supplementary, all proper pairs - not a duplicate stack or overlapping-fragment re-count. Step 3: Custom check. I copied the extractor as VAR0137_extractor.py and additionally wrote custom_check.py, which uses the shared bam_access helper (open_tumor/open_normal) to walk a pysam pileup over chr15:66390325-66390445 (+/-60 bp) in both samples and print any position where a non-majority base is seen in >=3 reads. Result: in the tumor the ONLY such position is the candidate itself (C:96 vs G:15, frac 0.134); in the normal there are no such positions at all. This rules out a nearby-variant context artifact (e.g. a common SNP nearby pulling in misaligned reads) and shows no adjacent systematic error. (This derived check was merged into evidence.json under 'derived_checks'.) Step 4: Normal comparison. 80x normal with 0/80 alt reads; if this were germline het we would expect ~35-40 G reads, and even a 1% random error background would rarely stay at exactly 0. Absence in the normal makes germline/shared signal unlikely. Step 5: Integrating. Every classic artifact signature is absent and every real-variant signature is present, over 15 independent fragments. The only mild caveats: VAF 13% is on the low side (subclonal or minor-clone tumor purity) and alt support is 15 reads; per the instructions I note that at low alt counts absence of artifact signatures alone would not prove reality, but here the positive signals (dual-strand, BQ42, MQ60, NM=1, 15 unique fragments) plus 0/80 in the normal are jointly strong. Final verdict: real somatic SNV, p_real 0.95, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0137",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/80 reads (vaf 0.0), tumor vaf 0.132 (15/115)",
+      "alt strand balance 6F/9R, strand-bias Fisher p=0.788",
+      "all 15 alt reads BQ median 42 (min 32) and MAPQ exactly 60, MQ0=0",
+      "15 alt reads from 15 distinct fragment starts (1.0), dup=0, NM=1 and softclip=0 on all",
+      "window scan +/-60bp: candidate is the only clustered non-ref signal in tumor; none in normal"
+    ],
+    "justification": "IGV-style read: 15/115 tumor reads carry G (VAF 13.2%) with 0/80 alt reads in the matched normal - no germline/shared signal. Alt calls sit on both strands (6F/9R, Fisher p=0.79, no strand bias), all at BQ 32-42 (median 42) and MAPQ 60, with zero MQ0. Read positions are spread (end-distance median 28 bp; only 1/15 within 5 bp of an end). Every alt read has NM exactly 1 and zero softclipping, so misalignment/paralog-collapse is excluded. All 15 come from distinct fragment starts (dup=0, no secondary/supplementary), ruling out a duplicate stack. A +/-60bp window scan shows no neighboring mismatch cluster. Clean on every artifact axis; real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 115,
+      "tumor_alt": 15,
+      "tumor_vaf": 0.1316,
+      "tumor_ref": 99,
+      "tumor_other": 1,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 9,
+      "strand_bias_fisher_p": 0.78788,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end": 0.067,
+      "alt_within_30bp_of_end": 8,
+      "alt_end_dist_median": 28.0,
+      "alt_end_dist_min": 1.0,
+      "alt_end_dist_max": 57.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 15,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 80,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "window_plus_minus_60bp_other_clustered_positions_tumor": 1,
+      "window_plus_minus_60bp_other_clustered_positions_normal": 0,
+      "custom_mismatch_rate_at_locus": 0.134
+    }
+  }
+}

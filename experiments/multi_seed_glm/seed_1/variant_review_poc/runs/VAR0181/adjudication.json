@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 1 - Orientation and scope. Blind read-level judgement for chr13:45114780 T>C\n(GRCh38). Ran the shared extractor as instructed; then wrote a private probe\n(VAR0181_probe.py in my run dir) that adds: pileup-consensus context +/-6bp, per-read\nCIGAR/strand/quality detail for every ALT read, local mismatch profiles of alt reads\nvs the pileup consensus within +/-21bp, a window mismatch baseline, and alt-C counts\nat every other position in +/-30bp. Both outputs merged into evidence.json under\n\"custom_probe\". Nothing outside my folder was read; no labels, filters, VAFs or\nannotations consulted.\n\nSTEP 2 - Baseline signal. Tumor depth 48 (46 ref / 2 alt, VAF 0.0417; no other-base or\ndel/skip reads). Normal depth 43 (42 ref / 1 alt, VAF 0.0233). This is a very-low-VAF\ncandidate on both sides: 2 tumor alt reads and 1 normal alt read.\n\nSTEP 3 - Quality of the tumor alt evidence. Both tumor alt bases carry BQ 42 (median\n= min = 42), the platform's quality plateau; alt MQ 40/60 (median 50), 0 reads with\nMQ0 or MQ<20. NM on alt reads is 1 and 2 with zero softclipping, and both CIGARs are\nclean (63M, 131M). My probe shows the +/-21bp window around the site contains only 2\nreads with any mismatch at all - the two alt reads themselves (0 non-alt mismatch\nsites) - so the alt reads are not globally misaligned pieces; their only local\ndisagreement is the C itself. Two distinct fragment starts (45114772, 45114779; no\nPCR-duplicate stack), both proper pairs, 0 dup/secondary/supplementary.\n\nSTEP 4 - Artifact signatures in the tumor alts - the deciding picture. Both alt reads\nare REVERSE strand (fwd=0/rev=2; Fisher SBp=0.1516, not significant, but the ref pileup\nis 29 fwd / 17 rev). Read-end distance is 8 and 1 bp (alt_frac_near_end_30 = 2/2 =\n1.0; 1/2 within strict 5bp). For reverse-strand alignments these distances sit at the\nreads' 3' ends (alignment start is the 3' end of a reverse read): the variant base is\nwithin 8bp of the 3' tail in both alt observations - the classic end-of-read,\nsingle-strand error position. The 131M read is NM=2 (a second mismatch outside the\nwindow) and its alt base is 1bp from the very end. The context is GGCTCATGCCTGT - T\nin an ATG dinucleotide context, no homopolymer, position not itself indel-shadowed.\n\nSTEP 5 - The normal. The normal also carries 1/43 C reads (BQ 22, MQ 23 vs ref median\n60, softclip 2bp, NM 1, reverse strand). Its MQ 23/softclip 2/BQ 22 profile marks it as\na likely noise read, so this does NOT establish germline or shared signal (a true\ngermline T>C would give ~20 C reads at 43x, not 1). But it is consistent with a site\nthat generates sporadic, strand- and end-associated spurious Cs in both samples rather\nthan with a clean tumor-private SNV.\n\nSTEP 6 - Alternative hypothesis (real subclonal SNV at ~4% VAF). Two independently\nfragmented, high-BQ (42), decently mapped, otherwise mismatch-clean reads cannot be\ndismissed: nominal Q42 per-base error rates make two independent Q42 Cs at one site\nunlikely if errors were purely random. The normal read, being much lower quality, is\ncompatible with random noise, P(>=1 such read in 43x) is non-trivial. This is why the\nverdict is not certain.\n\nSTEP 7 - Integration. Against the real hypothesis: only 2 alt reads total, both on one\nstrand, both at the 3' read end (1/2 within 5bp, 2/2 within 30bp), VAF 4.2% with no\nforward-stran alt support at all, plus a sporadic low-quality C in the normal. The\ninstruction's caution applies: at 2 alt reads, the absence of gross artifact signatures\n(no low BQ, no MQ0, no duplicate stack, no shared mismatch pattern in my probe) is NOT\npositive evidence of a real variant; and the absence-of-evidence here is weak because\nonly two reads are available to inspect. Every alt observation in both samples sits on\na reverse strand at the 3' read-end region, the systematic-error geometry that Q scores\npoorly capture. My probe's alt-C counts in +/-30bp (tumor -4/-2/+2/+3/+10/+11/+12 and\nmore; normal similar) reflect this GC-rich local composition (many true Cs), not an\nerror cluster, so they neither support nor refute.\n\nDECISION - artifact (low-level sequencing error at a strand- and 3'-end-associated\nsite), with residual uncertainty from the two clean, high-BQ tumor alt reads.\np_real = 0.25, confidence: low.",
+  "verdict_object": {
+    "variant_id": "VAR0181",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=2/48 (VAF 0.0417), 0 forward-strand alt reads (0/2 reverse)",
+      "tumor alt read-end distances 1 and 8 bp (2/2 within 30bp, 1/2 within 5bp)",
+      "both tumor alt reads reverse-strand 3'-end geometry (SBp=0.1516)",
+      "normal also has 1/43 C read at BQ22/MQ23 with 2bp softclip (site noise, not germline)",
+      "tumor alt quality is clean: BQ 42, MQ 40/60, NM 1-2, no softclip, 2 distinct starts"
+    ],
+    "justification": "IGV-style read: at depth 48 the tumor shows only 2 C reads (VAF 0.0417), both REVERSE strand, and both with the variant base at the 3' read end (end_dist 8 and 1 bp; 2/2 within 30bp, 1/2 within 5bp) - the systematic end-of-read error geometry on a single strand. Mapping and base quality are not grossly bad (BQ 42, MQ 40/60, NM 1-2, no softclip, 2 distinct fragment starts, no dups), but with only 2 alt reads the absence of artifact signatures is not positive evidence. The normal shows a sporadic low-quality C (1/43, BQ 22, MQ 23, 2bp softclip) - too little for germline, but consistent with a noisy site. Judged artifact (sequencing error), p_real 0.25, low confidence.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_ref": 46,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0417,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 2,
+      "tumor_ref_strand_fwd_rev": "29/17",
+      "tumor_strand_bias_fisher_p": 0.1516,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 50.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist_1_8bp": "1 and 8",
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_dup_secondary_supp": 0,
+      "tumor_window_reads_with_ge1_mismatch_pm21": 2,
+      "tumor_nonalt_mismatch_sites_pm21": 0,
+      "normal_depth": 43,
+      "normal_ref": 42,
+      "normal_alt": 1,
+      "normal_vaf": 0.0233,
+      "normal_alt_baseq": 22.0,
+      "normal_alt_mapq": 23.0,
+      "normal_alt_softclip_bp": 2,
+      "normal_alt_end_dist": 11,
+      "normal_alt_strand": "reverse",
+      "context_consensus_pm6": "GGCTCATGCCTGT",
+      "tumor_alt_nm_median_max": "1.5/2.0"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor unchanged on chr9:133438313 A>C from the tumor and matched-normal BAMs. Tumor: primary depth 49, ref 43, alt 6, other bases 0, VAF 0.1224. Normal: depth 36, ref 36, alt 0, other 0.\nStep 2. Basic quality gates on the alt reads: base quality median 39.5, min 37.0, no BQ<20; mapping quality 60 for all 6 alt reads (and for all 43 ref reads), zero MQ0; 0 softclipped; 0 duplicates; 0 secondary/supplementary; all 6 proper pairs; no del/skip at the site; zero other-base reads. Nothing here looks like an artifact.\nStep 3. Fragment structure: the 6 alt reads come from 6 distinct reference start positions (133438238, 270, 275, 279, 286, 289) spanned over ~50bp, i.e. 6 distinct fragments rather than a duplicate stack. I then pulled both reads of each fragment: every fragment is a proper FR pair with insert 311-456bp and the mate maps 133437884-133438673, never overlapping the locus - so no mate-based double confirmation is possible, but also no mate that contradicts the call.\nStep 4. Per-read mismatch forensics (my addition): I parsed the MD tag of every read spanning the locus. Tumor ref reads are essentially mismatch-free (43 reads, mean 0.047 mismatches, max 1). Five of the six alt reads carry the variant as their ONLY mismatch (e.g. MD '74A62', '42A28', '33A62', '26A26', '23A41'); one alt read has a single extra T>G 5bp 5' of the variant. So the alt reads are clean, well-aligned reads, not reads dragged in by local misalignment; NM median 1 is fully explained by the variant itself.\nStep 5. The locus sits immediately 3' of a GGGG run (context TGGGG[A]CAACA). I considered and rejected a poly-G slippage/misalignment mechanism: a 1bp shift would produce many MD mismatches on alt reads, which none of them have. The variant is also not a classic damage artifact direction (not C>T/G>A deamination, not C>A/G>T oxidation).\nStep 6. End-clipping control (my addition): alt within-5bp-of-end = 0/6; the 30bp flag reads 4/6 near an end, but the tumor ref reads at this same site have median end-dist 24 with 33/43 within 30bp (normal ref 23/36), so alt end-adjacency (median 27) matches the site background - uninformative, not an artifact signal.\nStep 7. Strand signal the one real counter-indication: alt reads are 5 forward / 1 reverse (Fisher p 0.020), while tumor ref reads at the site are 13F/30R and normal ref reads 19F/17R. Six alt reads cannot carry much power here; the reverse alt read independently supports the allele at BQ 37. I also confirmed the alt is completely absent from the matched normal even at min base quality 0 (0/36), which excludes germline/shared signal and any normal-sample bleed.\nStep 8. Integrated judgment: the alt is supported by 6 independent, non-duplicated, perfectly aligned, high-BQ (>=37) / MQ60 fragments, scattered across read positions and fragment starts, with zero other-base or indel noise, and is completely absent from a 36x matched normal at ~12% tumor VAF - a coherent subclonal somatic profile. The only artifact-flavored signals are the mild-moderate strand skew and the site's proximity to a GGGG run, neither of which is backed by any per-read damage signature. At 6 alt reads, absence of damage signatures alone would not be strong evidence, but here all of the structural checks (fragment independence, MD cleanliness, background-matched end distances, MQ/BQ) come up clean as well, so I favor REAL. Strand skew keeps this at medium confidence rather than high; the 5/6-forward pattern is the main residual risk (p ~0.01-0.02 under site strand composition) if a read1-orientation systematic error existed at this GGGG-adjacent site.",
+  "verdict_object": {
+    "variant_id": "VAR0077",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/36 reads (36x, min BQ 0) - germline/shared signal excluded",
+      "6 tumor alt reads from 6/6 distinct fragment starts, 0 duplicates, all MQ60, alt BQ min 37.0",
+      "5/6 alt reads carry the variant as their only MD mismatch (ref-read baseline: mean 0.047, max 1)",
+      "0 other-base reads, 0 del/skip, 0 softclipped reads at the site in tumor",
+      "strand skew 5F/1R (Fisher p 0.020) vs site background 13F/30R - main counter-signal"
+    ],
+    "justification": "Tumor: 6 alt reads out of 49 (VAF 0.12) at MQ60 all, alt BQ 37-42, 0 dups, 0 softclips, 6/6 distinct fragment starts spanning ~50bp with proper-pair mates (no overlapping mate, so no contradicting mate base). MD forensics show 5/6 alt reads are mismatch-free apart from the variant, matching spotless ref reads (mean 0.047) - no misalignment mechanism. The 4/6 'near end in 30bp' flag is background-matched (tumor ref median end-dist 24, 33/43). Matched normal shows 0/36 alt. Counted against: strand skew 5F/1R (p 0.02) and a GGGG run immediately 5' of the locus. No classic damage signature (not C>T/G>A, not C>A/G>T). Integrated, this reads as a clean subclonal somatic SNV with mild orientation skew; medium confidence.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1224,
+      "tumor_other_base": 0,
+      "tumor_del_or_skip": 0,
+      "alt_strand_fwd_rev": "5/1",
+      "strand_bias_fisher_p": 0.02032,
+      "alt_baseq_median_min": "39.5/37.0",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "ref_median_end_dist_same_site": 24.0,
+      "ref_reads_within_30bp_of_end_same_site": "33/43",
+      "alt_nm_median_max": "1.0/2.0",
+      "alt_reads_with_variant_only_mismatch": "5/6",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "6/6",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_proper_pairs": "6/6",
+      "alt_fragment_insert_sizes": "311-456",
+      "mates_overlapping_locus": "0/6 (mates map 311-456bp away)",
+      "normal_depth": 36,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "local_context_plus_strand": "TGGGG[A>C]ACAACA"
+    }
+  }
+}

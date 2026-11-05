@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged to produce evidence.json. TUMOR: depth 37, ref 32, alt 5 (VAF 0.135), strand 1f/4r (Fisher SB p=0.18, not significant), alt BQ med 22/min 11, 2/5 BQ<20, alt MQ med 40, 0 reads at MQ<20, near-end(<=5bp) 1/5, NM med 1/max 2, softclip 2/5, distinct fragment starts 5/5, dup 0, sec/supp 0. NORMAL: depth 35, alt 0/35 (VAF 0.0).\n\nSTEP 2 -- Built a modified extractor copy (VAR0241_extractor.py in my run dir; edits: +-10bp per-position minor-allele window profile vs each position's own high-BQ consensus, per-alt-read cycle-position/dist-to-original-3'-end/CIGAR/mate-start detail, fragment grouping by query name, consensus ref context, normal-side window control). Findings:\n\n(a) Window profile (21bp, BQ>=20, non-dup): the ONLY recurrent minor allele anywhere in the window is the variant itself (G x3 at p0; the other 2 alt calls sit at BQ11, below the BQ>=20 cutoff). One stray single-read T at p14. No trail of minor mismatches in neighboring positions, which a locally misaligned divergent read family would leave.\n\n(b) Per-alt-read detail: 5 distinct fragments (5 unique QNAMEs/start coordinates; mates start 31963208/31963214/31963231/31963241/31964107; none overlapping), 0 dups, 0 secondary/supplementary, all proper pairs. 4/5 are reverse read2s whose variant base falls 0-22 cycles from the ORIGINAL 3' end (the degraded tail): BQ 42/11/11/22, MAPQ 45/21/25/40, two carry a 3S left soft-clip at that same end. The 5th is a forward read2, flawlessly aligned 63M, MQ 60, variant mid-read at cycle 29/63, BQ 37 with all 4 flanking flanks at BQ 42.\n\n(c) Forward alt read carries NM=2: the candidate A>G (BQ37) plus an A>T 13bp away (31963639, BQ37) seen in NO other read (tumor window p14 minor T count = 1; normal = 0) -- a single-read double mismatch, inconsistent with a real co-inherited haplotype and best read as one sequencing error inside an otherwise true variant read.\n\n(d) Reverse alt reads have NM=1: across 50-78 aligned bases they match the local reference at every base except the variant itself, arguing the alignments are genuine, not paralog/paralog-mismap artifacts.\n\n(e) Control in NORMAL: window minor alleles = none; ref BQ min 27 (tumor pileup tail reads reach BQ 11-22); 0/35 G calls. A chemistry/context error at this sequence (C-A-A context, adjacent AA, no homopolymer run) would appear in the matched normal processed on the same chemistry; it does not.\n\nSTEP 3 -- Quantitative integration. Under a pure independent-error model, 5 same-base G calls in 5 independent fragments on bases of BQ 37/42/22 (error rates ~2e-4/6e-5/6e-3) are essentially impossible ((0.006 x 2e-4 x 6e-5) ~1e-11 for the three high-BQ calls alone). The artifact mechanisms that CAN correlate a wrong base across reads -- fragment/duplication stack (5 distinct starts, 0 dups), local misalignment of a divergent read family (no mismatch trail, NM=1 clean otherwise), context/chemistry error (absent in 35x normal), germline (0/35 normal) -- are each disfavored by at least one read-level feature.\n\nSTEP 4 -- Points still held against a real call: 4/5 alt reads sit in the read-end quality decay zone (median 11 cycles vs 49 for ref reads) at BQ 11-22 with partial soft-clipping and reduced MAPQ (21-45 vs ref median 60), all 5 are second mates, and cycle-position skew of alt vs ref reads is present though not significant (3/5 vs 12/37 within 20 cycles of 3' end, p~0.19). At n=5 the absence of artifact signatures would not by itself prove reality, but here there IS positive corroborating signal: two high-quality (BQ 22 and 37/42, MQ 45-60) same-base calls on distinct fragments on both strands with zero normal support.\n\nSTEP 5 -- Verdict: REAL somatic SNV, VAF ~13.5% (subclonal), with likely 2 of 5 alt reads being true-variant low-quality tail calls and 1 read carrying an unrelated extra error. Residual uncertainty from the tail-BQ/MAPQ profile and small n -> p_real 0.68, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0241",
+    "verdict": "real",
+    "p_real": 0.68,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/35 reads (ref BQ min 27, no window minor alleles)",
+      "5 alt reads from 5 distinct fragment starts, 0 duplicates, 0 secondary/supplementary",
+      "21bp window (BQ>=20): only recurrent minor allele is the variant itself (G x3); alt reads otherwise NM=1 with no mismatch trail",
+      "1 alt read pristine: MQ60, BQ37, clean 63M, variant mid-read at cycle 29/63; both strands supported (1f/4r, SBp=0.18)",
+      "against: 4/5 alt reads reverse within 0-22 cycles of original 3' end, BQ 11/11/22, two 3S soft-clips, MAPQ 21-45 vs ref median 60"
+    ],
+    "justification": "Tumor 5/37 alt (VAF 0.135), normal 0/35. Five alt reads on five distinct fragments (0 dups, 0 secondary/supp), both strands (SBp=0.18), NM=1 reverse reads matching local reference everywhere except the variant: no mismap signature. The +-10bp window shows no minor-allele trail; the only recurrent non-consensus base is the variant. Five same-base calls on BQ 37/42/22 in independent fragments are incompatible with sequencing error, and a chemistry artifact should appear in the matched normal, which is clean (0/35, ref BQ min 27). Against: 4/5 alt reads are tail calls (0-22 cycles from the 3' end, BQ 11-22, MAPQ 21-45, two 3S clips); the MQ60 read has one uncorroborated extra error (A>T). Discounting 2/5 as noise still leaves real low-VAF signal.",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_alt_reads": 5,
+      "tumor_vaf_read_level": 0.1351,
+      "alt_strand_fwd_rev": "1/4",
+      "strand_bias_fisher_p": 0.17971,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 21.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_median_cycles_from_original_3p_end": 11.0,
+      "ref_median_cycles_from_original_3p_end": 49.0,
+      "alt_reads_within_20_cycles_of_3p_end": "3/5",
+      "ref_reads_within_20_cycles_of_3p_end": "12/37",
+      "forward_alt_reads": 1,
+      "forward_alt_read_extra_mismatch": "A>T at 31963639 BQ37 present in 1/35 normal-equivalent and 1 read tumor-wide",
+      "window_minor_alleles_other_than_variant_BQ_ge20": 1,
+      "normal_depth": 35,
+      "normal_alt_reads": 0,
+      "normal_vaf_read_level": 0.0
+    }
+  }
+}

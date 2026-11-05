@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Blind, read-level review of chr16:19289714 C>T (VAR0320) in a tumor/normal WGS pair.\n\n1. Run the shared extractor verbatim. TUMOR: depth 155, ref 154, alt 1, read-VAF 0.0065. Alt read: BQ 42, MQ 60, no soft-clip, no dup/secondary/supplementary, end_dist 16 (inside the 30bp SOP window but not within 5bp), NM 4, forward strand, 1 distinct fragment start. NORMAL: 72 ref, 0 alt.\n\n2. With exactly one supporting read, none of the 'good-looking' per-read numbers (BQ 42, MQ 60) carry real weight: a single read cannot establish allele presence, and the task guidance explicitly says absence of visible artifact signature at n=1 is not positive evidence. So I extended the evidence myself (deep_dives.py + locus_probe.py run in my work dir using only the bam_access helper): (a) local majority-vote consensus over +-30bp, (b) every mismatch of the sole alt read vs that consensus with its BQ, (c) whether its mate covers the locus, (d) NM distribution of the 154 ref reads at the locus, (e) T-observation counts at each position within +-10bp including the other C positions, in both tumor and normal.\n\n3. Decisive finding: the single alt read (K00139:315:HKKFGBBXX:1:2217:10206:48607, read2, forward, 53bp clean 53M cigar) is the noisiest read at the locus. Reference-read NM background: median 0, p90 0, max 3 (n=154); the alt read has NM 4. Its four mismatches vs the consensus are, besides the candidate C>T at 19289714 (Q42): G>T at 19289716 (Q11), G>T at 19289718 (Q27), C>T at 19289722 (Q11) -- all four mismatches C/G->T, all within an 8bp stretch, none at the read end. Its mate does not cover the locus (mate starts at 19289893), so there is no second-read confirmation on the same fragment. The local reference context is T-rich (TTTTTCTGTGTT immediately around the site), the setting in which T-mismatch clusters from polymerase/alignment error are concentrated.\n\n4. Background check: in the +-10bp window, the only two positions in 155x tumor coverage showing any T mismatch are the candidate C (1 T) and one other C at offset +8 (1 T, 156x); the normal shows 0/72 alt at the candidate but also only 0s elsewhere. The candidate site is not an island of clean reference: rather, it is a place where the tumor, at 155x, has never shown more than this one T-bearing read, and that one read also carries three additional C/G->T errors two, four, and eight bases away at BQ 11/27/11.\n\n5. Integration: candidate = singleton at 0.65% read VAF, single distinct fragment, no mate overlap support; the only supporting read is an outlier in mismatch burden (NM 4 vs p90 0 of 154 ref reads) with a tight, same-direction (all C/G->T) 8bp error cluster containing positions called at BQ 11 and 11. This is the classic signature of one erroneous/misaligned read, not of a somatic allele: a true subclonal variant would be fragment-spread and would not drag along a spatially clustered cohort of sibling mismatches in the same 53bp molecule.\n\n6. Strand: the alt is forward-strand-only (1/0), but with n_alt=1 Fisher p is 1.0, so strand bias is uninformative here and I do not lean on it. Normal absence (0/72) rules out germline but cannot distinguish a real rare somatic allele from a tumor-only sequencing or alignment error.\n\n7. Verdict: artifact. p_real 0.05, confidence high, driven specifically by (a) alt support from exactly 1 fragment of 155x depth, (b) NM 4 on the sole alt read vs median 0/max 3 among 154 ref reads, (c) all 4 mismatches in that read being C/G->T within an 8bp window including two at BQ 11, (d) no mate-overlap confirmation of T on the same fragment.",
+  "verdict_object": {
+    "variant_id": "VAR0320",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of 155 (VAF 0.65%), from exactly 1 distinct fragment start; mate does not overlap the locus",
+      "sole alt read NM=4 vs ref-read NM median 0 / p90 0 / max 3 (n=154) at this locus",
+      "all 4 mismatches of the alt read are C/G>T clustered within 8 bp (19289714, 19289716, 19289718, 19289722), at BQ 42/11/27/11",
+      "normal: 0 of 72 reads carry T at this position (excludes germline)",
+      "alt within 30 bp of read end (end_dist=16) on a 53bp read; T homopolymer TTTTT immediately upstream in reference context"
+    ],
+    "justification": "A 1/155 singleton (0.65% read VAF) supported by a single fragment; its mate starts ~200bp away and never covers the locus, so there is no second-read confirmation. The one supporting read is the worst match in the pileup: NM 4 while all 154 ref reads have median 0 (max 3), and all four of its mismatches are C/G>T packed into an 8bp window (19289714/16/18/22) at BQ 42/11/27/11, with a T-rich reference run (TTTTTCTGTGTT) right there. That same-direction sibling-error cluster is the signature of one erroneous or misaligned molecule, not a subclonal allele; BQ42/MQ60 of the alt base carry no weight for a single read. Normal is 0/72, excluding germline. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth_1based_primary": 155,
+      "tumor_alt_count": 1,
+      "tumor_ref_count": 154,
+      "tumor_vaf": 0.0065,
+      "tumor_other_bases": 0,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_read_end_dist_min": 16,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclipped_reads": 0,
+      "alt_nm": 4,
+      "alt_nm_read_len_bp": 53,
+      "ref_nm_background_median": 0,
+      "ref_nm_background_p90": 0,
+      "ref_nm_background_max": 3,
+      "alt_read_mismatches_vs_local_consensus": 4,
+      "alt_read_mismatches_all_ct_or_gt": true,
+      "alt_read_mismatch_window_bp": 8,
+      "alt_read_mismatch_bqs": [42, 11, 27, 11],
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 1.0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supplementary": 0,
+      "alt_mate_covers_locus": false,
+      "tumor_positions_with_T_in_plus_minus_10bp": ["offset 0 (candidate)", "offset +8"],
+      "normal_positions_with_T_in_plus_minus_10bp": []
+    }
+  }
+}

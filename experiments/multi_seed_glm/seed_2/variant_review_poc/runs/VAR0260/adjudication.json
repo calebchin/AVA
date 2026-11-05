@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Candidate VAR0260 = chr6:122104208 T>G. I ran the shared extractor unchanged and wrote one additional helper (VAR0260_ext.py) that re-fetches the +/-60bp window on both samples to get the reference-read NM distribution and site base-quality histograms; no extractor logic was altered.\n\n1. Pileup: tumor depth 125 (primary), 100 ref / 25 alt / 0 other -> VAF 0.20. Normal depth 81, 80 ref / 1 alt -> normal VAF 0.0123.\n2. Strand: tumor alt 12 forward / 13 reverse, Fisher strand-bias p = 0.655 -> no strand bias; ref reads are similarly balanced (55/45).\n3. Read quality: all 25 tumor alt reads have MAPQ 60 (MQ0 = 0, none below 20) and alt base qualities are 39.96 mean / 42 median, with only a single BQ=11 read (1/25 below 20), matching the ref-read BQ profile. Mapping failure or stray fragment quality would show low MQ/low BQ clusters; there is none.\n4. Alignment artifacts: every tumor alt read carries NM = 1 (median=mean=max=1), i.e. the only mismatch is the variant base itself, and soft-clip burden is 0.00 across all alt reads. The independent window census I ran confirms reference reads are overwhelmingly clean too (97/105 tumor ref reads NM=0; only one NM=4 outlier), so alt reads are not enriched for mismatched or misaligned fragments.\n5. Position in read: alt reads sit all over the read (end-distance mean 35.3, median 35, spread 0-69); only 2/25 (8%) fall within 5bp of a read end. The one alt read at end_dist=0 is that same BQ=32 terminal read; it is a minority of the support.\n6. Fragment support: 23 of 25 alt reads come from distinct fragment start positions (92%), with just 1 duplicate, 0 secondary/supplementary -> this is genuine independent molecule support, not a duplicate or a same-fragment stack.\n7. Normal comparison: the single normal alt read is BQ 11, NM 3, 4bp from the read end, forward strand only -- a textbook random sequencing error, and 0 alt reads on the reverse strand. With normal depth 81, that 1/81 read gives zero credible germline signal (a germline site at VAF 0.5 would show ~40 normal alt reads; even a low-level mosaic would not look like this).\n8. Integration: every classic artifact signature (strand bias, poor BQ, poor MQ, end clustering, mismatch/soft-clip burden, duplicate-start stack) is absent, the VAF of 0.20 with clean molecules is the shape of a heterozygous-or-subclonal tumor event, and the alternate allele is effectively confined to the tumor. The residual doubt is only the usual irreducible fraction of clean-looking low-VAF calls and the single noisy tumor read (BQ11) and terminal read inside the alt pileup; the 23-quality strong evidence carries them. I therefore call VAR0260 a real somatic SNV with p_real = 0.9, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0260",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor VAF 0.20 (25 alt / 125 depth) with alt strand balance 12 fwd / 13 rev (Fisher p 0.655)",
+      "all 25 tumor alt reads MAPQ 60 and alt BQ median 42 (only 1/25 below BQ20)",
+      "tumor alt reads carry NM=1 exactly (max=MED=1) with 0 softclip, vs 97/105 ref reads NM=0 in my derived window census",
+      "23/25 alt reads from distinct fragment starts (92%), 1 duplicate, 0 secondary/supplementary",
+      "normal VAF 0.0123: the single normal alt read is BQ11, NM3, 4bp from read end (random error)"
+    ],
+    "justification": "This call rests on the total picture. Tumor: 25/125 alt (VAF 0.20) with balanced strands 12/13 (p 0.655), every alt read MAPQ 60 and BQ median 42, NM exactly 1 on all 25 alt reads with zero soft-clipping -- the only mismatch is the variant itself, not misalignment. Alt bases are spread through the reads (median 35bp from read end, only 8% within 5bp of an end), and 23/25 alt reads are distinct fragments, so support is independent molecules, not a duplicate stack. Normal: 1/81 alt read that is itself BQ11 with NM3, 4bp from read end -- a random error, not germline. No artifact signature on any axis; this clean 0.20 tumor-confined VAF reads as a real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 125,
+      "tumor_alt_support_reads": 25,
+      "tumor_vaf": 0.2,
+      "tumor_alt_strand_fwd": 12,
+      "tumor_alt_strand_rev": 13,
+      "tumor_strand_bias_fisher_p": 0.65469,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 23,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_derived_ref_nm0_fraction_60bp_window": 0.92381,
+      "normal_primary_depth": 81,
+      "normal_alt_support_reads": 1,
+      "normal_vaf": 0.0123,
+      "normal_single_alt_read_bq": 11.0,
+      "normal_single_alt_read_nm": 3.0,
+      "normal_single_alt_read_end_dist": 4.0,
+      "normal_strand_fwd": 1,
+      "normal_strand_rev": 0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor unchanged (extract_pileup_features.py) on chr14:28467333 A>G and saved evidence.json; no extractor copy or modified features were needed, since the default report already covers the artifacts-vs-real checklist and the alt support here is a single read.\nStep 2: depth/VAF. Tumor primary depth 61 with ref 60, alt 1, other 0, no del/skip -> read VAF 1/61 = 0.0164. Normal depth 46, alt 0 (46 ref). So the entire somatic case rests on one tumor read.\nStep 3: quality of that single alt read. Base quality Q11 (altBQ med/min = 11.0/11.0; BQ<20 = 1/1), whereas the 60 ref reads average Q39.7 (median 42). A Q11 base carries roughly a 1-in-12 error probability by itself, entirely consistent with a random sequencing error at a 60x reference base.\nStep 4: alignment quality of the alt read. MAPQ 41 is acceptable but far below the ref reads' uniform MAPQ 60, and its NM tag is 8 (NM med/max = 8.0/8.0) - a read carrying 8 mismatches is almost certainly misaligned or damaged; the alt base is plausibly just one more error in that read. Softclip is 0, so it is not end-clipping, but the mismatch burden alone is damning.\nStep 5: position and strand. The alt base sits 20 bp from the read end (alt_within_5bp_of_end 0, but alt_within_30bp_of_end 1/1), i.e. in the degraded tail of the read, and it is on the forward strand only with 0 reverse support (strand_bias_fisher_p = 1.0 for 1 fwd/0 rev). True germline or clonal somatic signal would appear on both strands; ref reads split 31 fwd / 29 rev as expected.\nStep 6: fragment support. alt_distinct_fragment_starts = 1 and duplicate = 0 - all alt evidence comes from a single 122bp fragment starting at 28467312. A single independent molecule is the weakest possible support class at 61x.\nStep 7: normal. 46/46 ref reads, zero alt reads, ref MAPQ 60 and BQ median 42 - no corroborating germline signal, which is expected for either a sequencing error or a true singleton low-VAF somatic event; it cannot rescue the tumor side.\nStep 8: integrate. Every artifact signature is present simultaneously on the one supporting read: Q11 base, 20bp-from-end placement, NM=8 misalignment burden, single-strand-only support, one fragment. Per the instructions, absence of artifact signatures is not positive evidence at low alt counts - but here the signatures are present, not absent. Probability this is a real somatic variant rather than a one-read sequencing/mapping error is very small; I assign p_real 0.02 with high confidence in the artifact verdict.",
+  "verdict_object": {
+    "variant_id": "VAR0095",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of depth 61 (VAF 0.0164) from a single fragment start",
+      "alt base quality Q11 vs ref median Q42; BQ<20 on 1/1 alt reads",
+      "alt read NM=8 (8 mismatches) vs ref reads at MAPQ 60",
+      "alt base 20bp from read end and forward-strand only (1 fwd / 0 rev, strand p=1.0)",
+      "normal: 0/46 alt reads"
+    ],
+    "justification": "The entire tumor alt case is one read at 61x depth (VAF 0.0164). That read shows every artifact signature at once: base quality Q11 (ref median 42), base 20 bp from the read end, NM=8 indicating a heavily mismatching/likely misaligned read, and forward-strand-only support (1 fwd / 0 rev, strand p=1.0) from a single fragment start (distinct_starts=1, dup=0). Its MAPQ 41 also trails the uniform ref MAPQ 60. The normal has 0 alt reads in 46, so there is no germline corroboration to weigh. A true somatic call at 61x would need multiple independent, high-quality fragments on both strands; a lone Q11 read with 8 mismatches near its end is a textbook sequencing error. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0164,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 41.0,
+      "ref_mapq_median": 60.0,
+      "alt_nm_median": 8.0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 1.0,
+      "alt_dist_from_end_bp": 20,
+      "alt_within_30bp_of_end": 1,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "normal_depth": 46,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on VAR0125 chr6:155025114 C>T. TUMOR depth 58: 53 C ref, 5 T alt (read VAF 0.0862), 0 other bases. NORMAL depth 51: 51 C, 0 T (normal VAF 0.0) -> germline/shared excluded at ~50% prior; a germline het would show ~25 reads, it shows 0.\n\nStep 2 - Per-alt-read quality. All 5 alt reads: BQ 42 (the max for this sequencing run; ref median also 42), MAPQ 60, no dups, no secondary/supplementary, all proper pairs. This rules out low-quality/scored-soft-error explanations.\n\nStep 3 - Misalignment classic artifacts. End-clustering: end distances 22/43/57/66/61 - 0/5 within 5bp of a read end (mean 49.8); spread across read positions, not end-stacked. Softclips 0/5. No indels or refskips anywhere within 30bp of the site in the tumor. Not an indel-proximal artifact.\n\nStep 4 - Duplicate/fragment support. Fragment starts 155025021, 155025035, 155025043(x2, different mates), 155025052 - 4 distinct fragments among 5 alt reads, 0 duplicates, all unique (start,strand,mate,read1) tuples. This is not a PCR duplicate stack; 5 independent molecules read the same base.\n\nStep 5 - Depth and strand balance. Alt reads 1 forward / 4 reverse; ref reads 32F/21R. Fisher p = 0.1545 - not a significant strand imbalance, and at n=5 with one strand only mildly over-represented. Not the strong strand bias that flags artifacts.\n\nStep 6 - Mismatch burden baseline. Tumor ref-read NM distribution: 0/1/2 = 12/18/23 reads (median 1, max 2). Alt reads NM 2,3,3.., median 4 - only 0-2 mismatches above the tumor background, and no excess softclipping; the reads are not mismatch-rich.\n\nStep 7 (custom view; my modified copy VAR0125_extra.py in my workdir, using the bam_access helper) - I ran a wider pileup over +/-10bp and per-read alignment introspection. All 51 ref reads at the site read context CTGCCTC; all 5 alt reads read CTTTCTC - the same 5 read names carry BOTH T at 155025113 (ref G) and the candidate T at 155025114 (ref C). So the locus is not a lone stray base: it is a coherent adjacent two-base haplotype GC>TT supported by 5 independent fragments. Random sequencing errors would not recur on 5 distinct molecules at two adjacent positions; a duplicate/stack artifact is excluded by Q4.\n\nStep 8 - Misalignment from a near-identical alternative locus. All 5 alt reads are pure-M CIGARs (no I/D/S) with MAPQ 60 and a large AS-XS gap (AS 105-131 vs XS 44-77; gap 28-61), i.e. the aligner found no plausible better locus. A misaligned read from a paralog whose sequence contains CTTTCTC would carry a small primary-secondary score gap or additional mismatches; neither is observed (NM 2-4, XS gap large). The upstream T's being part of the same haplotype is thus most parsimoniously a real somatic multi-nucleotide/dinucleotide event rather than an artifact of one of the constituent bases.\n\nStep 9 - Weighting. The one caution is count: 5 alt reads is small, and per the SOP an absence of artifact signatures at low counts is not proof. But every specific artifact signature I searched for is negative, the normal is 0/51 at both constituent bases, and the support is 5 distinct fragments with the run's maximum base quality and MAPQ 60. Verdict: real somatic, tempered confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0125",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal 0/51 alt reads (VAF 0.0) vs tumor 5/58 (VAF 0.0862)",
+      "all 5 alt reads BQ=42 and MAPQ=60; 0 with BQ<20 or MQ<20",
+      "5 alt reads form 4 distinct fragments, 0 duplicates, 0 secondary/supplementary",
+      "end-of-read distance 22-66bp (0/5 within 5bp of a read end); softclip 0 on all alt reads",
+      "same 5 reads carry T@155025113 and T@155025114 (GC>TT dinuc, AS-XS gap 28-61 -> unique alignment)"
+    ],
+    "justification": "Tumor 5/58 (VAF 0.0862) vs normal 0/51 excludes germline/shared. The 5 supporting reads are 4 distinct fragments (0 duplicates, 0 secondary/supp), each BQ=42/MAPQ=60, proper pairs, no softclips, no indels within 30bp, and no end clustering (0/5 within 5bp). Strand split 1F/4R is not significant (Fisher p=0.1545). Alt-read NM 2-4 sits at/just above the tumor ref-read background (median 1, max 2), so not mismatch-rich. A wider pileup plus per-read check I ran (modified copy) shows the same 5 fragment-distinct reads carry an adjacent T at 155025113 (context CTGCCTC->CTTTCTC), a coherent 2bp haplotype with unique alignments (AS-XS gap 28-61), which argues for a real dinucleotide tumor event rather than an error. With only 5 reads I keep confidence medium.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 53,
+      "tumor_vaf_from_reads": 0.0862,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.1545,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_nm_median": 4.0,
+      "ref_read_nm_median_tumor": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_indel_or_refskip_near_site": 0,
+      "as_minus_xs_gap_min": 28,
+      "adjacent_co_mismatch_reads_155025113": 5,
+      "reads_carrying_both_adjacent_Ts": 5,
+      "normal_alt_reads_at_155025113": 0
+    }
+  }
+}

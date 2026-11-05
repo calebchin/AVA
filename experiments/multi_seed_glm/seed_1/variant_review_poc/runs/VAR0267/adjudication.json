@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged (extract_pileup_features.py) to produce evidence.json for chr5:157631833 G>A (GRCh38). TUMOR depth=33, ref=26, alt=7, VAF=0.2121; NORMAL depth=38, ref=38, alt=0 (VAF 0.0). Step 2: Judged the tumor alt support as an IGV reviewer would. (a) Strands: 4 forward / 3 reverse, Fisher strand-bias p=1.0 - no strand bias, unlike typical G>A OxoG/CT-style artifacts which pile on one strand. (b) Base quality: alt BQ median 42, min 32, 0 reads with BQ<20 - the alt base is a confident call on every alt read. (c) Mapping quality: alt MQ median 60, 0 MQ0 reads, only 1/7 below MQ20 (a single MQ=12 read). (d) Position: 0/7 alt bases within 5 bp of a read end, mean end-distance 19.7 bp; 6/7 fall within the lenient 30 bp window simply because the local reads are short (cigars 53M-110M), so no end-clustering signature. (e) Fragment support: 7 alt reads from 7 distinct fragment start positions spanning 157631764-157631813, 0 duplicates, 0 secondary/supplementary - not a duplicate stack or PCR-family amplification of one molecule. (f) Misalignment burden: alt NM median 2, max 6; only 1/7 alt reads soft-clipped (12 bp) - modest, and ref reads themselves reach NM up to 6 / BQ down to 11, so tumor reads here are globally a bit noisy. Step 3: Because the extractor does not report local sequence context or nearby indel artifacts, I wrote a custom script (custom_check.py in my folder) using the bam_access helper (open_tumor/open_normal) to re-fetch reads and check: (i) per-read base at the locus; (ii) any I/D CIGAR ops within 12 bp of the locus on alt reads -> none in tumor or normal; (iii) the +/-12 bp sequence context reconstructed from reference reads: ...GGAGGCCA[G]GAGTTTGA... - a clean single-copy context, no homopolymer, no repeat, so an indel/slippage misalignment artifact is implausible. Step 4: Normal. 0/38 normal reads show the alt A; normal reads are uniformly MQ 60. If G>A were germline het we expect ~19 normal alt reads; a low-level germline mosaic or shared artifact would still exceed 0/38 at this depth (binomial 0/38 at 21% VAF is vanishingly unlikely, p ~ 3e-4). The alt is therefore specific to the tumor. Step 5: Weigh the negative features: one alt read with MQ=12/NM=4 and end-distance 6, and one with MQ=43/NM=6/BQ=32 and a 12 bp soft-clip. These are 2 of 7 reads; the remaining 4-5 are textbook-quality (MQ 40-60, BQ 42, NM 1-2, no clipping, spread start positions, both orientations), so they cannot explain all 7 alt reads. Step 6: Integration - both-strand support, Fisher p=1.0, BQ median 42, MQ median 60, 0 ends-within-5bp, 7/7 distinct fragments, clean indel-free context, and complete absence 0/38 in the matched normal outweigh the two mildly noisy reads. At 7 alt reads the evidence is inherently limited, so I leave a small residual probability for artifact, but every canonical artifact signature is absent and the strongest somatic signatures are all present.",
+  "verdict_object": {
+    "variant_id": "VAR0267",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/38 reads (VAF 0.0) vs tumor alt 7/33 (VAF 0.2121)",
+      "alt reads on both strands 4F/3R with strand-bias Fisher p=1.0",
+      "alt base quality median 42, min 32, BQ<20 count 0",
+      "7 alt reads from 7 distinct fragment starts, 0 duplicates",
+      "0/7 alt bases within 5 bp of a read end; no indel CIGAR ops within 12 bp"
+    ],
+    "justification": "Tumor shows alt A on 7/33 reads (VAF 0.2121), supported on both strands (4F/3R, Fisher p=1.0), with strong base qualities (median BQ 42, min 32, none <20) and mapping qualities (median MQ 60, only 1/7 below MQ20, no MQ0). Alt bases are not end-clustered (0 within 5 bp), and the 7 alt reads come from 7 distinct fragment starts with no duplicates, so not a duplicate/PCR stack. Reference-read context is clean (...GGAGGCCA[G]GAGTTTGA...) with no indel CIGAR ops within 12 bp, ruling out slippage misalignment. The matched normal has 0/38 alt reads, excluding germline. Only 2/7 alt reads are mildly noisy (MQ 12/43, NM 4/6, one 12 bp soft-clip); the rest are textbook-quality. No canonical artifact signature present; verdict real.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.2121,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 3,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 12.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_near_end_30bp": 0.857,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 6.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_reads_with_indel_within_12bp": 0,
+      "local_ref_context": "GGAGGCCA[G]GAGTTTGA",
+      "normal_depth": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

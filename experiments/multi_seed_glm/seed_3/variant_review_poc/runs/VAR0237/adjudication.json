@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr20:29359345 G>T.\n\n1) Ran the shared extractor (evidence.json). Tumor: depth 44, ref 38, alt 6 (read VAF 0.1364). Normal: depth 40, alt 0. So the allele is completely absent from the matched normal at solid depth - no germline/contamination signal.\n2) Favorable features at face value: alt base quality is uniformly 42 on all 6 reads (0 reads BQ<20), no soft-clipping, no duplicates (alt_duplicate_reads=0, alt_secondary_or_supp_reads=0), 6/6 distinct fragment starts (starts span 29359212-29359266, a ~54bp spread, not a duplicate stack), no alt base within 5bp of a read end (min end distance 12bp), Fisher strand-bias p=0.31 (all 6 alt reads are reverse strand, but the ref reads themselves are also heavily reverse-skewed at 10 fwd/28 rev, so the alt strand balance is consistent with the local library skew and is not significant).\n3) Unfavorable feature found directly by the extractor: alt mapping quality is poor - median 17, mean 18.5, with 2/6 reads at MQ0 and 3/6 at MQ<20 - versus ref reads at median 48.5 / mean 44.7. Also alt NM is 3-4 on every alt read.\n4) I wrote a modified extractor copy (VAR0237_extra.py, in my workdir) to put the NM/MQ numbers in context, because the extractor does not report ref-read NM. It adds: per-read NM for both ref and alt reads, per-read base/offset verification, CIGAR indel counts, and a ref-read low-MQ breakdown, run identically on tumor and normal. What it changed vs the shared script: computes ref-read NM distribution alongside alt-read NM, confirms the aligned base at the locus per read, and tabulates read-level indel burden; no other behavioral change.\n5) Decisive result: at this same locus and window, the 38 ref-matching tumor reads have NM median 0, mean 0.42, max 3; all 6 alt reads have NM 3-4 (three with 4 mismatches, three with 3). The normal reads likewise have NM median 0, mean 0.57. So the 'alt' reads are not clean reads differing from the reference at this single base - each one disagrees with the reference at 3-4 additional positions, while reads that agree with REF here are near-perfectly matching. That is the signature of reads mismapped (or misaligned) from a paralogous/other genomic location, whose home sequence happens to carry T here, not of a true clonal point mutation.\n6) The three alt reads at MQ 25/37/40 are the only ones that would ordinarily carry the call, but they carry the same NM=3-4 burden, so they fail the same test. My custom run also counted low-MQ background: 4/38 ref tumor reads are MQ<20 (two MQ0, one MQ3, one MQ12) and 5/40 in normal, so low-MQ reads do exist at this site, but they are enriched roughly 4x among the alt reads (3/6), and the alt reads at MQ0/MQ9 are independently suspicious.\n7) Integration: base quality is high and the position is mid-read, but base quality does not rescue misalignment - a mismapped read has high BQ at every base it reports, including its incorrectly placed variant base. Combined with: uniformly elevated NM on alt reads vs ~0 background, depressed and bimodal alt MQ, and complete absence from 40 normal reads, the read-level evidence points to a mapping artifact.\n8) Weighting: only 6 alt reads, so some caution is warranted and a true subclone cannot be proven absent, but the direction of every misalignment indicator is consistent and none of the canonical real-variant safeguards (NM near background, MQ comparable to ref reads) is met. Conclusion: artifact, low remaining probability that it is a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0237",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 6 tumor alt reads have NM=3-4 while ref reads at the same site have NM median 0 mean 0.42 (my modified-extractor measurement)",
+      "alt mapq median 17 with 2/6 reads MQ0, vs ref mapq median 48.5",
+      "normal alt count 0/40 at depth 40 (normal_vaf 0.0)",
+      "strandedness not informative: 6/6 alt reads reverse but ref reads are 10 fwd/28 rev (Fisher p=0.31)",
+      "no duplicate stack: 6/6 alt reads from distinct fragment starts, BQ 42 on all"
+    ],
+    "justification": "The 6 tumor alt reads (13.6% read VAF) look superficially clean: BQ 42 on all, 6/6 distinct fragment starts, no dup/soft-clip, mid-read position, and strand balance consistent with the reverse-skewed ref pileup (Fisher p=0.31). But my modified extractor copy shows every alt read carries NM=3-4 extra mismatches against the reference, while the 38 ref reads at the same site have NM median 0 (mean 0.42) and the normal reads NM mean 0.57; alt MQ is also degraded (median 17, two MQ0) vs ref MQ 48.5. High-BQ, mid-read, multi-mismatch, low-MQ reads are the signature of reads mismapped from a homologous locus, not a clonal SNV. With zero of 40 normal reads showing the allele, I call it an artifact.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_count": 6,
+      "tumor_read_vaf": 0.1364,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 17.0,
+      "tumor_alt_mapq0_count": 2,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_ref_mapq_median": 48.5,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_ref_nm_median_custom": 0.0,
+      "tumor_ref_nm_mean_custom": 0.42,
+      "tumor_alt_frac_near_end_5bp": 0.0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_strand_bias_fisher_p": 0.31018,
+      "normal_depth": 40,
+      "normal_alt_count": 0,
+      "normal_read_vaf": 0.0,
+      "normal_ref_nm_mean_custom": 0.57
+    }
+  }
+}

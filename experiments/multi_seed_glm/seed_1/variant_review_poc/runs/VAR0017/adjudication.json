@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Candidate: chr13:21192501 A>G. I ran the shared extractor as-is, then copied it to VAR0017_extractor.py in my run folder and extended it (full per-read locus table for both samples; ref-read NM background; normal other-base read detail; single-pass +/-60bp neighbourhood non-ref scan; per-alt-read mismatch map vs a per-position consensus built from forward reads; mate concordance; local consensus sequence). One bug fixed during derivation: get_aligned_pairs returns (query_pos, ref_pos) and BAM query_sequence is already reference-oriented.\n\n1. Base counts. Tumor: depth 35, ref 33 A, alt 2 G, VAF 0.057. Normal: depth 29, alt 0 (one stray C, BQ11, NM4 -- junk). The allele is absent in the matched normal, which is compatible both with a low-VAF somatic variant and with an artifact.\n\n2. Superficially clean alt features. Both alt reads: BQ 42 (max), MQ 46 and 60, one on each strand, 2 distinct fragment starts from different lanes/tiles (no duplicate stack), no softclips, no secondary/supplementary, Fisher strand-bias p=1.0. At 2 alt reads these 'clean' features carry almost no evidential weight -- the prompt's own guidance: absence of an artifact signature is not positive evidence at very low counts.\n\n3. Read-position. End distances of the alt base: 8 bp and 22 bp (0 of 2 within 5 bp, but 2 of 2 within the 30 bp SOP window, frac 1.0). The forward read's G sits only 8 bp from its 3' end and that read terminates just before a poly-T run (~21192512-21192519); end-proximal base calls are error-prone.\n\n4. THE decisive observation -- shared adjacent mismatch haplotype. Building the consensus from the reads themselves: 21192500 = C, 21192501 = A. BOTH alt reads carry not only the candidate A>G at 21192501 (BQ42) but an identical, non-consensus C>T at the immediately adjacent base 21192500 (BQ 32 and 42). Tumor ref reads have NM mode 0 (26/33), mean 0.52 (max 5); alt reads have NM 2 and 3 -- entirely explained by this 2-bp mismatch pair. A real 5.7%-VAF SNV appears on reads otherwise identical to the reference; two independently-sequenced fragments (different lanes) that share the exact same adjacent 2-bp mismatch motif are the signature of a recurring sequencing/alignment error (or a damage/chemistry motif) at this dinucleotide, not of an allele. Under the real-variant hypothesis both fragments would have to have independently acquired the identical adjacent error (~3-11% per read, joint ~1e-3..1e-2) -- possible, not likely.\n\n5. Local error context. The +/-60bp neighbourhood scan shows typical 1-reader (~2-5%) noise at ~29/121 positions; the single elevated position is 21192500 itself: 5/35 tumor reads non-ref (4 T, 1 A, frac 0.114) vs 1/30 in the normal, and the extra T readers are low-BQ11 junk reads with several consecutive BQ11 errors. So the base immediately 5' of the candidate is a tumor-specific error hotspot, and the only well-behaved reads that mis-call it are precisely the two G-supporting reads. The tumor mismatch spectrum nearby (mostly G>T / A>T) shows no genome-wide C>T FFPE-type damage signature, so the 21192500 hotspot looks like a local motif problem rather than sample-wide deamination.\n\n6. Mate test. Neither alt read's mate spans the locus (mates end 21192818 and 21192499), so no pair-discordance check is available; nothing further can be extracted there.\n\n7. Integration. Weighing: absent in normal (0/29; at VAF 5.7% Poisson still leaves ~19% chance of 0 seen, so weak either way), no strand bias, no duplicates (neutral-to-slightly-positive for real); against real: VAF rests on 2 reads only, both alt reads within 30 bp of an end, alt NM 2-3 vs background NM 0, and above all the identical adjacent C>T mismatch motif shared by both alt reads sitting in a tumor-specific neighbouring-base error hotspot. The IGV reviewer's read: two end-of-read, error-laden fragments that share a 2-bp private mismatch haplotype at a locally noisy dinucleotide -- a recurrent sequencing error, not a somatic allele. Verdict: artifact; p_real 0.25, low confidence because 2-read evidence is thin in both directions.",
+  "verdict_object": {
+    "variant_id": "VAR0017",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=2/35 reads (VAF 0.057), only 2 distinct fragment starts",
+      "both alt reads share a non-consensus C>T at adjacent 21192500 (BQ 32/42) plus the A>G; tumor ref NM mode 0 (26/33) vs alt NM 2,3",
+      "adjacent 21192500 is a tumor error hotspot: 5/35 non-ref (frac 0.114) vs 1/30 in normal",
+      "both alt reads near read ends: end_dist 8 bp and 22 bp (2/2 within 30 bp)",
+      "normal alt 0/29 (no germline support, but weak at this count)"
+    ],
+    "justification": "Tumor carries only 2 G reads (2/35, VAF 5.7%), both strands, BQ 42, MQ 46/60, distinct fragments, normal 0/29 -- superficially clean but weak at n=2. The discriminator: both alt reads share an identical non-reference C>T at the immediately adjacent base 21192500 (consensus C; 5/35 tumor reads non-ref there, frac 0.114, mostly BQ11 junk, vs 1/30 normal) -- a 2-bp private mismatch haplotype on two fragments from different lanes. Ref-read NM mode is 0 (26/33); alt NM 2,3 comes entirely from that pair. Both alt bases sit 8 bp and 22 bp from a read end (2/2 within 30 bp). This is a recurrent sequencing/alignment error motif at a noisy dinucleotide, not an allele seen twice. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 29,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "1/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 53.0,
+      "alt_mapq_min": 46.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 8,
+      "alt_end_dist_max": 22,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end_frac": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 3,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_mean": 0.52,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "shared_adjacent_mismatch_21192500_C>T_in_both_alt_reads": 2,
+      "tumor_nonref_reads_at_21192500": "5/35 (T4, A1)",
+      "normal_nonref_reads_at_21192500": "1/30 (T1)",
+      "alt_mates_covering_locus": 0,
+      "downstream_polyT_run": "21192512-21192519"
+    }
+  }
+}

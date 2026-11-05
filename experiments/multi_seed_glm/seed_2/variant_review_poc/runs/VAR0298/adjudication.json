@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged (no modified copy needed; its per-alt-read table already contained every field I wanted). Tumor pileup at chr15:29529272: depth 35, 33 T-ref reads, 2 G-alt reads, read-level VAF 0.0571. Normal pileup: depth 42, 42 ref, 0 alt.\n\nStep 2: Examined the two tumor alt reads individually (from alt_read_table). Read A: strand '+', base quality 11 (!), mapq 60, end distance 15, NM 1, no softclip. Read B: strand '-', base quality 37, mapq 40, end distance 2 (the variant base sits 2 bp from the read end), NM 8 (eight mismatches across the read = heavy misalignment burden), no softclip.\n\nStep 3: Weighed the pro-real evidence: the two alt reads are on opposite strands (1 fwd / 1 rev, Fisher SBp = 1.0), come from 2 distinct fragment starts, no duplicates or secondary/supplementary reads, and the normal shows zero alt reads in 42x coverage.\n\nStep 4: Weighed the pro-artifact evidence, which is affirmative rather than merely absence-of-signature: (a) absolute alt support is only 2 reads at VAF 5.7%; (b) 1 of 2 alt bases has base quality 11, i.e. one support read is effectively noise-level at that base; (c) 1 of 2 alt bases lies only 2 bp from the read end, the canonical end-misincorporation position, so both alt reads (100%, alt_within_30bp_of_end = 2/2) fall in the error-prone read tail (dists 15 and 2 vs a 30 bp threshold); (d) the remaining read additionally carries NM = 8 mismatches while the ref reads have NM median 4.5 in an NM-degraded site and ref reads elsewhere show median NM 4.5/max 8, and one alt read has mapq 40 vs site median 60; (e) the ref reads at the same position have base-quality median 42 and mapq 60, so the alt reads are systematically the degraded ones.\n\nStep 5: Integration. The 'absent in normal' observation cannot rescue a candidate whose entire supporting evidence consists of two individually compromised reads: one low-quality base (BQ 11) and one read-end error (2 bp from end, NM 8). With n=2, both-strand support and 2 distinct starts carry almost no weight, since even artifact misincorporations can land on different fragments. Probability a real clonal/subclonal somatic SNV would show its total evidence as exactly these two degraded reads is low. I therefore call ARTIFACT, p_real 0.15, medium confidence (the normal 0/42 and clean MQ prevent calling it near-certain).",
+  "verdict_object": {
+    "variant_id": "VAR0298",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is only 2/35 reads (vaf 0.0571)",
+      "1 of 2 alt bases has base quality 11 (alt BQ min 11, median 24) vs ref median 42",
+      "1 of 2 alt bases sits 2 bp from the read end; alt_within_30bp_of_end = 2/2 (100%)",
+      "remaining alt read carries NM=8 mismatches and mapq 40 vs site mapq median 60",
+      "normal shows 0/42 alt reads, but n=2 tumor support is too degraded to call somatic"
+    ],
+    "justification": "Only 2 of 35 tumor reads support T>G (VAF 5.7%), and both are individually suspect: one base has BQ 11 (noise-level), the other sits 2 bp from the read end and carries NM=8 (heavily mismatched, mapq 40 vs the site's 60 median). Both alt reads fall within 30 bp of a read end (2/2 = 100%), the classic end-error zone. The two reads do come from opposite strands and distinct starts and the normal is 0/42, but with n=2 those carry little weight, and the task warns that low-count absence of signatures is not positive evidence -- here the signatures are affirmative. Overall this reads as sequencing/mapping error in degraded reads, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0571,
+      "tumor_ref_count": 33,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 24.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "ref_baseq_median": 42.0,
+      "alt_end_dist_min": 2.0,
+      "alt_end_dist_max": 15.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 4.5,
+      "alt_nm_max": 8.0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq_min_read": 40,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 42,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor as-is (no modifications) and saved evidence.json at the requested path.\n2) Read the full per-alt-read table (3 tumor alt reads) and integrated all features.\n3) Tumor: depth 35, ref 32 / alt 3, VAF 8.6%, no other bases or indel/skip evidence at the site.\n4) Strand check: the reference pileup is 7 fwd / 25 rev, but ALL 3 alt reads are forward and 0 are reverse -> Fisher strand-bias p = 0.0183. Alt reads make up 3 of the 10 forward reads while none of the 25 reverse reads show the allele; that is a classic single-context stranded error, not an independent observation pattern.\n5) Position-in-read check: end distances are 3, 5 and 20 bp; alt_within_5bp_of_end = 2 and alt_frac_near_end = 0.667, and all 3 reads fall within 30 bp of an end. The allele is clustered toward read ends, a known misalignment/error hotspot region.\n6) Read-quality check: the per-read table shows one clearly weak read (base quality 22, mapping quality 24) and even the others sit near reads' ends; per-read NM is 2, 2 and 3 (mean 2.33) -- every alt read carries multiple mismatches, indicating generally error-prone alignments, while softclip is 0 and duplicates/secondary are 0.\n7) Offset against that: alt base qualities are decent on two reads (37 and 42 vs ref median 37), mapping qualities 60/40/24, 3 distinct fragment starts out of 3 (so not a duplicate stack), and normal shows 0 alt reads out of 19 (normal depth is shallow, ~19x, so a ~9% VAF clone would be roughly a coin-flip to appear).\n8) Balance of evidence: the prompt notes that absence of artifact signatures at 3 alt reads is not positive evidence, and here we actually HAVE positive artifact signatures -- total strand bias (p=0.018), end-clustering (2/3 within 5 bp, all within 30 bp), and universally elevated NM (2-3) on the only supporting fragments. The reassuring features (decent BQ/MQ, distinct starts) are weak mitigants. Net judgement: low-VAF sequencing/mapping artifact (strand- and end-localized error), not a real somatic SNV.\n9) p_real set at 0.12 with medium confidence, since only 3 supporting fragments, an ~8.6% VAF variant is not excluded outright, and the normal covers ~19x shallowly; the artifact signatures are strong but the sample size is small.",
+  "verdict_object": {
+    "variant_id": "VAR0106",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads on forward strand, 0 on reverse; strand-bias Fisher p = 0.0183",
+      "2 of 3 alt reads within 5 bp of read end; all 3 within 30 bp (distances 3/5/20)",
+      "per-read NM 2, 2, 3 (mean 2.33) on every alt read",
+      "weakest alt read: base quality 22 and mapping quality 24",
+      "tumor VAF 0.0857 from only 3 alt reads (ref 32/35); normal 0/19 alt"
+    ],
+    "justification": "Tumor shows 3 alt reads out of 35 (VAF 8.6%) with severe single-context artifact signatures: all 3 supporting reads are forward-strand (0 reverse) with Fisher p=0.018, 2 of 3 lie within 5 bp of a read end and all 3 within 30 bp, and every alt read carries NM>=2 (mean 2.33), with the weakest read at BQ 22 / MQ 24. Reassuring features (BQ 37-42 on two reads, MQ 60/40, 3 distinct fragment starts, no dup/softclip, 0 alt in the 19x normal) are weak mitigants at this count. This is a strand- and end-localized sequencing/mapping error stack, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_ref": 32,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0857,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 7,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.01833,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 24.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end_5bp": 0.667,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 3.0,
+      "alt_softclip_max": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 19,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

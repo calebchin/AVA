@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified at chr4:100597582 T>G; output saved as the base of evidence.json. Tumor primary depth 91, ref 84, alt G 7, VAF 0.0769, 0 other bases, no del/skip. Normal primary depth 61, ref 61, alt 0 (VAF 0.0).\nStep 2: Copied the extractor to VAR0051_extractor.py (workdir) and extended it to add per-read checks: whether the variant base is each alt read's ONLY mismatch (NM==1 with no indels), distance to both read ends separately, mate positions, distinct QNAME counting, and a tumor-vs-normal 2x2 Fisher test. Nothing in shared scripts/ or venv/ was modified; output merged into evidence.json under custom_features.\nStep 3: Read-end localization. Alt reads sit mid-read: end distances (min side) = 37, 18, 0, 70, 51, 31, 28 bp. Only 1/7 (0.143) is within 5bp of an end and exactly 1/7 sits at the precise read terminus (the + read starting at 100597499); 3/7 within 30bp, which is roughly what random positioning on 148bp reads would give. This is not the tight end-clustering typical of edge misalignment.\nStep 4: Alignment quality of alt reads. All 7 alt reads: BQ 42 (no BQ<20), MAPQ 60 (no MAPQ<20, no MAPQ0), no soft-clipping, 0 duplicates, 0 secondary/supplementary, all proper pairs. Decisively, every alt read has NM=1 with no indels, i.e. the T>G base is the ONLY discrepancy in the whole read -- ref and alt reads are otherwise identically clean, which argues against a locally misaligned cluster (misalignment usually inflates NM).\nStep 5: Independence of the 7 alt reads. 7 distinct QNAMEs, 7 distinct fragment starts spread over 100597483-100597553, mates map far away (no overlapping-mate double counting), Fisher strand test p=0.71391 (4 fwd / 3 rev vs 41/43 ref) -- no strand bias, no duplicate stack. Contrast with the ref strand balance, which the alt distribution matches.\nStep 6: Normal comparison. 0/61 normal primary reads call G; normal is otherwise well-covered (median BQ 42, median MAPQ 60). Tumor-vs-normal 2x2 Fisher: p=0.0420. A germline het or recurrent error shared by both samples is excluded; the allele is tumor-restricted.\nStep 7: Integration. The only artifact-flavored features are (a) low absolute support of 7 reads at VAF 7.7%, and (b) one alt read with the variant base at its exact 3' read end. Everything a reviewer checks in IGV -- both-strand support, BQ 42, MQ 60, NM=1-only, no soft-clip, 7 independent fragments, 0/61 in normal -- is clean. Per the task's caveat, absence of artifact signatures at low counts is not by itself proof, so confidence is held at medium rather than high, and p_real is tempered below what the perfectly clean profile would otherwise justify.\nVerdict: real somatic SNV, p_real=0.8, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0051",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7 / primary depth 91 (VAF 0.0769), normal alt 0 / primary depth 61",
+      "strand support 4 fwd / 3 rev, Fisher strand-bias p = 0.71391",
+      "all 7 alt reads alt baseQ = 42 and MAPQ = 60, 0 soft-clipped, 0 duplicates",
+      "7/7 alt reads have NM = 1 with no indels (variant is the only mismatch) from 7 distinct fragment starts",
+      "only 1/7 alt reads within 5bp of a read end (0.143)"
+    ],
+    "justification": "Tumor shows 7 G-supporting reads out of primary depth 91 (VAF 0.0769) with no other-base or indel signal, while the matched normal has 0 alt reads out of 61 (2x2 Fisher tumor-vs-normal p = 0.042). The alt reads pass every IGV artifact check: base qualities all 42 (0 below 20), mapping qualities all 60 (0 below 20), 7 forward / 3 reverse (Fisher strand p = 0.714, no strand bias), positions spread along the read with only 1/7 within 5bp of an end, zero soft clipping, zero duplicates or secondary/supplementary reads, and 7 distinct fragment starts with distant mates, so no duplicate stack inflates support. My custom pass confirmed the variant base is the single mismatch (NM = 1, no indels) on all 7 alt reads, the signature of clean, correctly aligned sequence rather than misalignment. The allele also excludes germline, being absent from the normal. Holding confidence at medium only because 7 reads is modest support and one of them places the base at its exact read end.",
+    "key_features": {
+      "tumor_primary_depth": 91,
+      "tumor_ref_count": 84,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0769,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 3,
+      "tumor_strand_bias_fisher_p": 0.71391,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end": 0.143,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_only_mismatch_is_variant": 7,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 61,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "two_by_two_tumor_vs_normal_fisher_p": 0.042014
+    }
+  }
+}

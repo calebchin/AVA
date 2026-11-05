@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor; report saved to evidence.json. TUMOR: depth 45, ref 0, alt 45, VAF 1.0; NORMAL: depth 63, ref 63, alt 0, VAF 0.0.\nStep 2: Alt-read quality in tumor. Base quality of the alt base: median 42, mean 39.9, min 22, and 0 of 45 reads below Q20. Mapping quality: all 45 alt reads exactly MQ 60, MQ0=0 and none below 20. Only 2 duplicate reads and 0 secondary/supplementary reads. Alt reads spread across 38 distinct fragment starts (0.844) and are proper pairs (45/45).\nStep 3: Artifact-mechanism checks. Strand: alt supported on both strands, 13 forward / 32 reverse (no hard strand lock). Read position: mean end-distance 25.1, median 24; only 5/45 (11%) within 5bp of a read end (0/45 within-5 reads are low-Q outliers; one read sits at distance 0 with BQ 42), so no end-clustering. Mismatch burden: NM median 1, max 2 - i.e. the variant base itself explains the single mismatch; soft-clip burden 0 across all 45 alt reads.\nStep 4: Normal comparison. The alt allele is completely absent in the normal (0 alt of 63 reads, 63/63 ref, both strands 28F/35R, all MQ 60).\nStep 5 (custom feature, my addition): I wrote VAR0306_context.py in my workdir using bam_access to print the +/-30bp pileup in both samples. Result: every flanking position in the window is a single dominant base identical between tumor and normal and matching the reference (e.g. tumor 29835370 G45, normal 29835370 G62; tumor 29835381 G51, normal G60); the ONLY sample-discriminating position in the whole window is 29835375 itself. No indels (indel or refskip) at any column within +/-2bp in either sample. So this is not a misalignment, paralog, indel-adjacency, or reference-segment artifact - the tumor reads agree with the reference everywhere except this single base.\nStep 6: Residual anomaly. VAF = 1.0 with 0/45 ref reads is biologically unusual for a typical heterozygous somatic SNV; it implies a clonal event with loss of the ref haplotype (LOH), or an unresolvable tumor/normal identity mismatch - neither of which is a sequencing-error or mapping-error mechanism, and the template's artifact rubric offers no read-level mechanism that yields 45/45 alt consensus at BQ median 42 on MQ-60 reads from 38 distinct fragment starts.\nConclusion: every real-somatic criterion in the rubric is met and every artifact criterion is absent. Verdict: real somatic SNV, p_real 0.88, confidence medium (the 0-ref-read tumor pattern is the only source of doubt, hinged on LOH rather than artifact signature).",
+  "verdict_object": {
+    "variant_id": "VAR0306",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 45/45 (VAF 1.0) vs normal 0/63 alt"
+      ,"alt BQ median 42, 0/45 reads BQ<20"
+      ,"all 45 alt reads MQ 60, MQ0=0, softclip 0, NM median 1"
+      ,"alt on both strands (13F/32R) from 38 distinct fragment starts"
+      ,"flanking +/-30bp identical to ref in both samples; no indels within +/-2bp"
+    ],
+    "justification": "Tumor: 45/45 reads carry C (ref 0), BQ median 42 with none below Q20, all reads MQ 60, no soft clips, NM median 1 so the variant is the only mismatch, support on both strands (13F/32R) from 38 distinct fragment starts (only 2 duplicates), and just 5/45 within 5bp of a read end. Normal: 0 alt of 63 reads. My custom +/-30bp pileup (VAR0306_context.py) shows tumor and normal match the reference base-for-base at every flanking position with no nearby indels, excluding misalignment/paralog artifacts. No read-level artifact mechanism explains a 45/45 consensus at these qualities; the pattern fits a clonal somatic SNV with loss of the ref haplotype.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 45,
+      "tumor_ref_count": 0,
+      "tumor_vaf_reads": 1.0,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "normal_ref_count": 63,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 22,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 60,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 13,
+      "alt_strand_rev": 32,
+      "alt_within_5bp_of_end": 5,
+      "alt_within_30bp_of_end": 30,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 38,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supp_reads": 0,
+      "window_flank_positions_matching_ref_both_samples": 60,
+      "window_positions_discordant_between_samples": 1,
+      "indels_within_2bp_either_sample": 0,
+      "custom_feature_note": "VAR0306_context.py (my copy, bam_access): printed +/-30bp pileup and indel scan for tumor and normal"
+    }
+  }
+}

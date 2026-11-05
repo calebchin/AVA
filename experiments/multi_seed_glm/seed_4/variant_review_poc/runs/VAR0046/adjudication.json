@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr7:42794970 T>C and saved its full output as evidence.json (unmodified). Tumor: depth 92 primary, 82 T (ref), 10 C (alt), 0 other bases, 0 dels/skips -> read-level VAF 10.9%. Normal: depth 78, 0 alt reads.\nStep 2: artifact triage, feature by feature.\n - Strand balance: alt 5 fwd / 5 rev (Fisher SB p = 0.736). No strand bias.\n - Base quality: alt BQ median 42, min 32 (mean 40.5); 0 alt bases with BQ<20; ref BQ median 42. The alt calls are high-quality base calls, not Q20 noise.\n - Mapping quality: all 10 alt reads MQ 60 (min = max = 60), 0 alt reads MQ0 or MQ<20; ref likewise all MQ 60. No mis-mapping signal.\n - End-proximity: mean distance from read end 31.9 bp (median 32, range 6-52); 0/10 alt bases within 5 bp of an end. One read at 6 bp from an end with BQ 32 is a minor outlier, unconvincing as the mechanism for 10 concordant reads spanning both strands.\n - Alignment burden: alt NM median 1 (mean 1.2, max 2) -- the variant itself plus at most one other mismatch; 0 soft-clipped bases in all 10 alt reads; 0 duplicates; 0 secondary/supplementary; 10/10 alt reads proper pairs.\n - Fragment independence: 10 alt reads from 10 distinct fragment starts (frac 1.0). Not a duplicate stack, not a single molecule counted twice.\n - Normal: 0/78 alt reads (ref 36 fwd / 42 rev, all MQ 60). A germline het would show ~39 alt reads; a low-level shared (mosaic) signal would show some positive count -- none.\nStep 3: I copied the extractor to VAR0046_extractor.py and additionally did NOT modify it; instead I ran a separate custom window check in this directory (adding scripts/ to sys.path and using bam_access open_tumor/open_normal with pysam): I tallied pileup base composition for both tumor and normal over chr7:42,79,951-42,79,995 (pos +/- 25 bp), skipping MQ<20 reads and counting only aligned pairs. Result: tumor shows only isolated 1-read singleton mismatches at 42794963 (A:1), 42794967 (T:1), 42794975 (A:1) beside the variant position (T:86 / C:10); the normal shows only singletons at 42794961, 42794967, 42794968, 42794989 with ZERO non-ref bases at the variant position. There is no adjacent error cluster, no oxidative-damage pattern, no local mis-mapping stack, and the alt evidence is confined exactly to the candidate base.\nStep 4: integration. Every artifact axis is negative (balanced strands, BQ 42, MQ 60, mid-read, clean NM, no soft-clips, 10 independent fragments) and the allele is absent from 78 normal reads. Alt support is 10 reads (modest, ~11% VAF), so per the prompt's caution about low counts I do not claim certainty, but here the count is not a lone unverified event: it has all quality signatures and independent fragment support. I rate p_real = 0.92, confidence high.\nVERDICT: real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0046",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 10/92 reads (VAF 0.109) vs normal 0/78 alt reads",
+      "alt strands balanced 5 fwd / 5 rev (Fisher SB p=0.736)",
+      "all 10 alt reads MQ 60; alt BQ median 42 (min 32), 0 with BQ<20",
+      "10 distinct fragment starts / 10 alt reads; 0 duplicates, 0 soft-clipped, NM median 1",
+      "0/10 alt bases within 5 bp of a read end (median end distance 32 bp); +/-25bp window has only singleton noise"
+    ],
+    "justification": "In the tumor the C allele is carried by 10 of 92 reads (VAF 0.109) on both strands (5/5, SB p=0.736) with median BQ 42, all MQ 60, no base within 5 bp of a read end, NM median 1 with max 2, zero soft-clips, zero duplicates and 10 distinct fragment starts -- no artifact signature on any axis. The normal has 0/78 alt reads, excluding germline/shared origin. A +/-25 bp pileup scan I ran shows the non-ref signal is confined to this base; neighboring positions hold only 1-read singletons in both samples, ruling out a local mis-mapping or error cluster. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1087,
+      "tumor_other_bases": 0,
+      "alt_strand_balance_f": 5,
+      "alt_strand_balance_r": 5,
+      "strand_bias_fisher_p": 0.73561,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_mean_end_dist": 31.9,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_start_frac": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 78,
+      "normal_alt_count": 0,
+      "neighbor_window_max_singleton": 1
+    }
+  }
+}

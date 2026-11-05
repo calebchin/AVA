@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified at chr4:164755096 C>G (out=evidence.json). Tumor: depth=25, ref=22, alt=3, VAF=0.12. Normal: depth=38, ref=38, alt=0.\nStep 2: The 3 tumor alt reads all carry red flags: strand f/r = 0/3 while ref reads are 18 fwd / 4 rev; Fisher strand-bias p=0.01522. All 3 have end_dist=0 (the alt base falls at the very terminus of the read; nearEnd=3/3, alt_frac_near_end=1.0). All 3 have NM=1 (exactly this one mismatch) and no soft-clips, MQ=60, BQ 32/37/37.\nStep 3: Copied the extractor to VAR0236_extractor.py and wrote probe.py (workdir copy; shared script untouched) to open the alignments via bam_access and inspect the 3 alt reads by qname/mate/CIGAR. Findings: the three alt reads are distinct molecules (different qnames, mate starts 164754648/164754744/164754775, tlen -502/-468/-452) but ALL share reference_start=164755095, i.e. the variant base is at cycle index 0 of every read; because all three are reverse-strand, that is the terminal sequenced cycle. Reference to the cycle index: for a reverse-strand alignment, query index 0 maps to the last cycle of the instrument read. So all alt support sits at a read end (0 bp), matching the extractor's end_dist=0. By contrast the 22 ref reads span 21 distinct starts, far wider, so the alt-start clustering (3 reads on one coordinate) is not a depth effect.\nStep 4: Window pileup (164755092-098, 0-based) in tumor shows C->G only at this locus; flanking errors are minimal, so no neighborhood misalignment signature; the artifact signal is confined to the first/last cycle. A same-position sporadic error at the terminal cycle in three independent fragments is unlikely by chance, but all three are consistent with a systematic end-of-read/strand-specific error mode at this coordinate (e.g. adapter-trim boundary or end-decay error), and BQ at terminal cycle can be miscalibrated (Phred inflated relative to true end-decay error).\nStep 5: Normal shows 0/38 alt reads (0.0 VAF). Expected alt reads at VAF 0.12 in 38x would be ~4.6, so 0 is compatible with true low VAF but 0/38 only weakly excludes germline-ish presence given the systematic-error hypothesis. Absence in normal is the lone feature favoring real; it is outweighed by the end-clustered, strand-locked, single-start-family alt evidence. Weighting the whole picture (per instructions, at 3 alt reads, absence of a visible artifact signature would not be positive evidence anyway - but here the artifact signature IS visible and strong): I judge artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0236",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads at end_dist=0: alt base is the terminal sequenced cycle (cycle index 0) of every read (extractor end_cluster nearEnd=3/3)",
+      "all 3 alt reads share the same reference_start 164755095 (1 distinct fragment start / 3 reads); 22 ref reads span 21 distinct starts",
+      "complete strand bias: alt 0 fwd / 3 rev vs ref 18 fwd / 4 rev, Fisher p=0.01522",
+      "alt allele absent in normal (0/38 reads)",
+      "alt reads NM=1 (only this mismatch), MQ=60, BQ 32-37: quality metrics clean, so the bias pattern, not poor qualities, drives the call"
+    ],
+    "justification": "All 3 alt reads (3/25, VAF 0.12) put G at exactly cycle index 0 of a reverse-strand alignment, i.e. the terminal sequenced cycle (end_dist=0/3/3), and all share reference_start 164755095 - a single-start start family against 21 distinct starts among 22 ref reads. Strands are 0 fwd / 3 rev vs 18/4 for ref (Fisher p=0.0152). This is a terminal-cycle, strand-locked, single-start error signature, not an independent-molecule signal. NM=1, MQ=60, BQ 32-37 and no soft-clips show the reads align cleanly; the artifact mode is positional error at the read end, not general misalignment. Normal is 0/38 alt, the lone pro-real feature, but it only weakly discriminates a 12% VAF in 38x. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_reads": 3,
+      "tumor_ref_reads": 22,
+      "tumor_vaf_from_reads": 0.12,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "ref_strand_fwd": 18,
+      "ref_strand_rev": 4,
+      "strand_bias_fisher_p": 0.01522,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 0.0,
+      "alt_base_is_cycle_index_0_all_reads": 1,
+      "alt_near_end_5bp": 3,
+      "alt_frac_near_end": 1.0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_frac_distinct_starts": 0.333,
+      "ref_reads_distinct_starts": 21,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 38,
+      "normal_alt_reads": 0,
+      "normal_vaf_from_reads": 0.0,
+      "expected_alt_reads_in_normal_if_vaf_0.12": 4.6
+    }
+  }
+}

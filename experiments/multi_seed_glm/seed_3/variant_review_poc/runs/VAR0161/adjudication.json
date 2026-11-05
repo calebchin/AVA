@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor verbatim on chr13:67605863 C>T. Tumor: depth 50, ref 47, alt 2 (VAF 0.0408), 1 other base; normal: depth 59, alt 0. So any real variant could only be a very low-VAF subclone.\nSTEP 2: Strand. Both alt reads are '+' strand (2 fwd / 0 rev) while the tumor ref pileup is balanced (25F/22R). Fisher p=0.4949 is non-significant only because n=2; with such small counts the test has essentially no power, so the absence of significance is not reassurance. All 2/2 alt support on one strand is a classic artifact pattern.\nSTEP 3: Error content of the two alt reads (custom check via bam_access, scripts saved in workdir). The ref-read baseline is essentially mismatch-free: tumor ref NM median 0.0, mean 0.07, max 1 (n=46); normal identical (mean 0.09, max 1, n=57). Yet the two alt reads (both short 58bp alignments in a pileup whose reads are mostly 100-151bp) carry NM 2 and NM 5. Read1 MD=21G0C35: the alt T at offset 21 (BQ 11) is immediately followed by a second substitution at the adjacent offset 22 (ref G, read T, also BQ 11) - an adjacent double-error with low qualities. Read2 MD=9C10G0C4A0A30: 5 substitutions in 58bp, one of which is the candidate T (BQ 27); the other errors are T-bases at offsets 9, 20, 26, 27 where the reference has C/G/A.\nSTEP 4: Homopolymer context. Both reads contain a long poly-T homopolymer run immediately upstream of the variant site (read1: T-run at offsets 16-29; read2: T-run at offsets 15-31). Errors at/next to homopolymers, especially T-substitutions in a T-rich tract, are a textbook misalignment/incorrect-incorporation artifact mechanism and mirror the actual error pattern observed (extra 'T' errors inside and beside the run).\nSTEP 5: Other axes. Alt MAPQ 58-60 is fine; no duplication stack (2 distinct fragment starts); alt bases are 21-22bp from the read start, not at the very end (within 5bp: 0) but both within 30bp. Alt BQ median 19 vs ref median 42, with one alt base at BQ 11. Normal has zero alt reads at depth 59, so no germline signal - but that only removes germline, not artifact.\nSTEP 6: Integration. Against: no normal support, decent MAPQ, 2 distinct fragments, not end-clipped. The decisive weight goes on: 2 reads only, 100% single-strand, far below any meaningful threshold; alt base qualities 11/27 against a ref median of 42; and both supporting reads being grossly error-laden (NM 2 and 5 vs a baseline max of 1) with an adjacent error in read1 and T-substitution errors beside a poly-T run. An error-bearing read pair, one strand, BQ 11, next to a homopolymer is overwhelmingly an artifact; the concordance of independent artifact signatures in both and only the alt reads is not plausibly coincidence at VAF 4%. Verdict: artifact, p_real ~0.06, confidence medium (low counts keep residual uncertainty).",
+  "verdict_object": {
+    "variant_id": "VAR0161",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 2/50 tumor reads (VAF 0.0408), both on '+' strand (2/0) vs balanced ref pileup 25F/22R",
+      "alt read NM 2 and 5 vs ref-read baseline max 1 (mean 0.07, n=46)",
+      "read1: alt T at BQ 11 immediately adjacent to a second substitution (ref G>read T, BQ 11)",
+      "read2: 5 substitutions in a 58bp alignment (MD=9C10G0C4A0A30), 4 of them T-mismatches",
+      "alt base BQ median 19 vs ref median 42; variant abuts a poly-T homopolymer in both reads"
+    ],
+    "justification": "Candidate is supported by only 2 of 50 tumor reads (VAF 0.0408), both '+' strand, and the normal (depth 59, 0 alt) gives no help either way. Both supporting reads are 58bp and heavily error-laden: read1 (NM=2) has the alt T at BQ 11 immediately next to another substitution; read2 (NM=5) carries 5 substitutions in 58bp, four of them T mismatches, while tumor ref reads have NM median 0 / max 1 and normal reads match. The variant sits directly beside a long poly-T homopolymer in both reads, the classic substrate for false T calls. With low-quality, single-strand, error-strewn support of just two reads, I judge this an artifact.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 2,
+      "tumor_vaf_from_reads": 0.0408,
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "25/22",
+      "strand_bias_fisher_p": 0.4949,
+      "alt_baseq_median": 19.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 59.0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 5.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 1.0,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_within_5bp_of_end": 0,
+      "alt_read1_md": "21G0C35",
+      "alt_read2_md": "9C10G0C4A0A30",
+      "context": "variant directly adjacent to poly-T homopolymer run in both reads"
+    }
+  }
+}

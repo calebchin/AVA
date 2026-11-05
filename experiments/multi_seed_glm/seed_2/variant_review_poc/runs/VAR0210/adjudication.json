@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unchanged on chr12:85701892 (C>T) for tumor and normal; output in evidence.json. Tumor: depth 42, ref 39, alt 3, VAF 0.0714; alt all 3 on the forward strand while ref reads are balanced (16 fwd / 23 rev), Fisher strand-bias p=0.08441. Alt base quality is poor: median 11.0, min 11.0, 2 of 3 alt bases below BQ 20 (ref reads median BQ 42.0, min 11.0). Alt mapping quality is high (median 60, min 44), no MQ0, alt reads are not within 5 bp of a read end (min end distance 15), no soft-clipping, no duplicates/secondary/supplementary, 3 distinct fragment starts. NM on alt reads: median 3.0, max 5.0, noticeably above typical clean reads. Normal: 53 primary reads, 0 alt bases (VAF 0.0). Step 2 -- Copied the extractor to VAR0210_extractor.py for extra read-level views (changes: fixed the bam_access helper's get_aligned_pairs tuple order, which comes back as (query_pos, ref_pos) and was swapped for standard (ref_pos, query_pos); added a per-read table for ALL 42 site reads with strand/BQ/MAPQ/NM/start; added a +/-12 bp and +/-50 bp consensus-based mismatch profile, splitting reads by strand and BQ tier). Step 3 -- Derived check (extra_views.json + derived_features in evidence.json): at the site, forward-strand reads split as 14 C/BQ>=20, 2 C/BQ<20, 2 T/BQ<20, 1 T/BQ>=20; every minus-strand read (23/23) shows C. So all T support is on one strand. The decisive custom observation: ALL 3 alt-supporting reads (starts 85701848, 85701859, 85701863) also carry a spurious T at the position immediately upstream (offset -1, consensus G), and two of them carry further spurious Ts at offsets +2, +6 and +9 (G>T / C>T). The single alt read with a decent BQ (37) is the worst offender: MAPQ 44 (the only sub-60 MAPQ among all 42 site reads), NM 5, and 4 parallel T-errors within 12 bp. In the plus-strand low-BQ group (only 4 reads) the same offsets recur. The tumor +/-50 bp profile shows 8 forward-strand mismatches vs only 2 on the reverse strand, concentrated in T errors at consensus G/C positions -- a strand-specific, context-driven error patch into which the 3 candidate alt reads sit. Step 4 -- Integration: features favoring real are absent-in-normal (0/53), 3 distinct fragment starts, no duplicates, decent MAPQ, no end clustering within 5 bp. But at 3 alt reads those absences carry little weight, and there are positive artifact signatures: 3/0 strand bias against a balanced reference, 2/3 alt bases at BQ 11-12, and -- decisive -- every alt read carries independent neighboring T errors, which a true SNV read would not. Verdict: artifact (strand- and context-specific sequencing error cluster), p_real about 0.10, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0210",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand(s): 3 forward / 0 reverse vs ref 16 fwd / 23 rev (Fisher p=0.08441)",
+      "alt base quality median 11.0; 2 of 3 alt bases BQ<20 (ref median BQ 42.0)",
+      "3 of 3 alt reads carry an extra spurious T at consensus-G position just upstream (offset -1), 2 of 3 also at offsets +2/+6/+9",
+      "best-quality alt read (BQ 37) has MAPQ 44 (only sub-60 of 42 site reads), NM 5, and 4 parallel T-errors within 12 bp",
+      "normal: 0 alt reads at depth 53"
+    ],
+    "justification": "Tumor depth 42 with only 3 alt reads (VAF 0.0714), all forward-strand against a balanced reference (16 fwd / 23 rev; p=0.08441), 2 of 3 alt bases at BQ 11 vs ref median 42. My custom per-read view shows every alt read (starts 85701848, 85701859, 85701863) also carries a spurious T at the adjacent consensus-G position, and the lone high-BQ alt read (BQ 37) additionally has 3 more T-errors within 12 bp, MAPQ 44 vs 60 everywhere else, and NM 5. That is a strand-specific, context-driven error cluster on the forward strand, not an independent point mutation. Normal shows 0/53 alt; with only 3 alt reads from 3 distinct starts, absence of normal support does not outweigh the co-occurring parallel errors. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0714,
+      "alt_strand_fwd_over_rev": "3/0",
+      "ref_strand_fwd_over_rev": "16/23",
+      "strand_bias_fisher_p": 0.08441,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_of_3": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 44.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "alt_reads_with_spurious_T_at_offset_minus1": 3,
+      "plus_strand_mismatches_in_50bp_window": 8,
+      "minus_strand_mismatches_in_50bp_window": 2
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (unmodified) for chr5:83995990 G>T. TUMOR: primary depth 56, 55 REF / 1 ALT / 0 other, read-VAF 0.0179. NORMAL: primary depth 79, 79 REF / 0 ALT, read-VAF 0.0000.\nStep 2: Examined the per-alt-read table in the evidence JSON. The single alt read: strand '+', base quality 11, MAPQ 60, 28 bp from the read end (so within the 30 bp near-end window but not within 5 bp), NM tag = 1, no soft clipping, start position 83995957, proper pair, not duplicate/secondary/supplementary; only 1 distinct fragment start among alt reads.\nStep 3: Checked the reference side of the locus for contrast (this is just the surrounding pileup, not any external label): the 55 REF reads have median BQ 42 (mean 38.9), min BQ 11, MAPQ 60 across the board, evenly split 26 forward / 29 reverse. So the locus itself is well-covered, well-mapped, and strand-balanced; the only anomalous feature is the lone alt base call.\nStep 4: Considered a custom-check pass with modified extractor features (wider read context for nearby clustering). Decided it was not needed: with NM = 1, the variant base is the read's ONLY mismatch anywhere in the read, so there is no misaligned/soft-clipped read to further characterize, and the alt table already exposes every per-read feature I would have computed (strand, BQ, MAPQ, end distance, NM, clipping, fragment start).\nStep 5: Weighed the evidence.\nFor real: MAPQ 60 on the alt read; the base is not within 5 bp of a read end; normal has zero alt reads (0/79), so it is not a germline or shared signal.\nFor artifact: (a) exactly 1 alt read out of 56x depth with the base sitting 28 bp from the read end -- the error-rate regime of read ends; (b) alt base quality Q11 versus a REF median of Q42 at the same position -- the machine itself has low confidence in this base call; (c) single-strand support (1 forward, 0 reverse) from exactly 1 distinct fragment start; (d) the template's explicit warning that at very low alt counts, absence of artifact signatures is not positive evidence -- and here we do not have an absence of signatures, we have a direct one (Q11).\nStep 6: Integrated. A true heterozygous somatic SNV at tumor VAF 0.018 would imply clonal VAF near 3.6% for a diploid locus, i.e. ~2 additional alt reads among 56 -- possible for a subclonal event, but each of those reads would need comparable quality. The only supporting read is a Q11 base-call error candidate from one fragment on one strand. Meanwhile a Q11 error at 56x depth is expected to occur occasionally by chance (e.g. a 0.5-1% per-base error rate at a position inside the read's low-quality tail gives exactly this picture). The normal's clean 0/79 excludes germline contamination but says nothing for/against a single-read somatic error.\nStep 7: Verdict. I call this ARTIFACT (likely a random sequencing/base-calling error near the read end): one alt read, BQ 11 vs REF median 42, single strand, single fragment, 28 bp from read start. I express residual doubt (a subclonal variant with exactly one supporting read can look like this) via p_real = 0.08 and confidence medium rather than high -- a single read is by nature a thin basis for any call, and my call is that the read's own quality flags it as an error.",
+  "verdict_object": {
+    "variant_id": "VAR0245",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt_count=1 of primary_depth=56 (read-VAF 0.0179), normal alt_count=0 of 79",
+      "alt base quality Q11 vs REF median Q42 at the same site",
+      "alt strand support 1 forward / 0 reverse; alt_distinct_fragment_starts=1",
+      "alt base 28 bp from read end (alt_within_30bp_of_end=1, though alt_within_5bp_of_end=0)",
+      "alt read NM=1 with softclip=0 and MAPQ 60, so the Q11 base is the read's only error"
+    ],
+    "justification": "A lone alt read carries this candidate: 1 of 56 tumor reads (VAF 0.018), 0 of 79 normal reads. That read has base quality Q11 while the 55 REF reads at the same site score median Q42, so the sequencer itself has little confidence in this single call. It is supported on only one strand from one distinct fragment, and the base sits 28 bp from the read end, inside the low-quality tail rather than the 5-bp core. Its NM is 1 and softclip 0 with MAPQ 60, so the Q11 base is the read's only error anywhere -- a random base-calling error, not a misalignment stack. Well-covered, strand-balanced locus (26F/29R ref, MAPQ 60) with an isolated low-quality alt call; the normal excludes germline but a 1-read signal this thin is an artifact, not evidence of a subclonal variant.",
+    "key_features": {
+      "tumor_primary_depth": 56,
+      "tumor_alt_count": 1,
+      "tumor_ref_count": 55,
+      "tumor_vaf_from_reads": 0.0179,
+      "normal_primary_depth": 79,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_readend_dist": 28.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "strand_bias_fisher_p": 0.48214
+    }
+  }
+}

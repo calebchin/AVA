@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "The extractor profiled chr19:42482665 C>T and I then ran a modified copy of the extractor (probe_context.py, an independent pysam pass over the same locus) to add neighborhood context, read lengths, fragment/mate starts and duplicate status per read. What I changed vs the shared script: added a +/-5bp neighborhood base extraction, per-read read length and query position, mate fragment start, and a non-alt-read comparison of the same window; output to probe_context.json (my workdir only).\n\nStep 1 - Depth and allele counts. Tumor primary depth 30 with 28 C-ref reads, 2 T-alt reads, VAF 0.0667; zero other/del-skip calls. Normal depth 29, 29/29 ref, zero alt reads. So the candidate rests on just 2 primary alt observations (3 raw including one duplicate-flagged read).\n\nStep 2 - Strand composition. Both tumor alt reads are reverse strand (alt fwd=0, rev=2); the 28 ref reads are 16 fwd / 12 rev, so the pileup is not itself strand-skewed (ref fwd fraction 0.57), yet 100% of alt support comes from one strand. Fisher SBp=0.209 - not significant, but with n=2 this test has no power; the qualitative imbalance is itself the signal. The two reads are distinct molecules (different names, starts 42482658 and 42482659, one duplicate-flagged), so this is not one fragment counted twice - it is genuine single-strand-only support.\n\nStep 3 - Position within reads. The alt reads are 49bp and 55bp long and carry the alt at query position 5-6, i.e. ~5-6bp from the read terminus (alt_within_5bp_of_end=1/2, alt_within_30bp_of_end=2/2 = 100%). This is exactly the tail zone where systematic base-calling/mapping errors concentrate; the shared extractor's end-clustering features flag both reads.\n\nStep 4 - Base and mapping quality. Alt base qualities 32 and 27 (min 27) vs ref median 42 - below the ref background but not degenerate. Alt MAPQ 34/40 (median 37) vs ref median 46.5 and ref MAPQ range 40-60: ~20% below the ref median, mild. Both mates map to chr19 (~42482190), proper-pair, so not an obviously mis-paired fragment.\n\nStep 5 - Misalignment burden. NM=1 on both alt reads - the single mismatch is the alt base itself, no extra mismatches. Soft-clip 0 on all reads, 0 secondary/supplementary. My neighborhood probe: the +/-5bp window is C-poor in the true local context (T-rich on both flanks identically in tumor and normal and in non-alt reads), so the apparent 'mismatch' counts in my first pass simply reflect local reference composition, not error clustering - I discarded that as a red herring. There is no misalignment signature at all.\n\nStep 6 - Duplication. Of the 3 raw alt observations, 1 is a duplicate flag (read K...2928:24610 is a dup of K...2867:25103: same start 42482658, same mate start 42482190). So the truly independent alt evidence is 2 fragments - and even those differ by only 1bp in start, both with mates within 1bp of each other: two fragments from the same 1-2bp start band, same orientation, same terminal offset (qpos 5-6). That pattern is compatible with two independent molecules with a shared end-of-read error, not with broad molecular diversity.\n\nStep 7 - Normal. 0 alt reads in 29 normal reads. At depth 29 that only bounds the normal VAF (~95% binomial upper bound ~12%), so it rules out a clear germline heterozygote/homozygote but does NOT discriminate a 6.7% somatic variant from a tumor-only technical artifact.\n\nStep 8 - Integration. The task guidance is explicit: at very low alt-read counts, an absence of artifact signatures is not positive evidence. That is the decision point here: the alt reads are clean in every misalignment metric, but every artifact-shaped feature that CAN be checked is adverse - 2/2 reads on a single strand against a strand-balanced pileup, 2/2 reads with the alt in the terminal 5-6bp of the read, a lower alt-MAPQ median than ref, and 1 of 3 raw alt observations being a PCR duplicate leaving only 2 independent, near-identically positioned fragments. Nothing about 2 same-strand, end-of-read reads from a narrow start band survives as convincing somatic support.\n\nConclusion: artifact (probable strand-specific end-of-read base-calling/alignment error, not a duplicate stack alone), p_real 0.20, confidence medium (limited by only 2 independent observations).",
+  "verdict_object": {
+    "variant_id": "VAR0283",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "2/2 primary alt reads are reverse-strand (fwd=0) vs ref 16f/12r; Fisher SBp=0.209 has no power at n=2",
+      "2/2 alt reads sit in the terminal 5-6bp of 49-55bp reads (alt_within_5bp_of_end=1, alt_frac_near_end_30=1.0)",
+      "only 2 independent alt fragments; 1 of 3 raw alt observations is a duplicate flag, starts within 1bp (42482658/42482659, mates ~42482190)",
+      "tumor VAF=0.0667 (alt=2 of depth 30); normal alt=0/29 (upper bound on normal VAF ~12%, non-discriminating)",
+      "alt MAPQ median 37 / min 34 vs ref median 46.5 (~20% lower); alt BQ min 27 vs ref median 42; but NM=1, softclip=0"
+    ],
+    "justification": "IGV view: a 30x tumor pileup with 2 T reads, both reverse-strand, both carrying the alt at query position 5-6 of 49-55bp reads (terminal zone), from two fragments whose starts differ by 1bp and whose mates coincide - one of the three raw alt observations additionally flagged duplicate. The ref pileup itself is strand-balanced (16f/12r), so single-strand alt support is not a sampling quirk to excuse. Clean artifact-negative metrics (NM=1 = alt only, softclip=0, alt BQ 27-37, MAPQ 34-40, 0/29 alt in normal) carry little weight with n=2, since the task notes absent signatures are not positive evidence at such counts. Two same-strand, end-of-read, near-identically-positioned fragments is the expected footprint of a systematic terminal base-calling/mapping error, and the normal cannot exclude a 6.7% tumor-only artifact. Verdict: artifact; residual real probability set by the small chance two fragments coincidentally share a tail error.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_alt_count": 2,
+      "tumor_ref_count": 28,
+      "tumor_vaf": 0.0667,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 2,
+      "ref_strand_fwd": 16,
+      "ref_strand_rev": 12,
+      "strand_bias_fisher_p": 0.2092,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 27.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 37.0,
+      "alt_mapq_min": 34.0,
+      "ref_mapq_median": 46.5,
+      "alt_read_len_range": [49, 55],
+      "alt_query_position_range": [5, 6],
+      "alt_end_dist_min": 5,
+      "alt_end_dist_max": 6,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 1,
+      "raw_alt_observations_incl_dup": 3,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 29,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

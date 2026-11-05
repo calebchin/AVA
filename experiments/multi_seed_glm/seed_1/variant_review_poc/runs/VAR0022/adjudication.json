@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor verbatim (evidence.json). Tumor: primary depth 56, ref 51, alt 5, VAF 0.0893; normal: depth 71, ref 71, alt 0. Step 2. Sanity of the site itself: normal MQ distribution is uniformly 60 (n=71, MQ0=0), so the locus is cleanly mappable; tumor depth 54-58 is flat across -30..+30 bp, arguing against a gapped/misaligned artifact neighborhood. Step 3. Strand behavior: alt 1 forward / 4 reverse; ref strand balance 20F/31R (ratio 0.65 vs alt 0.25); Fisher SBp=0.64, so no statistically detectable strand bias -- not the classic one-strand error signature, though the count (5) is too small for the test to be powerful. Step 4. Base and mapping quality on the 5 alt reads: BQ 42/37/32/42/42 (median 42, min 32, none <20; ref reads median 42, min 11), MQ 60 on all 5, no MQ0 or <20. This rules out the low-quality-bulge and low-MQ artifact modes. Step 5. Read-position distribution: alt base distance from nearest read end is 8/23/29/28/26 bp (mean 22.8, median 26, min 8); 0/5 within 5 bp of an end. All 5 are within the 30 bp SOP end-zone, but this is expected for the observed read lengths/cigars (53M/64M/105M/87M/76M reads whose alignment span simply ends near the site); the decisive strict-end metric (<=5bp) is clean, and no soft clipping anywhere (0/5), so 'end clustering' does not bite. Step 6. Fragment independence: 5 distinct fragment start positions among 5 alt reads (frac 1.0); duplicate=0, secondary/supplementary=0. So support is NOT a duplicate/optical stack. From my custom pass, the 5 reads come from different tiles/lanes (flowcell lanes 1 and 5, x/y different), i.e. independent clusters, and mates sit ~300-460 bp away in proper-pair orientation without overhanging the locus, so there is no mate-overlap or duplex-contradiction issue. Step 7. Mismatch context: NM=1 on every alt read, and mapping each alt read against the local consensus shows the ONLY non-consensus base inside each alt read is the candidate A itself (other_mism_vs_consensus = [] for all 5). No alt read carries a secondary error, which a misalignment or damage-driven artifact cluster would typically show. Step 8. Sequence context and neighbors: local consensus ~115457786-115457806 is AGTTTAGAAT-G-GGAAAATGTC (candidate underlined middle G) -- the G is preceded by T and followed by GG (motif GGG but not a homopolymer at the candidate base), so homopolymer-slippage/indel-bleed explanation is weak. At rel +1..+10 no A burden; the only alt alleles in the window are the 5 A at the candidate itself (plus 1 A at rel +4 out of depth 58, 1.7%). Step 9. Normal comparison: 0/71 A reads at exact-quality and again in an independent raw fetch recount (including all MAPQ, duplicates excluded), normal VAF 0.0 at depth 71. If this were germline/shared signal it would show at ~50% (het) in the normal; a random-tumor-noise origin would usually leak some evidence into 71x normal reads. Absence is a strong somatic point. Step 10. Weighing: positive real-somatic indicators -- dual-strand support (1F/4R, SBp 0.64), 5 truly independent fragments across lanes/tiles, mid-read placement min 8bp from an end, BQ>=32, MQ=60 throughout, zero soft-clips, mismatch-free alt reads, no homopolymer/neighbor error cluster, normal 0/71. Negative/cautionary points -- only 5 alt reads (small n; absence of signatures is not strong positive proof per SOP), VAF 8.9% is subclonal as expected but unverifiable, forward read is 8 bp from its 3' end, and 4 of 5 reads are reverse-strand, a mild imbalance. The artifact signatures that usually convict a call (strand p<0.01, BQ<25, MQ0, <=5bp-end clustering, duplicate stack, normal leakage) are all absent, while the artifact-friendly contexts (homopolymer, error cluster, mappability gap) are demonstrably absent too. The positive features are mutually independent (independent fragments and both strands carrying the same high-BQ/60-MQ clean reads), which is exactly what a real somatic SNV at ~9% VAF looks like. Verdict: real, p_real 0.8, medium-high confidence capped at high given n_alt=5 confidence in the read-level picture; I set confidence=medium because the absolute alt count is low and strand proportions are mildly lopsided.",
+  "verdict_object": {
+    "variant_id": "VAR0022",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/56 VAF 0.0893 vs normal alt 0/71 (depth 71)",
+      "alt present on both strands: 1 fwd / 4 rev, Fisher SBp=0.64",
+      "alt BQ median 42, min 32 (0 reads BQ<20) and MQ 60 on all 5 alt reads, MQ0=0",
+      "alt base 8/23/29/28/26 bp from read end (0/5 within 5bp), 5/5 distinct fragment starts, dup=0",
+      "NM=1 on all 5 alt reads and zero other mismatches vs local consensus; local context TG-GGG not homopolymeric, depth flat 54-58 in ±30bp"
+    ],
+    "justification": "The 5 tumor alt reads carry A on both strands (1F/4R, Fisher SBp 0.64), from 5 distinct fragment start positions across two flowcell lanes/tiles, at BQ 32-42 and MAPQ 60, with no duplicates, secondary/supplementary reads, or soft clips. The alt base sits 8-29 bp from read ends (none within 5 bp). NM=1 on every alt read is the candidate alone; no other mismatch vs local consensus. Context TxG-GGG is not homopolymeric; depth is flat 54-58 across ±30 bp; an independent recount shows 0/71 A reads in the matched normal -- no germline leak. No artifact signature (strand bias, low BQ/MQ, end clustering, duplicate stack, normal presence) appears. Only 5 alt reads, so p_real=0.8.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0893,
+      "normal_depth": 71,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "1/4",
+      "strand_bias_fisher_p": 0.64018,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 8.0,
+      "alt_end_dist_median": 26.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "local_consensus_ctx_21bp": "AGTTTAGAATGGGAAAATGTC",
+      "neighbor_depth_range_pm30bp": "54-59",
+      "neighbor_nonconsensus_only_candidate": "5 A at rel 0 (plus 1 base at rel +4)",
+      "alt_read_flowcell_lanes": "lanes 1 and 5 (independent clusters)",
+      "custom_extractor_changes": "added per-alt-read mismatch-vs-consensus map, mate-pair coordinates, neighbor non-consensus burden ±30bp, normal alt recount with raw fetch, local consensus context"
+    }
+  }
+}

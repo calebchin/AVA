@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 -- Run the shared blind extractor on chr18:54239111 C>T. TUMOR: depth 204, ref 199, alt 4, VAF 1.97%, all 4 alt reads on the forward strand (SB Fisher p=0.128), alt BQ median 27 / min 22 (0 reads <20), alt MQ all 60, 2/4 alt within 5bp of a read end, all 4 within 30bp, alt NM median 1.5 / max 2, 0 soft-clipped, 4/4 distinct fragment starts, 1 duplicate-flagged. NORMAL: depth 85, ref 84, alt 1 (BQ 11, forward strand), so the allele is essentially absent from the normal and clearly not germline (a real germline het would sit near 50% VAF; 1/85 at BQ11 is noise-level).\n\nSTEP 2 -- Baselines added with my modified copy (VAR0304_extractor.py): end-dist distribution, BQ, and NM of the 199 REF reads, so the alt features are judged against what the same site produces by chance. Ref reads within 5bp of end: 10.6% (within-10: 19.1%, within-30: 61.3%, median end-dist 26bp); ref BQ median 42 regardless of end distance (end<=5 group median 37); ref NM median 0, mean 0.05. So at this site, reads with bases near read ends are common but those bases still carry high BQ and zero extra mismatches.\n\nSTEP 3 -- Compare the 4 alt reads to that baseline. (a) End clustering: 2/4 within 5bp and 4/4 within 30bp vs a 10.6%/61.3% ref baseline; binomial P(>=2/4 within 5bp)=0.058, a ~5x enrichment. (b) Strand: 4/4 forward where ref reads are 53.8% forward -> P(by chance)=0.084; formally weak but the same direction as the end bias, because it is read-end geometry that shows the bias. (c) Read noise: alt NM mean 1.5 (range 1-2) vs ref NM mean 0.05; after the variant itself accounts for one mismatch, the alt reads still carry ~0.5 extra mismatches vs 0.05 for ref reads, i.e. the alt reads are noisier than the local background. (d) BQ: alt median 27 / mean 28.3 vs ref median 42 / mean 39.6, and unlike ref reads the alt bases near read ends do NOT keep high BQ (24.5 for the 6-30bp group vs 37 for ref ends); min 22 is not fatal but the whole alt read set is degraded. (e) Fragment structure: 4 distinct starts, 1 duplicate flag, mates do not overlap the locus (fragment lengths 370-513bp) so no mate corroboration is possible (expected at this VAF, uninformative). (f) Neighborhood +/-50bp: no other position in either sample shows >=10% minor-allele support, so there is no nearby misalignment/repeat artifact cluster to blame and none to exonerate.\n\nSTEP 4 -- Weigh the picture. In favor of real: 4 distinct fragment starts (no duplicate stack), all MQ 60, no soft-clipping or secondary/supplementary support, decent minimum BQ (22), and the normal contains only one BQ11 read (noise, not germline). Against real: VAF is 1.97% (4 reads) which is too low for any plausible clonal tumor fraction at this depth; the support is monochromatic on one strand (4/4, ref baseline 53.8%); half the alt bases sit within 5bp of a read end (~5x enrichment over baseline) and all within 30bp, exactly the geometry where C>T sequencing errors live; the alt reads carry 0-1 mismatch(es) beyond the variant while typical ref reads here carry none; and their BQ median is 15 points below the ref reads'. At 4 alt reads, individual tests cannot reach significance (p=0.06-0.13 each), but the four weak signals all point the same direction: short-read error concentrated at read ends on one strand, plus slightly noisier reads. Per the instructions, absence of artifact signatures at very low alt counts would not have convinced me -- and here artifact signatures are actually present. A human IGV reviewer would not call this: they would see 4 forward-strand Ts at ~2% VAF, two of them hugging read ends, in noisier-than-average reads.\n\nSTEP 5 -- Verdict: TECHNICAL ARTIFACT. p_real set low (0.22) rather than near zero only because the alt bases do have moderate BQ (min 22), MQ 60, and 4 distinct fragment starts, so a genuinely subclonal real event is not excluded with high confidence. Confidence low, driven by the tiny alt count (n=4).",
+  "verdict_object": {
+    "variant_id": "VAR0304",
+    "verdict": "artifact",
+    "p_real": 0.22,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 4/204 (VAF 1.97%), all 4 on forward strand vs 53.8% forward among ref reads",
+      "2/4 alt bases within 5bp of read end vs 10.6% of 199 ref reads (binom p=0.058)",
+      "alt NM mean 1.5 vs ref NM mean 0.05 (0-1 extra mismatch beyond the variant)",
+      "alt BQ median 27 vs ref BQ median 42 (15 points lower)",
+      "normal has only 1 alt read at BQ11 of depth 85 (noise, not germline)"
+    ],
+    "justification": "Tumor depth 204 shows 4 T reads (2% VAF), all forward-strand where 53.8% of ref reads are forward (chance p=0.084), half within 5bp of a read end vs 10.6% of ref reads (p=0.058), all within 30bp. Alt reads carry NM 1-2 vs ref NM mean 0.05 — noisier than background even after the variant itself accounts for one mismatch — and BQ median 27 vs ref 42 (min 22). MQ is 60 everywhere and starts are 4/4 distinct, but at n=4 no clean-signature absence is informative, and the error geometry (one strand, read ends, degraded BQ/NM) matches a short-read artifact. Normal shows 1 alt read at BQ11 of 85x — no germline sharing, just noise. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 204,
+      "tumor_ref": 199,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0197,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_fwd_frac": 0.538,
+      "strand_all_fwd_chance_p": 0.0838,
+      "tumor_strand_fisher_p": 0.128,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_ref_frac_within_5bp_of_end": 0.106,
+      "binom_ge2_near_end_chance_p": 0.0583,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_ref_frac_within_30bp_of_end": 0.613,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_nm_mean": 1.5,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_mean": 0.05,
+      "tumor_alt_mapq_all": 60,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 1,
+      "normal_depth": 85,
+      "normal_alt": 1,
+      "normal_alt_baseq": 11,
+      "normal_vaf": 0.0118,
+      "neighborhood_events_within_50bp": 0
+    }
+  }
+}

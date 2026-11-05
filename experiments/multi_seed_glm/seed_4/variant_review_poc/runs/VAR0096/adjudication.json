@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 33 primary, 3 alt (A) reads vs 30 ref (VAF 9.1%); normal depth 53 with 0 alt reads. Step 2: Quality profile of the 3 alt reads: base quality all 42 (same median as ref), mapping quality all 60 with zero MQ0/MQ<20 reads anywhere, no duplicates, no secondary/supplementary, no soft-clipping. Step 3: Strand support is 2 forward / 1 reverse (Fisher p=1.0), so no strand bias; two of the three fragments support from both orientations. Step 4: Read-position placement: distances from nearest read end are 19, 31, 17 bp; 0 of 3 within 5 bp of an end, so no end-clustering artifact (only 2/3 fall within the broader 30 bp window, and 17-19 bp is well clear of typical end-error zones). Step 5: Custom check (my modified script custom_check.py using bam_access; computed MD/NM tags per read in a +/-40bp window and appended derived_features_VAR0096 to evidence.json): each alt read's MD string places its mismatch exactly at chr17:52606256; two of the three alt reads have only that single mismatch in the entire read (NM=1), the third has one additional distant mismatch 90 bp away (NM=2). If these were misalignment artifacts I would expect clusters of mismatches and MQ drops; instead these reads align perfectly except at the variant. Background mismatch burden on ref reads is comparable (7/34 tumor window reads and 14/53 normal window reads carry NM 1-2, including normal reads with a C or T error nearby), so the extra mismatches on alt reads are unremarkable. Step 6: Fragment-level independence: the 3 alt reads start at 3 distinct positions (52606187 fwd, 52606225 fwd, 52606239 rev) - they are three independent molecules, not a duplicate or read-family stack; total duplicate burden at the site is 1/34 reads. Step 7: Normal evidence: 0/53 alt at the locus and no A-supporting read anywhere in the +/-40bp window; the site is well covered (53x, high BQ/MQ), so a germline variant at 9% VAF in tumor is excluded and even noise at this depth would have been expected to show at least one normal A if this were a systematic error at the site - though with only ~53x, absence in normal is not by itself decisive. Step 8: Integration: VAF 9% is consistent with low-purity tumor content or a subclonal clone. Every artifact signature the extractor tracks is absent (no strand bias, no low BQ/MQ, no end clustering, no duplicate stack, no soft-clipping), and the custom MD inspection shows each alt molecule is a clean, independent, high-quality alignment differing from reference only at this base. The main weakness is simply that only 3 alt reads exist; at that count I cannot fully exclude a rare systematic error, so I do not go to high confidence. Verdict: real somatic SNV, p_real 0.75, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0096",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "3 tumor alt reads vs 0/53 alt reads in normal (tumor VAF 0.0909)",
+      "alt reads on both strands: 2 fwd / 1 rev, Fisher strand-bias p=1.0",
+      "all 3 alt reads MQ=60 and BQ=42, 0 MQ0, 0 BQ<20",
+      "3 distinct fragment starts among 3 alt reads, 0 duplicates, no read-family stack",
+      "MD check: each alt read's mismatches are exactly at chr17:52606256 (NM 1/1/2), 0/3 within 5bp of read end"
+    ],
+    "justification": "Tumor shows 3/33 A-supporting reads (VAF 0.0909); matched normal is 0/53. The three alt molecules are independent (fragment starts 52606187, 52606225, 52606239; 0 duplicates), seen on both strands (2 fwd/1 rev, p=1.0), all MQ 60 and BQ 42, none within 5 bp of a read end, no soft-clipping. Custom MD inspection shows each alt read aligns cleanly with its only mismatch at this base (NM 1/1/2, the extra one 90 bp distant), matching the background mismatch rate on ref reads, ruling out misalignment. No artifact signature is present; residual doubt is only the small alt count (3 reads).",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0909,
+      "normal_depth": 53,
+      "normal_alt": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_read_end_distances": [19, 31, 17],
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_reads_whose_only_mismatch_is_variant": 2,
+      "ref_reads_window_nm1_or2_tumor": 7,
+      "ref_reads_window_nm1_or2_normal": 14
+    }
+  }
+}

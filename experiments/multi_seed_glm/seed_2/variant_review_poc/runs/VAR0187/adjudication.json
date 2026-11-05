@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor at chr3:58202096 G>A; output saved as evidence.json. Tumor depth 33, alt 1 read (VAF 3.03%); normal depth 47, alt 3 reads (VAF 6.38%). Step 2: copied the extractor to VAR0187_extractor.py and added (a) REF-read NM distribution, (b) BQ context +/-2bp around the variant on each alt read, (c) per-alt-read CIGAR/alignment-length/fragment context (output: custom_view.json). No other changes to the extractor logic; nothing outside my directory was touched. Step 3: integrated read-level evidence.\n\nTUMOR (n=33 primary): single alt read. Its base quality is Q11 (p(error) ~ 1/13), median alt BQ 11.0 vs ref median 42.0 -- the caller itself says that call is a likely error. Its MAPQ is 40 while all 32 REF reads are uniformly MAPQ 60, and the alt_read_table shows MAPQ < 60 nowhere else at this site: the alt read is the mapping outlier. Its NM is 7 mismatches on a 63M alignment vs REF-read NM median 0.0, max 1 (custom view) -- a 7-fold-to-infinite mismatch burden relative to clean reads, i.e. misaligned, not a clean variant carrier. It is a 63bp trimmed alignment in a pileup otherwise of 151M/141M/... molecules, all-alignment CIGAR on every read (no indel adjacency), and it sits 26bp from the read end (alt_frac_near_end_30 = 1.0). Support comes from 1 distinct fragment start (alt_frac_distinct_starts = 1.0) -- a duplicate-pile/misalignment stack, not recurrent evidence.\n\nNORMAL (n=47): 3 alt reads, VAF 6.38% -- HIGHER than the tumor's 3.03%. All on reverse strand, all within 30bp of the read end (12/24/28bp), BQ 11/11/22 (2 of 3 below Q20), NM 4/1/3. Three distinct fragment starts, MAPQ 60 per read -- so the normal alt reads are not a single misaligned molecule; yet their low BQ at an end-proximal position on one strand is exactly the shape of a site prone to systematic error in this lane/technology, and a 6.4% low-BQ reverse-strand end signal in the normal is flatly incompatible with a somatic (tumor-only) origin.\n\nStep 4: verdict logic. The single tumor alt read carries no trustworthy allele: BQ 11, MAPQ 40, NM 7, end-proximal, lone fragment -- every quality axis is degraded relative to the matched REF pileup. The alt signal in the normal is at least as abundant (3 vs 1 reads; 6.38% vs 3.03% VAF), which the task's guidance flags as ARTIFACT/germline-shared territory, not somatic. At such low counts the absence of artifact signatures would be weak evidence either way, but here the artifact signatures are unequivocally PRESENT in the only available reads. I therefore call artifact, p_real near-0, high confidence in the direction of the call given the concordant failure of five independent quality axes and the normal contamination.",
+  "verdict_object": {
+    "variant_id": "VAR0187",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt n=1 at BQ 11 (ref median BQ 42)",
+      "tumor alt MAPQ 40 vs ref MAPQ uniform 60 (only sub-60 read at site)",
+      "tumor alt read NM=7 vs REF-read NM median 0, max 1",
+      "normal alt n=3 / VAF 6.38% >= tumor VAF 3.03% (alt not tumor-restricted)",
+      "alt_frac_near_end_30 = 1.0 in both samples; 1 distinct fragment start in tumor"
+    ],
+    "justification": "The lone tumor alt read is degraded on every quality axis: BQ 11 (ref median 42.0), MAPQ 40 amid 32 uniformly MAPQ-60 REF reads, NM 7 mismatches on a 63M alignment vs REF NM median 0.0/max 1, and it sits 26bp from the read end (within-30bp fraction 1.0), supported by a single fragment start. The misalignment, not allele identity, explains the mismatch. In the normal the alt is MORE abundant (3/47 reads, VAF 6.38% vs tumor 3.03%), all reverse-strand, end-proximal, 2/3 reads BQ 11 -- a systematic low-BQ end site, not a germline heterozygote (which would approach 50% at MAPQ 60) and certainly not a somatic-only allele. Five independent artifact signatures concordantly outweigh the single weak alt call; artifact, high confidence.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0303,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20_or_not60": 1,
+      "tumor_alt_nm_median": 7.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 1,
+      "tumor_alt_end_dist": 26,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicate_or_secondary_or_supp": 0,
+      "normal_depth": 47,
+      "normal_alt_reads": 3,
+      "normal_vaf": 0.0638,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_baseq_lt20": 2,
+      "normal_alt_mapq_median": 60.0,
+      "normal_alt_strand_f_or_r": "0 fwd / 3 rev",
+      "normal_alt_frac_within_30bp_of_end": 1.0,
+      "normal_alt_nm_median": 3.0,
+      "normal_alt_distinct_fragment_starts": 3,
+      "tumor_or_normal_alt_indel_adjacent_cigar": 0
+    }
+  }
+}

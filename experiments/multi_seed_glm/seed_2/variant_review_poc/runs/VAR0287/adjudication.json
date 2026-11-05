@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr4:46701463 C>T. Tumor depth 58, ref 54 C, alt 4 T, no other bases and no indels at the site; VAF 4/58 = 0.069. Normal depth 69, ref 69, alt 0 (VAF 0.0), so the T allele is absent from the matched normal at up to 4.1% (upper 95% binomial bound at 0/69). Step 2: Checked artifact channels in the extractor output. All 4 alt reads: base-quality 42 (equal to the ref-read median 42), mapping-quality 60 (site median 60, minimum ref MQ 45), no MQ0 or MQ<20, no duplicates, no secondary/supplementary, no soft clipping, all 4 proper pairs. Strand balance 2 forward / 2 reverse (Fisher strand-bias p = 1.0), and ref reads themselves are balanced 28/26. Read-end placement: none within 5 bp of an end (nearEnd 0/4); mean distance from the nearest read end 39.25 bp, one read at 24 bp and one within 30 bp (0.25), i.e. not end-clustered. Step 3: The tumor NM tags on alt reads (1,1,1.5 median, max 3) could in principle mean misalignment, so I wrote a custom copy (VAR0287_extractor.py) that cigar-walks every read overlapping the site in a +/-60 bp window, builds a local consensus sequence ONLY from the 54 tumor ref reads (no external reference genome), and counts every alt read's mismatches against that consensus outside the variant position. Result: all 4 alt reads have ZERO extra mismatches vs the ref-read consensus in the window, and no mismatch position is shared by 2 or more alt reads. Ref-read background in the same window is ~0.019 extra mismatches/read, so the alt reads are actually cleaner than average; there is no co-occurring systematic error pattern. Consensus purity at the site among ref reads is 1.0 (54/54 C). Step 4: Fragment-level check: 4 distinct fragment start positions (46701357, 46701368, 46701416, 46701430), mate starts on both flanks (46701100, 46701171, 46701577, 46701666; |insert| 309-387), distinct fragments = 4/4, so this is not a duplicate stack or a single molecule read twice. Step 5: Integration. At 4 alt reads the absence of artifact signatures is not itself positive proof, but every independent technical channel is clean (both strands, both read orientations, 4 independent molecules, BQ42/MQ60, not at read ends, no soft clips, no shared local mismatches) and the allele is 0/69 in the normal. The likeliest artifact explanations here would have required shared local errors (absent), duplicate support (absent) or normal-carrier germline signal (absent). The main residual limitation is the small alt count and low VAF (6.9%), consistent with a low-purity or low-clonality tumor, so p_real is kept near 0.75 with medium confidence rather than high. Step 6: Verdict real somatic SNV, p_real 0.75, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0287",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/58 (VAF 0.069), normal alt 0/69 (VAF 0.0)",
+      "alt strand balance 2 fwd / 2 rev (Fisher p = 1.0)",
+      "all 4 alt reads BQ 42 and MQ 60, MQ0 = 0",
+      "4/4 distinct fragment starts with proper-pair mates on both flanks; 0 duplicates/secondary/supplementary, 0 softclipped",
+      "0 end-proximal alt bases (alt_within_5bp_of_end = 0, nearest end 24 bp) and 0 extra mismatches per alt read vs ref-read consensus in +/-60 bp"
+    ],
+    "justification": "Tumor shows 4/58 (VAF 0.069) T-support against 0/69 in the matched normal. The 4 alt reads span both strands (2 f / 2 r, strand-bias p = 1.0) and four distinct fragment starts, so this is not a duplicate stack. Every alt base has BQ 42 and MQ 60; none sits within 30 bp of a read end except one at 24 bp (nearEnd 0/4 at 5 bp); no soft clips, no MQ0, no duplicate/secondary reads. Against a ref-read-built local consensus my custom cigar-walk shows zero extra mismatches on all 4 alt reads within +/-60 bp and no shared mismatch positions, ruling out a co-occurring systematic error pattern; ref background is only ~0.019 mismatches/read. With all technical artifact channels negative and normal-carrier germline excluded (0/69), I call this a real low-VAF somatic SNV; the low alt count (4) and VAF 0.069 temper confidence to medium.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt": 4,
+      "tumor_ref": 54,
+      "tumor_vaf": 0.069,
+      "normal_depth": 69,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.25,
+      "alt_readend_dist_min_bp": 24.0,
+      "alt_nm_median": 1.5,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_extra_mismatches_vs_ref_consensus_per_read_plusminus60bp": [0, 0, 0, 0],
+      "positions_shared_by_2plus_alt_reads_outside_site": 0,
+      "ref_reads_extra_mismatch_mean_per_read": 0.019,
+      "variant_site_consensus_purity_among_ref_reads": 1.0
+    }
+  }
+}

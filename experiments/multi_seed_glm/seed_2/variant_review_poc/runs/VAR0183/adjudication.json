@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Base extractor (shared script, unmodified): TUMOR depth=86, ref=80, alt=6, VAF 0.0698; NORMAL depth=67, ref=67, alt=0, VAF 0.0. Alt in tumor on both strands 3 fwd / 3 rev, Fisher strand-bias p=0.6914 (no strand bias). Alt BQ median 42, min 32, none <20; alt MAPQ median 60, min 40, MAPQ0=0. NM median=max=1 on all 6 alt reads (the variant base is each read's ONLY mismatch -- no misalignment burden); softclip 0 on all 6; 6/6 distinct fragment starts (6 independent molecules; 1 flagged-duplicate alt read outside the primary set, no duplicate stack); secondary/supplementary=0.\n\nSTEP 2 -- Per-read table (base extractor): alt_readend_dist min 0, mean 16.3; 2/6 reads within 5 bp of an end and 5/6 within the 30 bp SOP window. This was the one flag. Inspection of the two worst reads: forward reads starting at 19043922 and 19043924 carry the variant as read base 3 and base 1 (qpos 2 and 0) with BQ 37 and 32 -- both below their own read-mean BQ (41.1 / 41.4).\n\nSTEP 3 -- My modified copy VAR0183_extractor.py (changes vs shared: added local +/-6 bp context pileup for tumor and normal; full per-alt-read detail incl. CIGAR, read length, site BQ vs read-mean BQ, mate start; fragment-start offset density of all overlapping reads; +/-60 bp per-position mismatch scan in both samples; normal recheck counting any non-ref base at ALL base qualities). Findings: (a) NORMAL: 67/67 reads are T; zero C-bearing reads even at min_base_quality=0 -- germline and low-level normal contamination are excluded. (b) Local context is ...CTA-T-GGTAA... : the variant T sits between A and T, no homopolymer, no low-complexity/repeat context. (c) CIGARs of all 6 alt reads are clean 128/106/106/126/123/108M with no indels or soft clips, mate starts downstream in proper pair. (d) Start-density: only 4 of 86 overlapping reads have their start within 3 bp upstream of the variant, so 'variants at read starts' is not crowded here by chance alone.\n\nSTEP 4 -- background_check.py (ref-read background): among reads whose first 4 bases cover the variant (n=4), the site BQs are 32, 37, 32, 27 vs read-means 41.4, 41.1, 36.7, 39.1 -- this dataset has an elevated read-start error rate, and 2 of those 4 reads (the C-bearing ones with BQ 32/37) carry the same reduced-quality start signature. Down-weighting those 2 reads as probable terminal miscalls leaves 4 alt reads (3 reverse BQ42 MAPQ60/60/40 end_dist 25/44/17; 1 forward BQ42 MAPQ60 dist 10 from left) -- still on BOTH strands, high quality, mid-read, from distinct fragments.\n\nSTEP 5 -- Artifact-mode sweep: strand bias? No (3/3, p=0.69). Duplicate stacking? No (6/6 distinct starts). Mate-pair/overlap artifact? Overlaps ignored upstream but mates anchor away from the locus in proper pairs. End-effect misalignment? NM=1 and 0 soft clips -- no mapping error. Low-complexity slippage? Context is A-T-T-G, not repetitive. Regional artifact-prone locus? The +/-60 bp scan shows a 2-6 low-BQ scatter background of similar magnitude in BOTH tumor and normal, with no tumor-specific mismatch cluster in the window, and the 6 C-supporting reads concentrate at offset 0 only (neighboring positions show pure consensus).\n\nSTEP 6 -- Weighing. If the variant were a random base-miscall artifact, 4 independent molecules each with BQ 42 at a MAPQ-60 clean aligner position on both strands is essentially impossible (per-base error at BQ42 ~1e-4). If it were germline, it must be in the normal -- it is 0/67 at any quality. Two of the six supporting reads are legitimately discounted as read-start errors, leaving a low-VAF (6.98% read VAF, 4/86 solid support ~4.7%) somatic candidate. The remaining uncertainty is honest: only 6 (effectively 4) reads, VAF typical of a subclonal/early-copy tumor clone or of low-level tumor-only contamination, and the two terminal reads plus edge clustering mean single-feature reliance would mislead. I judge REAL at p=0.8, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0183",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal_alt=0 of depth 67 (zero C reads at ANY base quality, min_bq=0 recount)",
+      "alt on both strands 3 fwd / 3 rev, Fisher strand-bias p=0.6914",
+      "6/6 alt reads from 6 distinct fragment starts with NM=1 and 0 soft-clipped reads",
+      "after discounting 2 read-start reads (qpos 0/2, BQ 32/37), 4 alt reads remain at BQ 42, MAPQ 60, end_dist 10-44, both strands",
+      "tumor VAF 0.0698 (6/86); 5/6 alt reads within 30 bp of a read end -- the minority caveat"
+    ],
+    "justification": "Tumor shows 6/86 alt reads (VAF 0.0698) split 3 fwd/3 rev (p=0.6914, no strand bias), BQ median 42 (min 32), MAPQ median 60 (MQ0=0), NM=1 on every read (variant is the sole mismatch), zero soft clips, 6/6 distinct fragment starts -- no duplicate stack or misalignment signature. Normal is 0/67 with no C-bearing read even at min_base_quality=0, excluding germline and shared signal. Two forward reads carry the variant as read base 1 and 3 with BQ 32/37 (read-start error signature, elevated here); discounting them leaves 4 high-quality reads on both strands, which random BQ-42 miscalls cannot explain. Non-repetitive context, no tumor-specific neighborhood burden. Genuine low-VAF somatic SNV; doubt only from small alt count and end-proximal support.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.0698,
+      "normal_depth": 67,
+      "normal_alt_reads_any_bq": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.6914,
+      "alt_bq_median": 42,
+      "alt_bq_min": 32,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 40,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 5,
+      "read_start_reads_qpos_lt4": 4,
+      "read_start_reads_supporting_alt": 2,
+      "solid_alt_reads_bq42_midread_both_strands": 4,
+      "normal_context_consensus_at_site": "T(67/67)",
+      "tumor_context_homopolymer": false
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:150918417 A>T. Tumor: depth 169, ref 164, alt 4 (VAF 0.0238); normal: depth 93, alt 0. Step 2: Copied and modified the extractor (VAR0322_extractor.py) to add: ref-read NM background, alt fragment-start span/mate-name check, alt left/right end distances, other-base read detail, and +/-5bp flanking window base counts for both samples (custom_features.json). Step 3: Suspecting context, wrote window_check.py to dump per-read bases over 150918412-150918422. Step 4: Feature-by-feature evaluation. (a) Strand bias: all 4 alt reads forward vs ref 65F/99R, Fisher p=0.027 - moderate evidence against. (b) Alt base quality: median 16.5, min 11, two of four BQ<20, vs ref median 42 - strong evidence against. (c) Mapping quality: all 60, MQ0=0, no soft-clips, no dups or secondary/supplementary - neutral (mapping is fine, so artifact would be sequence error not mapping error). (d) Read position: 0/4 within 5bp of an end, but 4/4 within 30bp of the left end (qpos 19-32 of 56-83bp reads; qpos_frac 0.24-0.54) - mildly concerning per SOP. (e) Mismatch burden: alt reads NM 2-4 vs ref-background NM median 0 (158/164 reads have NM=0, max 1) - strongly against; alt reads are error-rich reads. (f) Fragments: 4 distinct starts (no name-pair duplicates), so 4 independent molecules - but their mates start far away and reads themselves disagree. (g) DECISIVE context test: the locus sits in a T-rich window (150918412-415 = TTTT, 418 = T, 420-422 = TTT). All 4 alt reads ALSO carry a C>T mismatch at 150918416 in the same 11bp window, and 2 of 4 additionally carry G>T at 150918419; every extra mismatch is a T, the run's leading error base. Zero of 164 ref reads carry any flanking mismatch in this window (tumor), and the normal shows 0 alt and 0 flanking errors. So the 'alt' allele is not an independent signal: it rides on a small set of correlated multi-base error clusters within individual reads. (h) The 1 other-base tumor read (C, BQ 11, NM 1) shows the position itself has a low-BQ error tail the normal lacks. (i) Absence in normal (0/93) is the only somatic-consistent feature, but with only 4 alt reads and this correlated error signature it carries little weight; the expected 2/2 split across strands was not observed. Conclusion: technical artifact (correlated per-read sequencing error in a T-rich context that also produces C>T and G>T errors in the same window), not a real somatic SNV. p_real low, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0322",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 tumor alt reads also carry a C>T mismatch at 150918416 (2/4 also G>T at 150918419) while 0/164 ref reads have any flanking window mismatch",
+      "alt-read NM 2-4 (median 3) vs ref-background NM median 0 (158/164 reads NM=0, max 1)",
+      "alt base quality median 16.5 min 11 (2/4 below BQ20) vs ref median 42",
+      "strand bias 4 forward/0 reverse vs ref 65F/99R, Fisher p=0.027; 4/4 alt qpos within 30bp of left read end",
+      "normal: 0 alt / 93 reads, and 0 flanking-window errors (T-rich window 412-415 TTTT, 420-422 TTT)"
+    ],
+    "justification": "Tumor 4/169 alt reads (VAF 0.0238) at chr7:150918417 A>T; normal 0/93. All 4 alt reads are forward-strand (ref 65F/99R, p=0.027) with low base quality (median 16.5 vs ref 42; 2/4 below BQ20) and high mismatch burden (NM 2-4 vs ref median 0). Decisive: all 4 alt reads carry additional T mismatches in the same 11bp T-rich window (C>T at 150918416 in 4/4, G>T at 150918419 in 2/4), while 0/164 ref reads show any flanking mismatch and the normal shows none - a correlated per-read error cluster, not an independent allelic signal. Verdict: artifact, p_real 0.04, high confidence.",
+    "key_features": {
+      "tumor_depth": 169,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0238,
+      "normal_depth": 93,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.027,
+      "alt_baseq_median_min": "16.5/11.0",
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "ref_nm_median": 0.0,
+      "ref_reads_with_NM0": "158/164",
+      "alt_reads_with_flanking_mismatch_416_CT": 4,
+      "alt_reads_with_flanking_mismatch_419_GT": 2,
+      "ref_reads_with_any_flanking_mismatch": 0,
+      "alt_qpos_range_bp": "19-32 (all within 30bp of left end)",
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "window_context": "150918412-415:TTTT, 416:C, 417:A(ref), 418:T, 419:G, 420-422:TTT"
+    }
+  }
+}

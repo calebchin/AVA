@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor against tumor and normal piles at chr20:9768034 (GRCh38), C>A. Tumor: depth 72, 63 ref C reads, 9 alt A reads, 0 other bases, VAF 0.125. Normal: depth 59, 58 ref, 0 alt, 1 other base, VAF 0.000.\n\nStep 2 - Base quality: alt median BQ 42 (mean 40.9, min 32), 0 alt bases below BQ 20; ref median BQ 42. The alt bases are called as confidently as the ref bases - no evidence of low-quality error stacking.\n\nStep 3 - Mapping quality: all 9 alt reads at MQ 60 (min=max=60), 0 MQ0, 0 MQ<20; ref reads likewise MQ 60. No uniquely-mappable or mis-map signature.\n\nStep 4 - Read position: alt end distances mean 36.7, median 44, min 6 - 0 of 9 alt reads within 5 bp of a read end; only 4 of 9 (0.444) within the loose 30 bp SOP window, with positions spread 13..104 bp into the read ([13,16,31,44,45,59,78,85,104]). This is a spread, not the end-clustering typical of edge damage or adapter error.\n\nStep 5 - Strand: 2 forward / 7 reverse alt reads, Fisher strand-bias p = 0.153 vs ref split 33F/30R. Mild reverse skew, not significant; the two forward reads (query positions 13 and 16, BQ 42) independently support the allele, so the call is not single-strand.\n\nStep 6 - Misalignment burden: every alt read has NM exactly 1 (the variant base itself), softclip 0, 0 duplicates, 0 secondary/supplementary. Ref reads in the same window have NM mean 0.33 (median 0), so alt reads carry no excess mismatching.\n\nStep 7 - Fragment independence: 9 distinct fragment start positions among 9 alt reads (fraction 1.0), mates mapping across 9767476-9768317, all proper pairs - nine independent molecules, not a duplicate stack or a single fragment amplified.\n\nStep 8 - My custom checks (modified copy VAR0127_extractor.py): (a) sys.path fix so my copy outside scripts/ can import bam_access; (b) added a +/-15 bp window scan: 0 reads carry any indel CIGAR op and 0 carry a clipped op near the site in EITHER sample - no nearby indel/clip context that could generate mismapped false alt support; (c) computed NM distribution among ref reads for comparison (tumor mean 0.33 vs alt NM=1); (d) collected alt read query positions and mate reference starts.\n\nStep 9 - Normal comparison: 0 alt reads in 59 normal reads (binomial 95% upper bound for normal VAF is ~5%). The allele is absent from the matched normal, so this is somatic rather than germline/shared, and not in both-directions-of-the-fraction noise.\n\nStep 10 - Integration: VAF 0.125 at depth 72 with 9 fully independent fragments, clean BQ/MQ, NM=1-only, no end clustering, no adjacent indels, two-strand support with non-significant strand bias, and complete absence in the matched normal. Every artifact signature this locus could show is absent. The only soft spots - small alt count (9), mild reverse-strand skew (2F/7R), and 4/9 reads in the loose 30bp end window - are individually non-significant and each is rescued by a cleaner counter-feature (two forward alt reads at BQ 42 with MQ 60 and 9 distinct starts). I judge this a real somatic SNV with high confidence; residual uncertainty is the small sample size, hence p_real 0.93 rather than higher.",
+  "verdict_object": {
+    "variant_id": "VAR0127",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=9 of depth 72 (VAF 0.125) vs normal alt_count=0 of depth 59 (VAF 0.000)",
+      "9 distinct fragment starts among 9 alt alt reads (alt_frac_distinct_starts=1.0), 0 duplicates",
+      "all 9 alt reads MQ 60 and alt BQ median 42 / min 32 with 0 BQ<20",
+      "alt NM median=1 max=1 and softclip=0, vs ref-read NM mean 0.33 - no misalignment burden",
+      "0/9 alt reads within 5 bp of read end, 0 indel/clipped CIGAR ops within +/-15 bp window"
+    ],
+    "justification": "Tumor shows 9/72 alt A reads (VAF 0.125) on 9 distinct fragment starts (frac 1.0, 0 dups, 0 secondary/supplementary) - independent molecules, not a duplicate stack. Alt bases are high quality (BQ med 42, min 32, none <20) and uniquely mapped (all MQ 60, no MQ0). Every alt read has NM exactly 1, i.e. only the variant mismatch, softclip 0, and none sit within 5 bp of a read end; a +/-15bp custom scan found 0 indel or clipped CIGAR ops nearby in tumor or normal, ruling out local misalignment context. Strand split 2F/7R gives Fisher p=0.153 (not significant) with both forward reads independently supporting the allele. The matched normal has 0/59 alt reads. Mild reverse skew and loose 30bp-end fraction (4/9) are the only soft spots and are outweighed. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.125,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/7",
+      "strand_bias_fisher_p": 0.15299,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 0.444,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_read_nm_mean": 0.33,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "custom_reads_with_indel_within_15bp_tumor": 0,
+      "custom_reads_with_indel_within_15bp_normal": 0,
+      "custom_reads_with_clip_within_15bp_tumor": 0,
+      "custom_alt_read_query_positions": "13,16,31,44,45,59,78,85,104"
+    }
+  }
+}

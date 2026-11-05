@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr7:150163311 C>T. TUMOR: depth 111, ref 101 / alt 10 (VAF 0.0901); alt base quality median 42 (min 32); alt MQ median 27 vs site ref MQ median 49, with 2 alt reads at MQ=0 and 3/10 below MQ 20; NM=1 and softclip=0 on all alt reads; 10/10 distinct fragment starts, 1 duplicate flag; strand f/r = 0/10 with Fisher p=0.00139. NORMAL: depth 49, 48 ref / 1 alt (VAF 0.0204); that single alt read is reverse-strand, MQ=8, BQ 42. Step 2 - Recognized the extreme strand skew: the site has 53 forward / 48 reverse ref reads, so 10/10 alt reads landing on the reverse strand (p=0.0014) cannot be a sampling accident. Step 3 - Wrote my own copy of the extractor (VAR0201_extractor.py) to add: (a) R1/R2 + strand tallies, (b) mate-read base check at the site, (c) exact query-cycle position of the T in each alt read, (d) neighbour base counts at -3..+3 bp. Changes noted: pure additions on top of the shared feature set (the shared per-read plus my mate/cycle/context features), plus a fix to the mate lookup using fh.mate(). Step 4 - Findings from my copy: all 10-11 alt reads are reverse-strand; 10 are read1 (rev_r1=10, rev_r2=1). No mate of any alt read covers the site (mates anchor ~70-650 bp downstream-left), so no within-molecule read1/read2 contradiction is observable. Cycle geometry is decisive: for 10/11 alt reads the T sits within the last 38 cycles of the molecule (3' tip distances 1,3,11,13,13,22,23,33,34,38; extractor end_dist mean 18.8, 7/10 within 30 bp of a read end), and the 11th read (r2, MQ=0) sits 10 cycles from its 5' tip. Neighbours at -3..+3 bp are monomorphic, so the error is confined to a single genomic position. Step 5 - The normal shows the same signature once: 1/49 reads (2%), reverse read1, MQ=8, on an independent flowcell (K00139:316 vs K00139:315). This is not germline signal (2%, not 50%) but it shows the site-and-orientation artifact recurs across libraries. Step 6 - Weighing. Points for real: high alt BQ (median 42), NM=1 on every alt read (sequence elsewhere matches reference), 10 distinct fragment starts (not a duplicate stack), no soft-clipping, no supplementary alignments, normal VAF only ~2%. Points for artifact: complete strand bias (0/10, Fisher p=0.00139); alt reads concentrated at the 3' tips of reverse-strand read1 (all within 38 cycles of an end); degraded alt MQ (median 27 vs 49, two MQ0 reads, six reads at exactly MQ=27 suggesting a repeat/homologous-family mapping pattern); a low-MQ T recurring in the matched normal on an independent run. A true 9%-VAF heterozygous-ish subclonal SNV at 111x would distribute its alt reads over both strands and read positions; observing every alt read on one strand AND at read tips is exactly the signature of a strand- and end-specific consensus error (terminal-cycle error on reverse read1) with a possible misaligned-repeat component (the recurring MQ=27 and MQ0 alt reads). Step 7 - Verdict: artifact. The trinity of (a) all-reverse support, (b) all-terminal-cycle support, and (c) MQ degradation relative to the site is jointly decisive; I assign p_real=0.08 with high confidence in the artifact call. Note per instructions: at only 10 alt reads silence of some artifact signatures would not count for real - here the artifact signatures are loudly present, which drives the call.",
+  "verdict_object": {
+    "variant_id": "VAR0201",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor strand bias: alt f/r = 0/10 at a site with 53 fwd/48 rev ref reads, Fisher p=0.00139",
+      "10/11 alt reads carry T within the last 38 cycles of the read (3'-tip distances 1,3,11,13,13,22,23,33,34,38); 7/10 end_dist within 30bp",
+      "alt MQ degraded: median 27 vs site median 49; 2 alt reads MQ=0; 6 alt reads at exactly MQ=27",
+      "10 of 11 alt reads are reverse-strand read1 (rev_r1=10, rev_r2=1)",
+      "normal carries the same T once at 1/49 (2%) on reverse read1 with MQ=8 (independent flowcell: recurrent artifact, not germline)"
+    ],
+    "justification": "At 111x the tumor shows 10 T-supporting reads (~9% VAF), all reverse-strand (0 fwd/10 rev, Fisher p=0.00139) despite 53 fwd/48 rev ref reads, 10x read1 vs 1x read2, and all within 38 cycles of a read tip (7/10 within 30bp). Alt-read MQ is degraded: median 27 vs site 49, 2 MQ0, recurring exactly-27 like a homologous-repeat family. NM=1 and alt BQ median 42 elsewhere; no mate covers the site. The matched normal repeats the signature once (1/49, reverse read1, MQ=8, independent flowcell). A real subclonal SNV would spread alt reads over strands and read positions; one-strand, one-tip, low-MQ support is a strand-/end-specific consensus or misalignment artifact recurring across libraries, with no germline signal in the normal.",
+    "key_features": {
+      "tumor_depth": 111,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.0901,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 10,
+      "tumor_strand_bias_fisher_p": 0.00139,
+      "tumor_rev_r1_alt": 10,
+      "tumor_rev_r2_alt": 1,
+      "tumor_alt_read_end_dist_mean": 18.8,
+      "tumor_alt_frac_within_30bp_of_end": 0.7,
+      "tumor_alt_max_3prime_cycle_dist": 38,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_site_ref_mapq_median": 49.0,
+      "tumor_alt_mapq0_count": 2,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_starts": 10,
+      "tumor_alt_duplicate_reads": 1,
+      "normal_depth": 49,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0204,
+      "normal_alt_mapq": 8,
+      "normal_alt_strand": "reverse read1",
+      "mates_covering_site_tumor": 0,
+      "tumor_alt_reads_all_reverse": 11
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Candidate: chr7:115563236 C>T (GRCh38), VAR0326.\n\nStep 1 -- Stock extractor (unmodified shared script) profiled both samples. TUMOR: primary depth 172, ref 171, alt 1 (VAF 0.0058, ~0.6%), other 0; the single alt read is forward strand (fwd/rev = 1/0, Fisher strand p=0.494 -- meaningless at n=1), BQ 42, MQ 60, 49bp from the nearest read end (well inside), NM 2, no soft-clipping, not a duplicate/secondary/supplementary, but only ONE distinct fragment start. NORMAL: depth 68, 68 ref, 0 alt -- no germline/shared signal.\n\nStep 2 -- I copied the shared extractor to VAR0326_extractor.py per instructions but did not need to change its feature math; instead I wrote a custom scratch view (custom_view.py) using bam_access to get context the stock report lacks: (a) NM/N-mismatch burden among all high-MQ primary reads, (b) a local reference proxy and a per-read mismatch map within 30bp for the alt read, (c) fragment/mate coordinates, and (d) the BQ-error expectation for a false T.\n\nStep 3 -- Custom view results. The sole alt read (K00139:315:...:29623:35862, 117M, offset 67 in read, mate starts at 115563438 so the second read of the same molecule does not cover the site) has NM=2, and BOTH its mismatches are adjacent: read base T vs C at offset 0 (chr7:115563236, the candidate, BQ42) and read base T vs C at offset +1 (chr7:115563237, BQ42). NM histogram at the site in tumor is 162 reads NM0 / 9 NM1 / 3 NM2 / 1 NM3, so NM=2 is a mild burden on this read and is fully explained by the adjacent double mismatch. Neighbor pileup: at 115563237 tumor is 172 C / 1 T -- the same single read; sites 235 and 238 are uniformly G/C. Normal at 237 is 72 C / 0 T. So no independent molecule supports either the candidate or its adjacent partner.\n\nStep 4 -- Integration. Positive signs that would favor a real SNV are all present but each is evaluated on exactly ONE read: BQ 42, MQ 60, mid-read position, no soft-clip, zero normal support. At n=1 I cannot claim strand balance (fwd 1 / rev 0), fragment diversity (1 distinct start), or 'absence of artifact signatures' as positive evidence -- per the SOP, silence at this count is uninformative. Negative/context signs: (i) only a single molecule in 172 tumor reads at VAF 0.58%, far below any clonal or credible subclonal fraction; (ii) the alt read deviates from reference at TWO ADJACENT positions (CC>TT), a correlated double base-call pattern characteristic of one damaged/error-prone cluster rather than an allele, and it leaves no trace anywhere else -- no other read shows T at 236 or at 237, and the normal is clean at both; (iii) the mate of that fragment does not overlap the site, so there is no molecular corroboration possible; (iv) a BQ-based random-error model predicts 0.064 T errors over the tumor pileup, so one such read is a low-probability but entirely plausible single-cluster error event; a true dinucleotide CC>TT at 0.6% VAF captured by exactly one read has essentially no chance of independent verification.\n\nStep 5 -- Verdict. An IGV reviewer would class this as a single-read, single-strand, single-fragment call whose read carries an adjacent correlated mismatch -- reject as technical artifact. I choose 'artifact' with p_real 0.15 and medium confidence: the read's clean qualities and MQ leave a small residual chance this is a genuine CC>TT dinucleotide somatic lesion (or C>T plus adjacent damage), but nothing corroborates it.\n\nCustom work noted for the record: copied the shared extractor to VAR0326_extractor.py (unmodified; stock output written to evidence.json), and added scratch scripts custom_view.py and neighbor_view.py in my run directory to compute NM burden, per-read mismatch maps, adjacent-position pileups, fragment/mate mapping, and the BQ error expectation; all derived features were merged into evidence.json under 'derived_custom_view'. No labels, filters, VAFs, annotations, or web/db lookups were used -- only the two alignment files via bam_access.",
+  "verdict_object": {
+    "variant_id": "VAR0326",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support = 1 read of 172 (VAF 0.0058) from 1 distinct fragment start",
+      "sole alt read has 2 adjacent mismatches: T at 115563236 AND T at 115563237 (both BQ42), NM=2",
+      "neighbor pileup: no other read shows T at 236 or 237 (tumor 172:1 at 237)",
+      "alt strand fwd=1 rev=0; normal alt 0 of 68 reads",
+      "clean-read positives (BQ42, MQ60, 49bp from end) rest on a single molecule -- uninformative at n=1"
+    ],
+    "justification": "Tumor: 1 alt read / 172 (VAF 0.58%), one distinct fragment start, forward strand only (1/0); normal 0/68 alt. The alt read itself (K00139:315...:29623:35862, 117M, MQ60, BQ42, NM2) diverges from reference at TWO adjacent bases (CC>TT at 115563236-237) and nowhere else in the read; no other tumor read shows T at either position (tumor 237: 172C/1T) and the normal is clean (72C). Its mate does not overlap the site, so no second molecule can corroborate. That is a classic correlated single-cluster/damaged-read artifact pattern; a BQ error model predicts 0.064 random T reads, so one such read is plausible error. Clean qualities and mid-read position on one molecule are not evidence of reality at n=1. Verdict: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 172,
+      "tumor_alt_reads": 1,
+      "tumor_vaf_from_reads": 0.0058,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_readend_dist_median": 49.0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_primary_depth": 68,
+      "normal_alt_reads": 0,
+      "tumor_pileup_at_115563237": "172 C / 1 T",
+      "tumor_pileup_at_115563235": "176 G / 0 other",
+      "tumor_pileup_at_115563238": "175 C / 0 other",
+      "normal_pileup_at_115563237": "72 C / 0 T",
+      "alt_read_mismatch_offsets_within_30bp": "0 (C>T) and 1 (C>T), both BQ42",
+      "expected_alt_T_reads_from_bq_error_model_tumor": 0.0643,
+      "alt_read_mate_ref_start": 115563438,
+      "tumor_NM_histogram": "NM0=162, NM1=9, NM2=3, NM3=1"
+    }
+  }
+}

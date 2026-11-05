@@ -1,0 +1,53 @@
+{
+  "variant_id": "VAR0256",
+  "locus": "chr7:157746350 A>C (GRCh38)",
+  "working_directory": "/Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_1/variant_review_poc/runs/VAR0256",
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as instructed; it produced evidence.json for chr7:157746350 A>C with TUMOR depth=121, ref=111, alt=9 (VAF 0.075) and NORMAL depth=30, ref=27, alt=3 (VAF 0.100). STEP 2 - Read the full per-read tables from evidence.json. Tumor alt evidence: 8/9 alt reads on the reverse strand vs a 60/51 fwd/rev split among ref reads (Fisher strand-bias p=0.0158); alt BQ median 22 vs ref median 37, with 4/9 alt bases at BQ=7; alt MAPQ median 60 but one read at MAPQ=6 with a 10bp soft-clip; 3/9 alt reads within 5bp of a read end and 9/9 within 30bp. STEP 3 - Copied the extractor to VAR0256_extractor.py in my own directory and additionally wrote deepdive.py, which opens the alignment files directly through the shared bam_access helper (open_tumor/open_normal) to add features the base script lacked: actual read lengths (tumor 52-140bp, variable-length library), the query-index position of the locus in each read, terminal-10bp enrichment vs ref reads, and per-read NM/soft-clip detail. Changes vs the shared script: I replaced the fixed 'within 5 / within 30 bp of end' summaries with true per-read query positions relative to read length, and I listed every alt read's start/strand/MAPQ/BQ/qpos. STEP 4 - Deep-dive findings. Tumor alt reads sit at query positions 1, 2, 2, 8, 8, 12, 17, 29, 33 of their reads: three of the nine supports are the FIRST or SECOND base of the aligned read, and 5/9 alt reads fall in the terminal 10bp of the read versus only 21/111 (19%) of ref reads - strong terminal-position enrichment consistent with end / cycle error. Four alt bases carry BQ=7 (the sequencer itself flags them as near- noise), and the strongest-looking read is the MAPQ=6 soft-clipped one. NM is exactly 1 on every tumor alt read (only the locus itself mismatches) and there are no duplicates or secondary/supplementary reads, and 7/9 distinct fragment starts, so this is not a duplicate stack - it is a small, real set of erroneous base calls. STEP 5 - The normal. At depth 30 the normal carries 3 alt reads (VAF 10%, essentially equal to the tumor VAF of 7.5%). Those normal alt reads are also poor: BQ=11, 7, 32; MAPQ 24-60; one read with NM=4 and a 9bp soft-clip (obviously misaligned). A true somatic SNV should be absent from the matched normal; a germline variant would show ~50% VAF in both. What we instead see is the same low-level, low-quality alternate allele in both samples, i.e. a recurrent systematic error at this sequence context. STEP 6 - Integration. Every artifact axis points the same way: (a) strand imbalance 1F/8R (p=0.0158) against an unbiased background; (b) alt BQ median 22 with 4 reads at BQ=7 vs ref median 37; (c) 3/9 alt bases in the first two cycles of the read and 5/9 in the terminal 10bp (vs 19% expectation from ref reads); (d) allele present in the matched normal at comparable VAF; (e) only 9 alt reads out of 121, so even without any artifact signature a call would be weak - and here the artifact signatures are abundant. No feature argues for real: MAPQ is mostly 60 and there are no duplicates, but MAPQ alone cannot rescue BQ-7 terminal, normal-present, strand-biased calls. Verdict: TECHNICAL ARTIFACT (recurrent end-of-read / low-cycle sequencing error affecting both tumor and normal), not a somatic SNV. residual p_real=0.07 covers the small chance that 2-3 of the higher-BQ (BQ 32-42), MAPQ-60, mid-read tumor reads sit atop a true subclonal event, but such an event cannot be distinguished from noise here and the normal contamination rules out somatic specificity.",
+  "verdict_object": {
+    "variant_id": "VAR0256",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "matched NORMAL carries the same alt allele: 3/30 reads (VAF 0.100) vs tumor VAF 0.075",
+      "tumor alt strand split 1 fwd / 8 rev (Fisher p=0.0158) vs ref 60/51",
+      "3/9 tumor alt bases are the first 1-2 bases of the read; 5/9 in terminal 10bp vs 21/111 (19%) of ref reads",
+      "alt BQ median 22 with 4/9 reads at BQ=7, vs ref BQ median 37",
+      "only 9 alt reads / 121 (VAF 0.075), incl one MAPQ=6 read with 10bp soft-clip"
+    ],
+    "justification": "This pattern is a recurrent end-of-read sequencing error, not a somatic SNV. The alt allele is present in the matched NORMAL at 3/30 reads (VAF 0.100), essentially equal to the tumor VAF of 0.075, so it is not tumor-specific; a germline call is excluded by VAF far below 0.5 in both. Tumor alt reads are strand-biased (1 fwd/8 rev, p=0.0158) against an unbiased 60/51 ref background, sit near read ends (3/9 within 2bp of the read start, 5/9 in the terminal 10bp vs 19% of ref reads), and carry weak base qualities (median 22, four reads at BQ=7, vs ref median 37). One alt read has MAPQ 6 with a 10bp soft-clip. The normal alt reads share the signature (BQ 7-11, one NM=4 read with 9bp soft-clip). Low alt count (9/121) with these signatures is an artifact, with 7/9 distinct fragment starts confirming it is not just a duplicate stack.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_reads": 9,
+      "tumor_vaf": 0.075,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 8,
+      "tumor_strand_bias_fisher_p": 0.0158,
+      "tumor_ref_strand_fwd_rev": "60/51",
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_reads_bq_lt20": 4,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 6.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_within_2bp_of_read_start": 3,
+      "tumor_alt_in_terminal_10bp": 5,
+      "tumor_ref_in_terminal_10bp": 21,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 30,
+      "normal_alt_reads": 3,
+      "normal_vaf": 0.10,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_baseq_min": 7.0,
+      "normal_alt_mapq_median": 31.0,
+      "normal_alt_nm_max": 4,
+      "normal_alt_softclip_max": 9,
+      "normal_alt_distinct_fragment_starts": 3
+    }
+  }
+}

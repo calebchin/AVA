@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - baseline pileup (shared extractor, unmodified): tumor depth=133 primary, ref A=128, alt C=5, VAF=3.76%; normal depth=47, ref A=46, alt C=1, VAF=2.13%. Tumor alt reads: 0 fwd / 5 rev (Fisher SB p=0.0185 vs ref 72F/56R), alt BQ median 37 (min 32, none <20), alt MAPQ median 39 (mean 25.4; one MQ=0 read, two MQ<20), all 5 within 30bp of a read end (1 within 5bp), NM median 2 (min 1), no soft-clipping, 5/5 distinct fragment starts, 0 dups/secondary. Normal alt read: forward, BQ42, MQ15, NM=1.\nStep 2 - is end-clustering specific? (my modified probe): it is not. Median end_dist over all 133 tumor reads is 27bp and 51.6% of REF reads are also within 30bp of an end (read-length median 121, reads heavily staggered across the site). So the extractor's alt_frac_near_end_30=1.0 is close to pileup background (0.516) and carries little weight either way.\nStep 3 - mismatch burden contrast (the decisive probe): via MD/NM on every primary read at the locus, 124 of 128 tumor REF reads have NM=0 and only 4 have a single mismatch, yet all 5 ALT reads carry 1-2 mismatches, and 3 of the 5 carry a SECOND mismatch whose reference base is also A (MD tags 21A80A4, 47A10A7, 4T9A40). Of the 12 mismatches observed across all tumor reads at this locus, 8 are at reference-A positions. This is not a point-mutation signature; it is a systematic A-position mismatch mode, i.e. reads from a divergent/paralogous sequence mapped into this locus (two of those reads also have MAPQ 9 and 0 - the aligner itself flags ambiguity - and the mismatches are not a general reverse-strand effect, since 56 reverse ref reads show almost none).\nStep 4 - strand: 5 of 5 alt reads are reverse-stranded while the background is roughly balanced (72F/56R ref). Combined with the mismatch mode, this is a strand-limited error family, not two-strand confirmation.\nStep 5 - normal: 1/47 normal reads shows C (MQ15, NM=1), so the A>C signal is not tumor-exclusive; alongside a 3.8% tumor VAF this is consistent with a shared low-level error/mismapping signal rather than a clonal or subclonal somatic change.\nMitigating factors I weighed: alt reads come from 5 distinct fragment starts (no duplicate stack), alt base qualities are solid (32-42), no soft-clipping, no del/skip, mates map to chr7 in proper pairs, and the local context is not obviously repetitive (GGCATCATCTTCCCATTAGAGCCCT-[A]-ATGAGGGGATG...). But per the adjudication guidance, absence of artifact signature is positive evidence only at higher counts; here every artifact signature IS present, and only the fragment-diversity/BQ features argue the other way.\nConclusion: technical artifact (mismapped/paralogous reads with a systematic reference-A mismatch mode, reverse-strand-only support, present in normal at MQ15). p_real=0.10, confidence=medium (tiny alt counts keep me from high confidence in either direction).",
+  "verdict_object": {
+    "variant_id": "VAR0319",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 0 fwd / 5 rev, strand-bias Fisher p=0.0185 (ref 72F/56R)",
+      "5/5 tumor alt reads carry 1-2 mismatches (NM med 2) vs only 4/128 ref reads with any mismatch (124 NM=0)",
+      "3 of 5 alt reads have an extra mismatch at a reference-A position; 8/12 mismatches genome-side are ref A (MD 21A80A4, 47A10A7, 4T9A40)",
+      "2/5 alt reads MAPQ<=9 (one MQ 0); alt MQ median 39 vs ref 60",
+      "alt also in normal: 1/46 reads C at MQ15 (normal VAF 2.1%) at tumor VAF only 3.76%"
+    ],
+    "justification": "IGV-style read: five alt reads at 3.8% VAF are all reverse-strand (0/5, Fisher p=0.0185) while ref is 72F/56R, and every one carries 1-2 mismatches (NM med 2.0) versus 124/128 ref reads with NM=0. The MD tags (21A80A4, 47A10A7, 4T9A40) show additional mismatches at reference-A bases - a systematic A-mismatch mode pointing at mismapped reads from a divergent/paralogous source, corroborated by MAPQ 9 and 0 reads (alt MQ median 39 vs ref 60). Two reads sit within 5-7bp of read ends, though 30bp clustering is not specific (51.6% of ref reads are also within 30bp). The normal shows the same C at MQ15 in 1/46 reads. Fragments are distinct and BQs are good (32-42), but the mismatch and strand profile dominates: technical artifact.",
+    "key_features": {
+      "tumor_primary_depth": 133,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0376,
+      "normal_depth": 47,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0213,
+      "tumor_alt_strand_fwd_rev": "0/5",
+      "tumor_strand_bias_fisher_p": 0.01851,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 39.0,
+      "tumor_alt_mapq0_reads": 1,
+      "tumor_alt_mapq_lt20_reads": 2,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_reads_NM0": 124,
+      "tumor_ref_reads_with_mismatch": 4,
+      "tumor_alt_NM1_reads": 2,
+      "tumor_alt_NM2_reads": 3,
+      "md_mismatch_refbase_A": 8,
+      "md_mismatch_refbase_T": 4,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "ref_reads_frac_within_30bp_of_end": 0.516,
+      "tumor_alt_distinct_fragment_starts": "5/5",
+      "tumor_alt_softclip_reads": 0,
+      "normal_alt_MQ": 15,
+      "normal_alt_NM": 1
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor (extract_pileup_features.py) as instructed -> evidence.json. Tumor: depth 31, ref 26 / alt 5 (VAF 16.1%), other 0. Normal: depth 36, ref 35 / alt 0 / 1 other. Immediately favorable: alt absent in normal (0/36), all alt at MQ60, no MQ0, no duplicates/secondary/supplementary, 5 distinct-ish fragments. Immediately hostile: 5/5 alt reads on the plus strand with 18 ref reads on minus (Fisher strand-bias p=0.00757), alt BQ median 27 with 2/5 at BQ=7, alt NM median 3, 2/5 alt reads softclipped, and 5/5 alt reads with their base 12-25bp from a read end.\n\nSTEP 2 -- Copied the extractor to VAR0082_extractor.py and added: full per-read records (mate start/template length/CIGAR/qpos/distance to both ends), per-read 1bp-deletion positions relative to the locus, +/-40bp read-consensus windows to reconstruct local sequence, fragment identity grouping (start, mate, tlen, strand), and raw-read 41-mers around the locus base. (One added metric in my copy -- mismatches versus the candidate ref base -- was invalid and superseded by the raw 41-mer dump.)\n\nSTEP 3 -- Reconstructed the local reference from clean reads (NM=0, no indel/clip): offsets -5..-1 = C C C C C, locus 0 = A, +1..+2 = C C, then CCTGCCTTACAC... So the locus A sits exactly at a CCCCC|A|CC junction; an A>C substitution merges it into an 8-C homopolymer (G-CCCCCCCC-TG) -- a slippage-prone motif.\n\nSTEP 4 -- Found a common upstream haplotype in BOTH samples: reads carrying a 1bp deletion at chr9:32260540 plus a C>A substitution at chr9:32260541 (aligner represents it as del at offset -18 + mismatch at -17). 22/31 tumor reads and 18/37 normal reads carry this signature, so the region is a segregating A/C-homopolymer indel -- precisely the environment that generates phantom A>C calls at the junction.\n\nSTEP 5 -- Checked whether the 5 alt reads' C could be pure alignment shift. In raw read coordinates every alt read's downstream anchor CCTGCCTTACAC matches the reference at +1..+12 with no shift, and the locus base maps to chr9:32260558 under every legal deletion placement, so within-read phase locking rules out a simple shift artifact. However, on the surrounding evidence the C reads are exactly the disrupted ones: 3/5 carry the shared del+C>A haplotype, 2/5 carry 4bp/9bp left softclips at the same junction (both aligned start 32260541), and 0/7 clean tumor reads (no del, no clip) show C. The two low-BQ alt reads (BQ=7) are also the sloppiest (extra C's in the run, one with extra downstream mismatches at +7..+19). Every alt read's NM is fully accounted for by the shared haplotype edits plus the locus base -- no excess mismatch burden, but also no independent support.\n\nSTEP 6 -- Weighed strand. Tumor reverse-strand coverage at the locus is deep (18 reads) and HIGH quality (BQ 32-42 on 14 of them), and 18/18 show A. For a real 16% VAF SNV, P(0 alt on 18 well-covered reverse reads AND all 5 alt on plus) = Fisher p=0.00757 (~0.8%). A real het SNV would also need the read pair phase to be a subclone x purity coincidence; the observed C frequency within del-haplotype reads is 3/22 (~14%), far from the ~50% expected for a het allele on that copy.\n\nSTEP 7 -- Weighed absence in normal: 0/36 with the 1 exception a BQ7 G on minus strand (background), and the normal's 3 forward reads (all del-haplotype, all low BQ 11-22) show A. A germline/shared origin is excluded.\n\nSTEP 8 -- Integrated: real-somatic positives (5 distinct DNA fragments confirmed by distinct mate positions; MQ60; absent in normal; phase-locked base) are outweighed by the artifact profile: single-strand confinement (p~0.008), 5/5 co-occurrence of the alt with homopolymer-junction disruption signatures while 0/7 clean reads show C, an 8-C slippage motif created by the A>C call itself, and 2/5 BQ=7. This is the classic indel-misalignment/polymerase-slippage phantom SNV: reject.\n\nDECISION: artifact. p_real 0.15, confidence medium (the two clean-looking high-BQ alt reads, MQ60, and 0/36 normal keep a real subclonal SNV from being fully excluded, hence not low confidence).",
+  "verdict_object": {
+    "variant_id": "VAR0082",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 alt reads plus-strand, 0/18 high-BQ (32-42) tumor reverse reads show C; strand-bias Fisher p=0.00757",
+      "5/5 alt reads carry a homopolymer-junction disruption: 3 with 1bp deletion at chr9:32260540 + C>A at chr9:32260541, 2 with 4-9bp left softclips; 0/7 clean tumor reads show C",
+      "locus A sits at a CCCCC|A|CC junction; A>C creates an 8-C homopolymer (G-CCCCCCCC-TG), a slippage motif",
+      "normal 0/36 reads show C (18 matching del-haplotype reads all A at BQ 27-42); 2/5 alt reads at BQ=7",
+      "alt MQ 60 on all 5 reads, 5 distinct fragments (distinct mates), so no duplicate stack and no MQ0"
+    ],
+    "justification": "Tumor pileup: 26 A vs 5 C (VAF 16%), normal 0/36 (36x, MQ60) so not germline. But all 5 C reads are plus-strand while 18 reverse reads (BQ 32-42) all show A (Fisher p=0.00757, ~0.8% for a real 16% VAF SNV). Every C read also carries an adjacent homopolymer-disruption signature - 3 share the germline-scale 1bp deletion at chr9:32260540 plus C>A at 32260541 (present in 22/31 tumor and 18/37 normal reads), 2 have 4-9bp left softclips at the same junction - while 0/7 clean reads show C. The locus A lies at a CCCCC|A|CC junction, and A>C merges into an 8-C homopolymer, the classic polymerase-slippage phantom. 2/5 alt BQ=7. Phase-locked C and 5 distinct fragments prevent certainty, but the totality reads as indel-misalignment artifact. Verdict: artifact, p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_alt_count": 5,
+      "tumor_vaf_from_reads": 0.1613,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "strand_bias_fisher_p": 0.00757,
+      "alt_strand_fwd_rev": "5/0",
+      "tumor_reverse_ref_reads": 18,
+      "tumor_reverse_reads_bq_median": 37,
+      "alt_bq_median": 27,
+      "alt_bq_min": 7,
+      "alt_reads_bq_lt20": 2,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_nm_median_max": "3/4",
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragments_true": 5,
+      "alt_reads_with_1bp_del_at_32260540_plus_CtoA_32260541": 3,
+      "shared_del_haplotype_tumor_normal": "22/31 and 18/37",
+      "clean_tumor_reads_all_A": 7,
+      "homopolymer_junction_created_by_alt": "G-CCCCCCCC-TG (8 C)",
+      "alt_within_30bp_of_read_end": 5
+    }
+  }
+}

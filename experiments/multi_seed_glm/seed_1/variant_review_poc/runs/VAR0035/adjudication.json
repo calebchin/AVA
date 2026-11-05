@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unchanged; it reported tumor depth 83, 4 alt reads (VAF 0.0482), normal depth 48 with 0 alt. Step 2 -- Copied the extractor to VAR0035_extractor.py but judged I needed deeper read-level detail, so I wrote VAR0035_addon.py: per-alt-read CIGAR/MD/NM/base-quality/end-distance, fragment/mate info, and a +/-30bp window scan of strand-resolved base counts. (Initial run returned nothing because I unpacked get_aligned_pairs as (ref,query); pysam returns (query,ref); after that fix the addon reproduced the extractor's 4 alt reads exactly -- same BQs 22/32/11/37 -- confirming a consistent frame.) Step 3 -- Per-read anatomy of the 4 alt reads. All are minus strand, MAPQ 60, no indels, no softclips, 4 distinct fragment starts, no duplicates. But every one carries a defect: read starting 88422638 has the variant as its terminal basecalled base (end_dist=0); read at 88422582 is 5bp from its read end (and the read terminates inside the neighboring run); read at 88422617 has alt BQ=11 vs ref median 42; read at 88422580 has NM=5 with 5 mismatches in a 7bp window (ref 88422632/33/36/37/38), i.e. a damaged or misaligned read. Net: after discounting terminal, near-terminal, low-BQ, and heavily mismatched reads, no clean supporting read remains. Step 4 -- Context. The ref-forward sequence (majority-called) around 88422638 is TTGCAACT-C-AAAAAAGA: the ref C is immediately followed by a 6bp A-homopolymer (88422639-88422644), verified independently by an alt read whose alignment continues past the locus, by read 88422617's flanks, and by the window scan (26-33 forward-strand A calls at 88422639-44, none at 88422632-38). Step 5 -- Mechanism. On a minus-strand read this context appears (original read orientation) as ...TTTTTT-G-...: the variant is a G-to-T miscall at the base immediately flanking a 6bp homopolymer T-run, the classic homopolymer-overrun signature; equivalently ref-forward C>A is the complemented form of the oxidative-damage G>T artifact. Both mechanisms are strand-dependent and run-edge/end-of-read dependent, which coherently explains: 4/4 alt reads minus strand (0 fwd vs ref 27F/52R; Fisher p=0.299 -- not decisive alone but consistent with the mechanism), 2/4 reads within 5bp of an end, 3/4 within 30bp, and support found only in the tumor's noisy minority. The single stray rev-strand A calls at four neighboring run-edge positions in the window scan trace exactly to the NM=5 read, corroborating the run-edge error process. Step 6 -- The counter-evidence for 'real' (absent in normal 0/48, MAPQ 60, distinct fragments, no duplicates/softclips) is all explainable by a low-frequency technical artifact, which recurs across independent fragments exactly as homopolymer slippage or oxidative damage does. With only 4 alt reads, absence of one artifact signature would not have been positive evidence for real -- but here every read shows a positive artifact signature, and they assemble into one coherent mechanism. Step 7 -- Verdict: artifact. p_real 0.07, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0035",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "2/4 alt reads within 5bp of a read end (end_dist 0 and 5); 3/4 within 30bp",
+      "4/4 alt reads minus strand (0 fwd vs ref 27F/52R, Fisher p=0.299)",
+      "read @88422580: NM=5 with mismatches at ref 88422632/33/36/37/38",
+      "1/4 alt BQ=11 vs ref median BQ 42",
+      "ref C directly abuts 6bp A-run 88422639-44; in minus-read orientation a G>T run-edge overrun; normal 0/48"
+    ],
+    "justification": "Only 4 alt reads (VAF 4.8%), 0/48 in normal. Every alt read carries a disqualifying defect: end_dist=0 (terminal basecalled base), 5, BQ=11, and NM=5 (mismatches at 88422632/33/36/37/38). All 4 are minus strand (0 fwd vs ref 27F/52R). The ref C is immediately followed by a 6bp A-run (88422639-44): in the minus-strand read orientation this is a 6-T homopolymer immediately preceding a G-to-T miscall -- the classic homopolymer-overrun / oxidative-damage C>A artifact, supported only on that strand. MAPQ 60, 4 distinct fragments, and no duplicates do not rescue a strand- and context-driven technical artifact. Call: artifact.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_from_reads": 0.0482,
+      "normal_depth": 48,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 27,
+      "ref_strand_rev": 52,
+      "strand_bias_fisher_p": 0.29856,
+      "alt_baseq_median": 27,
+      "alt_baseq_min": 11,
+      "ref_baseq_median": 42,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_reads_within_30bp_of_end": 3,
+      "alt_nm_median": 1,
+      "alt_nm_max": 5,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_indel_alt_reads": 0,
+      "alt_reads_with_disqualifying_defect": 4,
+      "homopolymer_run_len_downstream": 6,
+      "alt_reads_carrying_neighbor_mismatches": 1,
+      "stray_rev_A_at_neighbor_positions_total": 5
+    }
+  }
+}

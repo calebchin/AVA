@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 49, ref 46, alt 3 (VAF 6.1%); normal depth 54, ref 54, alt 0. So the alt is completely absent from the matched normal at ~54x -- no germline/shared signal.\n\nStep 2: Scrutinized the 3 alt reads in the tumor. All have base quality 32, 32, 37 (min 32, none <20); mapping quality 60, 40, 40 (no MQ0, none <20); NM=1 for every alt read, i.e. the candidate is the sole mismatch on each entire read -- no misalignment or read-wide error storm; soft clips = 0; duplicates = 0; secondary/supplementary = 0; proper pairs = 3/3; 3 distinct fragment start positions (81559137/81559140/81559148), so not a duplicate stack or optical/PCR clonotype. Strands 1 forward / 2 reverse, Fisher strand-bias p = 1.0 -- no strand bias.\n\nStep 3: Concern -- read-position distribution. Distances from the nearest read end: 15, 12, 4 bp; all 3 fall within 30 bp of an end, 1 within 5 bp. End-proximal support at only 3 reads is a caveat (end errors are more common), but the BQ at those bases is 32-37, which already prices in position-specific error, and a single-base error model at ~Q32-37 would not reproduce the same C>T on 3 of 49 reads.\n\nStep 4: Custom check (my copy VAR0054_extractor.py plus VAR0054_window.py) -- I built a +/-30 bp window pileup using consensus-vs-read comparison because no reference FASTA is served; note pysam get_aligned_pairs is (query,ref) order, which I had to fix on first pass. In the tumor window only 3 of 61 positions carry ANY non-ref base: singleton errors at 81559132 (1 G) and 81559137 (1 A), and the candidate (3 T). The normal shows the same floor (2 singleton errors in its window). So the candidate is the only position in the neighborhood with more than one non-ref read, standing 3x above the background error floor.\n\nStep 5: Synthesis. Real somatic signs (absent in normal at 54x; both strands; MQ 40-60; BQ >= 32; NM=1; 3/3 distinct fragments; 0 dups/soft-clips) all present; artifact signs absent except mild end-proximity. Given the prompt's warning that at 3 alt reads absence of artifact signatures is not strong positive evidence, I temper but do not overturn: three independent Q32+ C>T errors at one position with NM=1 reads on both strands and 3 distinct starts is far less likely than a genuine low-VAF clone. Verdict: real somatic SNV, moderate confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0054",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/54 vs tumor 3/49 (VAF 6.1%)",
+      "all 3 alt reads NM=1: variant is each read's only mismatch",
+      "alt MQ 40-60, MQ0=0, none <20; alt BQ 32-37, none <20",
+      "3/3 distinct fragment starts, 1 fwd / 2 rev, strand-bias p=1.0",
+      "only position in +/-30bp window with >1 non-ref read (background = 1 per position)"
+    ],
+    "justification": "Tumor shows 3 T-supporting reads of 49 (VAF 6.1%), entirely absent in the 54x-matched normal (0 T). Each alt read has MQ 40-60, BQ 32-37, NM=1 (the variant is the only mismatch on the read), no soft clips, no duplicates or secondary/supplementary flags, and comes from 3 distinct fragment starts on both strands (Fisher p=1.0). My custom +/-30bp window pileup shows the error floor is ~1 non-ref read per position in both samples; the candidate is the only nearby position with 3. Main caveat: all 3 alt reads sit within 30bp of a read end (one at 4bp). With everything else clean, three independent Q32+ C>T misreads is less likely than a low-VAF somatic clone, so I call it real with moderate confidence.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0612,
+      "normal_depth": 54,
+      "normal_alt": 0,
+      "alt_min_baseq": 32,
+      "alt_max_baseq": 37,
+      "alt_baseq_lt20": 0,
+      "alt_min_mapq": 40,
+      "alt_med_mapq": 40,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1,
+      "alt_nm_all_1": true,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_strand_fwd_rev": "1/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_end_dist_bp": [15, 12, 4],
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "window_nonref_positions_tumor": 3,
+      "window_nonref_positions_normal": 2
+    }
+  }
+}

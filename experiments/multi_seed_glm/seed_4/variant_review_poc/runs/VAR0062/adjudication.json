@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr14:28800268 A>T; outputs saved to evidence.json. TUMOR: primary depth 86, ref 78 / alt 8 / other 0, read-level VAF 0.093. NORMAL: depth 90, ref 90 / alt 0.\nStep 2 (germline/shared check): the normal shows ZERO alt-supporting reads in 90x coverage. If the tumor VAF (~0.093) were a germline or shared systematic signal, ~8 alt reads would be expected in the normal; binomial probability of 0/90 at that allele fraction is ~1.5e-4 (derived field normal_zeroalt_prob_if_tumor_vaf). This strongly argues against germline or shared error.\nStep 3 (strand bias): alt reads split 2 forward / 6 reverse on a reference background of 36F/42R; two-sided binomial p = 0.29 (extractor fisher p 0.29346) - no significant strand bias. Mild imbalance is expected at n=8 and does not resemble the near-total one-strandedness of typical artifacts.\nStep 4 (base/mapping quality): alt base qualities median 42, mean 37.6, min 22, with 0 reads below Q20 - indistinguishable from reference bases (median 42). All 8 alt reads have MAPQ 60, exactly matching the reference reads; 0 MAPQ<20 and 0 MQ0 - no evidence of mis-mapping.\nStep 5 (read position / end clustering): 7 of 8 alt reads carry the alt base well inside the read (>5 bp from both ends); median end-distance 31 bp; only 1 read sits exactly at a read end (dist 0). 4/8 within 30 bp is unremarkable for ~150bp reads; no end-clustering pattern.\nStep 6 (alignment burden): every alt read has NM = 1 (exactly one mismatch: the variant itself, median=max=1.0); soft-clip 0 on all reads; duplicates 0; secondary/supplementary 0; all 8 in proper pairs. Alt reads are indistinguishable from ref reads except for the single base.\nStep 7 (independent molecules): 8 alt reads from 8 distinct fragment starts (frac 1.0) - not a duplicate stack or PCR-family amplification of one error.\nStep 8 (integration): at only 8 alt reads, an absence of artifact signatures is weak positive evidence on its own, and I weight it accordingly. But the profile is uniformly clean on every discriminating axis (MQ 60 on all 8, NM=1 on all 8, no soft-clips, 8 distinct fragments, both strands, no end clustering, high base qualities) AND the allele is completely absent from a 90x matched normal - together strongly favoring a genuine low-VAF somatic SNV. The 9.3% VAF is coherent with a subclonal or moderate-purity tumor event rather than a sequencing error, which typically shows sparse, one-stranded, end-localized support. Residual doubt: n=8 cannot fully exclude a rare-context systematic error, and 1/8 reads at a read end earns a mild discount.\nConclusion: REAL somatic SNV, p_real = 0.85, medium confidence.\nextractor_changes: ran the shared script as-is; no modified copy was needed. I appended a 'derived' block to evidence.json (normal_zeroalt_prob_if_tumor_vaf, strand_binomial_two_sided_p, alt_reads_within_read_interior_not_end6) using a separate venv python -I snippet reading only my evidence.json.",
+  "verdict_object": {
+    "variant_id": "VAR0062",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal has 0/90 alt reads (p~1.5e-4 of seeing 0 at tumor VAF 0.093)",
+      "all 8 alt reads MAPQ 60 with NM=1 and no soft-clipping",
+      "alt on both strands 2F/6R, strand-bias p=0.29 - no strand bias",
+      "8 alt reads from 8 distinct fragment starts, 0 duplicates",
+      "alt base quality median 42, 0 reads below Q20; only 1/8 near a read end"
+    ],
+    "justification": "Tumor shows 8/86 alt reads (VAF 0.093) with clean support: all alt reads MAPQ 60, NM=1 (the variant is the only mismatch), no soft-clips, no duplicates or secondary alignments, and 8 distinct fragment starts. Alt bases are high quality (median 42, min 22, none <Q20) and sit mostly mid-read (median end-distance 31 bp; 1/8 at an end). Strand split 2F/6R is not significant (p=0.29) on a balanced reference background. The matched normal has 0 alt reads in 90x, excluding germline signal (p~1.5e-4). At n=8 absence of artifact signatures is weakly positive alone, but no discriminating axis shows an artifact pattern, favoring a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.093,
+      "normal_depth": 90,
+      "normal_alt_reads": 0,
+      "normal_zeroalt_prob_if_tumor_vaf": 0.000153,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.29346,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_median_end_dist": 31.0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 8
+    }
+  }
+}

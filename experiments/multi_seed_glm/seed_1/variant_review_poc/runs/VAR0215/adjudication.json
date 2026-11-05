@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 - Run the shared extractor at chr16:35201211 T>C. TUMOR: primary depth 75, ref 68, alt 7 (VAF 0.0933), 0 other bases. NORMAL: depth 24, ref 24, alt 0. So the call is tumor-only at ~9-10% of tumor reads; a germline het is excluded outright by 0/24 in the normal.\n\nSTEP 2 - Read-quality screen of the 7 alt reads (extractor + per-read table). All 7 have BQ 42 except one BQ 37, none below 20 (0/7 <20), all MQ 60 (0 MQ0, 0 <20), all proper pairs, 0 duplicates, 0 secondary/supplementary, 0 soft-clipped, 7/7 distinct fragment starts with 7 distinct mate starts (35200944/35200915/35200712/35200897/35200780/35200701/35200753, inserts 329-589bp, 5 read2 / 2 read1). This is NOT a duplicate stack, not a poorly-mapped read family - it is 7 independent molecules.\n\nSTEP 3 - Artifact-of-alignment screen (custom deep-dive v3, my own copy deep_dive.py; built a local +/-40bp consensus from the reads with get_aligned_pairs and counted mismatches outside the candidate site; NOTE: my first mismatch-vs-consensus implementation (v1) was itself buggy and reported phantom mismatches - v2/v3 replace it and agree with the aligner NM tags). Aligner NM tags: all 7 alt reads have NM=1, i.e. their only difference from the reference is the candidate base; tumor ref reads are also near-perfect (64/68 NM=0, two NM=1, two NM=2). Mismatches vs local consensus outside the candidate site: 0 for all 7 alt reads, and only 3 of 68 tumor ref reads (5/24 normal) carry any. The locus therefore aligns cleanly in both samples; there is no misalignment/soft-clip/mappability signature behind the alt calls. Context from the local consensus is the same in tumor and normal: TCCCTTTTTCACC, i.e. the variant T sits at the end of a short T-run (position -2..0 = TTT) followed by CACC.\n\nSTEP 4 - Where in the read does the variant base sit? Extractor (stored query coords): end_dist 62,37,11,25,23,21,0 -> 1/7 within 5bp, 5/7 within the 30bp SOP threshold. My cycle analysis qualifies this: 5 of the alt reads are 61-142bp reads, and for 61-66bp reads ANY base is within 30bp of an end, so the 30bp flag is inflated by short reads. In original-molecule cycle space (for reverse reads, stored qpos=0 is the LAST cycle), the alt base falls at original cycle fractions 1.0, 0.79, 0.75, 0.58, 0.44, 0.34, 0.17 - only one read (the BQ-37 one) has the variant at the absolute final base of the read, the rest are spread and mostly mid-read; ref reverse reads show a similar spread (stored hist 0.0-1.0 fairly flat). So end-clustering concerns reduce to a single edge read, not a tail-error cluster.\n\nSTEP 5 - THE DECISIVE FEATURE: strand. alt is 0 forward / 7 reverse while ref splits 38 forward / 30 reverse; extractor Fisher exact p=0.00519. Direct conditional probability: given 7 alt reads among 68, the chance none of them lands on the forward strand (which holds 38/68 of the pileup) is hypergeometric C(30,7)/C(68,7) = ~0.002. There are 38 forward reads at the site that would expose the variant under real biology - not one does. This is not a mild skew; it is complete one-sidedness.\n\nSTEP 6 - What mechanism fits? In read space the alt reads are reverse-strand molecules showing an A->G change at this position (genome T->C). A one-sided A->G seen only on the reverse-molecule set is exactly the signature of single-strand adenine deamination (A -> hypoxanthine, which reads as C; appears as T->C through the complementary read) - a sample-restricted, strand-limited damage/chemistry artifact of the tumor library, which would explain both why all forward reads (the A-side molecules are untouched) show T and why the independently prepared normal run (K00139:316, 0/24) is clean. Generic random sequencing error would instead spread over both strands in proportion to the 38/30 ref split, so a random-error artifact is NOT what this looks like.\n\nSTEP 7 - Integration. Pro-artifact: 0/38 forward alt vs 7/30 reverse (Fisher p=0.005, hypergeometric 0.002) at only 9.3% VAF, one alt read with the variant as the absolute terminal base of the original read (end_dist 0, BQ 37), and a strand-limited damage mechanism that single-stranded nucleotide chemistry provides for free. Pro-real: 7/7 distinct fragments with high BQ/MQ and NM=1 (so the alt reads are not misaligned or duplicated), normal-negative 0/24 (consistent), spread read positions. I weigh these as follows: the per-read cleanliness genuinely kills the misalignment/duplicate artifact classes and keeps this out of the obvious-junk pile, but per the guidance an absence of those signatures is not positive evidence of truth; completeness of the strand bias is the one feature with small-p discriminative power (p~0.002-0.005), and it is exactly what the most plausible remaining artifact mechanism (single-strand deamination/damage) predicts. The normal's 0/24 adds only weak support for somatic-specificity (P(0/24 | 9% alt in normal) ~ 0.10, and it is equally expected if the causal damage is tumor-library-specific).\n\nSTEP 8 - Verdict: ARTIFACT. A real ~9% subclonal SNV would very likely have been captured on some of the 38 forward-strand reads; its total absence, combined with a perfect one-sided reverse-strand pattern, is the signature of a strand-limited library-chemistry error rather than a true molecular variant. I leave real residual probability for the unlucky-strands scenario, but it is small. p_real=0.15, confidence medium (the reads are individually spotless, so the call rests on one dominant but genuinely strong signal).",
+  "verdict_object": {
+    "variant_id": "VAR0215",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand completely one-sided: 0 forward alt vs 7/30 reverse alt (ref splits 38f/30r); Fisher p=0.00519, hypergeometric P(0 of 7 alts on forward strand)~0.002",
+      "tumor depth 75, alt 7, VAF 0.0933; normal 0 alt in 24 reads",
+      "all 7 alt reads NM=1 (only the variant mismatch), 0 other mismatches vs +/-40bp consensus; tumor ref reads 64/68 NM=0 -> no misalignment/soft-clip explanation (0 softclipped)",
+      "1 of 7 alt reads has the variant at the absolute read edge (end_dist=0, BQ 37, original-read final cycle); 5/7 'within 30bp' flag inflated by 61-66bp reads",
+      "7/7 distinct fragment starts with distinct mates (ins 329-589bp) -> not a duplicate stack; alt BQ med 42 min 37, MQ all 60"
+    ],
+    "justification": "7 alt reads at 9.3% VAF are individually spotless (MQ 60, BQ 37-42, NM=1, 0 extra mismatches, 7 distinct fragments), ruling out misalignment and duplicate-stack artifacts. But strand support is absolutely one-sided: 7/30 reverse reads carry C while 0/38 forward reads do (Fisher p=0.005; hypergeometric p~0.002), an A->G change in read space characteristic of single-strand adenine-deamination damage in the tumor library - which also explains its complete absence from the independently prepared normal (0/24). One alt base sits at the terminal cycle of its read (end_dist 0, BQ 37); the 'near end' flag on 5/7 is inflated by 61-66bp reads. At 7 reads the clean per-read features are not positive evidence of truth; complete strand bias is. Calling artifact.",
+    "key_features": {
+      "tumor_primary_depth": 75,
+      "tumor_ref_count": 68,
+      "tumor_alt_count": 7,
+      "tumor_vaf_from_reads": 0.0933,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 7,
+      "ref_strand_fwd": 38,
+      "ref_strand_rev": 30,
+      "strand_bias_fisher_p": 0.00519,
+      "hypergeo_p_0fwd_given_7alt": 0.0022,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_nm_hist_tumor": {"0": 64, "1": 2, "2": 2},
+      "alt_softclipped_reads": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_original_cycle_fracs": [1.0, 0.79, 0.75, 0.58, 0.44, 0.34, 0.17],
+      "ref_rev_cycle_spread_tumor": "flat 0.0-1.0",
+      "alt_distinct_fragment_starts": 7,
+      "alt_distinct_mate_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 24,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "local_context_tumor": "TCCCTTTTTCACC",
+      "local_context_normal": "TCCCTTTTTCACC",
+      "alt_reads_other_mismatches_vs_consensus": 0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level review of chr12:96869818 C>G (VAR0117). I ran the shared extractor as-is, then wrote a modified copy of my own (VAR0117_extra.py) that adds per-alt-read mismatch localization, an end-distance baseline for forward-strand reference reads, mate corroboration and a majority-pileup consensus reference.\n\n1) Evidence inventory (unmodified extractor). TUMOR: depth 38 primary, 35 ref C, 3 alt G, VAF 7.9%, other bases 0. NORMAL: depth 52, 52 ref, 0 alt (VAF 0). So the candidate is a low-VAF tumor-only signal - germline is excluded, but at 3 alt reads the absolute evidence is thin.\n2) Strand. All 3 alt reads are FORWARD strand and 0 reverse, while the tumor ref reads split 12 fwd / 23 rev. Fisher strand-bias p = 0.05394: the probability that 3 alt reads all land on the forward strand by chance, given the ref strand balance, is ~5.4%. That is marginal-only as a single test, but it is a complete one-strand restriction - a genuine 7.9%-VAF subclone with 3 reads has essentially no way to look like this except by chance.\n3) Position within the read. The custom per-read table gives alt end distances of 8, 7 and 41 bp (median 8): 2 of 3 alt reads carry the alt base only 7-8 bp from the read end (both end their alignment at 96869825/96869826). As a baseline I computed the end distances of the 12 forward-strand REF reads: [8,8,8,13,17,25,28,33,36,37,40,47] - 3/12 within 10 bp. The alt set is therefore roughly 2.5x enriched for end-proximal bases versus its own strand baseline (2/3 vs 3/12), and 0/3 within 5 bp (the strict end-metric) looks reassuring only because the two end-adjacent reads sit at 7-8 bp, just outside that window.\n4) Mismatch structure of the alt reads. Read 1 (BQ 42) has NM=2: besides the C>G it carries a second mismatch A>G at 96869815, 3 bp away, both in the final ~10 bp of the read. The alt base is thus NOT the only mismatch, and the two changes cluster in the same end region of one read - a pattern typical of end-of-read damage or localized misalignment. Reads 2 and 3 have NM=1 (alt base is the only mismatch), so not all reads are dirty.\n5) Base/mapping quality. Alt BQ = 42 / 37 / 22 (one read substantially dimmer at 22); alt BQ<20 = 0. Alt MQ = 60 on all 3 reads, MQ0 = 0, no secondary/supplementary, no duplicates, all proper pairs, 3 distinct fragment starts out of 3. So there is no mapping or duplicate-stack artifact signature, and the normal contributes nothing.\n6) Mate corroboration. The mates of all 3 alt-supporting reads do not overlap the locus, so no read-pair concordance is available to confirm the alt on independent template ends.\n7) Integration. The positive evidence (normal 0/52, MQ 60, 3/3 distinct fragments, decent BQ on 2 reads) only establishes that this is not germline and not a mapping/duplicate artifact. It does not vouch for a genuine variant. Against that, the artifact-relevant signatures are all present and concordant: a completely one-strand alt (3 fwd / 0 rev, p=0.054), the alt base end-proximal on 2/3 reads (7 and 8 bp) against a forward-ref baseline enriched only 3/12, an extra co-localized A>G mismatch on the strongest read, and one soft alt BQ (22). The task guidance is explicit that at very low alt counts an absence of artifact signatures would not prove realness; here artifact signatures are actually present. I cannot exclude a true subclonal variant - the 41-bp mid-read read with the alt as its only mismatch and clean BQ 37/42 on two reads keeps some probability of realness - but the combined geometry (single strand + read end + paired mismatch) makes an end-of-read/strand-limited technical artifact the better explanation of the whole picture.",
+  "verdict_object": {
+    "variant_id": "VAR0117",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 3 forward / 0 reverse (Fisher strand-bias p=0.05394) vs ref 12F/23R",
+      "2 of 3 alt reads have the alt base only 7-8 bp from the read end (alt end_dist median 8)",
+      "alt read 1 (BQ 42) has NM=2 with an extra A>G mismatch at 96869815, 3 bp from the alt, same end region",
+      "normal alt count 0 of 52 reads (VAF 0.0) - rules out germline, not technical error",
+      "no mapping/duplicate artifact: alt MQ 60 on all 3 reads, 3/3 distinct fragment starts, 0 dup/secondary/supplementary"
+    ],
+    "justification": "Depth 38, 3 alt G reads (VAF 7.9%), ALL forward strand, 0 reverse (ref 12F/23R; strand-bias p=0.05394): complete one-strand restriction. My custom per-read audit: 2/3 alt reads carry the alt base only 7-8 bp from the read end (ref F-strand baseline within 10 bp is 3/12), and the strongest read (BQ 42) has NM=2 with a second A>G mismatch 3 bp away at 96869815, same end region. Normal clean (0/52) rules out germline; MQ 60 on all 3, 3/3 unique fragments rule out mapping/duplicate artifacts. Single-strand, end-clustered, co-mismatched support is the classic end-of-read damage pattern. A genuine 7.9% subclone is not fully excluded, hence p_real 0.3.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0789,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.05394,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_enddist_median": 8.0,
+      "tumor_alt_enddist_values": [8, 7, 41],
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end_frac": 0.667,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_fwd_ref_reads_within_10bp_of_end_baseline": 3,
+      "tumor_fwd_ref_reads_total_baseline": 12,
+      "tumor_alt_read1_extra_mismatch": "96869815 A>G, 3bp from alt, bq 42",
+      "tumor_alt_read1_alt_is_only_mismatch": false,
+      "tumor_mate_overlap_covering_locus": 0,
+      "normal_depth": 52,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

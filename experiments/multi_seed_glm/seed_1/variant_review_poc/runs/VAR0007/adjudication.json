@@ -1,0 +1,45 @@
+{
+  "variant_id": "VAR0007",
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr13:23686766 G>A. TUMOR: primary_depth=68, ref=66, alt=2, vaf_from_reads=0.0294, other=0. NORMAL: depth=78, ref=78, alt=0. The candidate is supported by 2 reads out of 68 in the tumor, and is absent from 78 normal reads.\n\nSTEP 2 - Artifact signatures in the tumor alt evidence. (a) End clustering: both alt reads have end_dist=1 (alt_readend_dist min=max=1.0); alt_frac_near_end=1.0 (2/2 within 5 bp) and alt_frac_near_end_30=1.0. The variant base sits at the extreme edge of every supporting read, where base-calling and alignment are least reliable. (b) Start-position collapse: alt_distinct_fragment_starts=1 for 2 alt reads (alt_frac_distinct_starts=0.5); my custom check shows both alt reads have the identical alignment reference_start=23686764. (c) Strand: alt_strand_fwd=0, alt_strand_rev=2, i.e. 100% of alt support is on one strand while the ref reads are evenly split 33 fwd / 33 rev (Fisher SBp=0.49, so strand bias alone is not decisive, but combined with (a) it matches the misalignment-at-read-edge pattern). (d) ref reads have median NM=0 while both alt reads have NM=1 - the only mismatch in each alt read is the candidate itself, so there is no extra misalignment burden on top, but nothing positive either.\n\nSTEP 3 - Modified extractor (my copy VAR0007_extractor.py). I added: QNAME, mate start, read length, and mate-read base at the locus for each alt read; and the NM distribution of ref reads. Results: the two alt reads are two DIFFERENT fragments (QNAMEs K00139:315:HKKFGBBXX:1:1101:17879:29410 and K00139:315:HKKFGBBXX:3:1208:4846:6450; mates start at 23686485 and 23686432; neither mate covers the locus, so no independent internal confirmation is possible). Both are 106/87 bp reverse-strand reads starting at the identical reference_start=23686764 with the alt 1 bp from the aligned start. Two independent molecules whose supporting read not only clusters at the very read edge but starts at the exact same reference coordinate is a systematic, position-specific pattern, not independent sampling.\n\nSTEP 4 - Features pointing the other way, weighed honestly. Alt base qualities are solid (mean 34.5, min 32, 0 reads with BQ<20), mapping quality is 60 for both alt reads with 0 MQ0, no soft-clipping (0 bp), no duplicates, no secondary/supplementary reads, and both are proper pairs. The normal shows 0 alt reads in 78, so there is no germline/shared signal. At raw BQ ~1e-4 miscall rates, two independent read-end miscalls to the same allele at one base are improbable as pure random error - which argues for a position-specific systematic artifact (edge/alignment-localized misalignment or context-dependent sequencing error) rather than either random noise at this position or a true subclonal allele.\n\nSTEP 5 - Integration. The instruction to weight low alt counts applies: with only 2 alt reads I ask what pattern a REAL 2.9% VAF variant would produce. Under a real variant, alt reads should appear at varied read positions and varied fragment start positions and on both strands; the probability that both of two independent supporting reads fall at end_dist=1 AND share the identical alignment start AND are exclusively reverse-strand is tiny. Under an artifact (edge-localized error/misalignment at this exact coordinate), every observed feature is expected. The count itself (2/68) is also far below any sane somatic SNV floor, and the absence of normal support cannot rescue 2 marginal reads.\n\nCONCLUSION - Verdict: artifact. The decisive evidence is end_dist=1 on 2/2 alt reads, the single shared alignment start among distinct fragments, and all-reverse-strand support against a 33/33 ref background. Confidence is medium rather than high only because n_alt=2 limits all statistics.",
+  "verdict_object": {
+    "variant_id": "VAR0007",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is 2/68 reads (vaf 0.0294)",
+      "both alt reads have end_dist=1 bp from the read end (2/2 within 5 bp; alt_frac_near_end=1.0)",
+      "alt_distinct_fragment_starts=1 of 2 alt reads; both alt reads share identical reference_start 23686764 despite being different fragments (custom check)",
+      "all alt support on reverse strand (0 fwd / 2 rev) while ref is balanced 33/33",
+      "normal has 0/78 alt reads at this locus"
+    ],
+    "justification": "IGV-style read: 2 alt reads out of 68 (vaf 0.0294) in tumor, 0/78 in normal. Both supporting reads carry the variant 1 bp from the read end (end_dist=1, 2/2 within 5 bp) - every supporting read shows it at the worst-sequenced edge. My custom mate check shows these are two different fragments, yet both share the identical reference_start 23686764 with the alt at the same edge position: a position-specific, systematic pattern, not independent sampling. All alt support is reverse-strand (0/2) against a balanced 33/33 ref background (SBp=0.49, so strand alone is weak, but it stacks with end clustering). Base qualities (32-37), MQ 60, no softclip, no dup, and NM=1 on alt reads are clean but merely non-exculpatory. A real 2.9% subclonal SNV would not concentrate in both of two independent fragments at one edge and one start coordinate. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 68,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0294,
+      "normal_depth": 78,
+      "normal_alt_reads": 0,
+      "alt_end_dist_min_max_bp": 1,
+      "alt_frac_within_5bp_of_end": 1.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_frac_distinct_starts": 0.5,
+      "custom_alt_reads_sharing_reference_start_23686764": 2,
+      "custom_alt_reads_from_distinct_qnames": 2,
+      "custom_alt_mates_covering_locus": 0,
+      "alt_strand_fwd_rev": "0/2",
+      "ref_strand_fwd_rev": "33/33",
+      "strand_bias_fisher_p": 0.49298,
+      "alt_baseq_mean_min": "34.5/32.0",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "ref_nm_median": 0.0,
+      "alt_softclip_bp_max": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

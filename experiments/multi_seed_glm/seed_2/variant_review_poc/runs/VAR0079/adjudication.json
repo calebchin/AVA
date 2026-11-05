@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as specified. It returned: TUMOR depth=59, ref=56, alt=3 (T), VAF=0.0508, no other/del bases; NORMAL depth=54, ref=54, alt=0. One transient remote-BAM seek error occurred on the first invocation and cleared on retry; no data issue.\n\nSTEP 2 - Base evidence review. Tumor alt support is 3 reads out of 59 primary (VAF 5.1%), 0/54 in the normal. Alt reads: MAPQ all 60, no MQ0, no duplicates, no secondary/supplementary, no soft clips, 3/3 distinct fragment starts, all proper pairs - so no duplicate stack and no mapping artifact. But the alt reads are ALL forward-strand (3/0; Fisher p=0.546, underpowered at n=3 but the uniformity is suspicious), alt base qualities are poor (median BQ 11, min 11, 2 of 3 reads below Q20; ref reads median BQ 42), and end placement is adverse: 1 of 3 alt reads sits 1 bp from the read end and all 3 sit within 30 bp of an end (frac_near_end_30 = 1.0). Alt-read NM burden is elevated (median 3, max 4). This mixed pattern at n=3 is not decisive by itself, so I extended the extractor.\n\nSTEP 3 - Modified extractor copy (VAR0079_extractor.py in this workdir). I kept the shared profile_sample() logic unmodified (its output is byte-identical in evidence.json) and appended an 'extended' section that (a) scans ALL reads overlapping the locus including dup/secondary/any-BQ, (b) records read1/read2 and mate orientation for alt reads, (c) builds a read-derived consensus over a +/-60 bp window (primary, Q>=30 majority >=90%) and computes per-position mismatch rates to test hotspot-ness, (d) enumerates each alt read's individual mismatches with position, base and BQ, and (e) derives the local sequence context.\n\nSTEP 4 - Extended findings, the decisive ones:\n (a) Pair/orientation confinement: all 3 alt calls come from second-in-pair (read2) forward-facing reads (alt_read1=0, alt_read2=3; mates all reverse). No alt read1 at all. Even at n=3, alt signal confined to one pair member of one orientation is a classic single-strand damage/error signature, not clone-like behavior.\n (b) T-error cascades inside the alt reads: read at start 52328765 has 3 mismatches, ALL of them T at BQ 11 (offsets -1, 0, +7); read at start 52328769 has 4 mismatches, ALL of them T (+0 at BQ 32, then +2/+3/+6 all at BQ 11); read at start 52328747 has its ONLY mismatch = the locus T itself, at BQ 11, 1 bp from the read end. A genuine somatic clone would show one clean G>T per read with its other bases matching consensus; here every mismatch on every alt read is the same T miscall in a short 8 bp stretch. These reads are error-carrying, and the 'locus T' is the most visible member of a within-read T-burst. Two BQ-11 T miscalls 1 bp apart in one read cannot be an independent mutation at both sites.\n (c) Hotspot check: locus mismatch rate is 0.0508 (3/59) while the neighbor-median mismatch rate over >=20-read window positions is 0.000 and the neighbor max is 0.0333; no other position reaches half the locus rate. The T miscalls concentrate exactly at the candidate base but are also scattered nearby inside three single reads - consistent with context/damage errors concentrated in T-rich sequence.\n (d) Context: read-derived consensus around the locus is ...TTTTTT|G|T GGTAAGTGGACT... - the locus G sits at the junction of a 6-bp T homopolymer run with a T immediately 3'. G>T miscalls at T-rich/homopolymer junctions are a known polymerase/context error mode, and each miscall's neighbors are likewise T miscalls on the same read (see b).\n (e) Normal: 0 T calls of any quality among all 55 overlapping normal reads (bq distribution 27-42), and 0 non-G calls at any BQ. Real somatic vs germline is therefore not resolved by the normal, but the normal offers no counter-signal.\n\nSTEP 5 - Integration. Supporting-real facts: MQ60, 3 distinct fragments, no dups/soft clips, absent in normal, 1 alt read at BQ 32 offset 23 from either end. Supporting-artifact facts: n=3 total, all 3 alt on one pair member of one orientation, 2/3 alt BQ=11, all 3 alt reads within 30 bp of a read end, all alt reads' mismatch content is exclusively T miscalls clustered in 8 bp (NM 1-4 and zero non-T mismatches), and the locus lies at a 6-T homopolymer junction. Per the task's caution at very low alt counts, the absence of one clean, otherwise-consensus alt read is itself telling: there is no 'clean clone' read among the three - every alt read already carries low-quality T errors. I conclude technical artifact (likely oxidative/context-driven G>T damage in read2-forward reads at a T-rich junction).\n\nSTEP 6 - Verdict: artifact, p_real = 0.05, confidence medium (converging artifact signatures across all 3 reads; the single BQ-32 alt call keeps a small residual probability).",
+  "verdict_object": {
+    "variant_id": "VAR0079",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/59 (VAF 0.0508); all 3 alt calls on read2-forward (alt_read1=0, alt_read2=3)",
+      "per-read T-error cascades: alt reads' mismatches are 100% T (e.g. T at offsets -1/0/+7, all BQ 11, one read; 4x T in another)",
+      "alt BQ median 11 (2/3 reads <20) vs ref median 42; 1/3 alt reads 1 bp from read end, 3/3 within 30 bp",
+      "locus mismatch rate 0.0508 vs neighbor median 0.000 and neighbor max 0.0333; alt reads carry NM 1-4 with zero non-T errors",
+      "read-derived context TTTTTTG|TGG: locus G at 6-bp T homopolymer junction; normal 0 T / 54 reads at any BQ"
+    ],
+    "justification": "IGV-style review of chr8:52328800 G>T: tumor alt support is only 3/59 reads (VAF 5.1%), 0/54 in the normal. The alt reads map well (MQ 60 all, 3/3 distinct fragment starts, no dups/soft clips), which alone would not exclude artifact - and the error signatures dominate: all 3 alt calls sit on second-in-pair forward reads, alt base qualities are median 11 (2/3 under Q20; ref median 42), all 3 alt bases lie within 30 bp of a read end (one 1 bp from the end), and every mismatch on all three alt reads is a T miscall clustered within ~8 bp (read 52328765: T at -1/0/+7, all BQ11; read 52328769: 4x T; read 52328747: its only mismatch IS the locus T at BQ11). No clean consensus-matching clone read exists among the three. The locus sits at a 6-bp T-homopolymer junction (TTTTTTG|TGG), a classic context-error spot; 5.08% locus mismatch rate vs 0.00% neighbor median. Conclusion: read2-confined T error/oxidative-damage artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0508,
+      "normal_depth": 54,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "alt_all_read2": 3,
+      "alt_read1_count": 0,
+      "alt_bq_median": 11,
+      "alt_bq_min": 11,
+      "alt_bq_lt20": 2,
+      "ref_bq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_readend_dist_min": 1,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 3,
+      "alt_nm_max": 4,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_mismatches_all_T": true,
+      "alt_read_T_offsets_example": [-1, 0, 7],
+      "locus_mm_rate": 0.0508,
+      "neighbor_mm_rate_median": 0.0,
+      "neighbor_mm_rate_max": 0.0333,
+      "local_context_plus_minus_10bp": "GCATTTTTTGGTAAGTGGACT",
+      "t_homopolymer_len_5p_of_locus": 6,
+      "extractor_modified": "runs/VAR0079/VAR0079_extractor.py: shared profile_sample() kept unmodified and byte-identical; appended 'extended' section (all-read T scan incl. dup/sec/any-BQ; read1/read2+mate orientation; +/-60bp read-derived consensus and per-position mismatch-rate profile; per-alt-read mismatch lists with BQ; local sequence context)"
+    }
+  }
+}

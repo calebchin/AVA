@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as instructed on chr11:58886270 T>C. TUMOR: depth 122 primary, ref 106, alt 16 (VAF 0.131), no other-base calls, no del/refskip. NORMAL: depth 71, all 71 ref, alt 0. STEP 2 -- Copied the extractor to VAR0295_extractor.py for reference, then wrote a custom supplement (custom_checks.py) because I wanted three things the base report does not give: (a) fragment-level grouping by read name to see whether the 16 alt calls come from many independent molecules or a duplicate stack; (b) a local misalignment profile -- mismatches per reference offset in a +/-60 bp window around the locus, from the MD tags of alt reads vs ref reads, to see whether alt reads carry extra errors clustered near the site; (c) a re-count of the normal with min_baseq=0/min_mq=0 so no filtering could hide trace alt signal. Changes vs the shared script: custom pileup at the site per read name with mate counting, MD-tag-derived mismatch profile excluding the variant position, and an unfiltered normal recount. STEP 3 -- Read-level verdict on the tumor. The 16 alt reads sit on both strands (6 fwd / 10 rev, Fisher strand-bias p=0.79, i.e. no bias and consistent with the ref reads' 45/61 split). Alt base qualities: median 42, mean 39.4, only 1 of 16 below BQ20 (a single read with BQ=11 and NM=5 -- a noisy read, 1/16 of support). Alt mapping quality: all 16 reads at MQ 60 (min 60, zero MQ0, zero below 20), indistinguishable from the ref reads. No soft-clipping on any alt read. Alt base placement within reads: 0 of 16 within 5 bp of a read end; offsets in read spread from 6 to 90 bp across read lengths 55-148 -- the distribution is wide, not end-clustered (11/16 within 30 bp of an end is unremarkable for ~100-150 bp reads; median end distance 24 bp). Fragment independence: 14 distinct fragment start positions among 16 calls (0.875), 15 distinct read names in my per-name recount, only 1 flagged duplicate and 0 secondary/supplementary -- support comes from many independent fragments, not a PCR/optimizer stack. Mismatch burden: alt reads carry ZERO mismatches besides the variant itself within +/-60 bp (MD-tag profile over 16 reads), while the 110 ref reads carrying MD tags show just 2 mismatches in the same window; NM median on alt reads is 1, which is the variant call itself. There is no diffuse misalignment or local error cluster around the locus. STEP 4 -- Normal. With zero base-quality and zero mapping-quality filtering the normal shows 71/71 T at this position and no C in any read (my unfiltered recount agrees with the extractor). At normal depth 71 with the tumor showing 16/122 C calls, binomial expectation for a germline heterozygote (VAF 0.5, ~35/71) is overwhelmingly excluded; even a 1% trace would show ~0.7 expected reads, observed 0. The allele is tumor-specific. STEP 5 -- Adverse considerations. (i) One alt read has BQ=11 and NM=5, so ~1/16 of the alt support is low-quality; discarding it still leaves 15 high-quality alt reads. (ii) Two alt calls share a fragment start (one flagged duplicate); 14 distinct starts remain. (iii) Alt count 16 is modest, so absence of artifact signatures has limited weight by itself -- but here the positive side is not just absence of signals: both-strand support at balanced p, uniform MQ60, median BQ 42, wide positional spread, many independent fragments, zero extra mismatches, and a completely clean unfiltered normal all point the same way. STEP 6 -- Conclusion. Real somatic SNV. p_real 0.88, confidence high: every artifact class I tested at read level (strand bias, low BQ, low MQ, end clustering, soft-clip/mismatch-driven misalignment, duplicate stacking, germline leak into normal) is flatly contradicted by the numbers; residual uncertainty is only the modest alt depth and the single noisy read.",
+  "verdict_object": {
+    "variant_id": "VAR0295",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "high",
+    "decisive_features": [
+      "normal: alt 0 of 71 reads even with zero BQ/MQ filtering (my recount), tumor alt 16/122 VAF=0.131",
+      "alt strand support 6 fwd / 10 rev, Fisher strand-bias p=0.79 (no strand bias)",
+      "alt base quality median 42 (mean 39.4); only 1 of 16 alt reads below BQ20",
+      "all 16 alt reads MQ=60 (0 MQ0, 0<20) and 0 soft-clipped",
+      "14 distinct fragment starts among 16 alt calls (0.875), only 1 duplicate; 0 alt reads within 5 bp of read end"
+    ],
+    "justification": "Tumor shows 16/122 alt (VAF 0.131) vs normal 0/71 -- and my unfiltered normal recount (min_baseq=0, min_mq=0) still finds zero C reads, excluding even trace germline signal. Support is on both strands (6/10, Fisher p=0.79), all alt reads MQ60 with median BQ42 and no soft-clipping, 0/16 within 5 bp of a read end (offsets spread 6-90 bp), from 14 distinct fragment starts (1 duplicate only). My MD-tag mismatch profile shows 0 extra mismatches in the +/-60 bp window across the 16 alt reads (ref reads: 2 in 110), so there is no local misalignment signature. One alt read is noisy (BQ11, NM5); discarding it leaves 15 clean alt reads. Every artifact mechanism I checked is absent; this behaves like a genuine clonally-subclonal somatic SNV.",
+    "key_features": {
+      "tumor_depth": 122,
+      "tumor_alt_count": 16,
+      "tumor_vaf": 0.1311,
+      "tumor_other_base_or_del_skip": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 10,
+      "strand_bias_fisher_p": 0.79059,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 11,
+      "alt_readend_dist_median": 24.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 5.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 14,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 71,
+      "normal_alt_count": 0,
+      "normal_alt_unfiltered_recount_mine": 0,
+      "custom_md_mismatch_total_pm60bp_alt_reads": 0,
+      "custom_md_mismatch_total_pm60bp_ref_reads": 2,
+      "custom_alt_read_offsets_0based_min_max": [6, 90]
+    }
+  }
+}

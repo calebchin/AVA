@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "I ran the shared extractor unmodified at chr22:24192915 G>T and saved its report to evidence.json. Tumor depth 55, ref 51, alt 4 (read VAF 0.073); normal depth 17 with 0 alt reads. Because only 4 alt reads exist, I opened the alignments myself via bam_access (my helper script VAR0294_custom.py, which makes no changes to the shared extractor) to look at per-read mismatch structure compared with the local consensus. Findings: (1) All 4 alt reads are on the forward strand while the 51 ref reads split 23/28 across strands (Fisher p=0.051): a complete single-strand pattern, weak alone but adverse. (2) Alt base qualities are degraded: median 22 vs 37 for ref (ref mean 34.9, alt mean 19.3), with one alt read at BQ 11; alt MAPQ is fine (41-60, no MQ0), so mapping is not the issue but the base calls themselves are poor. (3) The decisive observation is from per-read mismatch decomposition: NM for alt reads is 1,3,3,4 while the ref-read NM distribution is 40/51 at NM=0 (median 0). Decomposing mismatches against the local consensus, three of the four alt reads carry 1-3 ADDITIONAL low-quality mismatches within ~25 bp of the locus: start 24192876 reads show mismatches at 24192907 (T, BQ27), 24192917 (T/A, BQ11), 24192918 (T, BQ11) and 24192928 (A, BQ11); start 24192878 shows mismatches at 24192907, 24192917 (A, BQ11), 24192925 (G, BQ11). The variant base itself in that read is BQ 11. This tight cluster of extra, largely BQ-11 errors across several adjacent fragments is the signature of a localized low-quality/sequencing-error cluster (random 11-22 BQ errors), not of a true allele: only one alt read (start 24192873, NM=1) is otherwise clean. (4) Mitigating-context checks: 3 distinct fragment starts among the 4 alt reads (so not a single duplicate stack), no duplicates/soft-clips, none within 5 bp of a read end (13-19 bp from ends, though all within the 30 bp flank), and no alt evidence in the 17-read normal. The template warns that at very low alt counts absence of artifact signatures is weak positive evidence; here the presence of artifact signatures is strong. Integrating: degraded alt BQ, strand confinement, and especially the co-localized extra-error cluster on 3 of 4 alt reads make a read-level error cluster the far more likely explanation. Verdict: artifact, p_real=0.08, medium confidence (4 reads is a small sample, and MQ/fragment diversity are unremarkable).",
+  "verdict_object": {
+    "variant_id": "VAR0294",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "3 of 4 alt reads carry 1-3 extra mismatches vs consensus within 25 bp (positions 24192907/24192917/24192918/24192925/24192928), mostly BQ 11",
+      "alt NM 1/3/3/4 vs ref NM median 0 (40 of 51 ref reads NM=0)",
+      "alt BQ median 22 vs ref 37; one alt read BQ 11",
+      "all 4 alt reads forward strand vs ref split 23/28 (Fisher p=0.051)",
+      "normal: 0 alt reads of depth 17; 3 distinct fragment starts among 4 alt reads (no duplicate stack)"
+    ],
+    "justification": "Tumor VAF 0.073 (4/55, 51 ref), normal 0/17. Alt MAPQ is acceptable (41-60, 0 MQ0) and fragments are diverse (3 distinct starts, 0 dups), but the base-call quality and error structure condemn it. Alt BQ median 22 vs ref 37 (one read at 11). Decomposing mismatches against the local consensus, 3 of 4 alt reads (NM 3-4 vs ref median 0) carry additional BQ-11 to BQ-27 mismatches clustered within 25 bp (24192907, 24192917, 24192918, 24192925, 24192928), a hallmark of a localized low-quality error cluster. All 4 alt reads are forward-strand while ref splits 23/28. Only one alt read is otherwise clean. Low-quality error cluster, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_count": 4,
+      "tumor_ref_count": 51,
+      "tumor_read_vaf": 0.0727,
+      "normal_depth": 17,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 28,
+      "strand_bias_fisher_p": 0.05146,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 37.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 50.5,
+      "alt_mapq_lt20_count": 0,
+      "alt_end_dist_median": 15.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 0.0,
+      "ref_nm0_count": 40,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "extra_mismatch_bq11_positions": ["24192917", "24192918", "24192925", "24192928"]
+    }
+  }
+}

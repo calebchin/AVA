@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:140125683 C>G. Tumor depth 105 with 4 G-supporting reads (VAF ~3.8%); normal depth 59 with 0 G reads. The variant is absent from the normal at 59x, which excludes a germline/shared origin (a germline het would show ~30 reads in 59x normal). Step 2: Assessed artifact signatures in the 4 tumor alt reads. (a) Strand: 3 forward / 1 reverse; with 101 ref reads at 39F/62R the strand-bias Fisher p is 0.30, i.e. no significant strand bias. (b) Base quality: median 39.5, min 22, none below 20 - close to the ref-read median of 42. (c) Mapping quality: 3 of 4 alt reads are MQ60; one alt read is MQ9 with BQ22, a weak read I weight cautiously. (d) Position in read: all 4 alt bases are 7-27 bp from a read end, 0 within 5 bp; not end-clustering. (e) Alignment burden: 0 soft-clipped reads, 0 duplicates, 0 secondary/supplementary; all 4 alt reads are pure-M cigars with mates on the same contig. (f) Fragment independence: 4 distinct fragment starts among 4 alt reads, so not a duplicate stack. Step 3: Custom check (my own copy of the logic: region-fetch of the +-120bp window via bam_access for tumor and normal, reading the MD tag to enumerate true per-read mismatch positions vs reference). Finding: tumor ref reads have median NM=0 (mean 0.13, max 2) - clean background. The 3 MQ60 alt reads each carry the variant as a mismatch and at most ONE extra mismatch, at DISTANT and DIFFERENT positions (140125647 on one read, 140125701 on another; the third has none besides the variant); there is no shared second mismatch and no recurring error position near the locus, which rules out a shared-haplotype or context-recurring-error artifact signature. The fourth, weak read (MQ9/BQ22, start 140125646) has the variant as its only mismatch within a clean 55M segment and I discount it. Step 4: Synthesis. VAF ~3.8% is low and support is only 4 reads, so absence of artifact signatures is not by itself strong positive evidence. But 3 of the 4 supporting reads are mid-read, BQ 37-42, MQ60, from 3 independent fragments on both strands, with mismatch profiles indistinguishable from the clean background, and the normal is clean at 59x. A pure sequencing-error explanation would require 3-4 coincident same-base errors or a site-specific artifact recurring in independent fragments, for which I see no signature. I judge this a real low-VAF somatic SNV at modest confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0302",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt_count 0/59 (absent in matched normal)",
+      "tumor 4 alt reads from 4/4 distinct fragment starts, 0 duplicates",
+      "alt on both strands (3F/1R), strand-bias Fisher p=0.30",
+      "MD: 3 MQ60 alt reads have only the variant + <=1 unrelated singleton mismatch; ref-read NM median 0",
+      "alt BQ median 39.5 (0 <20); 3/4 at MQ60; alt bases 7-27bp from read ends"
+    ],
+    "justification": "Tumor 4 G reads at 105x (VAF 3.8%) from 4 distinct fragment starts, both strands (3F/1R, fisher p=0.30), alt BQ median 39.5 (none <20), 3/4 reads at MQ60, alt bases 7-27bp from read ends, 0 soft-clipped/duplicate reads. Normal has 0/59 G reads, excluding germline. MD-tag analysis: ref reads have median NM=0; the 3 MQ60 alt reads carry only the variant plus at most one unrelated singleton mismatch each (140125647 and 140125701 - different positions, no shared haplotype or recurring error position). Only 4 reads support and one is weak (MQ9/BQ22), so confidence is limited, but 3 independent mid-read high-BQ high-MQ reads on both strands with clean mismatch profiles favor a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 105,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0381,
+      "normal_depth": 59,
+      "normal_alt": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.29932,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 9.0,
+      "alt_mapq0": 0,
+      "alt_readend_dist_min": 7,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.5,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Blind read-level review of chr13:110954574 C>T, tumor/normal short-read WGS.\n\nSTEP 1 -- Pileup counts. Tumor primary depth 47: 42 C (ref), 5 T (alt), 0 other, read VAF = 0.1064. Normal depth 41: 40 C, 1 T (VAF 0.0244). No bases called del/skip, so nothing about the site is hidden by indel/CIGAR complexity.\n\nSTEP 2 -- Per-read quality. Tumor alt reads: BQ median 37 (min 22, max 42), no alt BQ < 20; MAPQ 40-44 (median 40), zero MQ0, zero MAPQ < 20. Ref reads around them: BQ median 42, MAPQ median 51. So the alt base calls are high-confidence calls on confidently-mapped reads; low-quality or poorly-aligned read support is not what carries the allele (unlike a typical mapping/misalignment artifact).\n\nSTEP 3 -- Molecule level. All 5 tumor alt reads are distinct query names, 5 distinct fragment reference starts (frac_distinct_starts = 1.0), 0 duplicates, 0 secondary or supplementary, all proper pairs; no template has both mates overlapping the site, so there is no mate-double-counting to deflate the evidence. Four alt reads are read1, one is read2, so the support is not a read-number-specific systematic effect. My deep-dive (own extractor copy, deepdive.py in the workdir) added: MD tags -- 4 alt reads have exactly one mismatch each, at the variant offset (MD 90C48 / 81C28 / 40C26 / 1C115); the one NM=2 read has its extra mismatch at ref 110954442, the read's very first base (a terminal miscall, unrelated). So no shared secondary-mismatch motif and the alt is not riding on a misaligned stretch of read.\n\nSTEP 4 -- Position-in-read. The variant sits at varied query positions across the 5 alt reads (end_dist 18, 48, 28, 26, 1): 1 read within 5 bp of the end, 4 of 5 within 30 bp. The single near-end read (bq 32, end_dist 1) is weak support; removing it still leaves 4 well-placed alt reads (VAF ~0.085). End clustering is mild, not the dominant picture.\n\nSTEP 5 -- Alignment/region sanity. Alt reads: 0 soft-clipped, NM median 1 (ref reads: NM mean 0.31, 37/42 reads with NM=0), only 5/47 reads have the variant offset flagged in MD. A +-15 bp window scan (my extractor) shows only single-read (1/47) non-consensus alleles scattered across 14 other positions in the tumor -- a normal ~1-2% noise floor, no error clump or adjacent variant cluster. The normal's window is completely silent except the single variant-site read. So the locus is an ordinary, well-mapped, low-mismatch neighborhood.\n\nSTEP 6 -- The concern: strand. All 5 tumor alt reads are forward (+), 0 reverse, while ref reads split 18 forward / 24 reverse (Fisher strand-bias p = 0.02194). With ref forward-fraction ~0.43, all-forward alt support is mildly surprising under a pure no-bias error model, but with only 5 alt reads a one-strand distribution happens regularly for genuine low-VAF variants; this is a moderate flag, not an extreme one. The alt read table also shows the 5 alt reads span 4 distinct lanes/pairs of tiles in different read groups and query positions, further arguing against one single systematic event.\n\nSTEP 7 -- The normal. One T-supporting read at 41x (VAF 0.0244): forward strand, 2 bp from the read end (end_dist 2), read1, BQ 37, and it is the ONLY non-consensus allele anywhere in its +-15 bp window. A single end-of-read T in the normal is exactly the shape of a terminal sequencing/miscall error (or at most a trace of ~2% cross-contamination), not a germline allele -- a germline heterozygote would sit near 40-50% VAF, and even a mosaic event would be far more than 1/41. The tumor VAF 0.1064 is far above the normal's 0.0244, and 5 solid independent molecules vs 1 end-damaged read is the classic somatic-minus-noise pattern.\n\nSTEP 8 -- Verdict. Every artifact signature is absent (dup stack, zero MQ, soft-clip misalignment, secondary-mismatch motif, alt-only-in-one-read-number) and the normal evidence is one noisy terminal read. The only real negative is the all-forward strand distribution at p=0.022 with small alt count. Weighing five independent high-quality molecules against one moderate strand flag, I call this a real somatic SNV, medium confidence: p_real ~0.70, discounted for the strand bias and small alt count.",
+  "verdict_object": {
+    "variant_id": "VAR0148",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/47 reads (VAF 0.1064) from 5 distinct fragment starts, 0 dup/secondary/supplementary",
+      "all 5 tumor alt reads forward vs ref 18F/24R (Fisher strand-bias p=0.02194)",
+      "tumor alt BQ median 37 (0 reads BQ<20) and MAPQ 40-44 (0 reads MQ<20)",
+      "each alt read has exactly 1 mismatch at the variant (MD 90C48 etc.), 0 soft-clipped, ref NM mean 0.31",
+      "normal: 1/41 alt read (VAF 0.0244) 2bp from read end -- terminal miscall, not germline"
+    ],
+    "justification": "Tumor: 5 T-supporting primary reads out of 47 (VAF 0.1064), each a distinct fragment (5 distinct starts, 0 duplicates/secondary/supplementary), BQ median 37 with none below 20, MAPQ 40-44 with no MQ0, no soft-clipping, and MD tags showing the variant as the only mismatch in each read (one NM=2 read has an unrelated terminal mismatch at the read start). The variant sits at varied read positions (end_dist 18/48/28/26/1), so no end-clustering beyond one 1bp-from-end read that I discount. The main negative is full forward-strand alt support (5/5 vs ref 18F/24R, Fisher p=0.02194), a moderate flag at n=5, not a duplicate stack or zero-MQ misalignment. Normal shows 1 T read at 41x -- 2bp from its read end, the only non-consensus base in a +-15bp window -- a terminal miscall, not a germline allele. Real somatic, medium confidence.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 42,
+      "tumor_vaf": 0.1064,
+      "normal_depth": 41,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0244,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_fwd": 18,
+      "tumor_ref_rev": 24,
+      "tumor_strand_bias_fisher_p": 0.02194,
+      "tumor_alt_baseq_median": 37,
+      "tumor_alt_baseq_min": 22,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 40,
+      "tumor_alt_mapq_min": 40,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_nm_max": 2,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_ref_nm_mean": 0.31,
+      "derived_alt_only_mismatch_in_read": 1,
+      "derived_templates_both_mates_at_site": 0,
+      "derived_normal_alt_end_dist_bp": 2,
+      "derived_normal_window_only_minor_allele_at_site": 1,
+      "derived_tumor_window_minor_count_per_position_max": 1
+    }
+  }
+}

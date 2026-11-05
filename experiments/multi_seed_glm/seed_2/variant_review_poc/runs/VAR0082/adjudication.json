@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor: ran the shared extractor unmodified from my private copy. Tumor: depth 31, ref 26 / alt 5, VAF 0.161, MQ0 0, no duplicates/secondary; Normal: depth 36, alt 0. Immediately notable: alt strand 5/0 forward/reverse while ref is 8f/18r (Fisher p=0.00757), alt BQ median 27 but min 7 (2/5 alt bases BQ<20), and all 5 alt reads within 30bp of a read end (12-25bp) though none within 5bp.\n\nSTEP 2 - Custom read audit (scripts deep_dive.py, audit_alt_reads.py, audit2.py in my workdir; bam_access only; modified-copy note: I copied the extractor but used custom pileup/mismatch walkers instead of editing it). I pulled every primary read at the site with CIGAR, MD, NM, BQ, and read sequence, and reconstructed the local reference from pysam get_aligned_pairs(with_seq=True) (I verified empirically, on two independently mismatched reads, that this BAM's MD substitution letters give the REFERENCE base).\n\nSTEP 3 - Local context: reference (1-based) ...C(551) CCCCC(552-556) A(557=CANDIDATE) C(558) C(559) T(560) G(561)... - the candidate ref-A sits immediately 3' of a 5xC homopolymer run followed by CC.\n\nSTEP 4 - Background alignment nuisance, NOT alt-specific: ~all spanning reads in BOTH samples carry a 1bp D at 0based 32260539 (MD '^C') plus a mismatch at 0based 32260540 (read A vs ref C). This is a shared sample-vs-reference haplotype difference at the upstream A/C junction; it exists in tumor ref reads and normal ref reads alike, and it sets the per-read background mismatch at NM=2. It also shows this locus is an indel/slip-prone A/C-junction region.\n\nSTEP 5 - The 5 alt reads individually: (a) 26M1D30M, fwd, BQ32, NM3: only the shared nuisance + the single candidate change - clean; (b) 20M1D33M, fwd, BQ27, NM3: same, clean; (c) 19M1D35M, fwd, BQ7, NM4: extra sub (read G at the upstream G position); (d) 4S57M, fwd, BQ32, NM4: 4bp soft clip and 3 extra downstream subs; (e) 9S46M, fwd, BQ7, NM3: 9bp soft clip + extra sub. So only 2/5 alt reads are clean single-change reads at usable BQ; the other 3 damage/misalignment-flavored, two of them at BQ=7.\n\nSTEP 6 - Read-class skew: ALL 5 alt reads are short (qlen 53,53,54,55,61) and 2 carry 5' soft clips; background short reads (<=61bp) are only 10/28 (36%) of ref reads. P(5/5 all-short | 0.36) ~= 0.008, independent of but correlated with the 5/0 strand bias (the very short, soft-clipped reads in this tumor are near-all forward).\n\nSTEP 7 - Normal: 0/35 reads with C; ref BQ median 37, all MQ60. The only other base is a single low-BQ (7) G read with 2 mismatches - background noise, showing the locus does emit occasional single damaged reads in the normal too.\n\nSTEP 8 - Integration: positive evidence = normal clean (0/36), 2 clean alt reads with BQ 32/27, MQ60, mid-read positions, 4/5 distinct fragment starts, VAF 16% plausible for a subclonal/low-purity somatic call. Negative evidence = complete strand bias (5/0, p=0.0076), alt support confined entirely to the short/soft-clipped read class (p~0.008), 2/5 alt bases at BQ=7 and 3/5 alt reads carrying extra nearby substitutions, alt reads all overlapping the indel-messy A/C junction and its homopolymer runs, and a tumor-only damage pattern (0/36 in normal, consistent with a degraded-library or fragment-end damage artifact rather than a recurrent systematic reference artifact).\n\nSTEP 9 - Verdict: for a real somatic SNV I would want alt reads that sample the read population like ref reads do. Here alt support is a coherent artifact profile: single-strand, short/clipped, low-BQ, extra subs, at a homopolymer junction - with only 2 clean same-strand reads of support. That is below what IGV-style review treats as sufficient in a locus this alignment-complicated. Verdict: artifact; p_real 0.20, confidence medium. Doubt retained because 2 clean support reads at 60MQ and a normal-clean background are not proof of artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0082",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 5/0 forward vs ref 8f/18r, Fisher p=0.00757",
+      "all 5 alt reads qlen<=61 (53-61bp, 2 with 4-9bp soft clips) vs 10/28 (36%) of ref reads short, p~0.008",
+      "2/5 alt bases at BQ=7 and 3/5 alt reads carry extra nearby substitutions (NM 3-4 vs background NM 2)",
+      "normal alt 0/35 (depth 36) - variant absent in matched normal",
+      "only 2 clean single-change alt reads (BQ 32/27) support the call"
+    ],
+    "justification": "Tumor depth 31, alt 5/26 (VAF 0.161); normal 0/35. Against real: complete strand bias (5/0 forward, p=0.00757) in a reverse-heavy pileup; all 5 alt reads are short/soft-clipped (53-61bp, 2 with 4-9bp 5' clips), though short reads are only 36% of background; 2/5 alt bases at BQ=7; 3/5 alt reads carry extra nearby mismatches (NM 3-4 vs the NM=2 background set by a shared germline 1bp D+mismatch 18bp upstream at an A/C homopolymer junction) - a fragment-end/damage artifact profile, tumor-only. For real: 2 clean alt reads (BQ 32/27, MQ60, mid-read, distinct starts), no duplicates/MQ0. Support is single-strand, thin, and confined to degraded reads at an indel-slip-prone junction - artifact, p_real 0.20, medium confidence.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_ref": 26,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1613,
+      "normal_depth": 36,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "ref_strand_fwd_rev": "8/18",
+      "strand_bias_fisher_p": 0.00757,
+      "alt_baseq_median": 27,
+      "alt_baseq_min": 7,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median_in_normal": 37,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_readend_dist_min": 12,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 3,
+      "alt_nm_max": 4,
+      "ref_read_nm_background_in_d_carriers": 2,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_reads_qlen_le61": "5/5",
+      "ref_reads_qlen_le61": "10/28",
+      "germline_shared_upstream_indel": "1bp D at 0based chr9:32260539 + mismatch at 32260540, in both samples",
+      "clean_single_change_alt_reads": 2
+    }
+  }
+}

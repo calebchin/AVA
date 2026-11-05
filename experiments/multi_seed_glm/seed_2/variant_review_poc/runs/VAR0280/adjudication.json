@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared feature extractor (with a modified copy VAR0280_extractor.py — added retry/retry-sleep around the remote pileup fetch after a transient BGZF seek error) against chr11:1690549 C>G in both samples. TUMOR: primary_depth 39, ref 34, alt 5 (VAF 0.1282); alt strand 4F/1R (Fisher SB p=0.363, not significant); alt BQ median 27 / min 11 vs ref BQ median 42; alt MAPQ median 36 (min 19, one <20) vs ref MAPQ median 60; 4/5 alt reads within 5 bp of a read end (mean end-dist 4.2, median 2.0), 5/5 within 30 bp; NM median 1.0 / max 3.0; 0 softclipped; 4 distinct fragment starts; 0 duplicates. NORMAL: primary_depth 52, ref 49, alt 3 (VAF 0.0577) — alt allele NOT absent in the normal.\nStep 2: Derived extra context with my context_scan.py (fetch-based): reference-END positions of every read at the site, split by called base, plus NM/MAPQ lists and indel context within +/8 bp (none found — no adjacent indel explanation, but that does not rescue the call).\nStep 3: The discriminating signal is aligned-end clustering. The 4 forward-strand tumor alt reads end at reference positions 1690550, 1690551, 1690551, 1690552 (the fifth ends 1690562), i.e. the G sits in the terminal 1-3 aligned bases of reads sharing a common end boundary. The 34 ref reads end spread across 1690549-1690627 and NONE end in the 1690550-1690552 window. So the alt-supporting bases are concentrated at a fixed read-end edge, exactly where aligner/sequencing edge errors accumulate — this is the classic IGV reviewer end-clustering artifact, not end-of-fragment diversity.\nStep 4: Corroborating artifact signatures: every tumor alt read carries NM>=1 (1,1,1,2,3) while 29/34 ref reads have NM=0; alt MAPQ (19/27/36/56/60) trails the ref MAPQ distribution (32/34 at 60); alt BQ median 27 vs ref 42 with one BQ=11. The reads misaligning enough to introduce extra mismatches are the same reads carrying the G.\nStep 5: The normal independently shows the same failure mode: 3/52 reads call G (5.8%), all with NM>=2 (2,5,5), one at MAPQ 0, one with 9 bp softclip, one ending at 1690550 — the same shared end boundary. A true germline variant would show ~50% VAF in both samples; a real tumor somatic variant is absent in normal. Here the alt is present only as low-level, technically degraded signal in BOTH libraries at the same read-end boundary, which points to a position/systematic artifact rather than either germline or clonal somatic status.\nStep 6: Points that do not argue for real: at only 5 alt reads, absence of strand bias is weak non-evidence (p=0.363); 4/5 near-end (0.8) is far too high; VAF 12.8% at depth 39 with all-alt-mismatching reads is consistent with low-level noise. Counting against artifact, weakly: 4 distinct fragment starts (no duplicate stack), no softclip in tumor alt reads, non-extreme BQ. On balance the shared-end-boundary clustering plus degraded read metrics plus normal contamination of the allele outweighs these. Verdict: artifact. p_real ~0.05, confidence medium (limited to 5 alt reads, but all derived signatures are concordant).",
+  "verdict_object": {
+    "variant_id": "VAR0280",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reference-end clustering: 4/5 alt reads end at 1690550-1690552 vs 0/34 ref reads ending in that 3-base window",
+      "tumor alt frac within 5bp of read end = 0.8 (mean end-dist 4.2); all 5 within 30bp",
+      "all 5 tumor alt reads NM>=1 (1,1,1,2,3) vs 29/34 ref reads NM=0; alt MAPQ median 36 vs ref 60 (one alt at MAPQ 19)",
+      "alt allele present in NORMAL: 3/52 = 5.8% with NM=2,5,5, one MAPQ=0 read and one 9bp softclip read",
+      "alt BQ median 27 vs ref BQ median 42; one tumor alt base BQ=11"
+    ],
+    "justification": "IGV view: 5 G-supporting reads at depth 39 (VAF 0.128), but 4/5 carry the G within 1-3 bases of a shared aligned end boundary (1690550-1690552; 0/34 ref reads end there) — the alt is a terminal-base artifact, not spread across read interiors. Every alt read has NM>=1 and depressed MAPQ (median 36 vs 60) while ref reads are clean (29/34 NM=0). The normal independently calls G 3/52 with NM 2-5, one MAPQ=0 and one 9bp-softclipped read, one ending at the same 1690550 boundary: a systematic position-level error in both libraries, not germline (VAF far from 0.5) nor absent-in-normal somatic. Weak strand bias (4F/1R, p=0.36) and 4 distinct starts do not offset this. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 39,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1282,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 0.36341,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 36.0,
+      "tumor_alt_mapq_min": 19.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_ref_nm0_fraction": 0.853,
+      "tumor_alt_within_5bp_of_end": 4,
+      "tumor_alt_frac_near_end": 0.8,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_ends_at_1690550_1690552": 4,
+      "tumor_ref_ends_at_1690550_1690552": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_primary_depth": 52,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.0577,
+      "normal_alt_nm_median": 5.0,
+      "normal_alt_mapq0_count": 1,
+      "normal_alt_softclipped_reads": 1,
+      "normal_alt_frac_near_end": 0.667,
+      "tumor_indels_within_8bp": 0,
+      "normal_indels_within_8bp": 0
+    }
+  }
+}

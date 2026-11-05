@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr20:18276466 G>C. Tumor depth 53 (49 ref G, 4 alt C, VAF 7.5%); normal depth 57 with 0 alt reads. Step 2: Checked the discriminator candidates one by one. Mapping quality of all 4 alt reads is 60 (median/mean 60, no MQ<20, no MQ0) - no misalignment signal. Alt base quality is uniform 42 (no BQ<20), matching the ref base quality median of 42. Step 3: Misalignment noise check - all 4 alt reads have NM=1, exactly one mismatch each, which is the variant base itself. My custom scan (modified copy / extra_features.py in this directory, using bam_access directly) found ref reads at this locus have NM mean 0.06 and max 2, so the alt reads carry ZERO excess mismatches over background; soft-clip burden is 0 on all alt reads and 0 softclipped reads. A mapping/sequencing artifact with these clean per-read profiles is unlikely. Step 4: Fragment independence - 4 alt reads from 4 distinct fragment starts (frac 1.0), so not a duplicate stack. My custom pull recovered a 5th alt-supporting read that the extractor's dedupe dropped: a duplicate-MARKED reverse-strand read (K00139:315:HKKFGBBXX:7:1213:17798:11900, BQ 37, MQ 60, NM 1, 18bp from left end). It is a PCR/flowcell duplicate so it adds no independent molecule evidence, but it shows the duplicate-marking filter in the extractor hid one reverse-strand hit - the molecule-level strand picture is 4 forward unique + 1 reverse duplicate, not 4 forward only. Step 5: End-clustering - end distances of the 4 clean alt reads are 3, 8, 20, 14 bp (mean 11.25). One read has the alt 3bp from the read end (right end of a 75bp read, BQ still 42), but the other three sit 8-20bp from ends and 20-92bp from the opposite end; positions are spread through the reads, so this is not a tight end-cluster signature. Step 6: Strand bias - 4/0 forward among non-duplicate alt reads, Fisher p=0.113, which with only 4 reads is not significant (P(all-same-strand) ~0.12 under a 50/50 prior). Ref reads at the locus are balanced (24 fwd / 25 rev), so there is no mapping asymmetry at the site that would restrict alt support to one strand by construction. Step 7: Germline/shared check - normal shows 0/57 C-supporting reads at identical depth and quality profile, and the normal reads at this exact position all call G. A variant at 7.5% tumor VAF with zero of 57 normal reads supporting gives a binomial 95% CI upper bound near 5% for the normal VAF, cleanly below the tumor's 7.5%, consistent with a low-VAF subclonal or low-purity somatic call rather than either germline (normal would show ~50%) or contamination-level shared signal. Step 8: Neighborhood context - my 15bp window scan found no other discrepant base call within plus/minus 15bp of the locus in either sample (reads show one base per position, one stray T at 18276458 in one normal read), so the alt is not part of a local error cluster. The reference context is an ~11bp G homopolymer (positions 18276457-18276467 are all G), which slightly raises caution for polymerase-context error, but G>C errors in a G-run are not a classic damage/systematic error signature (oxoG gives G>T, FFPE gives C>T). Step 9: Integration - every artifact signature I can measure is negative on this call: Q42 bases, MQ60, NM=1 with zero excess mismatches, four independent fragment starts, no softclipping, no neighbor error cluster, no reverse strand by unique molecules (but one reverse duplicate hit), non-significant strand-bias p, and complete absence in the matched normal. Against it: low alt count (4-5 reads), all clean duplicate-free support on one strand, VAF only 7.5%, one read's alt base 3bp from a read end, and a G-run context. Per the instructions, absence of artifact signatures at these very low counts is not positive proof, so I dock probability for the small sample and the all-forward clean support, but the combined read evidence still favors a genuine low-VAF somatic SNV. Final: verdict real, p_real 0.70, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0067",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads 0/57 (VAF 0.0) vs tumor 4/53 (7.5%)",
+      "4 alt reads from 4 distinct fragment starts (frac 1.0)",
+      "alt base quality uniform 42 (0 reads BQ<20) and alt MQ 60 on all 4 alt reads",
+      "alt reads NM=1 each vs ref-read NM mean 0.06 max 2 (no excess mismatch), softclip 0",
+      "non-duplicate alt strand 4 fwd / 0 rev, Fisher p=0.113 (not significant at n=4)"
+    ],
+    "justification": "Tumor shows 4 C-supporting reads out of 53 (7.5%) plus a duplicate-marked reverse-strand hit my custom scan recovered; all clean alt reads are MQ 60 with base quality 42 and exactly NM=1, matching ref-read background (mean 0.06), with zero softclipping and 4 distinct fragment starts - no misalignment, quality, or duplicate-stack artifact signature. The normal has 0/57 alt reads, ruling out germline. Counterweight: only 4 independent molecules, all forward strand (Fisher p=0.113, unremarkable at n=4), one alt base 3bp from a read end, low 7.5% VAF, and an ~11bp G homopolymer context. No excess mismatch or neighbor error cluster was found, so the evidence favors a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_ref": 49,
+      "tumor_alt": 4,
+      "tumor_vaf_reads": 0.0755,
+      "alt_including_dup_marked": 5,
+      "normal_depth": 57,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev_clean": "4/0",
+      "strand_bias_fisher_p": 0.113,
+      "alt_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "ref_read_nm_mean": 0.059,
+      "ref_read_nm_max": 2,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_end_distances_clean": [3, 8, 20, 14],
+      "neighborhood_15bp_other_wrong_bases": 0,
+      "context": "G homopolymer run (chr20:18276457-18276467)"
+    }
+  }
+}

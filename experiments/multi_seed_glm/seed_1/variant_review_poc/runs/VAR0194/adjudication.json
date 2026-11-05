@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified (out in evidence.json). TUMOR depth 37, ref 36, alt 1, VAF 0.027; NORMAL depth 49, alt 0. The single alt tumor read: strand '+' only, BQ 27, MQ 40 (ref median 57.5), end_dist 10 (within-30bp-of-end by the SOP convention), NM 5, no soft-clip, 1 distinct fragment start, not duplicate/secondary/supplementary. INITIAL READING: with only ONE alt read, no artifact signature can be affirmatively proven from strand/BQ/MQ alone, and absence of such signatures is NOT positive evidence (per review guidance); the picture so far is neutral-to-weak.\n\nSTEP 2 - Wrote VAR0194_extra.py (my own copy-directory changes vs the shared script: plus/minus 60 bp window consensus built from the pileup; per-read CIGAR walking to list every mismatch with position (relative to the variant base), read base, window-ref base and BQ; mate-pair resolution; per-read NM background distribution; minor-allele scan in the neighbourhood). KEY FINDING: the lone alt read (K00139:315:HKKFGBBXX:1:2227:6237:27915, read2, forward, 53M, span 152157922-152157975) carries FOUR additional mismatches besides the candidate T: T>G at offset -1 (BQ 37), T>A at +7 (BQ 42), T>G at +8 (BQ 22), T>G at +11 (BQ 11). NM tag = 5 for that read. A genuine single-nucleotide variant leaves the rest of a correctly aligned read matching the reference; 5 mismatches concentrated as T substitutions in one 53 bp read is the signature of a damaged/error-prone molecule (G>T-style lesion errors, e.g. oxidative damage), not an allele.\n\nSTEP 3 - Mate check: the alt fragment's mate maps to 152158234 (reverse), i.e. ~260 bp downstream - it does NOT overlap the locus, so there is no overlapping-mate confirmation. Alt support is exactly one molecule: 1 read, 1 distinct fragment start, forward strand only.\n\nSTEP 4 - Neighbourhood context (VAR0194_extra2.py): within +/-60 bp the tumor has 9/91 primary reads with at least one mismatch, dominated by T-lesion substitutions (T>G x6, T>A x5, plus scattered A>T/A>C/G>A/G>C, most at BQ 11). A second tumor read (K00139:315:...3:1209:6308:10353, NM 3, site base G) shows T>G at offset -1, T>A at +7 and T>G at +8 - two of the very same offsets as the alt read - so this is a localized G>T error cluster in the tumor library, not an isolated unlucky read. The matched NORMAL is clean over the same window: 2/115 reads with any mismatch, zero T-vs-G/C errors, 0/49 alt reads at the site.\n\nSTEP 5 - Integration. Points toward real: alt BQ 27 (not <20), MQ 40 (not 0 or <20), absent in normal (0/49). Points toward artifact: only 1 alt read in 37 (VAF 0.027) from 1 fragment on 1 strand; that read's own NM=5 with 4 extra T-mismatches on the same alignment; the tumor-specific G>T error cluster in the window that is absent in normal; no mate-overlap support; end_dist 10 puts the base in the outer fifth of the read. The positive artifact evidence (a demonstrably damaged read carrying the allele) outweighs the merely non-negative BQ/MQ. Expected background: neighboring G positions in the same tumor window each show ~1-3/37 single-read T errors, so 1/37 T at this G is fully consistent with that background error process. VERDICT: sequencing/damage artifact, confidence high; p_real = 0.05 retains a small residual chance that a true ultra-low-VAF molecule coincided with the errors.",
+  "verdict_object": {
+    "variant_id": "VAR0194",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt support = 1 read / 37 tumor reads (VAF 0.027), 1 distinct fragment start, forward strand only",
+      "the alt read carries NM=5: 4 extra T-mismatches (T>G@-1 BQ37, T>A@+7 BQ42, T>G@+8 BQ22, T>G@+11 BQ11) on the same 53M alignment",
+      "tumor +/-60bp window: 9/91 reads with a mismatch, dominated by T>G x6 / T>A x5; normal same window: 2/115 and zero T-vs-G/C errors",
+      "alt fragment's mate maps at 152158234 (~260 bp downstream) - no overlapping mate confirmation",
+      "normal: 0 alt / 49 reads (alt allele absent, not germline)"
+    ],
+    "justification": "One alt read in 37 tumor reads (VAF 0.027, 1 fragment, 1 strand) and zero in 49 normal reads. The sole supporting read is itself demonstrably damaged: NM=5 with four additional T substitutions at offsets -1, +7, +8, +11 relative to the candidate, and a second tumor read repeats T errors at two of those same offsets - a localized tumor-only G>T error cluster (9/91 window reads mismatched, mostly T>G/T>A at BQ 11) with no counterpart in the normal (2/115, zero T-vs-G/C). No mate overlap (mate at 152158234). A true SNV leaves the rest of the read matched; this read does not. Verdict: lesion/sequencing artifact, high confidence.",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.027,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "1/0",
+      "alt_baseq_median": 27,
+      "alt_mapq_median": 40,
+      "ref_mapq_median": 57.5,
+      "alt_nm_tag": 5,
+      "alt_extra_mismatches_on_same_read": 4,
+      "alt_distinct_fragment_starts": 1,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "tumor_window_reads_with_mismatch": "9/91",
+      "normal_window_reads_with_mismatch": "2/115",
+      "tumor_window_T_lesion_subs": "T>G=6, T>A=5",
+      "normal_window_T_vs_G_or_C_errors": 0,
+      "mate_start_of_alt_fragment": 152158234,
+      "mate_overlaps_locus": false
+    }
+  }
+}

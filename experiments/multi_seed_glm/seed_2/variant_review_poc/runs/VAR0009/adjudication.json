@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": [
+    "STEP 1 - Ran the shared extractor verbatim (first attempt died on a transient remote-BGZF stream error; retry succeeded). Output saved to evidence.json.",
+    "STEP 2 - Tumor pileup: depth 77, ref 74, alt 3 (VAF 3.9%), other 0. Normal: depth 53, ref 53, alt 0. So the allele is tumor-restricted, but the tumor support is only 3 reads.",
+    "STEP 3 - Strand: alt 3 fwd / 0 rev, vs a well-balanced ref pileup of 38 fwd / 36 rev (Fisher p=0.243, unconvincing at n=3 but the direction is total one-sided support). Every single alt read is forward.",
+    "STEP 4 - Base quality: alt BQ 37/11/11 - the median alt read carries BQ 11 while ref reads median 42. In a normal BQ=11 is emitted as the machine's low-confidence bin; 2/3 alt calls sit in that bin.",
+    "STEP 5 - Mapping: alt MQ 60/60/40, no MQ0, no dup/sec/supp, 3 distinct starts, no soft-clips, end distance 24-26 (not end-clipping). These alone look 'clean'.",
+    "STEP 6 - Custom per-read view (extra_view.py, copy of helper usage via fetch; modified extractor logic to parse MD): all 3 alt reads share an identical local mismatch signature 9-8 bp UPSTREAM of the target (offsets -9 and -8 in MD strings 17G0C7C28 / 15G0C7C47), plus a 4th read (also fwd, mq40, NM=5) with the same -9/-8 pair plus -4/-3. Three REF reads in the same tumor share the same -9/-8 cluster. In other words 6/6 reads with mismatches within 5 bp of the target are forward-stranded, in a pileup that is 38/36 balanced. This is a coherent, one-stranded locally-misaligned read cohort, not independent variant support.",
+    "STEP 7 - Tumor NM distribution: 68/76 reads at NM=0 yet all alt reads carry NM 3-5. The T call occurs exactly inside this high-NM, all-forward cluster. The normal at this locus is pristine: 0/53 T, NM distribution 50/0, almost no nearby mismatches - no germline or shared explanation needed; it is a tumor-sample-specific technical cluster.",
+    "STEP 8 - Integration: at 3 alt reads, absence of ONE artifact signature (soft-clip/ends/MQ0) is not positive evidence. Here I instead have affirmative artifact evidence: complete strand bias, low BQ in 2/3 alt calls, elevated NM on all alt reads, and a shared upstream mismatch signature shared with ref reads in a one-stranded sub-cohort. VAF 3.9% is also compatible with any low-level error cohort. Verdict: ARTIFACT with moderate-high confidence; residual probability the cluster is coincidental and the variant is a subclonal real SNV is small."
+  ],
+  "verdict_object": {
+    "variant_id": "VAR0009",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/77 (VAF 0.039) all forward strand (3 fwd/0 rev) vs ref 38/36",
+      "alt base quality 37/11/11 - 2 of 3 alt calls at BQ=11 while ref median BQ=42",
+      "all 3 alt reads share an identical mismatch signature 9-8 bp upstream (MD 17G0C7C28 / 15G0C7C47, offsets -9/-8)",
+      "all alt reads high mismatch burden NM 3/3/5 vs 68/76 tumor reads at NM=0",
+      "normal 0/53 alt reads with pristine NM distribution (50x NM=0)"
+    ],
+    "justification": "Tumor support is 3 of 77 reads (VAF 3.9%), all forward-strand (3/0) against a balanced 38/36 ref pileup. Two of the three alt calls carry BQ 11 (ref median 42), and every alt read is high-mismatch (NM 3, 3, 5 vs 68/76 tumor reads at NM 0). Critically, all three alt reads share the same two mismatches 9 and 8 bp upstream of the site, and the same mismatch cluster appears in three REF reads; the 6 reads with mismatches within 5 bp of the target are 6/6 forward-stranded - a one-stranded locally misaligned cohort, not independent support. MQ, ends, duplicates and soft-clips look clean, but at n=3 that is not exonerating. Normal is 0/53 with no such cluster. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 77,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.039,
+      "normal_alt_count": 0,
+      "normal_depth": 53,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "38/36",
+      "strand_bias_fisher_p": 0.24334,
+      "alt_baseq_values": [37, 11, 11],
+      "ref_baseq_median": 42,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_nm_median_max": "3/5",
+      "tumor_reads_NM0": 68,
+      "alt_within_5bp_of_end": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_duplicate_reads": 0,
+      "alt_reads_sharing_mismatch_at_offsets_-9_-8": 3,
+      "reads_with_mismatch_within_5bp_fwd_rev": "6/0",
+      "normal_NM0_reads": 50
+    }
+  }
+}

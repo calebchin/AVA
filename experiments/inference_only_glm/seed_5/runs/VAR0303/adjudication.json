@@ -1,0 +1,44 @@
+{
+ "reasoning_trace": "Step 1 - Context: Tumor depth 177 with high ref mapping quality (mean 57.4, median 60), so the locus is normally well covered by uniquely placed reads. Alt support is tiny: 7 reads, VAF 0.0395 (subclonal scale). Normal depth 80 with a single alt read (VAF 0.0125) - far too low to be germline (a shared heterozygous allele would be ~50%), so the question is real low-VAF somatic vs technical artifact.\n\nStep 2 - Strand: alt 2 fwd / 5 rev, Fisher p=0.1264. No significant strand bias; not a red flag, but n=7 gives little power.\n\nStep 3 - Base quality: alt median 37, min 22, zero reads <20. Nominally fine.\n\nStep 4 - Mapping quality (dominant signal): alt-read MQ mean 31.7 / median 39 vs ref median 60. Per-read alt MQs are {3, 8, 27, 39, 40, 45, 60}: two reads below MQ 20 and only three at/above ~40. Alt-bearing reads are a subset of the same locus reads; under a REAL variant their MQ distribution should mirror the ref reads (median ~60). Seven alt reads with median 39 (2 at MQ 3 and 8) is the signature that the alt allele lives almost exclusively on mis-placed reads - classic misalignment artifact.\n\nStep 5 - Read position: alt base is 0 bp and 1 bp from a read end in 2/7 reads; 6/7 within 30 bp (median 17). For ~150 bp reads a genuinely present base should sit ~75 bp from the nearest end on average. Clustering at read edges matches end-error/edge-misalignment artifacts.\n\nStep 6 - Noise burden: no soft clips, no duplicates, 6/7 distinct fragment starts (not a duplicate stack). But NM is skewed (mean 2, one read NM=5 with BQ=22; a 5-mismatch read is not trustworthy even at nominal MQ=60, since misplaced reads can be assigned spuriously high MQ).\n\nStep 7 - Normal recurrence: the single normal alt read has MQ=8 and start 149979082 - the same start/strand as two tumor alt reads (including the MQ=8 one). The same low-MQ false G>C mode appears in BOTH samples, indicating the locus is prone to emitting this exact error via misplaced reads rather than carrying a tumor-exclusive allele.\n\nStep 8 - Credible-support accounting: apply standard screens (MQ>=20, variant >5 bp from ends, low NM/BQ). Of 7 tumor alt reads only ~3 remain plausible (start 056: MQ 27, NM 2; start 082: MQ 40, NM 2; start 171: MQ 60 but NM 5/BQ 22 is borderline-dubious), leaving ~2-3 trustworthy reads, i.e., credible VAF ~1-2% (2-3/177). Given the demonstrated locus-specific low-MQ false-positive mode, that support is indistinguishable from artifact noise.\n\nStep 9 - Integration: Pro-real: both strands represented (including among cleaner reads: + at starts 056/171, - at 082), good alt BQs, independent fragments, no strand bias. Pro-artifact: severe alt-vs-ref MQ discordance, end clustering (2/7 within 1 bp, 6/7 within 30 bp), NM-messy reads, and the same low-MQ alt in the normal. At 7 alt reads, absence-only criteria carry little weight, but the visible artifact signatures carry full weight - an IGV reviewer would immediately see the alt allele sitting on poorly mapped, end-localized reads while 170 ref reads map at MQ ~60.\n\nConclusion: technical artifact from misalignment/misplacement of reads that carry C at this base, not a real somatic SNV. Residual uncertainty because ~2 alt reads are individually passable and counts are small; p_real ~0.25, confidence medium.",
+ "verdict_object": {
+  "variant_id": "VAR0303",
+  "verdict": "artifact",
+  "p_real": 0.25,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt-read MQ median 39 / mean 31.7 vs ref MQ median 60; 2/7 alt reads at MQ 3 and 8 (MQ<20)",
+   "2/7 alt reads have the variant 0-1 bp from a read end; 6/7 within 30 bp (median 17)",
+   "normal's only alt read has MQ=8 and start 149979082, shared with 2 tumor alt reads",
+   "only ~2-3/7 alt reads survive MQ>=20/edge/NM screening -> credible VAF ~1-2% (2-3/177)",
+   "1 alt read with NM=5 and BQ=22 (unreliable despite nominal MQ=60)"
+  ],
+  "justification": "Tumor alt support is only 7/177 (VAF 0.0395) and of poor placement quality: alt-read MQs average 31.7 (median 39) vs ref median 60, with two reads at MQ 3 and 8; the variant base sits 0-1 bp from a read end in 2/7 reads and within 30 bp in 6/7; one read carries NM=5 with BQ=22. The normal's single alt read is the same low-MQ mode (MQ=8, start shared with two tumor alt reads), so the locus emits the same false G>C in both samples. Screening MQ/edge/NM leaves only ~2-3 credible alt reads (~1-2% VAF), which is misalignment-noise territory, despite mild strand balance (Fisher p=0.126) and decent base qualities. Verdict: artifact.",
+  "key_features": {
+   "tumor_depth": 177,
+   "tumor_alt_reads": 7,
+   "tumor_vaf": 0.0395,
+   "normal_depth": 80,
+   "normal_alt_reads": 1,
+   "normal_vaf": 0.0125,
+   "alt_strand_fisher_p": 0.1264,
+   "alt_bq_median": 37,
+   "alt_bq_min": 22,
+   "alt_mq_mean": 31.71,
+   "alt_mq_median": 39,
+   "ref_mq_median": 60,
+   "alt_mq0": 0,
+   "alt_mq_lt20": 2,
+   "alt_end_within5bp": 2,
+   "alt_end_within5bp_frac": 0.286,
+   "alt_end_within30bp": 6,
+   "alt_end_within30bp_frac": 0.857,
+   "alt_nm_mean": 2,
+   "alt_nm_max": 5,
+   "alt_softclipped_reads": 0,
+   "alt_distinct_start_frac": 0.857,
+   "normal_alt_mq": 8,
+   "est_credible_alt_reads": 3,
+   "est_credible_vaf": 0.017
+  }
+ }
+}

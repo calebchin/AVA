@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor chr3:75808337 G>A: depth 60, ref 53, alt 7, VAF 11.7%, all 7 alt reads reverse strand (SB Fisher p=0.037), alt BQ all 42 (looks clean), alt MQ median 25 vs ref MQ median 49 (3/7 alt reads MQ<20), 1/7 alt reads within 5bp of a read end and 3/7 within 30bp, alt softclip 0, 6/7 distinct fragment starts, no duplicates. Normal: 67 reads, 66 G vs 1 A (1.5%), and that single A read has MQ=0.\nStep 2: First custom check (custom_analysis2.py, copy in workdir): NM tag distributions. Tumor ref reads NM median 0 (mean 0.42, max 3); tumor alt reads NM 4-7 individually. A read truly carrying a single point variant should carry ~1 mismatch, not 4-7, while reads aligned at their true locus carry ~0. So the alt reads are a divergent sequence population.\nStep 3 (custom_analysis5.py): built per-position base counts at BQ>=30, separating the 7 alt reads from the 46-54 ref reads. The alt reads deviate from the unanimous ref base at FIVE positions across an ~62bp window: 75808275 (3/3 alt G vs 54/54 ref A), 75808286 (3/3 T vs 52/52 C), 75808289 (3/3 C vs 51/53 ref T), 75808306 (4/4 A vs 46/46 C), and the candidate 75808337 (7/7 A vs 46/46 G). No other position distinguishes the two groups. This is a coherent foreign haplotype, not independent sequencing errors: the same read group carries a consistent alternate base at every position it spans.\nStep 4 (custom_analysis4.py): checked for mate discordance as an alternate misalignment mechanism. All 7 tumor alt reads have proper-pair mates mapping ~330-600bp away on chr3, FR orientation, insert sizes 335-600; no cross-chromosome or anomalous pairs. No CIGAR indels or soft clips in alt reads.\nStep 5: Interpreted. The G>A at the candidate is one coordinate of a shared divergent haplotype whose reads map here with depressed MQ (median 25 vs ref 49) and only align well when the span is short or the locus is near a read end (MQ-40 alt reads have the locus 5-13bp from an end). Normal carries the identical haplotype in one MQ=0 read, including the same extra mismatches (C>T at ~75808289, A>C at ~75808306, G>A at 75808337); a somatic tumor-only variant cannot produce the same multi-mismatch haplotype in the matched normal's mis-mapped read.\nStep 6: Weighing the counter-evidence: solid alt BQ (42) and 6 distinct fragment starts argue superficially for real, but they are outweighed by (a) unambiguous strand bias 0f/7r with 23/23 forward-strand reads being G, (b) alt NM 4-7 vs ref NM ~0 with a shared 5-position divergent haplotype, (c) alt MQ 11-40 vs ref MQ 49, (d) the same haplotype present in the normal (MQ 0). Verdict: artifact (misaligned reads from a divergent nearby/paired sequence). p_real ~0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0087",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt NM 4-7 vs ref NM median 0: alt reads carry a 4-6 mismatch divergent haplotype, not one point change",
+      "shared divergent bases at 4 other positions: 75808275 G/A, 75808286 T/C, 75808289 C/T, 75808306 A/C, alt reads unanimous vs ref reads unanimous",
+      "strand bias: 7/7 tumor alt reads reverse, 0/23 forward-strand reads carry A (Fisher p=0.037)",
+      "alt MQ median 25 (3/7 reads MQ<20) vs ref MQ median 49; MQ-40 alt reads have the locus 5-13bp from the read end",
+      "normal contains the same haplotype in 1 MQ=0 read (same 3 extra mismatches), i.e. germline/mis-mapping not somatic"
+    ],
+    "justification": "Tumor shows 7/60 reverse-strand A reads (VAF 11.7%, SB p=0.037) with good base quality (42) but the reads themselves are foreign: each alt read carries 4-7 mismatches (NM) while the 53 G reads carry ~0 (median 0), and the alt reads unanimously differ from unanimous ref reads at four additional positions in this 62bp window (75808275, 75808286, 75808289, 75808306). The candidate G>A is simply one coordinate of that divergent haplotype. Alt reads map at MQ 11-40 (median 25) vs ref 49, and the two MQ-40 alt reads place the locus only 5-13bp from the read end. The matched normal MQ=0 read carries the exact same multi-mismatch haplotype. Mates are proper FR pairs 335-600bp away, so this is a divergent nearby sequence mis-mapping here, not mate discordance. Artifact, not somatic SNV.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref_count": 53,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1167,
+      "tumor_alt_strand_fwd_rev": "0/7",
+      "tumor_strand_bias_fisher_p": 0.03696,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 25.0,
+      "tumor_ref_mapq_median": 49.0,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "normal_depth": 67,
+      "normal_ref_count": 66,
+      "normal_alt_count": 1,
+      "normal_alt_vaf": 0.0149,
+      "normal_alt_read_mapq": 0,
+      "shared_divergent_positions_in_alt_reads": 5
+    }
+  }
+}

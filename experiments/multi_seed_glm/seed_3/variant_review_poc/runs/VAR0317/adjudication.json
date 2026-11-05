@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Blind read-level review of chr18:44569722 G>T. (1) I ran the shared extractor; tumor depth 128 (ref 126, alt 2, VAF 1.6%), normal depth 74 with alt=0. (2) I copied the extractor to VAR0317_extractor.py and additionally wrote VAR0317_custom.py (my own modified copy, not the shared script) to derive: ref-read NM distribution, and the immediate local read sequence context around the alt base (+/-10 bp from query_position) for each alt read. My changes vs the shared script: added ref-read NM aggregation into tumor/normal, added alt-read CIGAR/full qpos detail and a 21-base local context snapshot, replaced fisher/feature-report scaffolding with a raw dump. (3) The decisive signal: the two alt reads have NM tags of 5 and 6, against a reference-read population at the same site with median NM 0.0, mean 0.34, max 2 (n=126). Both alt reads are therefore heavy-mismatch outliers, the classic signature of reads that do not belong where they align (mismapping from a similar locus or heavily damaged reads); their alt base is not trustworthy. (4) Supporting artifact evidence: the locus lies in a T-rich/poly-T stretch (read context ...ACTAC TTTTT [T] TTT...), a homopolymer context prone to misincorporation and alignment wobble; both alt reads are on the + strand only (2 fwd / 0 rev, Fisher p=0.225) while ref reads split 59/67; one alt base has BQ=11 (well below the ref median 42), alt median BQ 19 vs ref 42; tumor VAF is only 1.6% with 2 supporting reads, far below any confident somatic threshold. (5) Mitigating features (insufficient alone): alt reads have decent MAPQ (57-60), MQ0=0, no soft-clipping, not duplicates/secondary/supplementary, distinct fragment starts 2/2, end distances 24-33 (not end-clustered, though 1 of 2 is within 30 bp of the read end), and the normal shows 0/74 alt. At 2 alt reads with only one strand and a weak BQ, absence of further artifact signatures carries little weight per the low-count rule. (6) Integration: the NM outlier signature is the strongest disqualifier; strand bias and low BQ corroborate; absence in the normal is the only real-leaning feature and is expected for a technical artifact too. Verdict: artifact, p_real ~0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0317",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt reads NM=5 and 6 vs ref-read NM median 0 (max 2, n=126 tumor)",
+      "tumor VAF 1.6%: 2 alt reads of 128",
+      "both alt reads + strand (2 fwd/0 rev, Fisher p=0.225); ref splits 59/67",
+      "alt base BQ 11 on one read; alt median BQ 19 vs ref 42",
+      "alt base sits in poly-T read context (TTTTT T TTT, 21 bases either side)"
+    ],
+    "justification": "Both tumor alt reads carry NM tags of 5 and 6 while the 126 ref reads at this site have median NM 0 (mean 0.34, max 2). Reads with 5-6 mismatches do not belong at their aligned position, so the T at chr18:44569722 is untrusted. This is compounded by strand bias (2 fwd/0 rev, Fisher p 0.225), one alt base at BQ 11 (alt median 19 vs ref 42), and a low 2/128 VAF (1.6%) with the alt base sitting in a poly-T stretch prone to misincorporation. Decent MAPQ (57-60), no soft-clip, 2 distinct fragment starts and 0/74 alt in the normal do not overcome the mismatch outlier signature at this evidence depth.",
+    "key_features": {
+      "tumor_depth": 128,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0156,
+      "normal_depth": 74,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.22515,
+      "alt_bq_median": 19.0,
+      "alt_bq_min": 11.0,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 58.5,
+      "alt_nm_reads": [5, 6],
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.34,
+      "ref_nm_max": 2,
+      "alt_end_dist_min": 24,
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclip": 0.0
+    }
+  }
+}

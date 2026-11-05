@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified (scripts/extract_pileup_features.py) on chr1:57308622 T>C; it wrote evidence.json in my run directory. No custom extractor copy was needed because every feature class I judge on was already present; nothing was modified.\n\nStep 2: Tumor pileup. Depth 55 primary reads, 45 REF / 10 ALT, no other bases, no del/skip, read-level VAF 0.1818. That is a plausible clonal/subclonal somatic VAF and the alt fraction is far above noise given the read-level quality (see below).\n\nStep 3: Artifact checks, one by one.\n - Strand balance: 3 fwd / 7 rev alt reads, Fisher strand-bias p = 0.164 -- NOT significant. Ref strand split is 26/19, so alt 3/7 is within sampling noise of that background. No strand bias argument for artifact.\n - Base quality: alt BQ median 42, min 37, mean 41; zero alt bases with BQ < 20. Essentially indistinguishable from ref bases (median 42, min 32). This is not a random-error or end-decay signature, and at BQ >= 37 a base-calling error is roughly 1e-4 per read, nowhere near enough to make 10/55 reads alt.\n - Mapping quality: ALL alt reads MAPQ 60 (mean/median/min/max = 60). Zero MQ0, zero MAPQ < 20, identical to ref reads. Rules out misalignment/mapping-error artifact.\n - Position within read: alt end-dist mean 35, median 36, max 65; only 1/10 within 5 bp of a read end, 3/10 within 30 bp. The alt base is spread across the interior of the reads, not clustered at ends; the single end_dist=1 read (fwd, BQ 42) is 1/10 and does not drive anything.\n - Per-read mismatch burden: NM mean/median/min/max = 1.0 on all 10 alt reads -- exactly one mismatch per read, i.e., the variant base itself, nothing more. A misaligned/mis-mapped read stack would show elevated and variable NM. Zero soft-clipping (0/10 reads), zero duplicates, zero secondary/supplementary, all 10 proper pairs.\n - Fragment independence: 10 distinct fragment start positions among 10 alt reads (frac 1.0), start positions spread from 57308513 to 57308615. This is independent-molecule support, not a duplicate stack or a single over-read fragment; a PCR/sequencing-error artifact almost never shows 10 distinct molecules all carrying the same error at BQ 37-42.\n\nStep 4: Normal pileup. Depth 56, ref 56, alt 0, VAF 0.0 -- the alt allele is completely absent from 56 normal reads. Germline and shared-germline explanations (VAF ~0.5 heterozygous, or low-level contamination) are excluded. Normal read quality is comparable (ref BQ median 42, MAPQ 60), so absence is not an artifact of poor normal data.\n\nStep 5: Integrate. Every artifact signature the rubric names is absent or at background level, and every real-variant signature is present: both strands support, 10 independent fragments, high BQ and MAPQ, interior read positions, minimal mismatch burden, and complete absence in the matched normal. The only mild notes are the 1/10 near-end read and a slight reverse-strand lean (p=0.164) -- neither is remotely decisive. Note also that even without any single smoking-gun, 10 independent high-quality molecules with 0/56 normal support is self-sufficient evidence of a true somatic SNV.\n\nVerdict: real somatic SNV. I assign p_real = 0.97 (not 1.0 only because the judgment is read-level-only) with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0034",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt count = 0 of 56 reads (VAF 0.0) vs tumor 10/55 (VAF 0.1818)",
+      "10/10 alt reads from distinct fragment starts (frac 1.0), zero duplicates",
+      "alt MAPQ all 60 (n=10, min=60, MQ0=0)",
+      "alt BQ median 42, min 37, BQ<20 = 0",
+      "strand p = 0.164 (3 fwd / 7 rev); 1/10 near read end; NM median=1, softclip=0"
+    ],
+    "justification": "Tumor: 10/55 reads (VAF 0.18) support C, on both strands (3 fwd/7 rev, Fisher p=0.164, no significant strand bias). All alt reads MAPQ 60, BQ median 42 (min 37), zero BQ<20, NM exactly 1 per read (the variant only), zero soft-clips, 1/10 within 5bp of a read end, and 10/10 distinct fragment starts -- independent-molecule support, not a duplicate stack. Normal: 0/56 alt reads, excluding germline/shared origin. No artifact signature reaches anything like a level that could explain 10 independent high-quality molecules; this reads as a clean somatic SNV in IGV.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1818,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 7,
+      "strand_bias_fisher_p": 0.16442,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 10
+    }
+  }
+}

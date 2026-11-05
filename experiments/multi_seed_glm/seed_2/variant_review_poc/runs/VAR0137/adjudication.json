@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Blind read-level review of chr15:66390385 C>G (VAR0137) in matched tumor/normal WGS, judged like an IGV pileup review.\n\n1. Ran the shared extractor unchanged on both BAMs. Tumor: depth 115 primary, 99 ref / 15 alt (VAF 13.2%), 1 'other'. Normal: depth 80, 80 ref / 0 alt (VAF 0.0).\n2. Strand: alt 6 forward / 9 reverse, Fisher p=0.79 alongside ref at 44/55. No strand bias at all - the two classic artifact modes (RT-switch and strand-limited misalignment) are excluded.\n3. Base and mapping quality: alt BQ median 42, min 32, zero reads under BQ20; alt MAPQ uniformly 60 (median/min/max 60/60/60), 0 reads at MAPQ0 or <20. These are high-confidence calls, not noisy end-base guesses.\n4. Position within reads: alt read end-distance mean 32, median 28; only 1/15 within 5bp of an end (that one read at BQ32). The 8/15 within 30bp just reflects a normal spread of fragment starts across a ~150bp window - the start positions span 66390246-66390383 with a median of 28bp from the nearest end, not an end-clustered stack.\n5. Alignment integrity: every alt read has NM=1 - and my custom check (modified extractor copy) confirmed the single mismatch IS the variant position for all 15 reads, with ZERO extra mismatches in a +/-25bp window. Local mismatch burden on alt reads is 0.0 (0/705 aligned bases) vs 0.0018 for ref reads - alt reads are locally cleaner than ref reads. No soft-clipping (0/15), no duplicates, no secondary/supplementary reads. No misalignment signature whatsoever.\n6. Fragment independence: 15 alt reads = 15 distinct reference start positions AND 15 distinct QNAMEs with 0 fragments having both mates at the locus - 15 genuinely independent molecules from at least 9 different flowcell tiles/lanes (e.g. HKKFGBBXX 1/1102, 1/1119, 1/1122, 1/1123, 1/1214, 1/1223, 1/2201, 1/2216, 3/1211, 3/2216, 5/1206, 5/1222, 5/2126, 7/2108, 7/2121). This rules out an optical/PCR duplicate stack or lane-level artifact; a 1-in-60 random-error event would not land 15 times in 15 independent molecules across 9 tiles.\n7. The 1 'other' base is a single A at BQ27 - ~0.2 such errors are expected by chance at 115x, unremarkable.\n8. Sequence context (read-consensus, both samples identical): ...GACCAGGGCAC[A]CAATTTTGAAC... - the C sits in 'GCACAA', not a homopolymer or simple repeat, so polymerase slippage is not a plausible source, and this is not a C>T FFPE-style deamination pattern.\n9. Normal: 80/80 reference at all base qualities (raw scan with min_base_quality=0: 84 C, 0 G, 0 other). With 0 alt reads at depth 80, the 95% upper bound on normal VAF is ~3.7%, far below the tumor's 13.2%. The variant is absent in the matched normal.\n\nIntegration: every one of the standard real-somatic criteria is met on solid numbers - biallelic support on both strands, clean base/mapping qualities, mid-read placement, zero misalignment burden, 15 independent fragments, and complete absence in the normal at 80x. No artifact signature of any kind is present even partially. This is a textbook real somatic SNV; residual doubt is limited to subclonal-level germline mosaicisms not detectable at 80x, which reads-level review cannot exclude in principle.",
+  "verdict_object": {
+    "variant_id": "VAR0137",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt read count 0 of 80 depth (VAF 0.0 vs tumor 13.2%)",
+      "alt strand split 6 fwd / 9 rev, Fisher strand-bias p=0.79",
+      "15 alt reads from 15 distinct fragment starts / 15 distinct QNAMEs, 0 duplicates",
+      "alt NM median=max=1.0 with 0 extra mismatches in +/-25bp (local burden 0.0 vs 0.0018 for ref reads)",
+      "alt BQ median 42 (min 32), MAPQ uniformly 60, only 1/15 within 5bp of a read end"
+    ],
+    "justification": "Tumor: 15 alt G reads, VAF 13.2% (depth 115). Every artifact signature is absent: strand split 6/9 balanced (Fisher p=0.79); alt BQ median 42, min 32, none <20; MAPQ 60 on all 15, zero MQ0; only 1/15 within 5bp of a read end; soft-clip 0; dup/secondary/supplementary 0. All 15 alt reads come from distinct fragments (15 starts, 15 QNAMEs, 0 mate pairs) across 9+ tiles, each NM=1 - my custom check confirms that mismatch is the variant site, with no other mismatches in +/-25bp (alt burden 0.0 vs 0.0018 ref). Context 'GCACAA' is not a homopolymer. Normal is 80/80 reference at all base qualities, 0 alt. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 115,
+      "tumor_ref": 99,
+      "tumor_alt": 15,
+      "tumor_vaf": 0.1316,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 9,
+      "strand_bias_fisher_p": 0.78788,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_within_30bp_of_end": 0.533,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_reads_with_extra_mismatches_25bp_window": 0,
+      "alt_read_local_mismatch_burden": 0.0,
+      "ref_read_local_mismatch_burden": 0.00183,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 15,
+      "alt_distinct_qnames": 15,
+      "alt_fragments_with_both_mates_at_locus": 0,
+      "other_base_reads": 1,
+      "other_base_identity": "A",
+      "other_base_bq": 27,
+      "ref_context_10bp": "GACCAGGGCACAATTTTGAAC",
+      "normal_depth": 80,
+      "normal_ref": 80,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Candidate chr11:1873867 A>G judged purely from read-level pileup evidence (extractor output plus a custom qname/mate-aware inspection I wrote).\n\nSTEP 1 - Pileup counts. Tumor depth 25, alt-supported reads 4 (VAF 0.16), all four called G; no del/other. Normal depth 28 with 2 reads showing G (both forward strand). Counts alone are borderline-shaped; nothing discriminates yet, though the alt appearing in the normal at 7.1% weakens a somatic-only story, so I check whether those normal reads are independent or low-quality errors.\n\nSTEP 2 - Position-in-read. The single most striking tumor signature: alt_readend_dist mean/median/min/max are ALL 0.0, and custom inspection confirms all four tumor alt reads carry the G at query index 0 - the literal FIRST base of the read (read lengths 53-62bp). The variant base is not merely near the end; it is the terminal base of every alt read, with no read covering the position in its interior. Terminal/first-base calls with zero interior support are the canonical short-read base-calling/alignment artifact mode. Meanwhile 21 ref reads call A at interior positions with median BQ 42 - the reference allele is well covered inside reads.\n\nSTEP 3 - Molecular independence. All four tumor alt reads start at the identical reference position 1873867 (alt_distinct_fragment_starts = 1, frac 0.25). Custom qname check: four different read names but exactly one fragment start; mates map far away (1873435-1874287), so no mate independently covers the locus. The four observations are one molecular event seen through four stacked/overlapping reads, not four independent fragments. Independent-molecule VAF is ~1 of 25 (~4%).\n\nSTEP 4 - Quality context on tumor alt reads. Alt BQ is decent (median 39.5), no BQ<20, MQ0=0, no soft clipping, no flagged duplicates. But one read has MQ15, and all four have NM>=1 (median 1, max 2) while many ref reads have NM=0. A single first-base miscall on reads already carrying other mismatches fits error accumulation, not a clean variant. There is no hard low-BQ/MQ0 smoking gun - the artifact call rests on position-in-read plus single-fragment structure.\n\nSTEP 5 - Strand balance. 1 forward / 3 reverse, Fisher p=0.604 - strand looks balanced, the one feature superficially favoring a real variant. But with the base at query index 0 on every read, strand balance loses discriminating power: first-base errors are not strand-biased, and the four reads are not independent molecules.\n\nSTEP 6 - Normal. The normal also shows 2 G reads out of 28, forward strand only, with BQ median 14.5 (one read BQ 7, below 20), MQ 21-22 versus local ref median 60, NM 2-3 versus local ref median 0-1, and both at enddist=1 (qi=54/51 of readlen 56/53). Both are end-of-read, lower-mapping-quality reads with elevated mismatch counts - classic independent low-quality end errors, not germline signal. They instead confirm a repeatable terminal-base/low-quality error mode at this position.\n\nSTEP 7 - Integration. Real-somatic markers are absent: not many distinct fragments (only 1), base not interior (query index 0 on 100% of alt reads), NM elevated on alt reads. The balanced strand and good BQ are the only pro-real signals and both are explained by the single-fragment, terminal-base structure. Per the guidance that at very low alt counts absence of artifact signatures is not positive evidence - here the artifact signatures are present, and the normal echoes the same error mode.\n\nCONCLUSION: Artifact - a read-terminal (first-base) miscall arising from a single fragment start, unsupported by independent molecules and echoed by error reads in the normal. p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0063",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_readend_dist mean/median/min/max all 0.0: G is the literal first base (query index 0) on all 4 alt reads",
+      "tumor alt_distinct_fragment_starts = 1 of 4 (frac 0.25): all alt reads share one fragment start, 1873867; mates do not cover the locus",
+      "normal shows 2 G reads (BQ median 14.5, one BQ 7; MQ 21-22 vs ref median 60; NM 2-3) both at enddist=1",
+      "tumor alt NM median 1.0 max 2.0 while many ref reads have NM=0",
+      "strand balance (1f/3r, Fisher p=0.60) is non-discriminating because alt base sits at query index 0 on all reads"
+    ],
+    "justification": "Tumor shows 4/25 reads calling G, but all four carry the alt as the literal first base of the read (end_dist=0 on every read; custom qname check: query index 0 each) and all four share the single fragment start 1873867 with mates mapping elsewhere, so there is effectively one supporting molecule, not four independent fragments. Tumor alt reads also have elevated NM (1-2) versus ref reads with NM=0. The balanced strand evidence (1F/3R, p=0.60) is non-discriminating once the base sits at query index 0 on every read. Independently, the normal contains 2 forward-strand G reads at read termini with poor BQ (22/7), degraded MQ (21-22 vs 60) and high NM (2-3), confirming a terminal-base error mode at this site. This is a first-base sequencing artifact from one fragment, not a somatic SNV.",
+    "key_features": {
+      "locus": "chr11:1873867 A>G",
+      "tumor_depth": 25,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.16,
+      "tumor_alt_fragment_starts": 1,
+      "tumor_alt_frac_distinct_starts": 0.25,
+      "tumor_alt_end_dist_mean": 0.0,
+      "tumor_alt_at_query_index_0_all_reads": 1.0,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 36.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_NM_median_max": "1.0/2.0",
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_strand_fwd_rev": "1/3",
+      "tumor_strand_bias_fisher_p": 0.60435,
+      "normal_depth": 28,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0714,
+      "normal_alt_baseq_median": 14.5,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_mapq_median": 21.5,
+      "normal_alt_NM_median": 2.5,
+      "normal_alt_enddist": 1.0,
+      "normal_distinct_starts": 2,
+      "custom_check_used": "VAR0063_extractor.py (own copy): qname/CIGAR/mate-aware per-read inspection"
+    }
+  }
+}

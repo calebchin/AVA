@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0324 chr9:85626698 G>C (GRCh38, 1-based) from tumor/normal short-read WGS. No labels, callers, VCFs, databases or web were consulted; all evidence came from the pileup extractor (run unmodified) plus my own custom probes built on the bam_access helper inside the workdir.\n\n1) Ran the shared extractor exactly as specified. TUMOR: depth 58, ref 16, alt 42, VAF 0.7241; strands 17 fwd / 25 rev (Fisher strand-bias p = 1.0, no strand bias); alt base Q median 42 (min 27), 0 alt reads with BQ<20; ALL alt and ref reads MAPQ 60, MQ0 = 0; 0 alt reads soft-clipped, 0 duplicates, 0 secondary/supplementary; 35 distinct fragment starts among 42 alt reads (0.833); 5/42 alt bases within 5bp of a read end (12%). NORMAL: depth 68, alt count 0 (0/68), 0 other bases.\n\n2) Two features in the base report needed chasing before I could commit. (a) Alt-read NM tag median 4 (max 5) is NOT a trivial signal for misalignment, and (b) 57% of alt bases sit within 30bp of a read end (24/42).\n\n3) Wrote custom probes (custom_probe.py, probe2.py, probe3.py, probe4.py) opening the alignments via bam_access. Because the alignments are remote and reject multi-column seeks (region fetch and wide pileup fail), probe3 walks the +/-25bp window as one single-position pileup per column and dedupes reads by name; reference comparisons use MD tags and CIGAR only (no reference FASTA). probe4 cross-tabulates per-read: strand, CIGAR indels, the allele at the candidate site, and the base at 85626701. Two defects in my own early probes are recorded in evidence.json's custom_probes.notes so a reviewer can reproduce the corrected versions (probe3/probe4).\n\n4) Finding: a 3bp deletion anchored at 1-based 85626686 (CIGAR D3) is carried in BOTH samples (37/90 deduped tumor window reads, 32/98 normal) on both strands -- a germline het event in a repeat context, with equivalently placed CIGAR representations. This fully explains the alt-read NM: site mismatch (1) + 3bp deletion = NM 4 (the 6 deletion-spanning alt reads with extra NM=2 carry one additional single read's mismatch at 85626688). It also explains the 30bp end-proximity excess: reads ending near the site are short or delete-anchored, not an end-clustering artifact.\n\n5) Decisive cross-tab (probe4): TUMOR = site C with D3+ : 36 reads; site C without D3 : 6 reads; site G without D3 : 16 reads; no reads carry site G with the deletion haplotype. NORMAL = site G on both D3+ (31) and D3- (37) backgrounds; zero C reads. The germline deletion haplotype carries G in the normal but C in the tumor, i.e. the G>C change is specific to the tumor copy of that haplotype -- the classic somatic pattern.\n\n6) Artifact checks that could have flipped the call, all negative: (i) the 6 tumor alt reads that do NOT span the deletion align with NM=1 (only the candidate site differs) on both strands (2 fwd / 4 rev, starts 85626687-85626698), so the C call cannot be a deletion-shift/misalignment artifact; (ii) no other window position (85626673-85626723) shows a mismatch fraction above 0.03 in any group, so there is no neighboring mismatch cluster; (iii) 0 soft-clipped alt reads, 0 MQ0, 0 duplicates, 35 distinct fragment starts among 42 alt reads rule out duplicate-stacking or mis-mapped reads; (iv) strand balance p = 1.0; (v) alt BQ median 42 with 0 reads below Q20.\n\n7) Caveats kept in the score: VAF 0.724 is above the naive 0.5 het expectation, implying LOH or copy effects rather than a simple het -- compatible with real somatic but not itself proof. Only 6/42 alt reads are deletion-free anchors, and 2 alt reads have the site at their first base (end_dist 0). Weighted with the 0/68 normal (a het germline allele would be ~50% there at 68x), the combined evidence is strongly positive for a real somatic SNV; I do not treat the absence of artifact signatures alone as proof at these read counts, but here the positive evidence is direct and multi-strand.\n\nVerdict: real somatic G>C SNV, p_real 0.97, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0324",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/68 at 68x (tumor VAF 0.7241, 42/58, allele absent in the matched normal)",
+      "alt on both strands 17 fwd / 25 rev, Fisher strand-bias p = 1.0",
+      "alt base quality median 42 (min 27), 0 alt reads BQ<20; all alt MAPQ 60, MQ0 = 0, 0 soft-clipped",
+      "35 distinct fragment starts among 42 alt reads, 0 duplicates/secondary/supplementary",
+      "tumor alt reads' excess NM (median 4) fully explained by a germline 3bp deletion at 85626686 shared with normal (37/90 vs 32/98 reads); 6/42 alt reads without that deletion align at NM=1 with only the site differing, both strands"
+    ],
+    "justification": "Tumor shows 42/58 C-supporting reads (VAF 0.724) on balanced strands (17 fwd /25 rev, p=1.0) with alt BQ median 42 (min 27, none <20), MAPQ 60 on every read, 0 soft-clips, 0 duplicates, and 35 distinct fragment starts. Normal carries zero C reads at 68x, so the allele is not germline. My custom probes (per-position pileups, MD/CIGAR, since wide seeks fail on these remote BAMs) resolve the two suspicious base-level features: alt-read NM median 4 comes from a germline 3bp deletion anchored at 85626686 present in both samples (37/90 vs 32/98 reads), not misalignment; and 6 of the 42 alt reads lack that deletion yet align perfectly (NM=1, mismatch only at the candidate site, both strands), excluding a deletion-shift artifact. The elevated 30bp end-proximity (24/42) tracks the same deletion anchor. No neighboring window position exceeds 0.03 mismatch fraction in any read group, and the deletion haplotype carries G in normal but C in tumor -- the somatic pattern. VAF 0.724 exceeds a naive 0.5 het, implying LOH or copy-number contribution, which lowers certainty slightly but does not create artifact signatures.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_reads": 42,
+      "tumor_ref_reads": 16,
+      "tumor_other_base_reads": 0,
+      "tumor_vaf": 0.7241,
+      "tumor_alt_strand_fwd": 17,
+      "tumor_alt_strand_rev": 25,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_distinct_fragment_starts": 35,
+      "tumor_alt_within_5bp_of_end": 5,
+      "tumor_alt_within_30bp_of_end": 24,
+      "tumor_alt_nm_median": 4.0,
+      "tumor_ref_nm_median": 0.0,
+      "normal_depth": 68,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "germline_3bp_del_686_tumor_reads": 37,
+      "germline_3bp_del_686_normal_reads": 32,
+      "tumor_alt_reads_without_the_germline_deletion": 6,
+      "tumor_alt_reads_without_deletion_with_nm1": 6,
+      "max_non_site_mismatch_fraction_any_group_in_25bp_window": 0.03,
+      "tumor_reads_carrying_site_G_on_deletion_haplotype": 0,
+      "normal_reads_carrying_site_C": 0
+    }
+  }
+}

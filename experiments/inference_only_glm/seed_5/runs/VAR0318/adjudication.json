@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1 - Total support: tumor depth 129 with exactly 1 alt read; VAF=0.0078 (0.78%). At 129x, a real clonal SNV would show tens of alt reads and even a clear subclonal SNV would show several; a single read at ~0.8% VAF sits at/below typical Illumina raw error rate, so this read alone cannot distinguish a variant from an error.\nStep 2 - Alt base quality: the lone alt base has BQ=11 (per-base error ~8%), while the 128 ref bases have median BQ=42. The alt base is drastically worse than everything else at the site - a hallmark of a miscalled base.\nStep 3 - Position in read: alt base is 6bp from the read end: outside the strict 5bp cutoff but inside the 30bp SOP end-zone (frac within 30bp = 1.0). Error rates and quality falloff cluster at read ends; the observed Q11 is consistent with end-of-read degradation.\nStep 4 - Fragment provenance: distinct alt fragment starts = 1 (start=83401522) and the read is duplicate-flagged (duplicate=1). The entire alt support is one duplicate-marked fragment - the 'duplicate stack' artifact pattern, here a stack of size 1.\nStep 5 - Alignment features: MQ=60, NM=1 (consistent with the alt base itself), soft-clip=0. So gross misalignment is unlikely; the failure mode is a bad base call / error-bearing duplicate copy, not a mis-mapped read.\nStep 6 - Strand: only 1 read (forward, 1/0); Fisher p=1 carries no information at n=1; both-strand corroboration is impossible here.\nStep 7 - Normal: 0/73 alt reads. This is expected for a true ultra-low-VAF somatic event but equally expected for a random one-off error, so it does not rescue the call.\nStep 8 - Integration: the guidance warns that at very low alt counts, absence of artifact signatures is not positive evidence; here we have the opposite - three positive artifact signatures (BQ=11 vs 42, duplicate/single-fragment origin, 6bp-from-end placement) and zero corroborating reads. The only 'real-compatible' features (MQ=60, NM=1, no soft clip) merely say the read maps cleanly, not that the base is correct.\nConclusion: artifact. I allow a small residual probability (~5%) for a genuine ultra-low-VAF subclonal/low-purity event whose only observation happened to be this poorly-quality-scored end-proximal duplicate read.",
+ "verdict_object": {
+  "variant_id": "VAR0318",
+  "verdict": "artifact",
+  "p_real": 0.05,
+  "confidence": "high",
+  "decisive_features": [
+   "tumor alt support = 1 read / depth 129 (VAF 0.0078, at raw error rate)",
+   "alt base quality = 11 vs ref median BQ 42 (~8% per-base error)",
+   "single alt read is duplicate-flagged (duplicate=1) with 1 distinct fragment start",
+   "alt base 6bp from read end; frac within 30bp SOP end-zone = 1.0",
+   "normal alt = 0/73 - compatible with both a random error and an unrecoverable 1-read event"
+  ],
+  "justification": "One alt read in 129 (VAF 0.78%) is at the raw error rate and cannot self-substantiate. That read has BQ=11 (~8% per-base error) against a ref median of 42, sits 6bp from the read end (within the 30bp end-zone), is duplicate-flagged, and is the only fragment (1 distinct start, start=83401522). NM=1 and zero soft-clip argue against gross misalignment; MQ=60 says the read maps cleanly but not that the base call is correct. Normal shows 0/73 alt, expected for either a random error or a true ultra-low-VAF clone, so it does not rescue the call. Low-quality, end-proximal, duplicate-derived single read: classic error profile -> artifact.",
+  "key_features": {
+   "tumor_depth_primary": 129,
+   "tumor_alt_reads": 1,
+   "tumor_vaf": 0.0078,
+   "alt_bq_min": 11,
+   "alt_bq_mean": 11,
+   "ref_bq_median": 42,
+   "alt_reads_bq_below20": 1,
+   "alt_mq_mean": 60,
+   "alt_mq0": 0,
+   "alt_dist_to_end_mean": 6,
+   "alt_within5bp_frac": 0.0,
+   "alt_within30bp_frac": 1.0,
+   "alt_nm": 1,
+   "alt_softclip_total": 0,
+   "alt_distinct_fragment_starts": 1,
+   "alt_duplicate_reads": 1,
+   "alt_strand_fwd_rev": "1/0",
+   "strand_bias_fisher_p": 1,
+   "normal_depth_primary": 73,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0
+  }
+ }
+}

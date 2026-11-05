@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Pileup baseline. Ran the shared extractor at chr7:53260314 C>T. TUMOR: depth 92, ref 86 / alt 5 / other 1 (A), read-VAF 5.5%. NORMAL: depth 73, alt 0, VAF 0%.\n\nSTEP 2 - Germline vs somatic. Normal shows 0/73 alt reads with clean ref BQs (median 42), so this is not a germline het (would be ~35 reads); at a true 5.5% VAF, 0 alt reads in 73 normal reads is expected-ish (P~0.95^73 ~ 2% if the site were 5% in the normal, but a somatic clone need not be in the normal at all). Normal absence is supportive of SOMATIC vs germline but is neutral regarding artifact.\n\nSTEP 3 - Candidate supports. All 5 alt reads are forward-strand (5/0) while ref reads split 50 fwd/52 rev (background 49% fwd); two-sided Fisher p=0.058 - complete strand concentration, though only 5 reads so not individually decisive. Alt BQ median 32 vs ref median 42, one alt read BQ=11. Alt MAPQ median 60 (min 40), no MQ0, no soft-clips, no duplicates, no secondary/supplementary. All 5 alt reads fall within 30bp of a read end (dists 14,18,25,27,27; four are 17-27bp from their 5' end and all four start within a ~9bp window upstream); however ref reads also often sit near ends in this library (60.5% of 86 ref reads within 30bp of an end, median ref end-dist 29), so end-proximity alone is weak here, but 4 short alt reads (54-66bp) all starting within 9bp of each other is a suspicious pattern.\n\nSTEP 4 - Modified extractor (VAR0154_extractor.py, in my workdir). Changes vs shared script: (a) sys.path points to the shared scripts dir so bam_access works from my copy; (b) added ref-read NM distribution as a misalignment baseline; (c) added alt-read per-read detail (query names, full CIGAR, read length, mate position, NM); (d) added a +/-15-20bp neighbor-window scan using a single bam.fetch pass, computing majority-base per offset and each alt read's non-majority ('extra error') base count, excluding the variant site itself. Fixed a pysam pitfall: get_aligned_pairs returns (query_pos, ref_pos), and an initial per-position pileup loop failed over the network, replaced by one fetch.\n\nSTEP 5 - The decisive signal: alt reads are far noisier than ref reads. Ref reads: NM median 0, mean 0.09, max 2 (n=86), 0 ref reads with NM>=6. Alt reads: NM per read 1,3,5,7,4 (median 4, max 7). Within +/-20bp of the site, extra non-majority base counts per alt read (excluding the variant base itself) are 0, 2, 4, 6, 3 - i.e. 4/5 alt reads carry 2-6 additional non-majority bases, versus 83/87 ref reads carrying ZERO extra local non-majority bases and only 1/87 carrying >=2. In the NORMAL none of 73 reads carry >=2 (0/73).\n\nSTEP 6 - The extra errors are T, the same base as the ALT allele. Minority T counts in the tumor window: offset +2: 6 reads (4 of them the alt reads), offset -2: 3, offset +3: 3, offset +4: 3, offset +7: 1, offset -13 and +14 are true reference T. 2 non-alt reads also carry the +2 T error, i.e. this window has a background systematic-T-error problem. Error bases at offsets +2/+3/+4 in alt reads have BQs of 11 and 27. The alt allele is therefore part of a correlated same-base (T) error cloud spanning ~20bp on the same 4 forward-strand reads - a systematic/clustered error signature, not an independent point mutation. One alt read (151bp, BQ 42, NM 1, only the site call) is clean and could be a real support, but one clean read at 1.1% VAF is also consistent with a rare random error at a T-error-prone locus.\n\nSTEP 7 - Integration. Favoring REAL: normal alt=0/73, 5 distinct fragments (5 distinct query names; 4 distinct starts), MAPQ 60 on 4/5, no soft-clips/duplicates, one clean high-BQ support. Favoring ARTIFACT: complete strand concentration (5/0 fwd, p=0.058); all 5 alt reads within 30bp of an end with 4/5 clustered 17-27bp from the 5' end and 4 short (54-66bp) reads starting within 9bp of each other; alt NM median 4 vs ref median 0 (max 2); 4/5 alt reads carry 2-6 extra non-majority bases within +/-20bp vs 1/87 ref reads (and 0/73 normal); the extra error bases are T - the same base as the alt allele - recurring as a minority allele at 5 neighboring offsets on the same reads. In a real somatic SNV, alt reads should be as clean as ref reads apart from the_variant; here they are categorically dirtier in a same-base correlated pattern. Weighing the whole picture, the correlated T-error cloud plus strand/5'-end concentration dominates; normal absence merely excludes germline. VERDICT: artifact (sequencing/misalignment error cluster), p_real low, confidence high. Note: I did not access any label, VCF, caller output, database, or web resource; all evidence is read-level from the two alignment files fetched by the shared helper.",
+  "verdict_object": {
+    "variant_id": "VAR0154",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt NM median 4 (reads 1,3,5,7,4) vs ref NM median 0 (max 2, n=86)",
+      "4/5 alt reads carry 2-6 extra non-majority bases within +/-20bp vs 1/87 ref reads (83/87 zero)",
+      "extra error bases are T - same base as alt - recurring at offsets +2(6 reads),-2,+3,+4 in the same reads",
+      "alt strand 5 fwd / 0 rev (Fisher p=0.058) with 4/5 alt reads 17-27bp from the 5' end",
+      "normal alt 0/73 at depth 73 (rules out germline, neutral on artifact)"
+    ],
+    "justification": "Tumor: 5/92 alt reads (VAF 5.5%), all forward-strand vs 50/52 ref fwd/rev (Fisher p=0.058), all within 30bp of a read end; 4/5 are short reads (54-66bp) starting within a 9bp window, 17-27bp from the 5' end. Alt NM median 4 (max 7) vs ref NM median 0, max 2: alt reads are categorically dirtier than ref reads. Within +/-20bp, 4/5 alt reads carry 2-6 extra non-majority bases vs 1/87 ref reads; the error bases are T - the alt base itself - recurring as minority T at offsets +2,-2,+3,+4,+7. This correlated same-base error cloud across the same reads is a systematic artifact signature. Normal 0/73 excludes germline only. One clean alt read remains, but this is an error cluster.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt": 5,
+      "tumor_other": 1,
+      "tumor_vaf": 0.0549,
+      "alt_strand_fwd_rev": "5/0",
+      "ref_strand_fwd_rev": "50/52 (window estimate 50 fwd of 102)",
+      "strand_bias_fisher_p": 0.05752,
+      "alt_baseq_median_min": "32 / 11",
+      "ref_baseq_median": 42,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median_min": "60 / 40",
+      "alt_mapq0": 0,
+      "alt_softclipped_reads": 0,
+      "alt_within_30bp_of_end": "5/5",
+      "alt_end_dist_list": "14,18,25,27,27",
+      "ref_frac_within_30bp_of_end": 0.605,
+      "alt_nm_median_max": "4 / 7",
+      "ref_nm_median_mean_max": "0 / 0.09 / 2",
+      "alt_reads_extra_local_errors_excl_site": "0,2,4,6,3",
+      "ref_reads_ge2_extra_local_errors": "1/87",
+      "normal_depth": 73,
+      "normal_alt": 0,
+      "alt_distinct_query_names": "5/5",
+      "alt_distinct_starts": "4/5",
+      "neighbor_minority_T_offsets": "-2,+2,+3,+4,+7",
+      "alt_read_mates": "all chr7, proper pairs, tlen 325-490"
+    }
+  }
+}

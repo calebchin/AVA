@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr1:235009016 C>A for tumor and matched normal; saved the full report to evidence.json. TUMOR: primary depth 82, ref C 69, alt A 13, other bases 0, VAF 0.1585. NORMAL: depth 94, alt A 0, VAF 0.0.\n\nStep 2: Strand support. Alt reads split 7 forward / 6 reverse (Fisher strand-bias p = 0.55, no bias); ref reads 30/39. A strand-biased artifact signature is absent.\n\nStep 3: Base and mapping quality. All 13 alt bases have BQ >= 37 (median 42, mean 41.6, BQ<20 count = 0) and all 13 alt reads map at MQ 60 (MQ0 = 0, MQ<20 = 0), indistinguishable from ref reads (median MQ 60, median BQ 42). No low-quality or poorly-mapped evidence.\n\nStep 4: Missequence/misalignment burden. Every alt read has NM = 1 (median = max = 1), i.e. the variant base is the ONLY mismatch in each alt read -- exactly what a true point variant looks like, not a locally misaligned read cluster. Soft-clip burden = 0 on all 13 alt reads; 0 duplicates, 0 secondary/supplementary reads; 13/13 proper pairs.\n\nStep 5: Read-position and fragment spread. Alt base sits at a spread of read positions (median 25 bp from the end, min 1, max 55); only 2/13 within 5 bp of an end and 1 read (start 235009014) sits at qpos 1. Alt reads come from 13 reads = 12 distinct read names = 12 distinct fragments spanning ~120 bp of forward starts (235008895-235009014); one fragment (7:2203:8206:7979) is supported by BOTH mates at qpos 10 on opposite strands, so mate overlap does not inflate one family. No duplicate stack.\n\nStep 6: Normal comparison. Matched normal has 94 clean ref-C reads and 0 alt reads. If C were a real germline het SNP, ~47 of 94 normal reads would show A (P(observed 0/94) ~5e-29). If it were recurrent sequencing error at BQ42 (p_err ~1e-4), P(>=13/82 in tumor) ~4e-38. Neither artifact hypothesis fits; an error artifact appearing 13 times in tumor and 0 times in normal at the same quality regime is not tenable.\n\nStep 7: Custom checks. I copied the extractor to VAR0271_extractor.py and additionally wrote VAR0271_extra_checks.py (run with -I, using bam_access over raw pysam fetch) to (a) re-derive alt/ref counts independently (13/69, matching the extractor), (b) resolve read-name/fragment multiplicity (12 fragments, one concordant mate-pair family), and (c) record the two binomial framing probabilities; results were merged into evidence.json under derived_checks. No features were changed in the shared script.\n\nStep 8: Integration. Every artifact axis the rubric weights -- strand bias, base quality, mapping quality, end clustering, soft-clip/NM misalignment burden, fragment stacking, normal presence -- is clean or favorable, the alt support is 12 independent fragments on both strands at full quality, and the normal is 0/94. The only mild note is 2/13 alt bases within 5 bp of a read end and 9/13 within 30 bp (a modest end-enrichment, but read positions span 1-55 and BQ on those bases is 37-42), which does not come close to outweighing the rest. Verdict: real somatic SNV, high confidence (p_real 0.97).",
+  "verdict_object": {
+    "variant_id": "VAR0271",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/94 (VAF 0.0) at depth 94",
+      "tumor alt 13/82 reads on both strands: 7 fwd / 6 rev, strand-bias Fisher p=0.553",
+      "alt base quality median 42 / min 37, BQ<20 = 0; all alt reads MQ 60, MQ0 = 0",
+      "12 distinct supporting fragments (one concordant mate-pair), 0 duplicates/softclips, NM=1 on all 13 alt reads",
+      "P(observed counts) under error-hypothesis ~4e-38 and under germline-hypothesis ~5e-29"
+    ],
+    "justification": "Tumor shows 13/82 alt-A reads (VAF 0.159) supported by 12 independent fragments on both strands (7 fwd/6 rev, Fisher p=0.55), every alt base at BQ 37-42 and every alt read at MQ 60, with NM=1 (variant is the only mismatch in each alt read), zero soft-clipping, zero duplicates, and 2/13 bases within 5 bp of a read end. The matched normal has 0 alt reads out of a depth of 94. Under a sequencing-error model (p_err ~1e-4 at BQ42), P(>=13/82) ~4e-38; under germline het, P(0/94 in normal) ~5e-29. No artifact signature survives; this reads as a genuine heterozygous somatic SNV at ~0.16 VAF.",
+    "key_features": {
+      "tumor_depth": 82,
+      "tumor_alt_reads": 13,
+      "tumor_vaf": 0.1585,
+      "tumor_alt_fwd_rev": "7/6",
+      "strand_bias_fisher_p": 0.55289,
+      "alt_baseq_median_min": "42.0/37.0",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median_min": "60.0/60.0",
+      "alt_mapq0": 0,
+      "alt_nm_median_max": "1.0/1.0",
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragments": 12,
+      "alt_within_5bp_of_end_frac": 0.154,
+      "alt_within_30bp_of_end_frac": 0.692,
+      "normal_depth": 94,
+      "normal_alt_reads": 0,
+      "p_13plus_of_82_if_error_1e-4": 4.43e-38,
+      "p_0_of_94_if_germline_het": 5.05e-29
+    }
+  }
+}

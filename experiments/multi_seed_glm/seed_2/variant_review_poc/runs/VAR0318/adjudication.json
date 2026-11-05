@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor at chr14:83401569 (G>T) on tumor + normal into evidence.json, retrying the flaky remote BAM fetch. Tumor: depth 129 primary reads, 128 G, 1 T (VAF 0.0078); normal: depth 73, 73 G, 0 T.\n2. Copied the extractor to VAR0318_extractor.py and wrote custom_check.py using the shared bam_access helper to look at the duplicate-flagged picture of the pileup, since 1 alt read is too few to weigh confidently. I did NOT modify the shared extractor; I only added a retry wrapper and a per-read scan in my own copy.\n3. Custom scan of raw (duplicate-inclusive) reads: the tumor actually has 2 T-supporting READS but only 1 unique fragment start (83401522); the second T read (start 83401526) is duplicate-flagged, at a different instrument tile, effectively not independent coverage.\n4. Per-read inspect of both T observations: both forward strand, both call the alt base at BQ 11, and in both reads the alt base sits inside a run of consecutive Q11 calls (e.g. [42,42,42,42,42,11,11,37,22,42,32]) in reads that are otherwise Q37-42 across 53bp cycles. A real variant-bearing read would call the true T base with high confidence; instead the base caller itself flags ~8% chance of error exactly at this cycle in every supporting read, and the Q11 dip spans neighboring cycles -- a localized base-call error footprint around read cycles 43-47 of 53, i.e. within 6-10bp of the 3' read end (the extractor's 5bp near-end rule just misses it).\n5. Mapping is clean (alt MQ 60, NM=1, no soft-clips, no MQ0), so this is not misalignment; it is a base-calling error. A third read at this same locus shows a different non-reference A also at BQ 11 with NM=5, confirming run-level low-quality-base turnover at this site.\n6. Normal is 0/73 alt with 54 distinct fragment starts -- no germline signal, but at a 0.8-1.5% VAF that neither supports nor refutes somatic status.\n7. Integration: the only positive signals (two forward strands visible at all) require counting a duplicate-flagged read; both independent observations carry the same Q11 base-call collapse near the 3' end; one unique fragment; VAF 0.8%. Per the caveat that absence of artifact signatures is not evidence of reality at these counts, and here the signatures are actively present. Verdict: technical artifact (base-call error), p_real 0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0318",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt base Q=11 vs ref median base quality 42, on every alt-supporting read",
+      "alt base sits inside a run of consecutive Q11 calls at read cycles 43-47/53, 6-10bp from the 3' end",
+      "tumor VAF 0.008 (1/129 primary reads); the only second T observation is a duplicate-flagged read (1 unique fragment start)",
+      "all alt support forward-strand only (fwd=2, rev=0), no reverse confirmation",
+      "normal 0/73 alt (0 of 54 fragment starts)"
+    ],
+    "justification": "The candidate rests on a single unique tumor fragment (1/129, VAF 0.0078); the second T-supporting read is duplicate-flagged. Both alt reads call the alt base at BQ 11 while their other cycles are Q37-42, and the Q11 calls run through neighboring cycles -- the base caller itself reports ~8% error probability exactly at this base, 6-10bp from the 3' end of a 53bp read. That is a localized base-call error footprint, not variant support; MQ 60, NM=1 and no soft-clips rule out mapping artifacts instead. A third read at this locus shows a different non-reference A at BQ11 (NM=5), confirming run noise. Normal is clean (0/73) but irrelevant at this VAF. Both strands never observed. Technical artifact; p_real 0.05.",
+    "key_features": {
+      "tumor_primary_depth": 129,
+      "tumor_alt_reads_dedup": 1,
+      "tumor_alt_reads_raw_incl_duplicate": 2,
+      "tumor_vaf": 0.0078,
+      "tumor_alt_baseq": 11,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_strand_fwd_raw_incl_duplicate": 2,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_dist_to_3p_end": 6,
+      "tumor_alt_read_len": 53,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 1,
+      "strand_bias_fisher_p": 1.0,
+      "normal_depth": 73,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_frag_starts": 54,
+      "other_nonref_read_at_locus": "A at BQ11, NM=5"
+    }
+  }
+}

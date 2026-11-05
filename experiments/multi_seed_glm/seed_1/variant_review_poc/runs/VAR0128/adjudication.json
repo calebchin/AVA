@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified. TUMOR: depth 61, ref 58, alt 3 (VAF 0.0492); strand f/r = 3/0 (Fisher SBp 0.064); alt BQ median 32, min 11 (1 of 3 alt bases < BQ20); alt MQ all 60, MQ0=0; end_dist 14/14/23 bp (nearEnd<=5bp: 0/3, <=30bp: 3/3); NM median 1, max 4; softclip 0; distinct fragment starts 2/3 (frac 0.667); dup=0, secondary/supplementary=0. NORMAL: depth 75, ref 75, alt 0 (VAF 0.0) -- no germline/ref-normal evidence.\n\nSTEP 2 -- Copied the extractor to VAR0128_extractor.py and modified it to add: (a) per-alt-read qnames, read1/read2 flags and mate starts, to test whether the two alt reads sharing alignment start 115405481 are mates of ONE molecule or genuinely distinct fragments (my concern: distinctStarts=2/3 in the base report could mean a duplicate stack); (b) per-read MD-tag decoding of the NM mismatches into reference positions, to see whether read2's NM=4 is a misalignment signature; (c) +/-10bp pileup context counts in tumor and normal to see whether read2's extra mismatches are private errors; (d) a background end-distance distribution for the 58 REF reads, because the base report's alt_within_30bp=3/3 (frac 1.0) looked alarming without a denominator. Fixed one pysam attribute typo (is_supp -> is_supplementary) while doing this. Nothing in the shared scripts/ or venv/ was touched.\n\nSTEP 3 -- Fragment truth (custom run): the 3 alt reads are 3 distinct qnames on 3 separate tiles, with distinct mate starts (115405879, 115405684, 115405746); duplicate flags are all 0. So they are 3 INDEPENDENT molecules, not a duplicate stack -- 3/3 distinct fragments, only their alignment starts (115405464, 115405481, 115405481) coincide.\n\nSTEP 4 -- Per-read mismatch audit via MD: read1 (BQ32, MQ60, end_dist 23) has MD '31G23', NM=1 -- the ONLY mismatch in the whole read is the variant itself. Clean support. read3 (MQ60, end_dist 14) has MD '14G50', NM=1 -- also only the variant, but its variant base has BQ=11 (~8% base-call error probability), so its alt call is weak. read2 has MD '14G1C2G29A6', NM=4 -- the variant plus three extra mismatches: a C at 115405498 and a G at 115405501 (each ref base differing from a read T 2 bp and 5 bp downstream of the variant) and an A ~35 bp further. The +/-10bp pileup shows 115405498 as C=59, T=1 and 115405501 as G=58, T=1 in the tumor: BOTH of read2's extra mismatches are singleton bases carried by read2 alone. That is a degraded/mis-calling read, so read2's alt base is not trustworthy. Normal pileup background shows comparable singletons elsewhere (e.g. 115405506 G=71,T=1), i.e. this read depth carries ordinary sporadic base errors.\n\nSTEP 5 -- End-distance context: ref reads (n=58) have end_dist min 1 / p25 10 / median 21 / p75 51 / max 73; 62.1% of ref reads lie within 30 bp of an end and 34.5% within 14 bp. The alt reads' end distances (14, 14, 23; mean 17) are therefore NOT enriched versus background -- the alarming-looking alt_within_30bp=3/3 is explained by short 55-73 bp alignments genome-wide. End-clustering is effectively a neutral feature here.\n\nSTEP 6 -- Strand: all 3 alt reads are forward/read2 of their pairs, while ref reads split 22 fwd / 36 rev (fwd fraction 0.38). Under a real, strand-random variant P(all 3 alt reads forward) = 0.38^3 = 0.055; the Fisher test on 3/0 vs 22/36 gives p=0.064. Noticeable but not significant at n=3. The one-strand-only support means no independent second-strand confirmation, which at 3 reads is exactly where false positives hide.\n\nSTEP 7 -- Integration. For real: 3 independent fragments; all MQ60; two alt bases at BQ32; read1 is an entirely clean molecule (NM=1, BQ32, MQ60, end_dist 23); no soft-clips, indels, duplicates or secondary/supplementary reads; normal 0/75 excludes germline. For artifact: VAF 4.9% rests on only 3 molecules with NO reverse-strand confirmation; one of the three has its alt base at BQ 11; one of the three is demonstrably degraded (2 private singleton mismatches within 5 bp -- its own G>T at the locus is plausibly part of the same local mis-calling); and the locus plus its downstream flank is a T-rich tract (115405497-115405505 read predominantly T), a context prone to polymerase/sequencing error for T-inserting errors. Effectively the evidence is one clean molecule, one low-quality molecule, and one discredited molecule. The instructions' caution applies in reverse: at 3 alt reads, absence of artifact signatures would not prove reality, and here I have POSITIVE artifact signatures (one BQ11 base, one multi-mismatch read with private nearby errors, single-strand-only support). A true 4.9% VAF clone over a 61x pileup would more often show at least one alt read on the second strand and three uniformly clean alt bases. Weighing convergent weak-support signs against one clean molecule, I judge this an artifact (probable sequencing error at the edge of a T-rich tract), expressed as p_real=0.25 with medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0128",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/61 (VAF 0.049), all 3 on forward strand (Fisher SBp 0.064) -- no second-strand support",
+      "normal alt 0/75, depth 75 -- germline excluded, but no validating normal signal either",
+      "1 of 3 alt bases at BQ 11 (alt_baseq_lt20=1); ref median BQ 42",
+      "read2 (NM=4) carries 2 extra mismatches at 115405498 and 115405501, each a singleton T (pileup T=1 at C=59 / G=58) -- degraded read",
+      "3 distinct fragments (qnames mate starts 115405879/684/746), so support is only 3 molecules; alt end_dist 14-23 bp not enriched vs ref background (62.1% of ref reads <=30 bp)"
+    ],
+    "justification": "Tumor 3/61 alt (VAF 4.9%), normal 0/75 excludes germline. Support is just 3 molecules, all forward-strand (Fisher p=0.064), genuinely distinct fragments (mate starts 115405879/684/746), not a duplicate stack. Quality is mixed: two alt bases at BQ 32, one at BQ 11. MD decode: read1 is clean (NM=1, BQ32, MQ60, end_dist 23); read3 calls the variant at BQ 11; read2 (NM=4) carries the variant plus two extra mismatches 2 bp and 5 bp downstream (115405498, 115405501), each a singleton T in the tumor pileup -- a degraded-read signature. Alt end distances (14-23 bp) are not enriched vs background (62.1% of ref reads within 30 bp). Effectively one clean molecule with no second-strand confirmation at 4.9% VAF: judged artifact.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0492,
+      "normal_depth": 75,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.064,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_bp": [14, 14, 23],
+      "ref_end_dist_median_bp": 21,
+      "ref_frac_end_dist_le30": 0.621,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_alignment_starts": 2,
+      "alt_distinct_fragments_qnames": 3,
+      "alt_mate_starts": [115405879, 115405684, 115405746],
+      "read2_private_mismatch_positions": [115405498, 115405501],
+      "singleton_support_115405498": "tumor C=59, T=1",
+      "singleton_support_115405501": "tumor G=58, T=1"
+    }
+  }
+}

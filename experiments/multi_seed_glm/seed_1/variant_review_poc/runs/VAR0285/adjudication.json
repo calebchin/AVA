@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified (no custom copy was needed; it already returned every feature family I wanted: depth/counts, strand split, base quality, mapping quality, read-end distance, NM, soft-clip, fragment starts, and the normal pileup). Evidence saved to evidence.json.\n\nStep 2 - Tumor pileup. Primary depth 58; ref 50, alt 8 (A), other bases 0, no del/skip. Alt fraction 8/58 = 13.8%, a plausible subclonal/heterogeneous somatic VAF rather than a germline signal (a heterozygous germline call would sit near 50%).\n\nStep 3 - Strand balance. Alt reads 3 forward / 5 reverse; ref reads 22/28. Strand-bias Fisher p = 1.0: the alt strand split matches the background strand split almost exactly. No strand-directional artifact pattern (a classic read-end/OxoG-style artifact would pile onto one strand).\n\nStep 4 - Base quality. Alt BQ median 42, min 27, mean 38.9, none below 20; this is indistinguishable from ref BQ (median 42, min 22). The alt allele is not being called in low-quality tail bases.\n\nStep 5 - Mapping quality. All 8 alt reads and all 50 ref reads have MAPQ 60; zero MQ0, zero MAPQ<20. No evidence the alt reads are misaligned/multimapping at this locus.\n\nStep 6 - Read position. End-distance for the 8 alt reads: 59, 3, 4, 48, 11, 19, 30, 13. Median 16 bp; 2/8 within 5 bp of a read end, 6/8 within 30 bp. Two reads (end_dist 3 and 4) are end-proximal, one of which carries BQ 27 and NM 2 - these two are the weakest supports and I treat them as questionable; however the bulk of alt support is not end-clustered (4 reads at 13-59 bp from ends with BQ 42), so a global end-error signature is absent. If I stringently discard the two end-proximal reads, 6/58 = 10.3% alt remains - still far above any plausible background error rate given the normal.\n\nStep 7 - Misalignment/molecule checks. Alt NM median 1, max 2 (a single baseline mismatch per read is typical of this sample's background); soft-clip burden zero on all alt reads; 0 duplicates, 0 secondary/supplementary, 8/8 proper pairs; and crucially 8 distinct fragment start positions among 8 alt reads (frac 1.0) - these are 8 independent molecules, not a stacked duplicate or a single fragment counted twice.\n\nStep 8 - Normal. Depth 48, 48 ref, 0 alt, 0 other. The alt allele is completely absent from the matched normal at healthy depth. Binomial expectation: if this were shared germline signal the normal would show roughly half its reads as alt; seeing 0/48 excludes germline decisively. It also means the 8 alt reads in tumor are not recurrent site-specific sequencing error, since the same chemistry/aligner at the same locus produced zero alt out of 48 normal reads.\n\nStep 9 - Integration. Points toward real: both strands with Fisher p=1.0, high alt BQ (median 42), uniform MAPQ 60, no soft-clipping, 8 distinct fragments, 0/48 alt in the normal. Points toward artifact: only 8 alt molecules is a small count, 2/8 are within 5 bp of a read end (one with BQ 27, NM 2), and 6/8 are within 30 bp, so a modest end-proximity skew exists; NM of 1-2 on alt reads. But no single artifact signature dominates, the strand balance is clean, and 6 structurally sound reads spanning 8 distinct start positions with BQ 42 remain even after discounting the worst two. Per the guidance that absence of artifact signatures at low counts is only weak positive evidence, I weigh the concordant multi-feature cleanliness plus total absence in normal as the deciding combination.\n\nStep 10 - Verdict: REAL somatic SNV, p_real 0.90, confidence medium (limited alt molecule count is the main residual uncertainty, not any artifact signature).",
+  "verdict_object": {
+    "variant_id": "VAR0285",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/58 (VAF 13.8%) vs normal 0/48 alt reads",
+      "alt strand split 3 fwd / 5 rev with strand-bias Fisher p=1.0",
+      "8 of 8 alt reads from distinct fragment starts, 0 duplicates",
+      "alt MAPQ 60 on all 8 reads, 0 MQ0, 0 soft-clipped",
+      "alt BQ median 42 (min 27), 0 reads with BQ<20"
+    ],
+    "justification": "Tumor shows 8 alt reads of 58 (VAF 13.8%), absent in the matched normal (0/48). The alt reads split 3 forward / 5 reverse (Fisher p=1.0 vs the 22/28 ref split), all have MAPQ 60, BQ median 42 (min 27), no soft-clipping, 0 duplicates, and 8/8 distinct fragment starts, so they are independent molecules, not a duplicate stack or a mapping-error cluster. Two reads are within 5 bp of a read end (dist 3 and 4; one BQ 27, NM 2) and 6/8 within 30 bp - a mild end-proximity skew and the only artifact-like feature - but even discarding them leaves 6 well-supported reads at ~10% VAF. No misalignment or strand signature; allele absent in normal. Consistent with a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1379,
+      "tumor_other_base_count": 0,
+      "normal_depth": 48,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_median": 16.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end_5bp": 0.25,
+      "alt_within_30bp_of_end": 6,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_mapq_median": 60.0,
+      "ref_baseq_median": 42.0
+    }
+  }
+}

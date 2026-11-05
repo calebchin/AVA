@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 -- Extractor pileup (shared script run exactly as specified, output in evidence.json):\nTUMOR depth 24, ref 21, alt 3, VAF 0.125; alt strand 3 fwd / 0 rev (Fisher strand-bias p=0.02767);\nalt BQ median 37 / min 32; alt MQ all 60, MQ0=0; all 3 alt reads within 5 bp of a read edge (nearEnd 3/3,\nfrac 1.0), end distances 3/3/1; NM median 1.0; softclip 0; distinct fragment starts 2/3; dup 0; sec/supp 0.\nNORMAL: depth 30, ref 30, alt 0 (VAF 0).\n\nSTEP 2 -- Custom context view (VAR0113_custom_view.py, bam_access only). Independent column-consensus\nre-derivation over +/-40 bp reproduces the extractor exactly (G=21, A=3 at the 1-based site), confirming\nthe extract; my script indexes 0-based internally, so derived coordinates are shifted by 1.\n\nSTEP 3 -- Per-read localization. I listed every read covering the site. 24 reads cover it; 5 have the site\nwithin 3 bp of a read edge, 19 have it more interior. The 3 alt reads are exactly the edge-proximal forward\nreads: starts 44942467 (x2, align lengths 56 and 72) and 44942469, all '+' strand, alt distances 3/3/1 bp\nfrom the read 5' edge (cycles 4, 4 and 2). Each has NM=1 whose ONLY mismatch is the candidate G>A itself --\notherwise clean reads, MQ 60, BQ 32-37, zero soft-clipping, no duplicate flags.\n\nSTEP 4 -- Molecular-support check. The two reads sharing alignment start 44942467 come from different\nlanes/tiles (3:1103 vs 5:1225, different x-y), yet are 100% identical across their shared 56 bp INCLUDING\nthe non-reference A, with identical NM=1. Independent molecules cannot yield 56 bp of identical sequence;\nthey derive from one molecule (an unmarked duplicate-like pair -- dup flags are 0 because their template\nstructures differ: one R1/FR, one R2/RF, different mates/tlen). So effective molecular support is 2\nfragments, not 3 reads, for a 24-molecule pileup.\n\nSTEP 5 -- Bias quantification. Given the site's read-position distribution (5 of 24 covering reads have it\nwithin 3 bp of an edge), the probability that 3 alt reads all fall in that subset under position-independence\nis C(5,3)/C(24,3) = 0.005. Given 5 forward / 16 reverse background reads, all-forward support is an\nindependent 3/0 split (p=0.028). Correlated, these are hallmark edge-error/strand-bias signatures.\n\nSTEP 6 -- Background-error context (+/-500 bp scan): end-proximal substitutions (<=3 bp of an edge) occur\nat ~5 events/999 columns (all singleton, mixed classes including A>G and G>T at neighboring reads' edges);\none adjacent '-' read starting at the locus shows NM=3 with an A>G error 1 bp from its edge, and a G>T\nsingleton at BQ 7 sits 4 bp away. So edge-proximal single-base errors are recurrent in this tumor lib.\n\nSTEP 7 -- Counterpoints (toward real): the alt is absent in the normal (0/30); alt BQ 32-37 and MQ 60 are\nsolid; NM=1 shows no extra misalignment; no soft-clipping. But at 3 (really 2) molecule-level observations\nthese prove little: the task brief itself warns that absent artifact signatures is not positive evidence at\nlow alt counts. Here the artifact signatures are PRESENT: total strand bias (0/16 reverse support),\n1.0 end-edge clustering, and collapse to 2 molecules.\n\nSTEP 8 -- Verdict. An IGV reviewer sees three forward-strand reads, two byte-identical from one molecule,\nall with the allele in the first four cycles of the read, next to an adjacent noisy edge read, with 12.5%\nread-VAF but <=2 independent molecules and no reverse corroboration -- a classic low-VAF edge/strand-bias\nartifact (plausibly early-cycle or DNA-edge damage; G>A is also the reverse-complement signature of C>T\ncytosine damage). Not called real. p_real 0.15, confidence medium (small alt count; normal is clean, so a\nlow-VAF subclonal SNV cannot be fully excluded).",
+  "verdict_object": {
+    "variant_id": "VAR0113",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strands 3 fwd / 0 rev (Fisher p=0.02767) against 5/16 fwd/rev background",
+      "all 3 alt reads within 3 bp of the 5' read edge (dist 3/3/1; frac near end 1.0; cycles 4,4,2)",
+      "2 of 3 alt reads share start 44942467 and are 100% identical over 56 bp incl. the alt (one molecule; effective support 2/24)",
+      "prob all 3 alts in the edge-proximal 5 of 24 covering reads = 0.005 under position independence",
+      "normal alt 0/30 while adjacent tumor reads carry edge errors (NM=3 read at locus start; G>T at BQ7)"
+    ],
+    "justification": "Tumor pileup: depth 24, ref 21, alt 3, VAF 0.125; normal 0/30 alt. Despite decent BQ (32-37) and MQ 60, the alt support collapses under scrutiny: all 3 alt reads are forward-strand (0/16 reverse support, Fisher p=0.028), within 3 bp of the read 5' edge (dist 3/3/1, i.e. sequencing cycles 2-4), and two of them are 100% identical over 56 bp including the alt base with the same start 44942467 (R1/FR vs R2/RF, different lanes) -- one molecule counted twice, so only 2 independent fragments versus 16 reverse-strand reads showing no A. Under position independence, P(3/3 alts in the edge-proximal 5 of 24 reads)=0.005; neighboring reads show recurrent edge errors (NM=3 read with A>G 1 bp from its edge; G>T at BQ7). Classic strand-biased, edge-clustered low-molecule-support artifact, not a reliable somatic SNV.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_ref": 21,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.125,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.02767,
+      "alt_bq_median_min": "37/32",
+      "alt_mapq_median": 60,
+      "alt_edge_dist_bp": [
+        3,
+        3,
+        1
+      ],
+      "alt_frac_within_3bp_of_edge": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_reads_from_same_molecule_identical_56bp": 2,
+      "effective_molecular_support_fragments": 2,
+      "reverse_reads_covering_no_alt": 16,
+      "dup_flagged_alt_reads": 0,
+      "softclipped_alt_reads": 0,
+      "normal_depth": 30,
+      "normal_alt": 0,
+      "prob_alts_all_edge_proximal_if_random": 0.0049,
+      "real_500bp_singleton_mismatches": 53
+    }
+  }
+}

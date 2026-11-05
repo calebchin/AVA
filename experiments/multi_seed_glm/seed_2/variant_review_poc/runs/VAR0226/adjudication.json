@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level review of chr4:134864065 G>C (VAR0226) using only the extractor pileup report (extractor run as-is; no changes to the shared script. Two features were derived locally from its own evidence.json by power-set arithmetic: (a) P(normal shows 0 alt reads | true VAF equal to the tumor VAF of 0.125, normal depth 62) = 0.875^62 = 2.5e-4, and (b) the same probability under a conservative true VAF of 0.05 = 0.95^62 = 0.042. Both are saved in evidence.json under 'derived_features'. No web, database, caller, or label information was used.)\n\n1. Depth and support. Tumor primary depth 80 with 70 REF / 10 ALT reads and zero 'other' bases, no deletions or skips at the site; read-level VAF 0.125. Normal depth 62 with 62 REF / 0 ALT. The variant is a clean two-allele pileup, not a noisy multi-allelic mess.\n\n2. Normal absence. This is the single strongest point. At the tumor's own VAF of 0.125, a heterozygous-germline or shared signal should yield about 7-8 ALT reads among 62 normal reads; observing 0 has binomial probability 2.5e-4. Even under a conservative true VAF of 0.05 the probability of seeing zero is 0.042. The normal shows a balanced ref strand split (31/31) and mean ref BQ 39.4, so the null result is not from degraded normal data: the locus is well covered in the normal and it is simply not there. This rules out germline/shared signal, the main alternative to a somatic event.\n\n3. Strand behavior. Tumor ALT reads split 4 forward / 6 reverse, essentially matching the REF split (42/28); Fisher strand-bias p = 0.310, i.e. no significant strand bias. There is no orphan-strand pattern of the kind classic FFPE damage or mapping artifacts produce.\n\n4. Base quality. ALT base quality: median 42, mean 39, min 32; zero ALT reads below BQ 20. The ALT allele is called at essentially full confidence inside the base-caller's dynamic range, indistinguishable from the REF base-quality profile (ref median 42). Sequencing-error misincorporation usually shows a low or scattered BQ tail; here it does not.\n\n5. Mapping quality. ALT MAPQ: median 50, mean 46.4, MQ0 count 0; 9 of 10 ALT reads have MQ >= 20. One ALT read sits at MQ 8 (the row at ref_start 134864027, BQ 32, end_dist 18) and one at MQ 36; a single marginal read out of ten is compatible with ordinary background and is far short of an artifact signature. REF reads themselves include MAPQ 0 in their background (ref MAPQ min 0.0), so the ALT subset is not mapping more poorly than the local background.\n\n6. Position within the read. ALT read-end distance: median 22, min 2, only 1 of 10 ALT reads within 5 bp of a read end, and the two rows with end_dist 7 and 2 are single observations. A read-end polymerase/context error typically stacks most ALT observations into the terminal few bases; here 9 of 10 are interior (7 lie within 30 bp, but reads are ~100-150 bp and a 30 bp window is wide). No end-clustering signature.\n\n7. Misalignment burden. ALT reads carry no soft-clipping at all (0 of 10) and no secondary or supplementary alignments. NM per ALT read is uniform (median 4, range 2-4); reads with end_dist <= 5 are 1. Elevated but homogeneous NM suggests these reads cross a repeat or diverged region generally, and the same-region REF reads would carry similar NM; the ALT-read count does not spike above the REF pattern, so this reads as local context, not selective misalignment of ALT reads.\n\n8. Molecular independence. The 10 ALT reads carry 9 distinct fragment start positions spanning 109 bp (frac_distinct_starts 0.9); only 1 ALT read is flagged duplicate; 10 of 10 are proper pairs. This is not one DNA molecule amplified many times (the classic duplicate-stack artifact) nor a paired-end redundancy echo.\n\n9. Integration and doubt. Points in favor: both strands, high BQ, high MAPQ, no MQ0, no end clustering, no soft-clip, 9/10 independent fragments, and a hard 0/62 in the normal (p ~ 2.5e-4). Points against or limiting: only 10 ALT reads total, one of them MQ 8 near a duplicate flag, and an NM of 4 that is uniform but unexplained without the REF-read NM baseline. At 10 ALT reads, absence of visible artifact signatures is not by itself proof of reality -- but here the absence is paired with many affirmative signals (both strands, high quality, independent starts), and the normal is deep enough (62x) that any germline component above ~5% VAF would have been seen. Net: a real, low-VAF somatic SNV. p_real is set below the 'high-confidence' range only because of the small ALT count and the single marginal-MQ read.\n\n10. Verdict: real somatic SNV, p_real 0.88, confidence medium-high (recorded as medium given the 10-read support).",
+  "verdict_object": {
+    "variant_id": "VAR0226",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal_alt=0 of 62 reads at this locus (p_normal_zero_alt|VAF=0.125 = 2.5e-4, derived 0.875^62)",
+      "tumor strand split 4F/6R alt vs 42/28 ref, Fisher strand-bias p=0.31",
+      "alt base quality median 42 (min 32), 0/10 alt reads with BQ<20",
+      "alt MAPQ median 50, MQ0=0, 9/10 alt reads with MQ>=20, 0 soft-clipped",
+      "9/10 alt reads from distinct fragment starts (span 109bp), only 1/10 within 5bp of read end"
+    ],
+    "justification": "Tumor depth 80 shows 10 alt reads (VAF 0.125) placed on both strands (4F/6R, Fisher p=0.31) with high base quality (median BQ 42, none <20), solid mapping (median MQ 50, MQ0=0, 9/10 MQ>=20), no soft-clipping, alt bases interior to reads (only 1/10 within 5bp of an end), and 9 independent fragment starts (1 duplicate). The normal contributes 0 alt reads in 62 (0.875^62 = 2.5e-4 if truly VAF 0.125), excluding germline/shared signal. No strand bias, no end-clustering, no duplicate stack, no misalignment signature. Only limits: small alt count and one MQ-8 read. Integrating all features: real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 80,
+      "tumor_ref_count": 70,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.125,
+      "normal_depth": 62,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 6,
+      "alt_strand_fisher_p": 0.30998,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq0": 0,
+      "alt_mapq_lt20": 1,
+      "alt_frac_near_end_5bp": 0.1,
+      "alt_frac_near_end_30bp": 0.7,
+      "alt_nm_median": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 0.9,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "derived_p_normal_zero_alt_given_tumor_vaf": 0.0002538,
+      "derived_p_normal_zero_alt_given_vaf_0p05": 0.04157799,
+      "derived_alt_frac_mapq_ge20": 0.9,
+      "derived_alt_read_ref_start_span_bp": 109
+    }
+  }
+}

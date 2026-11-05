@@ -1,0 +1,52 @@
+{
+  "variant_id": "VAR0210",
+  "locus": "chr12:85701892 C>T (GRCh38, 1-based)",
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged at chr12:85701892 C>T. Tumor: depth 42, ref 39, alt 3, read-VAF 0.0714; alt strand f/r=3/0 (all forward), Fisher strand-bias p=0.084; alt BQ median 11 (two of three alt bases BQ=11, one BQ=37) vs ref BQ median 42; alt MQ median 60 but min 44 (one read at MQ44, the only sub-60 read in the window); 0 alt reads within 5bp of a read end, but 2 of 3 within 30bp (end_dist 15/31/25); alt-read NM median 3, max 5; 0 soft-clipped, 0 duplicates, 0 secondary/supplementary, 3/3 distinct fragment starts (85701847, 85701858, 85701862), all proper pairs. Normal: depth 53, 0 alt reads (0/53). STEP 2 -- Decided the site alone cannot separate real from artifact at alt=3, so built a window-level view. Copied the shared extractor to VAR0210_extractor.py and modified it: (a) per-position consensus scan +/-50bp in tumor and normal, measuring non-consensus base counts per column; (b) NM distribution of the REF reads as the local baseline; (c) full mismatch decomposition (MD tag aligned pairs) of each alt read listing every non-reference base with its BQ and end distance; (d) mate-pair check for locus overlap. STEP 3 -- Window result (tumor): of 101bp covered, only 5 columns carry any non-reference base, and all non-reference bases come from exactly the 3 alt reads: 3x G>T at 85701891, 3x C>T at 85701892 (the candidate), 2x G>T at 85701894, 2x C>T at 85701898, 1x G>T at 85701901. The surrounding reads are pristine. STEP 4 -- REF-read NM baseline: tumor ref reads in this window have NM median 0, max 1 (39 reads); the 3 alt reads have NM 2, 3 and 5. Every alt read is exceptional, and the candidate T never appears on a read that lacks the adjacent G>T@85701891/85701894, C>T@85701898 errors. STEP 5 -- Interpretation. If the candidate were a genuine somatic SNV on a ~7% haplotype, the four additional mismatches within 11bp shared by all three alt reads would have to be somatic SNVs on the same haplotype -- five SNVs in an 11bp window at VAF ~0.07, with zero of any of them in the 53x normal. Alternatively the reads are locally erroneous/misaligned: consistent with the observed all-forward strand (3/0, chance ~0.41^3 ~ 7%), two alt bases at BQ=11 (~8% per-base error rate, vs ref reads all NM<=1 at BQ median 42), one alt read at MQ44 (only sub-60 MQ in the window, and the read with the most mismatches), and a strand-restricted identical error run (a signature of a localized systematic error, not independent random errors -- identical mismatch positions across 3 independent fragments cannot arise by chance). Mates of all three alt reads map ~250bp away (starts 85702106/85702160/85702129) and do not overlap the locus, so no mate-level confirmation is possible either way. STEP 6 -- Weigh. Pro-real: allele absent from normal (0/53), alt bases mid-read (0/3 within 5bp of an end), 3 distinct fragment starts, no dups/soft-clips, MQ 60 on 2/3 reads. Pro-artifact: 0/3 reverse-strand support on both the candidate and the whole mismatch run; 2/3 alt bases at BQ=11; alt-read NM 2-5 against a ref-read NM median-0/max-1 baseline; 3/3 alt reads share the same 5-mismatch cluster in 85701891-85701901; the only sub-60 MQ read is an alt read (MQ44, NM5); the candidate is never observed in isolation. At alt=3 the absence of reverse support and the shared error run dominate: the candidate T is inseparable from a strand-restricted local error cluster. STEP 7 -- Verdict: artifact, p_real 0.15, confidence medium (small alt count limits certainty, and normal-only absence is the one genuinely pro-real number).",
+  "verdict_object": {
+    "variant_id": "VAR0210",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand f/r=3/0 (all 3 alt reads forward; ref reads 16F/23R) with no reverse support for the candidate or the adjacent mismatch run",
+      "2/3 alt bases BQ=11 (median 11) vs ref BQ median 42",
+      "3/3 alt reads share the same mismatch run: G>T@85701891 (all 3), G>T@85701894 (2), C>T@85701898 (2) -- the candidate T is never seen on a clean read",
+      "alt-read NM 2/3/5 vs ref-read NM median 0, max 1 (39 ref reads)",
+      "1/3 alt reads MQ=44, the only sub-60 MQ read in the +/-50bp window"
+    ],
+    "justification": "Tumor pileup: 39 C, 3 T (VAF 0.071); normal 0/53. The 3 alt reads are all forward-strand (f/r=3/0 vs ref 16F/23R), two carry the alt base at BQ=11 (ref median 42), and all three share an identical mismatch run within 11bp: G>T@85701891 (3/3), 85701894, 85701898 -- so the candidate T never appears without its neighboring errors. Alt-read NM is 2/3/5 against a ref-read NM baseline of median 0, max 1, and the only sub-60 MQ read in the window is an alt read (MQ44, NM5). This is a strand-restricted local error cluster, not a 7% haplotype carrying five SNVs in 11bp with zero normal support. Absence in the normal (0/53) is also explained by a strand-restricted error. Calling artifact.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 39,
+      "tumor_vaf": 0.0714,
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_ref_strand_fwd_rev": "16/23",
+      "strand_bias_fisher_p": 0.08441,
+      "tumor_alt_baseq_median": 11,
+      "tumor_alt_baseq_per_read": [11, 11, 37],
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_baseq_lt20_count": 2,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_values": [60, 60, 44],
+      "tumor_alt_mapq_lt20_count": 0,
+      "tumor_alt_end_dist_5bp": 0,
+      "tumor_alt_end_dist_30bp": 2,
+      "tumor_alt_end_dist_values": [15, 31, 25],
+      "tumor_alt_nm_values": [2, 3, 5],
+      "tumor_ref_read_nm_median": 0,
+      "tumor_ref_read_nm_max": 1,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_fragment_starts": [85701847, 85701858, 85701862],
+      "tumor_alt_shared_mismatches": "G>T@85701891 in 3/3; G>T@85701894 in 2/3; C>T@85701898 in 2/3; G>T@85701901 in 1/3",
+      "window_max_nonref_at_other_position": 3,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_read_mates_overlap_locus": 0
+    }
+  }
+}

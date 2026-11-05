@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "1) Ran the provided extractor as-is for chr3:97064756 T>A; it produced a structured tumor/normal pileup report saved to evidence.json.\n2) Read the report. TUMOR: primary depth 45, 38 ref (T) vs 7 alt (A), VAF 0.156, 0 other bases, 0 del/clip at the site. NORMAL: depth 88, 88 ref, 0 alt (VAF 0.0) - the alternate allele is entirely absent from the matched normal, the strongest single argument for somatic rather than germline/shared.\n3) Strand support: alt 5 forward / 2 reverse, ref 18/20 nearly balanced; Fisher strand-bias p = 0.414 (not significant), so no strand-bias artifact signature.\n4) Base quality of the alt base is excellent: median 42, min 37, zero alt bases below Q20 (ref median 42, min 22 - alt bases are at least as clean as ref).\n5) Mapping quality: every alt read MQ 60 (mean/median/min/max all 60), alt MQ0 = 0, zero alt MQ<20; identical to ref MQ distribution - no mis-mapping signal.\n6) Read-position structure: alt base distance from read end median 28 bp, mean 24.9, min 3; only 1 of 7 alt reads within 5 bp of an end (frac 0.143); 6 of 7 within 30 bp which simply reflects that short reads put most bases within 30 bp; spread of end distances 3-46 bp argues against end-clipping artifacts.\n7) Per-read corruption signatures: all 7 alt reads have NM = 1 (exactly one mismatch - the variant base itself), soft-clip 0 on all 7, 0 duplicates, 0 secondary/supplementary, all 7 proper pairs, and 7 distinct fragment starts out of 7 alt reads (no duplicate/PCR stack).\n8) Supplementary custom check (copy named VAR0229_context_check.py in my workdir; first copy of the shared script was not needed since the extractor met my needs - my snippet instead used bam_access open_tumor/open_normal plus MD tags to re-derive reference bases). It confirmed the extractor's counts by base identity (tumor T=38/A=7, normal T=88/A=0) after fixing an off-by-one in my first attempt, and scanned +/-10 bp: neighbor mismatches are essentially background (3 singleton mismatch positions at +4/+6/+9 out of ~880 base observations in tumor; 0 in normal), so there is no local misalignment/low-complexity error cluster around the locus.\n9) Caveat applied per instructions: with only 7 alt reads, absence of artifact signatures is not itself positive proof; however every artifact axis I can measure is clean and the normal shows 0/88 supporting reads over 88x depth, which at a 0.05 binomial upper bound alone puts the normal-carrier probability far below artifact range.\n10) Conclusion: a coherent, uniformly clean alt set on both strands, high MQ/BQ, unclustered read positions, independent fragment starts, NM=1-only corruption, and a completely clean normal - a real somatic SNV. p_real set high but short of 1.0 to reflect the modest alt count (7 reads).",
+  "verdict_object": {
+    "variant_id": "VAR0229",
+    "verdict": "real",
+    "p_real": 0.94,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/88 reads at depth 88 (VAF 0.0)",
+      "tumor alt 7/45 reads, VAF 0.156, both strands (5 fwd/2 rev, Fisher SBp=0.414)",
+      "alt base quality median Q42 / min Q37, 0 reads below Q20",
+      "all 7 alt reads MAPQ 60 (MQ0=0), NM=1, softclip=0",
+      "7 distinct fragment starts among 7 alt reads, 0 duplicates, only 1/7 within 5bp of read end"
+    ],
+    "justification": "Tumor pileup shows 7 A-supporting reads of 45x (VAF 0.156) while the matched normal has 0/88 alt reads - the allele is absent from the germline. Alt support is present on both strands (5 fwd/2 rev, strand-bias p=0.41 not significant) with excellent base quality (median Q42, min Q37) and perfect MAPQ 60 across all alt reads, none MQ0. The alt base sits well inside the reads (median 28 bp from an end; only 1/7 within 5 bp), every alt read carries NM=1 (the variant alone) with no soft-clipping, and the 7 reads come from 7 distinct fragment starts with no duplicates. A MD-tag re-derivation in +/-10 bp found only 3 background-level neighbor mismatches in tumor and none in normal, ruling out a local misalignment cluster. All artifact axes are clean: real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 45,
+      "tumor_alt_count": 7,
+      "tumor_ref_count": 38,
+      "tumor_vaf": 0.1556,
+      "tumor_other_bases": 0,
+      "normal_depth": 88,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.41402,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_median": 28.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_5bp": 0.143,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_base_counts_variant_position": "T=38, A=7",
+      "normal_base_counts_variant_position": "T=88, A=0",
+      "tumor_neighbor_mismatches_10bp_excl_variant": 3,
+      "normal_neighbor_mismatches_10bp_excl_variant": 0
+    }
+  }
+}

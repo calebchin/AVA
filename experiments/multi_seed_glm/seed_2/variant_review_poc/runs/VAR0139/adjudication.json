@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as specified plus my own custom views from runs/VAR0139/var0139_view.py (my only modification: I wrote a separate custom-view script that re-opens the two alignment files via the shared bam_access helper and reconstructs per-read mismatch profiles from the MD/CIGAR tags, plus the NM histogram of all primary reads and a +/-25bp neighborhood scan; I did not need to alter features inside the extractor itself). No truth label, caller output, VAF, database, or file outside the workspace was consulted. STEP 2 - Baseline pileup: TUMOR depth=38 primary reads, ref=37, alt(C)=1, so the raw read VAF is 1/38 = 2.63%; NORMAL depth=39, alt=0. A real clonal somatic heterozygote at this depth would sit near 50% and even a 10% subclone would show ~4 reads; 1/38 is the deep-subclonal tail or an error. STEP 3 - Examine the single alt read in full (K00139:315:HKKFGBBXX:7:2206:29501:15890, reverse strand, MQ=60, alt BQ=37, no soft-clip, proper pair). Its NM tag is 7, i.e. 7 mismatches in one 132bp read. The NM histogram of all 38 primary tumor reads is {NM=0: 33, NM=1: 4, NM=7: 1}, so this read is the sole extreme outlier in an otherwise perfectly clean pileup -- the median read has ZERO mismatches; the alt carrier has seven. STEP 4 - Map the alt read's mismatches from MD: 151033001 T>C, 151033016 C>G, 151033021 A>C, 151033023 C>T, 151033026 G>A, 151033063 T>C, 151033065 T>C. Six of the seven are spread through the read, and the candidate call at 151033065 falls 4bp from the read's 3' end (read ends 151033069), inside a terminal error cluster: two mismatches (151033063 and 151033065) share the last 7bp of the read. High-BQ base calls at a read terminus are a known context for polymerase/end-degradation errors; the MQ=60 and soft-clip=0 values do not rescue a read that is already its pileup's worst-outlier. STEP 5 - Fragment independence: alt_distinct_fragment_starts=1 and dup/sec/supp=0, so all alt support comes from ONE fragment. No strand concordance is possible (all support on the minus strand, n=1 makes the Fisher p=1.0 uninformative). STEP 6 - Neighborhood scan chr1:151033040-151033091 shows error-prone local sequence: 151033063 T>C appears in 3 reads (our alt read plus two forward NM=1 reads), 151033064 G>T at BQ=11 in one read, and several low-BQ (7-11) mismatches just downstream in NM=2-3 reads. The candidate base T is embedded in a stretch where single-read T>C and low-BQ miscalls recur, which is exactly the pattern of a locally confusable/damaged region at T positions. STEP 7 - Normal: 0/39 alt reads (NM histogram {0:33, 1:5, 3:1}, no NM=7-class outlier). Absence in the normal is weakly consistent with somatic, but the task's own caution applies: with only ONE alt read in the tumor, the absence of artifact signatures would not be positive evidence -- and here the signatures are present, not absent. STEP 8 - Integration: the only positive evidence for the call is a single base call of BQ=37 and MQ=60, from one fragment, whose read is the pileup's worst mismatch outlier (NM=7 vs 0 median), with the call lying in a terminal error cluster 4bp from the read end and within a neighborhood riddled with one-off T>C/low-BQ miscalls. Weighing everything: the artifact mechanism (degraded single-molecule terminal error) explains the observation completely, while real-somatic requires a ~1.3% VAF subclone whose sole supporting read also happens to carry six other mismatches. Verdict: artifact. p_real=0.07, confidence=high on the evidence pattern itself (the n=1 breadth is the main residual uncertainty, which the 0.07 tail acknowledges).",
+  "verdict_object": {
+    "variant_id": "VAR0139",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support is 1 of 38 primary reads (VAF 2.63%) from a single fragment start",
+      "the only alt read has NM=7 while the pileup histogram is {NM=0: 33, NM=1: 4, NM=7: 1} -- it is the sole outlier read",
+      "the alt base sits 4bp from the read 3' end, one of two mismatches (151033063 T>C, 151033065 T>C) inside the read's last 7bp",
+      "neighborhood chr1:151033040-151033091 shows recurrent one-off miscalls incl. 151033063 T>C in 3 reads and low-BQ errors of 7-11",
+      "normal: alt 0 of 39 reads"
+    ],
+    "justification": "The entire case for this call is one tumor base: 1/38 reads (2.63%), a single fragment start, reverse strand only. That read (K00139...29501:15890) is the pileup's only NM=7 read (33 of 38 reads have NM=0), and its MD profile places the candidate T>C just 4bp from the read 3' end, inside a terminal error cluster with a second T>C at 151033063. BQ=37 and MQ=60 carry little weight for a read-end polymerase/miscall error with no soft-clipping that could otherwise explain the read quality. A nearby window is noisy (151033063 T>C in 3 reads; low-BQ 7-11 mismatches at 151033069, 151033074, 151033082+). Normal shows 0/39 alt, but with alt n=1 that adds little. Artifact (degraded read, terminal error), not a real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 38,
+      "tumor_alt_count": 1,
+      "tumor_ref_count": 37,
+      "tumor_alt_vaf_reads": 0.0263,
+      "normal_primary_depth": 39,
+      "normal_alt_count": 0,
+      "normal_alt_vaf_reads": 0.0,
+      "tumor_alt_strand_fwd_rev_fwd0_rev1": "0/1",
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_dup_secondary_supp_reads": 0,
+      "tumor_alt_read_end_dist_3p_bp": 4,
+      "tumor_alt_read_end_dist_5p_bp": 128,
+      "tumor_alt_read_nm": 7,
+      "tumor_nm_histogram": "NM0=33, NM1=4, NM7=1",
+      "tumor_nm_median": 0.0,
+      "alt_read_mismatches_from_md": 7,
+      "mismatches_within_last_7bp_of_alt_read": 2,
+      "neighbor_151033063_TtoC_reads": 3,
+      "neighbor_low_bq_miscalls_bq_7_11": 4
+    }
+  }
+}

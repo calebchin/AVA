@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr2:44942471 G>A. Tumor: depth 24, ref 21, alt 3 (VAF 0.125), other 0. Normal: depth 30, alt 0. Evidence JSON saved from --out.\nStep 2: Read the per-alt-read table. All 3 alt reads are forward strand (0 reverse); Fisher strand-bias p = 0.0277. All 3 sit 1-3 bp from a read end (alt_within_5bp_of_end = 3/3, alt_frac_near_end = 1.0). Only 2 distinct fragment starts among 3 alt reads (two reads share start 44942467/44942468 in the reference span) - so at most 2 independent molecules support the alt, one of them a double.\nStep 3: Checked the reads that cover the site but call ref: none of them show any A at this position, none are soft-clipped or duplicated at the site, so the alt is not hidden in clipped sequence.\nStep 4: Custom view (my copy of the fetch logic re-run on both BAMs via bam_access, saved as scratch): fetched tumor and normal reads spanning pos-31..pos+31. No indels (CIGAR I/D) occur within 31 bp of the site in either sample, so the alt cannot be misalignment shadowed by a nearby indel. The bases flanking the site in the 3 alt reads (44942472=A, 73=G, 74=G, 75=C, 76=C, 77=A, ...) are exactly the same as in ref-calling reads and normal reads at those coordinates, so the reads are properly aligned there - they are not mis-mapped reads that coincidentally stack; rather the alt base is a 1-3 bp-from-end variant call in otherwise clean forward reads from only two fragments.\nStep 5: Weigh positives: alt BQ median 37 (min 32), BQ<20 = 0, MAPQ 60 on all alt reads, NM = 1 (the alt itself), softclip 0, no duplicates, no secondary/supplementary, alt absent in normal (0/30). These are all clean - but with only 3 reads they carry little positive weight (the prompt warns absence of artifact signatures at very low counts is not evidence of a real variant).\nStep 6: Weigh negatives: (a) all 3 alt reads on one strand with p=0.0277; (b) 3/3 at read ends; (c) 2 distinct fragment starts of which two reads are the same fragment start and orientation; (d) tumor depth only 24 with VAF 0.125. This is the classic end-of-read/one-molecule artifact pileup an IGV reviewer would dismiss.\nStep 7: Verdict artifact. Since the alt reads are individually high quality and mapping-clean, I leave a small residual for a genuine very-low-VAF event: p_real = 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0113",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "3/3 alt reads within 1-3 bp of a read end (alt_frac_near_end=1.0)",
+      "all 3 alt reads on forward strand, 0 reverse (Fisher SB p=0.0277)",
+      "only 2 distinct fragment starts among 3 alt reads; two reads share one start",
+      "tumor alt 3/24 (VAF 0.125) vs normal 0/30",
+      "no indel within 31 bp in either sample, flanking bases in alt reads match ref reads exactly"
+    ],
+    "justification": "Tumor shows only 3/24 alt reads (VAF 0.125), and all 3 share artifact geometry: forward strand only (0 reverse, Fisher p=0.0277), the alt base 1-3 bp from a read end in every read (alt_frac_near_end=1.0), and only 2 distinct fragment starts with two reads from the same start - effectively 2 molecules, one counted twice. My custom fetch found no indel within 31 bp in tumor or normal and the bases flanking the site in the alt reads match the normal's ref reads, so this is not misalignment around a nearby event; it is a one-strand, read-end artifact at fragment termini. Normal is 0/30. High BQ (median 37) and MAPQ 60 do not rescue 3 end-clustered reads.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_ref": 21,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.125,
+      "normal_depth": 30,
+      "normal_alt": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.02767,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_indels_within_31bp": 0,
+      "normal_indels_within_31bp": 0
+    }
+  }
+}

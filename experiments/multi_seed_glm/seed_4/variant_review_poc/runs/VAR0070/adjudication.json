@@ -1,0 +1,32 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr12:78194764 (C>T). Tumor: primary depth 46 on clean, high-quality reads (ref BQ median 42, min 22; ref MQ uniformly 60), ref_count=46, alt_count=0, other_base_count=0, del_or_skip=0 -> observed tumor VAF = 0.000 with literally zero reads carrying T. Normal: depth 61, 61/61 ref, VAF 0.000.\nStep 2: Because a single-feature read can mislead, I checked whether the signal might sit on a neighboring base (off-by-one call) or nearby haplotype context. I wrote a modified copy of the extractor (changes: replaced the single-site summary with a +/-6bp window pileup in both samples, counting every aligned base per reference position, skipping duplicate/secondary/supplementary/unmapped reads; no other logic changed) and ran it. Results: every window position except two singleton mismatches is 100% reference in both samples. At the candidate site itself: tumor 46x all C, normal 61x all C. Flanking bases are homogeneous too (tumor 78194763 C:47, 78194765 T:46, 78194766 A:44, 78194767 C:45). The only subclonal noise anywhere in the window is one A at 78194762 in normal (1/65) and one C at 78194769 in normal (1/62) - single-read Q-noise on unrelated alleles, not this C>T.\nStep 3: Interpretation. There is no alt-supporting read in either sample: no strand data, no base-quality or mapping-quality signal to weigh, no end-clustering, no duplicate fragment stack, no soft-clip or NM burden - nothing to adjudicate, because the T allele simply is not in the reads at all. The prompt's caution about low-alt-counts applies to sparse support; here support is exactly 0 at 46x tumor depth, where even a 2% subclone would show ~1 read. Noise-level mismatches of this kind (0/46 and 0/61) cannot produce a genuine somatic call; the candidate must be a technical/caller artifact rather than a real but low-VAF SNV. Verdict: artifact, p_real near zero.",
+  "verdict_object": {
+    "variant_id": "VAR0070",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=0/46 depth -> VAF 0.000",
+      "normal alt_count=0/61 depth -> VAF 0.000",
+      "tumor ref reads clean: BQ median 42, MQ 60 across all 46 reads",
+      "+/-6bp window: candidate site 46x all C in tumor, 61x all C in normal (custom extractor)",
+      "no off-by-one/neighbor signal: flanking bases 100% reference in both samples"
+    ],
+    "justification": "At chr12:78194764 the tumor pileup is 46 C / 0 T (VAF 0.000) and the normal 61 C / 0 T, on otherwise clean reads (ref BQ median 42, MQ all 60, no duplicates). There are no alt reads at all, so every artifact-vs-real read signature (strand bias, alt BQ/MQ, end clustering, NM/soft-clip, fragment-start diversity, normal contamination) is vacuously absent: the T allele does not exist in the data. My modified extractor scanned +/-6bp in both samples to rule out an off-by-one call; every position is essentially 100% reference, with only one singleton normal mismatch elsewhere in the window. A zero-support call at 46x cannot be a real somatic SNV. Artifact.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt": 0,
+      "tumor_vaf": 0.0,
+      "normal_depth": 61,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_strand_fwd_rev": "0/0",
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_mapq_median": 60.0,
+      "window_pileup_tumor_78194764": "C:46",
+      "window_pileup_normal_78194764": "C:61",
+      "window_singleton_mismatches": "normal 78194762 A:1/65; normal 78194769 C:1/62",
+      "off_by_one_alt_found": 0
+    }
+  }
+}

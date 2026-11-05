@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind review of chr20:18276466 G>C.\n\nSTEP 1 — Extractor run. Tumor: depth 53, ref 49, alt 4 (VAF from reads 0.0755), no other bases, no del/skip. Normal: depth 57, ref 57, alt 0 (VAF 0.0). So the allele is completely absent from the matched normal — this is not germline or shared.\n\nSTEP 2 — Quality profile of the 4 tumor alt reads. All four: BQ 42 (no alt base < 20), MAPQ 60, NM = 1 (the only mismatch in each alt read is the variant base itself — no misalignment burden), softclip = 0, no secondary/supplementary, all proper pairs. Not a mapping or miscalculation artifact.\n\nSTEP 3 — Fragment independence. alt_distinct_fragment_starts = 4/4, read starts spread from 18276394 to 18276451, one duplicate-marked read total. I then opened the BAM myself (VAR0067_context.py, my copy of the extractor's bam_access): there is actually a 5th C-carrying read, but it is flag 1145 (duplicate-marked, template_length 0, non-proper orphan, BQ 37) — correctly excluded by the primary count; even if counted it adds reverse support only weakly. Pair-position check: 3 reads are read2 (flag 163) and 1 is read1 (flag 99), so this is not a single-pair-end artifact.\n\nSTEP 4 — Strand. 4 alt forward / 0 reverse while ref reads balance 24F/25R. One-sided binomial P(4F of 4 | symmetric) = 0.0625; Fisher p = 0.113. This is a genuine red flag, but with n=4 it does not reach significance, and I could find no quality correlate of an artifact (high BQ/MQ, no soft-clip, NM=1) to corroborate it.\n\nSTEP 5 — Position within reads. Distances from the nearer read end: 3, 8, 20, 14 bp — 4/4 within 30 bp, 1/4 within 5 bp. Given read lengths of 75–115 bp, the chance all four fall within 30 bp of an end by luck is moderate (roughly 0.2–0.5), so this is a weak, secondary concern rather than a decisive one; BQ at those positions is 42.\n\nSTEP 6 — Neighbor context. My ±3 bp pileup window: every neighboring position in the tumor shows at most 1 miscall in ~30 reads and the normal window is entirely reference. The variant is isolated — not part of an error cluster.\n\nSTEP 7 — Weighing. Against artifact: MQ 60 and BQ 42 on every alt read, NM=1, zero soft-clips, 4 distinct fragments on different tiles, mixed read1/read2 origin, zero normal support at depth 57, clean neighboring context, and 7.5% VAF in the tumor only — a coherent low-purity/subclonal somatic profile. For artifact: all 4 alt reads forward-strand (p≈0.11) and end-localized (all within 20 bp of a read end), with only 4 reads of support; per the brief, absence of artifact signatures at this count is not itself positive proof. Balancing a clean-quality, multi-fragment, normal-negative profile against a non-significant-but-present strand skew, I judge the variant more likely a real somatic SNV, with real uncertainty.\n\nVERDICT: real, p_real 0.6, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0067",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=4/53 reads, vaf=0.0755; normal alt=0/57 (VAF=0)",
+      "all 4 alt reads BQ=42 and MAPQ=60, NM=1, softclip=0",
+      "alt from 4/4 distinct fragment starts (3 read2 + 1 read1, different tiles)",
+      "strand 4F/0R vs ref 24F/25R; Fisher p=0.113, one-sided binom 0.0625",
+      "alt read end-distances 3/8/20/14 bp (4/4 within 30 bp of read end)"
+    ],
+    "justification": "Four independent tumor fragments (distinct starts, no duplicate stack, mixed read1/read2) each carry G>C with BQ 42, MAPQ 60, NM=1 (the variant is the sole mismatch) and zero soft-clips, so misalignment and mapping artifact are unlikely; the allele is absent in the matched normal (0/57, VAF 0) and the +/-3bp pileup I ran shows no neighboring error cluster, fitting a low-VAF (7.5%) somatic profile. Concerns: all 4 alt reads are forward-strand (Fisher p=0.113, non-significant at n=4) and all sit within 20 bp of a read end (one 3 bp). A 5th C-read is duplicate-marked (flag 1145) and excluded. Clean quality profile outweighs a non-significant strand skew, but with only 4 reads the call stays low-confidence.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_ref": 49,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0755,
+      "normal_depth": 57,
+      "normal_ref": 57,
+      "normal_alt": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.11312,
+      "binom_p_4fwd_symmetric": 0.0625,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp": 0,
+      "alt_end_distances_bp": [3, 8, 20, 14],
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "neighbor_miscalls_tumor_max": 1,
+      "neighbor_miscalls_normal_max": 0
+    }
+  }
+}

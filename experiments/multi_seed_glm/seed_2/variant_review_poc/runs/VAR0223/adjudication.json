@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor exactly as specified; report saved to evidence.json. Tumor depth 115, 12 reads supporting ALT T at chr6:119669708 (VAF 10.4%); normal depth 72 with 0 alt reads (VAF 0.0).\nStep 2: Checked classic artifact signatures. Strand balance is 6 forward / 6 reverse with Fisher p=0.767 -- no strand bias as expected for oxidative/FFPE damage. Alt base qualities are clean: median BQ 42 (min 22, mean 38.25), zero alt bases with BQ<20. Every alt read maps at MQ 60, none below 20, no MQ0. Zero soft-clipping, zero duplicates, zero secondary/supplementary alignments among alt reads. Alt bases are not end-clustered: median distance from read end 36bp; 0/12 within 5bp of an end; only 5/12 within 30bp, and those are scattered across distinct reads.\nStep 3: Fragment independence. 10 distinct fragment start positions among 12 alt reads (frac 0.833); the 2 shared starts are one forward+one reverse read each, consistent with a read pair whose two ends both carry the allele, not a PCR/stack artifact.\nStep 4: I copied the shared extractor to VAR0223_extractor.py and modified it to walk every mismatch per read using MD tags via get_aligned_pairs(with_seq=True), to ask what the second mismatch on the 5 NM=2 alt reads is, and whether the neighborhood shows a local misalignment signature. Result: the NM=2 alt reads all share the same secondary mismatch, chr6:119669630 A>C (78bp upstream), which is ALSO carried by 26 of 103 tumor REF reads and 10 of 72 normal reads -- i.e. a nearby independently real germline SNP in sequence context, not a site-specific misalignment artifact. Only one alt read has a private extra mismatch (119669700 t>G) at BQ 11, a routine random base error. Ref reads behave the same (NM histogram 0:67 / 1:32 / 2-3:3), and the normal shows the same 119669630 A>C background. The site ref base is confirmed C from the MD tag on every alt read, so this is a clean single-base substitution with no indel/mapping ambiguity.\nStep 5: Normal comparison. The normal has 72 high-quality reads (median BQ 42, all MQ 60, same A>C context) and 0/72 carry the T allele. If this were germline the normal would show ~36 alt reads; the probability of observing 0 under any shared-allele model is negligible, so the allele is essentially tumor-restricted. With VAF 10.4% on both strands, high base/mapping qualities, many independent fragments, no misalignment burden, and complete absence in the matched normal, the read-level picture is that of a genuine somatic C>T SNV. Residual uncertainty at 12 alt reads is modest (a low-VAF artifact not captured by these signatures is always conceivable), so I do not set p_real above ~0.95.\nDecision: REAL somatic variant, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0223",
+    "verdict": "real",
+    "p_real": 0.94,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/72 reads (VAF 0.0) vs tumor alt 12/115 (VAF 10.4%)",
+      "alt strand balance 6F/6R, Fisher p=0.767",
+      "median alt BQ 42 (0 reads BQ<20) and all alt MQ 60 (0 MQ<20)",
+      "10 distinct fragment starts among 12 alt reads; 0 duplicates/secondary/supplementary, 0 soft-clipped",
+      "5 NM=2 alt reads share a 2nd mismatch at 119669630 A>C also seen in 26 tumor-ref and 10 normal reads (nearby germline SNP, not misalignment)"
+    ],
+    "justification": "Tumor shows 12/115 reads (VAF 10.4%) with C>T on balanced strands (6/6, Fisher p=0.767), median alt BQ 42 and uniform MQ 60, no soft-clips, no duplicates, and alt bases spread across read bodies with 0 within 5bp of an end. 12 alt reads draw from 10 distinct fragments. The 5 NM=2 alt reads all carry the same second mismatch, 119669630 A>C, also present in 26 tumor-ref and 10 normal reads, i.e. a nearby germline SNP rather than sample-specific misalignment; site ref base is confirmed C by MD tags. The matched normal (72x, MQ 60) shows 0/72 alt reads, excluding germline/shared origin. This is a genuine somatic C>T SNV.",
+    "key_features": {
+      "tumor_depth": 115,
+      "tumor_alt_count": 12,
+      "tumor_vaf": 0.1043,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.76682,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_frac_within_5bp_of_end": 0.0,
+      "alt_median_end_dist_bp": 36.0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_frac_distinct_starts": 0.833,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_reads_nm_ge2": 5,
+      "shared_second_mismatch_pos": 119669630,
+      "shared_second_mismatch_ref_alt": "A>C",
+      "shared_second_mismatch_in_tumor_ref_reads": 26,
+      "shared_second_mismatch_in_normal_reads": 10,
+      "tumor_ref_NM0_reads": 67,
+      "tumor_ref_NM1_reads": 32
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged (scripts/extract_pileup_features.py) to produce the base evidence.json (tumor depth 66, alt 4, VAF 0.0606; normal depth 74, alt 0). STEP 2 - Copied it to my private dir as VAR0162_extractor.py (unmodified copy) and additionally wrote custom_view.py / merge_custom.py, which use the bam_access helper to derive features the stock extractor lacks: per-alt-read +-12bp sequence context with base-quality profile, read-mean BQ, mate coverage of the locus, ref-read BQ<20 tally, and inter-read local-context concordance. Those derived features were merged into evidence.json under custom_features. STEP 3 - Tumor pileup: 66 primary reads, 62 ref C, 4 alt T, 0 other, 0 del/skip. VAF = 4/66 = 0.0606 (very low). STEP 4 - Strand: all 4 alt reads forward strand (4F/0R) while ref splits 23F/39R (ref forward fraction 0.37); Fisher strand-bias p = 0.024, so forward-only alt support is unlikely by chance. This is the classic single-strand (FFPE/cytosine-deamination-like) C>T error signature. STEP 5 - Base quality: every one of the 4 alt bases has BQ = 11 (mean=median=min=max=11), all 4 are in the BQ<20 bucket, against ref BQ median 42 (only 1/62 ref reads BQ<20). The alt reads themselves are not globally poor (their read-mean BQ is ~36), so the low quality is local to this base/region - a low-quality cycle patch, not a bad read. Q11 means the caller itself assigns ~8% per-base error; 4/4 agreeing on Q11 bases is weak molecular evidence. STEP 6 - Position in read: all 4 alt bases fall within 30bp of a read end (end_dist 14, 26, 30, 14; 0 within 5bp of the very end). Combined with BQ 11 this looks like end-of-read / low-cycle error clustering rather than clean internal variant support. STEP 7 - Alignment burden: alt MAPQ all 60 (clean), no MQ0, softclip 0 on all 4 alt reads - so not a mapping/soft-clip artifact. But NM on alt reads is median 3, max 4 (elevated vs a clean read). STEP 8 - Fragment provenance: 4 distinct fragment starts among 4 alt reads (starts 83388833/83388840/83388843/83388864), no duplicates, no secondary/supplementary, all proper pairs - so not a duplicate-stack or optical artifact. However the mates of all 4 alt reads do NOT cover the locus (mate base None 4/4), so there is no second independent molecule view confirming the T. STEP 9 - Local sequence context (custom feature): the locus sits in a T-rich/poly-T homopolymer region (context TTTTTAAATTTCTATTTGATAATCA-like). The 4 alt reads disagree with each other inside the +-12bp context window: 3 distinct context strings among 4 reads (alt_ctx_mismatches_vs_consensus = 0/1/2/0, e.g. one read reads TTTTTATATTT where others read TTTTTAAATTT). Mutually inconsistent base calls in the same window across the very reads supporting the allele is a direct read-level signature of an error-prone homopolymer region. STEP 10 - Normal: 74 primary reads, 0 alt (0/74), no other-base or indel signal - the germline/shared hypothesis is excluded, but that equally fits a tumor-specific sequencing artifact. STEP 11 - Integration: the artifact column has strong hits (uniform BQ 11 vs 42 ref; 4/4 alt-forward strand-bias p=0.024; 4/4 alt bases within 30bp of read ends with an elevated NM patch and mutually inconsistent local contexts in a poly-T region; no mate corroboration), and the alt count is only 4 so no positive case can be built independent of those hits. The clean column (MAPQ 60, 4 distinct fragments, no dup/secondary/supplementary/soft-clip, normal 0/74) rules out the cruder artifact modes but does not rescue the base-quality/strand/local-quality evidence. An IGV reviewer would see a small pale-reading (Q11) alt stack, all on one strand with reads trailing toward read ends, in a T-homopolymer, and reject it. VERDICT: ARTIFACT. Given the small number of clean features, I set p_real 0.15 with medium confidence rather than high.",
+  "verdict_object": {
+    "variant_id": "VAR0162",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt bases BQ=11 (alt_baseq_lt20=4, altBQ mean/median/min/max all 11) vs ref BQ median 42; only 1/62 ref reads BQ<20",
+      "strand bias 4F/0R with ref 23F/39R, fisher p=0.024 (single-strand C>T pattern)",
+      "all 4 alt bases within 30bp of read end (end_dist 14/26/30/14, alt_frac_near_end_30=1.0)",
+      "4 alt reads give 3 different ±12bp context strings in poly-T region (alt_ctx_mismatches_vs_consensus=0/1/2/0), NM median 3",
+      "mates of all 4 alt reads do not cover the locus (0/4 corroboration); normal alt 0/74"
+    ],
+    "justification": "Tumor shows 4/66 (VAF 0.0606) alt T reads, all forward strand (ref 23F/39R, fisher p=0.024) and all with base quality 11 while ref is median 42 (1/62 ref reads BQ<20). The alt reads are not globally bad (read-mean BQ ~36), so the low quality is local: all 4 alt bases sit within 30bp of a read end (14/26/30/14) within a poly-T homopolymer where the 4 alt reads even disagree with each other across the ±12bp window (3 distinct contexts; NM median 3). Mates of none of the 4 alt reads cover the locus, so there is no independent molecule confirmation. MAPQ 60, 4 distinct fragments, no dups/secondary/soft-clips, and normal 0/74 rule out mapping, duplicate and germline causes, but the Q11, strand-biased, end-clustered alt support in a locally noisy homopolymer is the classic low-quality single-strand sequencing artifact. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0606,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 39,
+      "strand_bias_fisher_p": 0.02435,
+      "alt_baseq_mean": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42.0,
+      "ref_bq_lt20_frac_custom": 0.0161,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_values": [14, 26, 30, 14],
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_read_mean_bq_custom": [36.6, 36.9, 36.7, 35.9],
+      "alt_mate_covers_locus_custom": false,
+      "alt_local_ctx_unique_count_custom": 3,
+      "alt_ctx_mismatches_vs_consensus_custom": [0, 1, 2, 0],
+      "normal_depth": 74,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

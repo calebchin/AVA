@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ground truth is the read pileup only. Extractor run on tumor + normal at chr11:132583025 G>A. Tumor: depth 37, ref 34, alt 3, other bases 0, VAF 0.0811. Normal: depth 32, ref 32, alt 0, VAF 0.0.\nSTEP 2 -- Quality of the alt evidence. Three alt reads all carry BQ 37-42 (median 42), indistinguishable from ref BQ (median 42). All three have MAPQ 60, no MQ0/low-MQ reads anywhere at the site. NM is exactly 1 on every alt read -- the alt base itself is the only mismatch in those reads, so no local misalignment cloud. Soft-clip burden 0. No duplicates, no secondary/supplementary reads.\nSTEP 3 -- Position within reads. End distance is 38, 27 and 29 bp; none within 5 bp of a read end, so not an end-clustering error. Two of the three fall within 30 bp of a read end (frac 0.667), a mild caveat but well inside reliable mappability and with BQ>=37.\nSTEP 4 -- Fragment independence. All three alt reads come from distinct fragment start positions (132582979, 132582992, 132582995), so the support is not a duplicate stack or a single-fragment PCR echo. Proper pairs, 3/3.\nSTEP 5 -- Strand concern. All 3 alt reads are on the reverse strand. This is mitigated because the whole locus is reverse-skewed in both samples: tumor ref reads are 10 fwd / 24 rev, normal ref reads 17 fwd / 15 rev. With only ~10 forward reads in the tumor, seeing 0/10 alt on forward vs 3/27 reverse is unremarkable: Fisher strand-bias p = 0.548 (not significant). So the all-reverse pattern is a property of the pileup, not a signature unique to the alt allele.\nSTEP 6 -- Normal sample. 0 alt reads in 32 normal reads. A germline heterozygote would show ~16/32 alt (p < 1e-8); the normal is also fwd/rev balanced (17/15), so absence is not a strand artifact. That excludes germline/shared signal and leaves only a somatic origin or a tumor-only technical error.\nSTEP 7 -- Technical-error plausibility. Three independent fragments (different starts) on one strand all showing the same base with BQ 37-42 implies a per-base error rate the BQ would price at <= ~1e-4 per read; three such coincidences at one position from distinct fragments, with zero other non-ref bases in 37 reads, is unlikely as random error. Caveat: the template warns that at alt n=3, absence of artifact signatures is weak positive evidence, and strand specificity (all reverse) plus the 2/3-in-30bp-of-end pattern is compatible with a low-level strand-specific event (e.g. oxidative damage or a strand-context error).\nSTEP 8 -- Integration. Positive: high BQ, MAPQ 60, internal position, zero soft-clips, NM=1, 3/3 distinct fragments, 0/32 in normal, non-significant strand p=0.548. Negative: only 3 alt reads (~8% VAF), all one strand, 2/3 within 30 bp of read end. I judge the evidence leans real: the normal exclusion and fragment independence carry the most weight, and every traditional artifact signature is absent. But at n=3 a false-negative-aware reviewer stays below high confidence.\nVERDICT: real somatic SNV, p_real = 0.62, confidence = medium.",
+  "verdict_object": {
+    "variant_id": "VAR0002",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/32 reads (VAF 0.0) -- germline heterozygote would give ~16/32, excluded",
+      "3/3 alt reads from distinct fragment starts (132582979/92/95), 0 duplicates, 0 sec/supp",
+      "alt BQ median 42 (min 37) and MAPQ 60 on all 3 alt reads; 0 soft-clips; NM = 1.0 (variant is the only mismatch)",
+      "alt never within 5 bp of read end (end dist 27-38 bp)",
+      "strand bias not significant: Fisher p = 0.548; pileup itself reverse-skewed (10 fwd / 24 rev ref reads)"
+    ],
+    "justification": "Tumor shows 3/37 (8.1%) G>A. The three alt reads are high quality on every axis a caller uses: BQ 37-42, MAPQ 60 all, no soft-clips, NM=1 (the alt is the only mismatch), none within 5 bp of a read end, and all from distinct fragment starts -- not a duplicate stack. All are reverse-strand, but the locus itself is reverse-skewed (24/34 ref reads reverse), so the Fisher strand-bias p is 0.548, non-significant. Crucially the matched normal has 0/32 alt, which excludes a germline/shared heterozygote (~16 expected) with a balanced 17/15 strand split. I see zero classic artifact signatures; the residual risk is a strand-specific low-level error at n=3, so I stay at medium confidence.",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_ref": 34,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0811,
+      "tumor_other_bases": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_total": 0,
+      "alt_end_dist_min_bp": 27,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "ref_strand_fwd": 10,
+      "ref_strand_rev": 24,
+      "strand_bias_fisher_p": 0.54826,
+      "normal_depth": 32,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_fwd": 17,
+      "normal_ref_rev": 15
+    }
+  }
+}

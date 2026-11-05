@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr4:66856003 C>A (VAR0023), tumor vs matched normal, using the stock extractor output only (no modifications to the script; no custom bam_access views were needed).\n\nSTEP 1 - Tumor scale. Tumor primary depth 79, ref 76, alt 3, read-VAF 0.038, no other bases, no indel/skip evidence at the site. 3 alt reads is the bottom of the credible range; per the template, the absence of visible artifact signatures at this count is not positive evidence, so the burden is on the alt reads to look uniformly clean. They do not.\n\nSTEP 2 - Strand. All 3 tumor alt reads are on the reverse strand (fwd=0, rev=3) while the 76 ref reads split 42/34. Fisher strand-bias p = 0.098 - not formally significant at n=3, but a perfectly one-sided split with zero forward-strand support is exactly the pattern of a strand-artifact (damage/ polymerase or context-specific error) and it is the leading red flag here.\n\nSTEP 3 - Fragments and duplicates. The 3 alt reads come from only 2 distinct fragment start positions (66855944 x1, 66855967 x2), and one of the 66855967 reads is flagged as a duplicate. Collapsing duplicates leaves effectively 2 independent fragments supporting the allele; the 66855967 pair shares one start. So true molecular support is ~2 molecules, and they are not an unbiased sample.\n\nSTEP 4 - Alignment quality of alt reads. Alt MAPQ 40/53/60 vs ref median 60 (median 53), i.e. the alt reads map measurably worse than the local ref reads. Alt NM 4-5 (median 5) against the normal alt reads' NM spread of 1-5 and ref-read baseline - mildly elevated mismatch burden, consistent with these reads sitting in a noisier/less uniquely mappable context, the standard seed for context-specific misalignment errors.\n\nSTEP 5 - Position in read. No alt read is within 5bp of a read end (end distances 13/18/28), but all 3 fall within 30bp of an end (frac near end 30 = 1.0). Weak-to-moderate end-clustering flag only; I do not weigh this heavily on its own.\n\nSTEP 6 - Base quality. Alt BQ 32-42, none below 20 - this is the one genuinely clean feature. It argues the observed mismatches are not random low-quality noise, but BQ does not rescue strand one-sidedness and the near-duplicate fragment support.\n\nSTEP 7 - Normal. Normal depth 75, ref 73, alt 2 (VAF 0.0267), essentially the same read-VAF as the tumor (0.038). The 2 normal alt reads come from the same fragment start (66855951) - likely one pair - one with BQ 11 (below 20) and end distance 6, one clean (BQ 32, MQ 60). A truly somatic variant should be absent from the normal; here the allele appears at a comparable fraction in both samples. With counts this small both samples could be sampling the same low-level technical error at a position prone to it, which is the typical signature of a recurrent/position-specific sequencing error rather than mosaicism.\n\nSTEP 8 - Integration. For a real low-VAF somatic SNV you would want the few tumor alt reads to be on both strands, from independent fragments, well mapped, and absent in the normal. Here: 0/3 forward strand, 2 fragments with 1 duplicate, MAPQ 5-20 points below the ref median, NM 4-5 on all three, all reads within 30bp of an end, and the same allele present in the matched normal at a similar fraction. Only base quality is clean. The preponderance points to a technical (sequencing/mapping/ strand-specific) artifact, not a real somatic SNV. Verdict: artifact.\n\nSTEP 9 - Uncertainty. With only 3 tumor alt reads the discrimination power is intrinsically limited and a genuine ~4% VAF clonal-ish subpopulation plus one forward-strand read missing by chance cannot be fully excluded; the non-significant strand-bias p (0.098) reflects exactly that smallness. Confidence is therefore only moderate and p_real is left well below 0.5 but not near zero.",
+  "verdict_object": {
+    "variant_id": "VAR0023",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 3/79 (VAF 0.038), all 3 on reverse strand (fwd=0), fisher strand-bias p=0.098",
+      "only 2 distinct fragment starts among 3 alt reads, with 1 duplicate flag; 2 of 3 share start 66855967",
+      "alt reads mapped worse than ref reads: alt MAPQ median 53, min 40 vs ref median 60 (ref min 48)",
+      "elevated mismatch burden on all 3 alt reads: NM 4-5 (median 5) vs ref baseline",
+      "same allele present in matched normal: 2/75 reads (VAF 0.0267) from a single fragment start, one read BQ=11"
+    ],
+    "justification": "Tumor shows 3 alt reads of 79 (VAF 0.038), every one on the reverse strand (0/3, fisher p=0.098) against ref reads split 42/34. The 3 reads collapse to only 2 fragment starts with 1 flagged duplicate (~2 independent molecules), and they map worse than neighboring ref reads (MAPQ 40-53, median 53, vs ref median 60) with NM 4-5 on all three, all within 30bp of a read end. Only base quality is solid (32-42). The matched normal carries the same A at a comparable fraction (2/75, 0.0267), including a weak read (BQ 11, 6bp from end) from the same fragment start. Low alt count, one-sided strand, duplicate-reduced fragments, worse mapping, and normal presence together indicate a strand/context-specific technical artifact rather than a real somatic SNV; with n=3 certainty is limited, hence medium confidence and p_real 0.18.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.038,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_ref_strand_fwd_rev": "42/34",
+      "tumor_strand_bias_fisher_p": 0.09826,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 53.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 75,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0267,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_distinct_fragment_starts": 1,
+      "normal_alt_strand_fwd_rev": "1/1"
+    }
+  }
+}

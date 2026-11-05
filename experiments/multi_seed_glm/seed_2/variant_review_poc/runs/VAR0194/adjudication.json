@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor exactly as specified; it wrote evidence.json. Headline: TUMOR primary depth 37 with ref=36 / alt=1 (VAF 0.027); NORMAL primary depth 49 with ref=49 / alt=0 (VAF 0.0). No other non-ref bases in the tumor pileup, no indels/deletions at the site.\n2. Copied and extended the extractor logic in my own workdir custom script (custom_check2.py) rather than touching the shared script. It re-walks the primary filtered reads in both BAMs via the venv bam_access helpers (excluding secondary, supplementary, duplicate and QC-fail records), parses CIGARs by hand to locate the site, and pulls alignment tags. Changes vs the shared extractor: (a) I added manual CIGAR-position mapping to confirm which read and which query offset carries the T; (b) I added NM and MD tag extraction and mate-fragment inspection for the alt read; (c) I ran a nofilter pileup as a sanity probe, which surfaced that this locus sits in a region with heavy secondary/supplementary reads (3473 unfiltered records vs 37 primary) — so I deliberately judged only primary-filtered evidence.\n3. Sanity check: the extended script's primary-only counts (tumor ref=36 alt=1 other=0; normal ref=49 alt=0) exactly reproduce the shared extractor, so the single alt read is real and unique; the tumor base counts are {G:36, T:1} with no other alleles.\n4. The one supporting read: qname K00139:315:HKKFGBBXX:1:2227:6237:27915, flag 163 (proper pair, reverse mate), cigar 53M — a short 53 bp alignment. NM tag = 5, i.e. 5 mismatches across 53 aligned positions (~94 mismatches per kb, ~13x the read error rate implied by its mean base qualities). Its MD string 8G1G5A0G2G32 shows scattered independent mismatches, so this is a noisy/misaligned read overall, not a clean read with one variant plus a couple of incidental errors.\n5. Position within read: the variant sits at query offset 10 of the 53 bp alignment, i.e. 10 bp from the left aligned end (42 bp from the right), within the extractor's 30 bp end-near window (alt_frac_near_end_30 = 1.0). The site is only 11 bp from the read start; sequencing errors concentrate near read starts/ends. On a 53 bp effective alignment, one-base-end proximity is meaningful, not incidental.\n6. Quality profile: alt base quality 27 (vs the ref reads' median 42, min 27) and alt mapping quality 40 (vs ref median 57.5). Not disastrous, but both are the floor of the pileup's distributions rather than typical.\n7. Independence: all alt evidence comes from 1 distinct fragment start (152157922) on the forward strand only (strands f/r = 1/0, while ref reads split 19/17); the mate of this fragment (start 152158235) does not span the site, so no reciprocal confirmation exists. A duplicate stack is excluded (dup=0, sec/supp=0), but a single fragment cannot support a genotype claim of any kind.\n8. Normal: 0/49 alt with balanced strands (25/24) and healthy ref qualities — no germline signal, but with only one tumor read this absence just rules out germline, it cannot elevate a 1-read call.\n9. Weighing: no positive artifact signatures are absent — three independent artifact signatures ARE present on the sole read (complete strand bias, alt base within 30 bp of the read end, and a very high NM=5 in a short 53M alignment). Additionally, the specific change is G>T at low VAF, the allelic pattern most characteristic of oxidative cytosine/guanine damage (8-oxoG misincorporation) plus ordinary single-read sequencing error; both mechanisms produce exactly one stray read while the remaining 36 reads and the whole normal pileup show clean G.\n10. Counter-argument for real: a very low-VAF (2.7%) subclonal SNV would look like this in raw reads, and BQ27/MQ40 are not disqualifying per se. But at depth 37 a genuine clonal-outlier variant would typically still show ~1 read only ~2-3% of the time — the observation is fully compatible with a chance error, and the read's own noise (NM=5 in 53 bp) plus its edge position makes a random G>T error the simplest explanation. Per the task guidance, at a single alt read, absence of signatures alone could never rescue this; here the signatures point the other way.\n11. Verdict: artifact. p_real set low (0.07) to reflect the small residual chance that a rare subclonal event hides among exactly one read; confidence medium because a single-fragment call can be resolved neither more firmly in favor of artifact nor of real by any further read-level data available.",
+  "verdict_object": {
+    "variant_id": "VAR0194",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is a single read out of 37 (VAF 0.027), from 1 distinct fragment start",
+      "sole alt read has NM=5 across a 53M alignment (~94 mismatches/kb), MD=8G1G5A0G2G32",
+      "alt base sits 10 bp from the left end of the 53 bp read (within 30 bp window, frac 1.0)",
+      "strand bias is complete: alt 1 fwd / 0 rev vs ref 19/17",
+      "normal shows 0/49 alt (VAF 0.0)"
+    ],
+    "justification": "IGV view: 37x tumor depth with 36 clean G reads and exactly 1 T read, no other alleles. That lone read is poor: 53M alignment with 5 mismatches (NM=5, MD=8G1G5A0G2G32), base quality 27 versus the pileup's median 42, MAPQ 40 versus median 57.5, variant only 10 bp from the read start, and support from one forward-strand fragment (alt f/r 1/0 vs ref 19/17). Its mate does not span the site. Normal is 0/49 with balanced strands. A single error-laden read, end-adjacent, one-strand, one-fragment matches oxidative-damage/single-read error, not a defensible call; a real subclonal SNV is possible but unevidenced.",
+    "key_features": {
+      "tumor_primary_depth": 37,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.027,
+      "tumor_other_alleles": 0,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_read_base_quality": 27,
+      "ref_base_quality_median": 42.0,
+      "alt_read_mapping_quality": 40,
+      "ref_mapping_quality_median": 57.5,
+      "alt_strand_fwd_rev": "1/0",
+      "ref_strand_fwd_rev": "19/17",
+      "alt_read_cigar": "53M",
+      "alt_read_aligned_len_bp": 53,
+      "alt_read_nm": 5,
+      "alt_read_mismatch_per_kb": 94.3,
+      "alt_read_dist_from_read_end_bp": 10,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_read_softclip": 0,
+      "mate_covers_site": 0
+    }
+  }
+}

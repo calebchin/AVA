@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0138 chr14:22253328 C>A using only the pileup extractor output and two custom read-level views I computed in my workdir (custom_view.py: per-read NM/geometry plus a reference-read NM baseline; custom_view2.py: +-40bp window consensus-mismatch localization). Step 1: depth/counts. Tumor depth 99, REF 89, ALT 10, VAF 0.101, other bases 0. Normal depth 56, ALT 0 (VAF 0.0). A germline or shared variant at ~10-50% VAF is excluded by 0/56 in the normal; a heterozygous germline variant would leave ~28 normal reads carrying A, so absence is strongly informative given normal depth 56. Step 2: strand. Alt split 5 forward / 5 reverse, Fisher strand-bias p=0.739 - no strand bias; ref split 37/52 is also balanced. Step 3: base quality. Alt BQ median 37 (mean 32.9, min 11, max 42); only 1/10 alt reads below BQ 20, and that single low-BQ read is not decisive on its own. Ref BQ median 42. Step 4: mapping quality. Alt MAPQ median 60 (min 40), MAPQ0 count 0, MAPQ<20 count 0, identical to the ref-read MAPQ distribution; no misalignment-prone multimap signatures. Step 5: read position/end effects. 0/10 alt reads within 5bp of a read end; median distance from nearest read end 34bp (range 10-72). Five of ten fall within 30bp of an end - a mild skew, but not end-clustering (<5bp), so not the classic end-error pattern. Step 6: per-read divergence. Reference-supporting reads are almost perfectly reference-like: NM median 0, mean 0.10, max 3, only 1.1% with NM>=2. Alt reads have NM median 2 (NM=2 in 9/11 directly observed alt reads; the candidate C>A itself accounts for exactly 1 of those mismatches). So alt reads collectively carry ~1 extra mismatch each - I had to localize those extra mismatches before judging. Step 7 (custom window view, the decisive step): over chr14:22253288-22253368 (194 reads), the ONLY non-consensus call cluster near the locus is 9 reads calling G at the immediately adjacent base chr14:22253329, and those same 9 alt-C>A reads are the ones carrying it (1 alt read carries an additional scattered -8bp C mismatch, 1 has NM 0 and none). Two specific, adjacent, reference-contradicting bases recurring together across 9 independent reads with 10 distinct fragment starts, on both strands, is a coherent alternate haplotype (a linked MNV/adjacent-SNV pair, here C>A at 22253328 plus G at 22253329), not random base errors (random errors would be position-scattered and would not co-localize on the same reads) and not a paralog/duplicate misalignment stack (no duplicates, no soft-clips, MQ 60, distinct starts, both strands represented). Step 8: no soft-clipping on any alt read, 0 duplicates, 0 secondary/supplementary among alt reads, 9/10 proper pairs. Step 9: integration. Favoring real-somatic: absent in normal 0/56, balanced strands p=0.739, high alt BQ/MQ, 10 distinct fragment starts, and a consistent linked haplotype. Weighing against: only 10 alt reads, 5/10 within 30bp of a read end, 2 reads at MQ 40, 1 alt BQ 11 and 1 BQ 22, and residual possibility that the two-base signature instead reflects a locally misaligned homologous sequence. On balance the co-localized adjacent mismatch on both strands plus the complete normal absence tips this firmly to a real somatic (linked) variant. I also note the extractor's alt table lists 10 alt reads while a direct fetch found 11 (one read, start 22253310, NM 0, not in the extractor table); at most this moves VAF 0.101 to ~0.108 and does not change the judgement.",
+  "verdict_object": {
+    "variant_id": "VAR0138",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 10/99 (VAF 0.101) vs normal alt 0/56 (VAF 0.0)",
+      "alt strand split 5/5 fwd/rev, Fisher strand-bias p=0.739 (no strand bias)",
+      "alt MAPQ median 60, MQ0=0, soft-clip reads 0, duplicates 0; 10/10 distinct fragment starts",
+      "ref-read NM median 0 vs alt-read NM median 2, and 9 alt reads all share ONE linked G mismatch at adjacent chr14:22253329",
+      "0/10 alt reads within 5bp of read end; alt BQ median 37 with only 1/10 below BQ20"
+    ],
+    "justification": "IGV-style read: 10 alt of 99 tumor reads (VAF 0.101) sit on 10 distinct fragment starts, both strands 5/5 (p=0.739), at MQ 60 with zero MQ0, zero soft-clips and zero duplicates, median alt BQ 37 - and are entirely absent from the normal (0/56), ruling out germline sharing. The apparent alt-read NM median 2 (vs ref NM median 0) resolves cleanly: 9 of the 11 alt reads carry the identical linked G at the adjacent base chr14:22253329, i.e. a coherent alternate haplotype from a real linked/adjacent variant rather than position-scattered random errors or a duplicate/paralog stack. Only mild cautions: 5/10 alt reads within 30bp of an end (none within 5bp) and one BQ-11 read.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.101,
+      "tumor_other_base_count": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.73929,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_readend_dist_median": 34.0,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_frac_ge2": 0.011,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "linked_adjacent_mismatch_reads": 9,
+      "linked_adjacent_mismatch_position": 22253329
+    }
+  }
+}

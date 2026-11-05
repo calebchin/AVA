@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Candidate: chr8:138275486 A>T, judged purely from read-level pileup evidence in tumor and matched normal.\n\nSTEP 1 - Ran the shared extractor as instructed; saved the structured report to evidence.json. Tumor: depth 110, 90 A-ref, 20 T-alt, 0 other bases, read-VAF 0.1818. Normal: depth 41, 41 A, 0 T (VAF 0.0).\n\nSTEP 2 - Built a modified extractor copy (VAR0234_extractor.py in my run folder). Changes vs the shared script: (a) full base histogram at the locus for both samples; (b) raw 5'/3'-end distance distribution for every alt read (qpos and qlen captured per read, not just min end distance); (c) MD-tag parsing of each alt read to count mismatches besides the candidate locus and the bp-distance of the nearest extra mismatch; (d) a +/-10bp neighborhood mini-pileup (per-position base counts) in tumor and normal to detect a local cluster of mismatches/soft-clip-induced misalignment. Output saved to evidence_extra.json.\n\nSTEP 3 - Evidence for a real somatic variant:\n- Normal is clean: 0/41 alt bases, and even at min_base_quality=0 with no filters the normal histogram is 42 A / 0 C / 0 G / 0 T. With 18% tumor VAF a germline het would have shown ~50% T in tumor and supporting reads in normal; a low-level shared signal is entirely absent.\n- Support is broad and independent: 19/20 alt reads have distinct fragment start positions, 0 duplicates, 0 secondary/supplementary, 0 qcfail; 20/20 proper pairs. This is 20 molecules of support, not a duplicate or PCR-family stack.\n- Base and mapping quality are excellent: alt BQ median 42, min 32, 0 reads below 20; alt MAPQ median 60 (18/20 at 60, one 51, one 40), 0 reads at MQ 0 or below 20. Ref reads are equally clean, so the alt class is not a low-quality subset.\n- No misalignment signature: alt softclip 0/20; NM median 1.0 (19/20 alt reads carry exactly ONE mismatch = the candidate itself; a single read has NM 3 with the nearest extra mismatch 23bp away); neighborhood pileup +/-10bp shows a single clean base call at every other position (only 1 stray C at tumor 138275483 and 1 stray C at normal 138275484 and 1 A at tumor 138275480 - background error rate, no local mismatch cluster).\n- Position within reads: distance to the 5' end spans 8-111bp and to the 3' end 3-111bp; only 1/20 alt reads lies within 5bp of a read end (d3=3), so no end-clustering. 10/20 within the 30bp SOP window is consistent with an ordinary distribution of read positions, not a soft-clip/end artifact.\n\nSTEP 4 - The one cautionary feature: alt strand split 3 forward / 17 reverse looks imbalanced, but the reference pileup is also reverse-heavy (26 f / 64 r, 29% forward), the Fisher exact test on alt-vs-ref strand gives p=0.268 (not significant), and the forward ref count of 26 makes a 3-forward alt read count plausible for an 18% VAF. Read count 20 makes any single split noisy; this does not outweigh the uniform-quality support.\n\nSTEP 5 - Caveats weighed per the instructions: normal depth is only 41 vs tumor 110, so normal power is modest; but 0/42 T alleles at any BQ with high-quality ref reads bounds the germline/shared hypothesis, and the tumor has 20 high-quality independent-fragment reads at consistent 60x MAPQ - exactly the pattern a true ~18% VAF clonal/subclonal somatic SNV shows in IGV.\n\nCONCLUSION - All artifact signatures are absent and the canonical real-somatic signatures are present in force. Verdict: REAL somatic SNV, p_real 0.95, high confidence (small residual doubt only from the modest normal depth and the unverified-but-unremarkable forward-strand minority).",
+  "verdict_object": {
+    "variant_id": "VAR0234",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 20/110 alt T vs normal 0/41 (VAF 0.1818 vs 0.0) - normal histogram 42 A / 0 T even at BQ>=0",
+      "19/20 alt reads from distinct fragment starts; 0 duplicates, 0 secondary/supplementary",
+      "alt BQ median 42, min 32, 0 reads <20; alt MAPQ median 60 (18/20 at MQ60), 0 reads MQ0/<20",
+      "no misalignment footprint: softclip 0/20; 19/20 alt reads NM=1 (only the variant); only 1/20 within 5bp of read end; nearest extra mismatch 23bp away and +/-10bp neighborhood otherwise single-base",
+      "strand split 3f/17r not significant vs ref split 26f/64r (Fisher p=0.268)"
+    ],
+    "justification": "IGV view: 20 tumor T-supporting reads out of 110 depth (VAF 18.2%) with normal showing 41/41 A - zero alt reads even without base-quality or overlap filters. Alt reads look like normal reads: 19 distinct fragment starts, no duplicates/secondary, BQ median 42 (min 32), MAPQ median 60 (18/20), zero soft-clips, NM=1 in 19/20 (the mismatch is the variant itself), only 1 read within 5bp of a read end, and the +/-10bp neighborhood is otherwise cleanly single-base, so there is no local misalignment cluster. The 3f/17r strand split mirrors the reverse-heavy ref pileup (26f/64r) and is not significant (Fisher p=0.268). This is the classic high-quality both-context read picture of a true somatic SNV, not a mapping or sequencing artifact and not germline.",
+    "key_features": {
+      "tumor_depth": 110,
+      "tumor_alt": 20,
+      "tumor_vaf": 0.1818,
+      "tumor_alt_other_bases": 0,
+      "normal_depth": 42,
+      "normal_alt_any_baseq": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0": 0,
+      "alt_strand_fwd_rev": "3/17",
+      "ref_strand_fwd_rev": "26/64",
+      "strand_bias_fisher_p": 0.26785,
+      "alt_distinct_fragment_starts": 19,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_eq1_reads": 19,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_within_30bp_of_end": 0.5,
+      "alt_frac_within_5bp_of_end": 0.05,
+      "alt_d5_range": "8-111",
+      "alt_d3_range": "3-111",
+      "nearest_extra_mismatch_bp": 23,
+      "neighborhood_other_bases_tumor": 1
+    }
+  }
+}

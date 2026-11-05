@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Blinded read-level adjudication of chr5:72430046 T>A from the extractor report plus one custom per-read view (VAR0185_custom.py, a copy using bam_access to add read-cycle offset of the alt base and REF-read NM distribution; extractor itself unmodified in shared scripts/).\n\nStep 1 - Support level: TUMOR depth 42, REF 36, ALT 6 (VAF 0.1429), 0 other bases, 0 del/skip. NORMAL depth 64: REF 64, ALT 0 (0/64). So the allele is effectively absent in the matched normal; germline shared or low-level normal noise is excluded (with 64 normal reads, an even ~50%/14% germline variant would show many alts).\n\nStep 2 - Quality of alt reads: alt BQ median 39.5 (min 27), 0 reads with BQ<20; alt MQ median 60, 0 reads MQ0 or <20; NM median/max 1.0 on every alt read (the single mismatch is the alt itself), softclip 0 on all; 0 duplicate, 0 secondary/supplementary; 6/6 distinct fragment starts, 6/6 proper pairs. My custom pass confirms alt read cycles are heterogeneous (21, 25, 65, 87, 105, 143) - no late-cycle/edge-effect single cycle - and REF reads in the same window are almost all NM=0 (mean 0.14, max 2), so the local sequence context is clean and misalignment/paralog contamination is unlikely.\n\nStep 3 - End proximity: no read within 5 bp of a read end (0/6); distances from end are 8-56 bp. 5/6 lie within 30 bp of an end, but they are distributed (8, 23, 29, 30, 36, 56) across read lengths 54-151, so this is weak end-error evidence, not clustering at the terminal 5-10 bp where base-calling errors concentrate.\n\nStep 4 - Strand: the decisive anomaly. All 6 alt reads are forward strand (6F/0R), Fisher one-tailed p=0.0207, while REF reads are balanced (15F/21R) and the normal REF is balanced (30F/34R). Under a strand-symmetric error/variant model, 6/0 among 6 fragments has probability ~1.6%; this is the single strongest artifact signature present. BQ min 27 (one read), though, argues against ordinary random error, and T>A is not a classic oxidative/FFPE deamination signature concentrated on one fragment orientation.\n\nStep 5 - Integration: clean BQ/MQ/NM/start-diversity plus 0/64 normal support is what a genuine low-VAF somatic SNV looks like, EXCEPT every single alt fragment came from the same strand - exactly the correlated-error pattern (e.g. a strand-specific polymerase/context error) that high BQ cannot rescue, since the six errors would share a cause. At only 6 alt reads, the guidance says absence of artifact signatures is not positive evidence; here a positive artifact signature IS present and is unexplainable by read-length or cycle position. I therefore lean technical artifact, but the otherwise-unsullied quality keeps p_real above floor: verdict artifact, p_real 0.25, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0185",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 6F/0R with Fisher p=0.0207 while REF is 15F/21R",
+      "only 6 alt reads at VAF 0.1429 (depth 42)",
+      "normal ALT 0/64 reads",
+      "5/6 alt reads within 30bp of a read end (dists 8-56)",
+      "alt reads otherwise clean: BQ med 39.5, MQ 60, NM=1, 6/6 distinct starts"
+    ],
+    "justification": "Tumor shows 6/42 alt reads (VAF 0.1429) with high BQ (med 39.5), MQ 60, no softclips, no duplicates, 6/6 distinct fragment starts, and the allele is absent from the normal (0/64). But all 6 alt reads are on one strand (6F/0R, Fisher p=0.0207) against a balanced ref pileup (15F/21R and 30F/34R normal) - a ~1.6%-by-chance correlated-error pattern that shared high base quality does not rescue. Mild end skew (5/6 within 30 bp of an end, min dist 8) adds little. Clean per-read metrics at only 6 events carry limited weight; the complete strand concordance is the hallmark of a strand-specific technical error, so I call artifact.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_ref_count": 36,
+      "tumor_alt_count": 6,
+      "tumor_vaf_from_reads": 0.1429,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.0207,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_ref_nm_mean": 0.14,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_starts": 6,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_cycle_min_max": [21, 143],
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 64,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_ref_strand_fwd": 30,
+      "normal_ref_strand_rev": 34
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr18:136334 G>A. TUMOR: depth 32, ref 0, alt 32, VAF 1.0, strand 13 fwd / 19 rev, alt BQ median 42 min 32 (0 reads BQ<20), alt MQ median 60 with MQ0=0 and none <20, only 3/32 alt bases within 5bp of a read end, NM median 1 max 2, softclip 0 on all reads, 0 duplicates, 0 secondary/supplementary, 26 distinct fragment starts among 32 alt reads, 32/32 proper pairs. NORMAL: depth 63, ref 63, alt 0 (VAF 0.0), ref reads in strand balance 32 fwd / 31 rev, ref BQ median 42 min 11.\n\nSTEP 2 - Noted the striking pattern: the tumor shows 100% alt (zero reference reads) while the matched normal is 100% reference at 63x. A pure artifact scenario (strand-biased error, end-of-read cluster, duplicate stack, misalignment) would rarely paint 32/32 reads on both strands at MQ60/BQ>=32; equally, a germline/shared signal is refuted at read level because the normal shows 0 alt alleles in 63 reads.\n\nSTEP 3 - Wrote a modified copy of the extractor path (VAR0325_custom_checks.py; I did not modify the shared script) to add: (a) flanking base context +/-5bp in both samples; (b) per-read mismatch positions against a normal-sample-derived consensus proxy across chr18:136034-136633; (c) CIGAR indel proximity within 10bp; (d) mate placement; (e) a +/-20bp depth profile; (f) tumor alt-read start multiplicity. Results: the 10bp flanking context is identical base-for-base in tumor and normal (G T G C A | [A vs G] | G G A A A), i.e. a single clean G>A substitution with no local haplotype divergence that would indicate a mismapped alternate haplotype.\n\nSTEP 4 - Mismatch profiling: tumor alt reads carry exactly 1 mismatch vs the normal-derived proxy (median 1, mean 1.09, max 2), and that mismatch sits at the variant position itself in all 32 reads (histogram: 32 reads at offset 0, one read with 1 extra mismatch at -5bp, one at +15bp). This is the signature of a genuine single-base substitution, not of locally shifted alignment, which would smear mismatches across the read. Normal reads mismatch the proxy at median 0 (expected, the proxy is built from them), max 5 across 300bp.\n\nSTEP 5 - Structural checks: 0 reads in either sample carry an indel within 10bp; all 32 tumor reads have chr18 mates with 30 distinct mate positions and a plausible local mate offset (~445bp, e.g. read start 136189 with mate 135889); max start multiplicity is only 2, so no duplicate/PCR stack; 0 soft-clipped bases anywhere; no secondary/supplementary reads.\n\nSTEP 6 - Dropout check: depth is smooth in both samples across +/-20bp (tumor 29-40, median ~32; normal 50-66, median ~63, both peaking near the locus rather than dipping). The absence of tumor reference reads is therefore not a low-mappability or coverage-collapse artifact, and the tumor depth being roughly half the normal is consistent with copy-state/purity, not dropout.\n\nSTEP 7 - Integration. Artifact hallmarks: none. No strand bias (13/19), no end clustering (only 3/32 within 5bp of an end, and the 151bp reads span the site widely - median end-distance 18.5bp), no low BQ (min 32), no low MQ (all 60, MQ0=0), no mismatch/softclip burden (median NM 1 = the variant alone), no few-fragment stack (26 fragments / 30 mates), no indel context, no germline sharing (0/63 normal alt). Remaining caveat: VAF 1.0 (32/32, zero ref reads) is not a typical heterozygous-somatic pattern; it implies the variant is homozygous or accompanied by loss of the reference-bearing allele (LOH) in the tumor. That is a statement about zygosity/copy state, not about read-level fidelity - and every fidelity axis I could measure is clean. Per the brief, one cannot prove authenticity when a signature is absent, so I stop short of certainty, but the balance of evidence strongly favors a real event.\n\nFINAL - verdict: real somatic SNV, p_real 0.95, confidence high (high confidence that this is NOT a sequencing/mapping artifact; the one caveat is the all-alt tumor fraction, which most parsimoniously reflects LOH/homozygosity).",
+  "verdict_object": {
+    "variant_id": "VAR0325",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 32/32 reads alt on both strands (13 fwd / 19 rev), ref 0",
+      "normal 0/63 reads alt (VAF 0.0) at BQ median 42, MQ 60",
+      "alt BQ min 32 (0 reads <20) and MQ 60 on all 32 alt reads, MQ0=0",
+      "26 distinct fragment starts, 30 distinct chr18 mates, 0 duplicates, 0 soft-clipped reads",
+      "median 1 mismatch/read vs normal-derived proxy - only the variant base itself in all 32 reads"
+    ],
+    "justification": "Tumor shows 32/32 reads carrying G>A on balanced strands (13 fwd/19 rev) with uniformly high quality: alt BQ min 32/median 42, MQ 60 on all reads, MQ0=0, only 3/32 alt bases within 5bp of a read end, zero soft-clips, indels, duplicates or secondary reads, and 26 distinct fragment starts. Per-read mismatch profiling against a normal-derived consensus shows exactly one mismatch, the variant itself, in every read, refuting local misalignment; flanking 10bp context is identical in both samples. The normal shows 0/63 alt reads at 63x, excluding germline signal. Depth is smooth +/-20bp in both samples, excluding dropout. The all-alt tumor fraction (VAF 1.0) implies LOH/homozygosity of the reference allele rather than a read-level defect; no artifact hallmark is present.",
+    "key_features": {
+      "tumor_depth": 32,
+      "tumor_alt_reads": 32,
+      "tumor_ref_reads": 0,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd_rev": "13/19",
+      "tumor_alt_baseq_median_min": "42.0/32.0",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_within_30bp_of_end": 23,
+      "tumor_alt_nm_median_max": "1.0/2.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 26,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supplementary": 0,
+      "tumor_proper_pairs": 32,
+      "tumor_distinct_mates": 30,
+      "tumor_max_start_multiplicity": 2,
+      "tumor_depth_min_pm20": 29,
+      "tumor_alt_reads_extra_mismatch_vs_proxy_median": 1,
+      "tumor_alt_reads_extra_mismatch_vs_proxy_max": 2,
+      "tumor_reads_indel_within_10bp": 0,
+      "normal_depth": 63,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "normal_depth_min_pm20": 50,
+      "normal_reads_indel_within_10bp": 0,
+      "flanking_context_10bp": "GTGCA[G>A]GGAAA identical in both samples"
+    }
+  }
+}

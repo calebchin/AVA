@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor unchanged; recorded its output to evidence.json. Tumor: depth 31, alt 5/31 (VAF 0.161); normal: depth 36, alt 0. 2) Copied the extractor (VAR0082_extractor.py, unmodified run) and wrote three additional pysam views via bam_access: (a) per-read pileup detail at the locus, (b) a window pileup 32260530-32260620 stratified by strand, (c) per-read mismatches within +-30bp from MD tags. 3) Found a 1-bp deletion at ~chr9:32260540 shared by tumor AND normal (1D cigars on both), i.e. a germline indel creating an alignment-ambiguity junction; tumor has soft-clipped reads (4S/9S) starting exactly at 32260541. 4) Of the 5 alt reads, 2 are those deletion-junction soft-clipped reads and both carry EXTRA mismatches downstream of the junction (565T/569A/572A and 577A/582T) beyond the locus - a shifted-alignment signature at an indel. 5) 2/5 alt reads have base quality 7. 6) Strand check: all 5 alt reads are FORWARD strand; 0 of 17-18 reverse-strand reads support; tumor forward-strand reads are 5/13 alt (0.38) while reverse are 0/18 - Fisher p=0.0076. 7) The wider window shows a tumor-specific, forward-strand-only scatter of low-VAF (1-3 read) non-ref alleles at >=14 other positions (547, 552, 561, 564, 565 x3, 569, 572, 575-577, 582, 583, 585, 591) that the normal does not have; forward-read base-quality medians in 546-594 drop to 11-37 while reverse stays 37-42. Our locus sits at the top of that forward-error scatter, which is the signature of a misaligned/error-prone forward-read subpopulation rather than one true allele. 8) For real-variant signs: all alt MAPQ=60, alt bases are 12-25bp from read ends, 4/5 distinct fragment starts (no duplicate stack), alt median BQ 27, and normal is 0/36. But with only 5 alt reads, the absence of visible artifact signatures is not positive evidence, and the positive evidence (both strands, clean BQs) is contradicted: the alt is perfectly confined to the strand that has the error subpopulation, and half the supporting reads are directly implicated by the indel-junction mechanism. 9) A real allele appearing on 0 of 17-18 reverse reads while reaching 0.38 VAF on forward reads is an under-5% coincidence under the observed VAF; combined with the indel-junction soft-clip mechanism and the BQ7/BQ-error precedent at this exact position in the normal (one BQ7 G), I judge this a technical artifact (indel-adjacent misalignment plus a forward-strand error-prone read subpopulation): not a real somatic SNV. p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0082",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 5/5 on forward strand, 0/17-18 reverse reads; forward VAF 0.38 vs reverse 0.0 (Fisher p=0.0076)",
+      "normal 0/36 alt but tumor forward reads show a 1-3 read error scatter at 14 other positions in 32260547-591 with none in normal",
+      "2/5 alt reads are soft-clipped at the shared 1bp-deletion junction (chr9:32260540) and carry extra downstream mismatches",
+      "2/5 alt reads have base quality 7; tumor forward BQ medians drop to 11-37 in 546-594 vs 37-42 on reverse",
+      "alt MAPQ all 60 and 12-25bp from read ends, 4/5 distinct fragment starts (the only real-pattern features, insufficient given strand confinement)"
+    ],
+    "justification": "Tumor VAF 0.161 (5/31), normal 0/36 at 36x. But support is perfect single-strand: 5 alt on forward, 0 of 17-18 reverse, while ref splits 8 fwd/18 rev (p=0.0076) - impossible-looking for a true allele. The locus sits 18bp from a germline 1bp deletion (~32260540, 1D cigars in both samples): 2/5 alt reads are soft-clipped exactly at that junction and carry extra downstream mismatches (565T/569A/572A; 577A/582T), a shifted-alignment signature. 2/5 alts are BQ7. The window shows a tumor-only, forward-strand-only scatter of 1-3-read non-ref alleles at 14 other positions (e.g. 565: 3 forward C, 0 normal) with forward BQ medians 11-37 vs reverse 37-42, and even the normal shows a BQ7 error at this exact base. This is an indel-adjacent misalignment plus a forward-read error subpopulation, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 31,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1613,
+      "normal_depth": 36,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 8,
+      "ref_strand_rev": 18,
+      "strand_bias_fisher_p": 0.00757,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_near_end_frac": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_nm_median": 3.0,
+      "alt_softclipped_reads": 2,
+      "germline_1bp_deletion_32260540": true,
+      "alt_reads_softclipped_at_del_junction": 2,
+      "tumor_fwd_only_error_positions_530_591": 14,
+      "tumor_max_fwd_error_count_at_other_positions": 3,
+      "normal_errors_at_this_position": "1 (G, BQ7)"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as specified (evidence.json regenerated and confirmed reproducible). TUMOR: depth 128, 126 ref, 2 alt (VAF 0.0156); NORMAL: depth 74, 0 alt. So the candidate is a tumor-restricted, very-low-count candidate.\n\nStep 2 -- Pileup feature survey from the extractor output. (a) Strand: both tumor alt reads are FORWARD (alt 2 fwd / 0 rev; fisher SB p=0.2251 - not individually significant, but with n=2 the absence of a second-strand read means no independent directional confirmation; the reads also differ from the ref split 59f/67r). (b) Alt base quality: means 19.0 with min 11 -- one of the two alt calls is Q11 while the 126 ref calls average BQ 40.7 (median 42); 1/2 alt reads have BQ<20 vs ~0/126 ref. (c) Mapping quality: alt MQ 57 and 60, 0 MQ0, 0 MQ<20 -- normal-looking alignment, so not a low-MQ misassignment. (d) Read position: alt base sits 33 bp and 24 bp from the read ends; 0/2 within 5 bp of an end, 1/2 within 30 bp (SOP threshold) -- not end-clustered. (e) Soft-clip: 0. (f) Duplicates/secondary/supplementary: 0; both alt reads have distinct fragment starts (2/2), so this is not a duplicate stack. (g) Normal: 0/74 alt, and zero non-ref bases of any kind at this position in the normal.\n\nStep 3 -- Modified-copy derived checks (my VAR0317_extractor.py copy = shared script; separate custom_check.py computed it): ref-read NM background in tumor is mean 0.34, median 0, max 2 over 126 reads; both alt reads carry NM 5 and 6 -- 2.5-3x the background maximum. That elevated NM on alt reads was the suspicious signal, so I wrote nm_breakdown.py / md_profile.py (bam_access helper only) to decompose each alt read's mismatch set via MD tags.\n\nStep 4 -- DECISIVE MD finding: read 1 (97M, NM 5) mismatches at 44569722 G>T (BQ27), 44569723 C>T (BQ11), 44569727 G>T (BQ11), 44569728 C>T (BQ11), 44569730 A>T (BQ11); read 2 (60M, NM 6) at 44569722 G>T (BQ11), 44569723 C>T (BQ22), 44569726 A>T (BQ11), 44569727 G>T (BQ11), 44569730 A>T (BQ11), 44569732 C>T (BQ27). ZERO mismatches outside this 11-bp block in either read. All reference bases across 44569722-44569732 in both reads read as T regardless of the true reference base (G/C/A). Neither read's mate covers the site, so there is no mate-level confirmation. Also computed: no dup/secondary/supplementary/qcfail read carrying the T exists that was excluded (check on flagged classes = 0), and the binomial P(>=2 such alt reads under a 1e-4 background) = 8.06e-05 -- but that assumes independent single-base errors, and the MD profile shows the calls are spatially correlated instead: the two reads jointly report a contiguous run of T calls over an 11-bp tract where the reference is CGACCTACGA-like, all at mixed BQs (several Q11). This is a localized, base-composition-driven artifact tract (T-call cluster in a low-complexity/short-homology context), not an independent single-nucleotide substitution.\n\nStep 5 -- Integration: the ONLY support is 2 forward-strand reads, VAF 1.6%, one alt call at BQ 11, both reads' entire mismatch burden confined to a T-calling block that happens to include the candidate position, no mate coverage, no alt support of any non-reference base in the 74x normal, no dup/secondary stack. The candidate G>T is one coordinate inside a multi-position T tract, so even if the block were biological it would be a complex/repeat event rather than this specific SNV. The strongest 'real' counter-arguments (two distinct fragments, MQ 57-60, not at read ends, absent in normal) are exactly the features that a locally correlated strand-context artifact also satisfies; per the task rubric, at alt counts this low the absence of a generic artifact signature is not positive evidence. Verdict: ARTIFACT, high confidence. Probability of real somatic SNV ~0.05 (a small residual for a genuinely damaged-haplogroup/two-fragment coincidence).",
+  "verdict_object": {
+    "variant_id": "VAR0317",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "both alt reads' complete NM budget (5 and 6) is a contiguous T-calling block across ref 44569722-44569732; 0 mismatches elsewhere",
+      "only 2 alt reads, VAF 1.56%, both forward strand (2 fwd / 0 rev)",
+      "1 of 2 alt calls at BQ 11 vs ref-read mean BQ 40.7",
+      "alt-read NM 5-6 vs ref background mean 0.34 / max 2 over 126 reads",
+      "zero alt reads in the 74x normal (0/74)"
+    ],
+    "justification": "Tumor: 2 alt reads of 128 (VAF 1.56%), both forward strand, MQ 57/60, not at read ends, no soft-clip or duplicate stack; normal is clean (0/74 alt). Those generic features are not convincing at n=2. The decisive signal: MD decomposition shows both alt reads' mismatches (NM 5 and 6 vs ref background mean 0.34, max 2) are exclusively a contiguous block of T calls across ref positions 44569722-44569732 -- every reference base (G/C/A) in that 11-bp tract reads as T, several at BQ 11, with zero mismatches elsewhere in either read and neither mate covering the site. The candidate G>T is one base inside a composition-driven T-call artifact tract, not an isolated substitution. Verdict: artifact, high confidence.",
+    "key_features": {
+      "tumor_primary_depth": 128,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0156,
+      "normal_primary_depth": 74,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.22515,
+      "alt_baseq_mean": 19.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_mean": 40.73,
+      "alt_mapq_med": 58.5,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_nm_read1": 5,
+      "alt_nm_read2": 6,
+      "ref_nm_mean": 0.34,
+      "ref_nm_max": 2,
+      "alt_mismatches_in_T_block_read1": 5,
+      "alt_mismatches_in_T_block_read2": 6,
+      "alt_mismatches_outside_block": 0,
+      "mismatch_block_span_bp": 11,
+      "prob_ge2_alt_in_tumor_under_bg": 8.06e-05
+    }
+  }
+}

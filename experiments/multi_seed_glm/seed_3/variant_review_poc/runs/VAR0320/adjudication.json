@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor (extract_pileup_features.py, unmodified) to produce evidence.json. TUMOR: depth 155, ref=154, alt=1, read-derived VAF 0.0065; NORMAL: depth 72, ref=72, alt=0. So this candidate is supported by exactly ONE read out of 155 in the tumor, with no alt evidence at all in the matched normal (0/72).\n\nSTEP 2 - Looked at what that single alt read looked like. From the extractor's per-read table: forward strand, BQ 42, MQ 60, not within 5bp of the read end, no soft-clipping, not a duplicate or secondary/supplementary read, 1 distinct fragment start. Fisher strand-bias p = 1.0, which is meaningless with n=1. So the standard artifact red-flags are largely absent - but with a single alt read, per the guidance, that is NOT positive evidence of a real variant.\n\nSTEP 3 - Wrote a custom forensics script (VAR0320_custom.py, my own modified copy of the extractor in my workdir - changes: I dumped the full alt read (cigar, ref span, NM tag, insert size, mate position), enumerated every mismatch the alt read carries within 100bp of the locus against a pileup-derived consensus, and listed all fragment instances of that read name). Findings: the alt read (K00139:315:HKKFGBBXX:1:2217:10206:48607) is 53M, starts at 19289678, and the variant falls at position 37 of 53, i.e. 16bp from the read end (within the extractor's 30bp 'near end' window). Its NM tag is 4, and all 4 mismatches fall within 22bp of the locus: chr16:19289714 T/C (our candidate, BQ 42), 19289716 T/G (BQ 11), 19289718 T/G (BQ 27), 19289722 T/C (BQ 11). At those three neighboring positions the pileup consensus is unambiguously G/G/C (154+ other reads), i.e. this single read is wrong at 4 consecutive-ish sites, two of them at base quality 11.\n\nSTEP 4 - Weighing the whole picture. A real somatic allele shows up as clean alt-supporting reads scattered across the depth and absent in the normal. Here the entire alt 'evidence' is one read that (a) carries a cluster of 4 mismatches within 22bp of the candidate, (b) disagrees with the consensus at 3 of those neighboring positions (two at BQ 11), (c) places the variant base near the end of a short 53bp alignment (16bp from the end), and (d) is the only read and only fragment involved. That is the classic IGV picture of a single locally misaligned/degraded noisy read, not an allele. The normal (0/72) neither confirms nor refutes at this depth. The clean-looking features (MQ 60, BQ 42 at the variant base, no soft-clip) do not rescue a read that is demonstrably wrong at 3 nearby consensus positions.\n\nSTEP 5 - Verdict: artifact. Probability it is a real somatic SNV: very low; I keep a small residual because any single-read call at 155x is hard to exclude on evidence alone, and the read is technically not soft-clipped or MQ0.",
+  "verdict_object": {
+    "variant_id": "VAR0320",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1/155 reads (VAF 0.0065), 1 distinct fragment start",
+      "the lone alt read's NM=4: 4 mismatches within 22bp of the locus (19289714, 19289716, 19289718, 19289722)",
+      "at 19289716/19289718/19289722 the alt read contradicts pileup consensus G/G/C (neighbor base qualities 11, 27, 11)",
+      "variant base sits 16bp from the end of a 53M read (alt_frac_near_end_30 = 1.0)",
+      "normal has 0 alt alleles in 72 reads"
+    ],
+    "justification": "The entire alt evidence is a single tumor read out of 155 (VAF 0.0065, one fragment), with 0 alt reads in the 72x normal. That read (MQ 60, BQ 42, no soft-clip) is nonetheless locally bad: NM=4, with mismatches at 19289714, 19289716, 19289718 and 19289722 - against consensus C/G/G/C at those positions, two neighbor mismatches at base quality 11 - and the variant base falls 16bp from the end of a 53M alignment. One read that is wrong at 3 neighboring consensus sites is a misalignment/noise read, not a somatic allele; a real variant would show clean alt reads across fragments. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt_count": 1,
+      "tumor_ref_count": 154,
+      "tumor_vaf": 0.0065,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_nm_median": 4.0,
+      "tumor_alt_nm_mismatch_positions_100bp": "19289714,19289716,19289718,19289722",
+      "tumor_alt_neighbor_mm_vs_consensus": "3 of 3 neighbors contradict consensus (G, G, C), bq 11/27/11",
+      "tumor_alt_distance_from_read_end": 16,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates_secondary_supplementary": 0,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

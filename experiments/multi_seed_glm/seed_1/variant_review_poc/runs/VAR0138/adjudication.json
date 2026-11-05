@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of VAR0138, chr14:22253328 C>A (GRCh38), tumor vs matched normal.\n\nSTEP 1 -- Baseline pileup (shared extractor, evidence.json 'tumor'/'normal'). Tumor: primary depth 99, ref 89, alt 10 (10.1% VAF), 0 other-base reads, 0 del/skip. Normal: depth 56, ref 56, alt 0, 0 other-base. A germline heterozygote would show ~28/56 alt in normal; even ~5% normal contamination would give ~2-3 alt reads; 0/56 excludes shared/germline signal at this depth.\n\nSTEP 2 -- Standard artifact signatures. Strand balance: alt 5 forward / 5 reverse, Fisher strand-bias p=0.74, matching the ref-read balance (37/52) -- no strand bias. Base quality: alt BQ median 37, mean 32.9, min 11; only 1 of 10 alt bases below BQ20 (the BQ11 read) -- solid. Mapping quality: alt MQ median 60, min 40, MQ0=0, none below MQ20 -- reads are well placed, not multiply mappable junk. Read position: alt end-dist median 34 bp, min 10 bp, 0/10 within 5 bp of a read end (0.0 near-end fraction) -- not end-clustering/edge error, though 5/10 fall within the 30 bp SOP margin, driven by several 53-57 bp reads, not by end truncation. Quality of alignment: alt NM median 2, max 3 -- modest and, given the read context, nearly all of it is the variant itself (see STEP 4); soft-clip 0 on all 10. Fragment multiplicity: 10 alt reads from 10 distinct fragment start positions (frac 1.0), 0 duplicates, 0 secondary/supplementary, 9/10 proper pairs -- no duplicate stack inflating support. So every classic artifact axis (strand, quality, MQ, ends, dup/clip) is clean: e.g. 5/5 strands x MQ60 x BQ37 x 10 unique fragments.\n\nSTEP 3 -- Custom probe (my copy VAR0138_extractor.py plus custom_probe.py / followup_probe.py / detail_probe.py / read_detail.py in my directory; changes recorded in evidence.json 'custom_probe' and 'haplotype_check'). I built a per-position consensus from the sample's own primary reads over a +/-20 bp window, counted per-read mismatches vs that consensus in +/-15 bp excluding the variant base, counted CIGAR indel events in +/-20 bp, and dumped per-read base/quality context and cigar/alignment detail. Results: 0 indel events in +/-20 bp in tumor (and none in normal); all 10 alt reads are pure-M cigars with no soft clips; ref context TATATATATACACATATGTAT (offsets -10..+10), so the site sits in an AT-rich but not homopolymeric tract -- the polymerase-slippage/indel-misalignment artifact mode is ruled out by 0 indels and pure-M alignments. Alt reads diverge from consensus ONLY at offset 0 and (9/10) at offset +1; one read has an additional single BQ11 error at offset -8 (NM tag of that read is 3, fully consistent; the only BQ11-at-variant read carries the variant alone).\n\nSTEP 4 -- The decisive finding: a linked second tumor-only change. Column 22253329 (offset +1) in the tumor reads 89 A / 9 G / 0 other; all 9 G-carriers are exactly the 9 highest-quality C>A reads (BQ 22-42 at the variant), and the G base itself is high quality (BQ 37-42); 0 of the 89 ref reads carry G at +1, and the normal shows 55 A / 0 G at that column. So the tumor contains a coherent mutant haplotype CACATATGTAT -> AGCATATGTAT on 9 independent fragments, on both strands, from distinct start positions, entirely absent from the matched normal. Sequencing error cannot do this: two adjacent specific mismatches recurring on 9 distinct fragments at base qualities of 37-42, with zero occurrence on 89 ref fragments, is not random error. Mapping/misalignment artifact also cannot do it: an aligner shift would need a nearby source G (nearest reference G is 6 bp away at offset +7), which would require an implausible 6-bp indel and would leave other mismatches; observed reads have zero indels, zero soft clips, MQ 60, and match the consensus everywhere else in +/-15 bp. A read-through from a paralogous locus would show a wider mismatch cluster and typically reduced MQ; instead NM is only 1-3 with MQ 60.\n\nSTEP 5 -- Integration of uncertainty. Remaining caution: total alt support is only 10 reads (VAF 0.101); per the SOP, absence of artifact signatures at low alt counts is not by itself positive evidence. Here, however, the internally consistent two-base haplotype spread over 9 unique fragments across both strands IS positive, independent corroborating evidence -- multiple fragments agree with each other on a tumor-specific sequence, which is what real alleles look like in IGV. Nothing observed points at artifact: no strand bias (p=0.74), no low MQ (0 reads <MQ20), no end clustering (0/10 within 5 bp), no duplicate stack (10/10 distinct starts), no clipping, 0/56 alt in normal.\n\nCONCLUSION: real somatic SNV. p_real 0.96, high confidence; the residual 0.04 accounts for the small alt-read count and the untestable possibility of a perfectly clean paralog with an identical 2 bp difference.",
+  "verdict_object": {
+    "variant_id": "VAR0138",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 10/99 reads (VAF 0.101) split evenly by strand 5/5, Fisher SB p=0.74",
+      "normal alt 0/56 reads with 0 other-base reads - no germline/shared signal",
+      "alt BQ median 37 (9/10 bases >= 22, only 1 base < 20), alt MQ median 60 with MQ0=0",
+      "10/10 alt reads from distinct fragment starts; 0 dup, 0 secondary/supplementary, 0 softclip, 0/10 within 5bp of read end",
+      "9/10 alt reads also carry tumor-only A>G at 22253329 (BQ 37-42; 0/55 in normal, 0/89 tumor ref reads) - coherent mutant haplotype"
+    ],
+    "justification": "Tumor shows 10/99 reads (10.1% VAF) supporting C>A, on both strands (5/5, SB p=0.74), with alt BQ median 37, MQ median 60 (MQ0=0), 0/10 reads within 5 bp of a read end, 0 soft-clips, 0 duplicates, and 10/10 alt reads on distinct fragment starts. The normal has 0/56 alt and no other-base reads, excluding germline or shared origin. My custom probe found 0 CIGAR indel events within +/-20 bp and pure-M cigars, and revealed a linked tumor-only A>G at 22253329 on 9/10 alt reads (BQ 37-42), absent from 89 tumor ref reads and 55 normal reads. Two adjacent high-quality tumor-only changes on 9 independent, strand-balanced fragments cannot be sequencing error or alignment shift (no nearby source G within 6 bp, no indels, no clips); this is a coherent somatic haplotype.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt_count": 10,
+      "tumor_ref_count": 89,
+      "tumor_vaf": 0.101,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd_rev": "5/5",
+      "strand_bias_fisher_p": 0.73929,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median_bp": 34.0,
+      "alt_end_dist_min_bp": 10.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 9,
+      "normal_depth": 56,
+      "normal_alt_count": 0,
+      "normal_other_base_count": 0,
+      "tumor_col_22253329_counts": "A:89 G:9",
+      "normal_col_22253329_counts": "A:55 G:0",
+      "alt_reads_carrying_linked_plus1_G": 9,
+      "indel_events_within_20bp_tumor": 0,
+      "ref_context_10bp_flanks": "TATATATATACACATATGTAT"
+    }
+  }
+}

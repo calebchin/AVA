@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Candidate VAR0153: chr4:69221313 C>G, judged purely from read-level evidence (blinded). Step 1: ran the shared extractor unmodified to produce the base report (tumor depth 65, ref 57, alt 8, VAF 0.1231; normal depth 61, ref 61, alt 0). Step 2: wrote my own custom view (custom_view.py in my run dir, using bam_access open_tumor/open_normal) to derive extra features I judged relevant: (a) per-column base counts in a +/-10bp window around the locus to look for a cluster of neighboring alt bases / local misalignment context; (b) distinct query-name (fragment) identity among the 8 alt-supporting reads to test the duplicate-stack concern beyond the extractor's distinct-start metric; (c) read1/read2 and read-length composition of the alt reads. The 'extra mismatch' scan inside custom_view.py compares against a consensus that was only built for the +/-10bp window, so its out-of-window output is an artifact of my script and was NOT used in judging; the within-window profile was. Step 3 (verdict): evidence for REAL -> alt present at 8/65 (12.31%) with high base quality (median 42, min 27, zero reads BQ<20), solid mapping quality (median 60, min 49, zero MQ0 or MAPQ<20), support on both strands (6 forward / 2 reverse; Fisher p=0.1299, mild imbalance not significant and ref strand split 24/33 is comparable), no misalignment signal (NM=1 on every alt read - exactly and only the variant itself - zero soft clips, zero duplicates, zero secondary/supplementary), 8 alt reads from 8 distinct fragment names (7 distinct start positions; even the two reads sharing start 69221307 are read1/read2 of different fragments), and the alt allele is completely absent in the matched normal (0/61 with normal ref BQ/MQ similarly high). Two alt reads sit within 5bp of a read end (end_dist=5, both starting at 69221313-6=69221307, one + one -) - a mild caveat since end-clustering can indicate polymerase/edge error, but they are only 25% of alt support, are distinct fragments, have BQ 37, MAPQ 50/60, NM=1, and are in proper pairs, which argues against a systematic end-error signature. Additionally the +/-10bp window shows no neighboring alt bases beyond a single G at 69221306 (1/62 reads), and the neighboring G columns 69221317/69221319 are reference bases (G at ~63-66/66 reads in both tumor and normal), i.e. the ALT-letter coincidence, not extra variant context. Evidence against / uncertainty -> only 8 alt reads, so confidence from counts is inherently limited; if this were a low-VAF germline or a fragment-level artifact, some residual normal mosaicism could in principle be missed, but the normal shows 0 G calls at depth 61 across both strands, which bounds the germline probability very low. Integrated: clean base quality, clean mapping, both-strand support, independent fragment support, no misalignment, no normal read-through -> a genuine somatic SNV with modest support. I set p_real 0.85 rather than higher because of the small alt count and 2/8 reads near a read end; medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0153",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/61 (vaf 0.00) at matching depth to tumor",
+      "tumor alt=8/65 (vaf 0.1231) on both strands 6f/2r, Fisher p=0.1299",
+      "alt BQ median 42 min 27 with 0 reads BQ<20; alt MAPQ median 60 min 49 with 0 MQ0",
+      "all 8 alt reads NM=1 (only the variant) with 0 softclip, 0 duplicate, 0 secondary/supplementary, and 8 distinct fragment names",
+      "only 2/8 alt reads within 5bp of a read end, rest spread (median end_dist 34.5)"
+    ],
+    "justification": "Like an IGV review: 8 of 65 tumor reads show G at chr4:69221313 versus 0 of 61 normal reads, and the alt calls are high-quality on every axis - median BQ 42 (min 27, none <20), median MAPQ 60 (min 49), NM=1 only (no extra mismatches), no soft clips, no duplicates. Support is on both strands (6f/2r, p=0.13) and reads come from 8 distinct fragments (7 distinct starts; the two end-near reads are a distinct read1/read2 pair). The two reads 5bp from a read end temper confidence but do not dominate, and the +/-10bp window contains no alt clustering (neighbors 69221317/69221319 are reference G bases). Absence of every artifact signature with a fully negative matched normal reads as a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 65,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1231,
+      "normal_depth": 61,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_reverse": 2,
+      "strand_bias_fisher_p": 0.1299,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 49.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_median": 34.5,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_names_custom": 8,
+      "alt_distinct_start_positions": 7,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "neighbor_alt_base_columns_in_10bp_window": "none beyond 1 read at 69221306; 69221317/69221319 are reference GG",
+      "custom_view_notes": "custom_view.py appended per-column +/-10bp window profile and distinct-fragment identity to evidence.json custom_features"
+    }
+  }
+}

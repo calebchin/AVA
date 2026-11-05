@@ -1,0 +1,46 @@
+{
+  "variant_id": "VAR0114",
+  "reasoning_trace": "STEP 1 - Base report (/scripts extractor, unmodified): chr13:80705452 C>T. TUMOR depth 30, ref 27, alt 3, read-level VAF 0.10; NORMAL depth 30, ref 30, alt 0 (VAF 0.0). Alt reads: MQ all 60 (no MQ0/low-MQ), no soft-clipping, no duplicates/secondary/supplementary, strand 2 fwd/1 rev (Fisher p=0.586, no strand bias), 3/3 distinct reference starts. On naive features the call looks clean, so I dug deeper.\n\nSTEP 2 - My extended analysis (extra_features.py + inline pysam pileups; changes vs shared extractor: computed per-read positions relative to the locus, full-span mismatch profiles of every alt and ref read against a tumor+normal pileup consensus, molecule-level dedup via query name / mate geometry (TLEN, CIGAR, mate start), per-read base qualities around the locus, and ref-read NM distribution).\n\n(a) Molecule count. The three alt reads are NOT three independent molecules: read 1 (fwd, start 80705331, TLEN +132) and read 3 (rev, start 80705407, TLEN -132) share the name K00139:315:HKKFGBBXX:7:2203:21604:43421 and are mates of a 132bp insert, so effective support is 2 molecules, VAF 2/30 = 6.7%. The mate overlap was reconciled by the pipeline: the rev mate's locus-region qualities are inflated beyond the Illumina scale (64-84) while the fwd mate's overlapping segment is zeroed (BQ 0), so the T is single-haplotype evidence, not two independent observations.\n\n(b) Co-occurring adjacent mismatch (the decisive feature). Every one of the 3 alt reads also carries G at 80705454, 2bp away (A>G; BQ 42/32/42), and the rev mate of M1 adds a third clustered mismatch, G at 80705449 (rel -3), at BQ 11. Those positions are pure in the normal (A x26 at +2, C x30 at -3) and no ref read carries them (0/27; ref-read mismatches are isolated singletons at scattered positions -38..+38). So the supporting molecules never show C>T alone - only the block {-3:G, 0:T, +2:G}. Two genuinely independent somatic SNVs would not always travel together on both molecules; a single misaligned/foreign haplotype block explains it parsimoniously.\n\n(c) Read-position and base-quality red flags. Alt bases sit 11-12bp from a read end on all 3 reads (0 within 5bp, 3/3 within the 30bp SOP end zone; pos-in-read fraction 0.79-0.91). One alt call (M2, :10300) has BQ 11 - near the raw error rate - and the BQ-11 error pattern recurs in the neighborhood on ref reads (singletons G@80705449 and T@80705451 both at BQ 11), indicating region-wide low-quality base errors. Alt reads carry NM 3/3/4 vs a ref-read NM distribution of median 1 (7 reads NM0, 17 NM1).\n\n(d) Normal. 0 T alleles in 30 normal reads, and 0 G at 80705454. Absence is expected for a low-VAF somatic call, so this neither proves nor disproves, but with only 2 supporting molecules it means the tumor evidence rests entirely on the two flagged molecules above.\n\nSTEP 3 - Integration. Pro-real features (both strands represented, MQ 60, no dup/clip, normal 0/30) are absent-of-artifact features at tiny counts, which per the SOP is not positive evidence. Pro-artifact features are positive observations: effective support of 2 molecules after mate dedup, a 2-3 substitution haplotype block (0:T, +2:G, -3:G on the rev mate) that never appears without all members, alt bases 11-12bp from read ends, one BQ-11 alt base plus BQ-11 neighboring errors, alt NM 3-4 vs ref NM 1, and mate-overlap quality surgery (BQ84/Q0) right at the locus in a C-rich homopolymer context (CCCC 5' of the site). Verdict: technical artifact (misaligned or foreign-haplotype / damage-associated reads), p_real 0.20, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0114",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "3 alt reads collapse to 2 molecules: reads at starts 80705331/80705407 are mates (:43421, TLEN +/-132); effective VAF 2/30=0.067",
+      "3/3 alt reads also carry G at 80705454 (A>G, 2bp away); 0/27 ref and 0/26 normal reads ever show it - substitutions never separated",
+      "all 3 alt bases 11-12bp from a read end (alt_frac_within_30bp_of_end=1.0, 0/3 within 5bp)",
+      "alt base qualities include one BQ 11 (:10300); BQ-11 singleton errors also at 80705449/80705451 on ref reads",
+      "alt NM 3/3/4 vs ref-read NM median 1 (mode NM=1, 27 reads); rev mate locus-region BQ 0/84 shows mate-overlap reconciliation at the locus"
+    ],
+    "justification": "Naively clean (MQ 60 all, no dup/clip, 2f/1r strand balance, normal 0/30), but the three alt reads are only two molecules - starts 80705331 and 80705407 are mates (:43421, TLEN +/-132) with the rev mate's overlapping qualities inflated to 84 and the fwd mate's zeroed. Every alt read carries a co-clustered A>G at 80705454 (3/3; 0/27 ref, 0/26 normal), the rev mate adds G@80705449 at BQ 11, and all alt bases sit 11-12bp from read ends. Alt NM 3-4 vs ref NM 1, one alt base BQ 11 in a CCC[C]C homopolymer context. A never-separated adjacent double substitution on 2 molecules is a misaligned/foreign-haplotype block, not two independent SNVs.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_alt_reads": 3,
+      "tumor_alt_molecules_after_mate_dedup": 2,
+      "tumor_read_vaf": 0.10,
+      "effective_vaf_per_molecule": 0.067,
+      "normal_depth": 30,
+      "normal_alt_count": 0,
+      "strand_fisher_p": 0.58621,
+      "alt_mapq_median": 60,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20_reads": 1,
+      "alt_bases_within_30bp_of_read_end_frac": 1.0,
+      "alt_bases_within_5bp_of_read_end": 0,
+      "alt_end_dist_min_bp": 11,
+      "alt_end_dist_max_bp": 12,
+      "alt_nm_median": 3,
+      "alt_nm_max": 4,
+      "ref_nm_median": 1,
+      "co_occurring_G_at_80705454_on_alt_reads": 3,
+      "G_at_80705454_on_ref_reads": 0,
+      "G_at_80705454_in_normal": 0,
+      "G_at_80705449_bq11_on_rev_alt_mate": 1,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_or_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0
+    }
+  }
+}

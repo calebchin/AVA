@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr10:1363721 G>A from the pileup feature report plus a custom context view (I copied bam_access.py into the workdir and wrote VAR0136_context.py to check NM distributions and local sequence context in +/-60bp; I did not modify the shared extractor).\n\n1. Extractor run: tumor depth 24 primary (25 reads incl. 1 duplicate), ref 20, alt 4, read-derived VAF 0.1667; normal depth 36, ref 36, alt 0.\n\n2. Strand support: alt reads split 2 forward / 2 reverse; Fisher strand-bias p = 1.0. No strand bias at all.\n\n3. Base quality: alt BQ median 37, min 27, max 42; zero alt bases with BQ<20. Ref BQ median 42. Slightly lower but solid; this is normal sequencing variation, not a low-Q error tail.\n\n4. Mapping quality: all alt reads MAPQ 60, no MQ0, none below 20. Identical to the ref reads, so no misalignment population.\n\n5. Read position: alt end-distance mean 25.25, median 27; 2/4 reads within 30bp of an end and 1/4 within 5bp (end_dist=2, BQ 37) is the one mild flag, but 3 of 4 alt reads sit well inside the read.\n\n6. Alignment burden: alt NM median/max = 1/1 and soft-clip = 0 on all 4 alt reads. My custom view confirms NM=1 means the alt base itself is the read's only mismatch (tumor NM distribution over site-spanning reads: 17x NM=0, 7x NM=1, 1x NM=3; normal is 36x NM=0). The locus is not an error-prone or repetitive neighborhood.\n\n7. Fragment independence: 4 distinct fragment starts among the 4 alt reads (frac 1.0), all proper pairs; only 1 of the alt-supporting reads is a PCR duplicate (the 5th A base in the raw base tally). Not a duplicate stack of one molecule.\n\n8. Normal control: 0/36 alt reads at 36x depth, ref BQ median 42, MQ 60, 19f/17r. The germline/shared hypothesis is essentially excluded by the absence of the allele at this depth; a true artifact pattern is likewise absent. Rough 95% upper bound on normal VAF is ~8%, below the tumor's 17% read VAF, though the tumor VAF itself is low and the alt count (4 molecules) is small, so residual uncertainty comes mainly from sample size.\n\nConclusion: coherent molecule-level support, no artifact signature in any dimension, cleanly absent in the matched normal. Real somatic SNV, moderate-high confidence limited by the small number of distinct supporting molecules.",
+  "verdict_object": {
+    "variant_id": "VAR0136",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/24 (read VAF 0.1667) vs normal alt 0/36 at depth 36",
+      "alt strand split 2f/2r with Fisher SB p=1.0 (no strand bias)",
+      "alt base quality median 37 (min 27), zero alt BQ<20",
+      "all 4 alt reads MAPQ 60, softclip 0, NM median/max 1/1",
+      "4 distinct fragment starts among 4 alt reads (frac 1.0); only 1 duplicate"
+    ],
+    "justification": "The 4 alt reads look like genuine molecules, not an error cluster: they fall on both strands (2f/2r, Fisher p=1.0) with high base quality (median 37, min 27) and MAPQ 60, have zero soft-clipping and NM=1 (my context check shows the alt base is the read's sole mismatch: tumor NM pattern 17x0/7x1 vs normal 36x0), and come from 4 distinct fragment starts with only one duplicate. The matched normal shows 0/36 alt reads, excluding germline/shared signal. The lone caution is 1 of 4 alt reads within 5bp of a read end and the small molecule count, which caps confidence, but no other artifact signature is present. Real somatic SNV with modest VAF (~0.17 read VAF).",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_ref": 20,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.1667,
+      "normal_depth": 36,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_30": 0.5,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0.0,
+      "alt_distinct_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp": 0,
+      "tumor_nm_distribution_site_reads": {"nm0": 17, "nm1": 7, "nm3": 1},
+      "normal_nm_distribution_site_reads": {"nm0": 36, "nm2": 1},
+      "tumor_raw_base_tally_site": {"A": 5, "G": 20},
+      "context_seq_plusstrand_1bp": "AGCGC[A]TTCTT"
+    }
+  }
+}

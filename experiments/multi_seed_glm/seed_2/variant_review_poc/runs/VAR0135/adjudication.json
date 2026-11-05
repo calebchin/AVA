@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor: TUMOR depth 55, ALT 1 read (VAF 0.0182); NORMAL depth 42, ALT 1 read (VAF 0.0238). Both alt counts are single reads at near-identical ~2% VAF in tumor and normal - the first red flag, since a true somatic variant should be absent (not merely rare) in a matched normal at this depth.\n2. Extracted per-read detail: tumor alt read strand + only, BQ 42, MQ 60, but 3bp from the read end; NM=3. Normal alt read strand + only, BQ 11 (<20), MQ 31, also 3bp from the read end, NM=3.\n3. Wrote a custom probe copy (VAR0135_extractor.py; changed from the shared script to dump full query sequences/qualities, MD mismatch tags, and end distances for every read overlapping the position, instead of only summary counts) and reran it.\n4. Critical finding A: both alt reads carry the IDENTICAL mismatch motif - tumor MD=91T0G6A3 (three mismatches: T, G, then the A>C at the variant), normal MD=44T0G6A3 (same T, G, A>C pattern). Two independent molecules do not produce the same three-base error cluster; this is a systematic sequencing/motif error signature, and it recurs in both samples.\n5. Critical finding B: in the TUMOR, the alt read (start 47367595, + strand) is overlapped by its mate from the same fragment (same start 47367595, opposite strand), which calls REF at this position. Two reads of one fragment disagree -> a single-molecule error in one read, not an allele carried by that molecule.\n6. Both alt reads sit exactly 3bp from the read 3' end (endDist R=3), forward-strand only in both samples; the normal alt read has BQ 11 and MQ 31 - classic end/low-quality error; distinct fragment starts = 1 in tumor, so no fragment-level corroboration; dup/sec/supp = 0 everywhere.\n7. Integrate: 1 alt read in tumor, that same fragment's mate reads REF, an identical triple-mismatch motif appearing once in normal too, strand bias (1/0), and the base 3bp from the read end. Nothing corroborates the allele at the molecule or fragment level, and the normal repeats the same error. Verdict: ARTIFACT; p_real 0.02, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0135",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1/55 reads (VAF 0.0182), only 1 distinct fragment start, and the mate read from that same fragment (same start 47367595, opposite strand) calls REF at this position",
+      "tumor and normal alt reads carry the identical 3-mismatch motif (MD=91T0G6A3 vs MD=44T0G6A3: T,G then A>C) - a recurring sequencing-error signature, not an independent allele",
+      "alt allele also present in NORMAL: 1/42 reads (VAF 0.0238) with BQ=11 (<20) and MQ=31",
+      "both alt reads have the variant base exactly 3bp from the read 3' end (alt_frac_near_end=1.0), forward strand only (strand bias 1/0)",
+      "0 reads on the reverse strand support ALT in either sample (tumor 1/0, normal 1/0)"
+    ],
+    "justification": "Tumor shows 1/55 alt reads (VAF 0.0182) from a single fragment; the mate read of that exact fragment (same start 47367595, opposite strand) calls REF, so the molecule disagrees with itself - a single-molecule error. Both the tumor alt read (MD=91T0G6A3) and the normal alt read (MD=44T0G6A3) share an identical triple-mismatch motif ending with the variant 3bp from the read 3' end, a systematic sequencer-context error recurring in both samples. The normal alt read is itself low quality (BQ 11, MQ 31). All alt support is forward-strand only (1/0), from one fragment start, at read tail position. The normal repeats the same error motif, ruling out somatic specificity. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0182,
+      "normal_depth": 42,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0238,
+      "tumor_alt_baseq": 42,
+      "normal_alt_baseq": 11,
+      "tumor_alt_mapq": 60,
+      "normal_alt_mapq": 31,
+      "alt_end_dist_both_samples": 3,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "normal_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_mismatch_motif_MD": "91T0G6A3",
+      "normal_alt_mismatch_motif_MD": "44T0G6A3",
+      "tumor_mate_of_alt_fragment_calls_ref": true,
+      "tumor_alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

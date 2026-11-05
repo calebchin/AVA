@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr12:115906968 A>G; it wrote evidence.json. TUMOR: primary depth 25, ref 20 / alt 4 / other 1 (read-level VAF 0.1667), alt on both strands 2 fwd / 2 rev (Fisher strand-bias p = 0.61, no strand bias), alt base quality median 37.0 min 32.0 with 0 reads below BQ20, alt MAPQ median 39.5 min 35 with 0 MQ0 or MQ<20 reads, 4/4 alt reads from distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 0 soft-clipped alt reads, median NM 1.5 (max 2.0) - mild mismatch burden. STEP 2: Custom check - copied the helper path into my own script (VAR0279_context.py, only change vs shared tooling is a local sys.path insert; it is a new auxiliary script, not a modification of the shared extractor) and scanned CIGAR strings of all primary reads for insertions/deletions within +/-30bp of the locus in BOTH samples: zero indel events in tumor and zero in normal, so the locus is not inside a locally misaligned (indel-rich) segment; this makes an alignment-artifact explanation unlikely. STEP 3: End-position concern - 1 of 4 tumor alt reads ends within 5bp of the variant (end_dist=1, strand '-', BQ 32, NM 2) and all 4 fall within 30bp of a read end, but the alt end_dist median is 13.0 (mean 10.25) and the 30bp window simply covers most of the informative read, so this is weak end-clustering, not a classic positional artifact; and the end-proximal read still has BQ 32 and MAPQ 60. STEP 4: Normal check - normal depth 27, 26 ref, exactly 1 alt read, and that single read has base quality 11 (the only sub-BQ20 alt base in either sample), NM 2; one low-quality random mismatching read in 27x normal coverage is background noise, not germline signal; the tumor VAF (0.167) is far above the normal VAF (0.037), supporting somatic rather than shared/germline call. STEP 5: Integration - with only 4 alt tumor reads, absence of artifact signatures is limited-weight positive evidence, but there are no positive artifact signatures anywhere: no strand bias (p 0.61), high alt BQ (min 32), acceptable alt MQ (min 35, 0 MQ0), 4 independent fragment starts (not a duplicate stack), no soft-clipping, no nearby indels (my custom scan), and the normal alt evidence is a single BQ11 read. Weighing all of this, I judge this a real, low-VAF somatic SNV; modest p_real rather than high because alt support is only 4 reads and 1 of them is end-proximal with NM 2.",
+  "verdict_object": {
+    "variant_id": "VAR0279",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt on both strands 2 fwd / 2 rev, Fisher strand-bias p = 0.61",
+      "tumor alt base quality median 37, min 32, 0 alt reads with BQ < 20",
+      "4/4 tumor alt reads from distinct fragment starts, 0 duplicates, 0 MQ0",
+      "normal has only 1 alt read and its base quality is 11 (noise-level), normal VAF 0.037 vs tumor 0.167",
+      "custom scan: 0 indel events within +/-30bp of the locus in both tumor and normal"
+    ],
+    "justification": "Tumor: 4 alt reads out of depth 25 (VAF 0.167), balanced across strands (2 fwd / 2 rev, Fisher p 0.61), high alt base quality (median 37, min 32, none < BQ20), acceptable mapping quality (median 39.5, min 35, 0 MQ0), 4 distinct fragment starts with no duplicates, no soft-clipping, and mild NM (1.5 median). A CIGAR scan I ran (local copy, +/−30bp) shows zero indels in either sample, so no local misalignment context. Normal: just 1 alt read, at base quality 11 - background noise, not germline, and tumor VAF 0.167 far exceeds normal 0.037. One alt read sits 1bp from a read end (NM 2, BQ 32), the only mildly concerning read, but the other three are interior and clean. With only 4 supporting reads there is limited statistical power, yet no artifact signature is present, so I call this a real low-VAF somatic SNV at medium confidence.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.1667,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 2,
+      "tumor_strand_bias_fisher_p": 0.61462,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 39.5,
+      "tumor_alt_mapq_min": 35.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_end_dist_median": 13.0,
+      "normal_depth": 27,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.037,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 2.0,
+      "normal_ref_baseq_median": 42.0,
+      "custom_indel_events_window30_tumor": 0,
+      "custom_indel_events_window30_normal": 0
+    }
+  }
+}

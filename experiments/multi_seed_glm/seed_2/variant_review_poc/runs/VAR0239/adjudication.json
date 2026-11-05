@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified on chr6:168587809 G>A and saved evidence.json. It reports TUMOR depth 72 (primary), ref 67, alt 5 (VAF 0.0694) and NORMAL depth 64, ref 64, alt 0 (VAF 0.0).\nStep 2: Judged the tumor alt support against the artifact checklist. Strand: alt is on both strands (3 forward / 2 reverse), Fisher strand-bias p=0.371 -- no strand bias. Base quality: alt BQ median 42, min 32, zero alt reads with BQ<20, and my flanking-quality check shows the alt bases sit in locally high-quality sequence (mean of the 10 flanking base qualities 37.5-42.0 per read). Mapping: every alt read has MAPQ 60, zero MAPQ0/MAPQ<20, same as the ref reads -- no mappability problem.\nStep 3: Misalignment signatures: all 5 alt primary reads have NM=1 (exactly the variant mismatch, no extra mismatches on the read) and zero soft-clipped bases. The ref reads are also clean (ref BQ median 42). So the alt calls are not riding on misaligned or clipped sequence.\nStep 4: Read-position and fragment support: alt end-distances are 34, 41, 59, 12, 1 -- 4/5 reads are well interior (>=12 bp from an end), 1/5 (20%) is at 1 bp from its raw start, so there is mild but not dominant end clustering. Alt reads come from 5 distinct fragment start positions (168587699, 168587701, 168587722, 168587758, 168587807), i.e. 5/5 distinct starts -- not a duplicate stack. There is 1 marked duplicate among the alt reads, and no fragment is seen twice at the locus (qname check: each alt qname covers the site once).\nStep 5: Derived context check (my added features): I built a custom script (derived_features.py in my workdir) that streams reads via the shared bam_access helper and computes (a) per-offset base counts over +/-10 bp around the site on primary, non-duplicate reads, and (b) per-fragment base multiplicity. The context profile is monomorphic at every offset except offset 0 in the tumor (67 G / 5 A) -- the only non-reference bases in the window are the alt calls themselves; in the normal the only non-reference base in the window is a single C at offset +8 (1/71 reads), isolated noise at another position. So there is no neighborhood of low-frequency spurious mismatches that would suggest a systematic context artifact. NOTE: the script also emitted a 'reads_with_extra_mismatch_in_window' counter which is buggy (it compares every window position to REF G) and therefore meaningless; I removed it from evidence.json and used only the per-offset profile in the judgment.\nStep 6: Normal sample: 0/64 reads carry A at this position, with good normal depth (64) and symmetric normal strands (35 fwd / 29 rev). A germline het would show ~50% and a strong germline signal has to leak into 64x; it does not. Shared/germline is therefore excluded, and there are no normal alt reads to trigger a tumor-in-normal concern.\nStep 7: Integration and caution. Everything an artifact usually shows is absent (no strand bias, solid BQ/MQ, NM=1, no soft clips, 5 distinct fragments, monomorphic neighborhood, alt absent in normal), which supports a real somatic SNV at a low/subclonal VAF (~6.5-6.9%). Against this: the alt count is small (5-6 reads), and at this count an absence of artifact signatures is only weakly positive evidence, not proof; also 1/5 alt reads sits at the very edge of its read (end-dist 1) and one is flagged duplicate. The one read with end-dist=1 (BQ 32, MAPQ 60, NM 1) contributes at most ~1/6 of the support, and the remaining 4-5 reads are unambiguous. Balancing, I call it a REAL somatic variant with moderate-to-good confidence: all positive criteria are met, no negative criterion is met, and the only residual doubt is the small absolute read count. p_real = 0.85.",
+  "verdict_object": {
+    "variant_id": "VAR0239",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/64 reads (vaf 0.0)",
+      "tumor alt 3 fwd / 2 rev, strand-bias Fisher p=0.371",
+      "alt BQ median 42 (min 32), all alt MAPQ 60, MQ0=0",
+      "all 5 alt primary reads NM=1 and 0 soft-clipped bases, 5/5 distinct fragment starts",
+      "only 1/5 alt reads within 5 bp of a read end"
+    ],
+    "justification": "Tumor shows 5/72 primary alt reads (VAF 0.069) supported on both strands (3 fwd / 2 rev, Fisher SBp=0.371) at high quality: alt BQ 32-42, every alt read MAPQ 60, zero MQ0, zero soft clips, NM=1 on every alt read. The 5 alt reads come from 5 distinct fragment start positions (168587699-168587807), not a duplicate stack (1 flagged dup; no fragment counted twice). Context over +/-10 bp is monomorphic except the alt itself -- no neighborhood artifact. The matched normal has 0/64 alt reads, excluding germline. Mild caveats: small alt count and one alt read 1 bp from its end. Everything checks out; real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0694,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 2,
+      "tumor_strand_bias_fisher_p": 0.37053,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end": 0.2,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "window_context_nonref_bases_other_than_alt_tumor": 0,
+      "window_context_nonref_bases_other_than_alt_normal": 1,
+      "normal_depth": 64,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

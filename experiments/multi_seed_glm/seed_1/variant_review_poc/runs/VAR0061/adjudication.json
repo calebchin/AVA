@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unchanged on chr5:175899578 T>C, saving the full record to evidence.json. TUMOR: primary depth 79, ref 74, alt 5, other 0, VAF 0.0633. NORMAL: depth 65, ref 65, alt 0, VAF 0.0.\n\nStep 2 -- Judged read quality on the 5 tumor alt reads. All have MAPQ 60 (median/min/max 60), base quality median 42, min 37, zero reads with BQ<20. All 5 are proper pairs, no secondary/supplementary, zero soft-clipped. NM median 1, max 2 -- the variant base itself accounts for one mismatch, so this is minimal. No misalignment signature.\n\nStep 3 -- Checked pileup geometry. End distance: mean 30.4, median 32, min 8, max 63; 0/5 reads within 5bp of a read end; 2/5 within the 30bp SOP threshold (one read at 8bp, one at 13bp) -- a mild lean toward ends but no strict end-clustering, and reads at 63/36/32bp are confidently internal.\n\nStep 4 -- Checked strand and fragment independence. Alt: 4 forward / 1 reverse, Fisher strand-bias p=0.35887 -> no significant strand bias (ref reads are 36F/38R, essentially balanced). Fragment starts: 5 distinct starts among 5 alt reads (fraction 1.0) -- not a duplicate stack; only 1 read carries a duplicate flag (and it still has its own distinct start).\n\nStep 5 -- Normal sample: 0/65 reads support the alt allele (95% CI upper bound on normal VAF ~4.6%, just below the tumor VAF 6.3%), so no germline/shared signal. Ref base qualities in both samples are equivalent to alt (median 42, min 11), and normal ref MAPQ is all 60, MQ0=0 in both samples -- no site-level alignability problem.\n\nStep 6 -- Custom extractor copy (runs/VAR0061/VAR0061_extractor.py). Changes vs the shared script: I re-implemented pileup access over a +/-60bp fetch window and added (a) per-alt-read lists of OTHER mismatches in the window and positions co-shared by >=2 alt reads (a nearby-variant or region-misalignment signature), (b) indel calls (CIGAR I/D) within 30bp of the locus, written to evidence_context.json and merged into evidence.json under 'custom_context'. Results: the only extra mismatch among alt reads is a single G at 175899557 in one read; no position is shared by >=2 alt reads; and there are 0 indels within 30bp in either sample. The alt-read NM of 2 comes from one unrelated, unshared mismatch, not a local misalignment block.\n\nStep 7 -- Integration. The candidate looks like a textbook low-VAF somatic SNV: 5 independent fragments, high MQ/BQ, both strands, no end or quality pathologies, no shared secondary mismatches, no nearby indels, allele absent in the normal at depth 65. Background-error arithmetic argues against artifact: a Q37+ C-error at ~2e-4 per base would be expected to produce essentially zero reads of error across 79x, so 5/79 high-quality C obs is far above error background. The counterweights: 5 alt reads is a small sample, so absence of artifact signatures is itself weaker evidence (explicitly cautioned in the task), 4/5 alt reads are forward-strand, and 2/5 fall within 30bp of a read end by the SOP convention. Those temper but do not overturn the conclusion.\n\nVerdict: REAL somatic SNV, p_real 0.8, confidence medium (limited by the 5-read alt count).",
+  "verdict_object": {
+    "variant_id": "VAR0061",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt = 0/65 reads (VAF 0.0)",
+      "tumor alt = 5/79 reads, VAF 0.0633, from 5 distinct fragment starts (frac 1.0)",
+      "alt BQ median 42 / min 37 with 0 reads BQ<20, and alt MAPQ all 60 (MQ0=0)",
+      "0/5 alt reads within 5bp of read end; no soft-clipping (0/5)",
+      "strand bias Fisher p=0.35887 (4 fwd / 1 rev; ref 36/38); 0 indels within 30bp; no mismatch position shared by >=2 alt reads"
+    ],
+    "justification": "IGV view: 5 of 79 tumor reads carry C>T->T>C at chr5:175899578; all 5 have MAPQ 60, BQ 37-42, are proper pairs, 5 distinct fragment starts (1 dup flag), no soft-clips, NM median 1 max 2. Supports both strands (4F/1R, Fisher p=0.359, ref nearly balanced 36F/38R). Zero end-clustering within 5bp (min end-dist 8bp; 2/5 within 30bp SOP). Normal: 0/65 alt. My extended window scan found no mismatch position shared by >=2 alt reads and no indels within 30bp. A Q37+ random C-error across 79x would yield essentially zero reads, so 5/79 is far above error background. Low alt count (5) and 4/5 forward-strand temper certainty; verdict real, p_real 0.8.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0633,
+      "normal_depth": 65,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "4/1",
+      "strand_bias_fisher_p": 0.35887,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_end_dist_min": 8.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_read_other_mismatches_shared_by_ge2_reads": 0,
+      "indels_within_30bp": 0
+    }
+  }
+}

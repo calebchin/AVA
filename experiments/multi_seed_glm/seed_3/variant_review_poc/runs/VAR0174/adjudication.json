@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr8:95423640 C>T. TUMOR: 48 raw / 45 primary reads, 41 C (ref) vs 4 T (alt), VAF 0.0889, no other bases, no indels/skips. NORMAL: 54 reads, 54 C, 0 T (alt VAF 0.0 at depth 54).\nStep 2 - Red-flag scan of the extractor output: (a) strand bias: 4/4 alt reads forward-strand (fisher p=0.126) while ref is 22f/19r; (b) alt base quality 11 in all 4 reads (BQ<20 = 4/4) vs ref median 42; (c) all 4 alt bases fall 12-29 bp from a read end (4/4 within the 30 bp SOP window, 0 within 5 bp); (d) NM 2-4 on alt reads; (e) only 4 distinct fragment starts - but MQ is clean (60, no MQ0), no dups/softclips/supplementary.\nStep 3 - Wrote two custom analysis scripts in the workdir (VAR0174_inspect.py, VAR0174_pass2.py; built a BQ>=20 pileup consensus over a +/-25 bp window and compared every read's aligned bases to it with indel-safe get_aligned_pairs - this is the added feature beyond the extractor). Results:\n - Local consensus: 95423630-95423636 is a 7-bp poly-T run (TTTTTTT), then mixed C/C/T/C/T/C at 95423637-42 (consensus depths 38-50), then a poly-A run; the variant C at 95423640 is a mixed T/C base sitting at the 3' edge of the 7-T run - a classic low-complexity error-prone motif.\n - All 4 alt reads carry the candidate T at BQ 11 AND 1-3 additional errors in the same read at the neighboring mixed bases: T at 95423638 (4/4 reads), T at 95423637 (3/4), plus T-for-A at 95423645 in 2/4 reads. I.e., each alt read extends the poly-T run across the C positions.\n - This error cluster is confined to exactly the 4 alt reads: in the 41 tumor ref reads the mean extra mismatches/read vs consensus is 0.02 (40/41 with zero, max 1); in normal it is 0.09. All 11 C/T-family read-vs-consensus conversions in the tumor window come from the 4 alt reads.\n - Quality context: each alt read spans a BQ-11 quality-dip block covering the variant base and neighbors (e.g. ctx BQs 11,11,...,11,11). The only other BQ-11 read at the site is 1 ref read with the base 2 bp from its read end - the whole BQ-11 group is end-of-read/quality-dip material.\nStep 4 - Integration: a real ~9% VAF subclonal SNV would not be accompanied, in the very same 4 reads, by 1-3 extra T-instead-of-C errors at the flanking mixed bases of a homopolymer-adjacent motif. The alternative (a real multi-SNV haplotype C37T+C38T+C40T+C45T in a low-VAF subclone) is untenable. Combined with 100% forward strand, uniform BQ 11, and 4/4 within 30 bp of read ends, this is an error-cluster/quality-dip artifact in low-complexity sequence. Alt is also absent from the normal 0/54, which alone does not rescue the call but is consistent.\nDecision: ARTIFACT. Because absence of artifact signatures cannot prove reality at n=4, and there is a positive, specific artifact mechanism here, confidence is high; p_real set low at 0.02.",
+  "verdict_object": {
+    "variant_id": "VAR0174",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "alt BQ=11 in 4/4 reads vs ref median 42 (4/4 BQ<20)",
+      "4/4 alt reads forward strand vs ref 22f/19r",
+      "3/4 alt reads carry extra T-for-C errors at 95423637/23638 in the same read",
+      "41 tumor ref reads have 0.02 extra mismatches/read (40/41 zero) - error cluster confined to the 4 alt reads",
+      "variant C sits at the 3' edge of a 7-bp poly-T run (95423630-36); normal alt 0/54"
+    ],
+    "justification": "Tumor 45x: 41 C vs 4 T (VAF 0.089); normal 54x: 0 T. All 4 alt reads are forward-strand, BQ 11 (ref median 42), 12-29 bp from a read end, with NM 2-4. My custom consensus check shows the site is a mixed C/T base at the 3' edge of a 7-bp poly-T run, and every alt read also carries 1-3 additional T-instead-of-C errors at 95423637/38 (and T-for-A at 95423645 in 2 reads) within a BQ-11 quality-dip block. This multi-base C>T error cluster is confined to exactly the 4 alt reads (ref reads: 0.02 extra mismatches/read; normal: 0.09). A real ~9% subclone would not show flank-base errors unique to the alt reads. Homopolymer-adjacent strand-limited quality-dip error cluster: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 45,
+      "tumor_ref_count": 41,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0889,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_strand_fwd_rev": "22/19",
+      "tumor_strand_bias_fisher_p": 0.12635,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 4,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_readend_dist_min_median_max": "12/16.5/29",
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median_max": "3.5/4.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": "4/4",
+      "tumor_alt_duplicate_reads": 0,
+      "derived_polyT_run": "95423630-95423636 TTTTTTT (7 bp), variant C at 95423640, mixed T/C bases 95423637-95423642",
+      "derived_alt_reads_with_extra_errors_same_read": 3,
+      "derived_extra_error_sites": "95423637 T>C, 95423638 T>C, 95423645 T>A (consensus depths 40/38/47)",
+      "derived_tumor_extra_mismatches_per_ref_read_mean": 0.02,
+      "derived_normal_extra_mismatches_per_read_mean": 0.09,
+      "normal_primary_depth": 54,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

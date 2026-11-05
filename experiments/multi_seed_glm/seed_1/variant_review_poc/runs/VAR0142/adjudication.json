@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 -- Stock extractor at chr8:138692120 A>G (1-based). TUMOR: depth 175, alt 10 (VAF 5.71%); alt strand 2 fwd / 8 rev (Fisher p=0.20 vs ref 70F/95R); alt BQ median 27, min 11 (1 read BQ<20); alt MQ median 60 (1 read <20, one MQ=6 with 33bp softclip); end clustering severe: end_dist median 5, 5/10 within 5bp, 10/10 within 30bp; NM median 2, max 7; 2 softclipped reads; 10/10 distinct fragment starts; 0 dup/secondary. NORMAL: depth 84, alt 8 (VAF 9.52%) -- the candidate is NOT absent from the normal; 2F/6R strand, alt BQ median 39.5, end clustering 5/8 within 5bp and 8/8 within 30bp, distinct starts 6/8, NM median 5.5 max 7.\n\nSTEP 2 -- Read the normal alt evidence as the primary signal. A somatic call requires the alt to be essentially absent in the matched normal. Here the normal carries 8 alt reads over 6 distinct fragments, a VAF (9.52%) HIGHER than the tumor (5.71%). If anything this looks like a shared germline-haplotype-level or systematic misalignment signal, not tumor-specific; a genuine germline het would show ~50% in both samples, so ~6-10% in both points to a locus-level artifact (paralog/alternate-haplotype reads) or low-level shared (non-tumor) signal.\n\nSTEP 3 -- Custom probe (my copy of the extractor philosophy; context_probe.py in this run dir, bam_access used only to open the BAMs). Derived features: (a) MD mismatch inventories on every alt read; (b) CIGAR indel positions; (c) +/-40bp window pileup; (d) mate coords. FINDINGS: every alt read (tumor and normal) carries the candidate A>G, but the alt reads also share a multi-position mismatch haplotype: extra G mismatches at chr8:138692097, 138692103, 138692109, 138692127, 138692137 recur on the same alt reads in BOTH samples (e.g. tumor read start 138692088 has A>G at 097, 103, 109, 119; normal read start 138692089 the same at 097, 119, 127, plus a T>G at 147). Six normal/tumor alt reads share an identical complex indel signature: 10-13M, 2I@138692129, 4D@138692167 with NM=7. This is the classic signature of reads from a diverged haplotype/paralog aligning across this locus, each bringing a bundle of correlated substitutions plus their own indel pattern -- not reads carrying a single point mutation. (e) Window pileup shows no other position within +/-40bp exceeding ~2% non-reference on ALL reads, i.e. the haplotype lives only on the ~6-10% 'alt' reads.\n\nSTEP 4 -- Integrate. Real-somatic pros are weak: alt BQ median 27 (tumor) is passable, MQ median 60, 10/10 distinct fragment starts, no duplicates. But the cons outweigh: (1) alt present in normal (8 reads / 6 fragments, 9.52% > tumor 5.71%); (2) 100% of alt reads in both samples have the variant within 30bp of the read end (5/10 and 5/8 within 5bp), an end-misalignment pattern; (3) alt reads share correlated extra mismatches + an I2/D4 indel haplotype across both samples; (4) reverse-strand skew 8/10 and 6/8; (5) tumor VAF lower than normal VAF, inconsistent with somatic mosaicism of a true SNV. At 10 alt reads, absence of one artifact flag would not validate the call -- and here several artifact signatures are present together.\n\nSTEP 5 -- Verdict: ARTIFACT (germline-shared/local-misalignment signal), p_real=0.07, high confidence that it is not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0142",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 8/84 reads (VAF 0.0952) over 6 distinct fragments -- alt NOT absent in matched normal and exceeds tumor VAF 0.0571 (10/175)",
+      "10/10 tumor and 8/8 normal alt reads have the variant within 30bp of the read end (5/10 and 5/8 within 5bp; tumor median end_dist 5bp)",
+      "alt reads share a correlated mismatch haplotype: extra A>G at chr8:138692097, 138692103, 138692109, 138692127, 138692137 on the same reads in both samples (normal alt-read NM median 5.5, max 7)",
+      "recurring indel signature I2@138692129 + D4@138692167 (CIGAR 10-13M/2I/38M/4D, NM=7) on alt reads in BOTH tumor and normal",
+      "reverse-strand skew of alt reads: tumor 2F/8R, normal 2F/6R"
+    ],
+    "justification": "The alt allele is present in the matched normal at 8/84 reads (VAF 9.52%, 6 distinct fragments) at a HIGHER fraction than the tumor (10/175, 5.71%), so this cannot be a tumor-specific somatic SNV. The ~9% shared frequency plus the read geometry says locus-level artifact: every alt read in both samples places the variant within 30bp of a read end (5/10 and 5/8 within 5bp), alt reads skew reverse-strand (2F/8R, 2F/6R), and my MD-tag probe shows the alt reads share correlated extra mismatches (A>G at 138692097/103/109/127/137) plus a recurring 2I@138692129 + 4D@138692167 haplotype -- a diverged-haplotype/paralog misalignment bundle, not a single SNV. Decent BQ (median 27-39.5) and MQ (median 57-60) do not rescue it.",
+    "key_features": {
+      "tumor_depth": 175,
+      "tumor_ref": 165,
+      "tumor_alt": 10,
+      "tumor_vaf_reads": 0.0571,
+      "normal_depth": 84,
+      "normal_ref": 76,
+      "normal_alt": 8,
+      "normal_vaf_reads": 0.0952,
+      "normal_alt_distinct_fragments": 6,
+      "tumor_alt_strand_fwd_rev": "2/8",
+      "normal_alt_strand_fwd_rev": "2/6",
+      "tumor_strand_bias_fisher_p": 0.20037,
+      "normal_strand_bias_fisher_p": 0.45639,
+      "tumor_alt_baseq_median": 27.0,
+      "normal_alt_baseq_median": 39.5,
+      "tumor_alt_bq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "normal_alt_mapq_median": 57.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "normal_alt_frac_within_5bp_of_end": 0.625,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "normal_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 7.0,
+      "normal_alt_nm_median": 5.5,
+      "normal_alt_nm_max": 7.0,
+      "tumor_alt_distinct_fragment_starts": 10,
+      "tumor_alt_dup_reads": 0,
+      "tumor_alt_softclipped_reads": 2,
+      "alt_reads_with_shared_mismatch_haplotype": 0.8,
+      "alt_reads_with_I2_D4_indel_signature": 6,
+      "custom_probe_derived": true
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor unmodified and saved evidence.json (tumor depth 91, ref 84 / alt 7, VAF 0.077; normal depth 52, ref 49 / alt 2, VAF 0.039).\nSTEP 2: Copied the extractor to VAR0044_extractor.py, then wrote deep_dive.py in my working dir (added: per-read query names/mates/CIGARs, reference-context per-base scan +/-60bp, softclip/flag detail, local indel scan). It touches only the two alignment BAMs via bam_access.\nSTEP 3: Tumor alt support is 7 reads, ALL reverse strand while ref reads split 47 fwd/37 rev (Fisher p=0.0047) -- complete strand bias, so the alt signal exists only on one sequenced orientation.\nSTEP 4: Per-read table: the 4 highest-BQ alt reads (BQ 37, 32, 32, 37) all have end_dist=2, i.e. the variant base is 2 bp from the read end (reverse-strand reads whose leftmost alignment is the physical sequenced end); 4 distinct (start,end) signatures, all different fragments, all placing the base at the read terminus. The other 3 alt reads have BQ=11 with NM=3. So no tumor alt read is both well-qualified and mid-read: BQ>=30 requires end_dist=2 in all cases.\nSTEP 5: Fragment count: only 4 distinct fragment starts for 7 reads; no flagged duplicates in tumor, but independent evidence is ~4 molecules, all in the same orientation and all end-proximal.\nSTEP 6: Normal: 2/52 alt reads (VAF 0.039), both reverse strand, BOTH from fragment start 30118346 (one end_dist=6, one 25S soft-clipped with MQ 54), plus a third G read that is duplicate-flagged. For a true somatic variant normal alt should be ~0; a reverse-only, soft-clipped, duplicate-associated recurrence suggests the same strand-specific error process, not germline heterozygosity (that would be ~50% VAF).\nSTEP 7: Local context scan: no indel/CIGAR evidence at the locus; surrounding positions show scattered single-read errors on both samples (e.g. tumor chr22:30118341 A>C x3, chr22:30118359 G>A x10; normal chr22:30118359 G>A x4), i.e. a noisy local error landscape rather than a clean variant pileup.\nSTEP 8: Synthesis (per the HOW TO JUDGE guidance that at low alt counts absence of artifact signatures would be weak positive evidence -- here their presence is decisive): complete strand bias + end-clustering (7/7 within 30 bp, 4/7 within 2 bp) + three BQ=11/NM=3 reads + non-absent, artifact-flavored normal support outweighs the superficially good alt MQ=60 and median BQ 32 of the terminal 4 reads. Verdict: TECHNICAL ARTIFACT. p_real low (0.04), confidence high -- every independent alt molecule carries an artifact signature.",
+  "verdict_object": {
+    "variant_id": "VAR0044",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt all 7 reads reverse strand vs ref split 47 fwd/37 rev (Fisher p=0.0047)",
+      "4/7 tumor alt reads have alt base 2bp from read end; 7/7 within 30bp (0.571/1.0 near-end fractions)",
+      "3/7 tumor alt reads have BQ=11 with NM=3 (low-BQ, error-prone reads)",
+      "normal alt 2/52 (VAF 0.039), both reverse, both fragment start 30118346, one 25S softclip MQ54 plus 1 duplicate-flagged G read",
+      "tumor alt from only 4 distinct fragment starts; no alt read has BQ>=30 together with end_dist>2"
+    ],
+    "justification": "The 7 tumor alt reads are all reverse strand (0/7 fwd; Fisher p=0.0047) against a balanced ref pileup (47f/37r). The four best-supported reads (BQ 37/32/32/37) all place the base 2 bp from the read end; the other 3 reads carry BQ 11 with NM 3. So no alt molecule is simultaneously well-qualified and mid-read, and only 4 distinct fragments support the allele. The normal is not clean: 2/52 alt, both reverse, same fragment start, one 25S soft-clipped (MQ 54) and a duplicate-flagged third G read -- the same orientation-restricted, end- and clip-associated error, not germline signal. Strong strand bias, end clustering, low-quality alt reads and recurring reverse-only alt in the normal outweigh the MQ-60/median-BQ-32 counts. Artifact.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0769,
+      "tumor_alt_strand_f": 0,
+      "tumor_alt_strand_r": 7,
+      "tumor_strand_bias_fisher_p": 0.00473,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 3,
+      "tumor_alt_end_dist_median": 2.0,
+      "tumor_alt_within_5bp_of_end": 4,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 52,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0392,
+      "normal_alt_strand_f": 0,
+      "normal_alt_strand_r": 2,
+      "normal_alt_baseq_median": 42.0,
+      "normal_alt_distinct_fragment_starts": 1,
+      "normal_alt_softclipped_reads": 1,
+      "normal_alt_duplicates": 1,
+      "local_indel_reads_at_locus": 0
+    }
+  }
+}

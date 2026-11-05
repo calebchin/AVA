@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr13:45114780 T>C. Tumor: depth 48 primary reads, ref 46 / alt 2 / other 0, read-derived VAF 0.0417. Normal: depth 43, ref 42 / alt 1, VAF 0.0233. Step 2: Weighed tumor alt-read quality. The 2 alt reads are strong on their face: BQ 42/42 (well above the 20 floor and above ref median 42->min 11), MQ 40 and 60 (no MQ0, none below 20), no soft clips, no duplicates, no secondary/supplementary, proper pairs, and 2 distinct fragment starts (2/2), so this is not a duplicate stack or a misalignment pile-up.\nStep 3: Checked strand. Both alt reads are reverse strand (0 fwd / 2 rev) while ref reads split 29 fwd / 17 rev; Fisher strand-bias p = 0.1516, so strand bias alone is not statistically damning, but with n=2 the distribution (100% reverse) is exactly the one-sided pattern artifacts show and the sign test has no power at this depth.\nStep 4: Checked alt position within reads (extractor + my own CIGAR-mapped re-derivation via a separate script custom_check.py in this run dir; the shared extractor was NOT modified). Alt read-end distances are 1 and 8 bp: one alt read carries the alt as only the 2nd base of a 131bp read (1bp from its aligned start, NM=2), the other is 8bp from the start of a 63bp read. Both alt reads fall within 30bp of a read end (alt_frac_near_end_30 = 1.0) and 1 of 2 within 5bp. The locus also shows a noisy neighbor read (NM=4) whose first base is the variant position, and a ref T read with a 12bp leading clip, indicating end/degradation-prone coverage here.\nStep 5: Checked the matched normal. The alt allele is NOT absent from the normal: 1 of 43 reads (VAF 0.0233) is C, and that single read is weak (BQ 22, MQ 23, 1 mismatch, 2bp leading soft clip) - consistent with an independent sporadic error read at the same site rather than shared germline signal, but it shows this position/context admits a low-level C error background on both samples.\nStep 6: Integrated. A true clonal or even 4% subclonal SNV at 48x would normally yield more than 2 reads, spread over both strands and read positions. Here everything is doubled: only 2 supporting molecules, both reverse-strand, both at read edges (1bp and 8bp), VAF 4.2% in tumor with an equivalent low-level alt read in the normal. At n=2, absence of a clear artifact signature is not positive evidence; the combination of strand restriction, end-clustering, and a normal-sample C read at 2.3% points to a locus-context sequencing/mapping artifact rather than a real somatic event.\nConclusion: verdict artifact, p_real 0.25 (small residual mass for a genuine low-VAF event whose two reads happen to be high-quality), confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0181",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=2 of 48 reads, VAF 0.0417 (only 2 supporting molecules)",
+      "alt strand split 0 fwd / 2 rev - all alt reads reverse (Fisher SBp=0.1516 is near-1-powered at n=2)",
+      "alt read-end distances 1bp and 8bp; 1 of 2 alt reads within 5bp of read end, 2 of 2 within 30bp",
+      "normal still shows 1 alt read of 43 (VAF 0.0233) with BQ 22 / MQ 23 / 2bp softclip - alt not absent from normal",
+      "tumor 2nd alt read NM=2 (two mismatches) with alt carried as the 2nd base of a 131bp read"
+    ],
+    "justification": "IGV-style read: tumor depth 48 with only 2 alt reads (VAF 0.0417), both reverse strand (0/2, ref 29/17). Both alt reads hug read ends (end_dist 1 and 8bp; 2/2 within 30bp), one carrying the alt as its 2nd base with NM=2. Otherwise they look clean (BQ 42, MQ 40/60, 2 distinct starts, 0 softclip) - but at n=2 that is absence of an artifact signature, not positive evidence. The matched normal is not clean: 1/43 C read at BQ 22/MQ 23 with a 2bp softclip, showing the same low-level C error background outside the tumor. A real event should show more, strand-balanced, well-placed reads absent from the normal. Call artifact; residual uncertainty from the two clean alt reads.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0417,
+      "normal_depth": 43,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0233,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_ref_strand_fwd_rev": "29/17",
+      "tumor_strand_bias_fisher_p": 0.1516,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 50.0,
+      "tumor_alt_readend_dist_min_max": "1.0/8.0",
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median_max": "1.5/2.0",
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_alt_baseq": 22.0,
+      "normal_alt_mapq": 23.0,
+      "normal_alt_softclip_bp": 2.0,
+      "reference_context_pos72_89": "GTGGCTCATGCCTGTAA"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged (extract_pileup_features.py) to evidence.json.\nTUMOR: depth 83 (88 raw incl 5 dup/secondary-filtered), ref A=81, alt T=2, VAF 2.4%.\nNORMAL: depth 73, alt T=0.\n\nSTEP 2 -- Alt-read granularity (only 2 reads): tumor alt reads are BOTH mapq=60 (MQ floor fine,\nno MQ0), but BOTH base quality at the variant = 11 -- the sequencing error floor (Q11 ~8% error),\nversus tumor ref reads median BQ 42, mean 38.7, only 3/81 ref reads under BQ 20. Every unit of\nalt support sits in the lowest quality bucket of the file.\n\nSTEP 3 -- Strand/position: both alt reads forward strand (2 fwd / 0 rev; Fisher SB p=0.229, not\nsignificant only because n=2). One alt read is 5 bp from its read end (end_dist=5, within the\n5 bp near-end threshold); the other end_dist=25; both within the 30 bp SOP end window (2/2).\n\nSTEP 4 -- Custom pass (my modified copy + custom_view.py; pysam 0.24.1 note: query_sequence was\nconfirmed empirically to be reference-strand oriented, so no reverse-complement translation --\nan early double-complement bug in my draft custom script inflated 'alt' to 45 reads and was\ncorrected). Per-read mismatch scan vs local +/-15bp consensus window shows BOTH alt reads carry\nan IDENTICAL ADJACENT DOUBLE MISMATCH: C>T at 7587587 (BQ 27) immediately 5' of the candidate\nA>T at 7587588 (BQ 11). No other read in either sample supports C>T at 7587587. Each alt read\nhas NM=2 with these two adjacent errors explaining it entirely (tumor ref reads: NM=0 in 75/81,\nNM=1 in 5, NM=6 in 1) -- the alt reads are the only reads in the window with a mismatch cluster.\nA real A>T SNV would show a single-base mismatch; two adjacent substitutions recurring in\nexactly the two candidate-supporting reads is a canonical correlated sequencing-error signature\n(clustered/bubble error), not a recurrent real variant.\n\nSTEP 5 -- Fragment independence: alt_ref_starts 7587536 and 7587562, mates at 7587953 and 7587758,\ntemplates 475 and 306 -> two distinct fragments, so this is NOT a duplicate stack amplifying one\nerrorful molecule; but it does mean the same error motif appears in two unrelated forward-strand\nreads with one near read end, which is how localized technical error clusters present.\n\nSTEP 6 -- Normal: 0/73 T reads (normal VAF 0.0). This is the single real-leaning feature, but at\n2 total alt reads it is weak: a real 2.4% VAF mutant would also be near/invisible in the normal,\nso normal-absence cannot rescue the read-level artifact signatures. Local noise floor: 1/73\nnon-ref base in normal (C, BQ 22); tumor window shows isolated single-read errors elsewhere\n(7587574 G BQ11, 7587592 G BQ11, 7587598 T) at comparable one-off rates.\n\nSTEP 7 -- Integration: every high-weight artifact axis fires (BQ=11 on both alts, adjacent\nmismatch cluster shared by both alts, forward-strand-only, 1/2 within 5 bp of read end, VAF 2.4%\nfrom 2 reads), while the only real-leaning axis (normal 0/73) carries almost no discriminative\npower at this depth/support. Verdict: ARTIFACT, p_real 0.07, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0050",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "both alt reads carry an identical adjacent mismatch C>T at 7587587 (BQ 27) beside the candidate A>T (BQ 11) -- correlated 2bp clustered error",
+      "alt support = 2/83 reads (VAF 0.0241) with no independent fragment confirmation",
+      "alt base quality = 11 on both alt reads vs tumor ref median BQ 42 (only 3/81 ref reads <20)",
+      "both alt reads forward strand (2 fwd / 0 rev) and 1/2 within 5 bp of read end (end_dist=5)",
+      "normal: 0/73 T reads -- weak-only support for real given 2 alt reads total"
+    ],
+    "justification": "IGV-style read check: both tumor alt reads (2/83, VAF 2.4%) are mapq 60 but BQ=11 at the variant, forward-strand only, one 5 bp from read end. Critically, both share the identical ADJACENT mismatch C>T at 7587587 (BQ 27); no other read supports that site, and tumor ref reads are NM=0 in 75/81 -- so the two alts are clustered correlated errors, not a clean single-base SNV. They come from two distinct fragments (tlen 475/306), ruling out a duplicate stack. Normal shows 0/73 T, but with only 2 alt reads that absence has little power. Weighting all axes, this is a sequencing artifact, not a real somatic A>T.",
+    "key_features": {
+      "tumor_primary_depth": 83,
+      "tumor_ref_count": 81,
+      "tumor_alt_count": 2,
+      "tumor_vaf_from_reads": 0.0241,
+      "normal_primary_depth": 73,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "alt_forward_only": 1,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_bq_lt20": 3,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 2.0,
+      "tumor_ref_nm0_share": 0.9259259259259259,
+      "alt_distinct_fragment_starts": 2,
+      "alt_template_lengths": [
+        475,
+        306
+      ],
+      "adjacent_shared_mismatch": "C>T chr16:7587587 (BQ 27) in both alt reads, alt-read-only",
+      "strand_bias_fisher_p": 0.22921,
+      "softclip_alt": 0,
+      "dup_alt": 0,
+      "secondary_supp_alt": 0
+    }
+  }
+}

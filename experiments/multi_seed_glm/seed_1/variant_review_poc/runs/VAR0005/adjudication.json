@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr3:77541275 C>T for tumor and matched normal, saved to evidence.json. TUMOR: depth 40, ref 35, alt 5 (VAF 0.125); NORMAL: depth 64, ref 64, alt 0 (0/64). Step 2 - I copied the extractor to VAR0005_extractor.py (my own directory) and added derived features because I wanted to see (a) the NM burden of REF reads as a baseline for interpreting the alt reads' NM, (b) whether the 5 alt reads are 5 independent DNA fragments or overlapping mates/duplicate stack (qname identity + mate coordinates + insert sizes), (c) exactly where in each read the alt base falls (fractional position along the read), and (d) a +/-100 bp window scan for extra minor-allele disagreements that would betray a local misalignment footprint. Network note: repeated 1-bp fetches broke the remote BAM, so I collapsed the window scan into a single ranged fetch per sample. Step 3 - Judged the tumor alt evidence: 5 alt reads on both strands (3 fwd / 2 rev, Fisher strand-bias p = 1.0, matching the ref ratio 21/14), alt base quality median 42 / min 32 with 0 reads under BQ 20, alt mapping quality uniformly 60 with 0 reads MQ0 or MQ<20, no soft-clipping, no duplicates, no secondary/supplementary, all 5 proper pairs. Step 4 - Checked for fragment-level inflation: 5 distinct qnames, 5 distinct left-start positions (frac 1.0), insert sizes 237-488 bp (mean 369), mates starting at 77540852, 77541085, 77541421, 77541498, 77541615 - i.e., five independent templates approaching the site from different offsets, not a PCR stack. Step 5 - Checked read-position and misalignment signatures: distance to nearest read end median 29 bp, min 21 bp, 0/5 within 5 bp of an end; fractional positions 0.14-0.69 (spread, not end-pinned); NM on alt reads is exactly 1.0 for all 5 (only the variant itself), while the REF-read NM baseline is 0.086 mean / median 0 - so the alt reads carry NO additional mismatches that would indicate a segment of misaligned sequence shared by all five reads. Step 6 - Window context: within +/-100 bp the only non-major alleles are isolated singletons (e.g., 1xT at 77541252, 1xA at 77541292), and the normal shows the same kind of scattered 1-read singletons (4 spots in 200 bp) - consistent with background sequencing error, not a misalignment cluster centered on our locus. Step 7 - Normal check: 0 alt-supporting reads out of 64 at normal depth (all MQ 60), so at 12.5% tumor VAF the allele is absent from the matched normal to the limit a 64x sample can show. Step 8 - Integration: every artifact path I can test from reads is clean - no strand bias, no low quality, no end clustering, no duplicate/fragment inflation, no mismatch/soft-clip footprint, no shared-haplotype signature, and complete normal absence. The honest caveat is the small absolute count (5 alt reads at 40x depth): at this count one cannot rule out a rare coincidental artifact, so I set confidence medium rather than high despite the uniformly clean profile. Verdict: real somatic SNV, p_real 0.85.",
+  "verdict_object": {
+    "variant_id": "VAR0005",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads on both strands 3/2 with strand-bias Fisher p=1.0",
+      "normal alt count 0/64 at depth 64",
+      "all 5 alt reads mapq=60 and bq median 42 / min 32 (0 below BQ20)",
+      "5/5 alt reads have distinct fragment starts and distinct qnames (insert sizes 237-488bp)",
+      "alt-read NM exactly 1 for all 5 (only the variant; ref NM baseline 0.086 mean) with 0 softclipped"
+    ],
+    "justification": "Tumor shows 5/40 alt reads (VAF 12.5%) supported on both strands (3 fwd/2 rev, SB p=1.0) with base qualities median 42/min 32, mapping quality uniformly 60, zero soft-clipping, zero duplicates, and no near-end clustering (0/5 within 5 bp of an end; nearest margin 21 bp). All 5 are independent fragments (distinct qnames/starts, inserts 237-488 bp, mates from both flanks) with NM exactly 1 - only the variant itself - against a ref NM baseline of 0.086, so alt reads carry no shared misalignment haplotype. The +/-100 bp window shows only isolated 1-read singletons, mirrored in the normal. The normal has 0/64 alt reads. No artifact signature survives; the limitation is the small alt count (5), so confidence is medium.",
+    "key_features": {
+      "tumor_depth": 40,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 35,
+      "tumor_vaf_from_reads": 0.125,
+      "alt_strand_fwd_rev": "3/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_readend_dist_min": 21.0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_nm_mean": 0.086,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_distinct_qnames": 5,
+      "alt_insert_size_mean": 368.6,
+      "alt_proper_pair": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 64,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "tumor_window_minor_singleton_positions": 11,
+      "normal_window_minor_singleton_positions": 4
+    }
+  }
+}

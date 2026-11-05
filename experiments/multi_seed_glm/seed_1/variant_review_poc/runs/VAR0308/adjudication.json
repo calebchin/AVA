@@ -1,0 +1,60 @@
+{
+  "reasoning_trace": [
+    "Step 1. Ran the shared extractor at chr1:147757950 G>C (first invocation failed while opening the normal BAM with a BGZF header error, transient -- second run succeeded and wrote evidence.json).",
+    "Step 2. Tumor pileup: depth 54, 36 alt C vs 18 ref G, no third allele, no dels/skips; read VAF 0.6667.",
+    "Step 3. Strand support: alt 17 fwd / 19 rev (Fisher p=0.249) -- no strand bias, unlike artifact signatures that typically sit on one strand.",
+    "Step 4. Base quality: alt BQ median 42, mean 37.9, only 2/36 alt bases under Q20 (min 11). Ref BQ median 37. Variant bases are high-confidence calls, not end-of-read noise calls.",
+    "Step 5. Mapping quality: all 36 alt and all 18 ref reads at MAPQ 60, 0 reads at MAPQ 0 and 0 under 20 -- no low-complexity / multimapping suspicion.",
+    "Step 6. Position-in-read: alt end-distance median 18 bp, mean 23.1; 8/36 within 5 bp of an end (0.222) and 21/36 within 30 bp (0.583), the latter explained by ~85 bp reads at a 54x depth. No end-closed cluster: distances range 0-69 continuously and the near-end subset has median BQ 42 (I checked individual rows: e.g. end_dist 0 read has BQ 11 but is 1 of 36).",
+    "Step 7. Alignment noise: alt reads NM 1 for 35/36 and 2 for 1 -- i.e. the only mismatch on essentially every alt read is the variant itself. No soft-clipping, no duplicates, no secondary/supplementary. Ref reads NM 0 for 16/18, so the local region aligns cleanly.",
+    "Step 8. Fragment support: 33 distinct fragments behind the 36 alt reads, only 3 fragments contributing both mates (overlapping pair), so the signal is from ~33 independent molecules, not a duplicate stack.",
+    "Step 9. Normal pileup: depth 52, 52 ref G, 0 alt C (normal VAF 0.0). If this were germline/shared heterozygous we would expect ~26 C reads; 0/52 makes germline essentially impossible (p ~ 0.5^52). Normal ref quality is equally good (median ref BQ 42, MAPQ 60, NM mostly 0), so the zero is trustworthy, not a coverage/quality hole.",
+    "Step 10. Custom supplementary view (my modified copy VAR0308_extractor.py: added ref-read NM/BQ profile, fragment/mate structure, and a +/-10 bp per-column neighborhood scan). Every flanking column in tumor and normal shows a single consensus base (depths 50-59, no mixed columns, no indels), so this is not part of a locally noisy/misaligned region. The only non-canonical column in the neighborhood is the variant itself (tumor: G=18 C=34).",
+    "Step 11. Integration: the VAF of 0.6667 is above the classic 0.5 heterozygote level, plausibly reflecting tumor copy-number change/LOH, but this does not argue artifact. All artifact axes tested negative: no strand bias, high BQ/MQ, independent fragments, clean NM, absent in normal at 52x.",
+    "Step 12. Verdict: real somatic SNV, p_real 0.97, high confidence."
+  ],
+  "verdict_object": {
+    "variant_id": "VAR0308",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/52 reads (VAF 0.0) rules out germline/shared signal",
+      "alt on both strands 17/19, Fisher strand-bias p=0.249",
+      "33 distinct fragments among 36 alt reads (3 double-mate overlaps), 0 duplicates",
+      "alt BQ median 42 (only 2/36 <Q20) and all alt MAPQ 60 with 0 reads MQ0",
+      "alt NM =1 (variant only) in 35/36 reads, zero soft-clipping"
+    ],
+    "justification": "IGV-style read: 36/54 tumor reads support C on both strands (17 fwd/19 rev, p=0.249) from 33 distinct fragments with no duplicates, secondary or soft-clipped reads. Alt bases are high quality (median BQ 42, 2/36 below Q20), all alt reads map at MAPQ 60, none MQ0. NM is exactly 1 for 35/36 alt reads -- the variant is the sole mismatch, so no misalignment stack. Position sits mid-read for most support (median 18 bp from an end; the 30 bp band is a ~85 bp-read artifact). Normal shows 0/52 alt reads at comparable depth and quality, excluding germline. Tumor VAF 0.667 suggests copy-number/LOH context but is not an artifact signature. Everything points to a genuine somatic SNV; nothing argues against it.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_ref": 18,
+      "tumor_alt": 36,
+      "tumor_vaf": 0.6667,
+      "alt_strand_fwd": 17,
+      "alt_strand_rev": 19,
+      "strand_bias_fisher_p": 0.24907,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 18.0,
+      "alt_within_5bp_of_end": 8,
+      "alt_within_30bp_of_end": 21,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 30,
+      "alt_distinct_fragments_incl_mate_key": 33,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 52,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_baseq_median": 42.0,
+      "neighborhood_columns_clean": true,
+      "read_length_median": 85.5
+    }
+  }
+}

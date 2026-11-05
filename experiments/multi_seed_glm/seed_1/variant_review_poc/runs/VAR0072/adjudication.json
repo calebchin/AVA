@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged (output saved to evidence.json). Tumor: depth 67, ref 64, alt 3, read-VAF 4.5%. All 3 alt reads on the forward strand, 0 on reverse (Fisher p=0.054, borderline and low-powered at n=3). Alt base qualities are poor: 11/11/22 (median 11, 2 of 3 below BQ20) versus ref median 42. All 3 alt reads fall within 30bp of a read end (dist 6/16/20). Mapping qualities are decent (60/60/40, MQ0=0), softclip=0, duplicates=0, secondary/supplementary=0, and 3/3 distinct fragment starts. Normal: 0/36 alt reads.\n\nStep 2 - Because evidence at n=3 is weak on aggregate stats, I copied the extractor (VAR0072_extractor.py) and wrote two modified copies (VAR0072_custom.py, VAR0072_window.py) to pull per-read alignment detail and a +/-30bp window error scan. Changes: dumped CIGAR, read length, flanking 10bp context/qualities for each alt read; enumerated every read carrying a non-reference base at every site 6135276-6135336.\n\nStep 3 - Per-read view. Read ...40380 (BQ11, end_dist 6, 53bp, NM=2) carries T not only at 6135306 but also a second C>T at 6135310. Read ...46674 (BQ11, 55bp, NM=1) has only the variant mismatch but its alt base quality is 11 (Phred 11 -> ~8% per-base error probability), on a 55bp read 16bp from its end. Read ...31097 (BQ22, MAPQ40, 54bp) has NM=5 with four further miscalls: T at 6135305 and 6135310 (both ref C), T at 6135313 (ref G), G at 6135328 (ref T). So 2 of the 3 'alt' reads carry multiple errors in the same ~10bp window; only one alt read is a clean single-mismatch read, and even it has BQ 11.\n\nStep 4 - Window error background. Adjacent C sites show the SAME magnitude of spurious T signal: 6135305 C>T in 3/69 reads (bq 27/11/32) and 6135310 C>T in 3/69 reads (bq 22/22/37), from reads that are REF C at 6135306 (e.g. 7:2211:5709:25032, 3:1228:28070:32785, 7:2105:16945:5290). The whole 60bp window contains ~24 sporadic single-base miscalls from independent reads, concentrated in short (53-60bp) forward-strand reads with BQ 11 at the miscalled base. A candidate-allele interpretation would require a real haplotype mutation at 6135306 plus an independent somatic C>T 1bp up and 4bp downstream at the same VAF-like rate - far less parsimonious than a local C>T error cluster.\n\nStep 5 - Features that point the other way (acknowledged): MQ60 on two alt reads, 3/3 distinct fragments (not a duplicate stack), no soft-clip, no secondary/supplementary, alt absent in normal (0/36). None of these excludes a low-BQ single-stranded error artifact. The normal's 0/36 carries little weight because an expected ~4.5% artifact rate at half the depth predicts only ~1.6 reads, and errors are library/flowcell-specific rather than allele-linked.\n\nStep 6 - Integrated judgement: three alt reads, single-strand, degraded base quality, end-clustered, two of three with additional confirmed miscalls in the same window, sitting inside a broad sporadic-error background at neighboring C positions -> technical artifact, not evidence of a real somatic SNV. Express residual doubt via p_real.",
+  "verdict_object": {
+    "variant_id": "VAR0072",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads forward strand, 0 reverse (Fisher p=0.054)",
+      "alt base qualities 11/11/22 - 2 of 3 below BQ20 vs ref median 42",
+      "3/3 alt reads within 30bp of a read end (end_dist 6/16/20)",
+      "2 of 3 alt reads carry extra mismatches: ...31097 NM=5 (T at 6135305/6135310/6135313) and ...40380 C>T at 6135310",
+      "neighboring C sites 6135305 and 6135310 each miscalled T by 3/69 independent reads that show ref C at 6135306"
+    ],
+    "justification": "IGV-style read: only 3 of 67 tumor reads (4.5%) call T, all forward-strand (0 reverse), with alt BQ 11/11/22 and every alt read tucked within 30bp of a read end. Read-level inspection shows the pattern is not an allele: read ...31097 (MAPQ40) has 5 mismatches including C>T at 6135305, 6135306, 6135310 and 6135313; read ...40380 also calls C>T at 6135310. Meanwhile the flanking C sites 6135305 and 6135310 are independently miscalled as T by 3/69 reads each, all from short (53-60bp) forward reads at BQ 11-37 - a broad local sporadic-error background, not a coherent haplotype. Clean MAPQ and fragment diversity don't rescue a single-strand, low-quality, error-clustered signal. Artifact.",
+    "key_features": {
+      "tumor_depth": 67,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0448,
+      "alt_fwd_reads": 3,
+      "alt_rev_reads": 0,
+      "strand_bias_fisher_p": 0.05427,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42.0,
+      "alt_end_dist_median": 16.0,
+      "alt_readend_dist_min": 6.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_extra_window_miscalls": 2,
+      "normal_depth": 36,
+      "normal_alt_reads": 0,
+      "neighbor_6135305_C_reads_as_T": 3,
+      "neighbor_6135310_C_reads_as_T": 3,
+      "window_sporadic_miscalls_60bp": 24
+    }
+  }
+}

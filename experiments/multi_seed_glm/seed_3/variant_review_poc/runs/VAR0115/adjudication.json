@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1 - base report: TUMOR depth 68, 60 ref / 8 alt (raw VAF 11.8%), alt on both strands (5/3, SBp=1.0), alt BQ median 42 (min 32), no MQ0, all on distinct fragment starts, no duplicates. At first glance this looks like plausible low-VAF somatic evidence. NORMAL depth 63: 1 alt read (BQ 42, MQ 27).\n\nStep 2 - the MAPQ structure contradicts the raw counts. Custom MAPQ-stratified counts (my modified extractor copy): among TUMOR reads with MQ>=30, the site is 60 ref / 1 alt (1/60 = 1.7%); the bulk of alt support (7 of 8) sits in the ambiguous-mapping subpopulation (MQ 20-29: 4 alt / 1 ref; MQ<20: 3 alt / 1 ref). Ref reads have median MQ 60. So the variant lives almost entirely on a poorly-mapped minor read population.\n\nStep 3 - the decisive check: correlated companion mismatches. All 8 tumor alt reads, AND the single normal alt read, carry the identical second mismatch at ref POS+14 (G>A) alongside the T>A. Ref reads are clean (58/61 tumor ref reads have zero other mismatches); nothing is a singleton-mismatch pattern on all alt reads. No indels exist within +/-80bp in either sample, so this is not an indel-misalignment event: the pattern means these reads match a different (diverged) sequence, i.e. they are misaligned reads from a paralogous/repetitive copy that differs from the reference at exactly these two positions. The T>A is not a mutation; it is a mapping-difference against the consensus.\n\nStep 4 - the one exception. The only tumor alt read with MQ>=30 is a 74M alignment starting at 55767454 such that the variant base is the very first base of the read (dist_left=0, BQ 32), and it too carries the +14 G>A. Base-at-alignment-edge support is not trustworthy. The alt bases on MQ<30 reads sit at cycle fractions 0.08-0.73 (not end-clustered), so end-clustering is not the signal - misalignment is.\n\nStep 5 - normal. The normal has 1 read with the exact same T>A + POS+14 G>A pattern at MQ 27. Somatic alleles should be absent in the matched normal; a shared composite two-mismatch haplotype in both samples confirms a systematic read-population artifact rather than a tumor-specific event.\n\nStep 6 - integrating: raw counts (8 reads, 2 strands, BQ 42, 8 distinct fragment starts) fail once the alt support is shown to be (a) concentrated in an MQ<30 subpopulation, (b) carrying a perfectly correlated second mismatch on 100% of alt reads in both tumor and normal, and (c) absent (1 edge-of-read outlier) among properly mapping reads. Verdict: artifact (misaligned reads from a diverged paralog). p_real 0.08; confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0115",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "all 8 tumor alt reads AND the 1 normal alt read share an identical companion mismatch at POS+14 (G>A): misaligned reads from a diverged paralog, not a point mutation",
+      "MAPQ-stratified tumor support: 1/60 alt among MQ>=30 reads vs 7/8 alt reads on MQ<30 (ref median MQ 60)",
+      "the single MQ>=30 alt read has the variant as the first base of its 74M alignment (dist_left=0, BQ32)",
+      "normal carries the same two-mismatch (T>A+G>A) pattern at 1/63 depth, ref median MQ 60",
+      "no indels within +/-80bp in either sample; alt reads on 8 distinct fragment starts but all from the same misaligned read population"
+    ],
+    "justification": "Raw tumor support looks real (8/68 = 11.8%, both strands 5/3, BQ median 42, 8 distinct fragment starts, no dups), but stratifying by mapping quality collapses it: among MQ>=30 tumor reads the site is 60 ref / 1 alt, and 7 of 8 alt reads are MQ 9-27 while ref reads have median MQ 60. Critically, every alt read in TUMOR (8/8) and the single NORMAL alt read carries the identical second mismatch at POS+14 (G>A) - 58/61 ref reads are mismatch-free - and there are no indels within 80bp. That is a shared diverged haplotype signature: these reads come from a paralogous/repetitive locus misaligned onto T=A there by chance at P0. The lone high-MQ alt read places the variant at the very first base of its alignment (BQ 32). Normal presence (1/63, same pattern) confirms systematic rather than somatic. Artifact.",
+    "key_features": {
+      "tumor_depth": 68,
+      "tumor_ref": 60,
+      "tumor_alt": 8,
+      "tumor_vaf_raw": 0.1176,
+      "tumor_alt_strand_fwd_rev": "5/3",
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_alt_mapq_lt20": 3,
+      "tumor_alt_reads_with_companion_mismatch_pos14_GtoA": "8/8",
+      "tumor_alt_reads_MQ_ge30": 1,
+      "tumor_MQ_ge30_reads_total": 60,
+      "tumor_MQ_ge30_alt_count": 1,
+      "tumor_MQ_ge30_read_variant_at_read_first_base": true,
+      "tumor_ref_reads_zero_other_mismatches": "58/61",
+      "tumor_indels_within_80bp": 0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "normal_depth": 63,
+      "normal_alt": 1,
+      "normal_alt_pattern": "T>A + POS+14 G>A, MQ27",
+      "normal_indels_within_80bp": 0,
+      "consensus_context": "CCAACCATTTACGTC[T]GCTTCTGTGACACGC"
+    }
+  }
+}

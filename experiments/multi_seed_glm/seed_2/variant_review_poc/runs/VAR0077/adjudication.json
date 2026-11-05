@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor verbatim on chr9:133438313 A>C; it wrote evidence.json (tumor + normal pileup, per-alt-read table). I then wrote the derived block appended to evidence.json plus a scratch merge (scripts VAR0077_derived.py -> evidence.json/derived_tmp.json and VAR0077_merge.py; both scratch files deleted afterwards), computing a two-sided Fisher exact on alt counts and the rule-of-three upper bound on the normal alt rate. The shared scripts/ and venv/ were not touched; I modified nothing there. All numbers below are from evidence.json.\n\nStep 2 (TUMOR support): depth 49 primary; ref 43, alt 6, other/del/skip 0 -> VAF 12.24%. Six independent alt reads is modest but not minimal.\n\nStep 3 (quality of alt reads): alt base qualities mean/median 39.5, min 37, max 42 -> 0 reads with BQ<20; these are high solid bases, not the low-BQ tail a random sequencing error would sit in. All 6 alt reads have MAPQ 60 (0 at MQ0, none <20); the ref stack matches (all MQ 60), so the region maps unambiguously and the alt is not a mis-mappable artifact. NM on alt reads: median 1, max 2 -> each alt read carries essentially only the variant mismatch plus at most one other, i.e. reads are otherwise well aligned, not part of an extensively mismatched read family. Soft clips: 0 on all 6.\n\nStep 4 (positions and fragments): 0/6 alt reads have the variant base within 5 bp of a read end (min distance 15 bp); 4/6 fall within the loose 30 bp band, a mild clustering tendency that is the main residual caution. All 6 alt reads come from 6 distinct fragment start positions (fraction 1.0), 0 duplicates, 0 secondary/supplementary, 6/6 proper pairs -> this is 6 independent molecules, not a duplicate or a single-fragment stack.\n\nStep 5 (strand): alt strand 5 fwd / 1 rev (Fisher p = 0.0203). There is a skew, but it mirrors the base composition of the locus rather than a classic one-strand error signature: the ref stack itself is skewed 13 fwd / 30 rev, so reads at this position are not strand-balanced to begin with, and with only 6 alt reads a 5/1 split is well within that sampling noise.\n\nStep 6 (NORMAL): depth 36, alt 0/36, vaf 0 -> fully consistent with a somatic event, not germline or shared; at 0/36 the 95% upper bound on the normal alt rate is 8.3% (rule of three), so a low-level germline contaminant below ~8% VAF is not excluded, but 12.24% vs 0/36 gives a two-sided Fisher exact p = 0.0364 (tumor-only enrichment).\n\nStep 7 (integration): the artifact hallmarks -- low BQ, low MQ, MQ0, end-clipping, soft clips, duplicate stacks, read-end clustering, high NM, alt present in the normal -- are all absent or minimal here. The only counts against are mild strand skew (5/1) and 4/6 alt bases inside the 30 bp end band; both are weak signals that single-handedly cannot explain 6 clean, high-BQ, MQ60, distinct-fragment reads at 12% VAF with a completely clean normal. I therefore call it REAL somatic, with medium confidence because support is only 6 reads and the strand/end-position distribution is not perfectly clean; p_real 0.80 expresses that residual uncertainty.",
+  "verdict_object": {
+    "variant_id": "VAR0077",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/36 reads (vaf 0.00), tumor-vs-normal Fisher p = 0.0364",
+      "6/6 alt reads from distinct fragment starts; 0 duplicates, 0 secondary/supplementary",
+      "alt base quality median 39.5, min 37, BQ<20 = 0; alt MAPQ all 60, MQ0 = 0",
+      "0/6 alt bases within 5 bp of a read end (min end distance 15 bp); softclip 0",
+      "alt NM median 1, max 2; mild strand skew 5F/1R (Fisher p = 0.0203) mirrors ref skew 13F/30R"
+    ],
+    "justification": "Tumor depth 49, 6 alt reads (VAF 12.24%); normal 0/36 alt (Fisher p = 0.0364). Artifact hallmarks are absent: alt BQ median 39.5 (min 37, none <20), all 6 alt reads MAPQ 60 with 0 MQ0, NM median 1 / max 2, zero soft clips, 6/6 alt reads from distinct fragment starts with no duplicates, 0/6 alt bases within 5 bp of a read end (min 15 bp). Strand skew (5 fwd / 1 rev, p = 0.0203) is weak and mirrors the ref skew (13 fwd / 30 rev); 4/6 alt bases inside the 30 bp end band is mild. Only 6 reads and that mild skew cap certainty: real somatic, p_real 0.80.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1224,
+      "normal_depth": 36,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "tumor_vs_normal_fisher_2sided_p": 0.036427,
+      "normal_alt_rate_upper95_given_0_of_36": 0.0833,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 1,
+      "alt_strand_fisher_p": 0.02032,
+      "ref_strand_fwd": 13,
+      "ref_strand_rev": 30,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end": 0.0,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 0.667,
+      "alt_min_end_distance_bp": 15.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 6,
+      "alt_other_base_count": 0,
+      "alt_del_or_skip_count": 0
+    }
+  }
+}

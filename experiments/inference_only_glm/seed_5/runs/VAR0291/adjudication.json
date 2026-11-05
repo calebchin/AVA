@@ -1,0 +1,46 @@
+{
+ "verdict_object": {
+  "variant_id": "VAR0291",
+  "verdict": "artifact",
+  "p_real": 0.2,
+  "confidence": "medium"
+ },
+ "reasoning_trace": "Step 1 - Frame the claim: tumor shows 5/49 alt reads (VAF 0.102); normal shows 0/63 alt. The clean normal rules out germline/shared signal (a heterozygous germline allele would show ~50% in normal; even >2-3% is unlikely at 63x with zero supporting reads). So the call is either a true low-VAF somatic SNV or a tumor-specific technical artifact; the normal cannot distinguish between these two. Step 2 - Strand distribution: ALL 5 alt reads are reverse-strand (0 fwd / 5 rev) while reference reads are 22/22. The Fisher p=0.056 is borderline and actually understates the visual: zero forward-strand alt support. For a real ~10% VAF SNV with strands sampled ~50/50 (as ref is), P(5/5 alt reads reverse) is only ~3%. Mechanistically, a G>A seen only on reverse reads corresponds to a C>T change in the sequenced molecules - the canonical one-orientation damage/deamination artifact motif. Step 3 - Base quality: alt bases are called very poorly (mean 19.4, median 11; 3/5 reads BQ<20; one BQ=11 read even has NM=3), versus the site's reference baseline (mean 38.6, median 42). A real variant's alt reads should inherit the locus quality distribution (~42); a median of 11 means the instrument itself flags 3 of 5 alt calls as unreliable (~8% per-base error). High-quality (BQ>=30) support is only 2 reads, both reverse-strand: 2/49 = 4% effective VAF. Step 4 - Position and mapping: no alt base is within 5bp of a read end, but 4/5 are within 30bp (mean distance 20.6) - end-shifted, i.e., in reads' more error-prone edge zone. Mitigating: all reads MQ=60, alt MQ0=0, zero soft-clipping, so gross misalignment is not evident. Step 5 - Fragment support: 5 alt reads from 4 distinct starts, so not a classic duplicate stack; however the two reads sharing start 64138191 are BOTH BQ=11 (NM 1 and 3), i.e., the weakest evidence is double-counted (likely overlapping mates). Every alt read carries NM>=1 (mean 1.6), so alt reads all carry extra mismatches; without a ref-read NM baseline this is suggestive, not decisive. Step 6 - Synthesis: pro-real features (MQ60 all reads, no soft clips, 4 distinct fragment starts, 0/63 alt in normal) mainly establish that this is not a mapping artifact and not germline - they do not positively validate low-quality, single-strand allele evidence. Anti-real features are concordant and multiple: perfect strand restriction, alt median BQ 11 vs ref median 42 (3/5 BQ<20), 80% of alt bases within 30bp of read ends, a shared-start low-BQ pair, and NM>=1 on every alt read; net credible support is 2 clean-looking reverse reads. Verdict: technical artifact (strand/context or damage-type C>T error in molecule space); p_real 0.2, medium confidence given the small n=5 and the two individually passable BQ32 reads.",
+ "decisive_features": [
+  "alt strandedness 0 fwd / 5 rev vs ref 22/22 (Fisher p=0.056)",
+  "alt median BQ 11 vs ref median 42; 3/5 alt reads BQ<20",
+  "only 2/5 alt reads BQ>=30, both reverse (HQ VAF 2/49 = 0.041)",
+  "4/5 alt bases within 30bp of read end (mean dist 20.6, min 13)",
+  "2 alt reads share start 64138191, both BQ 11; all alt NM>=1 (mean 1.6)"
+ ],
+ "justification": "All 5 tumor alt reads are reverse-strand (0 fwd vs ref 22/22, Fisher p=0.056); in molecule space reverse-read G>A is C>T, the classic one-strand damage/deamination pattern. Alt base quality is far below ref (mean 19.4 vs 38.6; median 11 vs 42) with 3/5 alt reads BQ<20, leaving only 2 high-quality reads (2/49 = 4% VAF), both reverse. 4/5 alt bases sit within 30bp of a read end. Two alt reads share start 64138191, both BQ 11; every alt read has NM>=1 (mean 1.6). MQ=60, no soft clips, and 0/63 alt in the normal exclude misalignment and germline - but not a tumor-specific strand/context error. Poor-quality single-strand evidence dominates.",
+ "key_features": {
+  "tumor_depth": 49,
+  "tumor_alt_reads": 5,
+  "tumor_VAF": 0.102,
+  "alt_strand_fwd": 0,
+  "alt_strand_rev": 5,
+  "ref_strand_fwd": 22,
+  "ref_strand_rev": 22,
+  "strand_bias_fisher_p": 0.05615,
+  "alt_BQ_mean": 19.4,
+  "alt_BQ_median": 11,
+  "ref_BQ_mean": 38.64,
+  "ref_BQ_median": 42,
+  "alt_reads_BQ_lt20": 3,
+  "alt_reads_BQ_ge30": 2,
+  "alt_MQ_mean": 60,
+  "alt_MQ0_count": 0,
+  "alt_min_dist_to_end": 13,
+  "alt_within5bp_frac": 0.0,
+  "alt_within30bp_frac": 0.8,
+  "alt_NM_mean": 1.6,
+  "alt_softclip_max": 0,
+  "distinct_alt_fragment_starts": 4,
+  "alt_reads_sharing_start_64138191": 2,
+  "duplicate_flagged_alt_reads": 0,
+  "normal_depth": 63,
+  "normal_alt_reads": 0,
+  "normal_VAF": 0
+ }
+}

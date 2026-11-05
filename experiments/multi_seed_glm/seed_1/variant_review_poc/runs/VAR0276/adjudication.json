@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor (extract_pileup_features.py, unmodified) to /Users/calebchin/.../runs/VAR0276/evidence.json. TUMOR: depth 62, ref 61, alt 1 (vaf 0.0161), alt on + strand only (1/0), alt BQ median 42, alt MQ median 60, MQ0=0, single alt read has end_dist=1 (1bp from read end; 1/1 within 5bp), NM median/max = 1/1, softclip 0, distinct fragment starts 1/1, dup 0, sec/supp 0. NORMAL: depth 55, ref 53, alt 2 (vaf 0.0364), both alt reads on + strand (2/0), alt BQ median 26.5, MIN 11 (1 read BQ<20), alt MQ median 59, end_dist 19/21 (0 within 5bp but 2/2 within 30bp), NM median/max = 3/5, softclip 0, distinct fragment starts 2/2 (ref_starts 79326511 and 79326526 - two independent fragments).\n\nSTEP 2 - Built a modified copy (VAR0276_extractor.py in my run dir) to add mismatch-context and local-noise features (copied, not edited in place; changes: (a) for each non-ref read at the locus, decompose NM into indel-ops plus extra mismatches beyond the variant base and record which read end the base sits on; (b) profile a +/-50bp window, calling the majority base per position and counting reads disagreeing with it, to expose neighbor-stray-call background). Output merged into evidence.json under custom_followup.\n\nSTEP 3 - Read the custom context. Tumor alt read: T at query pos 67 of a 69bp read (dist_from_right=1, i.e., a terminal-base call), NM=1, cigar indel ops 0, extra mismatches beyond the variant = 0 - an otherwise perfectly aligned read whose ONLY non-ref base is the last base. Normal alt reads: read A has BQ=11 (bq<20, mid-read, extra mismatches 0); read B has NM=5 => 4 extra mismatches beyond the variant base (a genuinely noisy/misaligned read). Neither sample shows a window-wide error hotspot (0 positions with >=5% noise), but both show scattered stray single-T calls at other positions (tumor: 1 T among ~60 reads at 79326549, 79326551, 79326559; normal: 1 T at 79326517, 79326549, 79326550, 79326551), i.e., a single stray T read is at this neighborhood's background error level.\n\nSTEP 4 - Somatic logic (blinded, reads only). (1) Enrichment: the allele is NOT enriched in the tumor - normal carries 2 alt reads/2 fragments (vaf 0.036) vs tumor's 1 alt read/1 fragment (vaf 0.016); a true somatic SNV looks tumor-excess. This is the strongest single observation. (2) Strand: all 3 alt reads in BOTH samples are forward-strand; no reverse-strand confirmation exists anywhere at this site. (3) Placement: the only tumor alt base is 1 bp from the read end - the classic terminal-base error position. (4) Normal alt quality: one normal alt read is BQ=11 and the other has NM=5 (4 extra mismatches), i.e., both normal observations carry artifact signatures. (5) Background: with ~62 reads per position locally and several stray single-T calls per sample in the window, one alt read in tumor is indistinguishable from background error.\n\nSTEP 5 - Counter-evidence for real: the tumor alt read itself is clean (BQ 42, MQ 60, MQ0 0, no softclip, not duplicate, proper pair, 0 extra mismatches), so a very-low-VAF subclonal variant cannot be fully excluded from 1 read. But per the SOP, at 1 alt read the absence of artifact signatures on that single read is not positive evidence, and the normal-side allele presence with 2 independent fragments plus + strand-only support and terminal placement outweigh it.\n\nSTEP 6 - Verdict: ARTIFACT (low-level sequencing/terminal-base error, not tumor-enriched, seen in matched normal). p_real = 0.08; confidence high that this is not a callable somatic SNV given the normal presence and tumor-fragment count of 1, tempered only by the single clean-looking tumor read (medium on the exact mechanism).",
+  "verdict_object": {
+    "variant_id": "VAR0276",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "allele not tumor-enriched: tumor alt 1/62 (vaf 0.0161) vs normal alt 2/55 (vaf 0.0364)",
+      "only tumor alt read is 1 bp from the read end (end_dist=1, 1/1 near-end)",
+      "all 3 alt reads in both samples are + strand (tumor 1/0, normal 2/0 fwd/rev)",
+      "tumor alt support from a single distinct fragment start (1/1)",
+      "normal alt reads carry artifact signatures: BQ=11 on one and NM=5 (4 extra mismatches) on the other"
+    ],
+    "justification": "Tumor shows a single alt read (1/62, vaf 0.016) while the matched normal shows two alt reads from two distinct fragments (2/55, vaf 0.036) - the allele is not enriched in tumor, which argues against a somatic SNV. All three alt reads in both samples are forward-strand only, with no reverse-strand confirmation. The lone tumor alt base sits 1 bp from the read end (end_dist=1), a classic terminal-base error position, and comes from a single fragment start. Custom mismatch decomposition shows the normal's alt reads are low-quality/noisy (BQ 11; NM=5 with 4 extra mismatches), and the +/-50bp window contains other stray single-T calls in both samples, so one stray T is at local background error level. The sole counterweight - the tumor read is otherwise clean (BQ 42, MQ 60, 0 extra mismatches) - cannot overcome normal-side presence. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0161,
+      "tumor_alt_fwd_reads": 1,
+      "tumor_alt_rev_reads": 0,
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_end_dist_min_bp": 1,
+      "tumor_alt_frac_near_end_5bp": 1.0,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_extra_mismatches_beyond_variant": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 55,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0364,
+      "normal_alt_fwd_reads": 2,
+      "normal_alt_rev_reads": 0,
+      "normal_alt_bq_min": 11,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_nm_max": 5,
+      "normal_alt_distinct_fragment_starts": 2,
+      "tumor_alt_to_normal_alt_read_ratio": 0.5,
+      "window_stray_nonref_positions_tumor": 3,
+      "window_stray_nonref_positions_normal": 4,
+      "alt_reads_total_both_samples": 3,
+      "alt_reads_on_reverse_strand_both_samples": 0
+    }
+  }
+}

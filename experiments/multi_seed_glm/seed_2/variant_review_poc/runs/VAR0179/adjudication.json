@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified; it wrote evidence.json (tumor depth 36 primary, alt 2, ref 34; normal depth 37, alt 0). Step 2: Because only 2 tumor reads support the alt, I derived extra per-read context with my own copy/harness (VAR0179_extractor.py copy + VAR0179_custom.py, a 60bp-window BAM fetch; I changed nothing in the shared scripts). Custom view confirmed the locus base composition in tumor (38 C / 2 T / 0 other in the fetched window; the extractor's primary-depth table agrees: 34 C / 2 T) and showed the normal window is uniformly C (38/38, no T, BQ ~39-42 median), so there is no germline/shared signal. Step 3: Examined the two alt reads individually. Read A: forward strand, MAPQ 53, locus BQ 11 (far below the ref median of 42), NM 2, 6bp soft-clipped at the query start, alt base only 17bp from the read end. Read B: forward strand, MAPQ 60, locus BQ 27 (still below ref median 42), NM 3 (its aligned block carries 3 mismatches vs reference), alt base 23bp from the read end. Step 4: Assessed artifact signatures. Both alt reads are on the same (forward) strand only; the ref-strand split in tumor is 10 F / 24 R (~29% forward), so two forward-only alt reads give a Fisher p of 0.105 - not significant on its own, but it means there is ZERO independent reverse-strand confirmation, and at n=2 a single-strand-only observation is exactly what early polymerase-context or end-of-read errors look like. One alt read has BQ 11 and soft-clip 6; both alt reads sit within 30bp of a read end (both at/near the 3' side per end-distance 17/23) and both carry NM>=2 (the top of the local NM range seen among ref reads here). Favorable features exist: distinct fragment starts (2/2, so not a duplicate stack), MAPQ 53/60 (no mapping problem), no MQ0, proper pairs. Step 5: Integrated. Per the task's caution, at 2 alt reads the absence of signatures proves little - but here I do NOT have absence: I have low alt BQ (median 19 vs ref 42, one base at BQ 11), 100% of alt reads within 30bp of a read end, elevated NM (2-3), soft-clip on one read, and zero reverse-strand support at VAF 0.056 with a completely clean normal (0/37). Every artifact axis leans the same way and there is no strand-confirmed corroboration. Step 6: Verdict: artifact (technical/sequence-error signal, not a confirmed somatic SNV). p_real = 0.2 - nonzero because both reads have decent MAPQ and distinct fragments and the variant could be a true very-low-VAF event that additional depth would clarify; confidence low because n_alt=2 bounds how sharply any read-level test can discriminate.",
+  "verdict_object": {
+    "variant_id": "VAR0179",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=2/36 (VAF 5.6%), both alt reads forward-strand only, 0 reverse-strand support (Fisher p=0.105)",
+      "normal alt=0/37: clean matched normal, no germline sharing",
+      "alt BQ median 11-27 (one read BQ=11) vs ref BQ median 42",
+      "both alt reads within 30bp of read end (end_dist 17/23); 1 read soft-clipped 6bp, 1/2 alt reads BQ<20",
+      "alt NM median 2.5 (max 3) vs local ref reads mostly NM 0-1; distinct fragment starts 2/2, MQ 53/60"
+    ],
+    "justification": "Two alt reads at VAF 5.6% in tumor with a completely clean normal (0/37) and no germline signal - consistent with a technical error rather than germline. But the quality of the alt itself is weak: both reads are forward-strand only (zero reverse confirmation; ref split 10F/24R, Fisher p=0.105), both sit near the read end (17 and 23bp), one has BQ 11 with a 6bp soft-clip and NM 2, the other BQ 27 and NM 3 (the highest local NM), against ref BQ median 42. Mitigating: distinct fragment starts 2/2 and MAPQ 53/60, so not a duplicate or mapping artifact. At n=2, silence is not proof, but here the signatures point the artifact way on every axis. Decisive: single-strand, low-BQ, end-proximal alt with elevated NM and no normal support.",
+    "key_features": {
+      "tumor_depth_primary": 36,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0556,
+      "normal_depth": 37,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.10476,
+      "alt_bq_median": 19.0,
+      "alt_bq_min": 11.0,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 56.5,
+      "alt_within_30bp_of_end_frac": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 3.0,
+      "alt_softclip_reads": 1,
+      "alt_distinct_fragment_starts": 2,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

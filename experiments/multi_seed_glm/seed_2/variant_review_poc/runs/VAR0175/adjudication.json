@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "I ran the shared extractor exactly as specified to produce evidence.json, then made two additional read-level passes with my own scripts (custom_check.py, window_scan.py) against the same alignment files through the shared bam_access helper, because the files are streamed over the network I limited myself to single window fetches per pass.\n\nSTEP 1 - Extractor pileup. Tumor: primary depth 145, 126 G (ref), 19 A (alt), 0 other, VAF 0.131. Strand split of alt reads 9 forward / 10 reverse, Fisher strand-bias p = 1.0 - no strand bias. Alt base qualities: median 42, mean 37.5, only 1 of 19 alt reads below BQ20 (a BQ=11 read; two more at BQ=22) - alt BQ distribution essentially matches ref reads (median 42). All 19 alt reads map at MQ 60 (MQ0 = 0, none <20). Read-end placement: median distance to read end 41 bp, mean 32.8; 3/19 (15.8%) within 5 bp of an end and 8/19 (42%) within 30 bp - mild end proximity but the modal position is mid-read and the two closest reads (3 and 4 bp) are only 2 of 19. Mismatch burden: NM median 1 (the variant itself is the 1), max 2 - only 2 of 19 alt reads carry any extra mismatch. Soft clips: 0 bp on all 19 alt reads. Duplicates/fractional support: 0 duplicate reads, 0 secondary/supplementary, and 19 distinct fragment starts among 19 alt reads - every alt read is an independent fragment; no duplicate stack inflating support.\n\nSTEP 2 - Normal. Depth 47 primary reads, all 47 G, 0 A. No alt reads of any quality (my independent base counter confirming only G at the site in normal, including low-quality bases, found the same). At a 0.131 tumor VAF, a germline heterozygote or normal contamination would show roughly 5-6 A reads in 47; the observed 0 excludes germline/shared origin. Normal ref BQ median 42, MQ 60, so the absence is not a quality-masking artifact.\n\nSTEP 3 - Custom checks (my additions to the extractor). (a) Window scan of every position in a 50 bp window around the site: in the tumor the ONLY position with >4% non-reference base is the candidate itself; the normal window has none. This rules out a nearby common variant collapsing misaligned reads onto this site (a classic phantom-SNV mechanism) and rules out local mismatch clusters. (b) Named the 3 lowest-quality alt reads (BQ 11, 22, 22) and the 2 NM=2 reads - they are ordinary reads at MQ 60, and they contribute only 3 of 19 votes; even discarding all three low-BQ reads leaves 16 independent, high-quality alt reads.\n\nSTEP 4 - Integration. Real-somatic signs: both-strand support at parity (9/10, p=1.0), 19 independent fragment starts, all MQ 60, median alt BQ 42, no soft-clipping, alt spread across read positions, zero alt reads in the normal. Artifact signs: nothing - no strand bias, no MQ0, no end clustering beyond 3 reads, no duplicate stack, no normal signal, no neighbor-variant bleed in. With 19 alt reads from 19 distinct fragments that all carry standard artifact signatures at baseline rates (3/19 near-end is roughly what a random mid-read position on 150 bp reads would give), the absence of artifact signature is real evidence, not the weak evidence you get from 1-3 alt reads. The main residual uncertainty is the low 13.1% VAF (fine for a subclonal tumor variant) and the mild 42% within-30 bp fraction, which I weigh as minor. Conclusion: REAL somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0175",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 9 fwd / 10 rev, Fisher p=1.0 (no strand bias)",
+      "19/19 alt reads from distinct fragment starts, 0 duplicates, 0 softclips",
+      "all 19 alt reads MQ 60, MQ0=0; alt BQ median 42 vs ref median 42",
+      "normal: 0 alt reads in 47 (0.0 VAF) vs tumor VAF 0.131",
+      "alt NM median 1 / max 2; +/-25bp window: no other non-ref tumor position"
+    ],
+    "justification": "Tumor shows 19/145 alt reads (VAF 0.131) with balanced strand support (9 fwd / 10 rev, Fisher p=1.0), all mapping at MQ 60 with no MQ0, median alt BQ 42 matching ref BQ, no soft-clipping, NM median 1 (max 2), and 19 distinct fragment starts among 19 alt reads with 0 duplicates - every alt read is an independent fragment, so this is not a duplicate stack. Only 3/19 alt reads sit within 5 bp of a read end and the median end distance is 41 bp, so support is not end-clustered. The normal has 47 reads, 0 alt (VAF 0.0), excluding germline or contamination. My window scan found no other non-reference position in +/-25 bp in either sample, ruling out nearby-variant misalignment. No artifact signature is present; verdict real, moderate confidence given the 13% VAF.",
+    "key_features": {
+      "tumor_depth": 145,
+      "tumor_alt_count": 19,
+      "tumor_ref_count": 126,
+      "tumor_vaf": 0.131,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 10,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_readend_dist_median": 41.0,
+      "alt_frac_near_end_5bp": 0.158,
+      "alt_frac_near_end_30bp": 0.421,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 19,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "window_scan_other_nonref_positions": 0
+    }
+  }
+}

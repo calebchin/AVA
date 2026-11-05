@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Shared extractor (--out evidence.json): TUMOR depth 25, ref 21 / alt 4 / other 0, read-derived VAF 0.16; strand 1 fwd / 3 rev, Fisher p=0.60 (no strand bias); alt BQ median 39.5, min 32, 0 reads <Q20; alt MQ median 36, 0 MQ0, 1 read <MQ20; NM median 1.0 max 2.0; softclip 0; dup 0; secondary/supplementary 0. On the surface this looks like a well-behaved low-VAF variant. NORMAL depth 28, ref 26 / alt 2 (VAF 0.071), alt BQ median 14.5, min 7 (1 read <Q20), alt MQ 21.5, alt NM median 2.5, near-end 2/2.\n\nSTEP 2 - Red flags from the extractor tables that justified a custom pass: (a) tumor alt_readend_dist mean/median/min/max all 0.0 with alt_within_5bp_of_end = 4/4 and alt_frac_near_end = 1.0 - EVERY tumor alt read has the variant base on an aligned end; (b) alt_distinct_fragment_starts = 1 of 4 - all four alt reads share one leftmost coordinate.\n\nSTEP 3 - Custom per-read dump (my modified extractor copy VAR0063_deep.py + local bam_access copy; path fix only, logic mine): the four tumor alt reads (K...:5:1121:2867:25208 flag+ 53M MQ15, K...:1:2101:22883:26755 flag- 57M MQ30, K...:1:2207:28811:26298 flag- 62M MQ42, K...:3:2225:15342:24698 flag- 58M MQ48) ALL have reference_start = 0-based 1873866, i.e. their leftmost aligned base is the variant base itself (chr11:1873867, 1-based). The alt G sits at cycle 1 of the record in each (for the 3 reverse reads, cycle 1 maps to the alignment's right edge - the alt is at the leftmost, last-cycle edge). Their first 10 bases are byte-identical: GGAGGAGGGA. BQ at the alt base is 32/37/42/42 and each read has NM 1-2 with no other Q>=25 mismatch, so these are clean reads apart from the edge base.\n\nSTEP 4 - Fragment reconstruction (VAR0063_fragments.py): the mates of the four alt fragments lie at 1873457, 1873604, 1873642, 1874286 and NONE of them covers the variant, so there is no mate double-counting of one molecule; they are 4 distinct molecules - but all 4 read records begin exactly at the variant coordinate. In the +/-60bp window the tumor start histogram shows 4 reads starting at exactly this coordinate and ZERO reads starting there among the 21 ref-supporting reads (ref starts scatter broadly, 1873750-1873922). Start-at-variant is not a hot spot in the normal sample either. Four independent molecules whose every supporting read begins flush at the SNV coordinate is geometrically incompatible with a real allele; a real A>G at VAF 0.16 would appear identically in reads that span the position internally.\n\nSTEP 5 - Edge-call census (VAR0063_edge.py): across the +/-150bp window, pos 1873867 (var+0) is the ONLY candidate-scale site whose mismatching support is 100% alignment-edge: edge {G/Q32, G/Q37, G/Q42 x2}, mid {} = 0/21 internal reads call G while all 21 call A (internal enddist 2-37, BQ up to 42). By contrast, neighboring sites that look like genuine alleles (e.g. var+102: 12 mid-read A calls Q32-42 vs cons G; var-38 normal: 17 mid-read T calls; var+147/var+72/var+132: mid-read C support) show exactly the internal, spread-out pattern a real allele produces.\n\nSTEP 6 - Normal sample: the 2 normal alt reads (BQ 22 and 7, enddist 1, MQ 21-22) additionally share a second non-consensus mismatch C>T at chr11:1873829 at Q42, i.e. a two-mismatch low-quality haplotype fragment at 7% - consistent with repeat-shifted read-through/misalignment rather than a germline heterozygote (which would show ~14/28 high-quality reads). The locus sits in a G-rich tandem context (...CTGGC|A|GAGGAG|GG AGGCTGGCAGAG|GCTGGCAGAG...), the classic substrate for edge-cycle/slipped-alignment misincorporation, where the alt G at a GAGGAG run edge is the plausible artifact output of these short (53-62bp, trimmed) reads.\n\nSTEP 7 - Verdict logic: real-somatic pointers here (double-strand support, strong BQ/MQ, no clipping/duplicates, absence in normal) are all explainable as properties of cycle-edge basecalls with a G-rich motif; the disqualifying evidence is structural and overwhelming: alt support is 4/4 reads with the variant on an aligned edge, all with the same leftmost coordinate, and 0/21 internally spanning high-quality reads show the alt, while the same dataset's real alleles show mid-read support. The prompt's own warning applies: at 4 alt reads, absence of artifact signatures would prove nothing - but here the artifact signature is present in its most specific form. VERDICT: artifact (technical, alignment/trimming boundary + repeat context), not a somatic SNV. p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0063",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 tumor alt reads have chr11:1873867 as their leftmost aligned base (4 reads starting at the variant; 0 of 21 ref reads do)",
+      "alt base is at cycle 1/last-cycle edge in 4/4 tumor alt reads (end_dist=0 for all; tumor internal alt support 0/21, internal ref support 21/21)",
+      "tumor alt reads are trimmed short: 53/57/58/62 bp vs 66-117 bp bulk, yet alt BQ 32-42 and NM 1-2 - clean reads except the edge base",
+      "normal alt reads: 2/28, BQ 22 and 7, end_dist 1, plus a shared extra C>T Q42 mismatch at chr11:1873829 (repeat-shift haplotype look)",
+      "region scan +/-150bp: this is the only site with 100%-edge alt support; all real-looking alleles in the window (var+102, var-38 etc.) show mid-read support"
+    ],
+    "justification": "A real A>G at VAF 0.16 must appear in reads spanning the position internally, regardless of read geometry. Here 21 tumor reads cover it internally (distance from alignment edge 2-37bp, BQ up to 42) and call A 21/21; the only G support comes from 4 short (53-62bp) reads that start their alignment exactly at the variant and carry G in the cycle-1/last-cycle edge in all 4, with identical first 10 bases (GGAGGAGGGA). Random fragment starts cannot all coincide at the SNV coordinate, so the G call is coupled to the alignment boundary. The locus sits in a G-rich tandem motif (...CTGGC-A-GAGGAG-GGAGGCTGGCAGAG...). Normal has 2 near-end alts at BQ 22/7 sharing an extra C>T (Q42) - misalignment, not germline. Neighborhood real alleles show mid-read support; only this site is edge-only. Artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_reads": 4,
+      "tumor_read_vaf": 0.16,
+      "tumor_internal_coverage_reads": 21,
+      "tumor_internal_reads_supporting_alt": 0,
+      "tumor_alt_all_at_alignment_edge": 4,
+      "alt_leftmost_coord_shared_all4": "chr11:1873867",
+      "alt_cycle_position": "1 of 53, 1 of 57, 1 of 62, 1 of 58",
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 36.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_strand_bias_fisher_p": 0.60435,
+      "tumor_alt_distinct_leftmost_starts": 1,
+      "mates_covering_variant": 0,
+      "normal_depth": 28,
+      "normal_alt_reads": 2,
+      "normal_alt_baseq": [22, 7],
+      "normal_alt_readend_dist": [1, 1],
+      "normal_alt_shared_extra_mismatch": "C>T chr11:1873829 Q42 both reads",
+      "alt_read_lengths": [53, 57, 58, 62],
+      "region_edge_only_support_sites": 1,
+      "region_sites_with_mid_internal_support": ["var-38", "var+102", "var+132", "var+140", "var+147", "var+170", "var+72"]
+    }
+  }
+}

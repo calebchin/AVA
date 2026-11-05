@@ -1,0 +1,45 @@
+{
+  "variant_id": "VAR0323",
+  "reasoning_trace": "Candidate chr11:64774081 A>T, judged blind from read-level pileup only.\n\nSTEP 1 -- Base counts. Tumor primary depth 155 (169 total reads): 151 A (ref), 3 T (alt), 1 G; read-VAF 0.0195. Normal depth 82: 82 A, 0 T, 0 anything else. If this were shared germline signal, the normal (82x) would show it; it shows none, so germline/shared is effectively excluded above ~3%.\n\nSTEP 2 -- Standard artifact screens on the 3 tumor alt reads. All pass: base quality 42/42/42; mapping quality 60/60/60 (0 MQ0, 0 MQ<20); both strands represented (2 fwd, 1 rev; Fisher strand-bias p=1.0); no duplicates, no secondary/supplementary, no soft clipping; 3 distinct fragment starts (64773999, 64774046, 64774062), i.e. 3 independent molecules, not a duplicate stack; 2/3 proper-pair. Two caveats from the standard panel: end_dist = 8/34/18, so 2 of 3 alt reads fall within 30bp of a read end (SOP threshold) and 1 within ~8bp; NM = 2 on all three (median 0 for the 160 ref reads). At only 3 alt reads, an absence of artifact signatures is weak evidence by itself (template warning), so I went further.\n\nSTEP 3 -- Modified-copy analysis (what I changed): I copied the shared extractor to VAR0323_extractor.py and wrote two extra scripts (VAR0323_extra.py, VAR0323_extra2.py) using bam_access directly, to (a) get the NM baseline of ref reads, (b) map every mismatch position of each alt read over a +/-40bp window against the local read-consensus, and (c) count per-column bases in tumor and normal for the flank (no labels, no annotation, reads only).\n\nSTEP 4 -- NM=2 is fully explained and turns out to be informative, not damning. Each alt read has exactly two deviations from local consensus: the candidate T at the site itself, and a T>C one base upstream at chr11:64774079. The 3 mismatches of the standard NM=2 thus = site + 1 adjacent real-looking change; no scattered mismatches, no tail/edge clusters elsewhere. Window counts: at 64774079 tumor shows 166 T vs 3 C, normal 85 T vs 0 C. All 3 reads with C at 64774079 are exactly the 3 reads with T at 64774081; neither change appears alone. So the signal is a co-varying 2-bp haplotype on 3 independent molecules spanning both strands and independent fragment starts.\n\nSTEP 5 -- Weighing artifact mechanisms. Three independent molecules making the identical adjacent double-mismatch as chance base errors is implausible (BQ 42 across the board). A misalignment/repeat artifact usually produces larger NM, lower MQ, soft-clip tails, or strand/edge-coherent clustering; here MQ stayed 60, no soft clips, and the two changed positions sit at different offsets along each read (end_dist 8/34/18), which argues against a systematic end-of-read alignment shift. The single 8bp-from-end read keeps some doubt open. The lone G read at the site (mapq 52, single) looks like ordinary random error at ~2% VAF scale.\n\nSTEP 6 -- Verdict. Clean quality/strand/fragment profile, complete absence in 82 normal reads, and a specific co-varying adjacent variant shared by exactly the same 3 molecules are hard for any noise mechanism to explain jointly. Countervailing: only 3 alt reads (1.95% VAF), and 2/3 near read ends by the 30bp SOP threshold. I land on REAL somatic (low VAF, possibly same-molecule doublet), probability 0.65, confidence low given the thin read support.",
+  "verdict_object": {
+    "variant_id": "VAR0323",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 3/155 (VAF 0.0195) vs normal 0/82 alt reads",
+      "alt BQ=42 and MQ=60 on all 3 alt reads; 0 MQ0/low-BQ, 0 dup, 0 soft-clip",
+      "both strands: 2 fwd / 1 rev alt, Fisher strand-bias p=1.0",
+      "3 distinct fragment starts (64773999/64774046/64774062) for the 3 alt reads",
+      "all 3 alt reads (and no other read) also carry T>C at chr11:64774079, explaining NM=2 exactly"
+    ],
+    "justification": "Tumor holds 3 T reads of 155 (VAF 1.95%); normal has 0 of 82. The 3 alt reads are clean: BQ 42, MQ 60, both strands (2f/1r, SBp=1.0), 3 distinct fragment starts, no duplicates, secondary/supplementary, or soft-clips. End_dist 8/34/18 puts 2/3 within 30bp of a read end, and NM=2 on all three; a custom mismatch map (my modified copy) shows NM=2 = the site plus a co-varying T>C at chr11:64774079 (tumor 3/166 reads, normal 0/85), carried by exactly these 3 independent molecules. Two independent fragments sharing an identical adjacent 2-bp haplotype is not explainable as independent base errors, and mapping artifact signatures (high NM, low MQ, clipping, edge-coherent clustering) are absent. Thin support (3 reads) caps confidence; the adjacent-haplotype structure plus zero normal support makes real somatic the better call.",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0195,
+      "tumor_ref_reads": 151,
+      "tumor_other_reads": 1,
+      "normal_depth": 82,
+      "normal_alt_reads": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_strand_fwd_rev": "2/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_read_end_dist": [8, 34, 18],
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 2.0,
+      "tumor_ref_read_nm_median": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_softclipped_reads": 0,
+      "adjacent_T>C_at_64774079_tumor_reads": 3,
+      "adjacent_T>C_at_64774079_normal_reads": 0,
+      "reads_with_C_at_79_and_T_at_site": 3,
+      "reads_with_one_change_alone": 0
+    }
+  }
+}

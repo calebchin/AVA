@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "VAR0205 chr7:226013 T>C, judged purely at read level. Step 1: ran the shared extractor -> tumor depth 79, ref 70, alt 9 (VAF 11.4%); normal depth 60, ref 58, alt 2 (VAF 3.3%). Step 2: copied the extractor to my run dir and added three custom views (custom_checks.py / joint_check.py): (a) a strict-clean filter (alt reads with MQ>=30 AND >10 bp from a read end AND no soft clip AND BQ>=30), (b) an error-context window mismatch profile 226003-226027, (c) per-alt-read flanking sequence vs the normal-majority consensus. Step 3: strict filter kills ALL alt support - tumor 0 clean alt vs 48 clean ref (0.0 clean VAF vs 11.4% raw); normal 0 clean alt. Tumor alt reads fail almost every quality dimension: 7/11 MQ<30 (2 reads at MQ0), median alt MQ 27 vs 60 for ref, 11/11 within 10 bp of a read end (3/9 extractor rows within 5 bp; all 9 within 30 bp), 5/11 soft-clipped (up to 18 bp), 1 read BQ 22. Step 4: the decisive finding is a shared two-base haplotype. Read the flanking sequence of each C-supporting read: ref consensus ...CATTGCGCAGAAC..., alt reads read ...CACTGAGCAGAAC... - i.e. the SAME read carries T>C@226013 AND C>A@226016 (+3 bp), a two-base motif seen on 5/9 tumor alt reads (those with NM=2). The same motif appears in the MATCHED NORMAL: normal alt read ...12410 (MQ22, NM=3) reads C@226013 + A@226016 (+ a third diff @226022). An independent low-level mismatch A at 226016 also appears in tumor (6/72) and normal (1/59). Two coordinated substitutions recurring on the same reads in BOTH tumor and normal is the signature of a systematic sequencing/mapping artifact (recurrent error motif or paralog/misalignment signal), not of a somatic event - a somatic variant must be absent from the normal. Step 5: features that could argue 'real' (both strands 6F/3R, Fisher SB p=0.147, alt BQ median 42, 8/9 distinct fragment starts, 0 duplicates, modest NM median 2) are each individually compatible with a systematic artifact and none survives the strict filter. No remaining clean, uniquely-supporting read set exists in the tumor. Verdict: ARTIFACT (technical, likely mapping/error-motif artifact with low-level normal leakage). p_real = 0.08, confidence medium-high (expressed as medium given 9 alt reads with high BQ on a few).",
+  "verdict_object": {
+    "variant_id": "VAR0205",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "shared 2-base haplotype T>C@226013 + C>A@226016 on 5/9 tumor alt reads AND on a matched-normal alt read (MQ22, NM=3)",
+      "0/11 tumor alt reads pass strict filter (MQ>=30, >10bp from end, no softclip, BQ>=30) vs 48/48 clean ref reads",
+      "tumor alt MAPQ: 7/11 <30 incl. 2 at MQ0; alt median MQ 27 vs ref median 60",
+      "all 9 extractor alt reads within 30bp of a read end (3/9 within 5bp, ed=2); 5/11 softclipped (max 18bp)",
+      "alt allele present in normal at 2-3/60 reads with the same motif; independent 226016 A seen in tumor 6/72 and normal 1/59"
+    ],
+    "justification": "IGV view: 9/79 tumor (11.4%) C-supporting reads, but 11.4% raw VAF collapses to 0% under any sane filter - 7/11 alt reads are MQ<30 (2 at MQ0), all alt bases sit within 10 bp of a read end (3 within 5 bp), 5 are soft-clipped up to 18 bp. The killer is the flanking sequence: 5 alt reads carry the identical two-base motif T>C@226013 + C>A@226016, and the SAME motif appears on a matched-normal read (MQ22, NM=3); an A at 226016 recurs at 6/72 tumor and 1/59 normal. A two-base haplotype shared between tumor and normal at low VAF is a systematic sequencing/mapping artifact, not a somatic SNV. No both-strand, high-MQ, mid-read alt support remains.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt": 9,
+      "tumor_vaf": 0.1139,
+      "normal_depth": 60,
+      "normal_alt": 2,
+      "normal_vaf": 0.0333,
+      "tumor_alt_mapq_median": 27,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_mapq_lt20_count_custom": 4,
+      "tumor_alt_mapq_lt30_count_custom": 7,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_frac_within_5bp_of_end": 0.333,
+      "tumor_alt_softclipped_reads_custom": 5,
+      "tumor_clean_alt_reads": 0,
+      "tumor_clean_ref_reads": 48,
+      "tumor_clean_alt_vaf": 0.0,
+      "normal_clean_alt_reads": 0,
+      "tumor_alt_reads_with_226016_A_haplotype": 5,
+      "normal_alt_reads_with_226016_A_haplotype": 1,
+      "tumor_A_at_226016_count": 6,
+      "normal_A_at_226016_count": 1,
+      "tumor_strand_fwd_rev_alt": "6/3",
+      "tumor_strand_bias_fisher_p": 0.14713,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_distinct_fragment_starts": "8/9",
+      "tumor_alt_nm_median": 2
+    }
+  }
+}

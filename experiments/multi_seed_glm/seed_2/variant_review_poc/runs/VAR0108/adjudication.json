@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1: The shared extractor's pileup path failed repeatedly on the remote BAM, so I copied it to VAR0108_extractor.py and re-sampled reads with fetch(pos,pos+1) plus retries; feature definitions kept identical, plus a few extras.\nSTEP 2: Tumor pileup at chr2:99761202: depth 32, ref(A) 28, alt(T) 4, other 0; VAF 12.5%. Normal: depth 22, alt 0 (ref 21 A, 1 C random error), so no germline signal.\nSTEP 3: Strand/mate structure. Ref pileup is 5 forward / 23 reverse; the 4 alt reads are 4 forward / 0 reverse (Fisher p=0.0035). All 4 alt reads are read1, forward-oriented. On the reverse strand - the 25 highest-quality reads at the site (BQ 37-42, MAPQ 60) - the alt appears 0 times. Forward-strand alt fraction is 4/9. A genuine 12.5%-VAF somatic SNV would appear on both strands.\nSTEP 4: Base quality. All 4 alt calls sit at BQ=11, the quality floor of this data (several ref reads also show BQ 11/22), while ref reads median BQ 37. Every alt call (4/4) is BQ<20. No caller-quality support.\nSTEP 5: Error clustering / misalignment. Alt reads carry MD tags 28G1A1A10G12, 24G1A1A0G4A17A1, 30A20T1 with NM 1/4/2/6 (ref reads MAPQ 60, median BQ 37). Two of the four alt reads also call T at other reference bases within +/-10bp: at ref G, pos0-2, and at ref A, pos0+2 (one also +3 and +8). The locus sits 1bp downstream of a 13bp T-homopolymer (context TTTTTTTTTTTTT|G-T-A...), and scattered spurious T calls at neighboring positions come from the same read1s. This is a systematic A->T(read1) error signature, not a single clean SNV.\nSTEP 6: Reads/fragments. 3 distinct fragment starts among 4 alt reads (two share ref_start 99761171 but are different fragments by insert size), no duplicates, no secondary/supplementary, no soft clips; MAPQ 40-60 - so the mapping axis is clean, but one alt read is BQ11 at its last base (end_dist=1, 1/4 within 5bp).\nSTEP 7: Normal power check. Normal depth at the site is only 22 (only ~3 forward read1s), so 0/22 alt cannot by itself exclude a low-VAF clone; the verdict rests on the artifact signatures in the tumor instead.\nCONCLUSION: Complete strand/read-mate bias to low-quality read1 calls, uniform BQ=11 floor, correlated spurious T calls at neighboring A/G sites within 10bp, and NM up to 6 on the alt reads outweigh the intact mapping metrics (MQ>=40, no dups/soft-clips, 4 distinct alt fragments). Verdict: technical artifact; the true signal for real is limited to no alt in a shallow normal. p_real 0.05, confidence medium (very low alt count).",
+  "verdict_object": {
+    "variant_id": "VAR0108",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/4 calls on forward strand only; 0 alt in 25 reverse-strand reads (fisher p=0.0035)",
+      "all 4 alt reads at BQ=11 (data quality floor) vs ref median BQ=37",
+      "2 of 4 alt reads also make spurious T calls at ref bases within 10bp (G at -2, A at +2/+3/+8)",
+      "alt reads NM median 3 / max 6 with nearby MD-tagged mismatches; 1 alt call at read end_dist=1",
+      "normal: 0/22 alt (alt not germline, but normal forward coverage only ~3 reads)"
+    ],
+    "justification": "Tumor has 28 A vs 4 T at depth 32 (VAF 12.5%); normal 0/22. Every alt call is a forward-strand read1 at BQ=11 (the floor; ref median 37), with 0 alt among the 25 high-quality reverse reads (p=0.0035) - a real 12.5%-VAF SNV cannot hide on one strand. Three of four alt reads are riddled with mismatches (NM 2-6) and two of them call T at neighboring ref A/G bases within 10bp, directly downstream of a 13bp T-homopolymer - a systematic A->T error signature in an A/T-rich tract, not a clean SNV. Mapping metrics are clean (MQ 40-60, no dups/soft-clips, 3 distinct starts for 4 fragments), which does not rescue the base-call-level artifact. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 32,
+      "tumor_ref_count": 28,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.125,
+      "tumor_alt_fwd_strand": 4,
+      "tumor_alt_rev_strand": 0,
+      "tumor_ref_fwd": 5,
+      "tumor_ref_rev": 23,
+      "tumor_strand_bias_fisher_p": 0.0035,
+      "tumor_fwd_strand_alt_frac": 0.444,
+      "tumor_rev_strand_alt_frac": 0.0,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20": 4,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 53.5,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 6.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragments": 3,
+      "tumor_alt_dup_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "alt_reads_with_extra_spurious_T_pm10": 2,
+      "context_T_homopolymer_upstream_bp": 13,
+      "normal_primary_depth": 22,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr10:52061373 G>A (VAR0207), tumor/normal WGS short reads.\n\n1. Ran the shared extractor as-is (no modifications were needed; custom copy not required because all features I deemed relevant were already computed and consistent).\n\n2. TUMOR pileup: primary depth 95, ref 83, alt 12 (VAF from reads 0.1263), no other bases, no indels/skips at the site. 12/97 reads is far above any plausible sequencing-error background: at an error rate of 1e-2 per base the binomial probability of >=12/95 A calls at a G position is orders of magnitude below 1e-10, and the alt base quality (median 42, min 37, zero reads <20) makes random miscall essentially impossible.\n\n3. Strand balance: alt 7 forward / 5 reverse (Fisher SB p = 0.358), which matches the ref reads' 35/48 split. No strand bias; this rules out the classic single-strand/FFPE deamination artifact pattern, which for a G>A would be strongly one-stranded.\n\n4. Alignment quality: every alt read is MAPQ 60 (min=max=60), MQ0 count 0, NM median 1 max 1 (each alt read carries exactly one mismatch - the variant base itself, no extra mismatches suggesting misalignment to a paralog or repeat), soft-clip burden 0 across all 12, no secondary/supplementary.\n\n5. Position within read: mean end distance 33, min 9, zero reads within 5 bp of a read end (frac 0.0); 5/12 within 30 bp, which matches the expected distribution for a random offset across ~100bp reads rather than an end-effect cluster. The 9bp-distance read still has BQ 37 and NM 1, so it is not an end-damage read.\n\n6. Fragment independence: 12 alt reads from 12 distinct fragment start positions (frac 1.0), start positions spread from 52061248 to 52061363 (115bp span), only 1 flagged duplicate, all 12 proper pairs. This is 11-12 independent DNA fragments, not a duplicate stack or a single fragment's paired reads counted twice.\n\n7. NORMAL pileup: depth 80, alt 0, other bases 0. Germline heterozygosity would show ~40 reads of A; the binomial upper bound on normal VAF at 0/80 is about 3.7% (Poisson 95%), below the tumor's 12.6% VAF, so the allele is tumor-enriched and effectively absent in the normal - somatic, not shared.\n\n8. Caveat weighed per instructions: 12 alt reads is not a tiny count, so the absence of artifact signatures here is positive evidence (independent fragments, both strands, NM=1, BQ42) rather than a trivially empty profile. Every artifact axis I checked is clean.\n\nConclusion: real somatic SNV. Verdict real, p_real 0.97, confidence high (residual doubt only from the ~12% VAF being potentially compatible with a low-level germline mosaic below normal-depth detection, which the 0/80 normal makes unlikely).",
+  "verdict_object": {
+    "variant_id": "VAR0207",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 12/95 (VAF 0.1263) with 0 alt reads in normal (0/80)",
+      "alt on both strands 7 fwd / 5 rev, Fisher strand-bias p=0.358",
+      "alt base quality median 42, min 37, zero reads with BQ<20",
+      "all 12 alt reads MAPQ 60, NM median 1, soft-clip 0, no MQ0",
+      "12/12 distinct fragment starts, 0 within 5bp of read end, 1 duplicate"
+    ],
+    "justification": "Tumor shows 12/95 A reads (VAF 0.126) balanced on both strands (7/5, Fisher p=0.358), at base quality 42 (min 37), MAPQ 60 across all 12, NM exactly 1 per read (only the variant mismatch, no misalignment), zero soft-clips, no end clustering (0 within 5bp; spread start positions 52061248-52061363), and 12/12 distinct fragment starts with only 1 duplicate - 11-12 independent molecules. Normal is 0/80 for the A allele, excluding germline het (~50% expected) and putting the normal VAF 95% upper bound (~3.7%) below the tumor VAF. No artifact axis shows any signal; count is far above error background. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 95,
+      "tumor_alt_count": 12,
+      "tumor_vaf": 0.1263,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.35827,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.417,
+      "alt_distinct_fragment_starts": 12,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 80,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

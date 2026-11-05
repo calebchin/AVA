@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr14:22192342 A>C. Tumor: primary depth 44, A=40, C=4 (VAF 9.1%). Normal: depth 33, C=0. First impression: low-VAF candidate, alt absent in normal.\n\nSTEP 2 (extractor figures): alt BQ median 42 (min 32), zero alt BQ<20; alt MAPQ 33-40 (median 36, no MQ0, none <20); 0 duplicates, 0 secondary/supplementary, 0 soft-clipped alt reads; 4/4 distinct fragment starts (no duplicate stack); alt reads 4/4 on the reverse strand (ref strands 24F/16R, Fisher strand-bias p=0.0357); alt-end distances {0,10,28,30} -> every alt read within 30 bp of a read end (frac_near_end_30 = 1.0), one read begins exactly at the variant; alt NM = 2 on all four reads vs ref NM median 1.\n\nSTEP 3 (custom scripts, my copies in workdir): I rebuilt the tumor consensus from ref reads (context TAATCTCACT[A]AATGAACATA; no unusual columns within +/-40 - only the locus itself carries >=BQ30 non-consensus bases, so there is no local error cluster). I then mapped EVERY mismatch of the four alt reads against the reference via MD tags (47T27A10 etc.) and reconciled NM. Key reconciliation: 1-based 22192314 is T in the reference but G in ~97% of reads in BOTH samples (tumor G48/T1/A1; normal G35/A1) - a constitutive sample-vs-reference difference, not somatic - so every read covering it carries NM>=1. All four alt reads have NM=2 fully accounted for: that shared site + the A>C candidate (plus one sporadic BQ42 G>A error at 22192314 on one alt read, whose base is also sporadically present in the normal). Therefore the alt reads carry NO unexpected mismatch burden; the apparent NM elevation is a baseline artifact of the region. Read 4's cigar 55M1I5M contains a 1-bp insertion 55 bp downstream, unrelated to the SNP (though the variant is its first aligned base). No mates cover the locus (fragments ~600 bp), so no overlap corroboration was possible.\n\nSTEP 4 (weighing): FOR real-somatic: high alt BQ (42/42/42/32), MAPQ all >=33, 4 distinct fragment starts with no duplicate/secondary/supplementary support, no soft-clips, no nearby artifact cluster (neighboring columns show only 1-2 sporadic low-BQ or single-read errors, similar in normal), and the alt allele is completely absent in the normal (0/33, which excludes germline heterozygosity utterly and homoplasy). FOR artifact: 4/4 alt reads on the reverse strand (Fisher p 0.036, ~3-5% under a strand-balanced truth) and end-position clustering (all within 30 bp of an end, one at position 0). At n=4, these weaknesses are exactly what the template warns can mislead: single features at tiny alt counts, and the reverse-strand fraction in the ref pileup (16/40 = 0.40) makes all-four-reverse only mildly improbable (~2.5%). Conversely, a true sequencing-error artifact would need to be tumor-specific yet BQ-42-high, MAPQ>=33, duplicated-error-rate-consistent (4 independent reads hitting the same base at claimed BQ 42 each - an error probability far too low for random errors, which would more plausibly show low BQ), and present in 4/45 tumor reads while 0/33 normal reads (incl. 14 reverse) show it. The integrated IGV-style read: a clean, fragment-diverse, high-BQ reverse-strand pileup absent from the matched normal - i.e., a low-VAF variant whose only real strike is strand imbalance at n=4, with artifact-style signatures (dup stack, low BQ, MQ0, soft clip, end-cluster clustering of distinct fragments, NM inflation) specifically excluded by construction.\n\nSTEP 5 (decision): Real somatic SNV, low VAF (~9%). Doubt expressed via p_real 0.62 and confidence low, primarily from the 4/4 single-strand and end-proximity combination at only 4 supporting reads; the negative (normal-absent, high-BQ, fragment-diverse, no NM burden) evidence outweighs it.",
+  "verdict_object": {
+    "variant_id": "VAR0250",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 4/45 (VAF 0.0909) vs normal 0/33",
+      "alt base quality median 42, min 32, 0 reads below 20",
+      "4/4 distinct fragment starts; 0 duplicates, 0 secondary/supplementary, 0 softclips",
+      "4/4 alt reads on reverse strand (ref 24F/16R; Fisher p=0.0357)",
+      "alt-read NM=2 all from shared T>G site at 22192314 (97% in both samples); no extra mismatch burden"
+    ],
+    "justification": "IGV-style read of chr14:22192342 A>C: tumor depth 44 with 4 C reads (9.1% VAF), all four on the reverse strand (Fisher p 0.04) and all within 30 bp of read ends (one begins exactly at the variant), but with strong base quality (42/42/42/32), MAPQ 33-40 with no MQ0, four distinct fragment starts, no duplicates, no soft-clips, and no unexpected NM: MD-tag reconciliation shows every alt read's NM=2 is the constitutive T>G reference difference at 22192314 shared by both samples plus the candidate itself. Neighboring columns show only sporadic low-BQ errors, so no artifact regime surrounds the site; and the normal shows 0/33 C reads. The clean, fragment-diverse, high-BQ profile outweighs the n=4 strand imbalance, so I call it a real low-VAF somatic SNV with guarded confidence.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0909,
+      "normal_depth": 33,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 36.0,
+      "alt_mapq_min": 33.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_on_reverse": 1.0,
+      "ref_strand_fwd": 24,
+      "ref_strand_rev": 16,
+      "strand_bias_fisher_p": 0.03569,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 1.0,
+      "constitutive_TG_site_22192314_tumor": "G48/T1/A1",
+      "constitutive_TG_site_22192314_normal": "G35/A1",
+      "nearby_highBQ_nonconsensus_columns_pm40_other_than_locus": 0,
+      "context_21bp": "TAATCTCACTAATGAACATA"
+    }
+  }
+}

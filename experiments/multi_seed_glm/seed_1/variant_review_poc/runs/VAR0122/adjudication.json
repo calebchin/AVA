@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr1:175397471 T>A. TUMOR: primary depth 80, ref 71, alt 9, VAF 0.1125; alt on both strands (2 fwd / 7 rev, Fisher strand-bias p=0.1659 vs ref 35/36 balance); alt BQ median 42 (min 32), 0 alt bases with BQ<20; all 9 alt reads MAPQ 60, MAPQ0 count 0; 9/9 proper pairs, 0 duplicates, 0 secondary/supplementary; 8/9 distinct read-start positions (0.889); alt NM median 1.0 max 2.0, soft-clip 0; 2/9 alt bases within 5 bp of a read end, 6/9 within 30 bp. NORMAL: depth 62 primary (67 incl. flagged), ref 60, ALT 0, VAF 0.0.\n\nStep 2 - I copied the shared extractor to VAR0122_extractor.py in my directory and additionally wrote extra_features.py, which re-fetches the same locus through bam_access to derive features the extractor does not report: (a) fragment-level dedup of alt reads by QNAME; (b) mate/fragment start distribution; (c) per-read offset-in-read for alt bases; (d) NM distribution of REF reads as a background; (e) identity/BQ/NM/position of the NORMAL's non-ref ('other') reads; (f) local sequence context rebuilt from reference-supporting reads. No shared script was modified.\n\nStep 3 - Fragment authenticity. All 9 alt reads carry distinct QNAMEs (no fragment counted twice), with 8 distinct left-start positions and 9 distinct mate starts spanning ~175397085-175397876. The two reads sharing start 175397454 have different QNAMEs (different fragments), neither flagged duplicate. So the 9 alt reads are 9 independent molecules - a duplicate/PCR stack is ruled out.\n\nStep 4 - Misalignment burden. Background REF reads are clean: 72/75 NM=0, 2/75 NM=1, 1/75 NM=2. Alt reads are 8/9 NM=1 and 1/9 NM=2; NM=1 is exactly the single variant mismatch vs reference, i.e. the alt reads carry NO additional mismatches beyond the variant, and soft-clip burden is 0 on all 9. This is a clean, locally-well-aligned set, not a cluster of misaligned segments. (If anything the alt reads align marginally better than typical ref reads carrying the 1 expected mismatch.)\n\nStep 5 - Alt-base quality and position. Alt BQ median 42, mean 39.8, min 32; zero BQ<20. Position within read is spread across the molecule for the 7 reverse-strand alt reads (offsets 16, 26, 29, 63, 71, 111 from the left end) - these are internal confident bases, not end errors. The 2 forward-strand alt reads both sit at extreme read ends (offset 5 and offset 0, BQ 42/32) and are also the reads flagged by the extractor's near-end statistics (2/9 within 5 bp; 6/9 within 30 bp for reads whose end_dist is small because they are short-overlap reads). Dropping these 2 weak forward reads still leaves 7 independent reverse-strand fragments at alt BQ 37-42, MAPQ 60, NM 1/1/1.\n\nStep 6 - Strand picture. Ref reads are 35 fwd / 36 rev (balanced). Alt is 2 fwd / 7 rev (Fisher p=0.166, not significant). The apparent strand skew comes entirely from the 2 near-end forward reads; the high-quality alt support is 7/7 reverse. That is a mild residual concern (strand-specific artifact can't be fully excluded), but 7 INDEPENDENT fragments making the same specific single-base error with BQ 37-42, NM<=2 and MAPQ 60 is incompatible with random sequencing noise (per-base error rates are ~10^-3, so P(7 same-site fwd-none errors) is negligible), and the reverse reads cover a wide range of molecule positions.\n\nStep 7 - Local context. Rebuilt from reference-supporting reads in both samples (116M/128M clean single-clip-free alignments): ...TGGTGGTTTAATAAG[T>A]TTATCGTCATCAGATT... The variant sits in a mixed GT-rich context, not a homopolymer or simple repeat, so slippage/indel-context artifacts are unlikely; ref reads agree with GrCh38 T at the site in both samples.\n\nStep 8 - Germline/shared signal. NORMAL at the site: 60 ref reads, 0 A-supporting reads over 65 primary-aligned, VAF 0.0. The normal's only non-ref bases are 2 G calls, both BQ 11, both within 8 bp of a read end, NM 2 and 3 - classic terminal sequencing noise in a completely different base identity from the candidate ALT, so they are not even weak alt evidence. A heterozygous germline variant would show ~50% VAF in both samples; here tumor VAF is 11% with 0/65 in matched normal. Germline is ruled out.\n\nStep 9 - Integration. Supporting real: 9 independent molecules (9 QNAMEs / 8 starts / 9 mate starts), zero normal support (0/65), alt BQ median 42 with no BQ<20, uniform MAPQ 60, no duplicate/secondary/supplementary, zero soft clips, alt NM pattern matching a single-variant mismatch, non-homopolymer context, and tumor VAF 0.1125 (plausible subclonal/modest-purity somatic clone). Residual doubt: all 7 high-quality alt witnesses are on one strand (reverse) since the 2 forward witnesses are end-localized; and with only 9 alt reads, absence of artifact signatures is weak positive evidence on its own. Weighing these against a perfectly clean normal and 9 independent fragments, the balance favors a real somatic SNV. Verdict: REAL, p_real 0.85, medium-high confidence expressed as medium given the strand concentration.",
+  "verdict_object": {
+    "variant_id": "VAR0122",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/65 reads (VAF 0.0) - no germline/shared signal",
+      "tumor alt 9 reads / 9 distinct QNAMEs / 8 distinct starts / 9 mate starts (VAF 0.1125)",
+      "alt BQ median 42 (min 32), 0 alt bases with BQ<20",
+      "all 9 alt reads MAPQ 60, 0 soft-clipped, NM 1 in 8/9 (exactly the variant mismatch)",
+      "strand-bias Fisher p=0.1659; 7 internal reverse alt reads at offsets 16-111"
+    ],
+    "justification": "Nine tumor-alt reads from 9 distinct fragments (8 starts, 9 distinct mate starts), all MAPQ 60, alt BQ median 42 with none below 20, no soft-clips, no duplicates. Alt NM is 1 in 8/9 reads - precisely the single variant mismatch - against a ref background of 72/75 NM=0, so these are well-aligned molecules, not misalignment noise. The matched normal shows 0/65 supporting reads (its 2 non-ref bases are both G with BQ 11 at read ends, i.e. noise). Tumor VAF 11.25% fits a subclonal somatic clone and excludes germline (~50% expected). Residual concern: only 2 alt reads are forward-strand and those sit at read ends (offsets 5, 0), leaving 7/7 clean witnesses on one strand; strand-bias Fisher p=0.166 is not significant. Weighing a spotless normal against that one-sided strand pattern: real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 80,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1125,
+      "tumor_alt_fwd": 2,
+      "tumor_alt_rev": 7,
+      "tumor_ref_fwd": 35,
+      "tumor_ref_rev": 36,
+      "strand_bias_fisher_p": 0.1659,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_nm_mean": 1.111,
+      "tumor_ref_nm0_fraction": 0.96,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_distinct_qnames": 9,
+      "alt_distinct_mate_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_primary_depth": 62,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_nonref_count": 2,
+      "normal_nonref_base": "G",
+      "normal_nonref_bq": 11,
+      "local_context": "AATAAG_TTTATCGTC (T>A at bracketed site, non-homopolymer)"
+    }
+  }
+}

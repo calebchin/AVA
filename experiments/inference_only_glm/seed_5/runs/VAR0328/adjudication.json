@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "STEP 1: SCALE OF SUPPORT. Tumor pileup: 132 primary reads (137 total), ref 128, alt 3, one other-base read; VAF 0.0229. Normal: 61 reads, alt 0. The whole decision rests on judging 3 molecules.\n\nSTEP 2: PER-READ ANATOMY (start-position arithmetic implies ~55-56bp reads: e.g., start 137228452 places the alt ~53bp into a read whose reported end-distance is 3; distances 3/16/10 vs offsets ~53/39/11 all consistent).\n- read A (start 137228452): fwd, BQ 37, MQ 60, alt 3bp from read end, NM 1 (alt is the only mismatch).\n- read B (start 137228466): fwd, BQ 22, MQ 60, alt 16bp from end, NM 3 (two other mismatches).\n- read C (start 137228494): fwd, BQ 22, MQ 60, alt 10bp from end, NM 4 (three other mismatches).\n\nSTEP 3: STRAND. Alt 3 fwd / 0 rev while ref is 71/57 (~55% fwd). If alt molecules were ordinary pool draws, P(all 3 forward) ~ 0.15-0.18. Reported Fisher p=0.257 is non-significant, but with n=3 the test has almost no power; directionally, alt support is one-sided while the site's ref coverage is two-sided.\n\nSTEP 4: BASE QUALITY. Alt BQ mean 27 / median 22 / max 37 vs ref median 42: two of three alt calls sit at BQ 22 (~0.6% nominal per-base error), in the low tail of the local pool; none fail BQ<20. The alt calls are systematically worse than surrounding reference calls.\n\nSTEP 5: MAPPING/ALIGNMENT. All alt MQ=60, MQ0=0, zero soft-clip, no duplicates/secondary/supplementary. This cleanly eliminates the misalignment/clip artifact family.\n\nSTEP 6: END PROXIMITY (deflated). 'within 30bp = 3/3' looks alarming, but for ~55bp reads every base is within ~28bp of an end, so the 30bp statistic is essentially vacuous. The real end signal is modest: one alt base 3bp from a read end (within-5bp frac 0.333); for ~55bp reads a base has ~0.2 chance of being within 5bp of an end, so 1 of 3 is not by itself striking (mean end distance 9.67 vs ~13 expected under uniform positions - mild skew). Still, the single clean alt read (BQ 37, NM 1) places its alt exactly in the classic terminal-error zone.\n\nSTEP 7: MISMATCH BURDEN. NM 3 and 4 on two of three alt reads means ~2-3 extra mismatches per ~55bp read - degraded/error-prone molecules, quite unlike typical well-mapped reads; their alt bases are also the low-BQ ones. These are reads an IGV reviewer would flick past as junk; only read A is presentable evidence, and its alt is 3bp from the end.\n\nSTEP 8: FRAGMENT INDEPENDENCE. Three distinct fragment start positions (frac 1.0 given n=3), proper pairs, no duplicates. This rules out a duplicate stack or one broken molecule counted thrice, but not error mechanisms acting positionally across molecules (damage/tile effects), nor a small divergent-copy contribution - the BQ22/NM3-4 pattern of reads B and C fits degraded or divergent-template reads carrying T plus extra mismatches.\n\nSTEP 9: SITE NOISE. The one other-base read in the tumor shows an independent single-read error already occurring at this locus; the site is not pristine.\n\nSTEP 10: NORMAL. Alt 0/61 with solid ref BQ/MQ firmly excludes germline or shared signal (a het germline SNP at ~61x would show many alt reads). But an independent normal library would also miss a tumor-library-specific error, so normal cleanness does not separate real-somatic from tumor-side artifact.\n\nSTEP 11: INTEGRATION. Real story: a true subclonal SNV at ~2.3% VAF whose three molecules, by luck, are all forward-strand, 2/3 low-BQ and NM-elevated, whose best molecule sits in the terminal 5bp. Artifact story: two error-prone molecules (BQ 22, NM 3-4) plus one terminal-error molecule all calling T at the same base. Pushing artifact: EVERY alt read deviates from pool-like character in the direction artifacts correlate (single strand, low BQ, elevated NM, end proximity) and there is no counter-exhibit - no reverse-strand alt, no mid-read high-BQ alt away from ends. Tempering: perfect MQ 60, no clips, distinct fragments, normal alt 0/61, and n=3 leaves every formal test powerless; at this count, absence of artifact signatures would not count as proof, but here signatures are actually present.\n\nSTEP 12: DECISION. Verdict: artifact. p_real 0.3 - meaningful room for a genuine subclonal event remains because MQ/fragment evidence is clean and the normal is empty, but the coherent lousiness of all three alt molecules is what an IGV reviewer would see. Confidence: medium.",
+ "verdict_object": {
+  "variant_id": "VAR0328",
+  "verdict": "artifact",
+  "p_real": 0.3,
+  "confidence": "medium",
+  "decisive_features": [
+   "alt 3 fwd / 0 rev strand skew vs ref 71/57 (Fisher p=0.257, n=3)",
+   "2 of 3 alt reads: BQ=22 with NM=3-4 (ref BQ median 42)",
+   "one alt base only 3bp from read end (within-5bp frac 0.333)",
+   "total tumor support just 3/132 reads (VAF 0.0229), alt BQ mean 27 vs 40.67",
+   "normal alt 0/61 (excludes germline, but not tumor-library error)"
+  ],
+  "justification": "Only 3/132 tumor reads support T (VAF 0.0229), and every supporting molecule carries an artifact-associated feature: all three are forward-strand (ref 71/57), two of three have BQ=22 with NM=3-4 (extra mismatches), and one alt base lies 3bp from a read end. The only clean read (BQ 37, NM 1) is the most end-proximal - a textbook terminal error. MQ=60, zero soft-clips, three distinct fragment starts, and normal alt=0/61 rule out misalignment, duplicate stacks, and germline, but not tumor-library-specific error. No alt read shows pool-like quality (both strands, mid-read, BQ~42); the coherent lousiness of all three reads favors artifact, with residual chance of a genuine subclonal SNV.",
+  "key_features": {
+   "tumor_primary_depth": 132,
+   "tumor_alt_reads": 3,
+   "tumor_ref_reads": 128,
+   "tumor_other_base_reads": 1,
+   "tumor_vaf": 0.0229,
+   "alt_strand_fwd": 3,
+   "alt_strand_rev": 0,
+   "ref_strand_fwd": 71,
+   "ref_strand_rev": 57,
+   "strand_bias_fisher_p": 0.257,
+   "alt_bq_mean": 27,
+   "alt_bq_median": 22,
+   "alt_bq_min": 22,
+   "alt_bq_max": 37,
+   "alt_bq_below20_count": 0,
+   "ref_bq_median": 42,
+   "alt_mq_min": 60,
+   "alt_mq0_count": 0,
+   "alt_dist_to_read_end_min": 3,
+   "alt_dist_to_read_end_mean": 9.67,
+   "alt_dist_to_read_end_max": 16,
+   "alt_within_5bp_frac": 0.333,
+   "alt_within_30bp_frac": 1.0,
+   "alt_nm_mean": 2.67,
+   "alt_nm_max": 4,
+   "alt_softclipped_reads": 0,
+   "alt_softclip_len_max": 0,
+   "alt_distinct_fragment_starts": 3,
+   "alt_duplicate_reads": 0,
+   "normal_depth": 61,
+   "normal_alt_reads": 0,
+   "normal_vaf": 0.0,
+   "inferred_read_length_bp": 55
+  }
+ }
+}

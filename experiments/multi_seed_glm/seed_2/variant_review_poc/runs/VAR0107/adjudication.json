@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim for chr14:33969764 T>G. Tumor: depth 84, ref 80, alt 4 (VAF 0.0476), Alt BQ median 37 (min 37, no BQ<20), Alt MQ all 60 with MQ0=0, strand 3 fwd / 1 rev (Fisher p=0.6158, no significant strand bias), 4 distinct fragment starts out of 4 alt reads, 0 soft-clipped alt reads, NM median 1 / max 2, 1 alt read duplicate-flagged, 1 of 4 alt bases within 5bp of a read end (2 of 4 within 30bp). Normal: depth 67, alt 0 (VAF 0.0).\n\nSTEP 2 -- Built a modified copy (VAR0107_custom_check.py) that re-derives per-read evidence directly from the tumor and normal BAMs. Bug found and fixed in my copy: pysam get_aligned_pairs returns (query_pos, ref_pos), not (ref, query) as my first draft assumed. The copy adds: the MD tag of every alt read (so the locus mismatch can be separated from any other mismatch), the alt base's relative position in the read, the duplicate flag, and unique-QNAME/overlap counting. It recovers 5 alt-base reads (the shared extractor's alt table excludes the duplicate-flagged one), 88 primary tumor reads and 68 primary normal reads at the site --- consistent with the extractor's total_reads_at_site fields.\n\nSTEP 3 -- Read-by-read inspection of the 5 alt reads. MD tags: 132T4, 100T34, 73T74, 51T4, 28T20C7. In the first four the ONLY mismatch in the whole read is the candidate T>G itself, so their NM=1 is entirely explained by the variant; only one read (a 57bp read starting 33969735) carries one additional C mismatch at a position ~29bp away, NM=2. Background ref-read NM histogram is 78x0 / 3x1 / 1x4 / 1x5, i.e. the locus is generally clean and the two heavily mismatched ref reads do not involve the alt reads. All five alt reads are MQ60; the alt base qualities are 37, 37, 42, 37, 37.\n\nSTEP 4 -- Fragment independence and position. All 5 alt reads carry distinct QNAMEs (no overlapping-pair double counting) and come from five distinct fragment starts (33969631, 33969663, 33969690, 33969712, 33969735). Relative positions of the alt base in the read: 0.971, 0.746, 0.497, 0.927, 0.5. So three of the five alt reads have the variant well inside the read (end distance 28, 34, 73bp), one is a short 56bp duplicate-flagged read with the base 4bp from its end, and one 137bp read has it 4bp from the end. Two of five alt reads sit within 5bp of a read end --- a genuine mild end-misalignment concern, and both terminate at the same reference position (33969768), which I noted as the strongest artifact-leaning feature.\n\nSTEP 5 -- Normal comparison. 0 alt reads in 67 normal reads at this position. If this were germline heterozygous, ~33 alt reads would be expected; absence at depth 67 makes germline or shared signal very unlikely (binomial p ~ 2^-67 for a het). A sequencing error recurring in the tumor but absent from 67 normal reads also requires the error to be specific to the tumor library.\n\nSTEP 6 -- Weighing. FOR real: 3 independent mid-read fragments, alt on both strands (3f/1r, p=0.62), BQ 37-42, MQ 60 everywhere, zero soft-clipping, alt mismatches limited to the variant itself in 4 of 5 reads, 5 distinct fragments, 0/67 in normal. FOR artifact: only ~4-5 supporting reads at VAF ~4.8% (low absolute support), 2 of 5 alt bases within 4bp of the read end ending at the same alignment breakpoint, 1 duplicate-flagged alt read, 1 NM=2 read. Integration: the near-end cluster contributes at most 2 low-grade supporting reads; stripping both leaves 3 clean, mid-read, high-quality, strand-mixed, fragment-independent alt observations that a tumor-library artifact class does not plausibly explain while the matched normal shows nothing. The end-proximity and duplicate reads are noted but do not overturn the signal; at this alt count I keep p_real moderate and confidence medium rather than high.",
+  "verdict_object": {
+    "variant_id": "VAR0107",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/67 (expected ~33 if germline het)",
+      "3 of 5 alt reads mid-read: end distance 28/34/73bp, i.e. 3 distinct internal fragments",
+      "4 of 5 alt reads have NM=1 with MD showing the locus T>G as the ONLY mismatch in the read",
+      "alt MQ 60 across all reads (MQ0=0) and alt BQ min 37 (no BQ<20)",
+      "alt on both strands 3f/1r, Fisher p=0.6158; 5 distinct fragment starts"
+    ],
+    "justification": "The 5 alt reads (4 counted by the extractor + 1 duplicate-flagged) come from 5 distinct fragment starts at MQ 60 with BQ 37-42, are split 3 forward / 1 reverse (p=0.6158, no strand bias), and in 4 of 5 the MD tag shows the candidate T>G as the only mismatch in the entire read (132T4, 100T34, 73T74, 51T4); no soft-clipping. The matched normal has 0/67 alt reads, which excludes germline and shared signal. Against this, 2 of 5 alt bases lie 4bp from the read end and both reads terminate at ref 33969768, plus 1 duplicate-flagged read and 1 read with a second mismatch --- so I discount those and rest on the three clean mid-read fragments (end dist 28/34/73). Real somatic, low VAF (0.0476): p_real 0.72, medium confidence.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0476,
+      "tumor_alt_including_duplicate_flagged": 5,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "3/1",
+      "strand_bias_fisher_p": 0.6158,
+      "alt_baseq_median_min": 37.0,
+      "alt_baseq_gt20_lt20": "5/0",
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_reads_within_5bp_of_read_end": 2,
+      "alt_reads_end_dist_ge_20": 3,
+      "alt_NM_median": 1.0,
+      "alt_NM_max": 2,
+      "alt_reads_with_variant_as_only_MD_mismatch": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_flagged_reads": 1,
+      "alt_unique_qnames": 5,
+      "alt_relative_pos_in_read": [0.971, 0.746, 0.497, 0.927, 0.5],
+      "ref_read_NM_mode": 0,
+      "normal_ref_read_NM_mode": 0
+    }
+  }
+}

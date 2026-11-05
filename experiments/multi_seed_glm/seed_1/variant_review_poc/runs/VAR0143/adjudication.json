@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "IGV-style read of the pileup for chr8:121239329 C>T. TUMOR: primary depth 93, ref 86, alt 6, one other-base (G, BQ 11), read VAF 0.065. NORMAL: depth 39, alt 0/39.\n\nStep 1 - Strand support. All 6 alt reads are forward strand, 0 reverse, against a balanced ref pileup (39 fwd / 47 rev); Fisher strand-bias p = 0.0114. With 6 reads and ~0.45 expected forward fraction, all-forward has probability ~0.008, so this is a genuine strand asymmetry. This is the single most damning signature: it means the T call comes only from one orientation/library strand of the tumor.\n\nStep 2 - Base quality. Alt BQ median = 11, 4/6 alt bases at BQ 11 (one 32, one 42); ref BQ median 42. The alt calls sit in the machine's low-confidence band while the surrounding ref calls are pristine - the same quality pattern sequencing errors leave. In my modified extractor I checked window context: a second non-C>T error call (G, BQ 11, forward) at the same column confirms this column collects low-quality errors from forward reads.\n\nStep 3 - Read position. 0/6 within 5bp, but 5/6 alt reads fall within 30bp of a read end (end_dist 11, 11, 15, 24, 25, 33) - SOP end-clustering. Two reads sit at exactly qpos 11 of 54 (read start), where base-calling quality collapses; both carry NM = 5, and one of them has a 4bp soft-clip with MAPQ 40 (all other alt/residue reads are MAPQ 60). These two reads are classic read-start misalignment/error reads.\n\nStep 4 - Fragment identity. 5/6 distinct fragment starts, no duplicates, no secondary/supplementary, all proper pairs, mostly MAPQ 60 - so it is NOT a duplicate stack or a mappability artifact. The alt bases are also spread over 11-33bp, not all at one edge.\n\nStep 5 - Mismatch/indel context. NM of alt reads median 2.5 / max 5 vs essentially zero (median 0, mean 0.012) high-quality deviations carried by ref reads in the same +/-30bp window. The one high-BQ alt read (BQ 42) carries two additional high-quality mismatches (121239321 T>C, 121239325 T>A), i.e. even the clean-looking read is noisy. No nearby indel events in any alt read. Reference context is TTATT[C]TTCTT - a C flanked by T-rich sequence; C>T errors in such context, seen only on forward reads at the tail of base-calling quality, fit a systematic sequencing-error profile (FFPE-like C>T strand asymmetry is a hallmark).\n\nStep 6 - Normal. 0/39 alt reads in the matched normal. Given depth 39 and a putative 6.5% VAF one would expect ~2.5 alt reads, so the absence is consistent with a somatic variant - but it is weakly informative on its own (P(0 alt at 6.5%) ~ 0.08), and the instructions warn not to count absence-of-signature as positive evidence when alt counts are tiny.\n\nStep 7 - Integration. Points for real: 5 distinct fragments, proper pairs, MAPQ 60 backbone, absent in normal. Points against: complete strand bias (6/0, p=0.011), 4/6 alt bases at BQ 11 vs ref median 42, 5/6 within 30bp of a read end, 2 read-start reads with NM=5 (one soft-clipped, MQ 40), elevated NM on alt reads, a second same-column forward-strand low-BQ error call (G/11), and a C-in-T-rich context. The artifact signatures are multiple, independent, and mutually reinforcing; the 'real' arguments are mostly absence-of-evidence and would be expected anyway of a 6-read variant. Verdict: sequencing/mapping artifact (strand- and read-edge-associated C>T errors), not a real somatic SNV. Residual doubt from the intact fragment diversity and the clean BQ42 read.\n\nExtractor modifications noted: my copy (VAR0143_extractor.py) adds a +/-30bp majority-base profile, per-alt-read window mismatch lists (BQ>=20), CIGAR indel/skip events, query position and read length, mate start/TLEN, 5bp base context, and other-base read detail.",
+  "verdict_object": {
+    "variant_id": "VAR0143",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand support 6/0 fwd/rev vs ref 39/47, Fisher p=0.0114",
+      "4/6 alt bases at BQ=11 (alt median 11 vs ref median 42)",
+      "5/6 alt reads within 30bp of a read end (end_dist 11,11,15,24,25,33)",
+      "2 alt reads at qpos=11/54 with NM=5, one with 4bp softclip and MAPQ 40",
+      "second same-column error call: base G at BQ=11 on a forward read"
+    ],
+    "justification": "All 6 tumor alt reads (VAF 0.065) are forward-strand against a balanced ref pileup (39F/47R), Fisher p=0.0114 - a classic strand artifact. 4/6 alt bases have BQ 11 (ref median 42), 5/6 sit within 30bp of a read end, and 2 reads call the alt at read position 11/54 with NM=5, one soft-clipped 4bp at MAPQ 40. Alt reads carry more mismatches than ref reads (NM max 5 vs ref window median 0), and a second non-ref call (G, BQ 11, forward) hits the same column. Fragment diversity (5/6 distinct starts, MAPQ 60, proper pairs) and 0/39 alt in the 39x normal are the only points for real, and both are weakly informative at this alt count. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 93,
+      "tumor_alt_reads": 6,
+      "tumor_read_vaf": 0.0652,
+      "tumor_alt_strand_fwd_rev": "6/0",
+      "tumor_ref_strand_fwd_rev": "39/47",
+      "tumor_strand_bias_fisher_p": 0.01142,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20": 4,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_readend_dist_min": 11.0,
+      "tumor_alt_nm_median_max": "2.5/5.0",
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_other_base_calls": "G x1, BQ 11, forward strand",
+      "normal_depth": 39,
+      "normal_alt_reads": 0,
+      "normal_read_vaf": 0.0,
+      "expected_normal_alt_if_real_vaf0.065": 2.5
+    }
+  }
+}

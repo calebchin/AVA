@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim on the supplied command; it produced the base pileup report in evidence.json (tumor 20/186 alt, vaf 0.1075; normal 0/60 alt). STEP 2 -- Copied the extractor to VAR0248_extractor.py (my private copy) and extended it with a custom window analysis (flank=50bp): (a) per-read mismatch offsets derived from MD/CIGAR tags so I can see WHERE the extra mismatches on alt reads actually fall; (b) the local reference context taken from the read consensus to test for homopolymer/low-complexity confounders; (c) fragment structure via fetch-based per-fragment grouping; (d) CIGAR indel burden in the window. No other feature changed: re-running my copy reproduced the base report exactly (tumor alt 20/186, normal alt 0/60), so the extension is additive. STEP 3 -- Weighed tumor support: 20 alt reads out of 186 primary reads (vaf 10.75%) at roughly equal depth to the normal's 60 => far above any plausible sequencing-error rate given the quality scores that follow. STEP 4 -- Strand symmetry: 11 forward / 9 reverse alt reads vs 99/67 ref reads; Fisher strand-bias p=0.81053, i.e. no detectable strand bias. The classic artifact signatures (oxidative damage, FFPE C>T deamination are strand-biased) are absent. STEP 5 -- Base and mapping quality: alt BQ median 42, min 22, zero reads below BQ20; every one of the 20 alt reads has MAPQ 60, zero MAPQ0 and zero MAPQ<20. Errors and mismapped reads do not look like this. STEP 6 -- Read position: alt base sits at mean end-distance 24.65bp (median 25.5, min 2, max 61); only 3/20 reads fall within 5bp of a read end, and those are scattered across different fragments -- no end clustering. STEP 7 -- Misalignment burden: soft-clip 0/20, no alt read carries a CIGAR indel in the window, and the extra mismatches flagged in NM are almost all at offset -44 from the locus. Critically, offset -44 is SHARED between alleles and samples: 57/166 (34%) tumor ref reads and 9/20 (45%) tumor alt reads, and 17/60 (28%) NORMAL ref reads. It is locus background (or a common nearby variant/phase pattern), not something specific to the alt-bearing reads; NM median on alt reads is 1. STEP 8 -- Read independence: 17/20 alt reads have distinct fragment starts, 0 duplicates, 0 secondary/supplementary; my fetch-based fragment check likewise found one read per fragment. This is not a duplicate stack or PCR echo. STEP 9 -- Normal: 0 alt, 0 other base, 0 del/skip out of 60 reads with ref BQ median 42 -- the alt allele is simply absent in the matched normal. A germline het at this depth would give ~50% alt reads; P(0/60 | het) ~ 1e-18, so germline/shared signal is excluded, not just weak. Residual caveat: normal depth is only 60, so a very low-level (<~3%) mosaic could hide, but that does not affect the real-vs-artifact call. STEP 10 -- Synthesis: every artifact axis (strand, base quality, mapping quality, end position, mismatch/soft-clip burden, fragment diversity, presence in normal) evaluates clean, and the only flagged features (3 near-end reads; offset -44 mismatches) are quantitatively shared with the background and normal sample. Verdict: real somatic SNV, high confidence, p_real 0.95.",
+  "verdict_object": {
+    "variant_id": "VAR0248",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 20/186 (vaf 0.1075) vs normal alt 0/60 (vaf 0.0)",
+      "strand balance 11 fwd / 9 rev alt reads, Fisher p=0.81053",
+      "alt BQ median 42 / min 22 with BQ<20 = 0; all 20 alt reads MAPQ 60, MQ0 = 0",
+      "17/20 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 0 softclipped",
+      "extra mismatches on alt reads at offset -44 in 9/20 alt vs 57/166 tumor-ref and 17/60 normal-ref reads (shared background, not allele-specific)"
+    ],
+    "justification": "Read-level review: 20 alt of 186 reads (vaf 0.1075), split 11 fwd / 9 rev (Fisher p=0.81) so no strand bias; alt BQ median 42, min 22, none below 20; all 20 alt reads MAPQ 60. Alt base sits mid-read (median end-dist 25.5bp; only 3/20 within 5bp, each from a different fragment). Alt reads carry 0 soft-clip and 0 CIGAR indels in a 100bp window; their extra mismatches cluster at offset -44, present equally on ref reads (57/166 tumor, 17/60 normal), so the NM signal is shared background, not allele-specific misalignment. 17/20 distinct fragment starts, 0 duplicates. The allele is absent from the matched normal (0/60, ref BQ median 42), excluding germline. Clean on every artifact axis: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 186,
+      "tumor_alt_count": 20,
+      "tumor_vaf": 0.1075,
+      "tumor_alt_strand_fwd": 11,
+      "tumor_alt_strand_rev": 9,
+      "tumor_strand_bias_fisher_p": 0.81053,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_mean_end_dist": 24.65,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_within_30bp_of_end": 14,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 17,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_reads_with_window_cig_indels": 0,
+      "tumor_extra_mm_offset_minus44_alt_reads": 9,
+      "tumor_extra_mm_offset_minus44_ref_reads": 57,
+      "normal_depth": 60,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_extra_mm_offset_minus44_ref_reads": 17,
+      "local_context_21bp": "ATAGAATCATCGAATGAAATT"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Read the pileup evidence for chr19:14419592 G>T from both alignment files, then ran the shared extractor and, in a private copy (VAR0202_extractor.py) plus a separate feature script (extra_features.py), added ref-read NM/end-distance comparisons. Step 1 - Support size: tumor depth 72 with 7 alt reads (VAF 9.9%) and 1 'A'; normal depth 44 with 0 alt reads. Alt is absent in the normal, which on its own keeps a somatic reading alive. Step 2 - Strand behavior: all 7 alt reads are on the FORWARD strand (7F/0R), while reference reads are 24F/40R; Fisher strand-bias p = 0.00198. A true heterozygous/homozygous clonal SNV at ~10% VAF is expected on both strands roughly equally; complete unilateral support with balanced reference coverage is the single strongest artifact flag here. Step 3 - Base quality: alt base qualities are median 11 (mean 15.6), 5 of 7 reads below Q20, only one read at Q32; ref reads at this locus are median 42 (mean 38.5, max 42). The machine itself is telling us the alt calls are unreliable in 5/7 reads, while the same position on ref-supporting reads is called confidently. Step 4 - Position within read: alt base distance to read end is 8,8,8,8,17,24,23 bp - four reads have it at EXACTLY 8 bp from the read end and all 7 fall within 30 bp of an end (fraction 1.0), versus ref reads reaching 71 bp into reads with median 21. This is end-clustering with a suspiciously stereotyped offset, a pattern typical of a systematic local sequencing context error rather than random sampling. The reads are not within 5bp (0/7), so this is not terminal degradation, but the tight 8bp cluster is still an error signature, not support for a true variant. Step 5 - Misalignment burden: I compared NM tags of alt vs ref reads. Alt reads have NM 3,3,2,1,4,5,2 median 3.0 mean 2.86 (all >=1, max 5); ref reads at the same locus have NM median 0.0. Alt reads are also 4 bp - further evidence the reads carrying the alt are generally 'unhappy' and misaligning, consistent with a local sequence-context artifact rather than a cleanly aligned true variant pair. One alt read also carries 7 bp of soft clipping. Step 6 - Mapping quality / duplicates: every alt read has MQ 60 (min 60, no MQ0, no secondary/supplementary/duplicates) and there are 6 distinct fragment starts among 7 alt reads. So this is not a duplicate-pile or a mappable-region confound - those features alone do NOT rescue it, but they do argue the signal isn't a trivial PCR/optical duplicant. Step 7 - Integration: absence in the normal is necessary but far from sufficient. The combination of (a) 100% one-strand support with Fisher p=0.002, (b) alt base quality of 11 against ref base quality of 42, (c) end-clustering with a stereotyped 8bp offset, and (d) an error-enriched alt-read population (NM median 3 vs 0 for ref, one soft-clipped read) forms a coherent technical-artifact picture. The only features favoring real are 6 distinct fragment starts, MQ60 everywhere, and normal absence. Weighing all, I judge artifact, with residual probability that a real low-VAF variant happens to be stranded and base-Q degraded kept small.",
+  "verdict_object": {
+    "variant_id": "VAR0202",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand support 7F/0R, Fisher p=0.00198 vs ref 24F/40R",
+      "alt base quality median 11 (5/7 reads <Q20) vs ref median 42",
+      "alt base within 8bp of read end in 4/7 reads and within 30bp in 7/7",
+      "alt-read NM median 3.0 (all >=1, max 5) vs ref-read NM median 0.0",
+      "normal supports 0/44 alt reads"
+    ],
+    "justification": "IGV-style call: the 7 alt reads all sit on the forward strand (strand-bias p=0.002) while ref reads are 24F/40R. Alt base quality is Q11 in 5 of 7 reads versus Q42 median on ref reads, and four alt reads place the variant base exactly 8bp from the read end (all 7 within 30bp, ref median 21/max 71). Custom check shows alt reads carry NM 3,3,2,1,4,5,2 (median 3) while ref reads are NM median 0, plus one read with 7bp soft-clip: a misalignment/context-error signature, not a confident true variant. Mapping is clean (MQ60, no dup/secondary) and 6/7 distinct starts, and the normal has 0/44 alt - but with this strand/quality/end/NM concordance the evidence reads as technical artifact. p_real = 0.10.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_ref_count": 64,
+      "tumor_alt_count": 7,
+      "tumor_other_base_count": 1,
+      "tumor_vaf": 0.0986,
+      "alt_strand_fwd_rev": "7/0",
+      "ref_strand_fwd_rev": "24/40",
+      "strand_bias_fisher_p": 0.00198,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_max": 32.0,
+      "alt_baseq_lt20_count": 5,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "ref_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 7,
+      "alt_end_dist_per_read": [8, 8, 8, 8, 17, 24, 23],
+      "ref_end_dist_median": 21.0,
+      "ref_end_dist_max": 71,
+      "alt_nm_per_read": [3, 3, 2, 1, 4, 5, 2],
+      "alt_nm_median": 3.0,
+      "ref_nm_median": 0.0,
+      "alt_softclipped_reads": 1,
+      "alt_max_softclip_bp": 7,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "normal_depth": 44,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

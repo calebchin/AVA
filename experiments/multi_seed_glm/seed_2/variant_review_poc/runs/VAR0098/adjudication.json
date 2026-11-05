@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 0 - Ran the shared read-only extractor exactly as specified on chr3:127619598 G>A; report saved to evidence.json (tumor depth 53, ref 38 / alt 15, VAF 0.283; normal depth 45, ref 42 / alt 3, VAF 0.067). STEP 1 - The headline tumor numbers look like a real somatic SNV: alt on both strands (6 fwd / 9 rev, Fisher SB p=0.372), alt BQ median 42 (min 32, none <20), alt reads spread along the read (only 1/15 within 5 bp of an end), 12 distinct fragment starts among 15 alt reads, zero duplicates, zero secondary/supplementary. So a naive glance says 'real'. STEP 2 - I copied the extractor to VAR0098_extractor.py and modified it (changes noted in evidence.json 'derived.method'): added ref-read baselines (NM, MQ, end-distance, read length), fragment-level alt counting keyed on (mate start, mate strand), and a +/-30 bp window base-composition scan in both samples. STEP 3 - Ref baseline comparison. Tumor REF reads are pristine: NM=0 for all 38/38, MQ 40-60 (median 60). Tumor ALT reads are not: NM 1-3 on all 15/15 (the alt base itself counts, but 11/15 carry at least one EXTRA mismatch), alt MQ median 29 vs ref 60, with MQ 0,1,6,10,11 in six alt reads and 6/15 below MQ20. A real somatic allele sits on reads that otherwise match reference perfectly; here nearly every alt read is mismatch- and/or MQ- penalized. That is a misalignment/paralog signature. STEP 4 - Where do the extra mismatches fall? Not randomly: 620 G on 5 fragments (starts 127619576-127619593), 657 C on 3 fragments, 638 T on 2 fragments (BQ 22-42, i.e. confident calls, not base errors). The window scan shows those same positions carry the same non-ref bases at low frequency in the NORMAL as well (620 G x1, 657 C x3 at ~7.7%), plus one low-MQ tumor fragment carrying 568 A + 572 G. The locus therefore attracts a divergent-source read population with recurring multi-mismatch micro-haplotypes in BOTH samples - a systematic regional artifact context, not a clean allele-specific signal. STEP 5 - The normal. 3/45 A reads (VAF 0.067), but read-level inspection shows this is not real alt support: fragment 12794:32346 (both mates, MQ 52/47, NM=3 on EACH mate, and an extra A@573 not seen in tumor) plus one MQ0 read with an 11 bp soft-clip. The only well-mapped normal alt fragment is itself multi-mismatch. Discounting it, the normal is effectively clean, and the alt presence in the normal is explained by the same artifact mechanism (or low-level shared/cross signal), not a germline het (a het would be ~50%). STEP 6 - Synthesis. Real-somatic-style support (both strands, 12 starts, BQ 42, 15 reads) is counterweighted by: (a) 11/15 tumor alt reads carry extra mismatches while 0/38 ref reads are imperfect; (b) alt MQ median 29 vs ref 60, 6/15 below MQ20; (c) recurring linked non-ref positions (620G/638T/657C) appearing in both tumor and normal; (d) normal alt confined to a multi-mismatch fragment and an MQ0 soft-clipped read. This pattern is how an IGV reviewer rules out a false positive: the 'variant' pileup is fed by misaligned/divergent-source reads. A real SNV could coexist with that background, but the tumor-only alt fraction that is clean and well-mapped is small (roughly 4/15 reads with NM=1, of which only 1 has MQ>=30, all BQ 42). Verdict: artifact. p_real 0.20, confidence medium (the tumor support is broad enough that doubt remains).",
+  "verdict_object": {
+    "variant_id": "VAR0098",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor ref reads NM=0 in 38/38 vs alt reads NM 1-3 with 11/15 carrying >=1 extra mismatch",
+      "alt MQ median 29 vs ref MQ 60 in tumor; 6/15 alt reads MQ<20 (0,1,6,10,11)",
+      "nearby linked non-ref calls on alt reads: A@620 on 5 frags, C@657 on 3, T@638 on 2 (BQ 22-42)",
+      "normal alt 3/45 sits on one fragment with NM=3 in both mates (MQ 52/47) plus one MQ0 11bp-softclip read",
+      "same divergent mismatch positions recur in normal (657 C 3/39, 620 G 1/54)"
+    ],
+    "justification": "Tumor VAF 0.283 (15/53) with balanced strands (6/9, p=0.37), BQ median 42 and 12 distinct starts superficially looks real. But all 15 tumor alt reads carry NM 1-3 while 38/38 ref reads are NM=0; alt MQ median 29 vs ref 60, 6/15 below MQ20. Extra mismatches are linked, not random: G@620 on 5 fragments, C@657 on 3, T@638 on 2, and the normal shows the same non-ref bases (657C 3/39, 620G 1/54). The normal's 3 alt reads sit on one multi-mismatch fragment (NM=3 both mates, MQ 52/47) plus one MQ0 11bp-softclipped read. Classic misaligned/divergent-source pileup at an error-prone locus, not a clean somatic allele.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 15,
+      "tumor_vaf": 0.283,
+      "tumor_normal_vaf_ratio": 4.24,
+      "tumor_alt_strand_f": 6,
+      "tumor_alt_strand_r": 9,
+      "tumor_strand_bias_fisher_p": 0.37175,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_mapq_median": 29.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 6,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_max": 0.0,
+      "tumor_alt_reads_with_extra_mismatch": 11,
+      "tumor_alt_distinct_starts": 12,
+      "tumor_alt_within_5bp_of_end": 1,
+      "alt_620G_fragments": 5,
+      "alt_657C_fragments": 3,
+      "alt_638T_fragments": 2,
+      "normal_depth": 45,
+      "normal_alt_reads": 3,
+      "normal_vaf": 0.0667,
+      "normal_alt_well_mapped_fragments": 1,
+      "normal_alt_fragment_NM_both_mates": 3,
+      "normal_ref_NM_max": 1.0,
+      "normal_657C_reads": 3,
+      "normal_620G_reads": 1
+    }
+  }
+}

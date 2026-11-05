@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (2 attempts; first attempt died on a truncated BGZF block from the remote BAM, second succeeded) and wrote evidence.json with the full pileup profile.\nStep 2: Tumor profile: 53 reads at the site, 52 primary, 46 ref / 6 alt / 0 other, VAF 0.1154. No deletions/skips, no other base at the site (custom count: A=47, C=6 including 1 duplicate alt read).\nStep 3: Strand balance on alt reads: 3 forward / 3 reverse, Fisher strand-bias p = 0.689 — no strand bias. This rules out the most common single-artifact driver (one-strand-only sequencing error).\nStep 4: Base quality: all 6 alt reads carry BQ = 42 (min 42), identical to the ref median (42) and well above the ref min of 11. Zero alt reads below BQ 20. A random sequencing error at Q42 in 6/52 reads has essentially no chance.\nStep 5: Mapping quality: all 6 alt reads at MAPQ 60 (identical to ref reads' median 60, ref min 53). Zero MQ0, zero MAPQ<20 — no mis-mapping signal.\nStep 6: Read position: alt bases sit 19–56 bp from read ends (median 33.5); zero within 5 bp of an end, 2/6 within 30 bp. Not end-clustering, though one third are moderately near an end — noted, not decisive.\nStep 7: Alignment noise: alt reads have zero soft-clipped bases; NM is exactly 1 on all 6 alt reads. In my custom check (my own extractor copy, VAR0012_extractor.py — single in-memory ranged fetch per sample over a +/-75 bp window, plus per-sample retry loop) 42/46 tumor ref reads have NM = 0, i.e. the NM=1 on alt reads is exactly the variant base itself; scanning alt reads against the window consensus found ZERO additional Q20+ mismatches. No recurrent non-majority base at any neighbor site in either sample. No misalignment/mis-pairing signature.\nStep 8: Fragment support: all 6 alt reads come from 6 distinct start positions (frac 1.0), 0 duplicates, 0 secondary/supplementary, all proper pairs — no duplicate-stack or single-fragment amplification artifact sharing one starting molecule.\nStep 9: Normal: 49 primary reads, 49 ref / 0 alt, VAF 0.0. The normal has 54(A) only at the site — the alt allele is completely absent on ~49 independent fragments, so this is not germline or shared signal.\nStep 10: Integration: every artifact axis is clean and the normal excludes germline. Only caution is the small count: 6 alt reads is limited, and absent artifact signatures at this alt count are not themselves proof of a real variant; VAF ~11.5% is consistent with a subclonal somatic mix. Net judgement: real somatic SNV with moderately high probability; confidence medium because the alt-support count is small (6 reads) and no caller/annotation evidence was permitted.",
+  "verdict_object": {
+    "variant_id": "VAR0012",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/52 reads, VAF 0.1154, strands 3 fwd / 3 rev (Fisher p=0.689)",
+      "alt BQ 42 on all 6 reads, 0 below BQ20 (ref median 42)",
+      "alt MAPQ 60 on all 6 reads, 0 MAPQ<20 or MQ0",
+      "6 alt reads from 6 distinct starts, 0 duplicates, 0 secondary/supp",
+      "normal alt 0/49 reads (VAF 0.0)"
+    ],
+    "justification": "Tumor shows 6/52 alt reads (VAF 0.1154) on both strands (3 fwd/3 rev, p=0.689), all at BQ 42 and MAPQ 60, with zero MQ0. Alt bases sit 19-56 bp from read ends, none within 5 bp of an end, 0 soft clips. All 6 alt reads come from distinct fragment starts with no duplicates or secondary/supplementary alignments, so a duplicate stack is excluded. In my custom window check, alt reads carry NM=1 only — exactly the variant base (42/46 ref reads have NM=0) with no other Q20+ mismatch against the consensus, and no neighbor site within 75 bp shows recurring non-majority bases. The matched normal is 49/49 ref, alt absent. This is a clean, balanced, fragment-diverse signal: a real somatic SNV. Confidence medium only because alt support is 6 reads.",
+    "key_features": {
+      "tumor_primary_depth": 52,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.1154,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 3,
+      "tumor_strand_bias_fisher_p": 0.68905,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_median": 33.5,
+      "tumor_alt_end_dist_min": 19.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max_mismatch_vs_consensus_otherthan_variant": 0,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_other_base_count": 0,
+      "normal_primary_depth": 49,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "neighbor_sites_nonmajority_ge3_within_75bp": 0
+    }
+  }
+}

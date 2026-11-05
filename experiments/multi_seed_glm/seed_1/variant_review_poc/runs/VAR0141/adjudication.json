@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on VAR0141 chr16:1268483 G>A. TUMOR: depth 59, ref 56, alt 3, VAF 0.0508; alt strand 0 fwd / 3 rev; strand-bias Fisher p=0.544 (not significant, because the pileup itself is reverse-skewed: ref 19F/37R). Alt BQ median 37, min 32, all >=32 (BQ<20: 0); alt MAPQ median 56, min 40, no MAPQ0; alt reads: 0 duplicates, 0 secondary/supplementary, 0 soft-clipped, 3/3 distinct fragment starts, 3/3 proper pairs. NORMAL: depth 33, 33 ref, 0 alt (VAF 0) - no germline signal.\n\nSTEP 2 - Per-alt-read inspection (custom extractor copy, VAR0141_extractor.py, modified to add MD/CIGAR per-read maps, mate positions, sequenced-cycle positions, and a +/-30bp background-error profile; the neighbor mini-pileup and cycle math are the additions). The 3 alt reads: (a) read 5:1223:28394:36582, 75M, MD=69G5 (variant is the read's ONLY mismatch), BQ 42, MAPQ 60, end_dist 5, start 1268413; (b) read 7:1207:16387:43386, 58M, MD=56G1 (sole mismatch), BQ 32, MAPQ 56, end_dist 1, start 1268426; (c) read 5:1106:1690:26017, 62M2D7M, MD=49G12^AA7 (variant plus a nearby 2bp deletion), BQ 37, MAPQ 40, end_dist 19, start 1268433. Three distinct fragments on different lanes/tiles - not a duplicate/optical stack.\n\nSTEP 3 - Geometry/cycle test (my key addition). For reverse-strand reads the stored query sequence is the read's reverse complement, so original sequenced cycle = qlen - qpos. All 3 alt bases fall at sequenced cycles 6, 2 and 20 - i.e. every alt observation is in the FIRST ~20 cycles of the read, which in reference orientation is 1-19 bp from the read end (end_dist 5/1/19; 2/3 within 5bp of the alignment end, one base 1 bp from the end). Among the 56 ref reads only 13/59 (22%) have the locus at cycle<=20, and only 8/37 (21.6%) of reverse ref reads. Reads in the exact stratum 'reverse strand AND cycle<=20' number 11 (8 G + 3 A): 27% of that stratum shows A, versus 0/19 forward reads and 0/15 reverse-read1 reads. Hypergeometric probability that 3 independent alt reads all land in this 11-read stratum by chance = C(11,3)/C(59,3) = 0.0051 - a ~200:1 concentration under a geometry-neutral (real variant) model.\n\nSTEP 4 - Background-error profile over +/-30bp (61 positions, ~3452 base observations): only 5 other single-base errors, at BQ 27/32/11/27/22, scattered across positions, strands and cycles; no other position shows a multi-read cluster. The 3 variant-position calls (BQ 32-42) are the only elevated-BQ cluster in the window. High BQ does not rescue them: early cycles carry well-calibrated quality, and the calls are strand-locked and cycle-locked, which is the signature of a systematic early-cycle/context error, not molecule-wide damage (deamination-style damage would also appear on forward reads).\n\nSTEP 5 - Context: read-derived consensus around the locus is GACAGAGCGAGACTCTG with the variant G immediately 3' of a C, i.e. the site is a CpG; in the original read orientation the change is C>T at a CpG, a classic low-level transition-error context, concentrated in the first sequenced cycles of one strand class.\n\nSTEP 6 - Points for REAL: alt BQs 32-42 and MAPQs 40-60; 3 distinct fragment starts, zero duplicates/secondary/soft-clips; 2/3 alt reads otherwise perfectly match the reference (NM=1, sole mismatch = variant); normal clean 0/33 (though 33x only bounds a shared 5% signal weakly, expected ~1.65 reads); Fisher strand p=0.544 formally non-significant. With only 3 alt reads at 5.1% VAF, absence of the classic artifact badges (duplicates, low BQ/MQ, soft-clipping) is not positive evidence of reality - per the low-count caveat.\n\nSTEP 7 - Integration. The single most informative feature is the joint geometric concentration: 3/3 alt reads on one strand class (reverse, all read2 mate), all at cycles 2/6/20, all within 19bp (2/3 within 5bp) of the read end, with 0 support in the 34 reads (19 fwd + 15 rev-r1) outside that geometry, versus a hypergeometric p=0.0051 for a real variant. Added to that: a 5.1% VAF resting on 3 reads, a read with an incidental 2bp deletion (NM=3, MAPQ 40) among the support, and a CpG C>T-in-read-orientation context. A real 5% subclone would place alt reads across the cycle/strand distribution proportionally, which is what the 8 early-cycle reverse ref reads show (they are G). Weighing everything, the alt signal is best explained as a systematic early-cycle, strand-specific sequencing error at this CpG position.\n\nVERDICT - ARTIFACT. p_real 0.06: the concentration evidence is strong but rests on just 3 reads, so confidence is medium rather than high.",
+  "verdict_object": {
+    "variant_id": "VAR0141",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads reverse-strand and read2-mate; 0/19 forward reads show A (ref is 19F/37R)",
+      "alt base sits at sequenced cycles 6/2/20 in all 3 alt reads vs only 13/59 (22%) ref reads at cycle<=20",
+      "2/3 alt reads have the alt base within 5bp of the read end (end_dist 5 and 1); all 3 within 19bp",
+      "hypergeometric p=0.0051 that 3 alt reads all land in the 11-read reverse+cycle<=20 stratum (which shows 3/11 = 27% A vs 0/48 elsewhere)",
+      "tumor support is 3/59 reads (VAF 0.051) with normal 0/33, and 1 of the 3 alt reads carries an extra 2bp deletion (NM=3, MD=49G12^AA7)"
+    ],
+    "justification": "IGV-style read: 3 alt reads at 5.1% VAF, normal clean (0/33). Badges look clean (BQ 32-42, MAPQ 40-60, 3 distinct fragments, no dups/softclips), but every alt observation is geometrically locked: all 3 reads are reverse-strand read2 mates, the alt base falls at sequenced cycles 6/2/20 (1-19bp from the read end, two within 5bp), and 0/34 reads outside that strand/cycle class support A. A real variant should sample the pileup's cycle/strand distribution (only 22% of ref reads are at cycle<=20); hypergeometric p=0.0051 for this concentration. Context is a CpG (read-oriented C>T, a classic transition-error context) and one alt read carries an adjacent 2bp deletion (NM=3). Low alt count means clean badges are not positive evidence. Best explained as a systematic early-cycle, strand-specific sequencing error: artifact.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0508,
+      "normal_depth": 33,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/3",
+      "ref_strand_fwd_rev": "19/37",
+      "strand_bias_fisher_p": 0.54413,
+      "alt_baseq_median_min": "37/32",
+      "alt_mapq_median_min": "56/40",
+      "alt_mapq_lt20": 0,
+      "alt_reads_near_end_5bp": "2/3",
+      "alt_end_dists": "5, 1, 19",
+      "alt_sequenced_cycles": "6, 2, 20",
+      "ref_reads_at_cycle_le20": "13/59",
+      "reverse_ref_reads_at_cycle_le20": "8/37",
+      "alt_reads_all_reverse_and_read2": true,
+      "hypergeo_p_alt_in_reverse_early_stratum": 0.0051,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median_max": "1/3",
+      "alt_reads_sole_mismatch_variant": "2/3",
+      "alt_read_with_nearby_2bp_del": true,
+      "window_bg_errors_30bp": 5,
+      "window_bg_error_rate": 0.0014,
+      "cpg_context": true,
+      "forward_reads_showing_alt": "0/19",
+      "reverse_r1_reads_showing_alt": "0/15"
+    }
+  }
+}

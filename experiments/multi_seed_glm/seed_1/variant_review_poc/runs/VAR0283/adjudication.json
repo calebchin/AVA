@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged on chr19:42482665 C>T. Tumor: depth 30, ref 28, alt 2, VAF 0.0667. Normal: depth 29, alt 0, VAF 0.0. So the variant is tumor-restricted at read level; germline is excluded by the normal (0/29), but the tumor support is only 2 primary reads. STEP 2 - Examined the 2 tumor alt reads (extractor table + modified copy). Both on the MINUS strand (0 fwd / 2 rev; ref reads are 16 F / 12 R; Fisher strand-bias p=0.2092 - not significant, but with n=2 both-alt-one-strand carries little weight either way). Both sit within 30 bp of a read end per the Barnell SOP (2/2 = 100%), and 1/2 within 5 bp (end_dist 5 and 6). Both reads show the variant at offset ~6 from the left-aligned read start. STEP 3 - Fragment origin. The 2 primary alt reads have reference starts 42482658 and 42482659 (1 bp apart), mate starts 42482190 and 42482191 (1 bp apart), insert sizes -517 and -523: these are almost certainly PCR duplicates of one original fragment. A further T-supporting read (raw site bases C=28/T=3) is itself flagged duplicate. So the alt is carried by at most ~1-2 independent DNA molecules - a duplicate stack, not independent evidence. STEP 4 - Modified extractor copy (VAR0283_extractor.py; changes noted in file docstring and evidence.json.derived_extra_context): I computed (a) a +/-30 bp local consensus and per-read mismatch lists to separate true misalignment from the variant call, (b) read geometry (lengths, CIGAR, insert size, mate position), (c) a window-wide scan for other low-frequency non-consensus bases. Result: both alt reads are 49 and 55 bp, 100M CIGAR (no indels/soft clips), NM=1 on both - their ONLY mismatch is the variant base itself, so no general misalignment. Base qualities of the alt base are 37 and 27 (med 32), MAPQ 34 and 40, MQ0=0, softclip=0 - these are not low-quality or poorly mapped reads. No C>T mismatch cloud in the tumor window (the +/-30 bp window around the site has zero other primary non-consensus reads in tumor; the normal window shows 3 single-read noise calls like G->T and C->T elsewhere, i.e. the site itself is not in a local error cluster). STEP 5 - Weighing. Points for REAL: alt base/MAPQ qualities are decent, no soft clipping, no indel context, NM=1 (no extra misalignment), normal completely clean (0/29), tumor window otherwise clean. Points for ARTIFACT: only 2 primary alt reads (VAF 6.7%); both are on one strand; 100% within 30 bp of a read end and 1/2 within 5 bp; both reads are near-identical fragments (start/mate/insert nearly identical) plus a third duplicate-flagged T read, so effectively a single-molecule duplicate stack; a C>T miscall at a read end from a single fragment is the classic low-VAF artifact pattern. STEP 6 - Explicitly applying the instruction that at very low alt counts the absence of artifact signatures is not itself positive evidence: the positive quality signs (BQ/MQ/NM) buy back very little here because independent-molecule support is ~1-2. The end concentration and near-duplicate fragment structure are positive artifact signatures. Judgment: artifact, with residual uncertainty because both reads are individually clean and the normal gives no other explanation to check. p_real=0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0283",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support is only 2/30 reads (VAF 0.0667) and the near-duplicate pair (starts 42482658/42482659, mates 42482190/42482191, insert 517/523) means ~1-2 independent molecules, with a third duplicate-flagged T read",
+      "both alt reads are on the reverse strand only (0 fwd / 2 rev; Fisher p=0.2092)",
+      "100% of alt reads within 30 bp of a read end (2/2) and 1/2 within 5 bp (end_dist 5 and 6)",
+      "normal has 0 alt reads at depth 29 (VAF 0.0)",
+      "alt reads otherwise clean: NM=1 (variant only), softclip=0, alt BQ med 32 (27/37), MAPQ 34/40, MQ0=0"
+    ],
+    "justification": "Tumor pileup at chr19:42482665 C>T shows 2 primary alt reads out of 30 (VAF 6.7%); the normal is 0/29. The two alt reads are both reverse strand, both within 30 bp of a read end (one within 5 bp, distances 5 and 6), and are near-identical fragments (starts 1 bp apart, mates 1 bp apart, inserts 517/523) alongside a duplicate-flagged third T read - effectively a single-molecule duplicate stack, not independent evidence. My modified extractor shows the reads are individually clean (NM=1, no soft clip, no indel CIGAR, BQ 27-37, MAPQ 34-40, no C>T error cloud in a +/-30 bp window), but at this alt count clean reads near the same end of one duplicated fragment are the classic sequencing-error pattern. Artifact.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0667,
+      "normal_depth": 29,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/2",
+      "strand_bias_fisher_p": 0.2092,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 2,
+      "alt_readend_dist_min": 5,
+      "alt_distinct_fragment_starts": 2,
+      "alt_dup_flagged_reads_including_dup": 1,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 27.0,
+      "alt_mapq_median": 37.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_reads": 0,
+      "tumor_window_other_nonconsensus_positions": 0,
+      "alt_read_lengths": "49,55"
+    }
+  }
+}

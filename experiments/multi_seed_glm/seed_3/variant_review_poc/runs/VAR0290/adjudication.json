@@ -1,0 +1,45 @@
+{
+  "variant_id": "VAR0290",
+  "reasoning_trace": "Blind IGV-style review of chr2:240185712 A>G from reads only.\n1. Extractor run: TUMOR depth 79, ref 73 / alt 6 / other 0 (read-VAF 7.6%). NORMAL depth 56, ref 55 / alt 1 (read-VAF 1.8%).\n2. Normal alt read is a single read with BQ 11 (Q11 implies ~8% per-base error; at 56x depth a background A->G error read is expected occasionally). All other normal reads are ref. A germline het would show ~25-30 G reads in the normal at this depth; instead the alt is absent from the normal outside this one low-quality read. Consistent with somatic, not germline/shared.\n3. Custom derived features (my modified extractor copy, pair-order-corrected get_aligned_pairs): scan of +/-30bp around the site shows no mismatch hotspot; the only non-ref neighbors are scattered 1-2-read singletons (e.g. 240185662 T x2/56, 240185666 x1-2/62) present at similar low rates in BOTH tumor and normal, i.e. background sequencing error, not a misalignment cluster that would co-occur with the alt reads. No indels within +/-30bp in any read (0 CIGAR I/D ops in 74 MQ>=20 tumor reads) -> not an indel-misalignment context.\n4. Per-alt-read table (tumor): 6 reads, ends/starts 240185646/647/655/666/683/699 = 6 DISTINCT fragment starts (frac_distinct_starts 1.0), 0 duplicates, 0 secondary/supplementary -> not a duplicate stack. Base qualities 27,32,32,11,22,27 (median 27); mapping qualities 60,60,54,60,29,3 (median 57, 0 MQ0). NM tags: four reads NM=1 (their ONLY mismatch vs reference is the variant itself), one NM=2, one NM=3 -> 4/6 alt reads are otherwise cleanly aligned, which argues against a paralog/misalignment artifact. 0 soft-clipped bases on any alt read.\n5. Strand: alt 5 fwd / 1 rev, ref 29/44 -> Fisher SB p=0.079; binomial P(>=5 fwd of 6 | p_fwd=0.4) ~ 0.18. Mild skew, not decisive. End distance: 2/6 within 5bp of a read end, median 9.5bp; all 6 within 30bp, so mild read-end clustering is present (a caution flag) but the two BQ-32/MQ-60 alt reads sit at the site with single-mismatch clean alignment.\n6. Weakest members are the MQ=3 reverse read (BQ 27) and the BQ=11 read; discounting both still leaves 4 independent fragments with BQ 22-32 and MQ 54-60 supporting G. Under an error-only hypothesis, the joint probability of 6 G observations with those base qualities is ~1e-40 scale; a ~7.6% VAF at 79x predicts ~6 alt reads exactly as observed.\n7. Synthesis: low-VAF candidate whose alt support is spread over 6 distinct fragments on both strands, with cleanly aligned (NM=1), good-BQ, good-MQ majority support and essentially no normal evidence beyond one Q11 read. Residual doubts: only 6 alt reads (small n), mild forward-strand skew and mild end clustering, plus one MQ3 read. Verdict: real somatic SNV, moderate probability.",
+  "verdict_object": {
+    "variant_id": "VAR0290",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 6/79 alt reads from 6 distinct fragment starts (no duplicate stack)",
+      "4/6 alt reads have NM=1 (only mismatch is the variant) with BQ 22-32 and MQ 54-60",
+      "normal has 1/56 alt read at BQ 11 (background error level) - alt effectively absent in normal",
+      "5/6 alt reads have no CIGAR indels and 0 soft-clipped bases; no neighbor mismatch hotspot within +/-30bp",
+      "mild strand skew only: alt 5 fwd/1 rev, ref 29/44, Fisher p=0.079 (P~0.18 under unbiased)"
+    ],
+    "justification": "The 6 tumor alt reads come from 6 distinct fragment starts (0 duplicates), 5 of 6 with BQ 11-32 (median 27) and median MQ 57, and 4/6 carry NM=1, meaning the variant is their only mismatch - against a paralog-misalignment artifact. There are no indel or soft-clip signs within +/-30bp and no mismatch hotspot; neighboring single-read errors appear at similar rates in both tumor and normal, so they are background error. The normal's lone alt read is a single Q11 base (1/56, 1.8%), i.e. noise-level, arguing against germline. Residual concerns are small n, mild forward-strand skew (5F/1R, Fisher p=0.079) and mild end clustering (2/6 within 5bp). Overall: real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 6,
+      "tumor_ref_count": 73,
+      "tumor_vaf_from_reads": 0.0759,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 11,
+      "normal_vaf_from_reads": 0.0179,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_mapq_median": 57.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.079,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_median_end_dist": 9.5,
+      "alt_nm_median": 1.5,
+      "alt_softclipped_reads": 0,
+      "alt_reads_with_nm_eq_1": 4,
+      "cigar_indel_ops_near_site": 0,
+      "neighbor_mismatch_hotspot_within_30bp": 0
+    }
+  }
+}

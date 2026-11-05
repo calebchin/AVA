@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Blind read-level review of VAR0328 chr8:137228505 C>T. Step 1: ran the shared extractor -> tumor depth 132, ref 128, alt 3 (VAF 2.3%), one other base (A); normal depth 61, alt 0. Step 2: extractor positives - all 3 alt reads MQ60 (region MQ essentially all 60), alt BQ 22/22/37 (none <20), no softclips, no duplicates/secondary/supplementary, 3 distinct fragment starts (137228453, 137228467, 137228495) with distinct mate positions, alt completely absent in the normal (0/61). Step 3: extractor concerns - all 3 alt reads on the forward strand (Fisher p=0.257, weak at n=3 given ref strands 71F/57R; probability of all-3-forward by chance ~7%); all 3 within 30bp of a read end and one within 5bp (end_dist 3, 16, 10; frac 1.0 at the 30bp threshold); alt-read NM 1/3/4 vs region baseline (n=667) median 0, mean 0.2, max 8 -> mild elevation on two reads. Step 4: I copied the extractor into my workdir and wrote three custom views (noted in evidence.json custom_views). deep_view2 established the NM background: median 0 over 667 tumor reads, so NM 3 and 4 on two alt reads are above background. deep_view3 (using a pileup-consensus reference, since no fasta API was available) located every other mismatch inside the alt reads: the BQ37 read has ZERO other mismatches (NM=1 is the variant itself); the two BQ22 reads carry 2 and 3 additional mismatches, all at BQ=11, at offsets +5, +6, +8 relative to the locus. deep_view4 (per-offset base composition) shows those low-quality T's are the only ones across 122-125 tumor reads at those columns and that the ordinary background of BQ<20 miscalls is 1-6 per ~125-read column - so the co-mismatches are isolated low-quality single-read errors (typical Illumina noise in a T-rich context: consensus +1..+3 = TTT), NOT a shared misaligned segment or systematic artifact motif; they do not undermine the variant calls, which sit at BQ22/37 in the same reads. Step 5: integration - IGV-style judgment. Supporting real: three independent molecules (different starts, mates and tiles; no duplicate stack), one fully clean BQ37/MQ60 read, MQ60 everywhere, no clipping, alt absent in the normal. A pure random-error explanation is quantitatively weak: a BQ37, otherwise-clean C>T miscall at ~2e-4 per read across 132 reads gives ~2% chance of even one such read. Supporting artifact: single-strand support (weak significance at n=3), one variant base only 3bp from a read end, mild NM elevation on 2 of 3 reads, tiny count. The template's caution applies - with only 3 alt reads, absence of artifact signatures is not strong positive evidence, so I express this via a near-coin-flip p_real and low confidence. Weighing the clean high-quality read, absence in the normal, and independent fragments against the mild single-strand/end/NM signals, I judge this more likely than not a real low-VAF somatic SNV (subclonal, VAF ~2.3%): verdict 'real', p_real 0.58, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0328",
+    "verdict": "real",
+    "p_real": 0.58,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=3 of depth=132 (VAF 2.3%), normal alt=0 of 61",
+      "3 distinct fragment starts (137228453/137228467/137228495), mates 137228763/813/842, dup=0",
+      "alt BQ 22/22/37, alt MQ60 x3, softclip=0",
+      "1 of 3 alt reads fully clean (NM=1, BQ37, 0 co-mismatches)",
+      "all 3 alt reads forward-strand (Fisher p=0.257); alt-read NM 3/4 vs region median 0 (n=667)"
+    ],
+    "justification": "Tumor has 3/132 T (VAF 2.3%) vs 0/61 in the normal. All three alt reads are independent molecules (distinct starts, mates and tiles; no duplicates), MQ60, BQ 22-37, no softclipping. One read is completely clean (BQ37, NM=1, the variant is its only mismatch) though its base sits 3bp from the read end. The two BQ22 reads have NM 3-4 (region median 0, n=667) from 2-3 extra mismatches at BQ11 only - isolated single-read errors, the sole T's at those columns (offsets +5/+6/+8), not a systematic artifact. All-alt-forward-strand (p=0.26, n=3) and one near-end base are the only artifact-flavored signals and are individually weak. Balanced against a ~2% chance of a coincidental clean BQ37 miscall, I lean real: a likely subclonal somatic SNV, weakly supported.",
+    "key_features": {
+      "tumor_depth": 132,
+      "tumor_ref": 128,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0229,
+      "tumor_other_base": 1,
+      "normal_depth": 61,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 71,
+      "ref_strand_rev": 57,
+      "strand_bias_fisher_p": 0.257,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_max": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 3.0,
+      "alt_end_dist_median": 10.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "ref_within_30bp_of_end_frac": 0.578,
+      "read_lengths_bp": [56, 55, 54],
+      "alt_nm_list": [1, 3, 4],
+      "region_nm_median": 0,
+      "region_nm_max": 8,
+      "alt_softclip": 0.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_other_mismatches_per_read": [0, 2, 3],
+      "comismatch_baseq": 11
+    }
+  }
+}

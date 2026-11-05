@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as instructed (output in evidence.json). TUMOR depth 155, ref A 151, alt T 3, VAF 0.0195 (a 4th non-ref read was G at BQ 11, NM 5, read_len 56 - a junk read I dropped from support); NORMAL depth 82, alt 0. Alt reads: BQ 42/42/42, MQ 60/60/60, strands + / - / +, distinct fragment starts 64773999 / 64774046 / 64774062 (with mates at 64774322 / 64773771 / 64774358, insert sizes 457 / 418 / 377), 0 duplicates, 0 secondary/supplementary, 0 soft-clip. So the support is three independent high-quality molecules on both strands - no duplicate stack, no strand bias (Fisher p=1.0), no low-MQ/BQ signature, no end clustering at the strict 5bp threshold (end distances 8/34/18; 2/3 within the 30bp SOP window, one 8bp from the read end - mild, not decisive). Step 2 - Mismatch burden: all 3 alt reads carry NM=2 while the local ref-read background is NM=0 median (only 2 of 165 ref reads NM>=1), so I needed to know WHERE those mismatches sit. Step 3 - I wrote extra_checks.py (pysam pileup walk per read across pos 64774061-64774101, plus a +/-20bp neighborhood scan) and localized the mismatches by position: every one of the 3 alt reads differs from the reference at exactly TWO adjacent positions and nowhere else in the read (CIGARs 90M/143M/146M, so no indel-shift explanation; pysam fetch confirms a single unrelated 1bp 'D' near 64774062 in another read, none in the alt reads): 64774080 T>C and 64774081 A>T (the candidate). At 64774080 the tumor shows exactly 3 non-ref reads - the same 3 molecules; the isolated A>T never occurs and the isolated T>C never occurs. The reads support a dinucleotide haplotype TA>CT at 64774080-64774081, of which the candidate A>T is one base. Step 4 - Could this be random sequencing error? The 2kb local NM background is ~7% NM>=1 (tumor and normal alike), and a per-base random-error model at ~1e-3 with Poisson depth explains the flanking 2kb perfectly: tumor 296/2000 positions with >=1 non-ref read vs normal 180/2000, tracking the 155-vs-82 depth ratio (expected ~15% vs ~8%). Under that model, three independent molecules each acquiring the identical adjacent two-base error at one position is essentially impossible (flank ge2 positions are isolated single-base effects on unrelated reads), so per-base error is excluded as the source of this signal. Step 5 - Could this be contamination or a systematically misplaced read population? The tumor's non-ref background is not elevated above the depth-explained error rate, so there is no genome-wide ~2% contamination signal; a contaminating haplotype would also have to differ at both adjacent bases. Flank scan done in flank_scan.py (single-pileup-iterator scan of chr11:64773001-64775000 in both samples). Step 6 - Could it be a near-identical paralog mapped uniquely? MQ=60 (unique placement) on all 3 reads with clean all-M CIGARs argues against multi-mapping, and a paralog/misplaced population would appear in the matched normal genome too (same reference genome): the normal is 0/85 non-ref at 64774080 and 0/86 at 64774081 with no deletions there. With Poisson lambda ~1.6 the normal absence is only ~20% likely under a shared-reads hypothesis, whereas a tumor-only somatic event predicts exactly this null. Step 7 - Integration: real-somatic checklist items present (both strands, BQ 42, MQ 60, 3 distinct fragments, no softclip/dup/secondary, no normal support); artifact checklist items absent (no strand bias, no low BQ/MQ, no 5bp-end clustering, no duplicate stack, normal clean). The one deviation from a textbook SNV is the co-segregating T>C at 64774080 on all 3 reads: the candidate is not supported as an isolated A>T event but as one base of a 2bp haplotype. A 2bp dinucleotide change is a real form of somatic mutation, and every read-level alternative to 'real DNA in the tumor molecules' (per-base error, duplicate stack, contamination, mis-mapped paralog population) is quantitatively or qualitatively excluded or strongly disfavored by the numbers above. Residual risks are only the tiny n=3 support and the unresolvable possibility that these 3 molecules are misplaced reads from a 2bp-differing paralog at MQ60. Weighing it like an IGV reviewer: this looks like a genuine low-VAF (1.9%) tumor-only event rather than a technical artifact, with the caveat that the single-base framing is imperfect. Verdict: real; p_real 0.65; confidence low (support is only 3 reads and the allele is entangled with an adjacent second mismatch).",
+  "verdict_object": {
+    "variant_id": "VAR0323",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 3/155 reads (VAF 0.0195) vs normal 0/82 (0/85 and 0/86 at 64774080/81)",
+      "BQ 42 and MQ 60 on all 3 alt reads; 0 dup, 0 secondary/supplementary, 0 softclip; all-M CIGARs 90M/143M/146M",
+      "alt on both strands (2 fwd/1 rev) from 3 distinct fragment starts 64773999/64774046/64774062 (mates 64774322/64773771/64774358)",
+      "all 3 alt reads carry the identical adjacent dinucleotide mismatch T>C@64774080 + A>T@64774081 (NM=2 vs ref median NM=0, 160/165 ref reads NM=0) - rules out random per-base error",
+      "flank 2kb: tumor 296/2000 ge1 vs normal 180/2000 ge1 - matches depth x ~1e-3 error Poisson, no contamination/mis-mapping excess"
+    ],
+    "justification": "3 independent molecules on both strands, BQ 42 / MQ 60, all-M CIGARs, no dup/secondary/softclip, no strict end-clustering (end_dist 8/34/18), clean normal (0/85, 0/86). Mismatch localization: every alt read differs from reference at exactly two adjacent positions, T>C@64774080 plus the candidate A>T@64774081, nothing else (NM=2 vs ref median 0). Three molecules sharing one fixed 2bp haplotype cannot be random per-base error; tumor flanking 2kb non-ref rates (296/2000 vs normal 180/2000) match a depth-explained error Poisson, excluding contamination; MQ=60 unique placement plus normal-genome sharing argues against paralog mis-mapping. Caveat: A>T never occurs isolated - reads support a dinucleotide TA>CT, and n=3 is thin. Calling it real, low-VAF tumor-only event (p_real 0.65, low confidence).",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0195,
+      "tumor_other_base_count": 1,
+      "normal_depth": 82,
+      "normal_alt_count": 0,
+      "normal_nonref_at_64774080": 0,
+      "normal_nonref_at_64774081": 0,
+      "alt_baseq_median": 42,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq_lt20": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_end_dist_min": 8,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.667,
+      "alt_nm_median": 2,
+      "ref_nm_median": 0,
+      "ref_reads_nm_gt0": 2,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "cosegregating_mismatch_at_64774080_T_to_C": 3,
+      "tumor_reads_with_isolated_AonlyT": 0,
+      "flank_2kb_tumor_ge1_positions": 296,
+      "flank_2kb_normal_ge1_positions": 180,
+      "flank_2kb_tumor_ge2_positions": 36,
+      "flank_2kb_normal_ge2_positions": 17,
+      "local_NM_ge1_fraction_tumor": 0.0725,
+      "local_NM_ge1_fraction_normal": 0.0811,
+      "junk_other_read_G_bq": 11
+    }
+  }
+}

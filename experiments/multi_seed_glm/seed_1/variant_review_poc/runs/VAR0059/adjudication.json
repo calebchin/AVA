@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified: tumor depth 63, ref 60, alt 3 (VAF 0.0476); normal depth 39, alt 0. Surface features looked mostly artifact-suspicious: all 3 alt reads on the reverse strand (0 fwd / 3 rev, Fisher p=0.07366), all within 30bp of a read end (end distances 7/15/16), one alt read MAPQ 18, alt BQ min 22, NM median 3 on alt reads vs a ref baseline I did not yet know. Step 2 - Because 3 reads is a tiny sample and the stock report omits ref-read mismatch baseline, I wrote probe_alt_reads.py (my only extractor modification; stock script untouched) to walk MD tags, look up mates, and scan a +/-10bp minor-allele window. Step 3 - Ref-read baseline: 58/60 ref reads have NM=0 (only 2 with NM=1) and just 1/60 has any MD mismatch within +/-15bp of the locus. All 3 alt reads carry NM 2/3/5 - wildly anomalous. Step 4 - The decisive observation: the 3 alt reads do not differ from reference at the candidate base alone. MD walks show consecutive mismatches: read1 has mismatches at 5 positions within 10bp (offsets -9,-8,-2,-1,0), read2 at -2,-1,0, read3 at -2,0. In reference coordinates this is a run of T>A, G>A, C>A substitutions across three ADJACENT bases (63614857, 63614858, 63614859) borne by the same reads: the window pileup shows 3 reads with minor 'A' at 63614857, 2 at 63614858, 3 at 63614859. A true single-nucleotide variant substitutes exactly one base; a clustered run of adjacent A-errors on 3 reads is the signature of a localized sequencing/alignment error cluster, not a SNV. Step 5 - Corroborating artifact evidence: all 3 alt reads reverse-stranded while ref reads are 36 fwd/24 rev; all alt bases sit within 30bp of a read end (classic end-of-read error zone); one alt read has MAPQ 18 and NM 5; neighboring bases on these reads carry quality-11 calls. Step 6 - Mitigating features I considered and rejected: alt BQ median 32 is solid, there are 3 distinct fragment starts (not a duplicate stack), no soft-clipping, no MQ0, and the normal shows 0/39 alt reads (so it is not germline; a germline het would show ~19/39). But per the low-count caveat, absence of a duplicate stack does not rescue a variant whose alt reads themselves display a multi-base error run. Conclusion: TECHNICAL ARTIFACT. The tumor-alt support is 3 reverse-strand reads whose 'A' at the locus co-occurs with adjacent A-errors 1-2bp upstream in the same reads - exactly what a sequencing error pile looks like in IGV, not what a het SNV looks like. p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0059",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 3 alt reads carry consecutive adjacent mismatches: T>A/G>A/C>A run across 63614857-63614859 in the same reads (MD-tag walk)",
+      "Read1 (MAPQ18) has 5 mismatches within 10bp of the locus (offsets -9,-8,-2,-1,0); ref baseline is 1/60 with any mismatch in +/-15bp",
+      "Alt reads 0 fwd / 3 rev while ref is 36 fwd / 24 rev (Fisher p=0.07366)",
+      "All 3 alt bases within 30bp of a read end (end distances 7/15/16), one alt read MAPQ 18 with NM 5",
+      "Alt BQ median 32, 3 distinct fragment starts, no softclip, and 0/39 alt reads in normal - real-ward features insufficient to outweigh the error cluster"
+    ],
+    "justification": "IGV-style read: the 3 tumor alt reads (63x, VAF 0.0476) are not a clean single-base substitution. MD-tag walks show each alt read also mismatches at 1-2bp upstream (T>A and G>A at 63614857-63614858), giving a run of adjacent A-errors on the same reads - read1 shows 5 mismatches within 10bp, while only 1/60 ref reads has any mismatch within +/-15bp. All 3 alt reads are reverse-strand (ref 36/24), all within 30bp of a read end, and one has MAPQ 18 with NM 5. Normal shows 0/39 alt, so it is not germline, but solid BQ (median 32), 3 distinct fragment starts and no softclipping cannot rescue a multi-base error cluster. Technical artifact.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0476,
+      "normal_depth": 39,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/3",
+      "ref_strand_fwd_rev": "36/24",
+      "strand_bias_fisher_p": 0.07366,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 22.0,
+      "alt_read_end_distances": "15/16/7",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_mapq_min": 18.0,
+      "alt_NM_median": 3.0,
+      "ref_reads_NM0_fraction": 0.967,
+      "ref_reads_with_mismatch_within_15bp": "1/60",
+      "adjacent_1bp_upstream_minor_A_reads": 2,
+      "adjacent_2bp_upstream_minor_A_reads": 3,
+      "alt_distinct_fragment_starts": 3,
+      "alt_softclipped_reads": 0
+    }
+  }
+}

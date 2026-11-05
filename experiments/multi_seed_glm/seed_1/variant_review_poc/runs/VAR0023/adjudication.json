@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1 Ran the shared extractor on chr4:66856003 C>A. TUMOR: depth 79 primary, 3 alt reads (VAF 0.038), 0 other bases. NORMAL: depth 75, 2 alt reads (VAF 0.027). Both samples show the same alt at the same ~3% VAF level -- the allele is present in the matched normal, which by itself argues against somatic-origin and points to a low-level shared (sequencing-error or rare shared-fragment) signal. Step 2 Tumor alt strand composition is 0 forward / 3 reverse; ref reads are 42F/34R. With only 3 alt reads the Fisher p=0.098 is not individually significant, but a completely strand-absent forward arm plus the fact that every alt read is is_read2 is suggestive of a strand-specific error mode. Step 3 Fragment independence (custom extractor): tumor alt reads come from mate starts 66855620, 66855678 x2, 66855897 -> effectively 2-3 distinct fragments, not 4 independent observations; 1 of the alt reads is flagged duplicate, and the 66855678-mate pair is a near-identical template-length doubleton (tlen -356/-353), i.e. a PCR duplicate pair sharing one start. The original pileup counts 2 distinct fragment starts out of 3. Step 4 Local error context (custom extractor, MD-based mismatches within +/-15bp of the locus, locus excluded): all tumor alt reads carry 3-4 extra mismatches in the window (values 3,3,4,4) while the 104 ref reads have median 0. This localized mismatch burden on alt reads only is a classic misalignment/cluster-error signature; alt NM median 5 (max 5) is also elevated and one alt read has MAPQ 40 vs ref median 60. Step 5 Read-position and quality: alt base is not at the read end (end_dist 13/28/18, 0 within 5bp) and alt BQ is decent (median 32) in the tumor, which are the main (weak) points in favor of real. But in the normal the 2 alt reads share one fragment start, and one has BQ 11 (below any reliable threshold) only 6bp from the read end -- an outright random-error read. Step 6 Integration: a true clonal-ish or subclonal somatic SNV at ~4% VAF supported by essentially the same faint signal in the matched normal, seen on one strand only, from <=3 fragments with a duplicate, and carrying 3-4 flanking mismatches vs 0 on ref reads, is best explained by a recurrent sequencing/mapping error. Per the SOP that low alt counts with no visible artifact signatures are not positive evidence either, the only real-variant positives here (BQ 32, not end-clustered, MAPQ 53 median) are weak, while there are multiple independent artifact indicators. Verdict: artifact. p_real 0.07, confidence medium (counts are low on both arms, so no single feature is decisive, but they all point the same way).",
+  "verdict_object": {
+    "variant_id": "VAR0023",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt allele present in matched normal: 2/75 reads (VAF 0.027) vs tumor 3/79 (VAF 0.038)",
+      "tumor strand bias: 0 forward / 3 reverse alt reads (ref 42F/34R)",
+      "tumor alt reads carry 3-4 mismatches within +/-15bp of the locus (104 ref reads median 0)",
+      "tumor alt support from only 2 distinct fragment starts of 3 reads, 1 flagged duplicate",
+      "normal alt read quality: 1 of 2 reads BQ 11, 6bp from read end"
+    ],
+    "justification": "The alt is present in the matched normal at nearly the same read fraction (2/75, 2.7% vs 3/79, 3.8%), so the tumor signal is not tumor-specific. Tumor alt support is 3 reads, all reverse strand (0F/3R), from only 2 distinct fragment starts with 1 duplicate-flagged read (mate starts 66855620/66855678x2/66855897; duplicate pair tlen -356/-353). Custom MD-based context shows every alt read has 3-4 extra mismatches within +/-15bp while 104 ref reads have median 0 -- localized misalignment/cluster error. One tumor alt read is MAPQ 40 vs ref median 60, NM median 5 is elevated, and one normal alt read is BQ 11 only 6bp from the read end. Weak pro-real features (alt BQ 32, end_dist 13-28, no MQ0) do not outweigh a shared, strand-limited, context-corrupted signal. Artifact.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.038,
+      "tumor_alt_fwd_rev": "0/3",
+      "tumor_strand_bias_fisher_p": 0.09826,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 53.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_custom_fragment_mate_starts": "66855620/66855678/66855678/66855897 (raw fetch, 4 alt reads incl. 1 dup)",
+      "tumor_alt_window_mismatches_pm15bp": "3,3,4,4 vs ref median 0",
+      "normal_depth": 75,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0267,
+      "normal_alt_distinct_fragment_starts": 1,
+      "normal_alt_baseq_vals": "11, 32",
+      "normal_alt_min_end_dist_bp": 6
+    }
+  }
+}

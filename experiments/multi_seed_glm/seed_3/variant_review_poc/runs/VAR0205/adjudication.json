@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind, read-level adjudication of chr7:226013 T>C (GRCh38). Step 1: ran the shared extractor unchanged and read its two-sample pileup report. Step 2: wrote my own helper (VAR0205_extra.py, workdir copy; no shared scripts modified) using bam_access.open_tumor/open_normal to derive features the stock extractor lacks: (a) the NM/softclip/indel background of REF reads at this locus, (b) the exact position of the ALT base within each alt read (query offset / fraction of read length), (c) ref- vs alt-read low-MQ fractions, (d) distinct alt fragment starts and duplicate/secondary/supplementary flags. Nothing else: no labels, no caller output, no databases, no files outside the workspace. Evidence seen: TUMOR depth 81 (79 primary), 70 ref T vs 9 alt C, read-VAF 0.114. Alt base quality is excellent (median 42, min 22, none <20), strand support is bilateral (6 fwd / 3 rev, Fisher p=0.147), duplicates = 0, secondary/supplementary = 0, and 8/9 alt reads have distinct fragment starts -- so this is NOT a PCR duplicate stack and not strong strand bias. But everything else points to a read-end/misalignment error: (1) POSITIONAL CLUSTERING -- in all 9 tumor alt reads the C falls in the last quarter of the read (query-offset fraction 0.72-0.96); 3/9 within 5 bp of a read end and 9/9 within 30 bp; the two 60-MQ alt reads are at end_dist=2. (2) MISMATCH BURDEN -- reference reads at this locus are almost perfectly clean (NM mean 0.20, median 0, p90=1; n=70), yet every single tumor alt read carries extra mismatches (NM 1-2, median 2, mean 1.56): the variant base itself accounts for NM=1, so at least 7 of 9 alt reads have an additional unexplained mismatch. (3) SOFT-CLIPPING -- 3/9 tumor alt reads are soft-clipped (18 bp, 15 bp, 3 bp) while no ref read carries any indel/clip. (4) MAPPING QUALITY -- alt MQ median 27 vs ref median 60; 4/9 alt reads (44%) have MQ<20 (values 3, 12, 19) versus only 12.9% of ref reads; this region is partially low-mappability but the alt reads are disproportionately the badly placed ones. (5) NORMAL -- 2/60 normal reads (VAF 0.033) also show C, and both are the same error signature: last-portion-of-read (offset fractions 0.87 and 0.94, one at end_dist=2), NM 2 and 3 against a normal ref background of NM mean 0.52/median 0. A genuine somatic SNV should be absent from a matched normal at 60x; at BQ>=32 the expected random-error count at this depth is far below 2, and both normal alt reads replicate the tumor artifact pattern. Integration: high alt BQ and bilateral strands are the only real-variant features, and they are non-specific (edge-called errors routinely get Q40). At only 9 alt reads, the absence of some artifact signatures is weak positive evidence, but the positive fingerprints present -- universal read-end localization, extra mismatches on every alt read, soft-clips, MQ deficit, and recurrence of the identical pattern in the normal -- are mutually reinforcing and are the canonical look of an edge/misalignment error, not a real SNV. Verdict: technical artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0205",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "all 9 tumor alt reads have the C in the last quarter of the read (offset fraction 0.72-0.96); 3/9 within 5 bp of read end",
+      "tumor ref reads NM mean 0.20 (median 0) but every alt read has NM 1-2 (median 2) -- extra mismatches on all 9 alt reads",
+      "alt reads MQ median 27 vs ref median 60; 4/9 alt reads (44%) MQ<20 (3, 12, 19) vs 12.9% of ref reads",
+      "3/9 tumor alt reads soft-clipped (18/15/3 bp); 2/9 in normal also last-portion-of-read with NM 2-3 (normal alt 2/60, VAF 0.033)"
+    ],
+    "justification": "Tumor shows 9 alt C reads (VAF 0.114) with good BQ (median 42), both strands (6/3) and 8/9 distinct fragment starts, but every alt read places the variant in the last quarter of the read (3/9 within 5 bp of the end), all 9 carry extra mismatches (NM median 2 vs ref background NM median 0), 3/9 are soft-clipped (18/15/3 bp), and 4/9 have MQ<20 (min 3) versus ref MQ median 60. The matched normal repeats the same end-of-read C twice (2/60, NM 3 and 2). Read-end localization plus pervasive misalignment signatures and recurrence in the normal identify this as an edge/mapping-error artifact rather than a real somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 79,
+      "tumor_alt_count": 9,
+      "tumor_read_vaf": 0.1139,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_strand_fwd_rev": "6/3",
+      "tumor_alt_strand_bias_fisher_p": 0.14713,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_alt_mapq_lt20": 4,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_lowMQ_frac": 0.129,
+      "tumor_alt_frac_near_end_5bp": 0.333,
+      "tumor_alt_frac_of_read_min": 0.724,
+      "tumor_alt_frac_of_read_max": 0.962,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_mean": 0.2,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_softclip_max_bp": 18,
+      "tumor_ref_indel_frac": 0.0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth_primary": 60,
+      "normal_alt_count": 2,
+      "normal_read_vaf": 0.0333,
+      "normal_alt_frac_of_read": "0.868/0.944",
+      "normal_alt_nm": "3 and 2",
+      "normal_ref_nm_mean": 0.52,
+      "normal_alt_mapq": "54 and 22"
+    }
+  }
+}

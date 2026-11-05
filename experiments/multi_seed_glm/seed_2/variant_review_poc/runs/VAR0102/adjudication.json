@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr6:155085331 (G>A) to produce evidence.json for tumor and matched normal.\n2) TUMOR: primary depth 60, 53 ref / 7 alt / 0 other, read-derived VAF 11.7%. The ~12% VAF is far below the ~50%/100% expected for germline heterozygous/homozygous signal, fitting a subclonal somatic event rather than a shared germline polymorphism.\n3) Strand support: 5 forward / 2 reverse among alt reads; Fisher strand-bias p = 0.235, i.e. no significant strand bias. The reference itself splits 23F/30R, so alt 5/2 sits within the locus's natural strand distribution. (Ref reads, 53 of them, all MQ 60 / median BQ 40-42, so the pileup baseline is clean.)\n4) Read quality on alt bases: base-quality median 42, min 37, mean 41.3; zero alt bases with BQ<20. Mapping quality is uniform 60 on all 7 alt reads (mean/median/min/max = 60) and 0 alt reads with MQ<20 or MQ=0. No misalignment-prone or low-evidence flag.\n5) Position-in-read: mean alt end-distance 30 bp, median 34; only 1/7 (14%) within 5 bp of a read end (that read has end_dist 3 but BQ 42); 3/7 (43%) within 30 bp of an end. So most alt bases are interior, and the one end-proximal read is otherwise high-quality.\n6) Misalignment burden: NM on every alt read is exactly 1 (median/max 1) - i.e. each alt read carries only the variant itself and no additional mismatches; soft-clip burden is 0 on all 7 alt reads; 0 duplicates, 0 secondary/supplementary, all 7 in proper pairs. No signature of a mis-mapped or clipped read stack.\n7) Fragment independence: 6 distinct fragment start positions among 7 alt reads (86%), so the support is not a PCR/optical duplicate stack of one molecule.\n8) Normal: primary depth 57, alt count 0, VAF 0.0, both strands 29F/28R ref, median ref BQ 42, all MQ 60. With 7 alt reads in the tumor, binomial P(0 alt reads in 57 reads at true VAF 12%) is small, so the normal is genuinely clean rather than underpowered-silent.\n9) Custom follow-up (my modified copy VAR0102_extractor.py - I re-piled both files with min_baseq=0 and min_mq=0 to remove any extractor filtering, counted every read with an assigned base, and tabulated full MQ/base distributions): tumor 59 reads with bases -> 52 G, 7 A (identical to the extractor, no hidden low-MQ alt reads); normal 53 reads with bases -> 53 G, 0 A even at MQ 0. I did not change any feature definition, only removed min-bq/min-mq filtering and dumped per-read distributions; saved to custom_check_VAR0102.json.\n10) Integration: IGV-style checklist - alt on both strands (yes, 5/2, not significant), solid alt BQ (>=37), solid MQ (uniform 60), base spread across read positions (median 34 bp from nearest end, 6/7 not within 5 bp), low mismatch/soft-clip burden (NM=1, 0 soft-clip), many distinct fragments (6/7), and alt essentially absent in the matched normal (0/57, and 0/53 at any MQ). Nothing ticks an artifact box. The only mild cautions are the small alt count (7) and that 3/7 alt reads fall within 30 bp of a read end - but none within 5 bp except one well-qualified read, and every other feature is clean. Weighing limited evidence with the rule that absence of artifact signatures alone is weaker proof: the combination of both-strand support, 6 independent fragments, perfect matched-normal absence, and zero misalignment burden still reads as a genuine low-VAF somatic SNV. Verdict: real, p_real 0.87, medium confidence (small alt count keeps me from high).",
+  "verdict_object": {
+    "variant_id": "VAR0102",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/57 reads (VAF 0.0), still 0/53 when re-piled at min_bq=0/min_mq=0",
+      "7 alt reads on both strands, strand-bias Fisher p=0.235 vs ref split 23F/30R",
+      "all 7 alt reads MQ=60 (0 with MQ<20), alt BQ median 42 / min 37, 0 alt bases BQ<20",
+      "NM=1 and softclip=0 on every alt read; 0 duplicates, 0 secondary/supplementary",
+      "6 distinct fragment starts among 7 alt reads (0.857), 1/7 within 5bp of read end"
+    ],
+    "justification": "Tumor shows 7/60 reads (VAF 0.117) supporting G>A with 5 forward / 2 reverse (Fisher p=0.235, no significant strand bias vs the 23F/30R reference background). Alt bases are high-quality (median BQ 42, min 37) on uniformly well-mapped reads (all MQ 60, none <20), sit mostly interior (median 34 bp from nearest end; only 1/7 within 5 bp), carry exactly one mismatch each (NM=1, i.e. only the variant) with zero soft-clipping, and come from 6 distinct fragment starts - not a duplicate stack. The matched normal has 0/57 alt reads, and my re-pile at min_bq=0/min_mq=0 still finds 0/53. No IGV artifact signature of any kind; a real low-VAF somatic SNV is the coherent read.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1167,
+      "tumor_alt_strand_fwd_rev": "5/2",
+      "tumor_strand_bias_fisher_p": 0.23492,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20_count": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_frac_near_end_5bp": 0.143,
+      "tumor_alt_frac_near_end_30bp": 0.429,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_duplicate_count": 0,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_alt_count_any_mq_custom": 0,
+      "tumor_alt_count_any_mq_custom": 7
+    }
+  }
+}

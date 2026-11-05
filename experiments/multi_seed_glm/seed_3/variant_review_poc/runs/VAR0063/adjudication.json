@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr11:1873867 A>G. Tumor: depth 25, 21 ref / 4 alt (VAF 0.16), no other bases; strand 1f/3r with Fisher p=0.604 (no significant strand bias); alt BQ median 39.5, min 32; alt MQ median 36, one read at MQ 15 vs ref median 40; NM median 1, max 2; no soft clips; but nearEnd 4/4 and only 1 distinct fragment start among 4 alt reads. Normal: depth 28, 26 ref / 2 alt (7.1%), alt BQ 22 and 7, MQ 21/22, NM 3/2 and end_dist 1/1.\n\nStep 2 - Ran custom probe 1 (name/flag/qual dump) to test the odd geometry. All 4 tumor alt reads have alignment start exactly 1873866, i.e. the variant is their FIRST aligned base; 3 of 4 are reverse reads, so for those the first aligned ref base is the LAST physical read cycle - the variant base sits at the physical read end in all 4 alt reads. Their mates start at 4 different positions (1874286/1873457/1873642/1873604), so these are 4 distinct molecules, not a duplicate stack, yet all four read-alignments begin at the identical coordinate while the 21 ref reads start at 1873750-1873864. CIGARs are plain M with no H/S clipping (probe 5), so nothing upstream is masked.\n\nStep 3 - Probe 6/7 derived the reference consensus from NM=0, MQ>=30 reads: ...CTGGC-A(1873867)-GAGAGGAGGGAGGCTGG. Comparing each alt read's first 15 aligned bases against this consensus: GGAGGAGGGAGGCTG/G mismatch the reference at ONLY position 1 (the locus), 3 of 4 exactly (one read has one extra terminal mismatch, T>G, consistent with its NM=2). So the reads are cleanly placed and genuinely observe G - but only in molecules whose alignment starts at the variant.\n\nStep 4 - End-distance audit: among the 21 ref reads the locus sits at index 116, 101, ... 8 with only ONE ref read (idx 2) within 5bp of a read end; every alt read is at distance 0. Under any random-fragmentation model for a true 16% VAF allele, 4 independent alt-bearing molecules would not all land on the same alignment start with the allele at the terminal base while 20/21 ref molecules sit >=8bp from their ends. This is the classic read-end artifact pattern: terminal-cycle error in a GC-rich context, recurring in every molecule whose read end happens to fall on the site.\n\nStep 5 - Normal check: the 2 normal G reads are the same phenomenon at lower quality (BQ 22/7, MQ 21/22, NM 3/2, end_dist 1) - random terminal errors, not germline. Nothing supports germline; nothing supports the allele away from a read edge.\n\nConclusion - The alt support is real sequence data in 4 molecules, but is entirely concentrated at one alignment start / terminal read position. Weighing the whole picture (good BQ and MQ, distinct fragments) against total positional clustering 4/4 vs 1/21, I call this a technical artifact, with moderate confidence given the small alt count.",
+  "verdict_object": {
+    "variant_id": "VAR0063",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt end_dist=0 in 4/4 alt reads vs 1/21 ref reads within 5bp of a read end",
+      "all 4 tumor alt reads share a single alignment start 1873866 (alt_distinct_fragment_starts=1/4)",
+      "3/4 alt reads are reverse: variant base is the last physical read cycle (terminal-cycle error)",
+      "normal alt = 2/28 with BQ 7 and 22, MQ 21-22, NM 2-3 = random terminal error, not germline",
+      "one alt read MQ 15 vs ref median MQ 40"
+    ],
+    "justification": "Tumor 4/25 (16%) G-support with clean BQ (32-42) and no soft clips, but every alt read begins its alignment exactly at the variant (start 1873866), and 3/4 are reverse reads where that first aligned base is the last physical cycle - the allele sits at the read terminus in all 4 molecules. Ref reads put the locus at indices 8-116 (only 1/21 within 5bp of an end). Alt reads are cleanly placed (mismatch only at the locus vs derived ref consensus, CAGAGGAGGGAGGCTGG context) yet four independent fragments all carry G only at a terminal cycle - the read-end artifact signature, corroborated by two high-error normal reads (BQ 7/22) at the same site. Calling artifact (p_real 0.10).",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_from_reads": 0.16,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 36.0,
+      "tumor_alt_mapq_min": 15.0,
+      "tumor_ref_mapq_median": 40.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_frac_near_end": 1.0,
+      "tumor_alt_readend_dist_mean": 0.0,
+      "tumor_ref_reads_within_5bp_of_end": 1,
+      "tumor_strand_f_r": "1/3",
+      "tumor_strand_fisher_p": 0.60435,
+      "tumor_alt_reads_are_alignment_started_at_locus": 4,
+      "alt_prefix_mismatches_vs_ref_excluding_locus": [0, 1, 0, 0],
+      "normal_depth": 28,
+      "normal_alt_reads": 2,
+      "normal_vaf_from_reads": 0.0714,
+      "normal_alt_baseq": [22, 7],
+      "normal_alt_mapq": [22, 21],
+      "normal_alt_nm": [3, 2],
+      "normal_alt_end_dist": 1
+    }
+  }
+}

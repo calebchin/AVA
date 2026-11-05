@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor; first attempt hit a transient network/BGZF error, second attempt profiled both samples cleanly. TUMOR depth=38, ref=33, alt=5, other=0, VAF=0.1316. NORMAL depth=20, ref=20, alt=0, VAF=0.0.\nStep 2: Base quality. Alt bases are high quality: alt BQ median 42, min 37, max 42 over all 5 alt reads; zero alt reads with BQ<20. Ref BQ median 42 (baseline matches). No low-quality-base artifact.\nStep 3: Mapping quality. Alt MQ median 41 (mean 36.8): three alt reads at MQ 60/60/41, one at 23, one at MQ0. One alt read with MQ0 is a yellow flag for a low-mappability locus (normal ref MQ median is 51 and tumor ref MQ median 52, also below 60, consistent with a locally weaker-mappability region rather than a misalignment). Ref MQ median 52, so the region is not MQ-clean anywhere; 4/5 alt reads pass MQ>=23.\nStep 4: Strand. Alt 4 forward / 1 reverse, Fisher SB p=0.038. Mild strand imbalance, BUT the local pileup itself is strand-skewed (ref 9 forward / 24 reverse), so forward reads are a minority here; with only 5 alt reads this 4/1 split is weak evidence either way.\nStep 5: Position in read. Alt end_dist mean 16.8, median 13, min 10; 0/5 within 5bp of an end, 5/5 within 30bp. My derived comparison shows the ref-read end-distance baseline at this locus is similar (ref median 22, mean 26.9, range 2-64), so alt reads sit moderately near ends but not end-clustered in any pathological sense (min 10bp off the end).\nStep 6: Misalignment burden (custom modified extractor, VAR0251_derived.py). I copied the shared script's logic into VAR0251_derived.py and added: (a) a +/-30bp window pileup scan to look for an alt/error cluster, (b) per-read count of extra mismatches vs the window-wide pileup consensus (BQ>=15 disagreements only), (c) ref-read end_dist and extra-mismatch baselines, (d) full read detail incl. mate start and CIGAR for each alt read. Result: the alt signal is a single isolated island at offset 0 (5 G reads at the site) with NO neighboring alt spike anywhere in +/-30bp; surrounding positions show only isolated 1-read noise, same pattern as the background. Extra mismatches within the window: ref reads mean 0.0 (33/33 clean), alt reads mean 0.2 (4/5 zero, 1 read with 1); so alt reads are otherwise perfectly aligned -- the reported per-read NM of 1-2 on alt reads is essentially the alt base itself plus at most one other mismatch, not a misalignment burst. Zero soft-clipping on all alt reads, 0 duplicates, 0 secondary/supplementary, 5/5 distinct fragment starts (no duplicate stack), all 5 proper pairs with mates mapping nearby on chr9 (mate starts 61533775-61533839 for four reads; 61533302 for the reverse MQ0 read).\nStep 7: Normal. 0/20 alt reads in the normal at depth 20 with high-quality bases (ref BQ median 42). If this were germline het, P(0/20 | 50% VAF) < 1e-6; germline is effectively excluded. Any shared technical artifact affecting both samples would also be expected to show in the normal at least once at 20x; it does not.\nStep 8: Integration. The classic artifact signatures (low BQ, end clustering within 5bp, soft-clip burden, mismatch storms, duplicate stacks, MQ collapse across the alt set, normal contamination) are all absent; the alt evidence rests on 5 independent, high-BQ, well-mapped fragments. Remaining negatives: only 5 alt reads (small n, where absence of artifact signatures is not strong positive proof), the MQ0 read, and the mild 4F/1R strand split (SBp=0.038). On the whole picture -- clean isolated alt island in a low-mismatch region, 5 distinct fragments, zero normal support at 20x -- I judge this a real somatic SNV with moderate confidence, with residual uncertainty carried by the small alt count and the mild strand imbalance.",
+  "verdict_object": {
+    "variant_id": "VAR0251",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/20 at depth 20 (germline/shared excluded, P<1e-6)",
+      "tumor alt BQ median 42, min 37; 0 alt reads with BQ<20",
+      "5/5 alt reads from distinct fragment starts; 0 dup, 0 secondary/supplementary, 0 soft-clip",
+      "alt reads extra mismatches in +/-30bp window: 0/5, 0/5, 0/5, 1/5, 0/5 (vs ref baseline 0.0)",
+      "alt strand 4F/1R, Fisher SB p=0.038, with 1 alt read at MQ0"
+    ],
+    "justification": "Tumor VAF 0.1316 (5/38) with the alt allele completely absent in the normal (0/20, depth 20), excluding germline and any shared artifact. The 5 alt reads have high base qualities (median 42, min 37), no soft-clipping, no duplicates/secondary/supplementary, and 5 distinct fragment starts. My custom +/-30bp window scan shows a single isolated alt island -- no neighboring error cluster -- and 4/5 alt reads carry zero extra mismatches against the local consensus, matching the ref-read baseline of 0.0, so there is no misalignment signature. Negatives: mild strand imbalance (4F/1R, SBp=0.038), one MQ0 alt read, and only 5 supporting reads. Net: consistent with a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1316,
+      "normal_depth": 20,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.03818,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 41.0,
+      "alt_mapq0_count": 1,
+      "alt_end_dist_median": 13.0,
+      "alt_end_dist_min": 10.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "ref_end_dist_median": 22.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_extra_mismatch_mean_window30": 0.2,
+      "ref_extra_mismatch_mean_window30": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 5
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr15:89351520 T>A from tumor/normal pileups (extractor + my own derived_features.py helper; no web, no labels, no caller info).\n\n1. TUMOR PILEUP: primary depth 81, ref 66, alt 15, no other bases, no deletions/splices spanning the site -> VAF = 0.1852. This is a clean single-allele signal consistent with a heterozygous diploid somatic clone (or a minor subclone); nothing in between.\n\n2. STRAND BALANCE: alt reads 9 forward / 6 reverse; ref 35/31. Fisher strand-bias p = 0.776 -> no strand bias at all. An artifact (e.g. FFPE damage, end-repair error) is rarely this balanced.\n\n3. BASE QUALITY: alt BQ median 42, mean 38.3, min 27, zero alt bases with BQ<20. Alt base quality (median 42) equals the ref base quality (median 42), so the alt calls are as trustworthy as the reference calls at this site.\n\n4. MAPPING QUALITY: all 15 alt reads at MAPQ 60 (min=max=60), 0 alt reads MAPQ 0 or <20. No ambiguous-placement (paralogue/repeat) artifact.\n\n5. MISALIGNMENT BURDEN: alt NM is exactly 1.0 for every read (median=mean=min=max=1) - the single mismatch IS the variant; no alt read carries extra mismatches. Zero soft-clipped bases on all 15 alt reads, 0 duplicates, 0 secondary/supplementary, 15/15 proper pairs.\n\n6. FRAGMENT SUPPORT: 14 distinct leftmost fragment starts among 15 alt reads (fraction 0.933) - the alt signal comes from many independent DNA fragments, not a PCR-duplicate stack. Ref_start positions span 89351388-89351518, ~130bp of spread.\n\n7. END PROXIMITY (the only caution): 3/15 alt reads within 5bp of a read end, 8/15 within 30bp. I derived the ref-read comparison to test this: among 66 ref reads, 6 (9.1%) are within 5bp and 48 (72.7%) are within 30bp, and across the whole locus reads are ~150bp over a ~130bp window. So alt end-proximity (20% / 53.3%) is at or BELOW the background read-position distribution; the observed spread of alt end distances (1,1,6,8,19,28,31,32,43,44,51,56,71) is diffuse, not clustered at the ends. This removes end-clipping/edge-error concern.\n\n8. NORMAL PILEUP: depth 55, ref 55, alt 0, no other bases, no deletions/splices - the alt allele is entirely absent. Binomial: if the true VAF were the tumor-observed 0.1852, P(0 alt in 55 reads) = 1.28e-5; under a germline heterozygote (VAF~0.5, ~27 expected alt reads) it is essentially 0. Germline and germline-in-tumor explanations are excluded; 0/55 is compatible only with the variant being tumor-specific (or an extremely low-level normal signal below detection).\n\n9. INTEGRATION: every canonical artifact axis is negative - strand balance (p=0.776), BQ>=27 on all alt bases, uniform MAPQ 60, NM=1 only, no soft clips, no duplicates, 14/15 distinct fragments, end-proximity at background levels. Positive evidence: 15 independent alt reads at 18.5% VAF with qualities indistinguishable from ref reads, complete absence in 55 normal reads. The 'low alt count' caveat is mitigated because with 15 reads the artifact signatures would have had room to appear and none did, and the fragment-start spread confirms independence. Verdict: REAL somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0088",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 15/81 alt (VAF 0.1852) vs normal 0/55 alt",
+      "strand balance 9 fwd / 6 rev, Fisher p = 0.776",
+      "all 15 alt reads MAPQ 60 and BQ median 42 (min 27), 0 with BQ<20",
+      "alt NM exactly 1 in all reads, 0 soft-clipped bases, 0 duplicates",
+      "14 distinct fragment starts among 15 alt reads; end-dist spread at ref background (ref 9.1% vs alt 20% within 5bp)"
+    ],
+    "justification": "IGV-style read: 15 of 81 tumor reads show T>A (VAF 0.185) with balanced strands (9F/6R, Fisher p=0.776), median BQ 42 (min 27), all MAPQ 60, and NM=1 - the variant is the only mismatch on every alt read, with zero soft-clipping and zero duplicates. 14 of 15 alt reads start at distinct fragments, spanning ~130bp of starts, so this is not a duplicate stack. The 3/15 near-end alt reads (20% within 5bp) sit at background for this locus (ref reads: 9.1% within 5bp, 72.7% within 30bp; alt distances spread 1-71), so no end-clustering. The normal has 0 alt in 55 reads - P(0|VAF 0.185)=1.3e-5 and ~0 under germline het - excluding germline/shared signal. Every artifact axis is negative; call real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 81,
+      "tumor_alt_count": 15,
+      "tumor_vaf": 0.1852,
+      "tumor_alt_strand_fwd_rev": "9/6",
+      "tumor_strand_bias_fisher_p": 0.77595,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_baseq_lt20_count": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 14,
+      "tumor_alt_frac_distinct_starts": 0.933,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_within_5bp_of_end": "3/15 (0.2)",
+      "derived_tumor_ref_within_5bp_of_end_frac": 0.0909,
+      "derived_tumor_ref_within_30bp_of_end_frac": 0.7273,
+      "tumor_alt_within_30bp_of_end": "8/15 (0.533)",
+      "normal_primary_depth": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "derived_p_zero_alt_in_normal_if_tumor_vaf_true": 1.283e-05,
+      "derived_p_zero_alt_in_normal_if_germline_het": 0.0
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 0 (setup). Ran the shared extractor unmodified to produce the base pileup report at tumor (depth 177, ref 170, alt C=7, VAF 3.95%) and normal (depth 80, ref 79, alt 1, VAF 1.25%). Then copied it locally as VAR0303_extractor.py and ran a modified copy that ADDS: (a) whole-read NM distributions of the REF reads at the locus as a background, (b) per-column non-modal ('substitution noise') rates for the 11bp +/-5bp neighborhood in both samples, and (c) a separate scratch view VAR0303_mismatch_map.py that maps every read's mismatch positions within +/-20bp of the locus against the depth-170 pileup modal base (local reference derived purely from the reads, no annotation). No other feature definition was changed; base features are identical.\n\nStep 1 (is there alt support at all?). Tumor: 7/177 primary reads carry C, VAF 3.95%, essentially balanced by strand (2 fwd / 5 rev, Fisher SB p=0.126), zero other bases, zero indel/skip, zero MQ0, zero soft-clipped alt reads, zero duplicates, zero secondary/supplementary, 7 proper pairs. Alt base qualities are strong (median BQ 37, min 22, none <20). Alt reads come from 6 distinct fragment starts (6/7). These are genuine pro-REAL signs: at a 3.95% VAF in 177x, this could be a small subclone.\n\nStep 2 (does the NORMAL corroborate?). Normal depth 79-83: exactly ONE read carries C, and that read maps at MQ 8 (aligner does not trust the placement). Critically, the normal's own neighborhood shows an indistinguishable baseline: pos 149979188 has 1/80 non-modal, pos 149979193 has 1/83, and the candidate column has 1/80. Single random errors per column at ~1.2% are the expected level, so the normal contributes NO excess evidence at the candidate locus - it neither corroborates a real variant nor suggests germline (a real germline allele would be ~40/80, not 1/80 at MQ 8).\n\nStep 3 (do the alt reads behave like the local background?). Background locus reads are extremely clean: tumor REF reads have mean NM 0.112, median 0, only 1.2% with NM>=3; REF MQ mean 57.4, median 60. The 7 alt reads are NOT like that background: raw NM 1,1,2,1,2,2,5 (median 2, mean 2.0) - after subtracting the candidate mismatch itself, 5 of 7 still carry at least one additional read-level mismatch; alt MQ mean 31.7 (median 39) vs 57.4, with 2 of 7 reads at MQ 3 and 8 while only the single low-quality normal alt read sits at MQ 8. The aligner statistically distrusts a third of the alt evidence.\n\nStep 4 (where does the alt base sit in the read?). 2 of 7 alt reads place the C at the extreme read end: end_dist=0 (MQ 39, frag 149979039) and end_dist=1 (MQ 45, frag 149979043) - both minus strand. For 150bp reads, P(within 5bp of an end) is ~6-7% at random; observed 2/7 (28.6%) is a sharp enrichment. Two more alt reads land 17-18bp from an end and one at 30-32bp. The strongest single classic artifact signature (end-clustering) is present.\n\nStep 5 (are the alt-read extra mismatches co-ordinated - i.e. a divergent/cross-mapped source?). The +/-20bp mismatch map shows NO co-ordination: non-candidate offsets occur as singletons (+15 in one read, -3 and +14 in another). So this is not one divergent haplotype/paralog with shared diagnostic mismatches; rather the alt reads look like individually noisy placements. The single MQ 60 alt read is the dirtiest of all: NM 5, alt-base BQ only 22, mismatches at -3 and +14 outside the window as well.\n\nStep 6 (reviewer-style strict filter). Drop the two read-end alt reads (end_dist 0, 1) and the two MQ<20 alt reads (MQ 3, 8) - exactly what an IGV reviewer distrusts first. The 3 surviving alt reads (MQ 27 / 40 / 60) EACH still carries at least one additional mismatch (offset +15; one >20bp away; offsets -3 and +14), and one has alt BQ 22 vs a locus background BQ median 42. Clean VAF after filtering is ~3/177 = 1.7%, the same order as the tumor's own flanking-column noise (0.0-1.13%, and 0% on most columns), i.e. no longer clearly above local error.\n\nStep 7 (is the alt column even the local outlier?). In the tumor the candidate column has 7/177 = 3.95% non-modal vs neighboring columns 0-1.13% - a real but modest 3-4x elevation, not the clean 100% vs 0% contrast of a genuine allele.\n\nStep 8 (fragment-level coherence). Two tumor alt reads share fragment start 149979082 (MQ 40 and MQ 8) - likely one fragment's overlapping pair, so 7 reads are ~6 independent fragments; and that VERY SAME fragment start (149979082) is also where the normal's single stray C read begins (MQ 8). A fragment-position-linked misalignment reproducing in both samples is an artifact-flavored pattern, and in the normal it sits at baseline error rate anyway.\n\nStep 9 (integration). Pro-REAL: both strands, good BQ (median 37), 6 distinct fragments, no dup/softclip/MQ0, SB p=0.126, normal clean. Pro-ARTIFACT: 2/7 alt reads at extreme read end, 2/7 MQ<20 (3 and 8), alt-vs-ref MQ and NM distributions badly shifted (MQ mean 31.7 vs 57.4; NM mean 2.0 vs 0.112, 5/7 alts carrying extra mismatches), mismatch coordination ABSENT (so the NM excess is per-read noise, not a divergent-source signature I could 'explain away'), every read surviving strict filtering still noisy, post-filter support only ~1.3-1.7% (at/below local noise), the same fragment start mis-calling C in both samples, and no normal corroboration. The task guidance explicitly warns that absence of artifact signatures at low counts is not evidence OF real - here artifact signatures are PRESENT, multiple and correlated.\n\nStep 10 (verdict). ARTIFACT. The small number of positive features is explainable as the shallow end of a noisy-error pileup (177x depth x ~1% per-base error with end-effects easily yields several C calls on both strands), while the negative features (end-clustering, MQ collapse, NM excess, same-fragment recurrence across samples) unambiguously mark misalignment/edge artifacts. p_real 0.30 with medium confidence: at only 7 alt reads no call can be 'high', but three independent artifact signatures pointing the same way dominate the integration.",
+  "verdict_object": {
+    "variant_id": "VAR0303",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt-read end-clustering: 2 of 7 alt reads have the C at extreme read end (end_dist 0 and 1; ~6-7% expected by chance)",
+      "alt MQ collapse: 2 of 7 alt reads at MQ 3 and 8; alt MQ mean 31.7 vs locus background 57.4 (ref median 60, 0 alt MQ0)",
+      "alt NM excess: mean 2.0 with 5 of 7 alt reads carrying >=1 extra mismatch, vs locus background NM mean 0.112 (n=170 ref reads)",
+      "post-strict-filter support only 3/177 (~1.7%) and all 3 survivors still noisy - at/below tumor flanking-column noise (0.0-1.13%)",
+      "normal non-corroboration: 1/80 alt read at MQ 8 from fragment start 149979082 (same start as 2 tumor alts), equal to normal's own baseline per-column error (~1.2%)"
+    ],
+    "justification": "Tumor: 7/177 C reads (VAF 3.95%), both strands (2f/5r, SB p=0.126), alt BQ median 37, 6 distinct fragment starts, no dups/soft-clip/MQ0 - superficially supportive. But the reads say misalignment: 2/7 alt reads place C at the extreme read end (end_dist 0, 1), 2/7 map at MQ 3 and 8, and alt NM averages 2.0 (5/7 with extra mismatches) vs locus background NM 0.112, MQ mean 57.4. Mismatch-map: extras are per-read singletons, not a shared divergent haplotype. After dropping end-clipped and MQ<20 reads, only 3 noisy reads remain (~1.7%), not above flanking-column noise (0-1.13%). Normal's lone alt read (1/80, MQ 8, fragment start 149979082, also seen in tumor) equals normal's baseline error, so no germline and no corroboration. Verdict: technical artifact.",
+    "key_features": {
+      "tumor_primary_depth": 177,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0395,
+      "tumor_alt_strand_fwd_rev": "2/5",
+      "tumor_strand_bias_fisher_p": 0.12638,
+      "tumor_alt_baseq_median_min": "37/22",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_mean_median_min": "31.7/39/3",
+      "tumor_ref_mapq_mean_median": "57.4/60",
+      "tumor_alt_mapq_lt20": 2,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist_within5bp": 2,
+      "tumor_alt_end_dist_values": [0, 1, 17, 18, 21, 30, 32],
+      "tumor_alt_nm_median_mean_max": "2/2.0/5",
+      "tumor_ref_nm_mean_median": "0.112/0",
+      "tumor_alt_extra_mismatch_reads_ge1": 5,
+      "tumor_alt_noncandidate_mismatch_offsets": "+15, off-window, -3/+14 (all singletons; no coordination)",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_flanking_nonmodal_frac": "0.0-0.0113 across +/-5bp",
+      "normal_primary_depth": 80,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0125,
+      "normal_alt_mapq": 8,
+      "normal_alt_fragment_start": 149979082,
+      "normal_flanking_nonmodal_frac": "0.0-0.0125 across +/-5bp",
+      "shared_fragment_start_tumor_and_normal_alt": 149979082
+    }
+  }
+}

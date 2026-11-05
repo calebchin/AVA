@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified at chr19:21636437 G>A; it wrote the full pileup report (tumor+normal) to evidence.json. I did not need to modify the extractor or re-open the BAMs: all features I judged on were already present.\n\nStep 2: TUMOR support. Depth 113 primary, 105 REF, 8 ALT, 0 other bases, 0 del/skip -> read-derived VAF 7.08%. Eight alt reads is a modest but reviewable pileup, not a 1-2 read stack.\n\nStep 3: Base quality. Alt base Q median 42, min 32, mean 39.5, zero reads with BQ<20; ref base Q is comparable (median 42, min 22). The alt allele is not riding on weak bases, so sequencing error at the base level is unlikely to explain 8/8 alt bases.\n\nStep 4: Mapping quality. Alt MQ median 59, mean 55.4, min 40, max 60; zero alt reads with MQ<20 and zero MQ0. The two lowest-MQ alt reads (40, 52) carry BQ 42 at the site. Ref reads are uniformly MQ 58-60. No mapping-based artifact signature.\n\nStep 5: Strand balance. Alt 6 forward / 2 reverse; ref 50F/55R is symmetric. Fisher strand-bias p = 0.162 for the alt reads -- not significant. Mild forward-leaning, but within the range a real 8-read low-VAF variant shows, and nothing like the near-total strand lock typical of artifacts.\n\nStep 6: Read-position spread. Alt end-distance: min 1, mean 9.9, median 9.5, max 21. Only 2/8 (25%) within 5 bp of a read end; the other 6 sit 4-21 bp in. (All 8 fall within 30 bp of an end, but with ~100bp-style reads that is expected for any site and the 30 bp metric carries little weight.) Read starts at 21636415/21636425-21636435 with end distances 1-21 showing a continuous spread, not a clustered edge stack. Slight end-proximity caution from the end_dist=1 and end_dist=4 reads (both BQ 32).\n\nStep 7: Misalignment burden. Alt NM median 2 (mean 2.5, max 4); ref-type expectations at a clean site are around this level. Softclips: 2/8 alt reads carry 5 bp and 10 bp clips (mean 1.9, median 0). So a minority of alt reads look slightly scruffy, but the majority are clean (NM 2, no clip, MQ 60). No evidence of a systematic misalignment event generating the allele.\n\nStep 8: Fragment support. 7 distinct fragment start positions among 8 alt reads (88%), 1 duplicate, 0 secondary/supplementary. The allele is carried by independent molecules, not a PCR/duplicate amplification of one error.\n\nStep 9: NORMAL. Depth 59, 58 REF, 1 ALT (1.69%). The single normal alt read is itself weak: MQ 33 versus 60 for every normal ref read, NM 4, 5 bp softclip, forward strand only, 30 bp inside the read. It looks like an ordinary random base-calling/mapping error, not germline heterozygosity (which would show ~50%, ~2 high-quality reads at ~29x effective, both strands). Normal alt is effectively absent.\n\nStep 10: Integration. For real somatic: 8 alt reads, BQ 42/32 with none <20, MQ median 59 with no low-MQ reads, two strands represented with p=0.162, 7/8 distinct starts, essentially no normal support. For artifact: 25% of alt reads near read ends, 2/8 softclipped, NM median 2, one alt read with end_dist=1 -- mild, localized to 2-3 reads, and contradicted by the clean majority and fragment diversity. On balance the pileup reads like a genuine low-VAF (clonal or subclonal at ~7%) somatic SNV. I set p_real 0.72: the positive features are solid, but with only 8 alt reads and modest end/softclip noise the confidence is medium rather than high, and per the task notes the absence of artifact signatures in a small pileup is not by itself strong proof.\n\nDeliverables: evidence.json (extractor output, unmodified tool) and adjudication.json written in the working directory. No shared script, venv, or other agent files touched; no web/database used.",
+  "verdict_object": {
+    "variant_id": "VAR0097",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/113 reads (VAF 0.0708) with 0 other-base reads",
+      "alt base-quality median 42, min 32, 0 reads BQ<20",
+      "alt mapping-quality median 59, min 40, 0 alt MQ0/low-MQ reads",
+      "7/8 alt reads from distinct fragment starts (1 duplicate)",
+      "normal alt 1/59 and that read is low-MQ (33) with NM=4 and 5bp softclip"
+    ],
+    "justification": "Tumor shows 8 alt / 113 reads (VAF 7.1%) with high base quality (median 42, min 32, none <20) and high mapping quality (median 59, min 40, no MQ<20 reads). Strand split 6F/2R is not significantly biased (Fisher p=0.162). 7/8 alt reads come from distinct fragment starts (1 dup, 0 secondary/supplementary), so support is from independent molecules. Alt bases spread 4-21 bp into reads; only 2/8 sit within 5 bp of an end and only 2/8 carry soft clips (5,10 bp), with NM median 2 -- mild noise on a minority, clean majority. The normal has 1 alt read of 59, itself marginal (MQ 33 vs 60 refs, NM=4, 5bp clip), i.e. no germline support. Overall a plausible low-VAF somatic SNV; caveat: 8 reads is small and mild end/clip signatures temper confidence.",
+    "key_features": {
+      "tumor_depth": 113,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.0708,
+      "tumor_alt_strand_fwd_rev": "6/2",
+      "tumor_strand_bias_fisher_p": 0.16204,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_bq_lt20_count": 0,
+      "tumor_alt_mq_median": 59.0,
+      "tumor_alt_mq_min": 40.0,
+      "tumor_alt_mq_lt20_count": 0,
+      "tumor_alt_mq0_count": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.25,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 59,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0169,
+      "normal_alt_read_mq": 33,
+      "normal_alt_read_nm": 4,
+      "normal_alt_read_softclip": 5
+    }
+  }
+}

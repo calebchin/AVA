@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Ran the provided extractor unmodified on chr10:1363721 G>A (evidence.json). Tumor: depth 24 primary, 20 ref / 4 alt (VAF 0.167), 0 other bases. Strands 2 fwd / 2 rev for alt, Fisher SB p=1.0 - no strand bias. Alt base qualities med 37, min 27, none <20; mapping quality 60 for all 4 alt reads, MQ0=0. No soft clipping on any alt read (mean 0), all proper pairs, 4 distinct fragment starts among 4 alt reads (frac 1.0) so no duplicate stack; 1 duplicate flagged read exists but starts are distinct. NM=1.0 exactly for all alt reads (the variant is their only mismatch), and all 4 are primary. Normal: depth 36, 0 alt reads, 0 other bases - alt allele entirely absent in the matched normal.\n\nI then built a modified extractor copy (VAR0136_extractor.py -> my context script VAR0136_context.py, changes: (1) whole-read CIGAR walk over a +/-25bp window around the locus to profile per-position base counts and detect neighboring variants / local misalignment clusters; (2) indel-event counting within 5bp of the locus; (3) REF-read NM distribution as a regional baseline; (4) read-derived consensus at the window positions). Results: at the locus, tumor shows A=4, G=20, C/T=0, del=0; normal shows G=36, everything else 0. NO other window position in either tumor or normal has >=2 non-consensus reads, so this is not part of a local variant cluster or a misaligned-repeat region. Zero indel events within 5bp of the locus in both samples. REF-read NM baseline: tumor mode 0 (17/24 NM=0; 6 at NM=1, 1 at NM=3 - a couple of scattered mismatches elsewhere in tumor reads, none forming a local cluster), normal 35/36 NM=0. So the region is cleanly mappable.\n\nWeighing: the alt allele is supported on both strands with balanced counts (2/2, SBp=1.0), high base quality (min 27, med 37), high mapping quality (all 60), no soft-clips, NM exactly 1 (no co-misalignment), 4/4 distinct fragment starts (not a duplicate stack), no indel hotspot or neighbor cluster within 25bp, and 0/36 alt in the normal. Of the 4 alt reads only 1 sits within 5bp of a read end (end_dist 2, but that base's BQ is still 37) and 2/4 within 30bp - a mild, non-decisive caveat. At only 4 alt reads, absence of artifact signatures is not strong positive evidence by itself, but the combination of balanced strands, high-quality distinct fragments and complete normal absence is what a real low-VAF (subclonal ~17%) somatic SNV looks like; an error or germline would show strand bias, end clustering, low MQ/BQ, few distinct starts, or normal reads carrying the allele, and none of those appear.",
+  "verdict_object": {
+    "variant_id": "VAR0136",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads 0/36 (VAF 0.0) at depth 36",
+      "tumor alt 4/24 (VAF 0.167) with 2 fwd / 2 rev strands, Fisher strand-bias p=1.0",
+      "alt BQ median 37 (min 27), alt MQ 60 on all 4 reads, MQ0=0, zero softclips",
+      "4/4 distinct fragment starts among alt reads; NM=1 on every alt read (variant is the only mismatch)",
+      "custom +/-25bp scan: no other position with >=2 non-consensus reads and 0 indel events within 5bp in either sample"
+    ],
+    "justification": "Tumor: 4/24 reads (VAF 0.167) support G>A, 2 on each strand (Fisher p=1.0), BQ med 37/min 27, MQ 60 on all, NM=1.0 for all four, no soft clipping, 4 distinct fragment starts - not a duplicate stack. Normal: 0/36 alt. My custom +/-25bp scan found no neighbor variant cluster and 0 indel events within 5bp in either sample; ref-read NM baseline (tumor mode 0, normal 35/36) shows the region maps cleanly. Only caveat: one alt read within 5bp of a read end at this small alt count. A strand-balanced, high-quality, fragment-diverse allele absent from the normal is a real subclonal somatic SNV, not error or germline.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_ref": 20,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.1667,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_bq_median": 37.0,
+      "alt_bq_min": 27.0,
+      "alt_bq_lt20": 0,
+      "alt_mq_median": 60.0,
+      "alt_mq0_count": 0,
+      "alt_near_end_5bp": 1,
+      "alt_frac_near_end": 0.25,
+      "alt_near_end_30bp": 2,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 36,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "window_nonconsensus_positions_beyond_locus": 0,
+      "indel_events_within_5bp_both_samples": 0
+    }
+  }
+}

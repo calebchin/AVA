@@ -1,0 +1,36 @@
+{
+  "reasoning_trace": "Step 1: Ran the standard extractor. Tumor depth 129 with exactly ONE alt read (REF G count 128); VAF 0.8%. Normal depth 73: alt count 0, no T at all. Step 2: Examined the single alt read via the per-read table and a custom pysam pass (skipping duplicate/secondary/low-MQ reads): it is a 53-bp read starting at 83401522, forward strand, mapping quality 60, NM tag = 1 (its only mismatch is the variant base itself, so the alignment is locally clean - no misalignment explanation). Step 3: But the variant base falls only 6 bp from the read's 3' end, i.e. within the last 30 bp (alt_frac_near_end_30 = 1.0), in a quality-degraded tail: the base itself has BQ 11 (~8% per-base error probability, far below the median ref base quality of 42; ref median across 128 reads is 42, mean 39.95), and the last 12 bases of that read include three additional Q11 bases (…37, 42, 11, … 37, 37, 42, 11, 32), i.e. an erratic low-quality tail rather than a clean, well-called base. Also of note: ref reads at this locus show min BQ 11, confirming Q11 bases occur exactly in this end-degradation regime among reads at the site. Step 4: Single-molecule statistics: at Q11, the chance any specific allele is miscalled at one base is ~8% (per-allele ~2-3% for G>T specifically). With exactly one alt read, one distinct fragment start, no corroboration on the opposite strand (strand = 1/0), no other-base support, and zero normal support at 73x (normal would be expected to show ~0 alt reads either way for a somatic heterozygote/homozygote-lite, so the normal is uninformative here), the entire 'signal' is one low-quality base in the last 6 bp of one read. Step 5: Integration: mapping quality is fine and the alignment is clean, which argues against a mapping artifact, but the variant call itself rides entirely on a Q11 base at the read terminus - exactly the regime where sequencing errors concentrate. Even allowing for a real variant at VAF ~0.8% (sub-clonal), expected alt reads at this depth would be ~1, so the count itself is compatible with both; the discriminant is the base quality and position, both of which are in the worst possible regime. Absence of artifacts on other reads is irrelevant because there are no other alt reads. Conclusion: single-fragment, Q11, read-tail call = sequencing error, not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0318",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support = 1 read of 129 (VAF 0.78%), one distinct fragment start",
+      "alt base quality = 11 vs ref median 42 (mean 39.95)",
+      "alt base sits 6 bp from read end; 100% of alt reads within last 30 bp",
+      "read's final 12 bases contain three additional Q11 bases (degraded tail)",
+      "strand support 1/0 (F/R)"
+    ],
+    "justification": "Only one tumor read of 129 carries T, from a single fragment, on one strand. That base is Q11 versus a locus median of Q42, sits 6 bp from the 3' read end (within the terminal 30 bp), and the read's last dozen bases are erratic (three more Q11 calls). At Q11 (~8% error per base) a single terminal miscall of G>T is entirely expected from sequencing noise; NM=1 rules out misalignment, but the call's entire weight rests on the worst-calibrated base of a short read. Normal has 0/73 T reads. Verdict: sequencing error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 129,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0078,
+      "normal_depth": 73,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 1.0,
+      "alt_end_distance_bp": 6,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "alt_softclip_reads": 0,
+      "low_quality_tail_extra_q11_bases_in_last12": 3,
+      "alt_duplicate_reads_extractor_count": 1
+    }
+  }
+}

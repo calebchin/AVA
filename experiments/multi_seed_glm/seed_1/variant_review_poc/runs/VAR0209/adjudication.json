@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor unmodified (evidence.json header record). TUMOR: depth 53, ref 52, alt 1, VAF 0.0189; alt on forward strand only (1/0), Fisher SB p=0.358 (not significant, but with n_alt=1 uninterpretable); alt BQ 37, alt MAPQ 60, MQ0=0, no dup/secondary/supplementary, no soft-clip, 1 distinct fragment start. NORMAL: depth 36, alt 0, VAF 0.0. So the entire alt signal is ONE molecule.\n\nStep 2 -- Copied the extractor to VAR0209_extractor.py (only edit: sys.path points at the shared scripts dir so bam_access imports from the copy) and additionally wrote two private scripts, deepdive.py and endprofile.py, to inspect that single alt read and the read-end composition of the pileup.\n\nStep 3 -- Deep dive on the alt read (K00139:315:HKKFGBBXX:5:2210:7800:9913): 85bp read, CIGAR 85M, MAPQ 60, NM=1 (the alt base is the read's only mismatch), BQ at the variant 37. The variant sits at query index 84 of 85 -- i.e., cycle 85/85, the absolute FINAL base of the read (end_dist=0). The read ends exactly at the locus; context ...GGAGGCTGAGGCG with '^' on the last base. The mate starts at ref 31052045 and does not overlap the locus, so the molecule covers the site only once -- no second, independent observation exists.\n\nStep 4 -- Local read-end profile (endprofile.py): in tumor, 9 of 53 reads pass within 5bp of their read end at this site; 8 show A and the single G is the only non-reference base in the entire 53-read pileup (other_base_count=0 elsewhere). Normal shows 36/36 A, including 5 read-end observations with no G. A single mismatch per molecule observed is at the level of ordinary per-base sequencing error (~1-2% locally at end cycles), and the one error lands precisely on a terminal cycle of a short 85M read.\n\nStep 5 -- Integration as an IGV reviewer would: everything superficially 'clean' (BQ 37, MAPQ 60, no dup, no soft-clip, normal has 0 alt) is exactly what one read of a random sequencing error looks like. What is NOT explainable under the real-variant hypothesis: a genuine ~2% clonal SNV should, given ~19 forward-strand fragments at the locus, virtually never appear as exactly one terminal-cycle base on one strand with no reverse-strand or second-fragment corroboration; instead it lands on the very last cycle, where Illumina error is maximal. Terminal-cycle, single-molecule, single-strand, single-fragment, no mate overlap, absent in normal: this is a read-end sequencing error, not a somatic SNV. The prompt's caution applies -- at 1 alt read, absence of other artifact signatures is not positive evidence of reality; the one signature present (alt_frac_near_end=1.0) is decisive.\n\nVerdict: artifact. p_real 0.10 (a real subclonal SNV at ~2% VAF is not strictly impossible, hence not 0.01, but the read-level evidence overwhelmingly favors error). Confidence medium (n_alt=1 limits any read-level call).",
+  "verdict_object": {
+    "variant_id": "VAR0209",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support = 1 read / 53 (VAF 0.0189); normal alt = 0/36",
+      "alt base at query index 84 of 85: final cycle of the read, alt_frac_near_end = 1.0 (end_dist=0)",
+      "alt on 1 forward-strand fragment / 0 reverse; 1 distinct fragment start; mate (start 31052045) does not overlap the locus",
+      "the G is the ONLY non-reference base in the 53-observation tumor pileup (52 A, 0 other); 8 of 9 read-end observations are A",
+      "NM=1, MAPQ 60, BQ 37, no soft-clip/dup -- features that fail to exclude a terminal-cycle sequencing error"
+    ],
+    "justification": "Exactly one tumor read (K00139:315:...:5:2210:7800:9913) carries the G vs 52 A reads (VAF 1.9%); the normal is 0/36. That single read is 85bp and the variant base is its very last base -- query_idx 84/85, cycle 85/85, end_dist=0, alt_frac_near_end=1.0 -- so the entire call rests on one terminal-cycle observation of one forward-strand molecule whose mate (starts 31052045) never covers the locus. The G is the only non-ref base in the whole pileup (other=0), while 8 of the 9 read-end-position observations are A. NM=1 and MAPQ 60 look clean but cannot distinguish a random last-cycle error. Single molecule, single strand, terminal cycle, absent in normal: classic read-end sequencing error, not a somatic SNV. Verdict: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 53,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0189,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "1/0",
+      "alt_frac_near_end_5bp": 1.0,
+      "alt_read_end_dist_bases": 0,
+      "alt_read_length_bp": 85,
+      "alt_cycle_of_read": "85/85",
+      "alt_distinct_fragment_starts": 1,
+      "alt_baseq": 37,
+      "alt_mapq": 60,
+      "alt_nm": 1,
+      "alt_softclip": 0,
+      "alt_dup_or_secondary_or_supp": 0,
+      "mate_overlaps_locus": 0,
+      "tumor_other_base_count": 0,
+      "tumor_readend_observations_within_5bp": "9 total: 8 A, 1 G",
+      "strand_bias_fisher_p": 0.35849
+    }
+  }
+}

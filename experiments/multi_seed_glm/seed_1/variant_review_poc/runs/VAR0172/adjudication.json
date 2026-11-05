@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor baseline. Tumor chr20:54594713 G>A: depth 85, ref 82, alt 3 (VAF 0.0353). Normal: depth 57, ref 56, alt 1 (VAF 0.0175). First alarm: only 3 alt reads, and all 3 are on the reverse strand (fwd 0 / rev 3) while ref reads split 40/42. Fisher SB p=0.2437 is not significant purely because n_alt is tiny, so I do not treat the p-value as reassuring - the raw 0/3 versus 3/3 strand split with complete absence of forward-strand support (0 alt reads out of 40 forward ref reads) is itself the signal.\n\nSTEP 2 - Base quality. Tumor alt BQs are 11, 11, 32 (median 11); 2 of 3 alt reads carry the variant at BQ 11, i.e. ~7.9% per-base error probability, versus ref-read median BQ 42 (mean 40.2, only 3.7% of ref reads below BQ 30). So two thirds of the alt support is at noise-level quality. The remaining read (BQ 32) needs scrutiny.\n\nSTEP 3 - Position within reads. All 3 tumor alt reads lie within 30bp of a read end (distances 9, 25, 29; the shared-extractor near-5bp count is 0 but 3/3 fall in the 30bp SOP window); the normal alt read is 23bp from its end. Quality typically decays at read ends, consistent with end-of-read errors rather than an independent allele.\n\nSTEP 4 - Modified-extractor deep look (my copy VAR0172_extractor.py + context_probe.py + strand_probe.py; changes: qname/mate linkage, MD-parsed mismatch clusters within +/-60bp, ref-read NM/BQ context, local reference reconstruction from read consensus, systematic per-position mismatch profile, strand/BQ breakdown of the miscall family; mates of all 4 alt reads do not overlap the locus so no mate-consent evidence exists).\n  a) The local consensus context is ...G(-6) T(-5) A(-4) G(-3) T(-2) A(-1) G(0) A(+1)... . MD parsing shows every tumor alt read (NM 3-5 vs ref-read NM median 0, mean 0.22; ref NM max 5 of 82 reads) ALSO miscalls A at the neighboring positions: all 3 carry A at rel -2 (ref T) and rel -3 (ref G); read 1 additionally A at rel -38. These adjacent miscalls are at BQ 11-22. So the 'variant' A never occurs alone - it is always part of a 3-4bp burst of A-calls that disagrees with the reference at multiple positions.\n  b) Normal shows the same burst family: its single alt read (BQ 32) also carries A at rel -2 (BQ 22) and at rel -6 (G>A, BQ 22), NM 3 vs normal ref-read NM mean 0.07. The identical error signature at the same offsets crosses samples, which is the signature of a systematic sequencing/mapping artifact, not of a somatic allele.\n  c) Strand systematicity: at rel -2 the T>A miscall rate is 4/45 reverse reads (8.9%) and 0/41 forward; at rel -3 it is 3/45 rev versus 0/42 fwd; at rel 0 it is 3/45 rev versus 0/40 fwd. The error is confined to reverse-strand reads near read ends and hits several positions of the G/T-rich local context, while forward-strand reads (40 in tumor) never call A at rel 0.\n  d) Fragment count: 3 distinct alt fragments in tumor (distinct qnames, distinct starts 54594661/54594680/54594683, no duplicates, no soft-clipping, MAPQ 60) - so this is not a duplicate-stack PCR artifact; it is a mapping-clean, fragment-distinct, but strand-specific error cluster.\n STEP 5 - Cross-sample arithmetic. Tumor 3/85 (3.5%) vs normal 1/57 (1.8%) alt: statistically indistinguishable (Fisher p ~ 1.0), both carried by the same reverse-strand, end-localized, low-BQ, adjacent-mismatch error family. A true somatic G>A at 3.5% VAF should appear in the normal only at random background and should not show a correlated multi-position A-burst. Per the review guidance, at only 3 alt reads the absence of one artifact signature is weak evidence - but here every artifact signature is PRESENT and coherent (strand confinement, low BQ, end proximity, correlated neighbor miscalls, elevated NM, plus replication in the normal), so the verdict is ARTIFACT with high confidence.\n\nResidual doubt: the single BQ-32 tumor read and the BQ-32 normal read formally pass quality filters, and a very-low-VAF subclonal allele cannot be fully excluded from 3 reads; p_real is set accordingly low but not zero.",
+  "verdict_object": {
+    "variant_id": "VAR0172",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 3/85 reads all reverse strand (0/40 fwd); normal alt 1/57 also reverse (0/31 fwd)",
+      "tumor alt BQ = 11/11/32 (2/3 below BQ20) vs ref median BQ 42",
+      "all 3 tumor + 1 normal alt reads also miscall A at adjacent rel -2/-3/-6 (rev-only, BQ 11-22)",
+      "alt NM 3-5 vs ref-read NM median 0, mean 0.22 (tumor), 0.07 (normal)",
+      "all 4 alt reads within 30bp of a read end (9/25/29/23)"
+    ],
+    "justification": "Tumor shows 3/85 alt (VAF 3.5%), all reverse strand with 0 forward support; alt BQ 11/11/32 vs ref median 42; all 3 reads 9-29bp from a read end; NM 3-5 vs ref NM mean 0.22. My modified extractor (MD-parsed +/-60bp mismatch clusters) shows the A never occurs alone: every alt read also calls A at ref T/G positions 2-3bp and up to 6bp away (rel -2 T>A in 4/45 rev reads, rel -3 G>A in 3/45 rev, rel -6 in the normal read), a strand-specific, end-localized error burst in a G/T-rich context. The matched normal carries the identical signature (1/57, BQ 32, same T>A at rel -2). This is a systematic reverse-strand error site shared across samples, not a somatic SNV. Not a duplicate stack (3 distinct fragments, MAPQ 60), but every artifact signature is present.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0353,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_ref_strand_fwd_rev": "40/42",
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_end_dist_30bp": "3/3 (9,25,29)",
+      "tumor_alt_nm": "3-5 (median 4)",
+      "tumor_ref_nm_mean": 0.22,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 57,
+      "normal_alt": 1,
+      "normal_vaf": 0.0175,
+      "normal_alt_strand_fwd_rev": "0/1",
+      "normal_alt_baseq": 32.0,
+      "normal_ref_nm_mean": 0.07,
+      "rev_read_mismatch_rate_rel0_pct": 6.7,
+      "rev_read_mismatch_rate_relminus2_pct": 8.9,
+      "fwd_read_mismatch_rate_rel0_pct": 0.0,
+      "mate_overlapping_locus_reads": 0
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged against chr16:7587588 A>T. Tumor: depth 83, ref 81, alt 2, VAF 0.0241; normal: depth 73, alt 0 (one 'other' base, later identified as a single C). Both alt calls are in the tumor only, VAF ~2.4%, normal-absent -- the raw somatic pattern is at least not germline. STEP 2 -- Weighed the standard read-level features on the 2 tumor alt reads. Against real: alt base quality median 11 with both reads BQ=11 and both flagged BQ<20 (ref median BQ 42, so the alt calls are among the lowest-quality bases at this site; the tumor low-BQ histogram shows exactly 5 BQ-11 calls total, 2 T and 3 A); strand breakdown 2 forward / 0 reverse while ref reads are balanced 38 fwd / 43 rev (Fisher p=0.229 is uninformative at n=2 and does NOT exculpate); end-distance 5 and 25 bp so 1/2 within 5 bp of the read end and 2/2 within 30 bp (SOP convention); NM=2 on BOTH alt reads, i.e. each alt read carries exactly one additional non-ref mismatch besides the candidate base. In favor of real: MQ 60 on both, no soft-click/dup/secondary/supp, 2 distinct fragment starts, alt absent in normal (0/73). But per the instructions, at 2 alt reads the absence of artifact hallmarks is not positive evidence. STEP 3 -- Custom view. I copied the shared extractor to runs/VAR0050/VAR0050_extractor.py (unchanged run) and wrote runs/VAR0050/detail_view.py to (a) pull the 15bp read context and per-base qualities around each alt call, (b) reconstruct the local consensus from the pileup at 7587582-7587593, and (c) scan the +/-30bp neighborhood for other minority-T calls. Findings: the local reference is a poly-T tract -- 7587582..7587586 are TTTTT (unanimous), then ref 7587587=C, 7587588=A (the candidate site), 7587589=G, 7587590=T. Both alt reads are forward-strand 60MQ reads whose alt call sits at BQ 11 immediately after a T-run, and BOTH carry a second mismatch one base upstream: both call T at reference C 7587587 (7587587 pileup: C 81, T 2; the only two T calls there are exactly K00139:315:HKKFGBBXX:3:1112:9059:30412 and K00139:315:HKKFGBBXX:7:1101:32475:39958 -- the same two reads). In other words the two 'alt' reads extend the upstream poly-T tract by two extra T bases across the ref C-A dinucleotide; their NM=2 is this correlated double error, not an independent allele. Read 1 additionally calls its alt 5 bp from the read end among tail BQ-11 bases. STEP 4 -- Neighborhood scan confirms scattered isolated T miscalls in this T-rich region (e.g. a single T among 72 A's at 7587598, a single C among 70 T's at 7587611), i.e. this read group emits homopolymer-adjacent single-base errors at low base quality. Two independent fragments showing the identical adjacent TT miscall motif makes a shared systematic context/index-type artifact at least as likely as two independent polymerase slips producing a true allele twice, and the candidate's 2.4% VAF with 0/73 in the normal is not evidence the reads are right -- only that the normal did not share the error of the tumor library. DECISION -- Verdict: ARTIFACT. Driver: correlated double T miscall (7587587 C>T + candidate 7587588 A>T) on both alt reads in a poly-T context, alt BQ 11 on both reads, 2/2 forward strand, 1/2 within 5 bp of read end, only 2 distinct fragments total. Weighted against: MQ 60 clean, no dups/clips, normal absent. p_real set very low; confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0050",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=2 of 83 reads (VAF 0.0241), both alt reads BQ=11 vs ref median BQ=42",
+      "both alt reads carry adjacent mismatch T at ref-C 7587587 (pileup C81/T2; same 2 read names) -> correlated double miscall",
+      "local context poly-T tract 7587582-7587586=TTTTT; alt reads extend the T-run 2 bases across C-A",
+      "alt strand 2 fwd / 0 rev (ref 38 fwd / 43 rev); 1/2 alt within 5bp of read end",
+      "normal alt 0/73; NM=2 on both alt reads explained by the adjacent miscall"
+    ],
+    "justification": "IGV-style read: 83x tumor pileup with 2 T calls at 2.4% VAF, normal 0/73. Both alt reads are MQ60, distinct fragments, no dups/clips -- superficially clean. But both call T with BQ 11 (ref median 42), both face the same direction ( strand balance 38/43), one sits 5 bp from the read end, and both extend the upstream poly-T tract (7587582-7587586 = TTTTT) by two extra T bases, calling T at reference C 7587587 and at the candidate A 7587588. The pileup at 7587587 is C81/T2 and those two T calls are exactly these two reads. Their NM=2 is this one correlated error pair, not a real allele plus noise; scattered identical single-base errors elsewhere in the neighborhood confirm this library's homopolymer-flank error motif. Verdict: artifact (poly-T slippage/context miscall on two forward reads), p_real 0.03.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0241,
+      "normal_depth": 73,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11,
+      "ref_baseq_median": 42,
+      "alt_reads_both_BQ_lt20": 2,
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "38/43",
+      "strand_bias_fisher_p": 0.22921,
+      "alt_end_dist_5_and_25bp": "5,25",
+      "alt_within_5bp_of_end": 1,
+      "alt_nm_median": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_mapq_median": 60,
+      "tumor_BQ11_calls_by_base": {"T": 2, "A": 3},
+      "local_consensus_7587587_7587590": "C A G T",
+      "adjacent_7587587_refC_pileup": {"C": 81, "T": 2},
+      "adjacent_T_reads_are_same_as_alt_reads": true,
+      "upstream_polyT_7587582_7587586": "TTTTT"
+    }
+  }
+}

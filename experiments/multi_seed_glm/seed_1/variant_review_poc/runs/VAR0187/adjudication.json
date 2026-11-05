@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - extractor run on chr3:58202096 G>A (GRCh38). TUMOR: depth 33, ref 32, alt 1, VAF 0.0303, single alt read on reverse strand, alt BQ 11, alt MQ 40 (vs ref median MQ 60), alt read 26 bp from read end (within the 30 bp end zone), NM=7 with zero soft-clips, 1 distinct fragment start, no duplicates/secondary. NORMAL: depth 47, ref 44, alt 3, VAF 0.0638, all 3 alt reads reverse strand, alt BQ median 11 (max 22), alt MQ 60, 3 distinct fragment starts, NM 1-4, no soft-clips.\n\nStep 2 - tumor-vs-normal comparison. The alt allele is NOT enriched in the tumor: 1 alt read in tumor (VAF 3.0%) vs 3 alt reads in normal (VAF 6.4%), Fisher exact p=0.639. A real somatic SNV is expected to be absent, not twice as frequent, in the matched normal. Under the instructions' own criteria, 'alt allele also present in the normal' points to artifact. This single observation essentially disqualifies somatic origin.\n\nStep 3 - base-quality signature. Every alt call examined is a BQ-11 base: tumor alt median BQ 11 vs ref median BQ 42 (32 ref reads); normal alt median BQ 11 with 2 of 3 below Q20. BQ 11 is exactly the Q11 'low-confidence' bin; the caller itself flagged these bases as unreliable. The ref-read BQ distributions also contain Q11 minimums, showing the error-prone subset exists among reference reads as well.\n\nStep 4 - local error-hotspot check (my own extension; run as context_check.py + merge_context.py against bam_access). I profiled every G-reference position in chr3:58202086-58202106 in both files. The three neighboring G positions 58202092, 58202096, 58202097 are the ONLY G-reference positions in the window with non-G calls: 58202092 has 1 G>A (tumor) and 1 G>A + 1 G>T (normal, all BQ 11); 58202097 has 1 G>A (tumor, BQ 32) and 2 G>A (normal, median BQ 29.5); 58202096 is the candidate itself. All other ~28 G-reference positions in the window show ZERO miscalls at depths up to 47. The candidate therefore sits in a three-G run where G>A/G>T miscalls recurrently occur at low base quality in BOTH samples - a classic sequence-context error hotspot, not an isolated allele.\n\nStep 5 - other artifact signatures. All 4 alt reads across both samples are on the reverse strand; tumor strand-bias alone is uninformative at n=1 (p=1.0) but normal alt reads are also 3/3 reverse while ref reads split 16 fwd / 28 rev. The single tumor alt read carries NM=7 mismatches (vs normal alt reads NM 1-4), suggesting a generally poorly aligned/low-quality read. The alt base is 26 bp from a read end (inside the 30 bp SOP end zone), and support comes from only 1 distinct fragment start in the tumor.\n\nStep 6 - integration. Mapping quality is not the problem (tumor alt MQ 40, normal alt MQ 60) and there is no duplicate/secondary/supplementary or soft-clip contamination, but this is exactly the low-alt-count situation the instructions warn about: absence of gross artifact signatures with n=1 is not positive evidence. The affirmative evidence here is all against somatic: (a) allele present in the normal at HIGHER VAF than tumor (6.4% vs 3.0%, p=0.639); (b) all alt bases at Q11, an order of magnitude below the Q42 reference consensus; (c) a recurring G>A/G>T error pattern at the three adjacent G positions in both samples; (d) reverse-strand-only support with high NM on the tumor read. Conclusion: TECHNICAL ARTIFACT (sequencing error in a G-repeats context, not a real somatic SNV). p_real = 0.02, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0187",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "normal VAF 0.0638 (3/47 alt) exceeds tumor VAF 0.0303 (1/33); tumor-vs-normal alt-count Fisher p=0.639 - no tumor enrichment",
+      "alt base quality 11 in tumor (vs ref median 42) and median 11 in normal; 1/1 and 2/3 alt reads below Q20",
+      "3 adjacent G-reference positions (58202092/96/97) are the only G positions in a 21 bp window with miscalls, all G>A or G>T (tumor: 1/1/1; normal: 2/3/2) - recurrent-context error hotspot",
+      "all 4 alt reads reverse strand; tumor alt read NM=7 vs normal alt NM 1-4",
+      "tumor alt support from only 1 distinct fragment start; alt 26 bp from read end (within 30 bp end zone)"
+    ],
+    "justification": "The alt allele is present in the matched normal at higher VAF than the tumor: 3/47 (6.4%) vs 1/33 (3.0%), Fisher p=0.639 - the opposite of somatic enrichment. Every alt base is Q11 (tumor median 11 vs ref median 42; 2/3 normal alt bases <Q20), the caller's low-confidence bin. My window scan shows the only G-reference positions in chr3:58202086-58202106 with miscalls are the three G's at 58202092, 58202096 and 58202097, all calling G>A or G>T in both samples (normal: 2, 3, 2 non-G calls) while all other G positions show zero - a recurrent G-context sequencing-error hotspot. The lone tumor alt read is reverse-strand, NM=7, 26 bp from a read end, from one fragment. This is technical artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0303,
+      "normal_depth": 47,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.0638,
+      "tumor_vs_normal_alt_fisher_p": 0.63912,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "normal_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "normal_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 40.0,
+      "normal_alt_mapq_median": 60.0,
+      "alt_reads_reverse_strand_tumor": 1,
+      "alt_reads_reverse_strand_normal": 3,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_read_nm": 7,
+      "normal_alt_nm_median": 3,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "window_g_ref_positions_with_miscalls": [58202092, 58202096, 58202097],
+      "window_g_ref_positions_clean_count": 28,
+      "miscall_pattern": "G>A/G>T at adjacent G positions in both samples, all at BQ<=32 (mostly Q11)"
+    }
+  }
+}

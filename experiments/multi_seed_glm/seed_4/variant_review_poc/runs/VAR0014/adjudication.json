@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr20:144408 T>C. TUMOR: depth 83, 74 ref vs 9 alt (VAF 0.1084). NORMAL: depth 77, 77 ref, 0 alt (VAF 0.0). The alt allele is completely absent from the matched normal at ~77x, so this is not germline/shared signal; the ~11% tumor VAF cannot be germline either.\nStep 2 - Strand and alignment quality on the 9 alt tumor reads: 4 forward / 5 reverse (strand-bias Fisher p = 1.0, i.e. balanced); all 9 have MAPQ 60 (0 reads MAPQ 0 or <20), ref reads are also uniformly MQ60. Strong strand bias and low MQ, the two classic mapping-artifact signatures, are both absent.\nStep 3 - Base quality: alt BQ median 42, min 32, mean 39.2, 0 reads below BQ20 - indistinguishable from ref BQ (median 42). No low-quality base call evidence.\nStep 4 - Position-in-read and misalignment burden: alt read-end distance median 34 bp, mean 37.2; only 1 of 9 within 5 bp of a read end (16-74 bp for the other 8). Soft-clips all 0. NM on the 9 alt reads: median 1, max 2 - with the variant itself consuming 1 mismatch, 8 of 9 alt reads are otherwise perfectly aligned and one carries a single additional mismatch.\nStep 5 - Fragment support: 9 alt reads from 9 distinct fragment starts (frac 1.0, spanning 144293-144392 in the read table), so no duplicate/PCR-stutter stack; only 1 flagged duplicate and 0 secondary/supplementary reads. Alt reads are proper pairs.\nStep 6 - Custom check (supplement.py, my modified copy of the extractor view): built per-read base calls across chr20:144400-144416 for both BAMs. Every alt-supporting tumor read has ZERO mismatches against the pileup majority in the +/-8 bp neighborhood of the locus (neighborMismatches=[] for all 9-10 alt-bearing read names), i.e. no correlated neighboring-error cluster of the kind a locally misaligned read family produces. The one NM=2 read has its extra mismatch outside this window. The same check on the NORMAL confirms 0 C-bearing reads at the locus (majority T with count 83 vs none) - the absent-in-normal finding is not an artifact of the summarized counts.\nStep 7 - Integration: every artifact axis is clean (strand balance, BQ 32-42, MQ 60, not end-clustered, no soft clips, distinct fragments, no neighbor mismatches) and the normal is confidently negative at depth 77. The only reservations are the modest alt count (9 reads, ~11% VAF - per the prompt, absence of artifact signatures at low counts is not proof) and 1 duplicate-flagged alt read. Nothing actually points to artifact; the probability mass sits with a genuine low-VAF somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0014",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/77 reads (vaf 0.0) vs tumor alt=9/83 (vaf 0.1084)",
+      "alt reads on both strands 4 fwd / 5 rev, Fisher strand-bias p=1.0",
+      "9 alt reads from 9 distinct fragment starts, only 1 duplicate",
+      "alt BQ median 42 min 32 and MAPQ uniformly 60 (0 MQ<20)",
+      "0 of 9 alt reads carry a neighboring mismatch within +/-8 bp of the locus"
+    ],
+    "justification": "IGV-style read: the C allele shows on 4 forward and 5 reverse tumor reads at MAPQ 60 with BQ >=32 (median 42), Fisher strand-bias p=1.0, and comes from 9 distinct fragment starts (no duplicate stack). Only 1 of 9 alt bases sits within 5 bp of a read end, there are no soft clips, and NM median 1 means alt reads match the reference everywhere except the variant itself; my per-read window check found zero neighboring mismatches in any alt read. The matched normal has 0/77 supporting reads. With every misalignment, quality and fragment axis clean, this is a genuine low-VAF somatic SNV, not a mapping error or germline signal.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_reads": 9,
+      "tumor_vaf": 0.1084,
+      "normal_depth": 77,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median_bp": 34.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_neighbor_mismatch_within_8bp": 0
+    }
+  }
+}

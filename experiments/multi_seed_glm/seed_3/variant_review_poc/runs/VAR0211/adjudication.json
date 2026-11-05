@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level review of chr3:131680246 A>T in tumor/normal WGS pileups.\n\nStep 1 - Base counts. Tumor depth 67 (primary): 61 A-consensus, 6 T, no other base, no del/skip -> read VAF ~0.09. Normal depth 46: 46 A, 0 T. Normal absence is compatible with somatic, but at 6 alt reads it is weak positive evidence on its own.\n\nStep 2 - Strand. The 6 tumor alt reads are ALL on the reverse strand (0 forward), while ref reads split 38F/23R; Fisher strand-bias p=0.00476. The background shows no strand pathology, so this asymmetry belongs to the alt support specifically. This is a strong artifact signature.\n\nStep 3 - Read position. All 6 alt reads carry the T within 30bp of a read end; 3 of 6 are within 5bp (distances 27,16,5,5,5 measured from the genomic 5' alignment start, i.e. the tail of the original reads). End-clustering at 5bp from the alignment start is the classic signature of soft-adjacent/misaligned-end calls, not a phased variant.\n\nStep 4 - Fragment support. The 6 alt reads come from only 3 distinct fragment start positions (131680218, 131680237, 131680240). Two reads share start AND end coordinates (131680240-131680292) yet neither is flagged duplicate (different tiles), i.e. ~3 independent molecules expanded to 6 reads. Effective independent alt support is ~3, of which 2 are at 5bp from the read end.\n\nStep 5 - Base quality and alignment. Alt BQ median 24.5 (min 11) vs ref median 42; 1/6 alt base below Q20. Alt NM median 2.5, one read with 8bp softclip, alt MAPQ median 50 (min 40) - MAPQ not damning, but everything else is degraded relative to the 42-Q, fully-spanned ref reads.\n\nStep 6 - Local context (custom window scan via bam_access). In a +/-60bp consensus scan the only minority counts besides the target are singletons (1/60-70) at scattered positions. Two exceptions: chr3:131680268 C>T present in BOTH tumor (22/57) and normal (9/34) - a germline het that creates a nearby mixed-base context; and chr3:131680253 C>T, 6 tumor reads where the T is the very first aligned base of reads all starting at 131680252, with the same pattern appearing in normal (1/42) - a position with a known read-start/misalignment artifact habit. The target's alt reads all terminate 272-294, i.e. just past both of these sites, on the strand most exposed to that context. No overlap between the 246-T and 253-T read sets, so the target's 6 reads are misalignment-exposed rather than corroborating an independent event.\n\nConclusion - Integration: the alt support is 6 reads = ~3 molecules (2 unflagged near-duplicate copies), 100% one strand (p=0.005), 100% within 30bp of a read end with half at <=5bp, degraded BQ, in a window with a neighboring germline het at +22bp and a reproducible read-end artifact at +7bp. Alt MAPQ is the only clean feature, and MAPQ alone does not rescue it. I judge this an artifact. p_real 0.10; confidence medium because independent alt reads are few and the normal depth is only 46.",
+  "verdict_object": {
+    "variant_id": "VAR0211",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand: 6/6 alt reads reverse (0 forward), Fisher p=0.00476 vs ref 38F/23R",
+      "end-clustering: 6/6 alt reads within 30bp of a read end, 3/6 within 5bp",
+      "fragment support: only 3 distinct alt fragment starts among 6 alt reads, 2 unflagged reads share start+end 131680240-131680292",
+      "alt BQ median 24.5 (min 11) vs ref median 42; 1 alt base Q11",
+      "neighbor context: germline-like C>T at 131680268 in tumor (22/57) and normal (9/34); read-start artifact pattern at 131680253 in both samples"
+    ],
+    "justification": "Tumor 67x: 6 T (~9% VAF), normal 46x: 0 T. All 6 alt reads are reverse strand (0 forward, Fisher p=0.00476) while ref splits 38F/23R; every alt read holds the T within 30bp of a read end, 3/6 within 5bp. The 6 reads span only 3 distinct fragment starts, two sharing start+end (131680240-131680292) with no duplicate flag - so ~3 real molecules, mostly end-of-read. Alt BQ median 24.5 vs ref 42 (one Q11), one 8bp softclip. Nearby, both samples show a read-start-concentrated T at 131680253 and a germline C>T het at 131680268, misalignment-exposing this strand's read tails. One clean feature (alt MAPQ median 50) cannot outweigh the consistent strand, end-position, fragment and BQ artifact signatures. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 67,
+      "tumor_ref": 61,
+      "tumor_alt": 6,
+      "tumor_vaf_from_reads": 0.0896,
+      "normal_depth": 46,
+      "normal_alt": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 6,
+      "ref_strand_fwd": 38,
+      "ref_strand_rev": 23,
+      "strand_bias_fisher_p": 0.00476,
+      "alt_baseq_median": 24.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 50.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_within_5bp_of_end": 0.5,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_softclip_max": 8,
+      "alt_distinct_fragment_starts": 3,
+      "alt_frac_distinct_starts": 0.5,
+      "alt_duplicate_flagged": 0,
+      "neighbor_268_tumor_T": 22,
+      "neighbor_268_normal_T": 9,
+      "neighbor_253_tumor_T_end_dist0": 6,
+      "neighbor_253_normal_T_end_dist0": 1
+    }
+  }
+}

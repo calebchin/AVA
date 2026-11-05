@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 (extractor, run as instructed): tumor depth 47 (primary), ref 38, alt 9, VAF 0.1915; normal depth 25, ref 25, alt 0. Immediately notable: tumor alt strand split is 9/0 forward/reverse (Fisher p=0.0025) while ref is balanced 17/21, and 9/9 alt reads sit within 30 bp of the read end (3/9 within 5 bp). Normal shows zero alt evidence at 25x.\n\nStep 2 (custom script 1, mate/fragment view via bam_access): each of the 9 alt reads belongs to a distinct qname (9 distinct fragments), no duplicates/secondary/supplementary, so this is not a duplicate stack. The read2 mate of every alt fragment starts at 105598804-105598979, i.e. ~200-370 bp downstream, and none covers the site -- so there is no mate corroboration possible: the ENTIRE alt signal is 9 forward-strand molecules.\n\nStep 3 (custom script 2, read-end geometry): alt reads' distances from the right alignment end are 0, 0, 1, 18, 25, 27, 29, 29, 29 bp -- none at an intermediate position (nothing between 2 and 17 bp). For comparison, ref forward reads at the site have distances 0,0,1,2,3,7,24,34,38,39,58,73,77,80,114,117,117 -- only ~41% within 30 bp. Under that background, 9/9 alt reads at <=30 bp is ~3e-4 by chance. The two BQ-11 alt bases are exactly those at read end (dist 0 and 29; BQ 11 = ~8% per-base error probability). The three 'cleanest' alt reads (NM 1, MAPQ 60, BQ 42/42/11) all end 0-1 bp from the site -- even the clean ones only carry the alt when the site is the last called base of the molecule.\n\nStep 4 (custom script 3, MD-tag mismatch patterns): 4 of 9 alt reads have reduced MAPQ (35-44) and NM 2-4 with extra mismatches clustered immediately downstream of the site (offsets +1, +2, +3, +13, +18, +22), 2 of them soft-clipped (5S, 3S, i.e. 3-5 bp). Ref reads in the same window show only sporadic isolated errors. A short patch of consecutive errors right at +1/+2/+3 plus terminal soft-clips on the alt-bearing molecules indicates local misalignment/noise around the junction rather than a discrete base change carried by whole molecules.\n\nStep 5 (custom script 4, sequence context): from read consensus (MQ>=40), the site G at 105598606 immediately follows a 14-bp T homopolymer (105598592-105598605 all T) and is followed by an alternating A/G run (AGAGAGA...). A G>T call exactly at the junction of a long T-run, appearing only at the ends of reads that traverse the homopolymer, is the classic slippage/end-error geometry; both the homopolymer and microsatellite boundary are error-prone contexts.\n\nStep 6 (fragment level): alt fragment template lengths 313-472 bp sit inside the ref read tlen spread (102-687) -- no odd fragment population; alt reads are spread across lanes 1/3/5/7 and many tiles, so it is not a single-lane/index artifact; it is orientation- and position- rather than machine-batch-specific.\n\nStep 7 (synthesis): the counts favoring real (9 distinct fragments, alt BQ median 32, alt MAPQ median 60, normal 0/25) are all consistent with a real subclonal somatic SNV, but the three strongest geometry facts -- 9/0 strandedness AND 9/9 read1, 9/9 read-end-restricted with a gap in intermediate positions, and clustered adjacent mismatches/soft-clips on the lower-MAPQ subset -- jointly have essentially no probability under a real 19%-VAF variant while readily explaining one systematic junction error. The absence in the normal does not discriminate a real subclonal variant from a tumor-sample-specific damage/orientation artifact. I weigh the orientation+end-restriction+misalignment patch over the 'clean-looking' minority reads, and call ARTIFACT.",
+  "verdict_object": {
+    "variant_id": "VAR0081",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 9/0 forward/reverse (Fisher p=0.0025) and all 9 alt reads are read1",
+      "all 9 alt bases sit within 30 bp of the read end (0,0,1,18,25,27,29,29,29) vs 41% of ref reads; 3/9 within 2 bp",
+      "2 of 9 alt bases at BQ 11 (~8% per-base error rate), both are the read-end base",
+      "4/9 alt reads have MAPQ 35-44 with adjacent downstream mismatches at site+1..+3 and soft-clips 3-5 bp",
+      "site G is the junction base after a 14-bp T homopolymer (105598592-105598605) next to an AG repeat; normal alt 0/25"
+    ],
+    "justification": "Tumor 47x: 9 alt reads (VAF 0.19), normal 25x: 0 alt. The alt exists only in 9 forward read1 molecules, never reverse or read2, and every alt base is within 30 bp of the read end (0,0,1,18,25,27,29,29,29; 3 within 2 bp), with no intermediate positions and a ~3e-4 chance under the ref-read background. Two alt bases are BQ 11. The 4 lower-MAPQ alt reads (35-44) also carry mismatches immediately at site+1/+2/+3 plus 3-5 bp soft-clips, marking a local misalignment/noise patch at the junction of a 14-bp T homopolymer and an AG repeat. 9 distinct fragments and median BQ 32/MAPQ 60 prevent a duplicate-stack-only explanation but cannot overcome orientation-plus-end restriction; the normal absence fits a tumor-specific damage/orientation artifact equally well. Artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_ref": 38,
+      "tumor_alt": 9,
+      "tumor_vaf": 0.1915,
+      "normal_depth": 25,
+      "normal_alt": 0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.00251,
+      "alt_reads_all_read1_forward": 9,
+      "alt_dist_right_bp": [0, 0, 1, 18, 25, 27, 29, 29, 29],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "ref_forward_frac_within_30bp": 0.412,
+      "alt_bq_median": 32,
+      "alt_bq_min": 11,
+      "alt_bq_lt20": 2,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 35,
+      "alt_reads_mapq_35_44": 4,
+      "alt_nm_median": 2,
+      "alt_nm_max": 4,
+      "alt_softclipped_reads": 2,
+      "alt_reads_with_mismatch_at_site_plus1_to3": 3,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_mate_reads_covering_site": 0,
+      "upstream_T_homopolymer_bp": 14,
+      "downstream_AG_repeat": true
+    }
+  }
+}

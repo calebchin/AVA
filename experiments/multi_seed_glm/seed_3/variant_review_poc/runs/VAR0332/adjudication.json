@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr17:72568376 C>T. Tumor depth 131, ref 127, alt 4 (VAF 3%). Normal depth 53, ref 52, alt 1 (VAF 1.9%). Step 2: Tumor ref strand split is 65 fwd / 62 rev (balanced), but ALL 4 tumor alt reads are forward strand and 0 reverse (Fisher p=0.1214; with only 4 alt reads the 4/0 split has probability ~0.5 under no bias, so 4/0 is mildly unusual but not decisive alone). Step 3: Alt reads cluster at read ends: end distances 2, 4, 8, 18 bp; 2/4 within 5 bp of an end and 4/4 within 30 bp (alt_frac_near_end_30 = 1.0), i.e. every alt base sits in the terminal 30 bp window, whereas the ref reads span the read center. Step 4: Mismatch burden. I copied the extractor and wrote a custom check (custom_check.py) that recomputes the pileup and reports the NM distribution of ref reads vs the per-read table of alt reads; no shared script was modified. Background ref reads in tumor: NM median 0, mean 0.19 (109/127 reads NM=0). Every one of the 4 tumor alt reads carries NM 1-2 (mean 1.75), a ~9x elevated mismatch burden; the single normal alt read also has NM=2. This is the signature of locally misaligned or damaged reads, not a clean true SNV. Step 5: One tumor alt read has MAPQ 18 (the others 60); no alt soft-clipping, no duplicates, 4/4 distinct fragment starts, all proper pairs -- so no duplicate-stack artifact and the reads are individually well aligned, but each carries several mismatches, consistent with end-of-molecule damage/error concentrated in the variant's terminal window. Step 6: Normal evidence: 1/53 alt read (NM=2, forward strand, BQ 37). At this alt count the normal read cannot be distinguished from the same low-frequency directional error; its identical phenotype (forward strand, NM=2, near-end) argues the same error process is present in both samples rather than a somatic signal in tumor only. True germline would show ~50% alt in normal (it shows 1.9%), true tumor somatic would typically show the alt on both strand classes and with background-level NM. Step 7: Integration. The alt reads are a homogeneous, non-representative subpopulation: single-strand (4/4 forward), all in the last 30 bp (18 bp max), every read mismatched beyond the usual (NM 1-2 vs background median 0), one low-MAPQ read, and a same-signature read in the matched normal. At 4 alt reads there is no room for the 'absence of artifact signatures is positive evidence' argument -- here the artifact signatures are, in fact, present. Verdict: technical artifact (strand-specific/end-localized sequencing or alignment error, plausibly damage-driven C>T), not a real somatic SNV; residual uncertainty because 4/4 distinct fragment starts and high base qualities are the only two counter-signals.",
+  "verdict_object": {
+    "variant_id": "VAR0332",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt reads forward strand, 0 reverse (ref split 65/62)",
+      "alt end distances 2/4/8/18 bp; 4/4 alt reads within 30 bp of read end",
+      "alt NM 1-2 (mean 1.75) vs ref-read background NM median 0, mean 0.19",
+      "1 of 4 tumor alt reads has MAPQ 18 vs ref median 60",
+      "alt also present in normal: 1/53 reads with same forward/NM=2 signature"
+    ],
+    "justification": "Tumor shows 4/131 alt (3%), but the alt subpopulation is nothing like the ref population: all 4 alt reads are forward strand (ref 65 fwd/62 rev), every alt base lies within 30 bp of a read end (2/4 within 5 bp), and every alt read carries NM 1-2 while background ref reads are NM 0 median (mean 0.19) -- a ~9x mismatch burden typical of misaligned or damaged terminally-mapped molecules. One alt read has MAPQ 18. The normal carries 1/53 alt with the identical phenotype (forward, NM=2, near end), favoring a shared directional error process over a tumor-only somatic event. No duplicate stack (4/4 distinct starts) and good base qualities are the only pro-real signals; a real SNV should appear on both strands with background-level NM. Verdict: end-localized strand-specific sequencing/alignment error, not real.",
+    "key_features": {
+      "tumor_depth": 131,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0305,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 65,
+      "ref_strand_rev": 62,
+      "strand_bias_fisher_p": 0.1214,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 18.0,
+      "alt_mapq_lt20": 1,
+      "alt_end_dist_med": 6.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 2.0,
+      "ref_nm_median_from_custom_check": 0,
+      "ref_nm_mean_from_custom_check": 0.19,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 53,
+      "normal_alt_count": 1,
+      "normal_vaf_from_reads": 0.0189,
+      "normal_alt_nm": 2.0,
+      "normal_alt_strand_fwd": 1
+    }
+  }
+}

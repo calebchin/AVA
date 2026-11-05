@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged against chr8:95423640 C>T. Tumor: depth 45, ref 41, alt 4 (VAF 0.089). Normal: depth 54, ref 54, alt 0. Step 2: Inspected the 4 tumor alt reads individually and added my own derived features by copying the extractor to VAR0174_extractor.py in my workdir and writing custom_views.py (both inside my directory, shared scripts/ untouched). Custom additions: (a) NM distribution of site REF reads as a misalignment baseline; (b) per-alt-read query position, read length, quality and strand; (c) same baseline for the normal. Modifications were read-side feature extraction only; no thresholds or verdict logic were changed. Step 3: Weighing the evidence. FOR ARTIFACT: (1) all four alt bases have base quality exactly 11 (alt BQ median/min/max = 11/11/11, 4/4 alt reads BQ<20), versus ref BQ median 42 -- the T call sits squarely in the low-quality tail of each read (Q11 implies ~8% per-base error, so quality-weighted alt support is ~0.32 high-quality read equivalents); (2) all 4 alt reads are forward-strand (4/0) while ref reads are balanced (22 fwd/19 rev), Fisher p=0.126 -- the tumor-strand composition makes a forward-only signal unlikely to pass by chance even with n=4; (3) every alt read's variant base is within 30bp of a read end (end_dist min/median/max = 12/16.5/29; within-5bp count is 0, so this is the looser 30bp-window clustering, partially a cycle/quality-tail effect consistent with BQ=11); (4) my custom NM baseline: the 41 ref reads at this site have NM median 0, mean 0.05, max 1, but the 4 alt reads have NM 2-4 (median 3.5, max 4) -- the reads that carry the alt are systematically noisier than the reads that do not, a signature of degraded ends/poor alignment rather than a clean allele; (5) the alt allele is absent from the normal at depth 54. FOR REAL: mapping quality is excellent (all reads MQ 60, MQ0 = 0, ref MQ min 59), the 4 alt reads come from 4 distinct fragment starts (no duplicate stack), none are duplicate/secondary/supplementary, and no soft-clipping. Step 4: Integration. The positive controls (MQ, fragmentation) are clean, but they are generic properties of the library, not of the alt allele. Every allele-specific feature is wrong: uniform Q11, forward strand only, end-of-read clustering, and a 2-4 mismatch background on every alt-carrying read against an essentially mismatch-free ref background. At n=4 the absence of an artifact signature would not have been strong evidence of a real variant; here the artifact signatures are present and congruent. The normal's 0/54 refutes germline but not a low-level artifact. Quality-weighted alt support (~0.32 Q30-equivalent reads at VAF 8.9%) is not credible for a real clonal or subclonal SNV at this depth. Verdict: TECHNICAL ARTIFACT, p_real around 0.12, confidence medium because the alt count is only 4 reads.",
+  "verdict_object": {
+    "variant_id": "VAR0174",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt base quality median/min/max = 11/11/11 (4/4 alt reads BQ<20) vs ref median 42",
+      "tumor alt strand split 4 forward / 0 reverse while ref reads are 22 fwd / 19 rev (Fisher p=0.126)",
+      "all 4 tumor alt reads have the variant within 30bp of a read end (end_dist 12-29); 0 within 5bp",
+      "custom NM baseline: tumor ref reads NM median 0 / max 1 vs alt reads NM 2-4 (median 3.5)",
+      "normal alt = 0 of 54 reads at this locus"
+    ],
+    "justification": "Tumor depth 45 with 4 alt reads (VAF 0.089); normal is 0/54. The alt evidence fails every allele-specific test: all 4 alt bases are BQ=11 (ref median BQ 42), all 4 are forward-strand against a 22/19-fwd/rev ref balance, and all 4 sit within 30bp of a read end. My NM baseline shows the alt reads carry 2-4 mismatches while the 41 ref reads at this site have NM median 0, max 1 -- the alt-carrying reads are degraded/noisy, and at Q11 the per-base error rate (~8%) plausibly explains the T call. Clean generic features (all MQ 60, 4 distinct fragment starts, no dups/softclips) do not rescue an allele whose own quality is uniformly poor. Most likely a low-quality read-tail/strand artifact; p_real ~0.12.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0889,
+      "normal_depth": 54,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_max": 11.0,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 22,
+      "ref_strand_rev": 19,
+      "strand_bias_fisher_p": 0.12635,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_min": 12.0,
+      "alt_end_dist_max": 29.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 4.0,
+      "custom_tumor_ref_nm_median": 0.0,
+      "custom_tumor_ref_nm_max": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Candidate VAR0010 chr17:12306364 G>A. I ran the shared extractor as-is to produce evidence.json, then wrote a private copy (VAR0010_extractor.py, unmodified) and a separate custom_check.py that adds: NM distribution of the REF reads at the locus in tumor and normal, alt-read distance to BOTH read ends, alt fragment keys (mate_start, read_start) to confirm independent molecules, and a per-alt-read detail table. All custom features were merged into evidence.json under 'custom_checks'. No truth label, caller filter, VAF, annotation, or web/database source was consulted; the decision uses only the alignment data at this locus.\n\nStep 1 - Allele support. Tumor: depth 72 (primary), 64 ref, 8 alt, 0 other, VAF 0.1111. Normal: depth 66, 66 ref, 0 alt, VAF 0.0. The allele is completely absent from the matched normal at comparable depth, so it is not germline/shared and not a common mapping error in both libraries.\n\nStep 2 - Strand balance. Alt reads split 4 forward / 4 reverse (exact Fisher SB p = 1.0); ref reads are 36/28. There is no strand bias, which argues against an RT/PCR or single-strand artifact.\n\nStep 3 - Base quality. Alt base quality: median 42, mean 40.1, min 32, max 42; zero alt reads with BQ<20. The weakest observation is a single alt read with BQ 32 - still a high-quality base. An 8-read stack of sequencing errors with these qualities is implausible.\n\nStep 4 - Mapping quality / alignment integrity. All 8 alt reads (and all 64 tumor ref reads) have MAPQ 60; alt MQ0 = 0, alt MQ<20 = 0. Alt reads have NM exactly 1 in every case (no read carries any second mismatch) and zero soft-clipping; there are no duplicate, secondary or supplementary reads among the alt set. Custom check: ref reads at this locus have NM median 0, mean 0.16 in tumor and mean 0.29 in normal, so the local context is cleanly aligned - the alt reads' single mismatch is the variant base itself, not collateral misalignment.\n\nStep 5 - Read-position. The raw extractor's alt_within_30bp_of_end=7/8 counts distance to only one reference side and overstates end-clipping. My both-ends check gives distances (left,right) of (93,23),(73,19),(72,25),(49,45),(24,78),(16,59),(11,83),(0,88): 7 of 8 alt bases sit well inside the read; only 1 of 8 (the read starting at 12306363) places the alt at the first aligned base, and that base still has BQ 32. Median min-distance to either end is 21. No end-clustering problem.\n\nStep 6 - Molecular independence. All 8 alt reads have distinct alignment starts, 8 distinct (mate_start, read_start) fragment keys, all 8 proper pairs, and 0 fragments where both mates support the alt - consistent with an ~11% VAF clonal/subclonal somatic event rather than a duplicate PCR-stack or a single molecule counted repeatedly.\n\nStep 7 - Integration. Every artifact direction one looks for is absent: no strand bias, no low base quality, no low MQ, no end clustering beyond one read, no soft-clip/mismatch burden, no duplicate stack, no normal signal, and the region context is cleanly aligned. The only mild caveats are the small alt count (8 reads) and the one read with the alt at read start. Under the instructions' caution that absence of artifact signatures at low counts is not by itself positive evidence, the positive evidence here (independent molecules, quality, both strands, zero normal support, clean local alignment) is nonetheless strong and internally consistent. Verdict: real somatic SNV, high confidence; small residual probability kept for the limited depth of alt support.",
+  "verdict_object": {
+    "variant_id": "VAR0010",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 8/72 (VAF 0.111) vs normal alt 0/66",
+      "alt strand balance 4 forward / 4 reverse, Fisher SB p = 1.0",
+      "alt base quality median 42, min 32, 0 reads BQ<20; all alt MAPQ 60, 0 MQ0",
+      "8 distinct fragment starts, 0 duplicates, all 8 proper pairs; 0 fragments with both mates alt",
+      "custom: 7/8 alt bases internal (left,right dists 73/19 ... 11/83), only 1/8 at read start (BQ 32); alt NM=1 with region ref NM mean 0.16"
+    ],
+    "justification": "IGV-style read: 8/72 tumor reads show A (VAF 0.111), split 4 forward / 4 reverse (Fisher p 1.0), base quality median 42 (min 32), MAPQ 60 on all alt reads, NM exactly 1, zero soft-clips, in a cleanly aligned neighborhood (ref NM mean 0.16 tumor / 0.29 normal). Both-end distances show 7 of 8 alt bases well inside the read (e.g. 73/19, 49/45, 16/59); only one sits at a read start (BQ 32). Eight distinct fragment starts, no duplicates, all proper pairs, no both-mate-alt fragment: independent molecules, not a PCR stack. Normal: 0 alt of 66 (VAF 0.0). No artifact signature in any direction; real somatic SNV, doubt only from the small alt count.",
+    "key_features": {
+      "tumor_primary_depth": 72,
+      "tumor_ref_count": 64,
+      "tumor_alt_count": 8,
+      "tumor_alt_vaf": 0.1111,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_mean": 40.125,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair_count": 8,
+      "alt_frag_pairs_both_alt": 0,
+      "alt_reads_within_2bp_of_either_end": 1,
+      "alt_median_min_dist_to_either_end": 21,
+      "normal_primary_depth": 66,
+      "normal_ref_count": 66,
+      "normal_alt_count": 0,
+      "normal_alt_vaf": 0.0,
+      "tumor_ref_read_nm_mean": 0.16,
+      "normal_ref_read_nm_mean": 0.29
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Blind read-level review of chr12:16734413 A>G. I ran the shared extractor as-is (no modifications) and judged from the pileup report.\n\n1. Step 1 - evidence pull: TUMOR depth=46, ref=40, alt=6 (read VAF 13.0%). NORMAL depth=28, ref=25, alt=3 (read VAF 10.7%).\n\n2. Step 2 - normal sample: The alt allele is NOT absent from the matched normal. 3 normal reads carry the G at a comparable fractional level (10.7% vs 13.0% in tumor). For a genuine somatic SNV the normal should show essentially zero alt support; at ~11% of normal depth this reads as shared/germline-level signal. Even at low counts, the same allele at the same fractional level in both tissues is the single strongest argument against a somatic call.\n\n3. Step 3 - strand behavior: All 6 tumor alt reads and all 3 normal alt reads are on the reverse strand (fwd=0 in both), while ref reads are balanced (21F/19R in tumor). Fisher strand-bias p=0.0247 in tumor, 0.0504 in normal. A real heterozygous-ish SNV should appear on both strands; exclusive reverse-strand support in two independent libraries points to a strand-specific sequencing/mapping error motif.\n\n4. Step 4 - mapping quality: alt reads sit at MAPQ 37-40 (tumor median 40, normal median 40) while ref reads at the same site are MAPQ 54-60 (median 60). A systematically lower MAPQ on alt-carrying reads, in both samples, means those fragments align ambiguously - classic misalignment/paralog or local-mispattern signal, not a clean locus.\n\n5. Step 5 - per-read quality: Tumor alt BQ median 27 but 2 of 6 reads at BQ 7 (well below ref median 37). Normal alt BQ median 22 with 1 of 3 at BQ 7. Low-quality bases, again in both libraries.\n\n6. Step 6 - read positioning and alignment health: 6/6 tumor alt reads and 3/3 normal alt reads fall within 30bp of a read end (though none within 5bp). NM on alt reads: tumor median 1, max 2; normal median 3, max 4 - elevated mismatch burden in the normal in particular. Softclipping: 3/6 tumor and 2/3 normal alt reads are soft-clipped (up to 19bp and 17bp). Fragment diversity is narrow: only 3 distinct start positions among 6 tumor alt reads (1 duplicate), 2 among 3 normal alt reads.\n\n7. Step 7 - integration: every artifact signature (reverse-strand-only support, depressed alt MAPQ relative to site, end-of-read clustering within 30bp, low base qualities on a subset, soft-clip burden, high NM, few distinct fragments) is present - and critically, all reproduce in the NORMAL at a similar VAF. Nothing about the tumor evidence argues for a real somatic event beyond the raw 6 alt reads. I could not construct a plausible somatic hypothesis that also explains 3 reverse-strand, low-MAPQ, end-clipped, soft-clipped G's in the matched normal.\n\n8. Verdict: ARTIFACT (shared/germline-context alignment or sequencing artifact, not a real somatic SNV). p_real low; confidence high because the dominant discriminator - comparable alt presence in the normal - is unambiguous rather than a low-count absence argument.",
+  "verdict_object": {
+    "variant_id": "VAR0232",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 3/28 reads (10.7%) vs tumor 6/46 (13.0%) - allele shared with matched normal",
+      "alt reads 0/6 forward, 6/6 reverse in tumor and 0/3, 3/3 in normal (tumor Fisher p=0.0247)",
+      "alt MAPQ median 40 vs ref MAPQ median 60 in both tumor and normal",
+      "6/6 tumor and 3/3 normal alt reads within 30bp of a read end; 3/6 tumor + 2/3 normal alt reads soft-clipped (up to 19bp)",
+      "only 3 distinct fragment starts among 6 tumor alt reads (1 duplicate); normal alt NM median 3 (max 4)"
+    ],
+    "justification": "The G allele is present in the matched normal at 3/28 reads (10.7%), about the same fraction as in tumor (13.0%), which rules out a somatic event on its own. Supporting artifact signatures reproduce in both libraries: all alt reads are reverse-strand (0 forward in tumor and normal), alt-carrying reads map at MAPQ 37-40 while ref reads at the same site sit at 54-60, every alt read lies within 30bp of a read end, 3/6 tumor and 2/3 normal alt reads are soft-clipped (up to 19/17bp), several alt bases are BQ 7, and normal alt reads carry NM up to 4. Tumor alt support also comes from only 3 distinct fragment starts with 1 duplicate. This is a strand- and context-specific mapping/sequencing artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_count": 6,
+      "tumor_read_vaf": 0.1304,
+      "normal_depth": 28,
+      "normal_alt_count": 3,
+      "normal_read_vaf": 0.1071,
+      "tumor_alt_strand_fwd_rev": "0/6",
+      "normal_alt_strand_fwd_rev": "0/3",
+      "tumor_strand_bias_fisher_p": 0.0247,
+      "normal_strand_bias_fisher_p": 0.05037,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_baseq_lt20_count": 2,
+      "normal_alt_baseq_median": 22.0,
+      "normal_alt_baseq_min": 7.0,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "normal_alt_mapq_median": 40.0,
+      "normal_ref_mapq_median": 60.0,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "normal_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_nm_median_max": "1/2",
+      "normal_alt_nm_median_max": "3/4",
+      "tumor_alt_softclipped_reads": "3/6",
+      "normal_alt_softclipped_reads": "2/3",
+      "tumor_alt_distinct_fragment_starts": "3/6",
+      "tumor_alt_duplicate_reads": 1,
+      "normal_alt_distinct_fragment_starts": "2/3"
+    }
+  }
+}

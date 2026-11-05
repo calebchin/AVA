@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor at chr11:1873867 A>G. TUMOR: depth 25, ref 21, alt 4 (VAF 0.16), alt strand 1F/3R (Fisher p=0.60435, not significant), alt BQ median 39.5 (min 32), alt MQ median 36 (one read MQ=15), MQ0=0, no soft-clip, NM median 1 (max 2), 0 duplicates/secondary/supplementary, but alt_readend_dist median 0.0 (4/4 within 5 bp of read end) and alt_distinct_fragment_starts=1. NORMAL: depth 28, ref 26, alt 2 (VAF 0.0714), alt BQ median 14.5 (min 7), alt MQ 21.5, both alt reads at read end (dist 1), NM 2.5/3.0.\n\nSTEP 2 -- Flagged the two anomalies: (a) ALL tumor alt reads sit at the extreme read edge (end_dist=0), (b) all four share one reference_start, while the normal shows the same base at low quality. At low alt counts these could be one artifact stack, so I copied the extractor (VAR0063_extractor.py) and wrote two read-only probes against bam_access: custom_probe.py (query_name, mate start, cycle position) and context_probe.py (CIGAR-aware sequence window 0-based 1873857-1873877 with per-read context mismatches). No shared file was modified.\n\nSTEP 3 -- Template check (custom_probe.py): the 4 tumor alt reads are 4 DISTINCT templates (4 unique query names, proper pairs, none duplicate/secondary), so this is not a duplicate stack; but all 4 begin exactly at 0-based 1873866, i.e. the candidate base is the FIRST aligned base (qpos=0) of every alt read. The normal alt reads are read tails (query positions 54/56 and 51/53) with BQ 7 and 22, MQ 21/22, NM 2 and 3.\n\nSTEP 4 -- Boundary check: 0 of 21 tumor ref reads start at or after 0-based 1873866 (ref start range 1873750-1873864); every read covering the site internally (all 21, BQ up to 42) shows A. Under a true 16%-VAF variant, alt-supporting reads would inherit the same start-position distribution as ref reads; P(4/4 alt reads at one boundary coordinate while 0/21 ref reads do) is roughly (4/25)^4 ~ 0.007. The alt evidence is confined entirely to reads whose alignment boundary coincides with the variant.\n\nSTEP 5 -- Alignment-shift test (context_probe.py): alt-read downstream sequence matches the ref-consensus exactly except at the candidate base (3 of 4 alt reads have NM=1, that single mismatch being the candidate), so the alt reads are NOT shifted repeat-motif alignments; the error is at the first base only. The context is G-rich/low-complexity (consensus 21bp 'GAGGCTGGCAGAGGAGGGAGG', repeated GGAGG/GGG motifs), and spurious G's recur nearby in both samples: 4/21 tumor ref reads carry >=1 extra mismatch inside the 21bp window (e.g. starts 1873810, 1873829F, 1873843, 1873851), and the normal reads show G-errors at the candidate plus 0-based 1873864/1873865 in 11bp read tails.\n\nSTEP 6 -- Integration: real-somatic features (both strands within tumor, alt BQ 32-42, many read positions, MQ mostly 30-48) are present, but every alt-supporting read is an edge read sharing one alignment boundary; the same base recurs as demonstrable tail errors (BQ 7/22, NM 2-3, neighboring mismatches) in the normal; VAF 0.16 has no internal-coverage alt support; the region is a G-rich repeat prone to single-base G errors. The absence of visible artifact signatures on the 4 edge reads is not positive evidence of truth at this count. Verdict: ARTIFACT (first-cycle/edge miscall or boundary misalignment at a G-rich locus). p_real 0.07, confidence medium (counts are small and 3 alt reads are otherwise clean, which keeps residual doubt).",
+  "verdict_object": {
+    "variant_id": "VAR0063",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt end_dist median 0.0: 4/4 alt reads at first aligned base (alt_frac_near_end=1.0)",
+      "tumor alt distinct fragment starts = 1 (all ref_start 0-based 1873866) vs 0/21 ref reads at that boundary",
+      "tumor VAF 0.16 with alt present in 0 of the 21 internally-covering reads",
+      "normal alt BQ median 14.5, min 7, NM 2-3, 2 extra mismatches within 6 bp (read tails)",
+      "G-rich low-complexity context: 4/21 tumor ref reads carry >=1 extra mismatch in the 21bp window"
+    ],
+    "justification": "Tumor: 4 alt reads, VAF 0.16, BQ 32-42, MQ 15-48, 1F/3R. Every alt read is an edge read: 4/4 have the candidate as their FIRST aligned base and all share reference_start 0-based 1873866, while 0/21 ref reads start there and all 21 internally-covering reads (BQ 32-42) show A - ~1% chance if the variant were true. Reads are 4 distinct templates, not duplicates, so only dependent edge observations support alt (one MQ 15). The same G recurs in the normal as tail errors (BQ 7/22, MQ 21/22, NM 2-3, extra mismatches at 0-based 1873864/1865), in a G-rich low-complexity context where 4/21 tumor ref reads also show spurious Gs. Edge-miscall artifact; zero internal alt support outweighs clean alt BQ.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.16,
+      "tumor_alt_strand_f": 1,
+      "tumor_alt_strand_r": 3,
+      "tumor_strand_bias_fisher_p": 0.60435,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 36.0,
+      "tumor_alt_mapq_min": 15,
+      "tumor_alt_end_dist_median": 0.0,
+      "tumor_alt_frac_within_5bp_of_end": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_unique_templates": 4,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_ref_reads_starting_at_or_after_variant": 0,
+      "tumor_alt_reads_first_aligned_base": 4,
+      "tumor_ref_reads_internal_coverage_showing_A": 21,
+      "normal_depth": 28,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0714,
+      "normal_alt_baseq_median": 14.5,
+      "normal_alt_baseq_min": 7,
+      "normal_alt_mapq_median": 21.5,
+      "normal_alt_nm_median": 2.5,
+      "normal_alt_readend_dist": 1,
+      "normal_alt_read_tail_query_positions": "54/56, 51/53",
+      "context_window_extra_mismatch_reads_tumor": 4,
+      "context_repeat": "G-rich GGAGG/GGG motifs"
+    }
+  }
+}

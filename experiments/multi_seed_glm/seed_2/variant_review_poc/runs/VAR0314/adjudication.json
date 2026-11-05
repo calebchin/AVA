@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr5:99029328 C>A. TUMOR: depth 74 primary, ref 0, alt 73, other 1, VAF 1.0, strand 41 F / 32 R, median alt BQ 42 (1 read <20), all 73 alt reads MQ 60 (0 MQ0, 0 <20), NM median 1.0 / max 2.0, only 2 soft-clipped reads, 56/73 distinct fragment starts, 6 duplicates, 0 secondary/supplementary. NORMAL: depth 69, ref 69, alt 0, MQ 60 across the board. No artifact signature anywhere: no strand bias, no low BQ/MQ, no end-clustering pattern (median end distance 23 bp; 7/73 within 5 bp, consistent with ordinary read geometry), minimal mismatch burden, wide fragment diversity.\n\nSTEP 2 -- The one anomaly is VAF=1.0 (73/73 tumor reads carry A, zero ref reads) versus a normal that is 0/69 alt. To explain a 100% alt fraction I added two custom views (copy scripts: extra_features.py, haplotype_check.py in my workdir; I appended a window-mismatch scan and two-site haplotype span rather than altering any feature definition).\n\nSTEP 3 -- Window scan (+/-25 bp, using 69x normal consensus as reference proxy): at the site all 80 primary tumor reads are non-C (79 A), and every neighboring position in the window is 0.0-4.3% non-consensus in tumor (max 2 reads at 59385, single reads elsewhere). No mismatch cluster, so the position is not a misaligned divergent haplotype: only the candidate base diverges. No indel events at the site in either sample (0 in 80 tumor, 0 in 73 normal reads). The lone non-A tumor base is a single T with BQ 11 on a truncated 57M read -- noise, not a competing allele.\n\nSTEP 4 -- The scan surfaced one other high-divergence position 91 bp away (chr5:99029419), tumor 56/56 C vs normal 41 A / 36 C, i.e. the normal is germline-heterozygous A/C there and the tumor has fully lost the A allele: LOH. Haplotype span check over the two sites (pysam get_aligned_pairs): 16 tumor reads cover both positions and all 16 carry (A at 99029328, C at 99029419) -- a single coherent haplotype; the normal's 17 spanning reads split C,C 7 / C,A 10 as expected for germline het and ref ref at the candidate.\n\nSTEP 5 -- Integration. A germline hom-A genotype is excluded because the matched normal is 73/73 C. A mapping artifact producing 100% alt is excluded by MQ 60 everywhere, NM median 1 (= the variant mismatch alone), no indels, no mismatch cluster, 56 distinct fragment starts on both strands, and a clean 69x normal. The remaining explanation for VAF 1.0 is a de novo somatic mutation on a tumor haplotype whose ref allele was lost (LOH at this chr5 arm), which is exactly what the independent 99029419 het-A loss and the coherent 16-read A,C haplotype show. Every artifact axis is absent and the 100% VAF is mechanistically explained by tumor-only evidence. Verdict: REAL somatic SNV, p_real 0.97, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0314",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 73/73 A (VAF 1.0) vs normal 0/69 alt (69x C): somatic-only, not germline",
+      "all 73 alt reads MQ 60 (0 MQ0/<20) with NM median 1.0/max 2.0: the variant mismatch is the only divergence",
+      "strand 41 F / 32 R and 56/73 distinct fragment starts (6 dups): broad fragment-level support, no strand or duplicate stack",
+      "chr5:99029419: normal 41 A/36 C (germline het) vs tumor 56/56 C (LOH) with 16/16 spanning reads A,C -- tumor-allele loss explains VAF 1.0",
+      "+/-25 bp window: no tumor mismatch cluster (max 4.3%), 0 indel events in 80/73 reads; sole non-A base is one T at BQ 11"
+    ],
+    "justification": "IGV-style read: 73/73 tumor reads call A (VAF 1.0) at chr5:99029328 C>A while the 69x normal shows 69 ref C and 0 alt, so it is tumor-only, not germline. Every artifact signature is absent: all alt reads MQ 60, median BQ 42, NM median 1 (only the variant mismatch), 2/73 soft-clipped, no indels in 80 reads, strands 41/32, 56 distinct fragment starts with only 6 duplicates, and no neighboring mismatch cluster across +/-25 bp. The lone oddity, 100% VAF instead of ~0.5, is explained by tumor LOH: a second position 91 bp away is germline-het A/C in the normal (41 A/36 C) but 56/56 C in the tumor, and 16 spanning reads all carry A@99029328,C@99029419 -- a coherent retained haplotype with the ref homolog lost. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 74,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 73,
+      "tumor_other_count": 1,
+      "tumor_vaf": 1.0,
+      "normal_depth": 69,
+      "normal_ref_count": 69,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_strand_fwd": 41,
+      "tumor_alt_strand_rev": 32,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 56,
+      "tumor_alt_frac_distinct_starts": 0.767,
+      "tumor_alt_duplicate_reads": 6,
+      "tumor_secondary_or_supplementary": 0,
+      "tumor_alt_within_5bp_of_end": 7,
+      "tumor_site_indel_events": 0,
+      "window_max_nonconsensus_frac_excluding_site": 0.043,
+      "neighbor_99029419_normal_counts": {"A": 41, "C": 36},
+      "neighbor_99029419_tumor_counts": {"C": 56},
+      "spanning_reads_tumor_both_sites": 16,
+      "spanning_tumor_combo_A_C": 16,
+      "spanning_reads_normal_both_sites": 17,
+      "spanning_normal_combos": {"C,C": 7, "C,A": 10}
+    }
+  }
+}

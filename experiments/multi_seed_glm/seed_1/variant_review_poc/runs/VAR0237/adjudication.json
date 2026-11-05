@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as instructed. Tumor chr20:29359345 G>T: depth 44, ref 38, alt 6 (VAF 0.1364). Normal: depth 40, alt 0/40 (VAF 0.0). Alt base qualities are excellent (all 6 alt bases BQ=42), no duplicates/secondary/supplementary, 6/6 distinct fragment starts, alt base not clustered at read ends (0/6 within 5bp; end-distance 12-36bp, mean 23.3). At face value: subclonal tumor-only variant with clean base-level evidence. STEP 2 - Red flags vs the local background: alt MAPQ median 17 (2/6 MAPQ=0, 3/6 <20) while ref MAPQ median 48.5 (29/38 >=30); all 6 alt reads carry NM 3-4 while the 38 ref reads have NM median 0 (mean 0.42); all 6 alt reads are reverse strand (ref is 28R/10F, Fisher p=0.31, so not significant alone, but 6/6 reverse is p~0.047 conditional on the ref skew). STEP 3 - Wrote a modified extractor copy plus five custom probes in my run folder (changes noted in evidence.json 'custom_probes.provenance'): (a) per-read mismatch positions vs local consensus; (b) neighborhood pileup +/-10bp; (c) haplotype cross-tabs at offset bases -82/-65/-59/-35/+1; (d) per-read NM/MQ cross-tabs in both samples; (e) mate/fragment census and XA tags. STEP 4 - Neighborhood: the locus is a G inside a G-rich stretch (consensus ...GGG T G.G TT GGTAGTA...); the normal consensus is identical with G at pos 0. STEP 5 - Haplotype structure: all 6 alt reads carry A at +1 (29359346) and 5/5 informative ones carry T at -82 (29359263); 3/6 also carry A at -35. Every alt read's NM (3-4) is exactly accounted for by these co-segregating mismatches plus the variant itself - the alt reads have NO unexplained mismatches, meaning they are clean reads of a DIFFERENT haplotype, not local reads with one mutation and random noise. STEP 6 - The same divergent population exists in the normal: reads with A@+1 are 14/43 (32.6%) in tumor and 11/39 (28.2%) in normal (a true germline heterozygote would sit at ~50% in both); in the normal these reads are all G at the variant position (11/11), carry NM 1-2 (median 2) and are strand-skewed (9R/2F in normal, 8R/0F in tumor) - i.e. a ~30% divergent read population present in BOTH samples, reverse-biased in both, that does not carry the variant. T at -82 appears 5/13 in tumor vs 0/13 in normal; A at -35 3/32 in tumor vs 0/31 in normal. STEP 7 - Mate evidence: all 6 alt reads are proper pairs with local mates (TLEN 313-533 bp, mate MAPQ 25/40/37/0/9/0) and 3 of the 6 read XA alternate-placement tags to near-identical paralogous copies - chr20:~29796827/29796855/29796864, chrUn_KI270442v1 and chr22 (~11.3-11.6 Mb) at 2-3 mismatches - proving the locus sits in a multi-copy/repetitive region where divergent reads map ambiguously. STEP 8 - Integration: a real isolated somatic SNV should fall randomly across local haplotypes; here T@0 NEVER occurs outside the divergent haplotype (6/6 with A@+1, and the divergent population is ~30% of depth, present identically in the normal without the variant), the variant reads are single-strand, MAPQ-depressed (2/6 MAPQ=0), and NM 3-4 vs NM-median-0 for position-matched local reads. Absence in the normal is fully consistent with the mismap model too: the normal's paralog reads are unmutated (all G@0). The parsimonious read-level explanation is reads from a (possibly somatically-mutated) homologous copy mismapping to chr20:29359345, carrying their own sequence (T@-82, T@0-equivalent, A@+1, A@-35) - the candidate call at THIS coordinate is a mapping artifact. A real compound subclonal SNV pair (T@0 + T@-82) on a 30%-fraction chromosome copy is the competing model but requires the non-50% 'germline' allele fraction in two samples and the strand skew of that population, so it is less parsimonious. VERDICT: artifact; residual real probability kept at ~0.2 because the variant is genuinely tumor-specific with clean, fragment-distinct BQ42 support.",
+  "verdict_object": {
+    "variant_id": "VAR0237",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 6/6 alt reads carry NM>=3 (median 3) vs NM median 0 (mean 0.42) for the 38 ref reads; every alt-read mismatch is a co-segregating haplotype position (-82/-35/0/+1), none unexplained",
+      "alt MAPQ median 17 with 2/6 MAPQ=0 and 3/6 <20 vs ref median 48.5; 3/6 alt reads carry XA tags to paralogous copies (chr20:29796827/29796855/29796864, chrUn_KI270442v1, chr22) at 2-3 mismatches",
+      "variant confined to a divergent haplotype: 6/6 alt reads have A at +1 (29359346), 5/5 informative have T at -82 (29359263); that divergent population is ~30% of depth in BOTH samples (14/43 tumor, 11/39 normal) with the normal all-G (0/40 alt)",
+      "strand restriction: 6/6 alt reads reverse; the divergent A@+1 population is reverse-skewed in both samples (tumor 14R/0F, normal 9R/2F)",
+      "tumor-only signal nonetheless: 6/44 alt (VAF 0.1364), BQ=42 on all 6 alt bases, 6/6 distinct fragment starts, 0 dups; normal 0/40"
+    ],
+    "justification": "Tumor 6/44 alt (VAF 0.1364); normal 0/40. Face value: clean tumor-only subclonal SNV (BQ 42, 6/6 distinct fragments, no end clustering). But all 6 alt reads are reverse-strand, MAPQ median 17 (2/6 zero) vs ref median 48.5, carrying NM 3-4 while ref reads have NM median 0. Haplotype probes show the variant never occurs outside a divergent read population co-carrying T@-82 (5/6), A@+1 (6/6), A@-35 (3/6) - exactly accounting for every alt-read mismatch. That population is ~30% of depth in BOTH samples (14/43, 11/39) but all-G in the normal (0/40), reverse-skewed in both (14R/0F, 9R/2F). 3/6 alt reads carry XA tags to paralogous copies (chr20:29.80Mb, chrUn_KI270442v1, chr22) at 2-3 mismatches: misplacement from a duplicated homolog, not a somatic SNV here.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1364,
+      "normal_alt_reads": 0,
+      "normal_depth": 40,
+      "alt_baseq_median": 42,
+      "alt_mapq_median": 17,
+      "alt_mapq0_count": 2,
+      "alt_mapq_lt20": 3,
+      "ref_mapq_median": 48.5,
+      "alt_nm_median": 3,
+      "alt_nm_max": 4,
+      "ref_nm_median": 0,
+      "ref_nm_mean": 0.421,
+      "alt_strand": "6R/0F",
+      "ref_strand": "28R/10F",
+      "strand_bias_fisher_p": 0.31018,
+      "alt_distinct_fragment_starts": 6,
+      "alt_dup_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.833,
+      "alt_reads_with_A_at_plus1_29359346": "6/6",
+      "alt_reads_with_T_at_minus82_29359263": "5/5 informative",
+      "divergent_A_at_plus1_fraction_tumor": 0.326,
+      "divergent_A_at_plus1_fraction_normal": 0.282,
+      "normal_reads_with_T_at_minus82": "0/13",
+      "alt_reads_with_XA_paralog_placements": 3,
+      "alt_proper_pairs": 6
+    }
+  }
+}

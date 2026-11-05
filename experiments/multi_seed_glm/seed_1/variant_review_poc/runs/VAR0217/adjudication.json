@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor run at chr13:42710567 A>G. TUMOR: primary depth 99, ref 93, alt 6, other 0, VAF 0.0606. NORMAL: depth 75, ref 74, alt 0, one other base, VAF 0.0. First impression: low-VAF (6%) alt block that is completely absent from the matched normal. STEP 2 - Classic artifact screens on the 6 tumor alt reads: strand balance 2 fwd / 4 rev with Fisher p=0.678 (no strand bias); alt base quality uniform 42.0 (max; 0 reads BQ<20) and alt MAPQ uniform 60 (0 reads MQ<20, MQ0=0); NM median 1.0 / max 1.0 on every alt read, i.e. the A>G base is the ONLY mismatch on each alt read - no collateral mismatch burden; soft-clip 0 bp on all alt reads; 1 secondary/supplementary and 1 duplicate among alt reads. These all argue against misalignment or sequencing-error artifacts. STEP 3 - End clustering check. Extractor: 1/6 alt reads within 5 bp of a read end, 4/6 within 30 bp (median end distance 29). Because a position-vs-end profile needs a null, I wrote VAR0217_custom_view.py (my modified copy of the approach, described below) and computed the end-distance distribution of the 98 REF reads at this site without any filtering: median 25, p25 13, p75 38, fraction <30bp = 0.582, fraction <10bp = 0.184. The alt profile (median ~28-30, 4/6 within 30bp = 0.667) is therefore barely above the reference-background expectation - the 4/6-within-30bp figure is NOT anomalous. STEP 4 - The tail read. My unfiltered view shows 7 alt reads (the 7th is the duplicate-flagged read): two reads (qp=132 of rlen=133) call G as the VERY last aligned base; both derive from the SAME fragment: same reference start 42710434, same '+' strand, same tile (1:1124), nearby x/y (7546:20584 vs 7435:20602) - one flagged duplicate. Effectively there is ONE non-redundant observation of G at the absolute read end, and it has BQ 42 (tail bases usually carry degraded quality, so a BQ42 tail base is not the look of a random error). Removing that duplicate/edge fragment, 5 alt reads sit cleanly at end distances 23-42 bp. STEP 5 - Local misalignment check from the same single-pass pileup: across offsets -10..+10 the only position with >5% non-consensus bases is offset 0 itself (6.7%, the alt block); no other position exceeds 0.05, so no adjacent systematic misalignment. STEP 6 - Normal sample: 0 G reads out of 74 ref at depth 75 (binomial 95% upper bound on normal VAF ~4%); the single non-A read calls T (BQ 22, MQ 40) - a random sporadic error, not the alternate allele. Germline het would give ~35 G reads in normal; it is absent, so this is not shared/germline signal. STEP 7 - Mate-overlap check (VAR0217_mate_check.py): no read's mate overlaps the locus (0 overlapping pairs in both samples; 108 tumor / 76 normal fragments), so no mate-conflict evidence either way. STEP 8 - Integration. Positive somatic features: alt on both strands (2/4, p=0.678), max base quality (42) and MAPQ (60) on every alt read, NM=1 (variant is the sole mismatch), 0 soft-clip, 6 distinct fragment starts among the 6 non-duplicate alt reads, and 0/74 alt in the matched normal. Residual concerns: only 6 alt reads (VAF 6%), and one non-duplicate observation sits at the absolute read end; at this alt depth absence of artifact signatures is only moderate positive evidence. On balance the clean quality profile (BQ42/MQ60/NM1 on every alt read), the lack of strand bias, the fragment diversity, the clean local pileup, and total normal absence outweigh the single tail-end copy and the small alt count. Verdict: REAL somatic SNV, subclonal (~6% VAF), probability 0.8, medium confidence. NOTE ON MODIFICATIONS: I did not alter the shared extractor; I wrote my own derivative scripts in my run folder (VAR0217_custom_view.py, VAR0217_mate_check.py) that recompute the pileup unfiltered (including duplicate-flagged reads) via bam_access to obtain (a) a reference-read end-distance null, (b) per-read query positions/NM/dup/start detail with base qualities, (c) local +-10bp non-consensus burden, (d) identity of the normal's 'other' base, (e) fragment- and mate-overlap consistency. Their output is stored in custom_features.json and merged into evidence.json under 'custom_features'.",
+  "verdict_object": {
+    "variant_id": "VAR0217",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads = 0/74 (vaf 0.0; 95% CI upper ~4%)",
+      "all 6 tumor alt reads: BQ median 42.0 and MAPQ 60 (max; MQ0=0)",
+      "alt NM median 1.0 and softclip 0 bp: variant is the only mismatch on every alt read",
+      "6 distinct fragment starts among 6 alt reads; both strands 2F/4R, Fisher p=0.678",
+      "alt end-distance profile matches ref null (4/6 within 30bp=0.667 vs ref 0.582); only >5% non-consensus in +/-10bp window is at offset 0 itself"
+    ],
+    "justification": "IGV-style read-through: the 6-tumor-read alt block shows max-quality evidence on every axis - BQ 42.0 and MAPQ 60 on all reads, NM=1 so the A>G is the sole mismatch, zero soft-clipping, no strand bias (2F/4R, p=0.678), and 6 distinct fragment starts (1 duplicate removed). The matched normal has 0/74 G reads, excluding germline/share signal. A derived unfiltered null from the 93 ref reads (median end-dist 25, 58.2% within 30bp) shows the alt end profile (0.667 within 30bp) is not anomalous; the one non-duplicate alt read at the absolute tail (end_dist 0, BQ 42) is its only weak point, and no +/-10bp neighbor position shows misalignment. Weighing clean quality, fragment diversity, and normal absence against low alt depth (6 reads, VAF 6%), this reads as a genuine subclonal somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 99,
+      "tumor_alt_count": 6,
+      "tumor_vaf_reads": 0.0606,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 0.67773,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 42.0,
+      "tumor_alt_bq_lt20_count": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_mean_bp": 0.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_frac_near_end_30": 0.667,
+      "ref_enddist_median_custom": 25,
+      "ref_frac_within_30bp_custom": 0.5816,
+      "ref_frac_within_10bp_custom": 0.1837,
+      "local_mism_frac_max_off_site": 0.0,
+      "tumor_fragments_overlapping_locus": 108,
+      "overlapping_mate_pairs_at_locus": 0,
+      "normal_primary_depth": 75,
+      "normal_alt_count": 0,
+      "normal_vaf_reads": 0.0,
+      "normal_other_base_calls": 1,
+      "normal_other_base_identity": "T (BQ22, MQ40)",
+      "normal_alt_mapq0_or_low": 0
+    }
+  }
+}

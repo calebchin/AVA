@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor unmodified; evidence.json holds its full record. Tumor: depth 81, ref 74 / alt 7 (read VAF 8.6%); normal: depth 69, ref 68 / alt 1 (1.4%). No other bases, no indel/skip evidence at the site itself.\nStep 2: strand. All 7 tumor alt reads are FORWARD (0 reverse; Fisher p=0.043 vs ref 44F/30R), and the single normal alt read is also forward. A P(C>T|forward)=1.0 across 8/8 alt reads in both samples matches a single-strand (deamination/FFPE-style) error pattern, not a subclone; expected forward fraction from ref reads is 59.5%, so 7/7 forward alone has probability ~2%.\nStep 3: wrote a corrected local deep-dive (VAR0101_deep2.py; get_aligned_pairs returns (qpos, refpos), so my first pass VAR0101_extra.py had wrapped indices and is superseded). Full per-read mismatch profiles vs the MD-derived reference show 4 of 7 tumor alt reads (the 57M/56M reads at starts 241193867-869 and the 53M read at 241193847) carry the SAME extra error block immediately downstream: G>T@+6 and A>T@+7 (and +8/+9 on two reads) at BQ 11-22, always forward. Their NMs are 4-7 and MAPQ 40, versus ref reads at this locus: window-mismatch median 0, 96% with zero mismatches. Read 241193869 is additionally a 25M4D28M alignment with a 4bp deletion ~8bp upstream.\nStep 4: context geometry. All 7 alt reads lie within 21bp of a read end (median 11, one at 5bp, normal alt read at 5bp from its 3' end); 2 of the 3 'clean' alt reads are 50M3S/49M4S with 3-4bp soft clips at the CT-rich 3' tail; the site itself sits in a poly-CT/T low-complexity tract ('TTTCTTTCTTTCTTTCTTTTTTTCT'). Across all 81 tumor primary reads the window contains a forward-only error hotspot: 4 forward G>T at +6 and 3 forward A>T at +7 - the C>T at offset 0 is part of the same strand-, end- and position-biased error cluster. Alt fragment starts are 7/7 distinct but group into 3 tight clusters (868-869 adjacent).\nStep 5: integration. Counters for 'real' - 3 alt reads are clean (NM=1 only at the site, MAPQ 60, BQ 27-32) from distinct fragments; no duplicate/secondary support; alt essentially absent in normal (1 end-proximal forward read, consistent with noise). But those 3 clean reads are all within 9bp of the 3' end and 2 are soft-clipped in a repeat tail, and 4/7 alt reads demonstrably carry read-level error. Weighing strand exclusivity (0 reverse in tumor or normal), universal end proximity in a low-complexity tract, the shared downstream error block on 4/7 alt reads, and a normal 'support' read that is also end-proximal forward-only, I call ARTIFACT. Low alt count prevents high confidence: a small subclone with read-end and strand skew not fully excluded, hence p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0101",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 7 forward / 0 reverse (Fisher p=0.043); normal's single alt read also forward",
+      "4/7 tumor alt reads share extra G>T@+6 / A>T@+7 mismatches at BQ 11-22 (NM 4-7, MQ 40) vs ref-read window-MM median 0",
+      "all 7 alt reads within 21bp of a read end (median 11); both normal-and-tumor nearest-alt reads at d=5bp",
+      "forward-only neighborhood error hotspot among all 81 tumor reads: 4 G>T at +6bp, 3 A>T at +7bp",
+      "site sits in a poly-CT/T low-complexity tail; 2 alt reads soft-clipped 3-4bp at that same end"
+    ],
+    "justification": "IGV-style read: tumor shows 7/81 T-support, but every alt read is forward (7/0, Fisher p=0.043) and within 21bp of a read end. Four of the seven carry an identical downstream error block (G>T@+6, A>T@+7, sometimes +8/+9) at BQ 11-22, NM 4-7, MAPQ 40; one has a 4bp deletion 8bp upstream, versus ref reads 96% zero window mismatches - these reads are locally misaligned/error-prone. The locus is a low-complexity poly-CT/T tract where 2 alt reads are 3'-soft-clipped. The only normal alt read is likewise a single forward read 5bp from the read end. This single-strand, end-proximal, position-clustered pattern fits C>T deamination/misalignment artifact rather than a real 8.6% subclone; low alt count keeps confidence medium.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt_reads": 7,
+      "tumor_vaf_from_reads": 0.0864,
+      "tumor_alt_fwd_rev": "7/0",
+      "strand_bias_fisher_p_tumor": 0.04259,
+      "normal_depth": 69,
+      "normal_alt_reads": 1,
+      "normal_alt_fwd_rev": "1/0",
+      "tumor_alt_baseq_median": 32,
+      "tumor_alt_baseq_min": 22,
+      "tumor_alt_mapq_median": 54,
+      "tumor_alt_mapq_min": 40,
+      "tumor_alt_reads_within_5bp_of_end": 1,
+      "tumor_alt_reads_within_30bp_of_end": 7,
+      "tumor_alt_end_dist_median": 11,
+      "tumor_alt_nm_median_max": "3/7",
+      "tumor_alt_reads_with_extra_window_mismatches": 4,
+      "tumor_ref_reads_window_mm_median": 0,
+      "tumor_forward_only_hotspot_plus6_plus7": "4x G>T, 3x A>T (all forward)",
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "context_low_complexity_polyCT": true
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1 — Ran the shared extractor unchanged for chr20:13889232 T>C. Tumor: depth 61, ref 56, alt 5 (read-VAF 0.082). Normal: depth 29, alt 0. Step 2 — Read the pileup picture. The 5 alt reads are ALL on the reverse strand (0 forward), Fisher strand-bias p=0.02395, whereas ref reads are balanced (31F/25R). If a somatic variant at ~8% VAF existed in a 31F/25R pool, seeing all 5 alt reads on one strand has probability ~0.45^5 ≈ 2%, consistent with the Fisher p — so strand balance is badly broken. Step 3 — Location within read. alt_readend_dist mean 5.4, median 2, min 2, max 11: 3/5 alt bases are within 5bp of a read terminus and 5/5 are within 30bp (60% and 100%). My custom per-read check (modified copy VAR0230_extractor.py) shows the three cleanest alt reads all sit at exactly query index 2 from the alignment's left edge, i.e. 2bp from the read terminus, and all three alignments share the identical left boundary (0-based reference_start 13889229) despite coming from three different fragments (mates at ~13888825/13888883/13888795) — reads from unrelated fragments terminating at the same reference boundary with the candidate base at the very edge is the classic misalignment/end-error pattern, not a variant whose position within the read should be uniform. Step 4 — Quality. Alt base qualities are bimodal: median 32 but min 7, and 1/5 alt read has BQ<20 (BQ 7); ref reads are median 42 (min 11). Alt MAPQ median 60 but 1/5 alt read has MAPQ 12 with a 6bp soft-clip (misalignable read); 0 alt reads are MAPQ 0, so not a pure low-MQ stack. All 5 alt reads have NM>=1; for 3 of them NM=1 (only the alt itself), the other 2 NM=3. Step 5 — Fragment support. Only 3 distinct fragment starts among 5 alt reads (frac 0.6), 0 duplicates flagged, 0 secondary/supplementary among the alt set (the MAPQ-12 soft-clipped read was likely flagged supplementary and excluded from my custom fetch). Modest, not a duplicate stack, but thin. Step 6 — Matched normal. 0/29 alt reads at depth 29 — compatible with a real 8%-VAF variant only weakly: P(0 alt in 29 reads at VAF 0.082) ≈ 0.92^29 ≈ 9%, so the normal neither confirms nor strongly refutes. Local context (custom ±4bp pileup) is clean in both samples (no neighboring noise or indels; ref context ...C-C-T-G...), so no homopolymer/indel anchor explains the signal. Step 7 — Integration. Per the task's guidance, at 5 alt reads absence of a signature would not be positive evidence — but here we have several concurrent artifact signatures: complete strand coincidence (p=0.024), read-end clustering (3/5 within 5bp, all three clean reads at 2bp from the terminus sharing an identical alignment boundary), one low-BQ (7) and one low-MQ/soft-clipped (12, 6bp clip) alt read, and only 3 supporting fragments. The single point in favor of real — clean BQ 32–37 and MAPQ 60 on three reads and zero normal support — is outweighed. Verdict: technical artifact (read-end/misalignment-derived T>C error). p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0230",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 5/5 alt reads on reverse strand, 0 forward (Fisher strand-bias p=0.02395 vs ref 31F/25R)",
+      "3/5 alt reads within 5bp of a read terminus, 5/5 within 30bp (median end-dist 2bp)",
+      "the 3 cleanest alt reads all sit 2bp from the read edge and share identical left align boundary (ref_start 13889229) from 3 different fragments",
+      "1/5 alt read BQ=7 and 1/5 alt read MAPQ=12 with a 6bp soft-clip",
+      "only 3 distinct fragment starts among 5 alt reads"
+    ],
+    "justification": "Tumor shows 5/61 alt reads (VAF 0.082) vs 0/29 in normal, but every artifact axis is lit: complete strand coincidence (5/5 reverse, Fisher p=0.024 against a 31F/25R ref background, ~2% by chance), read-end clustering (3/5 within 5bp of the terminus, 5/5 within 30bp; my per-read check shows the three MAPQ-60, BQ 32-37 reads all carry the C at query offset 2 with an identical alignment left boundary at three different fragments — a misalignment-boundary/end-error signature), one alt read at BQ 7 and one at MAPQ 12 with a 6bp soft-clip, and only 3 distinct fragment starts. Normal support absent (0/29) is weak evidence for real at this depth (~9% chance of no alt at VAF 0.082). Net: technical artifact.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.082,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.02395,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 12.0,
+      "alt_mapq_lt20": 1,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 5,
+      "alt_readend_dist_median": 2.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 1,
+      "alt_max_softclip_bp": 6,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "three_alt_reads_share_left_align_boundary": 1,
+      "normal_depth": 29,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "prob_zero_alt_in_normal_at_vaf_0.082": 0.087,
+      "local_context_ref": "13889229 A, 13889230 C, 13889231 C, 13889232 T, 13889233 G",
+      "local_context_other_alt_or_indel_nearby": 0
+    }
+  }
+}

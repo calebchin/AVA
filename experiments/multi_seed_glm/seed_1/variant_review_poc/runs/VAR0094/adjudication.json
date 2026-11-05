@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Candidate: chr3:10018523 T>C, GRCh38, matched tumor/normal WGS short reads. Step 1: Ran the shared extractor (unmodified) to evidence.json. TUMOR: depth 84, ref 81, alt 3, read-VAF 0.0357, alt all reverse strand (0 fwd / 3 rev), SB Fisher p=0.245 (not significant at n=3 but fully one-sided), alt BQ median 22 (min 22) vs ref BQ median 42, alt MAPQ med 40 with one read at 28 vs ref MAPQ med 60, alt read-end dist 4-7bp (1/3 within 5bp; 3/3 within 30bp), NM=1 on all alt reads (no other mismatches), 0 softclips, 0 duplicates, 3/3 distinct fragment starts. NORMAL: depth 56, ref 55, alt 1 (VAF 0.0179), that alt read also reverse strand, BQ 32, MAPQ 40, end_dist 4bp. Step 2: Built a modified copy (runs/VAR0094/VAR0094_extractor.py) to (a) record per-alt-read alignment details, (b) count non-candidate mismatches in a +-30bp window using MD-tagged get_aligned_pairs (my first window attempt via pileup get_reference_sequence was wrong - it compared each base to the whole region string and reported ~59/60 'mismatches'; fixed, corrected output saved to deep_context.json), and (c) detect mate/fragment overlap double-counting. Result: all 3 tumor alt reads are second-in-pair, reverse-strand, variant at qpos 4-7 of 60-79bp reads (fractional position 0.05-0.12, i.e. 4-7bp from the read end); the single normal alt read has the identical signature (read2, reverse, qpos 4/77, end_dist 4). No read carries a second mismatch in the +-30bp window (winMM=0), so the local context is clean and this is a single-base substitution class, not broad misalignment. No mate-pair overlap double counting (0 fragments with both ends covering the locus). Step 3: Added a stratified analysis (runs/VAR0094/strata_analysis.py): classify every primary read at the locus by (strand / read-in-pair / end_dist<=7bp) and count bases per stratum. TUMOR: the only stratum containing a C is rev/read2/tail<=7 with 5 T vs 3 C (37.5% alt within that stratum); all 7 other strata (76 reads) are uniformly T, including fwd/read1/tail (5/5 T), fwd/read2/tail (3/3 T), rev/read1/tail (2/2 T) and rev/read2/interior (10/10 T). NORMAL: rev/read2/tail<=7 gives 5 T vs 1 C (16.7% alt in that stratum); all 6 other strata (50 reads) uniformly T. Step 4: Reference context from the MD tag around the locus: AGGCGGGCAGATCAC[T]TGAGGTCAGGAG - no homopolymer/repetitive trap at the site itself, but the alt sits at the low-quality 3' tail of read2 in every observation (tail ref BQs in tumor run 22-42, median 37). Step 5: Weigh the picture. For a real somatic SNV at read-VAF ~3.6% with 84x coverage spanning ~40 forward and ~40 reverse reads, the alt would be expected to scatter across strata; instead 4 of 4 alt observations (3 tumor + 1 normal) sit in one microscopic stratum (reverse/read2/within 7bp of the read end) and 0 of the other 130 reads show the allele. Within that stratum itself the C rate is 37.5% (tumor) and 16.7% (normal) - an implausible pattern for a true heterozygous/homozygous reference-vs-somatic call and a classic positional tail-error signature confined to one orientation, one mate-in-pair and one read position band. The allele is also present in the matched normal with the same stratum signature (1/56, BQ 32), which argues against tumor-specificity; combined with the end clustering (3/3 tumor alt reads within 7bp of the read end), reduced alt base quality (median 22 vs 42), one alt read at MAPQ 28, and total alt support of only 3 distinct fragments, the integrated read-level evidence points decisively to a technical artifact (systematic end-of-read2 sequencing error), not a somatic SNV. Per the instructions I note that at n=3 the absence of artifact signatures alone would not be positive evidence - here, in contrast, the artifact signatures are positively present and converge (one-stratum confinement, end clustering, low alt BQ, alt in normal). Verdict: artifact. Since a true variant can never be fully excluded from 3 reads, p_real is set low but non-zero.",
+  "verdict_object": {
+    "variant_id": "VAR0094",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 4 alt observations (3 tumor + 1 normal) confined to one stratum (reverse/read2/end_dist<=7bp); 0/130 reads in the other 7 strata show C",
+      "Alt rate within that stratum: 37.5% in tumor (3/8) and 16.7% in normal (1/6) - a positional error profile, not a VAF",
+      "Alt base within 4-7bp of the read end in every alt read (tumor near-end30 frac 1.0; fractional qpos 0.05-0.12)",
+      "Tumor alt BQ median 22 (22/22/27) vs ref BQ median 42; one alt read MAPQ 28 vs ref MAPQ median 60",
+      "Alt allele present in matched normal: 1/56 (VAF 0.0179) with the identical read2/reverse/tail signature"
+    ],
+    "justification": "IGV-style read-through: tumor shows only 3 C-supporting reads out of 84 (VAF 0.0357), all reverse strand, all second-in-pair, all with the variant 4-7bp from the read end, base qualities 22/22/27 against a ref median of 42, and one read at MAPQ 28. Stratifying all 84 tumor and 56 normal reads by strand / mate-in-pair / end-distance, the C is confined to the rev/read2/within-7bp-of-end stratum (3/8 tumor, 1/6 normal) and appears in none of the other 130 reads; a real ~3.6%-VAF SNV does not concentrate into one orientation-and-position stratum while absent from the other 76 tumor reads. The matched normal carries the same allele in the same signature (1/56), and a +-30bp window shows no other mismatches on alt reads (NM=1), ruling out broad misalignment but not the tail-error class. This converges on a systematic end-of-read2 sequencing error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0357,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0179,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.24484,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_mapq_min": 28.0,
+      "tumor_ref_mapq_median": 60.0,
+      "alt_readend_dist_min": 4.0,
+      "alt_readend_dist_max": 7.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.333,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "tumor_stratum_rev_read2_tail7_alt_fraction": 0.375,
+      "normal_stratum_rev_read2_tail7_alt_fraction": 0.1667,
+      "alt_reads_outside_this_stratum_both_samples": 0,
+      "mate_overlap_duplicate_fragments": 0,
+      "window_other_mismatches_per_alt_read": 0
+    }
+  }
+}

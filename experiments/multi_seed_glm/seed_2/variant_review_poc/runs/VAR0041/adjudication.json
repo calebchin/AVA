@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor unchanged for chr1:187660701 A>C; evidence.json written. TUMOR: 67 reads at site, 62 primary, ref 53, alt 9 (VAF 0.1452), 0 other bases. NORMAL: 83 reads, 81 primary, alt 0/81 (VAF 0.0) at mean BQ 39/MQ 60.\nStep 2: read the per-read alt table. 9 alt reads: 5 forward/4 reverse (Fisher strand-bias p=0.46462, ref 20f/33r), all BQ 32-42 (median 42, none <20), all MAPQ 60, zero soft-clips, zero secondary/supplementary, 9/9 distinct fragment starts (starts 187660555-187660700, ~145bp spread), all proper pairs, 1 duplicate flag (excluded from primary count). End-distance 3,20,50,61,53,57,39,16,0: 2/9 within 5bp of an end, one of them a 64bp read whose first base carries the alt at BQ32.\nStep 3 (custom): ref-read NM background. Tumor ref reads: NM 0x22, 1x30, 2x1. Alt reads: NM 1x3, 2x6. Are the NM=2 alt reads misaligned? I collected mismatched aligned positions per read: every alt read that spans chr1:187660654 (6/9) carries exactly one extra mismatch C-vs-refT at 187660654 and NOTHING else; the 3 NM=1 reads (starts 187660661/663/700) do not span that position. In tumor REF reads, 30/53 carry the same 187660654 C-vs-T, and in normal REF reads 58/81 -- it is a sample-vs-reference base difference shared by both samples and both alleles, so it is regional background, not an alt-specific misalignment signature. Excluding it, random background mismatches over the locus: only 2 single-read events across 134 ref reads in both samples (near-zero local error floor), so the alt C at 42-ish BQ is not read noise.\nStep 4 (custom): alt-read mates map to scattered next-reference positions (187660146..187661205, both sides), consistent with a normal fragment distribution -- no duplicate stack, no chimeric-pair pattern.\nStep 5: integrate. For REAL: both strands, BQ 42, MQ 60, mid-read support (7/9), 9 independent fragments, VAF 14.5% vs 0/81 normal (95% upper bound on normal alt fraction is ~3.6%), no other-base competition, NM fully explained. For ARTIFACT: the only negative-leaning observations are 2/9 alt reads within 5bp of an end (one at distance 0) and the modest alt count (9). Neither is corroborated by any other channel -- no strand bias, no MQ0, no soft-clips, no correlated extra mismatches, no duplicate/concentration of fragment starts, and the allele is completely absent from a well-covered normal. Per-read alt counts this low can hide artifacts, but every artifact signature here would need to be absent simultaneously; instead all six standard channels are clean and concordant.\nConclusion: REAL somatic SNV. p_real 0.92, confidence high; residual doubt mainly from n=9 and the single distance-0 alt read. Custom script note: I copied the extractor's approach into VAR0041_custom.py (single-file workdir copy; shared scripts/ untouched) to derive per-read mismatch positions, ref-read NM background, 187660654 context, and mate positions; the shared extractor itself was run exactly as specified for the base evidence.",
+  "verdict_object": {
+    "variant_id": "VAR0041",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 9/62 VAF 0.1452 vs normal alt 0/81 VAF 0.0 (normal depth 81)",
+      "alt strand balance 5 fwd / 4 rev, Fisher p=0.46462",
+      "alt BQ median 42 (min 32), 0 reads BQ<20; alt MAPQ median 60, 0 MQ<20",
+      "alt from 9/9 distinct fragment starts, 0 softclipped, 0 secondary/supplementary",
+      "all extra alt mismatches = the 187660654 C-vs-refT shared by 30/53 tumor and 58/81 normal REF reads"
+    ],
+    "justification": "Textbook real somatic SNV: 9 alt reads on both strands (5f/4r, Fisher p=0.465), BQ median 42 (min 32, none <20), all MAPQ 60, zero soft-clips or secondary/supplementary alignments, 9/9 distinct fragment starts spread ~145bp with mates mapping to scattered positions (no duplicate stack). Alt NM=2 is fully explained by an extra C-vs-refT mismatch at chr1:187660654 that tumor (30/53) and normal (58/81) REF reads also carry -- sample-vs-reference background, not alt-specific misalignment; outside it only 2 random mismatch events occur in 134 ref reads, so the alt C is not noise. The normal is 0/81 alt at depth 81. Artifact signatures absent across every channel; sole soft spots are n=9 and one distance-0 alt read. Real somatic SNV, p=0.92, high confidence.",
+    "key_features": {
+      "tumor_primary_depth": 62,
+      "tumor_ref_count": 53,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.1452,
+      "normal_primary_depth": 81,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.46462,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 2.0,
+      "alt_nm_dist": {"1": 3, "2": 6},
+      "ref_nm_dist_tumor": {"0": 22, "1": 30, "2": 1},
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_with_187660654_C_vs_refT_tumor": 30,
+      "ref_reads_with_187660654_C_vs_refT_normal": 58,
+      "alt_reads_with_unexplained_extra_mismatches": 0,
+      "random_background_mismatch_events_both_samples": 2
+    }
+  }
+}

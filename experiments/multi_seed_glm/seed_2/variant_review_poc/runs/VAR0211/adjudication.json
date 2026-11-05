@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged on chr3:131680246 A>T.\nTUMOR: depth 67, ref 61 / alt 6, read-VAF 0.0896, alt 0 fwd / 6 rev (strand-bias Fisher p=0.00476),\nalt BQ median 24.5 (min 11, 1 read <20) vs ref BQ median 42, alt MQ median 50 (min 40, MQ0=0),\n3/6 alt reads within 5 bp of a read end and 6/6 within 30 bp, alt NM median 2.5 / max 3,\n1 alt read soft-clipped (8 bp), alt from 3 distinct fragment start positions, 0 dups, 0 secondary/supp.\nNORMAL: depth 46, ref 46 / alt 0 (VAF 0).\n\nSTEP 2 - Copied the extractor to VAR0211_extractor.py and added custom read-level views\n(custom_view.py, custom_view2.py): per-alt-read read-name/mate identity, mismatch positions\nfrom aligned pairs (MD/with_seq), ref-read NM distribution, neighboring-base pileup +-20 bp,\nand nearby indel CIGAR events. Changes: added these analyses only; no filtering changed.\n\nSTEP 3 - Fragment structure: the 6 alt bases come from 6 DISTINCT read names (6 independent\nfragments, not a duplicate stack; no mate of any alt fragment also covers the site). Three of\nthe six reads share the identical left-end start position 131680240 with the alt base exactly\n5 bp from that end (qpos 5), i.e. the alt support is concentrated at one read end geometry.\n\nSTEP 4 - Mismatch pattern: ref reads have NM median 1 (0:27, 1:32, 2+:2 of 61), while all 6 alt\nreads have NM 2-3. On 3 of the 6 alt reads the extra mismatch sits IMMEDIATELY ADJACENT to the\ncandidate base (e.g. T at 131680245 together with the candidate T at 131680246; a G>A at the\nadjacent base on another read) - a double-mismatch signature of local misregistration, not an\nisolated clean SNV. The locus sits in low-complexity sequence: ref ...GCAA CCTGC TTTTCCC AACCT\nTTTTTTTTTTT... - the site is the 2nd A of the AA at 131680245-246 with a TTTTTT homopolymer at\n131680254-262, a textbook polymerase-slippage / end-misalignment context. The neighboring site\n131680245 already shows scattered noise (T:3, G:1 of 67) and 131680253 another low-level T:6.\n\nSTEP 5 - Integration. For a real variant: all 6 alt bases reverse-strand (Fisher p=0.0048),\nhalf within 5 bp of the read end, all within 30 bp, median alt BQ 24.5 vs 42 for ref, NM 2-3\nwith adjacent double mismatches, and zero clean far-from-end alt observations, in a homopolymer\nneighborhood. The normal 0/46 at 46x argues mildly for somatic, but at 6 alt reads the absence\nof alt in the normal has limited discriminating power, and a 9% end-effect artifact need not\nrecur in the paired sample. MQ is decent (40-60) and alt reads are 6 distinct fragments, but\nthese do not offset the strand bias + end clustering + adjacent-mismatch evidence.\n\nSTEP 6 - Verdict: technical ARTIFACT (strand-biased, read-end, low-complexity\nmisalignment/slippage artifact). p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0211",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/6 on reverse strand, Fisher strand-bias p=0.00476",
+      "3/6 alt reads within 5 bp of read end and 6/6 within 30 bp (end_dist median 6.5)",
+      "3 of 6 alt reads carry a second mismatch immediately adjacent to the candidate base; alt NM 2-3 vs ref NM median 1",
+      "locus is 2nd A of an AA dinucleotide with a TTTTTT homopolymer at 131680254-262 (slippage context); scattered noise at 131680245 (T:3,G:1) and 131680253 (T:6)",
+      "alt BQ median 24.5 (min 11) vs ref BQ median 42; normal alt 0/46 does not offset at only 6 alt reads"
+    ],
+    "justification": "IGV-style read-level review: tumor 6/67 (VAF 0.0896), all 6 alt bases on reverse strand (Fisher p=0.00476), with 3/6 within 5 bp and 6/6 within 30 bp of a read end, concentrated at three reads sharing left-end start 131680240. Alt BQ median 24.5 vs ref 42, one alt BQ 11. Alt reads have NM 2-3 vs ref median 1, and 3/6 show a second mismatch immediately adjacent to the site - a misregistration signature in the AA + TTTTTT homopolymer context at 131680245-246/254-262; neighboring bases already show scattered noise (245: T:3 G:1; 253: T:6). Alt comes from 6 distinct fragments, no dups, MQ 40-60, and normal is 0/46 - mild pro-somatic points, but insufficient against pervasive strand/end/low-complexity artifact evidence.",
+    "key_features": {
+      "tumor_depth": 67,
+      "tumor_alt": 6,
+      "tumor_vaf_from_reads": 0.0896,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.00476,
+      "alt_baseq_median": 24.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 50,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end": 0.5,
+      "alt_within_30bp_of_end": 6,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 3,
+      "ref_nm_median": 1,
+      "ref_nm_mean": 0.607,
+      "alt_softclipped_reads": 1,
+      "alt_distinct_fragment_starts": 3,
+      "alt_distinct_read_names": 6,
+      "alt_duplicate_reads": 0,
+      "reads_with_adjacent_mismatch": 3,
+      "normal_depth": 46,
+      "normal_alt": 0,
+      "normal_vaf_from_reads": 0.0
+    }
+  }
+}

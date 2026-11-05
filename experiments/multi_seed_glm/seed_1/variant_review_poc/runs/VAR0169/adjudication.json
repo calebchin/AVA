@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 -- Extractor run. I ran the shared extract_pileup_features.py unchanged to produce evidence.json, then wrote a modified copy (VAR0169_extractor.py) in my run directory that adds: (a) a fragment-level audit grouping site reads by QNAME so a mate pair spanning the site is not counted twice; (b) mate chromosome/position checks; (c) neighbor-base counts at chr11:42294697-42294701; (d) per-read base, BQ, strand, start, mate_start and NM for every read passing through the locus. I merged those extra features into evidence.json under 'extra_features'. No shared script was modified in place.\n\nSTEP 2 -- Tumor pileup. Depth 49 (53 total, 4 dropped as secondary/supp; 0 duplicates). REF A = 44, ALT T = 5, other = 0, indels/skips = 0. VAF = 5/49 = 10.2% -- typical of a clonal-or-subclonal low-VAF somatic SNV.\n\nSTEP 3 -- Strand support. Alt on both strands: 4 forward, 1 reverse, Fisher strand-bias p = 0.3532 (not significant); reference strand split is 22/22, so the sample's strand balance is normal and the alt is not riding a strand artifact. Weak-but-present reverse support argues against the usual oxidative/FFPE C>A or stray single-strand error pattern, and an A>T change is not the classic FFPE C>T deamination signature.\n\nSTEP 4 -- Base and mapping quality of the alt reads. Per-read table (my copy + shared table): BQ = 42,42,42,42,37 (median 42, min 37, none < 20); MAPQ = 60 on all 5, zero MQ<20 and zero MQ0. The reference reads are equally clean (median BQ 42, all MAPQ 60). Nothing here looks like misalignment or a sequencing-error stack.\n\nSTEP 5 -- Read-position and misalignment burden. Distance of the alternate base from the nearest read end: 27, 37, 25, 8, 3 -- only 1/5 within 5 bp and 4/5 within 30 bp (a wide window for 150 bp reads). One read sits 3 bp from the end, which is the one genuinely cautious feature. Soft clips = 0 on all alt reads; NM = 1 on every alt read (one mismatch = the variant base itself; neighbouring reference reads carry NM = 0). My neighbor-window check at chr11:42294697(C), 4698(A), 4700(G), 4701(T) shows the reference context called cleanly in both tumor and normal -- no homopolymer, no local mismatch cluster, no neighboring variant to confuse the caller.\n\nSTEP 6 -- Fragment support. The shared extractor counted 5 distinct fragment starts out of 5 alt reads; my QNAME audit confirms this is genuinely 5 independent templates -- exactly one alt read per fragment, no overlapping-mate double-counting (mates sit 200-800 bp away on the same contig). Duplicates = 0, secondary/supplementary among alt reads = 0. So the alt is not a duplicate/OCR stack of a single molecule.\n\nSTEP 7 -- Normal. 74 total reads, 70 primary, REF A = 70, ALT T = 0, other = 0 (upper ~95% bound on normal VAF ~4.1%). The locus matches the ref exactly in 70 high-quality normal reads while 5/49 independent tumor fragments (not molecules, templates) carry T.\n\nSTEP 8 -- Weigh it. Everything that argues real is present: both strands (p=0.35), BQ 37-42, MAPQ 60 across the board, NM=1-only, no soft clips, 5 independent fragments, 0/70 in the normal. Against it: only 5 alt reads total (so no artifact signature could be statistically expected even if fragile), and 1/5 alleles within 5 bp of a read end (that read's BQ is still 37). Given the instructions that absence of artifact signatures at n=5 is weak positive evidence, I do not go to high confidence; but nothing -- strand, quality, alignment, fragment, normal -- shows any crack, and the normal is definitively clean. I call it real with medium confidence and p_real = 0.85.",
+  "verdict_object": {
+    "variant_id": "VAR0169",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads 0/70 (VAF 0.0)",
+      "tumor alt 5/49 (VAF 0.102) from 5 distinct fragments, 0 duplicates",
+      "strand bias Fisher p = 0.3532 with alt on both strands (4f/1r)",
+      "alt base qualities 42,42,42,42,37 and MAPQ 60 on all 5 alt reads (MQ0 = 0)",
+      "NM = 1 on all alt reads, 0 soft-clipped; only 1/5 within 5 bp of a read end"
+    ],
+    "justification": "Tumor shows 5/49 (VAF 10.2%) T support on both strands (4f/1r, Fisher p=0.3532, not significant) from 5 independent fragments -- my QNAME audit confirms one alt-read per template, no mate double-count, 0 duplicates. All 5 alt reads: BQ 37-42, MAPQ 60, NM=1 (the variant base alone), zero soft clips, mates on-contig 200-800 bp away. The locus context (chr11:42294697-4701 C-A-A-G-T) calls cleanly in both samples: no homopolymer or mismatch cluster. Only caveat: one alt allele 3 bp from a read end (4/5 within 30 bp). Normal has 0/70 alt reads. This reads like a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.102,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.3532,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_independent_fragments_qname_audit": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "neighbor_bases_consistent_both_samples": 1
+    }
+  }
+}

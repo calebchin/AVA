@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "VAR0284 chr2:42934941 C>A, judged purely from read-level pileup evidence (tumor vs matched normal), IGV-reviewer style.\n\nSTEP 1 - Ran the shared extractor unchanged and read evidence.json. Tumor: depth 44 primary, 38 ref / 6 alt (VAF 0.1364), Fisher strand-bias p=0.022, alt base qualities median 42 / min 37 with 0 below Q20, all alt MAPQ 60 with 0 below Q20, NM median/max exactly 1.0, zero soft-clipping, zero duplicates/secondary/supplementary, 6/6 distinct fragment starts of 6 alt reads. Normal: depth 66, 65 ref / 0 alt (VAF 0.0), ref reads balanced 31 fwd / 34 rev.\n\nSTEP 2 - Per-read table: the 6 alt reads sit at aligned end-distances 1, 6, 17, 19, 48, 63 bp; only 1/6 within 5 bp of a read end, so not an end-clustered error, although 4/6 are within 30 bp of an end. Base qualities 37-42 throughout. All 6 are read-1 forward-strand fragments.\n\nSTEP 3 - Copied the extractor's bam_access and custom scripts into my run dir and derived extra features (changes noted: my bam_access copy's index path was repointed to the shared data dir - path fix only; otherwise new analysis code, shared scripts untouched). (a) Mate support: every alt fragment's mate starts at 42935098-42935365, downstream of the locus, so no mate overlaps the locus and no in-fragment complementary confirmation is possible; each observation is one fragment, and the 6 alt reads are 6 independent molecules. (b) Flowcell clustering: alt reads spread over lanes 1, 3, 5, 7 with distinct x/y coordinates - not a localized tile or lane artifact cluster. (c) Misalignment check: all 6 alt reads carry NM=1 (the sole mismatch is the variant base itself), CIGARs 57M-151M with zero soft-clipping, MAPQ 60; tumor ref-read NM background is 34x0 / 3x1 / 1x2, i.e. alt reads show no mismatch excess. A mapping/repeat-induced artifact is effectively excluded.\n\nSTEP 4 - Background error rate in the neighborhood. Built a majority-consensus reference from the reads and censused C>A calls against C-consensus positions within +/-120 bp of the locus in both samples (custom scripts ca_scan.py/damage_scan.py). Tumor: the only C>A observations are the 6 locus reads (BQ 42 x4, 37 x2) plus a single T-call-style singleton at +3 bp with BQ 11 (obvious noise). Normal: zero C>A on any C-consensus site (its only non-C read at the locus is a T at BQ 11, trivial noise). Per-strand mismatch spectra over +/-60 bp show no global C>A-forward excess and no G>T/C>A oxidative-damage pattern beyond the locus. So the surrounding error background is essentially zero, whereas the locus carries 6 independent, high-BQ observations - ~13.6% VAF, orders of magnitude above background error.\n\nSTEP 5 - Absence in the normal. 0 alt reads at 66x depth with ref balance and clean spectra. A germline het would show ~30 supporting reads here; a low-level inherited mosaic would also be visible. Normal absence supports somatic status.\n\nSTEP 6 - Integrate. For REAL: 6 independent molecules (not duplicate stack), high base qualities, MAPQ 60, NM=1/0 softclip (clean alignment), read-position spread, lane dispersion, complete absence in a 66x normal, and a near-zero local error background. For ARTIFACT: the one genuine blemish is perfect strand restriction - 6 forward / 0 reverse (Fisher p=0.022) - and no mate overlap to double-confirm. With only 6 alt reads a 6/0 split has ~2% probability under even sampling, so it is suspicious but not decisive; at the same time, every mechanism strand bias usually travels with (mapping error, end error, low BQ, duplicate stack, damage-context motif, regional C>A excess) is explicitly absent here. The AGCTT context is non-CpG and non-homopolymeric. Per the guidance that at low alt counts absence of artifact signatures is not strong positive evidence, I moderate confidence: real, but with the strand bias acknowledged.\n\nDECISION - verdict=real, p_real=0.72, confidence=medium.",
+  "verdict_object": {
+    "variant_id": "VAR0284",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/44 (VAF 13.6%) vs normal 0/66 support",
+      "6/6 alt reads from distinct fragment starts, 0 duplicates",
+      "alt base quality median 42 (min 37), 0 reads below Q20",
+      "all alt reads MAPQ 60, NM=1 exactly, 0 soft-clipped",
+      "full strand restriction 6 fwd / 0 rev (Fisher p=0.022)"
+    ],
+    "justification": "Tumor shows 6/44 alt reads (13.6% VAF); normal shows 0/66 - no germline signal. The 6 alt reads are 6 independent fragments (6 distinct starts, 0 duplicates) across lanes 1/3/5/7, base quality median 42 min 37, MAPQ 60, NM=1 exactly (variant is the only mismatch), zero soft-clipping - misalignment and duplicate-stack artifacts ruled out. Read positions span 1-63 bp from ends, not end-clustered. My +/-120 bp consensus census finds no other multi-read C>A in either sample (tumor's only other C>A is one BQ-11 noise call at +3 bp; normal none), so local error background is near zero. Caveat: perfect strand restriction (6 fwd / 0 rev, Fisher p=0.022) and no mate overlap for confirmation - hence real, medium confidence.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.1364,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "alt_fwd_rev": "6/0",
+      "strand_bias_fisher_p": 0.02199,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_cycle_end_dist_read_by_read": [
+        6,
+        1,
+        63,
+        48,
+        17,
+        19
+      ],
+      "alt_all_read1_forward": true,
+      "alt_mates_overlap_locus": false,
+      "context_motif": "AGCTT",
+      "other_CA_on_C_consensus_within_120bp_tumor": 1,
+      "other_CA_on_C_consensus_within_120bp_normal": 0,
+      "tumor_ref_nm_distribution": "34x0,3x1,1x2"
+    }
+  }
+}

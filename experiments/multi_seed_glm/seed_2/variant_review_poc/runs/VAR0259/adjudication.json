@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Read the base call. Tumor depth 77, 4 ALT reads, VAF 5.2% (4/77); normal 95x with 0 ALT reads. A 5%-VAF clone is the expected shape for a subclonal somatic call, so the counts alone are compatible with either verdict and the decision must rest on the character of the 4 supporting reads.\n\nSTEP 2 - Strand. ALT support is 4 forward / 0 reverse, while REF at the same locus splits 38 fwd / 35 rev in tumor and 53/42 in normal. With n=4 the Fisher p is only 0.121, so not significant alone, but the complete absence of reverse-strand support for the exact allele that REF shows on both strands is the classic strand-bias artifact pattern at face value.\n\nSTEP 3 - Mismatch burden (my custom probe). I built a pileup-based probe (custom_probe.py, mirroring the shared extractor) to compare NM of REF vs ALT reads at the same locus, and to capture per-alt-read context the extractor does not give. Result: among the 79 non-dup primary REF reads in tumor, 78 have NM=0 and 1 has NM=3 (median 0, mean 0.04). Every primary ALT read has NM 1-4 (median 3.5, mean 3.0). So the reads carrying T carry 1-4 additional mismatches elsewhere in the read - they are 'dirty' reads - while zero such reads are seen among REF. Under BWA this is the signature of misaligned reads or a paralogous repeat whose sequence diverges from the locus, exactly the context that fabricates a G>T at low VAF.\n\nSTEP 4 - Position within read. All 4 primary ALT reads sit within 30 bp of a read end (max distance 22 bp); one is 2 bp from the end, one 11 bp. REF reads show no such pattern. End-proximal alt calls are dominated by end-repair/trimming and misalignment error, and all 4 being end-proximal is not a sample of a real centered variant (a true 5% VAF alt should be uniformly distributed along the 100-150 bp reads).\n\nSTEP 5 - Base quality. ALT BQ median 34.5 but min 11, with 1 of 4 reads BQ<20 and one MAPQ-40 read; REF BQ median 42 (min 22). MAPQ of alt reads is acceptable (40-60, no MQ0), so this is not a plain mappability stack, but the per-read NM shows the reads still disagree broadly with the reference.\n\nSTEP 6 - Fragment support. 4 distinct fragment starts among 4 primary alt reads (not a single duplicate stack), but 1 of the 5 ALT-base reads is flagged duplicate; no secondary/supplementary contamination. Spread starts prevent the simplest PCR-duplicate explanation but do not offset the strand, NM and end-position signatures.\n\nSTEP 7 - Normal. Normal has 0 ALT reads in 95 (ref NM mostly 0). This favors somatic over germline, but at VAF 5% a truly 5% clone would give ~0.25x alt coverage in an unmatched-normal expectation of ~5 reads; P(0 alt) for a genuine 5% heterozygous-clone signal is non-trivial, and for a subclone the normal can genuinely miss it. So 'absent in normal' here is necessary-but-weak positive evidence, and per the task guidance it cannot rescue an alt with artifact signatures.\n\nSTEP 8 - Integration. The only reads supporting T are 4 forward-strand, end-proximal (all within 30 bp; one 2 bp), one-duplicate reads with NM 1-4 (vs NM 0 on 78/79 REF reads) and a minimum BQ of 11. Each signature is individually weak at n=4, but all five point the same direction and the NM contrast with REF reads is essentially dispositive evidence of a misalignment/paralog origin rather than an on-locus base error. The absence in the normal is the only feature favoring a real somatic variant, and it is weak at this VAF. Verdict: artifact (tech/misalignment), p_real 0.12, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0259",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads 4 fwd / 0 rev (VAF 5.2%, 4/77) vs ref 38/35",
+      "alt NM median 3.5 (1-4) vs locus ref reads NM median 0 (78/79 reads NM=0)",
+      "4/4 alt reads within 30bp of a read end (min 2bp, two reads <=11bp)",
+      "min alt BQ 11, 1 of 4 alt reads BQ<20 (ref median BQ 42)",
+      "1 of 5 alt-base reads is a duplicate; alt MAPQ 40-60 with no MQ0"
+    ],
+    "justification": "Tumor 77x, 4 alt reads (VAF 5.2%), normal 95x 0 alt. Every supporting read carries artifact signatures: complete strand bias (4 fwd / 0 rev while ref splits 38/35), elevated NM (median 3.5, all 1-4 extra mismatches) versus NM median 0 among the 79 co-located ref reads, all 4 alts within 30bp of a read end (one at 2bp), min alt BQ 11 with one read BQ<20, and one duplicate among the 5 alt-base reads. MAPQ is decent (40-60, no MQ0) and starts are spread (4/4 distinct), but the per-read mismatch contrast says these T calls come from misaligned/dirty reads, not an on-locus error. Normal absence (0/95) is weak positive evidence at 5% VAF. Net: technical artifact.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0519,
+      "tumor_normal_alt_depth": 95,
+      "normal_alt": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 38,
+      "ref_strand_rev": 35,
+      "strand_bias_fisher_p": 0.1214,
+      "alt_bq_median": 34.5,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20": 1,
+      "ref_bq_median": 42.0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 4.0,
+      "ref_nm_median_at_locus": 0.0,
+      "ref_reads_nm0_fraction_tumor": 0.988,
+      "alt_near_end_30bp": 4,
+      "alt_near_end_30bp_frac": 1.0,
+      "alt_near_end_5bp": 1,
+      "alt_end_dist_min_bp": 2.0,
+      "alt_mapq_median": 50.0,
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_dup_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclip_mean": 0.0
+    }
+  }
+}

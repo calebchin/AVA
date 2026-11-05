@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified on chr10:39329718 A>T; output saved as evidence.json (tumor profile + normal profile + somatic_check). STEP 2 -- Read the full per-read alt table. TUMOR: primary depth 108, ref 97 / alt (T) 11 / other 0, read-level VAF 0.1019. Every one of the 11 alt reads carries base T at the site with base quality 42 (min=max=42, none <20); ref reads median BQ 42 (min 22). Alt mapping quality median 60, min 50, zero MQ0 and zero MQ<20 -- indistinguishable from the ref reads (ref median 60, min 32). STEP 3 -- Strand behaviour: alt 7 forward / 4 reverse vs ref 49/48; Fisher strand-bias p = 0.53, i.e. no strand bias. The classic artifacts (C>T/G>A oxidation, FFPE, or read-end misalignment) almost always show extreme strand skew; this locus does not. STEP 4 -- Position within reads: alt end-distance values are [5,5,6,14,14,15,27,35,40,47,57] (mean 24, median 15). 2/11 within 5bp of a read end and 7/11 within 30bp, but the distribution is broad and matches what random placement gives at this read length/depth; there is no end-clustering spike (contrast: genuine end-error artifacts put most alt reads at distance 0-2). STEP 5 -- Alignment-quality burden: no soft-clipping on any alt read, no duplicates, no secondary/supplementary reads, all 11 proper pairs. STEP 6 -- Custom derived features (VAR0085_extra.py, my own copy of the approach; changes from the shared script noted on the evidence record): I recomputed per-read mismatch positions against a local ref-read consensus across +/-30bp and compared ref-vs-alt NM, plus fragment context. Ref-read NM consensus median 0 (hist 0:54, 1:22, 2:24, 3:2, 5:1); alt-read NM median 3 (hist 2:4, 3:6, 5:1). The extra NM on alt reads is almost entirely the candidate base itself (+0) plus one column at +3 (chr10:39329721) where 43/103 REF reads are also discordant -- i.e. a polymorphic nearby column shared across the pileup, not a single-family mismatch signature unique to the alt reads. Excluding that, alt reads show no clustered mismatch pattern in either mate direction. All 11 alt reads come from 11 distinct fragment start positions (frac 1.0) with mates spread over ~930bp and read lengths 66-150bp -- not a duplicate stack or a single-fragment PCR/bridge artifact; all from read group WGS_IL_T_1 as expected for a single-RG tumor BAM. Neighbor context: 11/11 alt reads read G-T-T at (-1,0); ref reads read G-A-T, so no ambiguous homopolymer or low-complexity context. STEP 7 -- Normal: depth 65, all 65 reads ref A, zero alt, zero other bases. A 10% germline allele would be expected to show ~3-6 T reads in the normal at this depth (binomial: P(0/65 | f=0.10) ~ 0.001); nothing is there, and with 65x the germline/signal-in-normal explanation is effectively excluded. STEP 8 -- Integration and honest caveats. Support is moderate in absolute count (11 reads, VAF ~10%, consistent with a subclonal somatic clone, e.g. clonal hematopoiesis or tumor subclone). Weak points: (a) 3/11 alt reads sit within 5-6bp of a read end and one of those reads has NM=5, so 1-2 of the 11 could individually be misalignment noise; even discarding them leaves 9-10 clean, high-quality, both-strand, distinct-fragment alt reads. (b) at 11 alt reads the absence of artifact signatures is weaker evidence than it would be at 50 reads, so I do not claim certainty. But there is no positive artifact signal anywhere: no strand bias (p=0.53), perfect BQ, MQ>=50, zero softclip/duplicate/MQ0, 11 distinct fragments, no alt-only mismatch family, and zero alt support in 65x normal. Every classic technical-artifact and germline path is individually contradicted by the numbers. VERDICT: real somatic SNV. p_real 0.92, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0085",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "alt supported on both strands 7F/4R with Fisher strand-bias p=0.53 (no strand bias)",
+      "alt base quality 42 on all 11 alt reads (min=max=42, 0 reads BQ<20)",
+      "alt mapping quality median 60, min 50, 0 reads MQ0/MQ<20",
+      "11/11 alt reads from 11 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 0 soft-clipped",
+      "alt allele 0/65 reads in matched normal (tumor VAF 0.1019, 11/108)"
+    ],
+    "justification": "Tumor chr10:39329718 A>T: 11 T-supporting reads at VAF 0.1019 (11/108) on both strands (7F/4R, strand-bias p=0.53), every alt base at BQ 42 and every alt read at MQ >=50 (median 60, no MQ0). End distances (5,5,6,14,14,15,27,35,40,47,57) are spread, not end-clustered; no soft-clipping, duplicates or secondary/supplementary reads; 11 distinct fragment starts and mates spread over ~930bp, so not a duplicate-stack artifact. Custom per-read check shows the alt reads' slight NM excess is the variant base itself plus a nearby polymorphic column (+3) shared by 43/103 ref reads, not a coherent mismatch family. Normal: 0/65 alt. All artifact and germline paths are contradicted; moderate alt count (11) keeps p_real at 0.92 rather than higher.",
+    "key_features": {
+      "tumor_depth": 108,
+      "tumor_alt_count": 11,
+      "tumor_ref_count": 97,
+      "tumor_vaf": 0.1019,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.52998,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 50.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 7,
+      "alt_readend_dist_median": 15.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "ref_nm_median_consensus_based": 0.0,
+      "alt_nm_median_consensus_based": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 11,
+      "alt_frag_len_range": "66-150",
+      "normal_depth": 65,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_read_group": "WGS_IL_T_1"
+    }
+  }
+}

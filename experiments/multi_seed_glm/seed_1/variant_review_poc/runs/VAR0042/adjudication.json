@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor (unmodified) for chr8:134551401 G>A. TUMOR: primary depth 161, ref 135 / alt 26 (VAF 0.1615), 0 other bases, 0 del/skip. NORMAL: depth 63, alt 0 (VAF 0.0). This alone argues against germline/shared signal at normal depth 63 (95% binomial upper bound on normal VAF ~ 5.7%, vs tumor 16%). Step 2 - classic artifact screens, all negative: alt stranded 14 F / 12 R, Fisher strand-bias p = 0.83 (no strand bias; ref reads likewise 67/68 balanced); alt base quality median 42, min 22, zero alt bases with BQ<20 (vs ref median 42); alt mapping quality 60 for all 26 reads, MQ0 = 0, no alt MAPQ<20; end-distances of the alt base median 22.5 bp (min 4, max 61), only 1/26 reads (3.8%) have the alt base within 5 bp of a read end, so no end-clustering (the 30 bp SOP figure 22/26 = 0.846 is just read-coverage geometry at this fixed position, since alt fragments start spread over 134551260-134551391); NM tag on alt reads is exactly 2.0 for every one of 26 reads with zero variance, soft-clipping 0 across all alt reads; 24/26 distinct fragment starts with only 1 duplicate and 0 secondary/supplementary, i.e. not a duplicate stack. Step 3 - because uniform NM=2 could have meant misalignment, I copied the extractor and wrote two derived-feature scripts (VAR0042_context_check.py, then VAR0042_offset2.py / VAR0042_join_reads.py) that pile up a window around the site and use MD tags. Finding: the tumor also carries A at chr8:134551400 (27 reads, all other positions in the window unanimous reference); per-read join shows every 26 reads that are A at the locus carry A at 134551400 on the same molecule (MD reference letter G at 400, base quality at 400 median 42, NM=2 accounted for entirely by these two mismatches; 14 F / 12 R), while 1 additional read is A at 400 G at 401. Reference reads are NM=0 in 128/135 cases (median NM 0) and normal reads NM=0 in 62/63, so NM=2 is not background in this region and is not scattered misalignment. There are no CIGAR indels within 15 bp of the locus in either sample. Step 4 - interpretation. Random sequencing/polymerase error cannot put the same specific extra base on the same reads across 24 independent fragment starts on both strands; misalignment artifacts would show low MAPQ, indels or scattered mismatch offsets, none seen (MAPQ uniformly 60, exactly 2 mismatch offsets, all at the same two coordinates). The pattern is a coherent haplotype: a somatic GG>AA dinucleotide substitution at chr8:134551400-134551401 at VAF ~16%, with a single A@400-only read suggesting the 400 A preceded the 401 A in subclone history (nested doubleton). The candidate G>A at 134551401 is the second base of that real event, perfectly co-segregating with its partner base, tumor-specific (0/63 normal), with no artifact signature on any dimension. Residual uncertainty: the unusual dinucleotide form - I considered and cannot fully exclude a systematically misaligned paralogous haplotype exactly 2 bp apart, but MAPQ 60 across 26 independently starting fragments makes that implausible; p_real slightly discounted from near-certainty for that reason.",
+  "verdict_object": {
+    "variant_id": "VAR0042",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 26/161 alt (VAF 0.1615) vs normal 0/63 alt (VAF 0.0)",
+      "alt strands 14F/12R, Fisher strand-bias p=0.83 (no bias)",
+      "alt BQ median 42 min 22 (0 with BQ<20); alt MAPQ 60 for all 26 (MQ0=0)",
+      "only 1/26 alt reads near read end (3.8%); 24/26 distinct fragment starts, 1 duplicate, 0 softclipped",
+      "alt reads uniformly NM=2 = exactly two mismatches: locus A + co-A at chr8:134551400 (MD ref G) with BQ 42 on 14F/12R reads; ref reads median NM 0, normal NM 0 in 62/63 - coherent GG>AA haplotype, no indels within 15bp"
+    ],
+    "justification": "IGV picture is clean: 26/161 tumor alt reads (VAF 16.2%) vs 0/63 normal; balanced strands 14/12 (p=0.83); alt base Q42 (min 22), all MAPQ 60; alt base sits mid-read (median 22.5bp from end, 1/26 within 5bp); 24/26 distinct fragments, no soft-clip, no indels nearby. The uniform NM=2 was the one flag: MD-tagging shows it is exactly two mismatches per read - the locus A plus a co-segregating A at 134551400 (MD ref G, Q42) on the same molecules, 14F/12R, absent from normal. That is a coherent somatic GG>AA dinucleotide haplotype with nested structure (1 read A@400 only), not scattered misalignment or random error. Verdict: real, tumor-specific.",
+    "key_features": {
+      "tumor_primary_depth": 161,
+      "tumor_alt_count": 26,
+      "tumor_vaf_from_reads": 0.1615,
+      "tumor_other_base_count": 0,
+      "normal_primary_depth": 63,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd_rev": [14, 12],
+      "strand_bias_fisher_p": 0.8309,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 22.5,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_5bp": 0.038,
+      "alt_nm_median": 2.0,
+      "alt_nm_min": 2.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 24,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_tumor_reads_with_nm0": 128,
+      "ref_tumor_nm_median": 0.0,
+      "co_allele_pos_134551400_tumor_A_count": 27,
+      "co_allele_pos_134551400_normal_A_count": 0,
+      "alt_reads_401_also_A_at_400": 26,
+      "reads_A400_G401": 1,
+      "md_ref_letter_at_134551400": "G",
+      "co_allele_bq_median_at_134551400": 42,
+      "cigar_indels_within_15bp": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor for chr5:158420232 A>C. TUMOR: depth 90, ref 73, alt 17 (VAF 0.1889), other bases 0. NORMAL: depth 60, ref 60, alt 0 (VAF 0.0). STEP 2 - Wrote a modified copy (VAR0156_extractor.py) that fixes the aligned-pairs (query,ref) tuple orientation the shared script's helper functions use, and adds: 11bp sequence context, alt-base cycle position, distinct-fragment counts with ref/alt start overlap, and a ref-read end-distance control distribution. (Remote BAM fetches intermittently failed with truncated/illegalseek errors; I re-opened fresh handles and retried until reads covered the site.) STEP 3 - Context check: flanking sequence GGCGGCA CCTTT is not a homopolymer or low-complexity run; the alt base is a single clean A>C with zero other-base pileup noise within +/-5bp in both samples - no evidence of an ambiguous-repeat or multi-allelic artifact. STEP 4 - Strand check: alt 11 forward / 6 reverse (Fisher p=0.113, not significant); ref 31/42. No strand bias sufficient to call an artifact. STEP 5 - Base/mapping quality: alt BQ median 42, min 22, zero alt reads below BQ 20 (ref min is 11 - alt BQs are at least as strong as the reference base); all 17 alt reads MAPQ 60, zero MQ0, zero below 20. STEP 6 - Read geometry: alt base mean distance to nearest read end 24.2bp / median 23; 1/17 within 5bp of an end. I ran a control using the 73 ref reads at the same site: mean 28.1, frac<5 = 13.7%, frac<30 = 54.8% (normal ref reads: 29.3, 10%, 55%). So the alt bases sit at read positions statistically indistinguishable from the local baseline - the 12/17 'within 30bp' figure is the base rate for these ~150bp reads, not end-clustering. STEP 7 - Misalignment: zero soft-clipped alt reads; per-read NM is 1 (=the variant itself) for 12/17 and only 2 for 5/17 - alt reads carry no extra mismatches beyond the variant. STEP 8 - Fragment support: 16 distinct fragment starts among 17 alt reads, 1 duplicate, 0 secondary/supplementary, all proper pairs - support is independent, not a duplicate stack. 7 of 16 alt starts are shared with the ref-read pool; with 16 alt starts and 57 ref starts over the span this matches chance (~10 expected), so it is not the same-fragment flip-flop seen in collapsed family artifacts. STEP 9 - Normal: 0 alt reads in 60 at depth 60 (normal ref BQ median 42, MAPQ 60), i.e. the allele is absent from germline -> somatic. INTEGRATION: every artifact channel - strand bias, base quality, mapping quality, end clustering, soft-clip/mismatch burden, duplicate stacking, germline signal - is clean relative to an appropriate local control, and the tumor-only 18.9% VAF with two-strand, 16-fragment support is classic somatic. Residual doubt is only the modest 17-read count and mild (non-significant) alt skew toward shorter end-distances; not enough, against this control, to move doubt past ~7%.",
+  "verdict_object": {
+    "variant_id": "VAR0156",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0 of 60 reads (VAF 0.0) vs tumor 17/90 (VAF 0.1889)",
+      "alt supported on both strands: 11 forward / 6 reverse, strand-bias Fisher p=0.113",
+      "alt base quality median 42, min 22, 0 of 17 alt reads below BQ20",
+      "16 distinct fragment starts among 17 alt reads; 1 duplicate, 0 secondary/supplementary",
+      "zero soft-clip; alt NM median 1 (= the variant itself), max only 2"
+    ],
+    "justification": "Tumor: 17/90 reads call C here (VAF 0.189); matched normal: 0/60 at the same depth - no germline signal. Alt support is on both strands (11/6, Fisher p=0.113), all 17 alt reads MAPQ 60 with base quality median 42 (min 22; ref base min 11), none soft-clipped. Alt base read positions match the ref-read baseline (mean nearest-end distance 24.2 vs 28.1; frac<5bp 0.059 vs 0.137), so 12/17 within 30bp is the local base rate, not end-clustering. NM is 1 for 12/17 alt reads - the variant alone; support comes from 16 distinct fragment starts (1 duplicate), and 7 shared ref starts is chance level, not a stack. All artifact channels are clean - a real somatic A>C SNV.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt_reads": 17,
+      "tumor_vaf_from_reads": 0.1889,
+      "normal_depth": 60,
+      "normal_alt_reads": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd": 11,
+      "alt_strand_rev": 6,
+      "alt_strand_bias_fisher_p": 0.11305,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20_count": 0,
+      "ref_baseq_min": 11.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 16,
+      "alt_frac_distinct_starts": 0.941,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_frac_within_5bp_of_end": 0.118,
+      "alt_frac_within_30bp_of_end": 0.706,
+      "ref_frac_within_30bp_of_end_control": 0.548,
+      "ref_mean_nearest_end_dist_control": 28.1,
+      "alt_mean_nearest_end_dist": 24.2,
+      "alt_cycle_from_5prime_median": 32,
+      "other_base_count_tumor": 0,
+      "del_or_skip_count": 0
+    }
+  }
+}

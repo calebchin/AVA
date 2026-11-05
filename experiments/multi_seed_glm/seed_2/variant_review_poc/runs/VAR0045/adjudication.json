@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Blind read-level review of chr7:95038129 T>A in tumor/normal WGS. I ran the shared extractor, then ran my own modified copy (plus two focused scripts) for extra views: per-read QNAME/molecule structure, ref-read NM baseline over a +/-10bp window, alt-read mismatch geometry, read-length and strand structure, normal low-BQ reads.\n\n1. TUMOR SUPPORT: depth 95 primary reads; 90 ref T, 5 alt A, VAF 5.3%. Only 5 alt reads total, so any feature has wide uncertainty. 4 distinct fragment starts, but per-QNAME collapse shows the 5 alt reads are 5 DISTINCT molecules (the two reads sharing start 95038085 have different QNAMEs and different mate starts), so this is not a duplicate stack.\n\n2. STRAND: ref reads are 32 fwd / 58 rev (~39% forward). All 5 alt reads are FORWARD strand; Fisher p = 0.0075, i.e. P(5/5 forward under the ref read's strand mix) ~ 0.006. A real 5% variant would inherit the ~39% forward background; seeing zero reverse-strand alt reads is a classic artifact marker.\n\n3. CORRELATED SECONDARY MISMATCHES: my +/-10bp window comparison shows alt reads carry a mean of 2.2 additional mismatches vs 0.067 for the 90 ref reads (median 2 vs 0). Even shorter-than-average ref reads (<=63bp, n=30) average only 0.2, so a 'short reads are noisier' confound does not explain it. Concretely, 4 of 5 alt reads carry an extra non-variant mismatch beside the site: reads at starts 95038085/95038086/95038093 each also show T>A at 95038128 (adjacent, BQ 11-22), one read shows A-vs-C at +9, and the 95038098 read carries three more T>A plus a C>A (all at BQ 11, NM=5). The ref context there is T-rich (GACGTTATTATTCACATC), so the alt-read population looks like a set of reads with scattered T>A conversions, not a clean single-allele haplotype. Only one of the five alt reads has 0 extra mismatches, and it calls the variant at BQ 11.\n\n4. BASE QUALITY: alt BQ median 22, min 11 (2 of 5 reads below Q20, mean 17.6) vs ref BQ median 42 (only 3% of ref reads <Q20). The variant-bearing base is consistently low-quality relative to local background.\n\n5. READ-END CLUSTERING: alt reads are all short fragments (54-59bp; ref distribution median 79, range 53-146) and the variant base sits 11-28bp from the 3' end in every alt read (5/5 within 30bp; none within 5bp). Not at the extreme tail, but all in the final third of reads.\n\n6. OTHER QUALITY AXES: alt MAPQ is fine (median 60, min 49, no MQ0), no soft-clipping, no duplicates, no secondary/supplementary reads, all proper pairs -- so this is not a canonical mappability or PCR-duplicate artifact.\n\n7. NORMAL: 35 reads, 0 alt, 1 low-quality non-ref read (G at BQ 22, MAPQ 49). A 50% germline allele would show ~17/35 reads, so germline shared signal is excluded; 0/35 is also compatible with a real low-VAF somatic variant, so this alone does not flag artifact, but it also means the normal contributes no confirming signal (and at 35x would be underpowered for a 5% VAF anyway).\n\n8. WEIGHTING: with only 5 alt reads, absence of artifact signatures would not be proof of a real variant. Here the opposite holds: three independent artifact signatures CO-OCCUR on the same 5 reads -- one-strand-only support (p=0.0075), correlated extra mismatches on 4/5 alt reads versus a near-zero ref baseline, and consistently low alt BQ with the site 11-28bp from read ends. The low MAPQ/soft-clip/duplicate axes are clean, but those axes are precisely the ones NOT implicated. I judged the co-occurrence overwhelming: p_real = 0.15, confidence medium (medium only because of the small alt count and the clean normal, which leave residual chance of a true low-VAF subclonal SNV).",
+  "verdict_object": {
+    "variant_id": "VAR0045",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: 5/5 alt reads forward strand vs 32/58 (39% fwd) ref reads, Fisher p=0.0075",
+      "4/5 alt reads carry extra non-variant mismatches within +/-10bp; alt mean 2.2 vs ref mean 0.067",
+      "correlated T>A errors: 3 reads show an extra T>A at adjacent 95038128, one read has 3 more T>A + 1 C>A (all BQ 11)",
+      "alt BQ median 22 / min 11 (2/5 reads <Q20) vs ref BQ median 42",
+      "all 5 alt reads are 54-59bp fragments with the variant 11-28bp from the 3' read end (5/5 within 30bp)"
+    ],
+    "justification": "Tumor: 5 alt reads at 5.3% VAF over 95x, 5 distinct molecules (not a duplicate stack); normal 0/35 alt, so not germline. But all 5 alt reads are forward-strand (ref only 39% fwd; Fisher p=0.0075) and sit 11-28bp from the 3' end of 54-59bp fragments. Crucially 4/5 alt reads carry extra non-variant mismatches within +/-10bp (mean 2.2 vs 0.067 in ref; short 53-63bp ref reads still 0.2): three reads add T>A at adjacent 95038128; the worst read has three more T>A plus C>A, all BQ 11. Alt BQ median 22 (min 11) vs ref 42. MAPQ, duplicates, soft-clips clean, but one-strand support plus correlated T>A errors and low BQ near ends mark a damage/misalignment artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 95,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0526,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 32,
+      "ref_strand_rev": 58,
+      "strand_bias_fisher_p": 0.00752,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_reads": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "ref_nm_median": 0.0,
+      "alt_nm_within10bp_mean": 2.2,
+      "ref_nm_within10bp_mean": 0.067,
+      "ref_short_le63bp_nm_within10bp_mean": 0.2,
+      "alt_reads_with_extra_nonvariant_mismatch": 4,
+      "alt_distinct_qname_molecules": 5,
+      "alt_distinct_fragment_starts": 4,
+      "alt_read_length_min_max": "54-59",
+      "alt_end_dist_min_median_max": "11/12/28",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 35,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "normal_nonref_reads": 1
+    }
+  }
+}

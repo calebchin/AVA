@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor on chr4:8147215 A>C. TUMOR depth 52 with 6 ALT reads (VAF 0.115); NORMAL depth 49 with 0 ALT reads. The strongest artifact class for a 6-read pileup would be a duplicate stack or a shared germline/miscall; neither is present: all 6 tumor ALT reads are distinct fragments (6 distinct ref_start values 8147111-8147195, distinct read names and QNAME prefixes from different tiles/lanes of the same flowcell), 0 duplicates, 0 secondary/supplementary, and the matched normal has zero C-supporting reads out of 49.\n2. Strand balance: ALT reads 3 forward / 3 reverse; Fisher P for strand bias 0.689 (no bias). ALT base quality is uniformly 42 (all 6, min 42), ALT mapping quality uniformly 60 (MQ0=0, none below 20) -- identical to the REF read background (median BQ 42, median MQ 60).\n3. Read position: ALT base sits 19-56 bp from read ends (mean 35, median 33.5); 0/6 within 5 bp of an end. Soft-clip burden is 0 on all ALT reads.\n4. Misalignment check (custom feature added): I copied the extractor into my working directory and added a per-read NM and fragment-identity view using the shared bam_access helper. My changes: (a) I read the query base directly via get_aligned_pairs(matches_only=True) to tag which reads carry REF vs ALT and record each ALT read's (QNAME, ref_start, mate_start, strand); (b) I computed the NM-tag distribution separately for REF reads, ALT reads, and all reads, in both samples. Result: REF reads are NM=0 in 43/46 cases (median 0), i.e. the locus and its read-through are clean. Every one of the 6 ALT reads has exactly NM=1 -- the ALT base is the only mismatch in the whole read, exactly the signature of a true point mismatch rather than a misaligned or degraded read (a mapping error would typically drag other mismatches or gaps/soft-clips along).\n5. In the normal, NM distribution (50 x NM=0) shows the same clean background; no ALT reads at all.\n6. Caveat: 6 ALT reads total, so absence of artifact signatures is weak positive evidence at best (prompt warns about this). What carries the verdict is the totality: six independent fragments from different tiles, both strands, BQ 42 / MQ 60 across the board, NM=1-only misalignment profile, no end clustering, no soft-clips, no strand bias, and complete absence in the matched normal. A sequencing error landing on 6 independent high-quality fragments on both strands with a clean background is very implausible (typical per-base error rates at BQ42 are <1e-2 aggregate, far below the observed 0.115 VAF which is instead the signature of a subclonal/clonal-with-normal-admixture somatic event, ~11.5% VAF consistent with modest tumor purity).\n7. Verdict: real somatic SNV. p_real 0.9 -- not 0.99 because n=6 and no orthogonal (e.g. mate-pair overlap or haplotype) evidence was examined, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0012",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt 0/49 reads in matched normal (normal_vaf 0.0)",
+      "6/6 alt reads distinct fragment starts, 0 duplicates, 0 secondary/supp",
+      "strand break 3 fwd / 3 rev, strand-bias Fisher P=0.689",
+      "all 6 alt reads BQ=42 and MAPQ=60, no MQ0",
+      "custom: all 6 alt reads have NM=1 (variant only) vs REF-read median NM=0; 0 soft-clips; 0/6 within 5bp of read end"
+    ],
+    "justification": "Tumor: 6/52 C-supporting reads (VAF 0.115), all high quality (BQ 42, MAPQ 60, no MQ0), split 3/3 across strands (Fisher P=0.689), each from a distinct fragment start (6/6), no duplicates, secondary or supplementary reads, 0 soft-clipped, and 0/6 within 5bp of a read end. I added a custom NM check: every ALT read carries exactly one mismatch (NM=1), which is the variant itself, while REF reads are clean (43/46 NM=0) -- the misalignment signature a mapping artifact would show is absent. Matched normal has 0/49 reads with the ALT. Six independent high-quality fragments on both strands with a clean background cannot be a random sequencing error, and zero normal support excludes germline. Verdict: real somatic; p_real 0.9, medium confidence given n=6.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1154,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.68905,
+      "tumor_alt_baseq_min": 42,
+      "tumor_alt_mapq_min": 60,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.0,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_starts": 6,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "custom_nm_alt_reads_all_1": 6,
+      "custom_nm_ref_reads_median": 0,
+      "normal_depth": 49,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

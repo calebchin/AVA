@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 0 - Setup. Worked only inside runs/VAR0253. Ran the shared extractor unchanged to produce evidence.json (extractor output). STEP 1 - Base evidence (shared extractor): TUMOR depth 52, ref 47, alt 5, other 0, VAF 0.0962. NORMAL depth 57, ref 56, alt 1, VAF 0.0175 (that single alt read is MAPQ 0). No other bases, no dels/skips at the locus in either sample. STEP 2 - Artifact-signature screen per the brief. Alt base quality: tumor median 42, min 37, BQ<20 = 0 -- solid, not a low-Q misread. Mapping quality: tumor alt reads MAPQ 23/24/25/25/25 (median 25), MAPQ0 = 0. Alt MAPQ is lower than the site median (44) but the site-wide MQ distribution shows this locus has a broad mappability gradient: among the 47 tumor REF reads, 16 are themselves in MQ 20-29 and 5 are MQ<20; so alt-read MQ 23-25 matches the local landscape and is not variant-specific misalignment. End clustering: 0/5 alt bases within 5 bp of a read end; end_dist min 13, median 32, 2/5 within the 30 bp SOP threshold -- mildly end-tilted but not clustered. Mismatch burden: custom analysis shows every one of the 5 tumor alt reads has NM=1 exactly (the candidate base is the ONLY mismatch on each read), 0 soft-clipped reads, 0 indels/skips at the site; ref reads have NM=0. This rules out a misalignment/mapping island: a mismapped read from a paralog or repeat would carry extra collateral mismatches or clips, and none exist. STEP 3 - Fragment structure. All 5 tumor alt reads come from 5 distinct reference starts = 5 distinct fragments; 0 duplicate, 0 secondary/supplementary reads; read names come from different lanes/tiles and include both read1 (3) and read2 (2). So the alt evidence is 5 independent observations, not a duplicate/optical stack of one error. STEP 4 - Independent-error vs systematic-error test. If these were independent base-calling errors, 5 unrelated fragments would each need to miscall T as G at BQ 37-42, an implausibly systematic error rate at these qualities; the fragment structure and NM=1 argue against stochastic error. STEP 5 - Strand analysis and library structure (custom features). All 5 tumor alt reads are FORWARD strand (5/0), Fisher strand-bias p=0.065 (uninformative at n=5); REF reads are 25 fwd/22 rev, so the locus itself has no strong strand polarity. Using BAM mates I confirmed the library is FR with ~340-500 bp inserts, so the mate of a forward read maps ~340 bp downstream and never overlaps the locus -- single-end support at this locus is a structural property of the library, not evidence of an artifact, and fragment-level ref/alt concordance is unobservable here. Still, a real heterozygous-like variant would be expected to show occasional reverse-strand alt reads; 5/5 forward is a genuine (if weakly powered, ~4% unconditional probability under the site's strand ratio) concern and caps confidence. STEP 6 - Normal comparison. The normal has 1 alt read out of 57 (1.75%) and that read is MAPQ 0, forward-strand -- a mapping-ambiguity read that pipelines typically discard; it is not credible germline evidence. Tumor alt 5/52 vs normal 1/57 (MQ0) is consistent with somatic low-VAF, not germline (a germline het would give ~28 alt reads in 57x normal). STEP 7 - Context. Local consensus from high-MQ reads is identical in tumor and normal (...cacctgcatctt T ggaatatg...); no homopolymer slippage context at the base (flanked by ttTg), low-complexity not indicated. STEP 8 - Integration. Positive: clean per-read alignment (NM=1x5, no clips/indels), high BQ (42/37), 5 distinct fragments with mixed read1/read2, no end clustering, no MQ0 alt reads in tumor, alt essentially absent in normal (the 1 normal alt read is MQ0), plausible low somatic VAF 9.6%. Negative/capping: perfect forward-strand restriction (5/0) with no mate-overlap corroboration possible, and only 5 alt reads -- per the brief, absence of artifact signatures at this count is not strongly positive on its own. The only live artifact hypothesis (systematic mappability/confusion) is contradicted by the MQ distribution of ref reads (16/47 also MQ 20-29, all still showing T) and by NM=1. Verdict: real somatic SNV, low-alt-count caveat expressed via p_real and confidence. Custom extractor additions (documented): mate-overlap check via bam.mate() excluding self, read1/read2 breakdown, +/-40 bp window mismatch counts vs a consensus built from MQ>=50 reads with uncovered positions excluded (initial run's inflated counts were a consensus-coverage artifact, fixed), per-read CIGAR/query-position and fragment qnames.",
+  "verdict_object": {
+    "variant_id": "VAR0253",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 5/52 (VAF 0.096) with NM=1 on all 5 alt reads and 0 soft-clipped reads",
+      "5/5 tumor alt reads on forward strand vs ref 25f/22r; strand-bias Fisher p=0.065",
+      "alt BQ median 42 (min 37), BQ<20 = 0; alt MAPQ 23-25 while 16/47 ref reads also sit in MQ 20-29",
+      "5 distinct fragment starts among 5 alt reads, 0 duplicates, read1/read2 mix 3/2",
+      "normal alt = 1/57 and that read is MAPQ 0"
+    ],
+    "justification": "Tumor: 5/52 alt reads (VAF 0.096) on 5 distinct fragments (read1/read2 mix 3/2, 0 duplicates) - 5 independent observations, not a duplicate stack. Each alt read is cleanly aligned: NM=1 (the candidate is each read's only mismatch), 0 soft clips; alt BQ median 42 (min 37), no BQ<20; no alt base within 5 bp of a read end. Alt MAPQ 23-25 is not variant-specific: 16/47 ref reads share the MQ 20-29 band yet all show T, so a mismapped-paralog artifact is unsupported. Normal's lone alt read (1/57) is MAPQ 0 - mapping noise, not germline. Concern: 5/5 forward-strand support (ref 25f/22r; mates map ~340 bp away, overlap corroboration impossible) is weak at n=5 (p=0.065) but caps confidence: real, low certainty.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 47,
+      "tumor_vaf": 0.0962,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_ref_strand_fwd_rev": "25/22",
+      "tumor_strand_bias_fisher_p": 0.06496,
+      "tumor_alt_baseq_median_min": "42/37",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 25,
+      "tumor_alt_mapq_min_max": "23/25",
+      "tumor_alt_mapq0": 0,
+      "tumor_ref_reads_in_mq20_29_band": 16,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_nm_all_reads": "5 reads all NM=1",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_read1_read2": "3/2",
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supplementary": 0,
+      "tumor_alt_mates_overlapping_locus": 0,
+      "tumor_alt_mate_insert_start_offset_bp": "241-389 downstream (FR library)",
+      "normal_depth": 57,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0175,
+      "normal_alt_mapq": 0,
+      "normal_alt_strand": "fwd/0 rev",
+      "normal_alt_baseq": 42
+    }
+  }
+}

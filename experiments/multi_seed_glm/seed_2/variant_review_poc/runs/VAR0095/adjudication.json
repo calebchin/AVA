@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr14:28467333 A>G; results: TUMOR depth=61 ref=60 alt=1 VAF=0.0164, strand 1 fwd / 0 rev, alt BQ median/min=11/11 (1 read BQ<20), alt MAPQ=41, MQ0=0, alt base 20bp from read start (0 within 5bp, but 1/1 within the 30bp SOP end-zone), NM median/max=8/8, softclip=0, distinct fragment starts=1/1, dup=0, sec/supp=0. NORMAL depth=46, alt=0 (VAF=0).\nStep 2 - Because alt count is only 1, I built a custom context view (context_view.py; modified copy of the shared extractor logic): per-read CIGAR-walk mismatch maps of all 61 tumor and 46 normal primary reads against the local pileup consensus (+/-150bp), plus base counts and read-length detail. Changes vs the shared script: consensus-based reference (no external fasta), full per-read mismatch lists, per-read NM/length/strand, and base count at the locus.\nStep 3 - The single tumor G read: start 28467312, length 65bp, alt base at query position 20 (20bp from the left end), base quality 11 (Q11 = ~7.9% error probability vs Q42 median of the 60 ref reads), MAPQ 41 vs 60 for every other read at the locus, and NM=8 with 8 mismatches visible vs the +/-150bp consensus at positions 28467332, 28467333, 28467335, 28467341, 28467349, 28467351, 28467352, 28467354 - i.e., two adjacent-mismatch pairs (19/20 and nearby 22) plus scattered errors. Every one of its 8 mismatches is at BQ 11; expected error count for a 65bp all-Q11 read is ~5, so 8 mismatches is entirely consistent with a globally bad read (12 mismatches/kb vs locus mean NM 0.2, max 8 only in this read; normal max NM 4).\nStep 4 - Interpretation: the 'G' is one low-confidence base inside an already error-laden read, not a coherent variant signal. There is no reverse-strand support (1/0), only one distinct fragment start, and the read sits at MAPQ 41 while the 60 supporting-'A' reads are all MAPQ 60. The normal has 46/46 ref at solid qualities. Points for real (both-strand support, many fragments, absent from normal) are all unmet: a single Q11 base on one fragment cannot establish them.\nStep 5 - Per the task's caveat, absence of artifact signatures would not be positive evidence at this count - but here artifact signatures are actively present: BQ=11, NM=8 (outlier, only read >=8 in 61), MAPQ 41, single fragment, single strand, within 30bp of read end, ~1.6% VAF at 61x depth. Verdict: technical artifact (random sequencing error on one low-quality read), p_real=0.05, confidence medium (single-read evidence limits power, but the read itself is demonstrably unreliable).",
+  "verdict_object": {
+    "variant_id": "VAR0095",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=1/61 reads (VAF=0.0164), normal alt=0/46",
+      "alt base BQ=11 (Q11 ~7.9% error prob) vs ref median BQ=42",
+      "alt read NM=8 mismatches in 65bp (only read >=8 of 61; locus mean NM 0.2), 8 scattered mismatch bases all BQ=11",
+      "1 distinct fragment start, strand 1 fwd/0 rev",
+      "alt read MAPQ=41 vs ref MAPQ 60 (all); base 20bp from read start"
+    ],
+    "justification": "IGV-style review: one tumor read supports G (1/61, VAF 1.6%), zero of 46 normal reads. That single read is demonstrably poor: base quality 11 (~8% error probability vs Q42 median ref bases), NM=8 across a 65bp read (the only read of 61 with NM>=8; 8 mismatches all at BQ11, scattered 19,20,22,28,36,38,39,41 from qpos 20 - a noisy read, not a clean one), MAPQ 41 against 60 for all other reads, forward strand only, one discrete fragment start, and the base sits 20bp from the read start. A 1/61, single-strand, single-fragment read with an error-prone base is a random sequencing error, not a somatic event. p_real=0.05; confidence medium.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0164,
+      "normal_depth": 46,
+      "normal_alt_reads": 0,
+      "alt_baseq_median": 11,
+      "ref_baseq_median": 42.0,
+      "alt_mapq": 41,
+      "ref_mapq_median": 60.0,
+      "alt_strand_fwd_rev": "1/0",
+      "alt_distinct_fragment_starts": 1,
+      "alt_nm_median_max": "8/8",
+      "tumor_locus_reads_nm_mean": 0.2,
+      "tumor_locus_reads_nm_ge8_frac": 0.016,
+      "normal_locus_reads_nm_max": 4,
+      "alt_read_length": 65,
+      "alt_base_dist_from_read_start": 20,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_base_error_prob_at_q11": 0.0794
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr5:77993444 C>G. TUMOR: depth 44, ref 0, alt 44, read-VAF 1.0; NORMAL: depth 66, ref 66, alt 0. The 100/0 split is not a typical heterozygous somatic pattern and could be germline (but normal says no), a haplotype-shift artifact, or a clonal/LOH somatic call, so I dug further.\n\nStep 2: artifact-style checks in the extractor output are all clean: alt MQ exactly 60 on 44/44 reads, MQ0=0, MQ<20=0; alt BQ median 42 (min 32), BQ<20=0; no strand bias (alt 19 fwd / 25 rev); end-distance mean 25.4 (only 2/44 within 5 bp of an end); softclip 0 on all reads; duplicates 0; secondary/supplementary 0; 37 distinct fragment starts out of 44 reads; all proper pairs. Nothing here suggests misalignment, end-effects, or a duplicate stack. Germline is excluded: the matched normal has 66/66 C at 66x, zero G reads.\n\nStep 3: one apparent red flag remained — every one of the 44 tumor reads has NM=2, exactly, while normal reads at the same spot have NM mostly 0 ({0:64, 1:2}). A uniform per-read NM could indicate a region-wide realignment problem. So I copied the extractor and opened the alignments directly with bam_access to find where the extra mismatch sits.\n\nStep 4: I built the local consensus (primary, non-dup reads) over +-120 bp in each sample and compared tumor vs normal. The two consensuses are identical at 506/508 window positions; the ONLY differences are 77993444 (tumor G vs normal C) and 77993445 (tumor G vs normal C). Neighboring queries match: 77993446 is already reference G in BOTH samples (tumor 46/46, normal 65/65 G), and neither sample shows any other position with >5% non-dominant bases or any indel in the window. Tumor CIGARs are all pure M (no I/D/S).\n\nStep 5: per-read recheck — excluding +-3 bp of the cluster, 0 of 44 tumor reads carry ANY other mismatch. Each tumor read's NM=2 is precisely the two adjacent C>G changes and nothing else. This is a coherent CC>GG double substitution: a two-base haplotype on 100% of tumor reads, on both strands, at MQ 60 / BQ 42, from 37 distinct fragments, fully absent from the 66x matched normal. A sequencing or mapping artifact cannot plausibly fabricate two coordinated adjacent, non-reference substitutions with zero other errors per read and perfect strand/fragment dispersion.\n\nStep 6: interpretation. The reads show a clonal (44/44) CC>GG event in the tumor only, i.e. a real somatic double SNV whose 100% VAF implies either an LOH/copy-state event or an extremely clonal mutation (CC>GG clusters are a recognized mutational pattern). Residual uncertainty: I cannot rule out a pathological reference/haplotype issue with read-level evidence alone, and 100% VAF is an atypical VAF by itself — but every measurable artifact signature is clean, and the internal consistency of NM=2 across all reads exactly matching the two-substitution haplotype is strong positive evidence. Verdict: REAL somatic SNV (part of a clonal CC>GG cluster), p_real ~0.9, high confidence, with the VAF=1.0 oddity noted.",
+  "verdict_object": {
+    "variant_id": "VAR0327",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 44/44 G vs normal 0/66 G at 66x (alt absent in matched normal)",
+      "coherent CC>GG: 44/44 tumor reads also G at adjacent 77993445 where normal is 66/66 C",
+      "NM exactly 2.0 on all 44 tumor reads = only the two adjacent mismatches; 0 reads with any other mismatch",
+      "alt MQ 60 on 44/44 (MQ0=0), BQ median 42 min 32, 0 softclipped, 0 duplicates",
+      "no strand bias (19 fwd / 25 rev), 37/44 distinct fragment starts, 2/44 within 5bp of read end"
+    ],
+    "justification": "Tumor shows 44/44 G (VAF 1.0) while the matched normal shows 0/66 G at 66x, excluding germline. All classic artifact signatures are clean: MQ 60 and BQ median 42 (min 32) on every alt read, alt on both strands (19/25), 37 distinct fragment starts, no duplicates, soft clips, or end clustering (2/44 within 5bp of an end). The uniform NM=2 initially looked like a realignment flag, but is explained by a second adjacent C>G at 77993445 present on the same 44/44 reads (normal 66/66 C) — a coherent clonal CC>GG haplotype with zero scattered extra mismatches and no other deviant base in a +-120bp window. A coordinated adjacent double substitution with exactly matching NM on all reads cannot be a sequencing/mapping artifact; this is a real, highly clonal somatic event. Verdict: real.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 44,
+      "tumor_vaf_from_reads": 1.0,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd": 19,
+      "alt_strand_rev": 25,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 0.045,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 2.0,
+      "normal_nm_median": 0.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 37,
+      "alt_frac_distinct_starts": 0.841,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "adjacent_77993445_tumor_G_reads": 44,
+      "adjacent_77993445_normal_C_reads": 66,
+      "adjacent_77993445_tumor_bq_median": 42.0,
+      "tumor_reads_with_scattered_extra_mismatch": 0,
+      "consensus_diffs_tumor_vs_normal_in_240bp_window": 2,
+      "verdict": "real"
+    }
+  }
+}

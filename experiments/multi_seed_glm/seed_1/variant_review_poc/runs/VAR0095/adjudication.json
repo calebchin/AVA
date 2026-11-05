@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr14:28467333 A>G. TUMOR: depth 61 (primary), ref 60, alt 1, VAF 1.64%; NORMAL: depth 46, ref 46, alt 0. So the entire somatic claim rests on ONE tumor read.\n\nStep 2: Scrutinized that single alt read via the shared per-read table: strand '+' only (1/0), base quality 11 (vs ref median 42, min 11), MAPQ 41 (vs ref MAPQ uniformly 60 for all 60 ref reads - the alt read is the only read at the site below max MAPQ), end distance 20bp (not within 5bp, but within the 30bp SOP end zone: alt_frac_near_end_30 = 1.0), one distinct fragment start, no duplicates/secondary/supplementary.\n\nStep 3: Ran a modified local copy of the extractor (VAR0095_extractor.py; unchanged base features, added: NM/MAPQ distribution of the primary REF reads as context; full record of the alt read including its mismatch map vs a per-column consensus from high-BQ reads; low-BQ mismatch burden across a +/-50bp window). Findings on the alt read (K00139:315:HKKFGBBXX:7:2120:12530:37409, 65M, mean BQ 29.1, 18 of 65 bases < Q20): NM=8 and 8 mismatches vs the local consensus, with 7 of those mismatches falling within +/-20bp of the variant base, ALL 7 low-BQ (<Q20). Reference context: the 60 ref reads at this site have NM median 0.0, max 2, and MAPQ 60 for every read (normal sample likewise: NM median 0, max 4, MAPQ 60). Window context: the tumor locus shows a low-BQ error background (16 low-BQ mismatches across 101 columns, median BQ 11; normal 4/101), i.e. BQ-11 errors occur here as ordinary sequencing noise.\n\nStep 4: Integration. A true A>G variant with VAF 1.6% would be subclonal-suspicious but the quality profile decides it: the sole supporting read is a low-MAPQ (41 vs 60), low-BQ (11 vs 42) read carrying a dense cluster of 7 additional low-BQ mismatches inside a 41bp window centered on the site - the alt base sits inside a block of sequencer errors, the classic single-read misread pattern (and plausibly a Q11 low-quality tail error). Its NM=8 is a 4x outlier versus every other read at this site (max 2). Single strand, single distinct fragment start adds no corroboration. Per the stated guidance, at n_alt=1 the absence of positive multi-read evidence is decisive against a real call; an alt-absent normal (0/46) cannot rescue a single bad read.\n\nStep 5: Verdict: ARTIFACT (single-read sequencing error). p_real 0.02, confidence high; residual 2% only for an extremely under-represented true variant hidden in one read, which cannot be distinguished from error here.",
+  "verdict_object": {
+    "variant_id": "VAR0095",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of 61 (VAF 0.0164), 1 distinct fragment start, forward strand only (1/0)",
+      "alt base quality = 11 vs ref median 42",
+      "alt read NM=8 with 7 low-BQ mismatches within +/-20bp of the site - error cluster containing the alt base",
+      "alt read MAPQ=41; all 60 ref reads at the site are MAPQ=60 and have NM median 0 (max 2)",
+      "normal alt = 0 of 46 reads"
+    ],
+    "justification": "The entire alt evidence is one tumor read at VAF 1.64% (1/61), singleton fragment start, forward strand only. That read is objectively poor: base quality 11 (ref median 42), MAPQ 41 while all 60 ref reads sit at MAPQ 60, and NM=8 - vs NM median 0/max 2 for every other read at the locus. My modified extractor's mismatch map shows 7 of its 8 mismatches are low-BQ (<Q20) errors within +/-20bp of the variant base (18/65 bases <Q20): the A>G sits inside a localized error block on a low-quality, slightly-misaligned read, against a demonstrable low-BQ error background at this locus. Normal shows 0/46 alt reads. Single-read, error-clustered support is artifact, not somatic evidence.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0164,
+      "normal_depth": 46,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": 1,
+      "alt_baseq": 11,
+      "ref_baseq_median": 42,
+      "alt_mapq": 41,
+      "ref_mapq_median": 60,
+      "alt_nm": 8,
+      "ref_nm_median": 0,
+      "ref_nm_max": 2,
+      "alt_mismatches_within_20bp_low_bq": 7,
+      "alt_mismatches_total": 8,
+      "alt_low_bq_bases_in_read": 18,
+      "alt_distinct_fragment_starts": 1,
+      "alt_end_dist_bp": 20,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "tumor_low_bq_mismatches_101bp_window": 16,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

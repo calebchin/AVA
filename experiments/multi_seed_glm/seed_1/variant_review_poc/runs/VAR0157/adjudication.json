@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr15:50509430 C>G. Tumor: depth 45, ref 42, alt 3, VAF 0.0667, strand f/r=0/3 (all 3 alt reads reverse strand; tumor ref strand skew is itself 15F/27R so the Fisher strand p = 0.54 is not decisive). Alt base qualities 27/42/42 (median 42, none <20); alt MAPQ uniformly 40 (no MQ0); NM median/max 1.0/1.0 on all three alt reads; zero soft-clip; 0 duplicates, 0 secondary/supplementary; only 2 distinct fragment (read) starts among the 3 alt reads (frac 0.667); all 3 alt reads within 30bp of a read end, 1 within 5bp (end distances 7/7/0). Normal: depth 46, alt 0 (VAF 0).\n\nStep 2: Copied the extractor to VAR0157_extractor.py (kept) and wrote custom_check.py, which opens the BAMs via bam_access and derives extra features (this is the only modification/approach beyond the extractor, which I did not edit in place): (a) per-read CIGAR/sequence context around the variant for the 3 alt reads; (b) mate-level detail; (c) a +/-10bp per-base pileup in both samples; (d) 3'-edge geometry. Key derived findings:\n  - The 3 alt reads are all reverse-strand 68M/70M/44M with MAPQ 40; no ref read at this site is below MAPQ 48 (ref median 60), so all 3 alt reads sit at the lowest MAPQ at the site.\n  - All three carry exactly one mismatch (NM=1), the variant itself - no shifted alignment, no extra mismatches, no soft-clipping, so wholesale misalignment is excluded as an artifact mechanism. Their mates are all clean (NM=0), proper pairs, ~550bp away on chr15.\n  - End geometry: because all three are reverse-strand reads, the LEFT alignment edge is the read 3' end. The variant sits at offset 7 from the left edge in fragment A (1-based refspan 50509423-50509490), offset 7 in fragment B (50509423-50509492), and at offset 0 - the first aligned base - in fragment C (44M, 50509430-50509473). Only these 3 reads in the whole 45x pileup have their 3' edge within 7bp of the position; every other read shows the reference C at an interior position (42/42). The two 7-offset reads share the exact alignment start and mate start but have different TLEN (-581 vs -583) and different mate extents (72M vs 59M), so they are two distinct molecules, not flagged duplicates.\n  - Window pileup is otherwise clean in both samples (only two isolated single-read low-frequency discrepant bases within 10bp), so there is no neighboring artifact cluster, and the normal shows C:28F/18R with zero alt.\n\nStep 3: Integrate. Points for a real somatic SNV: NM=1 only (reads otherwise perfect), alt BQ 27-42 (solid), alt present on 2-3 distinct molecules with clean mates, normal 0/46, no duplicates, MAPQ 40 is nonzero, and all-reverse alt support is partly explained by the locus being reverse-heavy (27/42 ref reads reverse; P(all 3 alt reverse by chance) ~ 0.26, matching Fisher p=0.54). Points for an artifact: (i) 3'/left-edge clustering - all 3 alt reads carry the mismatch within 7bp of their 3' end, one at the very first aligned base; under a real variant at random in-read positions the chance of this pattern across the 2-3 near-end molecules is roughly (7/68)^2 x (1/68) ~ 1e-3, i.e. a ~1000:1 likelihood tilt against real and it is exactly the expected signature of an end-of-read systematic error; under such an artifact model the pattern is expected because precisely those reads whose 3' end falls at this base are the ones showing 'G'. (ii) All 3 alt reads have the lowest MAPQ at the site (40) versus ref median 60. (iii) Only 2 distinct read starts (frac 0.667), and 0 of 15 forward-strand ref reads show alt. (iv) Per the brief, at 3 alt reads the absence of artifact signatures would not prove real - but here artifact signatures are present. The normal absence (0/46) and clean NM/BQ keep this from being certain, so I do not call it high confidence.\n\nStep 4: Verdict - the 3'-end clustering of all alt support, the uniformly lowest MAPQ of the alt reads, and the reduced effective molecule diversity (2 distinct starts, one variant at base 1 of a 44M read) outweigh the otherwise-clean read quality. ARTIFACT, p_real 0.20, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0157",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3/3 tumor alt reads carry C>G within 7bp of the read 3' end (3' offsets 7,7,0; one is the first aligned base of a 44M read)",
+      "0/42 ref reads show alt at an interior position; only the 3 reads whose 3' edge falls at the position show alt",
+      "all 3 alt reads MAPQ 40 = lowest MAPQ at the site (ref median 60, min 48)",
+      "only 2 distinct alt read starts among 3 (frac 0.667) and 0/15 forward-strand alt support",
+      "counterpoints: normal alt 0/46 and alt NM=1/BQ 27-42 (keeps confidence at medium)"
+    ],
+    "justification": "Tumor 45x: ref 42, alt 3 (VAF 0.067); normal 46x: alt 0. The three alt reads are all reverse strand with MAPQ 40 (ref median 60, min 48) and the C>G sits within 7bp of each read's 3' end - offsets 7, 7, and 0, the last being the first aligned base of a 44M read. Only the three reads whose 3' ends land at this base support the change; 42/42 interior-position reads match C, the classic end-of-read systematic-error signature (~1e-3 probability under a real variant). Alt NM=1 and BQ 27-42 are clean and normal shows 0/46, so I stop short of high confidence, but 2 distinct starts (0.667), zero forward-strand support, and uniformly lowest MAPQ make the edge-clustering artifact explanation the stronger one.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 42,
+      "tumor_vaf_from_reads": 0.0667,
+      "alt_strand_fwd_rev": "0/3",
+      "alt_strand_bias_fisher_p": 0.54017,
+      "alt_baseq_median_min": "42.0/27.0",
+      "alt_mapq_median": 40.0,
+      "tumor_ref_mapq_median_min": "60.0/48.0",
+      "alt_mapq0_count": 0,
+      "alt_read_3p_offsets": "7/7/0",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_within_5bp_of_end": 0.333,
+      "alt_distinct_fragment_starts_frac": 0.667,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclip_burden": 0.0,
+      "alt_nm_median_max": "1.0/1.0",
+      "normal_depth": 46,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0
+    }
+  }
+}

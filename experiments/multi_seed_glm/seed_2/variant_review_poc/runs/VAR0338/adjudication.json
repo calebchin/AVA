@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 — Extractor run on chr7:97951035 T>C (GRCh38). Tumor: depth 124 (127 total), ref 121, alt 3, VAF 2.4%. Normal: depth 49, ref 49, alt 0. Only 3 tumor reads carry the alt, so per the task note I weight absence of artifact signatures at low counts appropriately and went after per-read signatures directly. Step 2 — First-pass features of the 3 alt reads: all forward strand (3 fwd / 0 rev; Fisher p=0.247, not significant but directionally all one strand), alt MAPQ {22, 29, 0} (one MQ0) versus ref MAPQ median 60, one alt base at BQ 27, all 3 alt reads within 30 bp of a read end (distances 27/21/10 bp), one only 10 bp from the end. Step 3 — Shared extractor leaves the decisive question open, so I wrote my own copy (VAR0338_supp_view.py in this directory) to (a) build a high-MQ (>=30), BQ>=20 read consensus across a +/-70 bp window and (b) map every mismatch of each locus-overlapping read against it. I used pysam pileup columns (the extractor's own access route) because wide-window fetch() plus get_aligned_pairs() returned inconsistent coordinates on repeated runs in this environment; pileup gave stable, repeatable results. Shared scripts were not modified. Step 4 — Supplementary results that decide the call: the locus reference is T in 118/118 high-quality tumor reads (consensus fraction 1.00) and normal locus consensus is also T. The reference-read misalignment baseline at this locus is essentially zero: ref-read NM median 0, mean 0.05. Against that baseline the 3 alt reads are badly misaligned junk: NM 2/4/3 (median 3) over very short aligned spans of only 57/79/65 bp (cigars 57M/79M/65M), versus the 147-151 bp near-full-length clean alignments typical of this site. Critically, every one of the three alt reads carries a SECOND mismatch immediately adjacent to the candidate: T>A at 97951036 in all 3 reads, a context consensus of CGTGATA[T]TGTTCGT with zero adjacent-mismatch reads among 118 reference reads. Two of the three also carry further nearby mismatches (C>T at 97951084; one also A>G at 97951092). A genuine single-nucleotide SNV does not travel with a constant adjacent base change in 100% of its carrier reads; the TT>CA pattern plus short clipped spans, low/near-zero MAPQ and 3-of-3 single-strand support is the classic signature of reads from a homologous/paralogous region with a CA context spuriously aligning here. Absence in the normal (0/49) adds nothing, since no such misaligned read appears in the normal's lower depth (49x) to begin with, and the artifact is in the tumor's own error background. Step 5 — Integration: strand bias (3/0), end-clustering, MQ0 read, all independently point the same way, but the adjacent-mismatch + NM 3-vs-0 + 57/79/65 bp span evidence is sufficient on its own and is mutually consistent. Verdict: technical artifact (misalignment of divergent-origin reads), not a real somatic SNV. p_real 0.02, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0338",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "all 3 alt reads carry a second mismatch T>A at adjacent 97951036; 0/118 ref reads do",
+      "alt read NM median 3 vs ref-read NM median 0 (mean 0.05) at this locus",
+      "alt MAPQ 22/29/0 (incl. 1 MQ0) vs ref MAPQ median 60",
+      "alt reads align only 57/79/65 bp (3 of 3 on forward strand) vs ~147-151 bp clean ref alignments",
+      "all 3 alt reads within 30 bp of a read end (10/21/27 bp); alt 0/49 in normal"
+    ],
+    "justification": "Tumor depth 124, alt 3 reads (VAF 2.4%); normal 0/49. The 3 alt reads are not plausible carriers: NM 2/4/3 versus a ref-read baseline of NM median 0 (mean 0.05); MAPQ 22/29/0 including an MQ0 versus ref median 60; aligned spans only 57M/79M/65M; all forward strand; all within 30 bp of a read end. Most decisive: every alt read also mismatches T>A at the adjacent 97951036 (0/118 ref reads), two adding C>T at 97951084. A true SNV never ships with a constant adjacent base change in 100% of carriers. This is a multi-mismatch misalignment pattern from a divergent homologous locus with a CA context; normal absence (49x) is uninformative at this support. Artifact.",
+    "key_features": {
+      "tumor_depth": 124,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0242,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "alt_strand_bias_fisher_p": 0.24705,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 27.0,
+      "alt_mapq_list": [22, 29, 0],
+      "alt_mapq_median": 22.0,
+      "alt_mapq0_count": 1,
+      "ref_mapq_median": 60.0,
+      "alt_end_dist_list": [27, 21, 10],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_list": [2, 4, 3],
+      "alt_nm_median": 3.0,
+      "ref_read_nm_median": 0.0,
+      "ref_read_nm_mean": 0.05,
+      "alt_aligned_span_list": [57, 79, 65],
+      "ref_read_aligned_span_typical": 147,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 3,
+      "adjacent_mismatch_T_to_A_at_97951036_per_total_alt_reads": "3/3",
+      "reference_reads_at_locus_highMQ": 118,
+      "reference_reads_with_adjacent_mismatch": 0,
+      "extra_mismatch_C_to_T_97951084_alt_reads": 2,
+      "extra_mismatch_A_to_G_97951092_alt_reads": 1
+    }
+  }
+}

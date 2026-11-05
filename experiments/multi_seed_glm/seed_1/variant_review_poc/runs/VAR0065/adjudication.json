@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor run on chr1:12700623 G>T. Tumor: depth 54, ref 50, alt 4 (VAF 0.074); alt strand fwd/rev = 4/0 (Fisher p=0.137, not significant alone); alt BQ median 32 (min 11, one alt call with BQ<20); alt MAPQ median 57.5 (min 40), zero MQ0; nearEnd5bp = 1/4 but all 4 alt reads within 30bp of a read end; alt NM median 3.5 (max 6); no softclips, no duplicates, no secondary/supplementary; 4/4 distinct fragment starts. Normal: depth 53, alt 0 (0/53), one 'other' base (C at BQ 11), otherwise clean. STEP 2 - Stock features alone are ambiguous (solid BQ/MAPQ, distinct fragments, normal-negative vs 4/0 strand and elevated NM), so I built custom views. STEP 3 - Local reference reconstruction from NM=0 ref reads: context ...TTTT[G]TATTTTTTTT... the variant G is immediately adjacent to a poly-T run (4 T at dp-4..-1 plus T at dp+1). Ref reads are uniformly pristine here: NM mean 0.02 (49/50 exactly 0), flank window +/-15bp has 49/50 reads with <=2 low-BQ (Q<=15) bases and 1 high-BQ mismatch total. STEP 4 - Per-alt-read mismatch profiles vs that baseline: the 4 alt reads are a different read population. NM 1,3,4,6 vs ref ~0. Three of four carry an anomalous cloud of low-quality (BQ 7-15, some up to 22) erroneous bases occupying the SAME reference span immediately downstream of the variant (dp+2..+12: read at start 12700592 has errors at dp+3,+4 BQ11; 12700603 at dp+2,+4,+5 BQ11; 12700605 at dp+3,+7,+9 BQ11 plus dp+4,+6 BQ22), starting <=2bp after the variant call. Alt-read mean BQ 29.9-32.2 vs ref ~41. In every supporting read the base-call corruption begins exactly at the variant base; in read1 (start 12700570), which ends there, the variant itself is a BQ11 terminal-cycle (53/54) call. STEP 5 - Region-wide scan dp-15..+15: no other position shows >=2 reads agreeing on a non-ref base at BQ>=25 (only singletons, mostly BQ<=15); normal window fully clean. So the candidate is not one member of a legitimate multi-SNP alternate haplotype in the tumor. STEP 6 - Mate check: none of the 4 alt reads' mates cover the locus (inserts 333-552), so 0 fragment-level contradictions; all 4 alt reads are read2/forward from different lanes/tiles (not optical duplicates). STEP 7 - Hypotheses. (a) Misaligned paralog/contaminant alternate haplotype: rejected - the 4 alt reads share only the T call itself and their flanking errors are mutually inconsistent; a real alternate sequence source would give one consistent haplotype. (b) Random chance: rejected - 3 of 4 alt reads having a low-BQ error cloud confined to the same reference span adjacent to the variant while 0/50 ref reads show any such cloud is not chance ((4/54)^3-scale coincidence plus perfect positional congruence). (c) Real 7.4% subclonal SNV: rejected on read-population grounds - real supporting reads are drawn from the ordinary read population, but here 4/4 supporting reads are systematically atypical (NM, BQ collapse starting at the variant, strand) and the variant bases sit at the transition point of each read's quality collapse, consistent with a phase-slip/context-dependent base-calling artifact on the TTTT-G-T context (4/0 forward-strand skew fits a strand- or molecule-biased error process such as oxidative G damage). STEP 8 - Weighing. For real: 3 alt calls at BQ 32-37 mid-read, 4 distinct fragment starts, no duplicates/softclips, normal-negative. For artifact: 4/0 strand (ref 28f/22r), NM 1-6 vs 0, the congruent low-BQ corruption zone starting at the variant in every supporting read, 1/4 terminal BQ11 call, alt-read mean BQ 30 vs 41. The read-population anomaly is the stronger, mechanistically coherent signal; normal-negativity only establishes non-germline, leaving technical artifact as the alternative. At n=4 I keep confidence medium rather than high and set p_real=0.15. FINAL VERDICT: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0065",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/4 alt reads carry a BQ<=11-22 error cloud in dp+2..+12 starting <=2bp after the variant; 49/50 ref reads have <=2 low-BQ flanking bases and 1 high-BQ mismatch total",
+      "alt-read NM = 1,3,4,6 vs ref NM mean 0.02 (49/50 NM=0), alt mean BQ 29.9-32.2 vs site ref BQ median 42",
+      "strand 4/0 forward, all 4 alt reads read2-forward (ref baseline 28f/22r, Fisher p=0.137)",
+      "1/4 alt call is a BQ11 terminal-cycle (53/54) read-end call",
+      "normal alt 0/53 with clean +/-15bp window; 4/4 distinct fragment starts, mates cover locus 0/4"
+    ],
+    "justification": "4/54 (7.4%) T reads, absent in normal (0/53), but every supporting read is atypical of the 50 ref reads at this site: all four are forward-strand read2 (4/0 vs ref 28f/22r); NM 1,3,4,6 vs ref ~0; and 3/4 carry a BQ<=11 mismatch cloud occupying the same reference span (dp+2..+12), starting immediately after the variant base - ref reads there are uniformly clean (49/50 with <=2 low-BQ bases, 1 high-BQ mismatch total). Each alt call sits at the boundary where that read's quality collapses: a phase-slip/context-error signature on the flanking TTTT run, plus one terminal-cycle BQ11 call. Mates cover nothing here (0 contradictions). Supporting reads from a distinctly damaged read population = artifact; a real 7% clone contributes ordinary reads.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0741,
+      "normal_depth": 53,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_over_rev": "4/0",
+      "ref_strand_fwd_over_rev": "28/22",
+      "strand_bias_fisher_p": 0.13684,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 57.5,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 3.5,
+      "ref_nm_mean": 0.02,
+      "alt_reads_lowbq_flank_bases_per_read": [0, 10, 5, 7],
+      "ref_reads_with_more_than_2_lowbq_flank_bases": "1/50",
+      "alt_reads_meanBQ_per_read": [39.6, 29.9, 32.2, 30.8],
+      "corruption_zone_start_within_bp_downstream_of_variant": 2,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": "4/4",
+      "mates_covering_locus": 0,
+      "window_nonref_positions_with_2plus_consistent_reads_BQ25plus": 0
+    }
+  }
+}

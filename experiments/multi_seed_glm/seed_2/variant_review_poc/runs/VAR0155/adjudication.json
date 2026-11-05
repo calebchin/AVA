@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1 - ran the provided extractor on chr5:30647180 C>A. TUMOR depth=110, ref=104, alt=6 (VAF 0.0545); NORMAL depth=86, ref=85, alt=1 (VAF 0.0116). Step 2 - copied the extractor to VAR0155_extractor.py in my workdir and extended it to derive ref-read baselines for NM, end-distance, BQ and read-length, plus a +/-10bp neighbourhood deviation profile (changes: added ref_NM/ref_enddist/ref_BQ/ref_qlen aggregates, per-read qpos/qlen/mate_start for alt reads, and a per-position non-consensus-base count over pos-10..pos+10). Step 3 - artifact signatures. (a) STRAND: all 6 tumor alt reads are on the reverse strand (0 forward / 6 reverse) while ref reads split 52/52; Fisher SBp=0.0284. Complete one-strand support against a balanced background is the classic artifact pattern. (b) READ-END CLUSTERING: alt end_dist = 15,23,25,7,7,3 (median 11, min 3; 1/6 within 5bp, 6/6 within 30bp) versus ref end_dist median 27 / mean 28.0; all six alt A bases sit within the last 25 bases of their sequenced (reverse) reads. (c) BASE QUALITY: alt BQ median 22 vs ref BQ median 42; 2/6 alt reads at BQ=11, none below BQ=22 among refs (ref min 22). (d) MISMATCH BURDEN (custom feature, the strongest): alt-read NM = 3,1,2,3,3,2 (median 2.5, i.e. ~1.5-2.5 mismatches beyond the variant site itself, which NM already counts) versus the local ref-read baseline NM median 0.0, mean 0.077, max 2 over 104 reads - alt reads are ~30x the background mismatch rate and every one of them carries extra errors. (e) NEIGHBOURHOOD: the +/-10bp (and wider) deviation profile shows only scattered single-read deviations (1 deviation at isolated positions like -27, -16, -5, +1, +2, +4), so the site is not a hotspot, but the alt reads are individually noisy. Step 4 - mitigating observations: alt MAPQ is uniformly 60 (no MQ0), zero soft-clips, 0 duplicates, 0 secondary/supplementary, 6 alt reads from 6 distinct fragments (6 distinct mate starts; one shared ref_start at 30647172 is a different mate pair, BQ 11 vs 42), all proper pairs. One tumor alt read does have solid BQ=42. Step 5 - NORMAL: the single alt read is BQ=11, NM=3 (the site plus 2 extra mismatches), reverse strand, within 17bp of read end - i.e. it looks like a random sequencing error, giving normal VAF 1/86 (0.0116), which for one low-BQ read provides no positive germline/shared signal but also contributes nothing supporting the variant. Step 6 - integration. At VAF 5.45% (6/110) a real variant would be plausible if the reads were clean, but here four independent artifact signatures co-occur on the same 6 reads: total strand bias, end-of-read clustering (median 11bp from read end vs 27 for ref), degraded base quality (median 22 vs 42, two BQ=11) and a mismatch burden far above the local background (NM 2.5 vs ~0). The one strong-quality read (BQ=42) still has NM=3 and sits 7bp from its read end. Consistent with the task guidance that absence of artifact signatures is not positive evidence at low alt counts, the burden here is the opposite: signatures are present and stacked. I conclude technical artifact (strand-/end-associated sequencing error), with residual uncertainty only because MQ, fragment diversity and pair properties are clean. p_real = 0.12, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0155",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand 0 fwd / 6 rev vs ref 52/52 (SBp=0.0284)",
+      "alt-read NM median 2.5 vs ref-read NM median 0.0 (mean 0.077, n=104)",
+      "alt BQ median 22 (2/6 reads BQ=11) vs ref BQ median 42",
+      "alt end_dist median 11bp (6/6 within 30bp, min 3) vs ref end_dist median 27",
+      "normal alt = 1 read at BQ=11, NM=3 (1/86, VAF 0.0116)"
+    ],
+    "justification": "Tumor VAF is 5.45% (6/110 alt, depth 110) and the normal has no credible alt (1 read, BQ=11, so 0.0116 is background noise). But the 6 tumor alt reads are uniformly compromised: all 6 reverse-strand (ref splits 52/52; SBp=0.0284), all within 30bp of read end (end_dist median 11 vs ref 27, min 3), base quality degraded (median 22 vs 42, two reads at BQ=11), and every alt read carries extra mismatches (NM 1-3, median 2.5, against a ref baseline of NM mean 0.077 and max 2 over 104 reads). Four independent artifact signatures stacked on the same six reads outweigh the clean MAPQ 60, absent soft-clips/duplicates, and 6 distinct fragments. Verdict: technical sequencing/misalignment error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 110,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0545,
+      "tumor_alt_fwd_strand": 0,
+      "tumor_alt_rev_strand": 6,
+      "tumor_ref_fwd_rev": "52/52",
+      "strand_bias_fisher_p": 0.0284,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist_median": 11.0,
+      "tumor_alt_end_dist_min": 3.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 6,
+      "tumor_ref_end_dist_median": 27.0,
+      "tumor_alt_nm_median": 2.5,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.077,
+      "tumor_ref_nm_max": 2.0,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_distinct_mate_starts": 6,
+      "normal_depth": 86,
+      "normal_alt_count": 1,
+      "normal_alt_vaf": 0.0116,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 3.0
+    }
+  }
+}

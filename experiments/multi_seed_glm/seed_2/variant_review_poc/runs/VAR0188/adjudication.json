@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Blind read-level review of chr19:21756072 G>A (VAR0188), tumor + matched normal. Step 1: ran the shared extractor; TUMOR depth=97, ref=91, alt=6 (VAF 0.0619); NORMAL depth=50, alt=0. Step 2: checked the artifact signature list on the raw alt reads. (a) Strand: all 6 alt reads are on the reverse strand (fwd/rev 0/6) while the 91 ref reads are balanced (45 fwd / 46 rev); Fisher SBp=0.029. A true SNV at 6% VAF landing 6-for-6 on one strand has ~3% probability on its own, and that p is driven only by the mono-allelic pattern. (b) Base quality: alt BQ median 11, 4 of 6 alt bases below Q20 (four at exactly BQ=11); the 91 ref bases have median BQ 42 and only 1/91 below Q20. Quality-aware pileup viewers would dim 2/3 of the alt evidence. (c) Read-end proximity: 0 of 6 within 5 bp, but all 6 within 30 bp of a read end (frac_near_end_30 = 1.0; end distances 9-29, mean 19.7 bp), so every alt base sits in the terminal third of a short read. (d) Mismatch burden: to distinguish misalignment from a clean SNV I copied the extractor to VAR0188_extractor.py and added (1) an MD-tag parse of each alt read giving the 0-based query positions of EVERY mismatch, and (2) ref-read baselines (ref NM distribution, ref BQ<20 count). Nothing else was changed. Result: ref reads carry essentially no mismatches (NM median 0.0, max 1, mean 0.077 over 91 reads) while alt reads carry NM median 3, max 6. The MD view is the decisive part: in all 6 alt reads the alt base is immediately followed by a second adjacent mismatch one base away (alt qpos 48 -> 49; 41 -> 42; 41 -> 42; 31 -> 32; 30 -> 31; 30 -> 31), i.e. a 100% adjacent-mismatch rate; several reads show tight mismatch clusters (e.g. md '21T0T0T4G1G0G26': qpos 21,22,23,28 plus alt at 30/31). A genuine SNV read should differ from the reference only at the alt base; here every alt-bearing read is independently messy at and beside the site. (e) Fragments/duplicates: no duplicates or secondary/supplementary reads, 4 distinct fragment starts among 6 alt reads (starts 21756023, 21756030 x2, 21756040, 21756041 x2) - mild start clustering, some independent molecules, but the reads are all short (~55-60 bp). (f) Mapping quality is fine (5/6 at MQ60, one MQ40; MQ0=0), so this is not a MQ0/misplacement artifact - it looks like true base-level error/degradation signal in short reverse reads. (g) Normal: 0/50 alt reads, so there is no germline/shared signal - but absence in the normal does not rescue a tumor signal that itself carries artifact fingerprints at 100% frequency. Step 3: integration. Positive evidence for real: decent depth (97/50), MQ60 background, alt present in 4 distinct fragments, no duplicates, absent from the normal. Negative evidence for real: complete strand mono-directionality (6/6 reverse), alt BQ median 11 with 4/6 at BQ 11 vs ref median 42, 100% of alt bases within 30 bp of a read end, adjacent co-mismatch in 6/6 alt reads, and an elevated NM profile against a nearly mismatch-free ref baseline. Task guidance says at very low alt-read counts absence of artifact signatures is not positive evidence - here we have the opposite: every artifact axis is lit up simultaneously. Verdict: TECHNICAL ARTIFACT (end-adjacent sequencing errors on reverse-strand short reads), not a real somatic SNV. p_real 0.10, medium confidence (artifact signatures are strong and concordant, but the alt count is only 6 reads so no signature can be statistically overwhelming).",
+  "verdict_object": {
+    "variant_id": "VAR0188",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand(f/r) of alt reads = 0/6, Fisher SBp=0.02884, vs ref 45/46 balanced",
+      "alt BQ median 11.0 with 4/6 alt bases BQ<20, vs ref BQ median 42.0 (1/91 ref BQ<20)",
+      "6/6 alt bases within 30bp of a read end (alt_frac_near_end_30 = 1.0; end-dist 9-29bp)",
+      "MD-tag view: adjacent mismatch 1bp from the alt base in 6/6 alt reads; alt NM median 3.0 vs ref NM median 0.0",
+      "normal alt = 0/50 (no germline signal, but tumor evidence itself is artifact-laden)"
+    ],
+    "justification": "Tumor 6 alt / 91 ref reads (VAF 6.2%), normal 0/50. Every artifact axis fires at once: all 6 alt reads are reverse-strand against a 45F/46R ref background (SBp=0.029); alt base-quality median is 11 with 4/6 at Q11 while ref reads are median Q42; all 6 alt bases fall within 30bp of a read end (mean 19.7bp); my MD-tag extension shows the alt base flanked by an immediately adjacent mismatch in all 6 reads (alt NM median 3 vs ref 0). Support spans 4 distinct fragment starts at MQ60, but short, low-quality, mono-strand, co-mismatched reads are the IGV signature of end-of-read error, not a somatic SNV; absence from the normal cannot rescue it. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 97,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0619,
+      "alt_strand_fwd_rev": "0/6",
+      "ref_strand_fwd_rev": "45/46",
+      "strand_bias_fisher_p": 0.02884,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42.0,
+      "ref_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 6,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 6.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 50,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_reads_with_adjacent_mismatch_within_1bp": 6
+    }
+  }
+}

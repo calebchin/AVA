@@ -1,0 +1,72 @@
+{
+  "reasoning_trace": "STEP 1 - Stock extractor run at chr14:105771432 T>C. TUMOR: depth 59, ref 53, alt 6 (VAF 10.2%), all 6 alt reads forward strand (ref 34F/19R; Fisher p=0.163), alt BQ median 42/min 32, alt MAPQ median 26 (min 3; 2 of 6 < MQ20; 0 MQ0) vs ref MAPQ median 60 (min 40), alt end_dist 6/6 within 30bp (1 within 5bp), NM median 2/max 4, 0 soft-clipped, 6/6 distinct fragment starts, 0 duplicates. NORMAL: depth 65, ref 64, alt 1 (VAF 1.5%), same forward-strand low-MQ character (MQ 21, end_dist 3). Superficially a plausible low-VAF somatic call, but the alt-read population is systematically unlike the ref-read population.\n\nSTEP 2 - I copied the shared extractor to VAR0292_extractor.py and added: per-read MD-tag mismatch parsing (excluding the candidate position itself), ref-read mismatch statistics (the stock script only reported alt NM), a +-5bp neighbour-pileup context, and insert-size/mate fields. I hard-coded the shared scripts dir into sys.path so the private copy can import bam_access; nothing else changed. Modified extractor re-run overwrote evidence.json.\n\nSTEP 3 - Ref vs alt mismatch burden. Tumor ref reads: 53 reads, mean 0.23 MD mismatches each (median 0), and ZERO mismatches within +-10bp of the locus. Tumor alt reads: all 6 carry at least one extra mismatch (mean 1.5, min 1, max 3). A real SNV's reads align as cleanly as ref reads; a coherently divergent read set does not.\n\nSTEP 4 - Where the extra mismatches sit is the decisive observation. The tumor alt-read mismatch-offset histogram is {+47: 6, -11: 2, -15: 1} while the tumor ref-read histogram is {+129: 4, -22: 2, ...scattered singletons} with ZERO +47 events in 53 ref reads. Every candidate-supporting read carries a second, identical mismatch 47bp downstream at chr14:105771479. No ref read in either sample carries it. This is a shared divergent-haplotype signature, the classic mark of reads aligned in from a homologous/paralogous sequence (or a structurally rearranged segment), not of a true 1-bp somatic change.\n\nSTEP 5 - Haplotype cross-test (reads spanning both the candidate locus and 105771479). Tumor: 29 of 59 reads span both; haplotypes are [T@cand,C@+47]=23 and [C@cand,T@+47]=6, and [T@cand,T@+47]=0. Position 105771479 independently shows T in 18/73 tumor and 15/92 normal reads - yet of those S2-T reads only 6 (tumor) and 1 (normal) even cover the candidate, and they are exactly the candidate's C reads. So the T allele at +47 travels exclusively with the candidate-C reads, and no reference-haplotype read carrying T@+47 exists. The candidate C never occurs on an otherwise-reference haplotype - exactly what mis-mapped homolog reads produce and what a real haplotype-linked SNV cannot produce (a linked haplotype would also yield [T@locus,T@S2] reads).\n\nSTEP 6 - Cross-sample recurrence. The single normal alt read (MQ21) has the identical double signature MD=3T46C17: C at the candidate plus the +47 mismatch. Under a real tumor somatic SNV the normal should be empty, and even a sequencing error would not coincidentally reproduce the two-locus combination on one read; under paralog mis-mapping a low-level background recurrence is expected (1/65). This independently refutes the somatic interpretation. Notably the neighbouring 'polymorphic' sites are mutually inconsistent across samples (105771474 is het C/T 41% in normal but 0/70 T in tumor; 105771479 'T' at ~25%/16%), the fingerprint of a mapping-degraded duplicated region rather than real alleles.\n\nSTEP 7 - Regional context supports a repeat/paralog environment. Neighbouring +-5bp positions are 100% concordant in both samples (no homopolymer/slippery-sequence artifact and no adjacent mismatch cloud), so the artifact signal is pure mis-mapping, not local sequence error. Several tumor REF reads have discordant mates mapping ~145kb away at chr14:105626184-105626225 with MQ 12-43 (present in the normal too), confirming a homologous-sequence minefield. The 6 alt reads' mates map only 200-500bp downstream within the same block at MQ mirroring the read (3/3, 15/15, 25/25, 27/27, 37/37) - internally consistent pairs, consistent with a locally duplicated element whose reads map here.\n\nSTEP 8 - Remaining real-variant evidence weighed. For real: 6 distinct fragment starts (no duplicate stack), no soft clipping, no supplementary reads, high candidate BQ (32-42), proper pairs, mates mapping locally. But each of those is equally expected under paralog mis-mapping (the alt base is genuinely C in the source copy, hence high BQ; the fragment genuinely came from inside this region, hence local mates). Against real: complete strand skew (6/6 forward at ~64% forward expectation), alt base within the first 17bp of every alt read (6/6 within 30bp of an end, one at distance 0; strand-+ empirical null is 19/40 at <=17bp, so ~1% by chance), MAPQ separation 6/6 below 55 vs 53/53 ref at >=40, systematic shared secondary mismatch, and the normal-recurrence signature. At only 6 alt reads each feature is individually weak, but they are mutually coherent under one mechanism - misaligned homolog reads - and the +47 haplotype cross-test plus the normal match are each close-to-decisive on their own.\n\nVERDICT - artifact. The alt evidence is a stack of low-Mapping-Quality, single-strand, 5'-end-proximal reads that all share a second mismatch at chr14:105771479 never seen on ref reads, recur identically in the matched normal, and live in a region riddled with homolog-sequence misalignment. p_real = 0.05.",
+  "verdict_object": {
+    "variant_id": "VAR0292",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "all 6 tumor alt reads share a second MD mismatch 47bp downstream (chr14:105771479); 0/53 ref reads carry it, in either sample",
+      "haplotype cross-test: [C@cand,T@+47]=6, [T@cand,T@+47]=0 of 29 dual-spanning tumor reads; +47-T occurs only on candidate-C reads",
+      "alt MAPQ median 26 (min 3, 2/6 <20) vs ref median 60 (min 40); 6/6 alt <55, 53/53 ref >=40",
+      "identical double-mismatch read (MD=3T46C17, MQ21) also found in the normal: 1/65",
+      "6/6 alt reads + strand with candidate base in first 17bp of read (1 at end_dist 0); ref 34F/19R"
+    ],
+    "justification": "Not a credible somatic SNV. The 6 tumor alt reads form a coherent, unusually aligned population: all forward-strand (ref 34F/19R), alt base within the first 17bp of every read, MAPQ median 26 vs ref 60 (6/6 <55, 0/53 ref <40), and every one carries a second mismatch at +47bp (chr14:105771479) that no reference read shows anywhere. Dual-spanning reads split [T,C]=23 vs [C,T]=6 with zero [T,T]: the +47 allele travels only with candidate-C reads - the signature of reads mis-mapped from a homologous sequence. The normal holds the identical double-mismatch read (1/65, MQ21); nearby pseudo-alleles (105771474, 105771479) are inconsistent across samples, in a region with mates mapping 145kb away. High BQ, 6 distinct starts and local mates equally fit that mechanism.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_count": 6,
+      "tumor_vaf_from_reads": 0.1017,
+      "normal_depth": 65,
+      "normal_alt_count": 1,
+      "tumor_alt_strand_fwd_rev": "6/0",
+      "tumor_ref_strand_fwd_rev": "34/19",
+      "tumor_alt_mapq_median": 26.0,
+      "tumor_alt_mapq_min": 3.0,
+      "tumor_alt_mapq_lt20_reads": 2,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_mapq_min": 40.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_within_30bp_of_end": "6/6",
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_qpos_from_read_start": [
+        17,
+        14,
+        8,
+        7,
+        6,
+        0
+      ],
+      "tumor_alt_distinct_fragment_starts": "6/6",
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_ref_md_mismatches_per_read_mean": 0.226,
+      "tumor_alt_md_mismatches_per_read_mean": 1.5,
+      "tumor_alt_shared_mismatch_at_offset_plus47_reads": 6,
+      "tumor_ref_reads_with_mismatch_at_plus47": 0,
+      "normal_ref_reads_with_mismatch_at_plus47": 0,
+      "tumor_haplotype_dual_spanning_TC_vs_CT_vs_TT": {
+        "T,C": 23,
+        "C,T": 6,
+        "T,T": 0
+      },
+      "normal_haplotype_dual_spanning_TC_vs_CT_vs_TT": {
+        "T,C": 37,
+        "C,T": 1,
+        "T,T": 0
+      },
+      "tumor_pos105771479_base_counts": {
+        "C": 55,
+        "T": 18
+      },
+      "normal_pos105771479_base_counts": {
+        "C": 77,
+        "T": 15
+      },
+      "tumor_neighbor_context_5bp_min_agreement": 1.0,
+      "normal_neighbor_context_5bp_min_agreement": 1.0,
+      "tumor_discordant_mates_145kb_away_on_ref_reads": 4
+    }
+  }
+}

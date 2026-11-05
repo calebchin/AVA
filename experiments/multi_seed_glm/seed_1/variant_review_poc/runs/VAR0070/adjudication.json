@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as specified; it wrote evidence.json for chr12:78194764 C>T. Result: tumor depth 46 (48 reads at site, 2 duplicates), ref=46, alt=0, VAF 0.0; normal depth 61 (63 reads, 2 duplicates), ref=61, alt=0, VAF 0.0. Step 2: Examined the artifact signatures that the instructions say to weigh. There are NO alt reads in either sample, so strand bias, alt base quality, mapping quality, end clustering, NM/softclip burden, and fragment-start diversity are all undefined (n=0) -- none of the usual read-level evidence FOR a real variant exists. Notably, other_base_count=0 and del_or_skip_count=0 in both samples, so the pileup is not merely shifted, gapped, or ambiguous: every primary read bases exactly at the reference C. Reference-pileup quality is excellent (tumor ref BQ median 42 mean 39.9; all 46 reads MAPQ 60, MQ0=0; strands 22 fwd / 24 rev balanced; normal ref BQ median 42, MAPQ all 60, strands 32/29), so this is a well-covered, confidently-mapped, uncontested reference position, not a low-quality or repetitive site. Step 3: Because a zero-alt result could also mean I was looking at the wrong base/coordinate, I copied the extractor to VAR0070_extractor.py and additionally wrote a scratch script (base_hist_check.py, noted here as changed: I did not edit the copy's feature code, I added a separate script) that re-piles both BAMs with stepper='nofilter', min_base_quality=0 and counts the raw base including duplicates and non-primary reads. It confirms: TUMOR {prim C:46, dup C:2}, NORMAL {prim C:61, dup C:2} -- zero T alleles anywhere, and the base identity at the queried coordinate is uniformly C, consistent with the stated ref. Step 4: Integration. With 46 tumor reads and 61 normal reads all showing the reference allele, there is no tumor-specific signal whatsoever: no alt reads in tumor, no alt reads in normal, no other alleles, no indel/skips. Even under a generous low-VAF scenario (<1/46 = 2.2% minimum detectable), a real clonal or subclonal somatic SNV would be expected to leave at least a couple of alt reads at this depth; total absence across both strands of coverage and both samples is the signature of a caller false positive (e.g., an artifact elsewhere in the calling pipeline), not a real variant. The absence-of-artifact-signatures caveat in the instructions applies when judging tiny alt counts (1-3 reads); here alt count is exactly 0, so there is nothing to defend. Step 5: Verdict artifact (no supporting evidence at the locus), p_real near zero, confidence high because the coverage is adequate, both samples are clean, and the raw all-read histogram independently confirms the coordinate/base.",
+  "verdict_object": {
+    "variant_id": "VAR0070",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count = 0 of 46 reads (VAF 0.0)",
+      "normal alt_count = 0 of 61 reads (VAF 0.0)",
+      "other_base_count = 0 and del_or_skip = 0 in both samples",
+      "all 46 tumor / 61 normal reads MAPQ 60, ref BQ median 42",
+      "raw all-read histogram (incl. dup/non-primary): zero T alleles in both BAMs"
+    ],
+    "justification": "At chr12:78194764 the pileup is pure reference in both samples: tumor 46/46 C, normal 61/61 C, zero alt reads, zero other bases, zero deletions/skips. Coverage is adequate and the site maps cleanly (all reads MAPQ 60, ref BQ median 42, strands balanced 22/24 tumor and 32/29 normal), so this is not a low-quality or ambiguous locus. A duplicate-inclusive, min_base_quality=0 recount of both BAMs still finds zero T alleles. With no tumor-specific alt support at any read count, this cannot be a somatic SNV; it is a caller false positive / technical artifact. p_real 0.01, high confidence.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_count": 0,
+      "tumor_ref_count": 46,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.0,
+      "tumor_ref_mapq_median": 60,
+      "tumor_ref_bq_median": 42,
+      "tumor_ref_strand_fwd_rev": "22/24",
+      "normal_depth": 61,
+      "normal_alt_count": 0,
+      "normal_ref_count": 61,
+      "normal_other_base_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_mapq_median": 60,
+      "normal_ref_bq_median": 42,
+      "normal_ref_strand_fwd_rev": "32/29",
+      "alt_reads_any_sample": 0,
+      "alt_reads_all_reads_hist_check": "tumor prim C=46 dup C=2; normal prim C=61 dup C=2; T=0"
+    }
+  }
+}

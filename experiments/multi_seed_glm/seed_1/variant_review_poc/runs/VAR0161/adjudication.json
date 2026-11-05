@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor: depth 50, 47 ref, 2 alt, 1 other, read-VAF 0.0408. Normal: depth 59, 59 ref, 0 alt. On its face this is a low-VAF tumor-only variant, but the alt-support count (2) is in the regime where absence of visible artifact signatures is not positive evidence.\n\nStep 2: Aggregate artifact checks looked mixed: strand bias test p=0.4949 but that is with only 2/2 alt reads on + strand (both forward, no reverse support); alt MQ high (58/60, zero MQ0); no soft-clipping, no duplicates/secondary; both reads from distinct fragment starts (2/1.0). Red flags visible already: alt BQ median 19 with min 11 (1 of 2 reads below BQ20, vs ref median 42); both alt bases within 30 bp of a read end (21-22 bp from the 3' end of 58 bp reads, alt_frac_near_end_30=1.0); alt NM median 3.5 vs clean ref context.\n\nStep 3: Opened the alignments directly with my modified inspection copy (VAR0161_extractor.py; reads the tumor/normal BAMs via bam_access and prints per-alt-read CIGAR/MD/NM/sequence/qualities plus reference context from NM=0 ref reads - aggregate features were kept but I added mismatch-position and local-reference reconstruction).\n\nStep 4: Reference context reconstructed from NM=0, MQ60 ref reads: ...ATGG TTTTT G C TTTT AAT... where 67605862 = G and 67605863 = C (the candidate). The candidate C sits between two poly-T runs.\n\nStep 5: Read-level detail of the only two alt reads: (a) start 67605841, 58M, MQ60, MD=21G0C35, NM=2 - it reads T at BOTH 67605862 (ref G) and 67605863 (ref C), with BQ 11 on both bases; (b) start 67605842, 58M, MQ58, MD=9C10G0C4A0A30, NM=5 - five clustered mismatches (C>G ~67605851, G>T 67605862, C>T 67605863, A>T ~67605868, A>T ~67605869), i.e. every mismatch extends a T-run.\n\nStep 6: Critical negative control: ZERO tumor reads carry the clean C>T-only haplotype (T at 67605863 with G retained at 67605862). The reference pileup as a whole has 0 reads with T at 67605862 (ref G). Both candidate-supporting reads instead show a 2-3 bp extension of the poly-T homopolymer across the G-C dinucleotide - the classic signature of polymerase/cluster slippage or homopolymer misalignment, with the candidate T merely riding along as part of the slippage block.\n\nStep 7: Integration. Support is 2/50 (4%); both supporters are + strand only; one has BQ 11 at the variant and adjacent mismatch (base-caller itself was low-confidence); both extend the homopolymer with correlated adjacent mismatches; nothing resembling the true alt haplotype exists in the pileup; the normal (0/59) absence is uninformative at this alt count. Mapping quality being high and the absence of soft-clipping does not rescue this: the error is a sequence-level homopolymer error that aligns cleanly. Verdict: technical artifact, not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0161",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "2/2 alt reads also carry a G>T at the adjacent base 67605862 (MD 21G0C35; MD 9C10G0C4A0A30) - 0 reads show the clean C>T-only haplotype",
+      "alt read 2 has 5 clustered NM=5 mismatches, all extending T-runs (C>G, G>T, C>T, A>T, A>T) in poly-T context ...GGTTTTTGCTTTTAA...",
+      "1 of 2 alt reads has BQ 11 at both the variant and adjacent mismatch (tumor ref median BQ 42)",
+      "2/2 alt reads on forward strand only, bases 21-22 bp from the 3' read end of 58M reads (alt_frac_near_end_30=1.0)",
+      "alt support is 2/50 reads (VAF 0.0408) with normal 0/59"
+    ],
+    "justification": "The candidate is supported by only 2/50 tumor reads (VAF 0.0408), both on the forward strand and 21-22 bp from the 3' read end. Reconstructing the reference from NM=0 reads gives ...GGTTTTT-G-C-TTTTAAT..., placing the candidate C between two poly-T runs. BOTH supporting reads read T at the adjacent base 67605862 (ref G) as well as at the candidate site - read 1 has BQ 11 on both, read 2 has 5 clustered NM=5 mismatches, every one of which extends a T-run. No tumor read shows the clean C>T-only haplotype, so the T calls are part of a homopolymer slippage block, not an isolated C>T. High mapping quality and absence in the normal do not rescue it. Artifact.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0408,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "2/0",
+      "alt_baseq_median_min": "19/11",
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 59,
+      "alt_dist_bp_from_read_end": "21-22 of 58",
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median_max": "3.5/5",
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_reads_with_adjacent_G>T_67605862": 2,
+      "alt_reads_with_clean_CT_only_haplotype": 0,
+      "ref_reads_with_T_at_67605862": 0,
+      "strand_bias_fisher_p": 0.4949
+    }
+  }
+}

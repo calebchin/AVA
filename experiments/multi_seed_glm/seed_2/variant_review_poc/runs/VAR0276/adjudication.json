@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr4:79326548 A>T. Step 1: ran the shared extractor as instructed; it wrote the structured pileup report to workdir/evidence.json. Step 2: read the full report. TUMOR: primary depth 62, ref 61, alt 1 (VAF 0.0161), no other bases; the single alt read is forward-strand only (f/r = 1/0), BQ 42, MAPQ 60, NM 1 (the alt base is the read's only mismatch, so otherwise clean), softclip 0, not a duplicate, 1 distinct fragment start (1/62 reads, one fragment), and the variant base sits 1 bp from the read end (end_dist=1, alt_frac_near_end=1.00; the read is a 69-bp trimmed read among 120-151-bp mates). NORMAL: primary depth 55, ref 53, alt 2 (VAF 0.0364), both forward-strand (2/0); alt BQ median 26.5 with min 11 (1 read below BQ20), NM median 3, max 5 - one normal alt read carries the alt inside a generally mismatchy read (NM=5), the other has BQ 11. Step 3: wrote my own small script (VAR0276_extra_check.py, in my workdir; uses the shared read-only bam_access helper by path, no shared file modified) to place the variant base precisely within every read and to baseline the near-end rate among REF reads. Custom findings appended to evidence.json under custom_read_level_check: the tumor alt base is at query index 67/69, i.e. exactly 1 bp from the read terminus on a short trimmed read; baseline among 61 tumor REF reads only 1/61 sit within 1 bp and 6/61 within 5 bp of an end, so the lone alt read lands in an end-of-read error-prone slot; the two normal alt reads are BQ 11/NM 1 and MAPQ 58/NM 5, both forward-strand, both within 30 bp of an end (dist 19 and 21). Step 4: integration like an IGV reviewer. For artifact: total alt evidence is 3 supporting reads across BOTH samples, every one on the forward strand (0 reverse in tumor or normal); the lone tumor alt is a single read from a single fragment, at the extreme read end (1 bp), where terminal-cycle error and misalignment live; the matched normal carries the alt at a HIGHER read VAF than the tumor (2/55 = 3.6% vs 1/62 = 1.6%), and both normal carriers are degraded reads (BQ 11; NM 5) - a true tumor-specific somatic SNV should not reproduce above background in matched normal, so this looks like a site-prone sequencing/alignment error rather than a tumor allele. Also not germline: 2/55 and 1/62 are far from het ratios in both samples, so the normal signal is random noise, not shared genotype. For real: the tumor alt read itself is individually high quality (BQ 42, MAPQ 60, NM 1, no soft-clip, no dup) and the extractors strand-bias Fisher p overstates nothing here because n is 1; and a real subclonal variant at ~1.6% VAF would look like exactly one read. However, per the task's rule, at this alt count absence of artifact signatures is not positive evidence - and here there ARE artifact signatures (n=1 fragment; end_dist=1; alt visible in normal from noisy reads). Step 5: verdict. The balance of evidence - single-fragment, terminal-position tumor support plus matching alt reads with degraded base quality in the matched normal on one strand only - favors TECHNICAL ARTIFACT over a real somatic SNV. I am decisive on artifact but keep p_real just above floor because the lone tumor read is otherwise pristine and a genuinely subclonal variant can present as one read. Files written: evidence.json (extractor output + custom_read_level_check) and adjudication.json in my workdir only.",
+  "verdict_object": {
+    "variant_id": "VAR0276",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt = 1 read / 62 depth (VAF 0.0161) from 1 distinct fragment start (single-fragment support)",
+      "tumor alt base sits 1 bp from the read end on a 69-bp trimmed read (alt_frac_near_end = 1.00)",
+      "normal carries the same alt: 2 reads / 55 depth (VAF 0.0364), higher than the tumor VAF",
+      "normal alt reads degraded: min alt BQ 11 (1 read BQ<20), NM median 3 / max 5",
+      "zero reverse-strand alt reads in either sample (tumor f/r 1/0, normal 2/0)"
+    ],
+    "justification": "The alt is supported by one tumor read out of 62 (VAF 0.0161), from a single distinct fragment, and that base sits only 1 bp from the read terminus (within-5bp-of-end fraction 1.00) on a short 69-bp trimmed read - the classic terminal-error slot (only 1/61 ref reads even reach there). The matched normal shows the same alt in 2/55 reads (VAF 0.0364, above the tumor), on both a BQ-11 read and an NM=5 mismatchy read, all forward strand with zero reverse-strand alt in either sample; a real tumor SNV should not reproduce over background in normal, and 2/55 rules out germline. Integrated, this is a site-prone sequencing/mapping artifact, not a somatic variant. The lone tumor read is otherwise pristine (BQ 42, MAPQ 60, NM 1), so I keep p_real at 0.10 with medium confidence.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0161,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_dist_to_read_end_bp": 1,
+      "tumor_alt_frac_within_5bp_of_end": 1.0,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_ref_reads_within_1bp_of_end": 1,
+      "tumor_ref_reads_within_5bp_of_end": 6,
+      "normal_depth": 55,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0364,
+      "normal_alt_strand_fwd_rev": "2/0",
+      "normal_alt_baseq_median": 26.5,
+      "normal_alt_baseq_min": 11,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_mapq_median": 59,
+      "normal_alt_mapq0": 0,
+      "normal_alt_nm_median": 3,
+      "normal_alt_nm_max": 5,
+      "normal_alt_softclip": 0,
+      "normal_alt_distinct_fragment_starts": 2,
+      "normal_alt_duplicate_reads": 0,
+      "strand_bias_fisher_p_tumor": 0.48387,
+      "strand_bias_fisher_p_normal": 0.20202
+    }
+  }
+}

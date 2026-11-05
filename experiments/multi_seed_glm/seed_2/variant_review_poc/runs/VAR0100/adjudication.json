@@ -1,0 +1,58 @@
+{
+  "reasoning_trace": "I reviewed the read-level evidence for chr16:4764292 A>G as an IGV reviewer would.\n\nStep 1 - Base counts. Tumor: 62 primary reads, 58 ref (A), 4 alt (G), VAF 0.0645, no other bases, no indel/skip evidence. Normal: 70 reads, 70 ref, 0 alt. Alt is tumor-restricted (0/70 in a 70x normal). By itself this is compatible with a low-VAF somatic SNV, but at 4 alt reads the evidence is thin.\n\nStep 2 - Per-alt-read structure (extractor table extended with my own reads/pileup re-examination). All 4 tumor alt reads are forward strand, all are read2 of FR pairs (tlen 395-522), all end at the IDENTICAL reference coordinate 4764299, and in every one the alt G sits exactly 7 bp from the read's 3' end (dR = 7, 7, 7, 7). IGV-style end-clustering is total: 4/4 alt reads within 30 bp of the read end; ref reads, in contrast, show end distances spread 0-130 bp with only 2/58 at dR<=7. The 6 tumor reads that end at 4764299 split 4 G / 2 A; the other 58 reads covering the site (all with different end coordinates) are 100% A. A real 6.5% VAF allele would be carried by reads with random ends and random strand; the chance that all 4 alt reads come from the single shared read-end position, all with the same 7-bp terminal offset, all one strand, all one mate class, is essentially nil.\n\nStep 3 - Rule out a general read-end error hotspot. I computed mismatch rate vs window consensus for all tumor reads by distance-to-3'-end: dR<8: 0 mismatches / 469 covered bases; dR 8-29: 1/1229 (~0.08%); dR>=30: 2/3255 (~0.06%). No mismatches in window reads other than the site. So the terminal G's are not part of a local error pattern - they occur only in reads sharing this one alignment end.\n\nStep 4 - Quality and flags. Alt base qualities 42, 42, 27, 7 -> one of four alt bases is Q7 (error quality), one marginal Q27, vs ref median Q42. Alt MQ 40-60 (no MQ0), NM=1 on all alt reads (single mismatch = the site), 0 soft-clip, 0 duplicates, 0 secondary/supplementary, 4 distinct fragment starts. These are the one counterweight: alt reads are internally clean, not grossly misaligned.\n\nStep 5 - Mate corroboration. The mates of the 4 alt read2s start at 4764510/4764519/4764569/4764639, 210-340 bp downstream, and do not cover the variant, so no fragment-level confirmation of the G is possible. Fisher strand-bias with all 4 alt on forward (alt F/R 4/0; ref 28F/30R) gives p=0.1136 - suggestive, though not significant, at n=4.\n\nStep 6 - Integration. For real-somatic: tumor-only, 0/70 normal, good MQ, NM=1, no dups, 4 distinct starts, VAF 6.5% plausible. For artifact: perfect degenerate placement - 100% of alt support confined to reads sharing one exact 3' alignment end, alt base exactly 7 bp from the end in every read, all same strand and same mate class, one Q7 alt base, strand bias 4/4 forward. The task's own artifact column lists 'alt base clustered at read ends' and 'strong strand bias'; both are present in their extreme form, and at 4 alt reads absence of artifact signatures would not have been positive evidence anyway - here positive artifact signatures dominate. I judge ARTIFACT (terminal read-end/systematic tumor-library error at the shared 4764299 alignment end), not a real somatic SNV. Residual uncertainty (n=4, no mate corroboration, alt reads otherwise clean) expressed as p_real and confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0100",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt base exactly 7 bp from 3' read end in 4/4 alt reads vs 2/58 ref reads with dR<=7 (end-clustering, all within 30 bp of end)",
+      "all 4 alt reads end at the identical reference coordinate 4764299; the 6 reads ending there split 4 G / 2 A, and all 58 reads ending elsewhere are ref A",
+      "alt strand bias: 4/4 forward and 4/4 read2 (ref 28F/30R), Fisher SBp=0.1136",
+      "alt base qualities 42/42/27/7 - one alt base at Q7, vs ref median BQ 42",
+      "normal: 0/70 reads carry the alt (tumor-only, 210-340bp-distant mates give no fragment corroboration)"
+    ],
+    "justification": "Tumor 4/62 alt (VAF 6.5%), normal 0/70. Decisive against real: all 4 alt reads share one exact 3' alignment end (4764299) with the G exactly 7 bp from the end in each, all forward-strand read2 (ref reads 28F/30R with end distances spread 0-130 bp; only 2/58 at dR<=7), and 1 of 4 alt bases is Q7. Terminal read-end clustering in one strand/mate class is a classic artifact signature; the window mismatch rate elsewhere is only 0.06-0.08%, so this is not a shared hotspot among unrelated reads. Mates 210+ bp away cannot confirm the G. NM=1, MQ 40-60 and 4 distinct starts are the only pro-real features and are outweighed. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0645,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "28/30",
+      "strand_bias_fisher_p": 0.11359,
+      "alt_baseq_median_min": "34.5/7",
+      "alt_baseq_per_read": [
+        42,
+        42,
+        7,
+        27
+      ],
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_mean": "7/7 (identical in all 4 alt reads)",
+      "ref_reads_with_end_dist_7": 2,
+      "alt_frac_near_end_30bp": 1.0,
+      "ref_frac_near_end_30bp": 0.367,
+      "alt_nm_median": 1.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_reads_ending_at_shared_coord_4764299": 6,
+      "alt_reads_among_reads_ending_4764299": "4/6",
+      "ref_reads_ending_elsewhere": 58,
+      "alt_support_among_reads_ending_elsewhere": "0/58",
+      "alt_read_mate_start_range": "4764510-4764639 (none cover the variant)",
+      "window_mismatch_rate_tumor_by_dR": {
+        "lt8": 0.0,
+        "8_29": 0.0008,
+        "gte30": 0.0006
+      }
+    }
+  }
+}

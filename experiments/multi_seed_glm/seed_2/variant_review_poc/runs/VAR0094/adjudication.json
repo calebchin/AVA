@@ -1,0 +1,58 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on VAR0094 (chr3:10018523 T>C). TUMOR: 84 primary reads, 81 T / 3 C (VAF 3.57%), NORMAL: 56 reads, 55 T / 1 C (VAF 1.79%). The single most important fact: the candidate is NOT absent from the matched normal - it recurs there at 1.8%. Step 2 - Read the full per-read tables. All 3 tumor alt reads are reverse-strand (0 forward) with alt bases 4, 6 and 7 bp from a read end, and the normal's lone alt read is also reverse, 4 bp from the read end. Step 3 - Built my own derived-feature script (VAR0094_extractor.py, a modified copy of the shared extractor that collects every primary read) to measure the ref reads' own geometry at this site, so the alt pattern can be judged against a real baseline. Result: tumor ref reads have median end-distance 30 (only 18.5% within 7 bp; 16.7% for reverse ref reads), so observing all 3 alt reads BOTH reverse AND within 7 bp of the end is ~p 0.0046 by chance; the normal repeats the same signature (reverse ref frac<=7bp = 0.167, alt read ed=4, reverse). Alt base qualities (22, 22, 27) sit far below the ref median 42; alt MAPQ 28-40 vs ref 40-60 median 60. On the reassuring side: the site consensus is cleanly T (81/84 tumor, 55/56 normal), the +/-5bp context is homogeneous (no misalignment cluster), alt reads carry NM=1 (only the variant itself), no soft-clips, no duplicates, no secondary/supplementary alignments, and they come from 3 distinct fragment starts (10018121/10018158/10018163) - so this is not a duplicate stack or an alignment artifact. Step 4 - Ran a +/-200bp window scan (VAR0094_window_scan.py) to characterize the local error landscape: three other positions show ordinary low-frequency noise (10018574 C>A 2/80 rev BQ<=11; 10018577 C>A 2/77 rev BQ<=11; 10018627 T>C 2/70 rev+fwd BQ 22), i.e. this sample/read geometry generates exactly this kind of rare low-BQ deviant base, and the candidate's alt reads match that noise profile (BQ 22-27, reverse, end-adjacent) rather than standing out as better-supported than the surrounding noise. Step 5 - Integration. For a real somatic SNV the matched normal should show essentially zero alt reads; here the normal shows the alt with the identical reverse + read-end signature as the tumor. Tumor alt support is only 3 reads, every one of which sits at the read tail on one strand - the classic end-of-read sequencing-error pattern - and the alt BQ/MQ are below the local ref baseline. The clean fragments, NM=1 and absence of soft-clips are not positive evidence at n=3 (the task's own caveat), while the converging negative features (end+strand clustering p~0.005, alt in normal at 1.8%, low alt BQ 22-27 vs ref 42, alt MAPQ below ref) are positive evidence of a technical/shared artifact. Verdict: ARTIFACT, p_real 0.15, confidence medium (only 3 alt reads, so discrimination is inherently limited).",
+  "verdict_object": {
+    "variant_id": "VAR0094",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 tumor alt reads reverse-strand AND 4-7bp from read end: >=p 0.0046 vs ref-read geometry (18.5% of ref reads within 7bp)",
+      "alt recurs in matched normal: 1/56 reads (VAF 1.79%), same signature - reverse, end-distance 4bp",
+      "alt base quality 22-27 vs ref median BQ 42",
+      "alt MAPQ 28-40 vs ref MAPQ 40-60 (median 60)",
+      "+/-200bp scan finds systemic low-VAF noise at 3 nearby positions (VAF 2.5-2.9%, BQ 11-22, mostly reverse)"
+    ],
+    "justification": "Tumor has 3/84 alt reads (VAF 3.57%) and the matched normal shows the alt too (1/56, 1.79%) - a real somatic SNV should be absent there. Every alt read in both samples is reverse-strand with the variant 4-7bp from the read end; ref reads have median end-distance 30 and only ~17% fall within 7bp, so this strand+end clustering has chance p~0.005 - the classic read-tail error pattern. Alt BQ (22-27) and MAPQ (28-40) sit below the ref baseline (42 / 60). Alt reads come from 3 distinct fragments with NM=1, no softclip/dup, but at n=3 those absences are not positive evidence; a +/-200bp scan shows ordinary 2.5-2.9% VAF reverse-strand tail noise elsewhere (BQ 11-22) matching this profile. Verdict: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 84,
+      "tumor_ref_count": 81,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0357,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 3,
+      "tumor_alt_end_dist_bp": [7, 6, 4],
+      "tumor_ref_end_dist_median": 30,
+      "tumor_ref_frac_end_dist_le7": 0.1852,
+      "tumor_ref_rev_frac_end_dist_le7": 0.1667,
+      "tumor_ref_frac_end_dist_le30": 0.5309,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_strand_bias_fisher_p": 0.24484,
+      "joint_p_alt_all_rev_and_end_clustered": 0.0046,
+      "tumor_alt_bq_min": 22,
+      "tumor_alt_bq_median": 22,
+      "tumor_ref_bq_median": 42,
+      "tumor_alt_mapq_values": [40, 28, 40],
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_frag_starts": [10018121, 10018158, 10018163],
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_supp_reads": 0,
+      "normal_primary_depth": 56,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0179,
+      "normal_alt_strand_reverse": 1,
+      "normal_alt_end_dist": 4,
+      "normal_alt_bq": 32,
+      "normal_alt_mapq": 40,
+      "normal_alt_frag_start": 10018164,
+      "local_context_consensus_clean": 1,
+      "window_scan_minor_positions_200bp": [
+        {"pos": 10018574, "ref": "C", "minor": "A", "vaf": 0.025, "rev": 2, "fwd": 0, "ed_le7": 0, "bq_min": 11},
+        {"pos": 10018577, "ref": "C", "minor": "A", "vaf": 0.026, "rev": 2, "fwd": 0, "ed_le7": 0, "bq_min": 11},
+        {"pos": 10018627, "ref": "T", "minor": "A/C", "vaf": 0.029, "rev": 1, "fwd": 1, "ed_le7": 1, "bq_min": 22}
+      ]
+    }
+  }
+}

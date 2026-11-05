@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 - Extractor run on chr16:4764292 A>G. Tumor: depth 62 primary, ref 58, alt 4 (VAF 6.45%), other 0. Normal: depth 70, ref 70, alt 0 (0%). MQ of alt reads fine (median 40, min 40, no MQ0), no soft-clip, no duplicates/secondary/supplementary, alt reads from 4 distinct fragment starts. So no gross misalignment or duplicate-stack signature, but the alt support is tiny (4 reads). STEP 2 - Strand: all 4 alt reads are forward-strand; 30 reverse reads at the site show zero alt. The Fisher strand-bias p is only 0.114 (not significant at n=4), but the direction is absolute (4/0). Ref reads are balanced (28 fwd / 30 rev). STEP 3 - Read-end geometry (custom probe, my copies var0100_probe.py / var0100_mate_probe.py using bam_access): all 4 alt reads end at the IDENTICAL reference coordinate (query_alignment_end = 4764299, last aligned base 4764298), so the variant base sits exactly 7 bp from the read end in every alt read. Only 6 of the 32 primary reads covering the site (all forward) end at that coordinate; the other 4 of that 6-read cohort support REF A (BQ 42 and 27 among them). So within this single end-coordinate cohort the G rate is 4/6 = 67% versus 4/62 = 6.45% overall; the probability that all 4 alt-bearing fragments fall by chance inside this 6/32 cohort under a real-variant model is hypergeometric C(6,4)/C(32,4) ~ 4.2e-4. The locus is an A→G substitution in a G-rich terminal motif (ref tail GGCCAAGGCAGG -> alt tail GGCCGAGGCAGG), the classic shape of a terminal/edge sequencing error rather than a fragment-random genuine allele. STEP 4 - Fragment structure: the four alt fragments have distinct read starts (4764213/4764236/4764240/4764246) but their mates (starts 4764510-4764639) do not span the locus, so no mate corroboration exists; the alt evidence is single-end only, which is exactly where end-concentrated errors live. STEP 5 - Base quality of the alt allele in the four reads: 42, 42, 27, 7 - one is explicitly low (BQ 7), one marginal (27); only two are high. Ref base quality median is 42. STEP 6 - Per-read mismatch burden is clean: NM = 1 for all four alt reads (the single mismatch being the variant itself), 0 soft-clip; the substitution is not an alignment slippage artifact (the repeat-slipped alignment would score worse, and CIGARs are pure M of length 86/63/59/53). But this only says the alignment is unique, not that the base call is correct. STEP 7 - Normal check: 0/70 alt in the matched normal. Custom normal probe shows the normal has 2 forward reads ending at the very same coordinate 4764299 and BOTH are A - i.e. the end-coordinate cohort exists in the normal and is clean, so the G is tumor-run-specific, not germline, and not a property of the genomic coordinate alone. STEP 8 - Weighing: no MQ problem, no duplicates, 4 distinct fragments, 2 high-BQ alt calls would favor 'real' if the alt evidence were spread across reads. Instead every piece of alt evidence is confined to one strand AND to a single (small) end-coordinate cohort, the alt G rate inside that cohort is 67% (vs 6.45% genome-wide at this locus, cohort p ~ 4e-4), one alt base has BQ 7, and the error context is a G-rich read-end motif. Under any real 6.5%-VAF somatic model this concentration is vanishingly unlikely; under a read-end error model it is expected. Per the template, at very low alt counts the lack of a gross artifact signature is not exculpatory, but here positive artifact signatures ARE present and quantitatively decisive. VERDICT: technical artifact (tumor-specific, strand- and read-end-concentrated sequencing error). Small residual probability kept for the possibility of an unlucky coincidence of a genuine low-VAF allele with the end cohort.",
+  "verdict_object": {
+    "variant_id": "VAR0100",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/4 alt reads on forward strand, 0/30 reverse reads show the alt",
+      "all 4 alt reads end at identical reference coord 4764298, alt base exactly 7bp from read end",
+      "G rate 4/6 (67%) among forward reads ending at 4764299 vs 4/62 (6.45%) overall; cohort p ~ 4.2e-4",
+      "alt base qualities 42/42/27/7 (one BQ=7, one BQ=27) vs ref median BQ 42",
+      "normal 0/70 alt, incl. 2 forward reads ending at the same coord 4764299 both = A (error is tumor-run-specific)"
+    ],
+    "justification": "4/62 tumor reads (VAF 6.45%) call G; normal 0/70. All 4 alt reads are forward-strand and end at the same reference coordinate (last base 4764298), variant exactly 7bp from every read end. Among the 6 forward reads sharing that end coordinate, 4/6 (67%) carry G vs 6.45% overall (hypergeometric p ~ 4.2e-4) - unattainable fragment-randomness for a real 6.5% allele. Alt BQs 42/42/27/7; alt mates (300-400bp away) give no corroboration; normal reads at the same end coordinate are A (2/2), so the error is tumor-run-specific. Clean CIGARs/MQ do not rescue a strand- and read-end-concentrated artifact.",
+    "key_features": {
+      "tumor_primary_depth": 62,
+      "tumor_ref_count": 58,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0645,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.11359,
+      "tumor_alt_baseq_mean": 29.5,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_readend_dist_mean": 7.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_mates_span_locus": 0,
+      "tumor_alt_mate_starts": [4764510, 4764519, 4764569, 4764639],
+      "tumor_alts_sharing_single_end_coord_4764299": 4,
+      "forward_ref_reads_ending_same_coord": 2,
+      "g_rate_in_that_end_cohort": 0.667,
+      "cohort_enrichment_hypergeometric_p": 0.00042,
+      "tumor_reverse_reads_at_site": 30,
+      "tumor_reverse_reads_supporting_alt": 0,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_forward_reads_ending_same_coord_4764299": 2,
+      "normal_alt_in_same_coord_cohort": 0
+    }
+  }
+}

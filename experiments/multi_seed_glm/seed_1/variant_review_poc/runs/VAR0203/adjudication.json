@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified on chr11:127384987 G>T. TUMOR: depth 52, ref 50, alt 2, VAF 3.85%, alt strand 2 fwd / 0 rev (Fisher SB p=0.158), alt BQ median 32 (min 32), alt MQ median 60, MQ0=0, end_dist mean 6 (min 1, max 11), 1/2 alt reads within 5bp of a read end, alt NM median 2.5 / max 3, softclip 0, 2/2 distinct fragment starts, dup 0, secondary/supp 0. NORMAL: depth 77, ref 77, alt 0 (VAF 0.0).\n\nSTEP 2 -- The report alone is weak-evidence-neutral: only 2 alt reads, and the prompt warns that absence of artifact signatures at such low alt counts is not positive evidence. Both alt reads are good-quality placements (MQ 60, BQ 32, no soft-clips, fragments are distinct, not duplicates), so I needed per-read detail to distinguish real low-VAF clone from read-level error.\n\nSTEP 3 -- Wrote a modified copy VAR0203_extractor.py in my own directory that adds: (a) per-alt-read CIGAR, read length, exact read coordinate and fraction of the alt base; (b) every mismatch vs the local read-derived consensus within +/-60bp of the locus for the alt reads; (c) the NM distribution of REF reads at the site (baseline); (d) +/-10bp sequence context; (e) non-consensus base rate in a +/-60bp window for tumor and normal. I changed only feature computation, not alignment access; the shared script was left untouched.\n\nSTEP 4 -- Per-read dissection from the probe. Alt read 1 (K00139:315:...:2128:5324:28513): 92M cigar, alt base at query position 90 of 92, i.e. 1bp from the read end (qpos_frac 0.989); NM=2 with a second mismatch A>G 10bp upstream of the variant. Alt read 2 (K00139:...:1224:1954:20180): 59M cigar, alt at qpos 47/59 (0.81, 11bp from end); NM=3 with two ADDITIONAL mismatches clustered within 9bp of the variant -- C>T at +2 (BQ 32) and G>T at +8 (BQ 22). So both alt reads are mismatch-dense, and read 2 converts three different reference bases (G>C context positions) all to T within 9bp.\n\nSTEP 5 -- Context and error-rate baseline. The +/-10bp consensus is ATCCTTTTTTGTCTGTTTGTT: the variant G sits immediately after a T-run (TTTTTT) in a strongly T-rich window, the exact context where spurious T calls are favored. Tumor window non-consensus rate 0.0015 (17/11027); normal window 0.0005 (8/17509). REF-read NM baseline at the site: tumor median 0 / mean 0.16 / max 2; normal median 0 / mean 0.04 / max 1 -- so the alt reads' NM of 2 and 3 exceed every ref read at the site; the reads carrying the alt are precisely the noisiest reads.\n\nSTEP 6 -- Normal comparison. 0/77 alt reads in the normal with clean ref BQ (median 42) and window error rate 0.0005, so no germline/shared signal -- the allele is tumor-specific in the reads.\n\nSTEP 7 -- Integration (weighing like an IGV reviewer). For REAL: alt reads have high MQ (60/60) and not-bad BQ (32/32), zero soft-clips, two distinct fragments, absent in normal (0/77), strand Fisher p=0.158 not formally significant, and a 3.8% VAF is plausible for a subclonal somatic SNV. For ARTIFACT: only 2 supporting reads; both are forward-strand only (no reverse confirmation); one alt base is 1bp from the read end (qpos_frac 0.989) and the other in the outer 20% (0.81) -- end clustering; both alt reads have elevated NM (2 and 3 vs ref median 0) and read 2 carries two further G/C>T mismatches at +2 and +8 within 9bp of the variant, i.e. the alt allele occurs inside an error cluster, not on an otherwise-clean read; the local context is T-rich (TTTTTT immediately 5'), the classic setting for context-driven T misincorporations; the alt reads' BQ 32 sits below the ref median 42. Three independent bases all misread as T on one read is not a somatic haplotype a 3.8%-VAF clone would carry (three separate SNVs within 9bp in the same clone is biologically implausible), and the second alt read is also end-biased with an extra upstream mismatch.\n\nSTEP 8 -- Conclusion. The two alt reads show independent artifact signatures (end clustering, strand confinement, elevated NM, co-localized T-error cluster in a T-rich context) rather than clean support. Under the prompt's own rule that at 2 alt reads absence of signatures is not evidence, and given the signatures actually present, I judge this a technical artifact (read-error / context-driven misincorporation), not a real somatic SNV. p_real set low but not zero, acknowledging only 2 reads and the clean normal exclusion; confidence medium because the count is too small for any single metric to be decisive on its own.",
+  "verdict_object": {
+    "variant_id": "VAR0203",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt = 2/52 reads (VAF 3.85%), both forward-strand (2 fwd / 0 rev, Fisher p=0.158)",
+      "one alt base 1bp from read end (qpos_frac 0.989), other at 0.81: both outermost 20% of read",
+      "alt reads NM = 2 and 3 vs ref-read NM median 0 / max 2 at the same site",
+      "alt read 2 carries extra T-mismatches at +2 and +8 within 9bp of the variant (3 G/C>T conversions on one read)",
+      "variant G sits 1bp after a TTTTTT run in the +/-10bp consensus ATCCTTTTTTGTCTGTTTGTT"
+    ],
+    "justification": "Only 2 of 52 tumor reads (VAF 3.85%) support T, both forward-strand (2/0, Fisher p=0.158), both end-biased (qpos_frac 0.989 and 0.81), and both noisier than every ref read (NM 2 and 3 vs ref median 0, max 2). Read 2 additionally mismatches C>T at +2 and G>T at +8, so the alt allele sits in a cluster of three G/C>T conversions within 9bp -- implausible as a somatic haplotype at 4% VAF. Context ATCCTTTTTTGTCTGTTTGTT puts a TTTTTT run immediately 5' of the variant, favoring context-driven T misincorporation. Mitigating: MQ 60/60, BQ 32/32, no soft-clips, two distinct fragments, 0/77 alt in normal -- but at 2 reads these do not establish a real clone. Verdict: read-level artifact, not somatic G>T.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0385,
+      "tumor_alt_fwd_rev": "2/0",
+      "strand_bias_fisher_p": 0.15837,
+      "tumor_alt_baseq_median": 32,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_min": 1,
+      "tumor_alt_end_dist_max": 11,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_nm_median": 2.5,
+      "tumor_alt_nm_max": 3,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_mean": 0.16,
+      "tumor_ref_nm_max": 2,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "context_10bp": "ATCCTTTTTTGTCTGTTTGTT",
+      "tumor_window_error_rate_pm60bp": 0.0015,
+      "alt_read2_extra_mismatches_offsets": [2, 8],
+      "normal_depth": 77,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_window_error_rate_pm60bp": 0.0005
+    }
+  }
+}

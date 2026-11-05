@@ -1,0 +1,58 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor verbatim into evidence.json. TUMOR chr8:66816933 C>G: depth 46, ref 0, alt 46, VAF 1.0; strands 22 fwd / 24 rev; alt BQ median 42 (min 27, zero reads BQ<20); alt MQ uniformly 60, zero MQ0; NM median 1 / max 2; softclipped 0; 41/46 distinct fragment starts; 2 duplicates, 0 secondary/supplementary; near-end (<=5bp) 11/46 with mixed strands. NORMAL: depth 43, ref 43, alt 0, VAF 0.0, no skipped/del reads.\nStep 2 - The two striking features were (a) 0/46 ref reads (VAF=1.0) and (b) 2 reads counted at the site beyond the primary 46. To understand (a) and check for a misalignment offset or a diverged read block, I copied the extractor (VAR0313_extractor.py) and wrote two custom probes (VAR0313_context_probe.py, VAR0313_md_probe.py) that walk CIGAR/MD tags for every read spanning the locus: window +/-35bp base counts, indel inventory within +/-10bp, identity of the extra/skipped reads, and the per-read list of reference-mismatch offsets from MD.\nStep 3 - Probe results. No reads are deleted or skip through the site; no indel exists within 10bp of the locus in either sample; softclip burden is 0 - so there is no alignment offset that could manufacture a false C>G mismatch. TUMOR MD walk: all 48 spanning reads carry the mismatch at offset 0 (the site); 46 reads have NM=1 (the site is their only difference) and only 2 have NM=2, whose extra mismatches are singletons at offsets +3 and +8 on unrelated reads (one is a duplicate) - no shared second haplotype, no paralog/diverged-sequence signature, no contamination block. NORMAL MD walk: 42/46 spanning reads NM=0; the 4 NM=1 reads are singletons at scattered offsets (-34, -31, +6, +26), none at the site, and no read anywhere in the normal carries a G - background error rate only.\nStep 4 - Integrating. Against ARTIFACT: strand bias absent (22/24; no ref reads to skew a Fisher test), alt BQ median 42 with 0 below 20 (Illumina does not repeat one wrong base in Q42 across 41 independent fragments), MQ uniformly 60 with 0 MQ0, only 11/46 reads near the read end and those split ~7 fwd/5 rev with no strand clustering, 0 softclips, 0 indels, 0 del/skips, 41 distinct fragment starts with only 2 duplicates - no duplicate-stack or mapping-error signature, and the MD walk proves the only systematic difference between the tumor reads and the reference is this single base. Against GERMLINE/SHARED: the matched normal is 43x and 0/43 alt with dominant NM=0, so the alt allele is genuinely absent, not just diluted. The single atypical feature is VAF=1.0 with 0 ref reads: a heterozygous somatic SNV should not leave zero C-bearing fragments at 46x. That profile requires the tumor to have lost or replaced the C allele (copy-neutral LOH / hemizygosity / homozygous mutation) - biologically real but less common - or a tumor-specific substitution event that replaced both alleles. No read-level artifact mechanism identified in this study reproduces a clean, strand-balanced, high-BQ, high-MQ, 41-fragment-start, 100%-alt vs 43x 0-alt-normal pattern. Verdict: real somatic SNV, p_real 0.88, medium confidence (the homozygous VAF=1.0 is the one feature pulling probability down; every conventional artifact discriminator is absent).",
+  "verdict_object": {
+    "variant_id": "VAR0313",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 46/46 reads alt (VAF 1.0), 0 ref, at depth 46",
+      "matched normal 0/43 alt at depth 43 with 42/46 spanning reads NM=0",
+      "alt reads strand-balanced 22 fwd / 24 rev, all MQ 60, MQ0 count 0",
+      "alt BQ median 42 (min 27), 0 reads BQ<20; 0 softclipped reads; no indel within 10bp",
+      "41/46 distinct fragment starts (2 dups, 0 secondary/supp); MD walk shows the site is every tumor read's only systematic mismatch"
+    ],
+    "justification": "Tumor: 46 fragments all show G where reference and the 43x matched normal are uniformly C, with no artifact signature - balanced strands (22/24), uniform MQ 60, alt BQ median 42 with none below 20, 0 softclips, no nearby indel, 41 distinct fragment starts (2 dups). My MD-tag walk (modified extractor copy) shows C>G is the only systematic mismatch every tumor read carries; other NM=2 reads are singletons at other offsets, ruling out a diverged haplotype or paralog mis-mapping. Germline/shared excluded by the clean 0/43 normal; sequencing/mapping error by the read statistics. VAF=1.0 implies loss of the reference allele rather than a heterozygous SNV - unusual, hence medium confidence - but no read-level artifact mechanism fits a pattern this clean.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 46,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 22,
+      "tumor_alt_strand_rev": 24,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 27.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_reads_within_5bp_of_end": 11,
+      "tumor_alt_frac_near_end": 0.239,
+      "tumor_alt_near_end_strand_split_fwd_rev": "7/5 (mixed, incl. dup pair)",
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 41,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_reads_with_extra_non_site_mismatch": 2,
+      "tumor_extra_mismatch_offsets": [
+        3,
+        8
+      ],
+      "indels_within_10bp_either_sample": 0,
+      "reads_del_or_skip_at_site": 0,
+      "normal_depth": 43,
+      "normal_ref_count": 43,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_nm0_reads": 42,
+      "normal_reads_with_mismatch": 4,
+      "normal_extra_mismatch_offsets": [
+        -34,
+        -31,
+        6,
+        26
+      ]
+    }
+  }
+}

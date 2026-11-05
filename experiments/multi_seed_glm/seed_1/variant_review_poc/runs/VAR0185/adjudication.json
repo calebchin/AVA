@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr5:72430046 T>A (tumor + matched normal) and saved evidence.json. Tumor: depth 42, ref 36, alt 6, VAF 0.1429, zero other bases. Normal: depth 64, ref 64, alt 0 (VAF 0.0).\nStep 2 - Strand balance: all 6 alt reads are forward-strand and 0 reverse; ref reads split 15 fwd / 21 rev (roughly balanced). Fisher exact p = 0.0207, i.e. ~2% chance of seeing 6/6 one-strand support by sampling alone. This is the ONE artifact signature in the record and I took it seriously. However, p is not tiny (2%, not <0.001), the alt count is small (6), and ref coverage itself is modest (36 reads), so an unlucky draw on a real 14% VAF variant is plausible.\nStep 3 - Could the reverse strand simply be unable to see the base? I copied the extractor to VAR0185_extractor.py and added a per-strand quality check at the focal site (change 1): the 21 reverse-strand ref reads carry base qualities 32-42 and the 15 forward ref reads 27-42. Reverse-strand coverage at the site is well powered and shows high-quality ref T, so missing reverse alt support is not a quality/coverage blind spot. (I also had to switch the new +/-20bp window pass from region pileup() to fetch() because the remote BAM stream failed a second region iteration on a consumed handle - change 2; fresh handles per pass - change 3.)\nStep 4 - Mapping/alignment quality of alt reads: all 6 have MQ 60 (0 below 20, 0 MQ0), identical to the ref-read MQ distribution. NM = 1 on every alt read, meaning the candidate site is the ONLY mismatch in each supporting read - no multi-mismatch misalignment pattern. Soft-clip burden 0 on all 6 reads; no secondary/supplementary/duplicate alt reads.\nStep 5 - Position within reads: no alt base within 5bp of a read end (0/6); min end-distance 8bp (one read, base quality 42 there), median 23.5bp. Slightly skewed toward the inner 30bp-of-end convention (5/6 within 30bp), which is what you expect for variable-length reads here (observed lengths 53-151bp; a random base falls within 30bp of an end in ~60% of cases), so not an end-clustering signal.\nStep 6 - Fragment-level independence: 6/6 alt reads come from distinct fragment start positions (starts spread over ~120bp: 72429903-72430025). Not a duplicate stack or PCR-redundant single fragment.\nStep 7 - Local context (my added +/-20bp window): zero indel anchors anywhere in the window; the focal column has exactly the 6 A reads; the only nearby non-reference bases are 4 isolated single-read mismatches at 72430053/54/61/62/64 (1 read each) - background-level noise, no mismatch cluster or sequencing-error run that could manufacture this SNV.\nStep 8 - Normal: 0 alt reads in 64 covering reads at the exact site; the only nearby non-ref base is 1 isolated A at 72430050. A 0/64 normal gives an approximate upper 95% bound of ~5% VAF in the normal, consistent with somatic and inconsistent with germline (a heterozygous germline site would show ~50% in the normal).\nStep 9 - Chemistry-artifact check by base: the change is T>A (opposite strand would read A>T). Classic oxidative-damage artifacts are C>A / G>T and FFPE deamination is C>T / G>A - this change matches neither signature pattern, and the alt reads show no low-BQ tail (min BQ 27, median 39.5, none <20).\nStep 10 - Integration: ten of eleven artifact criteria rule AGAINST an artifact; the single exception is complete one-strand support (6F/0R, p=0.021). Weighing everything: perfectly aligned (MQ60, NM=1, no soft-clips), high-quality (BQ>=27), fragment-independent (6 distinct starts), locally clean window, absent from a 64x normal, and a chemically atypical base change. The strand bias is concerning enough to withhold high confidence but not enough to call this an artifact - mapping/duplicate/context artifacts essentially never look this clean on all other axes. Verdict: real somatic SNV, p_real 0.75, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0185",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 6 fwd / 0 rev vs ref 15 fwd / 21 rev, Fisher p=0.0207 (the only artifact signature)",
+      "normal: 0 alt reads in 64 covering reads (normal VAF 0.0)",
+      "alt MQ 60 on all 6 reads, MQ0 count 0 (no mapping weakness)",
+      "alt BQ median 39.5, min 27, none <20; NM=1 on all 6 alt reads (site is each read's only mismatch), 0 soft-clipped",
+      "6/6 distinct fragment starts, 0 duplicates; +/-20bp window has 0 indel anchors and no mismatch cluster"
+    ],
+    "justification": "Tumor VAF 14.3% (6/42) at MQ60 and BQ>=27 (median 39.5); every alt read has NM=1 (the candidate is its only mismatch), no soft-clips, no duplicates/secondary, and 6 distinct fragment starts spread over ~120bp. The +/-20bp window shows zero indel anchors and only isolated single-read mismatches, so no local misalignment could have manufactured this. The normal is 0/64 alt (upper ~5% normal VAF), ruling germline out. The sole red flag is complete one-strand support: 6F/0R, Fisher p=0.021 - but reverse-strand ref reads at the site are high quality (BQ 32-42), proving the strand is well-powered, and a single 2% event among 6 reads is plausible sampling noise. T>A is also not a canonical oxidation/FFPE signature. Real somatic SNV, but strand bias keeps confidence at medium.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_ref": 36,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1429,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 15,
+      "ref_strand_rev": 21,
+      "strand_bias_fisher_p": 0.02069,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_readend_min": 8,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 64,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "context_indel_anchors_within_20bp": 0,
+      "context_alt_read_count_at_site_other_bases": 0,
+      "ref_reads_rev_bq_min": 32,
+      "ref_reads_rev_bq_max": 42
+    }
+  }
+}

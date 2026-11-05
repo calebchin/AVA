@@ -1,0 +1,45 @@
+You are orchestrating a BLIND variant-adjudication run. You will launch 340 independent
+sub-agents — one per candidate SNV — each deciding "real variant" vs "technical
+artifact" (a real variant present in the tumor vs a sequencing/mapping error or other
+spurious/shared signal) purely from read-level evidence, blind to any label. You do NOT have and do NOT
+need truth labels: you only launch the sub-agents and collect their outputs. Scoring happens
+later in a separate step.
+
+=== INPUTS ===
+- Blinded locus list (340 rows: variant_id,chrom,pos,ref,alt) — for YOUR use only; do not hand
+  it to any sub-agent:
+    /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/review_run/sample340_blinded.csv
+- Sub-agent workspace (self-contained; shared, read-only tools):
+    /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/variant_review_poc
+    venv/bin/python | scripts/extract_pileup_features.py | scripts/bam_access.py |
+    scripts/subagent_prompt_template.txt | runs/  (per-agent folders go here)
+First: read the blinded CSV (expect 340 rows) and run the extractor once on a throwaway locus
+with venv/bin/python to confirm remote streaming works. Then `mkdir -p
+/Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/variant_review_poc/runs`.
+
+=== FOR EACH of the 340 variants, launch ONE sub-agent (general-purpose, model "sonnet", "medium" effort) ===
+Give each sub-agent its OWN working directory so they never collide:
+  {workdir}           = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/variant_review_poc/runs/<variant_id>
+  {evidence_path}     = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/variant_review_poc/runs/<variant_id>/evidence.json
+  {adjudication_path} = /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/variant_review_poc/runs/<variant_id>/adjudication.json
+Build its prompt by reading scripts/subagent_prompt_template.txt and substituting those
+placeholders plus {variant_id} {chrom} {pos} {ref} {alt} from the row. The template makes the
+sub-agent mkdir + cd into its own {workdir}, work only there, and stay inside the workspace.
+Pass ONLY the filled prompt (its single locus + instructions), inline. NEVER add or reference
+any label, VAF, depth, zone, difficulty, or caller info, and NEVER give a sub-agent the blinded
+CSV or any list of the other variants. Run in batches of ~8-12 concurrent to respect remote
+streaming. Log each completion.
+
+=== BLINDING (critical; the labels are deleted, so keep it that way) ===
+Each sub-agent sees ONLY its own locus. Do not create, on disk anywhere the sub-agents run, any
+file containing labels or the full variant list. The template also confines each agent to the
+workspace and forbids web/DB lookups, caller VCF/FILTER, and reading outside its folder.
+
+=== WHEN ALL 340 ARE DONE — collect (do NOT score; you have no labels) ===
+- Confirm every runs/<variant_id>/adjudication.json exists and parses (keys: reasoning_trace,
+  verdict_object) and runs/<variant_id>/evidence.json exists. List any missing/failed + errors.
+- Tally verdicts (counts real vs artifact; p_real distribution) — descriptive only.
+- Write /Users/calebchin/Projects/AVA/current_experiment/multi_seed/seed_1/review_run/run340_manifest.csv with columns:
+  variant_id,verdict,p_real,confidence,evidence_ok,adjudication_ok.
+- Report the manifest path and any failures. Do NOT fabricate; if streaming or an agent failed,
+  say so. Leave scoring against truth to the separate labeled step.

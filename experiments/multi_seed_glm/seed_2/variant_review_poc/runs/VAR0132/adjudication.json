@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Adjudication of chr15:57397684 C>T from read-level pileup evidence only (blind; no caller output, no annotation, no external DB access).\n\n1. Ran the supplied shared extractor exactly as specified -> evidence.json. Tumor: depth 104 (109 aligned, 5 non-primary/etc.), 94 ref, 10 alt, other=0, VAF 0.0962. Normal: depth 65, 65 ref, 0 alt, VAF 0.0.\n\n2. I then made my own copy (VAR0132_extractor.py) and, since my additions were standalone, wrote a separate script VAR0132_extra.py (both in my workdir) using bam_access open_tumor/open_normal to derive extra per-read features: (a) alt-base position along each alt read (1-based) and fraction along the alignment, (b) fragment insert sizes, (c) a reference-context window +/-15 bp around the locus reconstructed from an aligned read's matched query bases. These were merged into evidence.json under 'supplementary_custom_features' (raw rows also in extra_features.json). Nothing outside my workdir was read or written.\n\n3. Weighing the evidence like an IGV review:\n   - STRAND: alt 5 forward / 5 reverse; Fisher strand-bias p = 0.752 (ref 42F/52R). Classic artifact strand skew is absent. FFPE/deamination-type damage would also show strand asymmetry, which we don't see.\n   - BASE QUALITY: alt median BQ 42, mean 36.9, min 11 (only 1 of 10 reads below BQ 20, and that read sits at position 9 of the read). 9 of 10 alt observations are at maximal (42) quality.\n   - MAPPING QUALITY: every alt read MQ 60; MQ0 = 0, none below 20. No mappability/ambiguous-mapping component.\n   - POSITION IN READ: alt at read coordinates 9,11,21,25,36,45,81,90,107,133 of ~144-150 bp alignments (frac along read 0.067-0.917). 0 of 10 within 5 bp of a read end; min distance-to-nearest-end 8 bp. 8/10 fall within 30 bp of an end, mildly more than the ~4/10 expected from a uniform 150bp fragment-length distribution, but the two closest (positions 9 and 11) include the single low-BQ read and are far from the 1-5bp edge-clustering pattern that typifies end artifacts.\n   - ALIGNMENT QUALITY: all 10 alt reads NM = 1 (exactly one mismatch = the variant itself; no read carries extra neighboring mismatches); softclip 0 reads, 0 total softclipped bases; 0 duplicates, 0 secondary/supplementary among alt reads; all 10 proper pairs.\n   - INDEPENDENT FRAGMENTS: 10 distinct fragment starts among 10 alt reads (frac 1.0) and 10 distinct insert sizes (~-472..-341 / 386..439), spanning ~1.7kb of fragment start space -- not a duplicate/PCR or molecular-collision stack.\n   - NORMAL: 0 alt observations in 65x of well-behaved reads (median BQ 42, MQ 60, min ref BQ 22). Germline and shared-heterozygous explanations are effectively excluded (0/65 would be far outside ~50% germline or plausible leakage).\n   - SEQUENCE CONTEXT (custom): reference context around the locus is ...TGTTATCCCCGTGTC[ C ]TTTGACATGTGACGA... -- the ref C is followed by T's (CTTT...), not a C-homopolymer, so polymerase slippage/homopolymer C>T error is not favored.\n   - No other-base calls and no indel/skip pileup at the site: it is a clean C-to-T substitution with 'other' = 0.\n\n4. Integration: 10 of the 10 canonical artifact classes read out clean (strand balance, MQ, softclip, NM, duplicates, distinct fragments, normal-zero, edge-clustering, low-BQ, homopolymer). The only two non-ideal observations are one alt read at BQ 11 and a mildly elevated 8/10 fraction within 30 bp of read ends. Neither is the signature of a coherent artifact mechanism, and the positive signals -- perfect strand split, 10 independent fragments, NM=1, normal 0/65 -- are exactly what a true low-VAF (~10%) somatic SNV looks like in a matched WGS pair.\n\n5. Verdict: real somatic SNV. The task's caveat about low alt counts applies (n=10), so I express residual doubt through p_real < 1.0 rather than a softer verdict; because every artifact mechanism has a specific number arguing against it, confidence is high rather than medium.",
+  "verdict_object": {
+    "variant_id": "VAR0132",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "alt strand split 5 fwd / 5 rev, Fisher SB p=0.752 (no strand bias)",
+      "normal alt count 0 of 65 reads (VAF 0.0)",
+      "10/10 alt reads: MAPQ 60, NM=1, softclip 0, duplicate 0",
+      "10 distinct alt fragment starts (frac 1.0) with 10 distinct insert sizes",
+      "alt BQ median 42 with 0/10 within 5 bp of read end (min end-dist 8 bp)"
+    ],
+    "justification": "Tumor: depth 104, 10 alt reads (VAF 0.0962), split 5/5 across strands (Fisher p=0.752), all MAPQ 60, alt BQ median 42 (min 11, one read), NM=1 on every alt read, 0 softclipped, 0 duplicates, 10 distinct fragment starts with distinct insert sizes, and no alt base within 5 bp of a read end (alt positions 9-133 along the read; only 2 of 10 within 12 bp of an end, one being the low-BQ read). Normal: 0/65 alt reads at BQ-42/MQ-60 ref coverage. Reference context shows C followed by T's (CTTT...), not a homopolymer. Every artifact mechanism -- strand bias, end-clipping, misalignment, duplicate stack, homopolymer slippage, germline/normal contamination -- is contradicted by a specific number. Residual doubt is only the modest n=10 and mildly elevated 8/10 reads within 30 bp of an end, hence p_real 0.9.",
+    "key_features": {
+      "tumor_depth": 104,
+      "tumor_alt_count": 10,
+      "tumor_ref_count": 94,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.0962,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 5,
+      "tumor_strand_bias_fisher_p": 0.75202,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 8,
+      "tumor_alt_end_dist_min": 8.0,
+      "tumor_alt_end_dist_median": 17.5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 10,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_positions_along_read_1based": [9, 11, 21, 25, 36, 45, 81, 90, 107, 133],
+      "tumor_alt_frac_along_read": [0.067, 0.167, 0.19, 0.243, 0.299, 0.429, 0.741, 0.856, 0.876, 0.917],
+      "tumor_alt_insert_size_span": "-472..439",
+      "normal_depth": 65,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_ref_baseq_median": 42.0,
+      "normal_ref_mapq_median": 60.0,
+      "ref_context_pm15": "TGTTATCCCCGTGTCCTTTGACATGTGACGA"
+    }
+  }
+}

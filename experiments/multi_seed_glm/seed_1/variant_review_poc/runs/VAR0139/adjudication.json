@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr1:151033065 T>C. TUMOR: primary depth 38,\nref 37, alt 1 (VAF 0.0263); other bases 0, dels/skips 0. NORMAL: depth 39, ref 39, alt 0\n(VAF 0.0). The candidate is supported by a SINGLE tumor read and is absent from 39 normal\nreads.\n\nSTEP 2 - Read the per-alt-read fields. The single alt read: reverse strand (no forward\nsupport, alt_strand_fwd=0/alt_strand_rev=1, Fisher SBp=1.0 which is uninformative at n=1),\nbase quality 37, mapping quality 60, MQ0=0, no soft-clip, not a duplicate, not\nsecondary/supplementary, proper pair. Distance from the nearest read end = 4 bp, i.e. it is\nwithin 5 bp of the read end (alt_within_5bp_of_end=1/1, alt_frac_near_end=1.0). It has 1\ndistinct fragment start (alt_distinct_fragment_starts=1/1).\n\nSTEP 3 - Copied the shared extractor to VAR0139_extractor.py (working-dir copy; the shared\nscript was not modified) and added three custom features computed from the same pileup/fetch\ncalls: (a) extra_ref_nm - the NM tag distribution of REF reads at the locus, to know whether\nthe alt read's NM is an outlier; (b) extra_ref_within_5bp_of_end / extra_ref_nearend_nm -\nhow many REF reads also sit within 5 bp of a read end and what their NM looks like, to test\nwhether end-proximal positions are intrinsically noisy here; (c) extra_alt_mate - read\nlength, CIGAR, and the mate's mapped status/start/end/NM and whether the mate covers the\nlocus, from the same BAM via bam_access. Changed only these additions plus an absolute\nsys.path insert to locate the (read-only) shared helper; extraction logic, steering and\noutputs are unchanged, and the full record is written to evidence.json alongside the\noriginal fields.\n\nSTEP 4 - Extra findings. (a) extra_ref_nm: n=37, mean 0.108, median 0, max 1. The alt read's\nNM=7 is the extreme outlier in an otherwise near-perfect pileup - 7x the maximum of every\nother read at the site; a real single-base substitution does not raise a read's mismatch\ncount at all, so the 7 mismatches indicate misalignment to this locus, not a true SNP.\n(b) 7 of 37 ref reads also sit within 5 bp of a read end and they are all clean (NM max 1,\nmedian 0), so the locus itself is not end-noisy; the alt read is bad, not the position.\n(c) The alt read is 132M with no indels; its mate maps to the same fragment\n(mate_start 151032937, mate_end 151033062) - the mate ends 3 bp short of the locus so it\ncannot confirm the alt, and the mate itself has NM=5, i.e. both ends of this fragment are\nheavily mismatched.\n\nSTEP 5 - Weigh the whole picture. Favorable to real: alt BQ 37 and MQ 60, no duplicates, one\nproper-pair read, alt absent in the normal. But at alt_count=1 these carry almost no weight:\nthe instructions note that absence of artifact signatures at very low alt counts is not\npositive evidence. Here the signatures are PRESENT, not absent: NM 7 vs site max 1,\nend_dist 4 bp (single read, single strand, single fragment start), mate mismatched too.\nA real somatic SNV at 2.6% VAF in a tumor is also biologically implausible for WGS read\ndepth and this is exactly the profile of a misaligned/error-bearing fragment stacking a\nspurious base at the locus tail. Decision: artifact.\n\nFINAL - verdict artifact, p_real 0.05, confidence high (the NM outlier and end/strand/\nfragment concentration decide it even though the read's BQ/MQ look clean).",
+  "verdict_object": {
+    "variant_id": "VAR0139",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt NM=7 vs ref NM median 0, max 1 (n=37) - misalignment outlier",
+      "single alt read: 1/38 (VAF 0.0263), 1 distinct fragment start",
+      "alt read 4 bp from read end, reverse strand only (fwd/rev 0/1)",
+      "mate of alt read has NM=5 and ends 3 bp short of the locus",
+      "normal: 0/39 alt reads (VAF 0.0)"
+    ],
+    "justification": "The candidate rests on a single tumor read (1/38, VAF 0.0263) with zero normal support (0/39). That read carries NM=7 while all 37 ref reads have NM median 0, max 1 - a real SNV cannot create 7 mismatches, so the fragment is misaligned. It sits 4 bp from the read end (1/1 within 5 bp), is reverse-strand only with 1 distinct fragment start, and its mate (NM=5, ending 3 bp short of the locus) corroborates a globally error-prone fragment. BQ 37 and MQ 60 look clean but at n=1 are not evidence. Classic single-fragment misalignment artifact.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0263,
+      "tumor_alt_strand_fwd_rev": "0/1",
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_end_dist": 4,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_nm_median": 7.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_max": 1.0,
+      "tumor_ref_reads_within_5bp_of_end": 7,
+      "tumor_ref_nearend_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_mate_nm": 5,
+      "tumor_alt_mate_covers_locus": false,
+      "normal_depth": 39,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

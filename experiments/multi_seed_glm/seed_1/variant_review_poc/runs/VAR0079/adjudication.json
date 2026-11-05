@@ -1,0 +1,49 @@
+{
+  "variant_id": "VAR0079",
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged at chr8:52328800 G>T. Tumor depth 59 with 3 alt reads (VAF 5.1%); normal depth 54 with 0 alt reads. STEP 2 -- Examined the three alt reads individually. All three are forward strand (tumor ref reads run 35F/21R); Fisher strand-bias p=0.55 is non-significant only because n=3, but 3/0 on one strand remains an unfavorable pattern. Two of three alt reads have base quality 11 (median alt BQ 11 vs ref median 42); one read (start 52328747) carries the alt T only 2bp from its read end with BQ 11 -- the classic end-of-read error profile. STEP 3 -- Realized the locus is only 2bp downstream of a 6bp T-homopolymer (...TTTTTTG-G-TAA-G-T...), so I built a modified extractor/cigar-walk view (VAR0079_extractor.py copy + VAR0079_custom_view.py + VAR0079_context.py) to map every mismatch on the alt reads against the local pileup consensus. STEP 4 -- The decisive finding: the alt reads carry clustered extra mismatches that are all G->T or A->T substitutions extending/creating T-runs -- read 2 (start 52328765): T at 52328799, 52328800, 52328807; read 3 (start 52328769): T at 52328800, 52328802, 52328803, 52328806. These positions are consensus G(52328799/52328800/52328804-52328807-region) or A(52328802/52328803) in 56/59 and 56/57 reads respectively, so the T's exist essentially only in these 3 forward-strand reads, at BQ 11-22 where the base was called from ref-consensus. Alt-read NM median is 3 vs ref-read NM median 0 (mean 0.16). This is the signature of localized damage/misincorporation artifacts adjacent to a homopolymer (and plausibly oxidative G->T damage), not a clonal population of tumor genomes carrying G>T. STEP 5 -- Checked counter-arguments: mapping quality is uniformly 60 (no misalignment score signal), soft-clip burden 0, no duplicates among alt reads, 3 distinct fragment starts, no nearby indels -- so a duplicate stack or mapping artifact is excluded. But with only 3 alt reads the favorable features (MQ60, distinct starts) carry little weight, while the unfavorable ones (all-forward strand at this VAF, BQ 11 on 2/3, one read 2bp from the end, clustered adjacent T-mismatches in 2/3 reads, NM 3-4 vs ref ~0, zero normal support) form a coherent artifact story. STEP 6 -- Verdict: technical artifact; a genuine somatic SNV could not plausibly produce T-mutations of several different nearby bases confined to the same three low-quality forward reads. p_real set low but not zero because only 3 alt reads were observed and absence of the allele in the 54x normal cannot rule out a very-low-VAF subclone.",
+  "verdict_object": {
+    "variant_id": "VAR0079",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads forward strand vs 35F/21R ref (VAF 5.1%)",
+      "alt BQ median 11 vs ref BQ median 42; 2/3 alt reads at BQ 11",
+      "1/3 alt reads has alt T only 2bp from read end",
+      "extra clustered G->T/A->T mismatches at 52328799/52328802/52328803/52328806/52328807 confined to the 3 alt reads",
+      "alt NM median 3 vs ref NM median 0 (mean 0.16); locus 2bp from a 6bp T-homopolymer"
+    ],
+    "justification": "Tumor shows 3/59 alt (VAF 5.1%), normal 0/54. All 3 alt reads are forward strand; 2 of 3 have base quality 11 (ref median 42) and one carries the T 2bp from the read end. My custom cigar-walk view shows the alt reads also hold clustered G->T/A->T mismatches at 52328799, 52328802, 52328803, 52328806, 52328807 -- bases seen as G/A in 56-58/59 reads -- confined to these same 3 reads, with alt NM median 3 vs ref NM ~0, immediately beside a TTTTTT homopolymer. That is localized damage/misincorporation, not a clonal variant. MQ 60, distinct starts, no soft-clip, no dup argue only weakly real at n=3. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0508,
+      "normal_depth": 54,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "35/21",
+      "strand_bias_fisher_p": 0.5459,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_near_end_5bp": 0.333,
+      "min_alt_dist_to_read_end_bp": 2,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 3.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.16,
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_secondary_or_supp_reads": 0,
+      "nearby_indels_100bp": 0,
+      "alt_reads_with_extra_T_mismatches": 2,
+      "extra_mismatch_positions": "52328799,52328802,52328803,52328806,52328807",
+      "t_frac_tumor_52328802_03": "0.017/0.018",
+      "distance_locus_to_T_homopolymer_bp": 2
+    }
+  }
+}

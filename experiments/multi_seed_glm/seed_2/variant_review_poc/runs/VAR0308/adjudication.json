@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr1:147757950 G>C. TUMOR: depth 54, ref 18, alt 36, VAF 0.6667; strand 17 fwd / 19 rev with Fisher strand-bias p=0.249 (no strand bias; ref reads 12/6 also mildly imbalanced the same way). Alt BQ median 42.0, mean 37.9, only 2/36 reads BQ<20 (one bq=11 read starts at 147757949, i.e. the alt base is its second base; one bq=11 read at end_dist 13); ref BQ median 37. Alt MQ median/min/max 60.0/60.0/60.0, MQ0=0, none <20. Per-read end_dist: mean 23.1, median 18, 8/36 (22%) within 5bp of a read end, 21/36 (58%) within 30bp (SOP threshold); max end_dist 69. NM median 1, max 2 (only 1/36 reads NM >= 2). Soft-clip 0 on all 36 alt reads. Distinct fragment starts 30/36 (83%); duplicates 0; secondary/supplementary 0; all proper pairs. Alt read starts span 147757804-147757949 (~145 bp), i.e. not a duplicate stack. NORMAL: depth 52, ref 52, alt 0, VAF 0.0 - the alt allele is entirely absent from the matched normal at solid depth (52x; a germline het would expect ~26 alt reads, p~2e-16 to observe 0).\nStep 2 - Since the extractor is only a starting point, I copied it to VAR0308_extractor.py and added neighborhood-context features (changes noted below) and merged them into evidence.json. Result: in a +/-50bp window around the locus, the ONLY position in the tumor with a high mismatch fraction (>=20%) is the candidate itself (36/54 = 0.667); no other position in the window has a dominant mismatched base >=3 reads (no nearby cluster of systematic sequencing error and no adjacent variant context that could indicate misalignment pulling reads here). Normal window is entirely clean. NM burden split: alt-supporting reads median NM 1.0 / mean 1.03 / max 2 (NM>=2 2.8%), ref-supporting reads median NM 0.0 - alt reads carry essentially only the candidate mismatch, not a background of misalignment.\nStep 3 - Integration. Points toward REAL: alt on both strands (17/19, p=0.249), high alt BQ (median 42), uniformly high MQ 60 with no MQ0, no soft clipping, 30/36 distinct fragment starts with zero duplicates/secondary/supplementary, clean NM profile with no neighborhood mismatch cluster, and complete absence in the normal (0/52). Points toward ARTIFACT: only 8/36 alt reads within 5bp of a read end (2 of those with BQ 11) and 21/36 within the 30bp SOP threshold - a modest end-clustering signature - plus 2/36 reads with BQ<20. Weighing: end-proximity alone is a weak artifact signal, and here it is diluted by 34/36 reads with median-quality bases away from ends, both strands, MQ 60, and 30 independent fragments; the low-BQ reads are just 2 of 36; and the misalignment context (mismatch window scan, NM, soft clips) is empty. The 0.667 VAF with 0/52 alt in normal is consistent with a clonal/LOH-like tumor profile rather than germline or a shared artifact. Verdict: REAL somatic SNV; the residual artifact signature (8 near-end reads incl. 2 low-BQ) keeps p_real slightly below ~0.97.\n\nChanges I made in my extractor copy (VAR0308_extractor.py, run against the shared bam_access helper): (a) fixed get_aligned_pairs tuple order (it yields (query_pos, ref_pos), not the reverse); (b) MD-tag parsing of true reference to compute per-position mismatch burden in a +/-50bp window, per-sample; (c) dominant non-reference base counts per window position; (d) NM statistics split by ref-supporting vs alt-supporting reads. It re-reads the original evidence.json and adds a 'neighborhood_context' object to tumor and normal; all original extractor features are untouched.",
+  "verdict_object": {
+    "variant_id": "VAR0308",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads = 0/52 (normal VAF 0.0): alt allele absent from matched normal",
+      "tumor alt 36/54 reads, VAF 0.667, both strands 17 fwd / 19 rev (strand-bias Fisher p=0.249)",
+      "alt BQ median 42 (only 2/36 reads <20) with alt MQ median 60, MQ0=0, no read MQ<20",
+      "30/36 distinct fragment starts; 0 duplicates, 0 secondary/supplementary, 0 soft-clipped reads",
+      "+/-50bp window scan: the only tumor mismatch cluster is the locus itself (36/54); alt NM median 1, max 2"
+    ],
+    "justification": "Tumor shows 36/54 alt (VAF 0.667) on balanced strands (17/19, Fisher p=0.249), alt BQ median 42 with only 2/36 <20, uniform MQ 60 (MQ0=0), 30/36 distinct fragment starts, zero duplicates/secondary/supplementary, and no soft clipping. The matched normal has 0/52 alt reads, excluding germline or shared origin. A custom +/-50bp mismatch scan (my extractor copy) shows no error cluster or adjacent variant anywhere near the locus and alt reads carry NM median 1 apart from the candidate itself; ref-supporting reads have NM median 0. The only artifact hint is 8/36 alt reads within 5bp of read end (2 of them BQ 11), too few to overturn the consistent both-strand, multi-fragment, normal-absent support. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt_reads": 36,
+      "tumor_ref_reads": 18,
+      "tumor_vaf": 0.6667,
+      "alt_strand_fwd": 17,
+      "alt_strand_rev": 19,
+      "strand_bias_fisher_p": 0.24907,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 8,
+      "alt_frac_near_end_30bp": 0.583,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 30,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "normal_depth": 52,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "neighborhood_high_mismatch_positions_other_than_locus": 0,
+      "ref_reads_nm_median": 0.0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP-BY-STEP REASONING TRACE (VAR0014 chr20:144408 T>C, GRCh38)\n\n1. Ran the shared extractor (unmodified) to build the base feature record, then reran my\n   modified copy (VAR0014_extractor.py, working dir) which ADDS: (a) per-read mismatch\n   profiles of tumor alt reads vs a read-derived consensus over a +/-60bp window,\n   (b) fragment/template identity (QNAMEs, mates, duplicate flags, tlen) of supporting reads,\n   (c) read-derived locus sequence context +/-10bp, (d) a neighborhood scan of C counts at\n   every nearby position whose consensus reference base is T, and (e) a binomial expectation\n   of zero alt reads in the normal given the tumor VAF. Changes were additive only; base\n   feature definitions were left identical (rerun reproduced the original numbers exactly).\n\n2. Depth and allele counts. TUMOR primary depth 83: 74 T, 9 C, 0 other bases, 0 del/skip\n   -> VAF 0.1084. NORMAL primary depth 77: 77 T, 0 C, 0 other. The alt is present only in\n   the tumor. Given the tumor VAF, the binomial probability of observing 0 alt reads in\n   77 normal reads is ~1.46e-4 -> the normal result is not explainable as undersampling of a\n   germline/shared het.\n\n3. Strand balance. Tumor alt: 4 forward / 5 reverse; ref reads 34f/40r; Fisher strand-bias\n   p = 1.0. No strand bias at all (orientation artifacts typically show near-total strand\n   concentration).\n\n4. Base quality. Alt base quality: median 42, min 32 (mean 39.2), 0 of 9 reads below BQ 20,\n   essentially identical to ref bases (median 42, min 11). Not the low-BQ signature of\n   random sequencing error.\n\n5. Mapping quality. All 9 alt reads MAPQ 60 (mean/median/min/max 60), 0 MAPQ 0, 0 MAPQ<20,\n   identical to the ref-read distribution. Not a mappability/misalignment artifact.\n\n6. Position within read. Alt read end-distances: min 1, median 34, mean 37; only 1/9 within\n   5bp of a read end (11.1%); 4/9 within the loose 30bp SOP window, and the single extreme\n   read (end_dist 1) has BQ 32 and MAPQ 60 (end errors usually carry degraded quality).\n   Not end-clustering.\n\n7. Alignment burden. Alt NM: median 1, max 2 (NM includes the variant mismatch itself);\n   soft-clipping 0 on all 9. My +/-60bp window scan: 8 of 10 supporting reads (incl. the\n   duplicate-flagged one) carry ZERO additional mismatches; the remaining read has a single\n   low-BQ mismatch 13bp away. Tumor ref reads average 0.013 mismatches/read. Alt reads are\n   not systematically misaligned.\n\n8. Fragment independence and flags. 10 supporting C reads (9 primary + 1 duplicate-flagged)\n   carry 10 DISTINCT QNAMEs (no fragment counted twice, no pair of mates both covering the\n   site); 9/9 primary alt reads have distinct reference start points; all 9 proper pairs;\n   0 secondary/supplementary. Not a duplicate/PCR stack.\n\n9. Neighborhood context. Scanning +/-60bp, at every position whose consensus reference base\n   is T (164 tumor, 166 normal), the ONLY column in the tumor showing C support is the\n   candidate 144408 itself (9/83). The normal has exactly one background-level C read at\n   144419 (1/80, frac 0.013) and none at 144408. No local cluster of the same error motif,\n   no evidence of a collapsed/paralog/repeat region spilling C reads.\n\n10. Read-derived local sequence context +/-10bp is identical in tumor and normal:\n    ACCTCATATTTCTTTCATTTA (variant T at index 10) - a T-rich stretch, which is a mildly\n    error-prone context class, but the per-read evidence above shows none of the errors it\n    would produce.\n\nINTEGRATION. Every artifact axis is clean (both strands; high BQ; MAPQ 60; not at read ends;\nno soft-clips; minimal extra mismatch; 10 independent fragments; no local error cluster) and\nthe allele is completely absent from 77 high-quality normal reads. The main honest caveats:\nonly 9 primary alt reads (small sample; per instructions, absence of artifact signatures at\nthis count is weaker-than-usual positive evidence), a VAF of ~10.8% that is consistent with\neither a subclonal mutation or contamination-level signal I cannot distinguish from reads\nalone, and one supporting read at a read end plus one duplicate-flagged read (both minor).\nOn balance the read-level evidence strongly favors a real somatic SNV: verdict REAL with\np_real 0.88, confidence medium (limited alt-read count).",
+  "verdict_object": {
+    "variant_id": "VAR0014",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 9/83 alt (VAF 0.1084); normal 0/77 (binomial p of 0 normal alts given tumor VAF = 1.46e-4)",
+      "alt strand split 4 fwd / 5 rev, Fisher strand-bias p = 1.0",
+      "alt base quality median 42, min 32; 0/9 reads BQ<20",
+      "alt MAPQ all 60 (0 MQ0); 10 distinct QNAMEs among 10 supporting reads, only 1 duplicate-flagged",
+      "no consensus-ref-T position within +/-60bp other than 144408 shows C in tumor; alt end-dist median 34bp, only 1/9 within 5bp of end"
+    ],
+    "justification": "Tumor: 9/83 reads call C (VAF 0.1084) on both strands (4 fwd/5 rev, Fisher p=1.0) with high base quality (median 42, min 32, none <20), MAPQ 60 on all 9, median end-distance 34bp (only 1/9 within 5bp of an end), no soft-clipping, NM median 1 with max 2, and 10 distinct fragment QNAMEs (9/9 distinct primary starts, 1 duplicate flag). In a +/-60bp window only one alt read carries a single additional low-BQ mismatch, and the only consensus-ref-T column in the tumor with C support is 144408 itself - no local error cluster or misalignment signature. Normal: 0/77 C reads, ~1.46e-4 incompatible with a shared het. All artifact axes are clean; the only caution is the small alt count (9) and ~0.11 VAF. I judge this a real somatic T>C SNV.",
+    "key_features": {
+      "tumor_primary_depth": 83,
+      "tumor_alt_count_primary": 9,
+      "tumor_alt_vaf": 0.1084,
+      "normal_primary_depth": 77,
+      "normal_alt_count": 0,
+      "normal_alt_vaf": 0.0,
+      "binomial_p_zero_alt_in_normal_given_tumor_vaf": 0.00014558,
+      "alt_strand_fwd_rev": "4/5",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20_count": 0,
+      "alt_end_dist_median": 34.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts_primary": "9/9",
+      "tumor_supporting_reads_distinct_qnames": 10,
+      "tumor_alt_duplicate_flagged": 1,
+      "alt_proper_pair": 9,
+      "alt_secondary_or_supplementary": 0,
+      "tumor_alt_reads_with_zero_extra_mismatches_plus60bp_window": 8,
+      "tumor_mean_extra_mismatches_per_ref_read_window": 0.013,
+      "nearby_consensus_T_positions_showing_C_in_tumor": 1,
+      "locus_context_minus10_plus10": "ACCTCATATTTCTTTCATTTA"
+    }
+  }
+}

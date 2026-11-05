@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor command; it failed once on a transient remote-BAM index seek error. I copied it to VAR0067_extractor.py in my workdir, added the scripts dir to sys.path to import bam_access, and re-ran successfully (shared script untouched). Step 2: evidence.json shows TUMOR depth 53 primary (56 total), ref=49, alt(C)=4, other bases 0, VAF 0.0755; NORMAL depth 57, alt=0. Step 3: alt-read quality: all 4 alt reads BQ=42 (max, no BQ<20), MQ=60, NM=1 on every alt read -- i.e., the ONLY mismatch in each alt read is the variant itself; zero soft clips; CIGARs are pure M (75M/63M/113M/115M). Step 4: my extended features (VAR0067_extra.py, using bam_access open_tumor/open_normal on a 40bp window, primary non-dup reads): reference reads at the site have median NM=0, mean 0.06, only 2% NM>1 -- so the locus is NOT in a locally mismatch-prone region, and the alt reads are not misaligned; misalignment artifacts almost always show NM>1 or soft clips. Step 5: end proximity: alt end-dists are 3, 8, 14, 20 (all within the 30bp SOP window, 1 of 4 within 5bp); however ref reads at this site are themselves end-skewed (median 29, 57% within 30bp, and 17.5% of normal ref reads within 5bp), so near-end placement alone is weak evidence here. Step 6: fragment independence: 4/4 distinct fragment starts, proper pairs, 0 secondary/supplementary; one additional duplicate-flagged alt read exists but is not stacking a single fragment -- not a duplicate/PCR stack. Step 7: normal: 0 alt reads in 57x, so no germline/shared signal; tumor-vs-normal Fisher 4/53 vs 0/57 p=0.051. Step 8: strand: all 4 alt reads are forward; ref is balanced (24F/25R), Fisher p=0.113 -- with n=4 the all-forward pattern is uninformative (P=1/16 under strand symmetry, 6.3%) and is the only real caution, alongside just 4 alt reads total and one read at end_dist=3. Step 9: weighing: Q42 bases, MQ60, NM exactly 1 (=variant only), no clips, 4 independent fragments, clean locus (median ref NM=0), and complete absence in the matched normal outweigh the partial strand bias and mild end proximity. Calling real somatic SNV, low-VAF; doubt expressed via p_real and medium confidence given only 4 supporting reads and 4/0 strand skew.",
+  "verdict_object": {
+    "variant_id": "VAR0067",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/53 (VAF 0.0755) vs normal 0/57; tumor-vs-normal Fisher p=0.051",
+      "all 4 alt reads BQ=42 and MQ=60; 0 BQ<20, 0 MQ0",
+      "alt NM=1 on all 4 reads (only the variant); ref median NM=0 (2% NM>1); 0 softclipped alt reads",
+      "4/4 distinct fragment starts, proper pairs, 0 secondary/supplementary alt reads",
+      "strand skew: 4/0 alt forward vs ref 24F/25R balanced, Fisher p=0.113 (the one caution)"
+    ],
+    "justification": "Like an IGV reviewer: the 4 alt C reads in tumor are uniformly high quality (BQ 42, MQ 60), each carries exactly one mismatch (NM=1) which is the variant itself, with no soft clipping and no indel/skip -- misalignment artifacts would show NM>1 or clips; the surrounding locus is pristine (ref median NM=0). The 4 alt reads come from 4 distinct fragment starts, so this is not a duplicate stack. The matched normal shows 0/57 alt, arguing against germline or shared error. Only real caution: all 4 alt reads are on the forward strand (ref 24/25 balanced, Fisher p=0.113) and one alt base sits 3bp from a read end; at n=4 strand skew has limited weight. Net: low-VAF real somatic SNV, medium confidence.",
+    "key_features": {
+      "tumor_primary_depth": 53,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0755,
+      "normal_primary_depth": 57,
+      "normal_alt_count": 0,
+      "tumor_vs_normal_fisher_p": 0.05072,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 24,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.11312,
+      "alt_min_baseq": 42,
+      "alt_min_mapq": 60,
+      "alt_max_nm": 1,
+      "ref_median_nm": 0,
+      "ref_nm_gt1_frac_tumor": 0.02,
+      "alt_softclipped_reads": 0,
+      "alt_end_dists_bp": [3, 8, 14, 20],
+      "alt_within_5bp_of_end": 1,
+      "ref_within_30bp_frac_tumor": 0.571,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads_flagged": 1
+    }
+  }
+}

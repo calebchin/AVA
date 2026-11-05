@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:77793808 A>G. Tumor: depth 53, 50 ref, 3 alt (VAF 5.7%); normal: depth 30, 29 ref, 1 alt (3.3%). Alt count is very low in both samples, so per the instruction I treat absence of artifact signatures in a few reads as weak evidence at best, and weight any positive artifact signal heavily.\nStep 2: Strand. All 3 tumor alt reads are on the forward strand (fwd/rev = 3/0; Fisher p=0.242, not significant because n is tiny, but the direction is uniform), while ref reads are 26/24 (balanced). The single normal alt read is also forward-only. Uniform strand occupancy on a balanced-ref background is a classic artifact signature.\nStep 3: Position in read. All 3 tumor alt bases sit near a read end (end_dist mean 11, min 9; 100% within 30 bp of end, 0 within 5). My custom view shows query positions 47/57, 46/59, 42/55, i.e. near the 3' end of reads. End-localized error is a known sequencing-error mode.\nStep 4: Base quality. Tumor alt BQ median/min = 11; 2 of 3 alt reads have BQ<20 (11, 11; one 32). Ref BQ median 37. The normal alt read also has BQ 11. Low-quality base calls at the variant.\nStep 5: Alignment quality. Alt reads MAPQ 40/40/40 vs ref-read MAPQ median 60 -- alt reads are systematically the lower-mapq reads at the site (still >20, so not decisive alone). No MQ0, no soft-clipping, no duplicates/secondary/supplementary, 3/3 distinct fragment starts, 0 reads within 5 bp of end.\nStep 6: Mismatch background (custom extractor copy). Ref reads in tumor: NM median 1.0, mean 0.8, only 4% with NM>=3; in normal NM>=3 is 10.3%. All tumor alt reads carry NM 2-3, i.e. above the local background, and the normal alt read has NM 3. Alt reads show elevated multi-mismatch burden, consistent with misalignment/error-prone reads rather than a clean true SNV.\nStep 7: Normal evidence. One alt read with BQ 11, NM 3, forward strand, at the same locus. One low-BQ read at depth 30 is plausibly noise, so it is not by itself decisive -- but combined with the tumor signal (which looks like noise of the same kind), the locus shows the same low-grade erroneous-G read in both tissues rather than a tumor-specific allele.\nStep 8: Integration. There is no signature favoring a real variant: 3 alt reads (5.7% VAF) all forward-strand, all within 30 bp of a read end, median BQ 11 vs ref 37, NM 2-3 vs ref background ~1, and an indistinguishable single alt read in the normal. Distinct-fragment-starts=3/3 only says these are not PCR-duplicate copies; it does not offset strand bias, end clustering, low BQ, and elevated NM. Verdict: technical artifact (end-localized low-quality sequencing error, shared with the normal). p_real 0.10, confidence medium (small alt counts make any call low-information).",
+  "verdict_object": {
+    "variant_id": "VAR0140",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/53 reads, VAF 5.7%",
+      "tumor alt strand fwd/rev = 3/0 (all forward; ref 26/24 balanced)",
+      "tumor alt BQ median 11 vs ref median 37; 2/3 alt reads BQ<20",
+      "tumor alt end_dist mean 11 bp (min 9); 3/3 within 30 bp of read end",
+      "alt NM 2-3 vs ref-read NM median 1.0 (4% ref NM>=3); 1 low-BQ alt read also in normal"
+    ],
+    "justification": "IGV-style read: 3 alt reads out of 53 (VAF 5.7%). All three are forward-strand only (ref reads 26/24), sit near a read end (end_dist 9-12 bp; 100% within 30 bp), and carry median BQ 11 versus ref BQ 37. Their NM is 2-3 while ref reads in the same pileup have NM median 1.0 (only 4% >=3), so alt reads are both misaligned and low-quality relative to background. Alt reads do come from 3 distinct fragments at MAPQ 40 with no duplicates or soft-clipping, but that only rules out duplicate-stacking, not sequencing error. The matched normal shows one alt read with BQ 11 and NM 3, the same low-grade noise profile. Verdict: technical artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0566,
+      "tumor_alt_fwd_rev": "3/0",
+      "tumor_strand_fisher_p": 0.24238,
+      "tumor_alt_bq_median": 11.0,
+      "tumor_ref_bq_median": 37.0,
+      "tumor_alt_bq_lt20": 2,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_end_dist_median": 12.0,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_ref_nm_median": 1.0,
+      "tumor_ref_nm_ge3_frac": 0.04,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 30,
+      "normal_alt_reads": 1,
+      "normal_alt_bq": 11,
+      "normal_alt_nm": 3,
+      "normal_vaf": 0.0333
+    }
+  }
+}

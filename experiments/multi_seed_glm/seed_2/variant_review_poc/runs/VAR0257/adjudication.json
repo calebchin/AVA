@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Candidate VAR0257, chr2:137684827 A>G (GRCh38). I ran the shared extractor as-is to build the base evidence record, then also wrote a modified copy (VAR0257_extractor.py in my workdir) that adds three supplementary views to the same evidence.json: (1) the NM distribution of the REF reads at this site in the tumor (to give the alt-read NM a baseline to be compared against), (2) presence of indel CIGAR ops on reads covering the locus, and (3) alt-read query lengths. Changes I made relative to the shared script: kept its pileup/feature logic identical, only added the ref-read-NM/indel/query-length fields into a 'supplementary_tumor' block of evidence.json; I did not rename or recompute any existing feature. First attempt of my copy hit a transient network/htslib seek error against the remote BAM; a retry succeeded, and all numeric results came from that successful pass.\n\nTUMOR: depth 60, ref 52, alt 8 (VAF 13.3%), 0 other bases, 0 deletions/skips. NORMAL: depth 70, ref 70, alt 0 (VAF 0.0) - the alt allele is completely absent in 70x of matched normal, which is the single most important somatic discriminator here.\n\nStrand support in the tumor: alt on both strands, 2 forward / 6 reverse; Fisher strand-bias p = 0.446, i.e. no significant strand bias and entirely consistent with the ref reads' own 24F/28R split. Alt base quality is perfect: BQ median/min/max = 42/42/42 on all 8 alt reads (0 alt reads with BQ<20), matching the ref reads' median 42. Alt mapping quality is perfect: MQ median/min/max = 60/60/60, with 0 alt reads at MQ0 and 0 below MQ20 - no mapping ambiguity whatsoever.\n\nPosition-in-read: dist to nearest read end mean 26.6, median 21, min 9, max 52; 0/8 alt reads fall within 5 bp of a read end (strict end-clustering threshold), although 5/8 are within the looser 30 bp Barnell-SOP window. With min end distance 9 bp and no strict-end clustering, this is a mild positional-softness note, not an artifact signature.\n\nAlignment quality of the alt reads: soft-clip burden 0 on all 8; 0 duplicates, 0 secondary/supplementary, all 8 in proper pairs; 8/8 alt reads come from DISTINCT fragment start positions (frac 1.0), so the 8 alt reads are 8 independent molecules, not one duplicated stack.\n\nContext check from my supplementary copy: the ref reads at this very site have NM mean 1.0 / median 1.0 / max 3, so NM 1 is the local baseline (weakly divergent or repetitive neighborhood), and the alt reads' NM median 2, min 1, max 2 sits only ~1 mismatch above baseline; min 1 shows the same low background on an alt read. No ref or alt read covering the locus carries an indel CIGAR op, so there is no nearby-indel misalignment shadow. Alt query lengths span 53-128 bp as expected for a standard WGS library, not a single read-cycle/artifact family.\n\nIntegration: every artifact channel is quiet to clean - no strand bias (p 0.446), maximal base and mapping quality (42 / 60 on all 8), no strict end-clustering, zero soft-clips, zero duplicates/supplementary, 8 independent fragments, full normal silence (0/70 at 70x), and NM barely above the site's own ref baseline. The residual limits are the modest absolute support (8 reads, 13.3% VAF) and the 5/8 reads within 30 bp of an end under the loose SOP convention; at this alt count I therefore do not treat the absence of artifact signatures as maximal positive proof, but 8 independent high-quality molecules on both strands with zero normal support is far above what any single-fragment or cycle-specific artifact class would produce. Verdict: real somatic SNV. p_real 0.88, confidence medium (limited by the 8-read absolute support, not by any contrary signal).",
+  "verdict_object": {
+    "variant_id": "VAR0257",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/70 reads (VAF 0.0) at 70x depth",
+      "tumor alt on both strands 2 fwd/6 rev, Fisher strand-bias p=0.446",
+      "8/8 alt reads from distinct fragment starts; 0 duplicates, 0 secondary/supplementary",
+      "alt BQ median/min/max = 42/42/42 and alt MQ = 60/60/60 with 0 MQ0 and 0 BQ<20",
+      "0/8 alt reads within 5 bp of read end (min end distance 9 bp); soft-clip 0 on all 8"
+    ],
+    "justification": "Tumor 60x: 8/60 alt reads (VAF 13.3%), supported on both strands (2F/6R, strand-bias p=0.446, negligible). Every alt read has BQ 42 and MQ 60, none soft-clipped, none duplicated or secondary, and all 8 come from distinct fragment starts - independent molecules, not one artifact stack. None sits within 5 bp of a read end (min 9 bp; 5/8 under the looser 30 bp SOP window only). The matched normal shows zero alt reads in 70x. Alt-read NM median 2 sits barely above this site's ref-read baseline (median 1, max 3) and no alt read carries indel CIGAR ops, so misalignment context, not the locus, is the small residual NM excess. All major artifact channels are quiet; modest 8-read support keeps confidence medium.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1333,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/6",
+      "strand_bias_fisher_p": 0.44627,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_near_end_5bp": 0.0,
+      "alt_min_end_dist_bp": 9,
+      "alt_frac_near_end_30bp_sop": 0.625,
+      "alt_nm_median": 2.0,
+      "ref_read_nm_median_at_site": 1.0,
+      "ref_read_nm_max_at_site": 3,
+      "alt_softclip_count": 0,
+      "alt_duplicate_count": 0,
+      "alt_secondary_or_supp_count": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_reads_with_indel_cigar": 0
+    }
+  }
+}

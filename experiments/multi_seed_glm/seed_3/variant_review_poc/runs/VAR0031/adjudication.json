@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor (evidence.json). TUMOR depth 38, ref 35 / alt(G) 3, read-VAF 7.9%; NORMAL depth 39, ref 37 / alt 1 (+1 other). Step 2: Per-alt-read audit. Tumor alt reads: (a) '-' strand, start 73231706, 53M, BQ 32, MQ 40, NM=1 with MD=13C39 - the ONLY mismatch in the read is the variant itself, at offset 13; (b) '+' strand, start 73231712, 55M, BQ 42, MQ 43, NM=1 with MD=7C47 - again the only mismatch, offset 7; (c) '+' strand, start 73231718, 56M, BQ 32, MQ 55, NM=3 with MD=1C37A12A3 - variant 1bp from the read start plus two extra A-mismatches at offsets 39 and 52, so read (c) is a messy/likely misaligned read and I discount it. That leaves two high-quality single-mismatch reads on OPPOSITE strands from DISTINCT fragments (3/3 distinct starts, 0 duplicates, 0 secondary/supplementary, 0 softclipped alt reads). No strand bias (2 fwd / 1 rev, Fisher SBp=0.56). Step 3: End-clustering check (custom). At first glance 3/3 alt reads sit within 13bp of a read edge, but this is a short-read pileup: 14/35 (40%) of REF reads also fall within 13bp of an edge, so no enrichment; the only real excess is 1/3 alt within 5bp of the edge vs 1/35 ref (Fisher ~0.06), driven entirely by discounted read (c). Alt MQ (40/43/55) is mildly below the ref's 60 median. Step 4: Normal. 39 reads, alt reads = 0 clean: the single G read is BQ=11, MQ=13, cigar 11S48M (11bp softclip) - obvious noise - plus one BQ=11 T read. So the normal gives no credible germline/shared signal. Step 5: Region context (custom +/-60bp). Scattered 1-3 read low-BQ mismatches at many positions in both samples, an occasional odd cigar (5M3D48M3S, 26S30M MQ33) - a locally noisy region but the site itself is not in a homopolymer or repeat run (context TTGGCTTACCAAAG[C>G]TCCTGGGATTACAGGCG) and the high-BQ ref calls are cleanly C. A local misalignment artifact would typically reproduce across the region, yet no other position in the window shows any BQ>=20 alt majority-contradicting base in the tumor except the 1 high-BQ G at 73231771 (single read, not shared with normal). Step 6: Statistical read of the base-quality evidence. Two BQ 32-42, single-mismatch, distinct-fragment alt reads on both strands against a background with essentially zero clean normal alt support is the classic minimal imprint of a true low-VAF SNV; random BQ-42 errors (~1e-4/base) cannot reasonably produce this at one specific position in a 38x pileup, and the misaligned read (c) plus read-end artifacts are far more typical of noise than reads (a)/(b). Step 7: Counterweights. Only 3 alt reads (7.9% VAF) at 38x; 0/10 long (>100bp) interior reads carry the alt (expected ~1, P=0.43 - uninformative, not evidence against); one of three reads is clearly artifact-like; alt MQ 40-43 vs ref 60. At such low alt counts, absence of artifact signatures is weakly positive, so I do not go to 0.9+. Verdict: real low-VAF somatic SNV, p_real 0.78, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0031",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/38 reads (VAF 7.9%), 2 fwd / 1 rev, strand Fisher p=0.56 (no bias)",
+      "3/3 distinct fragment starts, 0 duplicates/secondary/supplementary among alt reads",
+      "2 of 3 alt reads are single-mismatch reads (NM=1; MD offsets 13 and 7) with BQ 32/42 and MQ 40/43, on opposite strands",
+      "normal: 0 credible alt reads in depth 39 (only G read: BQ 11, MQ 13, 11bp softclip)",
+      "1 of 3 alt reads discarded as artifact (variant 1bp from read start, NM=3, MD=1C37A12A3) - the residual end-clustering (1/3 vs 1/35 ref within 5bp, p~0.06) is explained by it"
+    ],
+    "justification": "Tumor shows 3/38 G reads at 7.9% VAF. Two are clean: single-mismatch reads (NM=1, MD=13C39 and 7C47) with BQ 32/42, MQ 40/43, opposite strands, distinct fragment starts, no softclip. A third read (variant 1bp from read start, NM=3) reads as misalignment and was discounted, leaving 2 independent-molecule high-quality reads. End-clustering is not enriched versus this short-read pileup (40% of ref reads are also within 13bp of an edge). Normal has zero credible alt support in 39x (only G read is BQ 11 / MQ 13 / 11S48M noise), arguing against germline/sharing. The site sits in unique sequence, not a homopolymer/repeat. Verdict: real low-VAF somatic SNV; the low read count and one messy read keep confidence at medium.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0789,
+      "tumor_ref_count": 35,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 0.56188,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 43.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mq_lt20": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_wide_softclip": 0.0,
+      "normal_depth": 39,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_mapq": 13.0,
+      "normal_alt_softclip": 11,
+      "normal_clean_alt_reads": 0,
+      "tumor_ref_reads_end_dist_le13": 14,
+      "tumor_ref_end_dist_le13_frac": 0.4,
+      "tumor_ref_end_dist_le5": 2,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 3,
+      "clean_alt_reads_after_discount": 2,
+      "long_reads_over_100bp_at_site": 10,
+      "alt_in_long_reads": 0
+    }
+  }
+}

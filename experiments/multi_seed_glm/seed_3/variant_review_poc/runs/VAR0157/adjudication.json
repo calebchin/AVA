@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr15:50509430 C>G, tumor/normal WGS short reads.\n\nStep 1 - Extractor baseline (evidence.json): tumor depth 45, ref 42 / alt 3, VAF 0.067; normal depth 46, ref 46, alt 0. Alt reads: all reverse strand, alt BQ median 42 (min 27), alt MAPQ median 40, NM median/max 1.0/1.0, no soft clips, no duplicates/secondary, 2 distinct fragment starts among 3 reads, end_dist 7/7/0 (all within 30 bp of a read end, one at the terminal base). Strand-bias Fisher p = 0.54 (ref itself is 15F/27R, so all-rev is not significant by chance alone).\n\nStep 2 - Custom pass 1 (VAR0157_custom.py, modified extractor): per-read dump of all 45/46 spanning reads. The 3 alt reads are short (68, 70, 44 bp), all minus strand, all MAPQ 40, all with NM=1, and all place the variant at alignment offset <=7 (one at offset 0 - the literal terminal aligned base). Ref-supporting reads: 41/42 at MAPQ 60, offsets distributed along the whole read.\n\nStep 3 - Custom pass 2 (VAR0157_seq_context.py): local consensus from high-quality forward NM=0 reads is clean across 50509410-50509470 with no non-ref base anywhere except the 3 G reads at 50509430 (window profile: only event in +/-35 bp is G x2/42 at the locus). The 3 alt-read sequences match the local reference everywhere except this single C>G (no extra mismatches, no indels). However, the downstream context is poly-A/T rich ('...CCGTCTCTACTAAAAATA'), i.e. a locally repeat-like environment.\n\nStep 4 - Custom pass 3 (VAR0157_cigar.py): CIGARs are clean (68M/70M/44M) but MD tags are '7C60', '7C62', '0C43' - the variant sits at the extreme alignment edge in every supporting read. No XA/SA tags, but AS vs XS scores are ties or near-ties in all three alt reads (63/63, 65/63, 43/42), and MAPQ drops to 40 - these are ambiguous multi-mappers with a nearly equal alternative placement. The ref reads at this locus are MAPQ 60 (the one 48 has NM=2), and in the normal all 46 reads are MAPQ 60.\n\nStep 5 - Baseline statistics (VAR0157_baseline.py): in the tumor only 6/45 reads (13.3%) have min end-dist <=7; the 3 alt reads are exactly in this rare corner (P ~ (0.067)^3 under random offset placement). Reads with end-dist<=7: 3 C vs 3 G; all 39 reads with comfortable placement/longer length are C. In the normal, 8 reads with end-dist<=7 (including one with the same offset-7 profile and same start as two tumor alt reads) are all C and all MAPQ 60 - no corroboration of an edge-error mechanism there, but no normal support for a real allele either (0/46).\n\nStep 6 - Weighing. For real: alt BQ 42/42/27, NM=1 (clean otherwise), normal 0/46. For artifact: all 3 alt reads (a) are terminal-edge placements, P~3e-4 under random offsets; (b) have uniform MAPQ 40 vs 60 for every well-placed read; (c) all carry an essentially equal-scoring alternative placement (AS-XS = 0/2/1) in a locally repeat-adjacent context, so the G may be reference at another locus the aligner would accept; (d) only 2 distinct fragment starts, 3rd read has the variant as its terminal base - classic single-strand terminal misincorporation / misplaced-read pattern. At 3 alt reads the absence of artifact signatures is not positive evidence, and here positive artifact signatures ARE present. Verdict: technical artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0157",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads carry the variant at alignment offset <=7 (one at offset 0, the terminal base) though only 13.3% of locus reads are that end-proximal",
+      "all 3 alt reads MAPQ 40 vs 41/42 ref reads MAPQ 60",
+      "AS/XS near-tie alternate placements in every alt read (63/63, 65/63, 43/42) with MD 7C60/7C62/0C43",
+      "only 2 distinct fragment starts among 3 alt reads, all reverse strand (Fisher p=0.54)",
+      "normal 0/46 alt (46 ref, all MAPQ 60)"
+    ],
+    "justification": "Tumor shows 3/45 G (VAF 0.067), normal 0/46. The three alt reads are the only ambiguous mappers at this locus: every one is short (44-70 bp), MAPQ 40, minus strand, with a nearly equal-scoring alternate placement (AS 63/XS 63, 65/63, 43/42) in a locally repeat-adjacent poly-A/T context, and each supports the G only at the extreme alignment edge - offsets 7, 7 and 0 (terminal base), while just 6/45 (13.3%) of reads here are that end-proximal, a ~3e-4 coincidence under random placement. BQ (42/42/27) and NM=1 are clean, but edge-confined support from ambiguous, low-MAPQ reads is the classic misplaced-read/terminal-error pattern; 0/46 in the normal adds nothing for a real allele beyond confirming no germline signal. At 3 reads, clean BQ is not positive evidence; the systematic edge and ambiguity signatures dominate. Artifact, p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt": 3,
+      "tumor_ref": 42,
+      "tumor_vaf": 0.0667,
+      "normal_depth": 46,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.54017,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 40.0,
+      "ref_mapq_median": 60.0,
+      "alt_readend_dist": [7, 7, 0],
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "locus_reads_end_dist_le7": 6,
+      "locus_reads_end_dist_le7_frac": 0.133,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "duplicate_or_secondary_alt_reads": 0,
+      "alt_as_xs_or_gap": [0, 2, 1],
+      "alt_md_tags": ["7C60", "7C62", "0C43"],
+      "window_nonref_events_35bp": 1
+    }
+  }
+}

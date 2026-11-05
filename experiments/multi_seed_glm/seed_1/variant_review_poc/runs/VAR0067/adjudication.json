@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged (also kept an unmodified copy VAR0067_extractor.py in my dir). Tumor chr20:18276466 G>C: depth 53, ref 49, alt 4, VAF 0.0755; strand 4 fwd / 0 rev (Fisher SB p=0.113); alt BQ median/min 42/42, none <20; alt MQ median 60, MQ0=0; alt NM median/max 1/1; softclip 0; 4 distinct fragment starts of 4; 1 alt duplicate; ref strands 24/25. Normal: depth 57, ref 57, alt 0, VAF 0.0.\n\nSTEP 2 -- Supplement (VAR0067_supplement.py, uses bam_access directly): fetched every read spanning the site and built a per-read mismatch map vs the pileup consensus in a +/-30bp window, plus which physical end of each read the altered base sits at.\n\nSTEP 3 -- KEY FINDING the extractor's table obscured: there are 5 raw C-bearing reads, not 4. The 5th (K00139:315:HKKFGBBXX:7:1213:17798:11900, flag 1145 = duplicate, REV strand, mate UNMAPPED) is dup-flagged; its duplicate group has no primary representative overlapping the locus, so independent alt evidence remains 4 fragments. It does weaken the naive 'zero reverse support' reading slightly, but a dup-flagged read adds no independent fragment.\n\nSTEP 4 -- Per-read context of the 4 primary C reads: each has NM=1 and its ONLY mismatch in the window is the locus C itself (BQ 42, MQ 60, softclip 0, no indels); the reads come from 4 distinct tiles spanning lanes 5/1/7, so no single-tile correlated error. The dup read (BQ 37) shows the same isolated-C pattern. This is the 'clean read' side of the ledger -- but at n=4 clean-looking reads carry little discriminating power (per my SOP note: absence of artifact signatures is not positive evidence at low alt counts).\n\nSTEP 5 -- Local error background: within +/-10bp, every other position in the tumor (18276437, 18276442: isolated BQ<=11 A's on 2 reads) and normal (18276458, 18276471) shows at most 1 non-consensus read. The site's 4 primary C reads are ~4x that background -- consistent either with a low-VAF real variant or with a systematic error recurrent at this site.\n\nSTEP 6 -- End-proximal clustering quantified with a pileup-matched baseline (VAR0067_endbaseline.py): among the 49 REF reads in the SAME pileup, 1/49 within 5bp of an end, 5/49 within 10, 12/49 within 15, 14/49 within 20, 28/49 within 30 (short quality-trimmed reads make the 30bp figure uninformative). ALT reads sit 3, 8, 14 and 20bp from a read end: 4/4 within 20bp vs 14/49 ref -> Fisher two-sided p=0.0026 (significant). In sequencing orientation: two alt reads have the C 3bp and 8bp from their 3' trimmed ends, the other two 14bp and 20bp from their 5' ends, and the dup read 18bp from its 3' end -- 5/5 C observations end-proximal (~0.3% if positions were random).\n\nSTEP 7 -- Strand: 4/4 primary alt reads forward vs ref 24/25 balanced, Fisher p=0.113 (unusual at ~6% under a balanced model, but not individually decisive at n=4). Mates of the 4 alt fragments are mapped proper pairs (inserts 287-577bp, no mapping anomalies), so no fragment-level corroboration exists; the mates do not overlap the site.\n\nSTEP 8 -- Normal: 0 alt / 57 reads. At 57x this argues against germline/shared signal and would be consistent with either a true subclonal somatic variant or a tumor-specific systematic error; it cannot distinguish them.\n\nINTEGRATION / DECISION: Positive artifact signatures (complete single-strand support AND significant end-of-read clustering that survives a matched baseline comparison, plus a dup-flagged extra copy with unmapped mate) outnumber the non-discriminating cleanliness features (BQ 42, MQ 60, NM=1, distinct tiles, 0/57 in normal) which at this alt count are weak positive evidence by the stated SOP. The joint probability of this geometry under a real-variant model (all-forward ~6% x all-within-20bp ~0.7%) is far below the rate at which such single-strand end-proximal error clusters recur. Adjudicating as ARTIFACT, p_real=0.15, confidence medium (4-read regime keeps genuine uncertainty; the coherence of end+strand pattern is what tips it).",
+  "verdict_object": {
+    "variant_id": "VAR0067",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt reads 4/4 on forward strand, 0 reverse (Fisher p=0.113; ref 24 fwd / 25 rev)",
+      "all 4 alt bases within 20bp of a read end vs 14/49 ref baseline, Fisher p=0.0026",
+      "two alt reads have C 3bp and 8bp from their 3' trimmed ends; 5/5 C observations end-proximal incl. dup read at 18bp",
+      "normal has 0 alt reads / 57 depth (0.0 VAF)",
+      "5th C read is dup-flagged with unmapped mate; independent alt fragments = 4 at VAF 0.0755 (4/53)"
+    ],
+    "justification": "IGV-style read: tumor pileup 53x shows 4 primary C reads, all forward-strand (Fisher p=0.113) against a 24/25 balanced reference pileup, and all four C bases sit 3/8/14/20bp from a read end, significantly end-enriched versus the matched ref-read baseline (14/49 within 20bp, Fisher p=0.0026); two fall 3bp and 8bp from a 3' trim boundary. A fifth C read is dup-flagged with an unmapped mate, leaving 4 independent fragments (VAF 0.0755). Normal shows 0/57. Although the alt reads are individually pristine (BQ 42, MQ 60, NM=1 with the locus as the only mismatch, distinct tiles/lanes), at n=4 such clean metrics are weak evidence, per the low-count caveat, while the co-occurring single-strand + end-of-read geometry matches the classic systematic-error signature. Judged artifact; residual doubt reflected in p_real=0.15.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0755,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd_rev": "24/25",
+      "strand_fisher_p": 0.11312,
+      "alt_baseq_median_min": "42/42",
+      "alt_mapq_median": 60,
+      "alt_nm_median_max": "1/1",
+      "alt_min_end_dist_bp": [3, 8, 14, 20],
+      "alt_frac_within_20bp_of_end": 1.0,
+      "ref_reads_within_20bp_of_end_frac": 0.286,
+      "end_proximity_fisher_p_20bp": 0.0026,
+      "distinct_fragment_starts": 4,
+      "dup_flagged_alt_reads": 1,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "local_pm10bp_error_background_reads_per_position": 1,
+      "alt_reads_from_distinct_tiles_lanes": "4 tiles across lanes 1/5/7"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor verbatim. TUMOR depth=90, ref=85, alt=5 (VAF 0.056); NORMAL depth=60, ref=59, alt=1 (VAF 0.017). Alt base quality fine (tumor median 32, min 27, none <20), mapping quality solid (alt median 60, min 36, MQ0=0), no duplicates/secondary/supplementary, no soft-clips, and 5 distinct fragment starts among the 5 tumor alt reads. On these alone the candidate looks passable.\n\nStep 2: Ran a custom bam_access inspection (copy of the extractor kept at VAR0033_extractor.py; extra scripts custom_view.py/2/3). Tumor ref-read NM background is extremely clean: 80/85 ref reads have NM=0 and the rest NM=1 (hist {0:80, 1:5}). Every alt read instead has NM=3-6 (median 4, max 6), and the single normal alt read has NM=3 while normal ref reads are 58/59 NM=0. Alt-supporting reads are therefore globally mismatched relative to reference, not otherwise-perfect reads carrying one variant allele.\n\nStep 3: Parsed MD tags to locate those mismatches. Every alt read shows clustered, adjacent C-mismatch runs, e.g. tumor reads: 31C0C5C9T6, 33C3C12A5, 24C0C5C2C0C2C16, 16C2C0C2C45, 6C0C5C55; normal alt read: 19C0C5C26. Patterns like C0C and C0C2C0C2C are consecutive-position mismatch clusters, characteristic of local misalignment (low-complexity/repetitive context), not an isolated true SNV on a clean read.\n\nStep 4: Checked for indels within +/-20bp that could explain the pattern: none (no I/D ops), so the aligner had no legitimate shift available; the mismatch clusters are spurious divergence. Mismatch-position counting around the locus shows the site sits in a locally messy zone: mismatches at 129752534 (4 reads), 129752535 (3), 129752541 (5), 129752544 (3), 129752545 (3), 129752548 (2) in tumor, with a similar small hot zone (129752534/539/541/560/561/563) in normal.\n\nStep 5: Strand and end-position geometry. All 5 tumor alt reads and the 1 normal alt read are forward-strand only (0 reverse), while ref reads split ~50/50 (42/43 tumour). Fisher strand p=0.057 -- borderline because only 5 alt reads, but the direction is clear. All tumor alt reads fall 13-23bp from a read end (frac within 30bp of end = 1.0). Zero reverse support plus read-end localization plus clustered mismatches is a classic sequencing/mapping artifact configuration.\n\nStep 6: Weigh normal evidence. Normal alt is a single fwd read at VAF 0.017 - this alone would not exclude a low-level germline or noise read, and that read replicates the same NM=3 clustered-mismatch signature, so it looks like the same systematic phenomenon rather than residual germline signal.\n\nIntegration: the strongest features are (a) alt reads carry NM>=3 with adjacent mismatch clusters vs NM=0 background, (b) MD shows repeated C0C/C0C2C0C2C patterns across independent fragments, (c) no reverse-strand support in either sample, (d) all alt reads within 30bp of read ends. Positive artifact signatures, plus the prompt's caution that low alt counts (5 reads) cannot rescue a variant. Verdict: artifact; small residual probability kept for the remote chance of a real SNV nested in locally diverged reads.",
+  "verdict_object": {
+    "variant_id": "VAR0033",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads NM median 4 (range 3-6) vs ref background NM 0 in 80/85 reads",
+      "every alt read MD shows clustered adjacent C-mismatches (e.g. C0C, C0C2C0C2C) incl. the normal alt read",
+      "alt strand support 5/0 forward in tumor (1/0 in normal) with ref strand split 42/43",
+      "all 5 tumor alt reads 13-23bp from a read end (frac within 30bp of end = 1.0)",
+      "no indel ops within +/-20bp and mismatch hot zone at 129752534-129752548 (534x4, 535x3, 541x5, 544x3, 545x3 reads)"
+    ],
+    "justification": "Tumor alt support is only 5 reads (VAF 0.056) and it carries positive artifact signatures rather than just low counts: every alt read has NM 3-6 while 80/85 ref reads have NM=0, and the MD tags show clustered adjacent C-mismatch runs (C0C, C0C2C0C2C) meaning misaligned, divergent reads instead of clean reads carrying one variant. There is zero reverse-strand support (5/0 tumor, 1/0 normal) against a 42/43 ref strand split, and all alt reads sit 13-23bp from a read end. The normal alt read (VAF 0.017) repeats the same NM=3 clustered-mismatch pattern, pointing to the same systematic noise, not germline residual. No nearby indels explain clean realignment; the site sits in a mismatch hot zone (mismatches at 129752534/535/544/545/548). Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0556,
+      "normal_depth": 60,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0167,
+      "tumor_alt_strand_fwd_rev": [5, 0],
+      "tumor_ref_strand_fwd_rev": [42, 43],
+      "strand_bias_fisher_p": 0.0568,
+      "tumor_alt_baseq_median": 32.0,
+      "tumor_alt_baseq_min": 27.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 36.0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_end_dist_range": [13, 23],
+      "tumor_ref_NM_hist": {"0": 80, "1": 5},
+      "tumor_alt_NM_median": 4.0,
+      "tumor_alt_NM_range": [3, 6],
+      "normal_ref_NM_hist": {"0": 58, "4": 1},
+      "tumor_alt_MD_tags": ["31C0C5C9T6", "33C3C12A5", "24C0C5C2C0C2C16", "16C2C0C2C45", "6C0C5C55"],
+      "normal_alt_MD_tag": "19C0C5C26",
+      "indel_ops_within_20bp": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicates": 0
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the provided extractor unmodified (/.../var_review_poc/scripts/extract_pileup_features.py) to evidence.json.\nTUMOR: depth 46, ref 41, alt T = 5, VAF 0.1087; all 5 alt reads forward strand (Fisher strand p=0.317); alt BQ mean 17.6, median 22, min 11 (2/5 reads BQ<20) vs ref BQ median 42; alt MAPQ 40-60 (median 44), zero MQ0; alt end_dist mean 23.2, 0/5 within 5bp of an end but 3/5 within 30bp; alt NM median 2, max 4; no soft-clips, no duplicates/secondary; 5/5 distinct fragment starts.\nNORMAL: depth 51, ref 51, alt 0 (VAF 0.0).\n\nSTEP 2 -- Stock extractor alone is ambiguous (low alt count; strand bias not significant because the local library is forward-skewed: ref 30F/11R). So I wrote a custom deep-dive (VAR0047_extra.py in this run dir): MD-tag decoding of all mismatches within +/-50bp on every read at the locus (no FASTA is exposed, so MD was used), a ref-read NM baseline, and an audit of BQ/MAPQ/strand/start at 6 neighboring positions (70554017, .18, .20, .24, .25). Output: extra_view.json + merged into evidence.json as extra_features. (One earlier version of my custom script had a bug in its qpos lookup and an indentation error; both were fixed and the results below are from the fixed run.)\n\nSTEP 3 -- Mismatch haplotype scan (decisive). The tumor background is very clean: ref reads NM mean 0.22, median 0, and mean other-mismatches-near-locus 0.18. Yet the 5 alt reads look like an error burst: 4/5 alt reads ALSO carry an extra T (ref G) at 70554017 (BQs 11, 11, 22, 11), 2/5 additionally carry C>T at 70554018 (BQ 11/22) and one alt read adds A>T at 70554025; one alt read is 'clean' (70554019 only) but carries the alt base at BQ 11. Per-read alt-locus BQs: 11, 11, 22, 22, 22. Every alt read is forward-stranded, qpos 25-45 of 55-75 (3/5 within 30bp of a read end, min 9bp).\n\nSTEP 4 -- Window context audit confirms a recurring localized error motif, not isolated evidence. Within 70554013-70554025 the tumor shows 6 positions with 1-5 read substitutions (17 G>T x4, 18 C>T x3, 20 T>G x1, 24 T>A x1, 25 A>T x2), all on 1-5 reads, and the reads carrying them are the SAME molecules (e.g. read starting 70553974 has T at 17, 18, 19 AND 25, all BQ 11). The normal shows the same error type at reduced rate: G>T at 70554017 x1 (BQ 11) and A>T at 70554025 x1 (BQ 11), on the same reverse read starting 70553981. So this exact locus emits sporadic low-BQ T errors in the normal, and the tumor's apparent A>T is embedded in a multi-position T-biased error burst on forward reads.\n\nSTEP 5 -- Weigh against the real-variant model. Normal: 0/51 alt favors somatic over germline, but that is expected equally under the error-burst model. A 'real' model would require simultaneous sub-clonal mutations at 70554017, 70554018, 70554019 (+70554025 on one molecule) forming a GCA->TTT haplotype at ~9-11% VAF, with nearly all supporting base calls at BQ 11-22 where ref calls are BQ 42, all forward-strand, on reads whose NM is shifted (median 2 vs ref median 0). Four of five alt reads sharing the extra 70554017 T makes independent-sequencing-error improbable under the real model and is instead the signature of a systematic base-calling/misalignment burst at this sequence context. Duplicate/fragment-stack and MQ0 explanations are excluded (5 distinct starts, MAPQ 40-60), but that does not rescue the call.\n\nSTEP 6 -- Verdict: ARTIFACT. The alt evidence is composed of low-quality, forward-only base calls that co-occur with additional low-quality T substitutions at the same neighboring positions, a pattern that recurs in the matched normal as sporadic low-BQ errors. p_real = 0.08, confidence high (coherent multi-feature error signature across 4/5 alt reads plus window-wide corroborating bursts).",
+  "verdict_object": {
+    "variant_id": "VAR0047",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "4/5 alt reads also carry an extra T at 70554017 (ref G) at BQ 11/11/22/11",
+      "2/5 alt reads additionally carry C>T at 70554018; one alt read adds A>T at 70554025",
+      "alt-locus BQs 11,11,22,22,22 (mean 17.6) vs ref median BQ 42; alt NM median 2 vs ref median 0",
+      "5/5 alt reads forward-strand, 3/5 within 30bp of a read end (min 9bp)",
+      "same window shows 6 positions with 1-5 read substitutions; normal repeats the error type: G>T x1 and A>T x1, both BQ 11"
+    ],
+    "justification": "The 5 alt reads (VAF 0.1087, normal 0/51) are not independent molecular evidence of A>T but the low-quality tail of a localized error burst: 4/5 alt reads also carry a low-BQ T at 70554017 (BQ 11/11/22/11), 2/5 add C>T at 70554018, and scattered 1-2-read substitutions dot 70554020/24/25 on the same forward-strand molecules. Alt BQs are 11-22 against ref median 42, alt NM median 2 vs ref median 0. The normal shows the identical error type (G>T 70554017 x1, A>T 70554025 x1, both BQ 11). All-forward strand support with 3/5 reads near an end seals it. MAPQ is fine and starts are distinct, so this is a base-calling/alignment burst, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1087,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": [
+        5,
+        0
+      ],
+      "strand_bias_fisher_p": 0.31721,
+      "alt_bq_per_read": [
+        11,
+        11,
+        22,
+        22,
+        22
+      ],
+      "alt_bq_lt20_count": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_min_median": [
+        40,
+        44
+      ],
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 9,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 0.0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicates": 0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_with_neighbor_T_70554017": 4,
+      "alt_reads_with_neighbor_T_70554018": 2,
+      "tumor_neighbor_G>T_70554017_reads": 4,
+      "normal_neighbor_G>T_70554017_reads": 1,
+      "tumor_neighbor_C>T_70554018_reads": 3,
+      "normal_neighbor_C>T_70554018_reads": 0,
+      "tumor_window_positions_with_substitutions": 6
+    }
+  }
+}

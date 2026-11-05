@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr19:11556735 T>C. Tumor: depth 41, ref 38, alt 3 (VAF 7.3%), strand 1/+ 2/-, SBp 0.56, alt BQ median 27 (min 7), alt MAPQ median 39 (min 28, one 28), 0 MQ0, no soft-clips, no duplicates, 2 distinct fragment starts among 3 alt reads. Normal: 55 refs, 0 alts.\n\nSTEP 2 - All three alt reads have the variant base 9-13bp from the READ START (alt_readend_dist 9/9/12; alt_frac_near_end_30 = 1.0). End/start-clustering touches every piece of alt support.\n\nSTEP 3 - Custom follow-up (my copy of the extractor + custom_followup.py using bam_access): rebuilt the local consensus (11556735 T, 11556736 T) and listed every mismatch per read. ALL 3 alt reads carry C at BOTH 11556735 and 11556736 (a TT->CC dinucleotide mismatch); no read supports C at 735 alone. The adjacent position 736 has a 4th C-supporting read, K...30952:25190, whose C is its very FIRST base (qpos 0, BQ 32, NM=1) - an independent single-base error at that position, not concordant dinucleotide support.\n\nSTEP 4 - Alt-read quality split: read 38956 (+, MAPQ39, NM=2: exactly C735/C736, BQ 42/42) and read 49223 (-, MAPQ60, NM=2, BQ 27/42) are clean; read 13763 (-, MAPQ28, NM=3, BQ 7) also mis-calls its first base (11556723 A at qpos 0) - a low-quality read with two adjacent errors.\n\nSTEP 5 - Neighborhood error scan (chr19:11556720-11556755): another tumor read (23046, MAPQ40, NM=4) shows the SAME adjacent double-C error motif at 11556741/11556742 (BQ 7/7) plus C at 11556751; tumor also has singletons at 727 G, 728 C. In the NORMAL, one read (43615, NM=8) contributes 8 mismatches across this same region (716, 727, 733 N, 734, 736 A, 746, 748, 749). This locus demonstrably multi-mismatches at the read edges, and adjacent CC mis-calls recur independently.\n\nSTEP 6 - Weighing: FOR real - alt on both strands, 2 clean reads with BQ up to 42 and NM exactly matching only the two candidate bases, normal 0/55 (and 0/59 at 736). FOR artifact - 100% of alt evidence sits 9-13bp from the read start (3/3 within 30bp of end, the SOP artifact zone); the only alt support is a discordant mismatch cluster with independent single-base errors hitting the same motif (4th read at qpos 0; CC at 741/742 elsewhere; NM=8 normal walk); 1 of 3 alt reads is BQ7/MAPQ28/NM3 with an extra start-of-read error; only 2 distinct fragment starts for 3 reads; VAF 7.3% is low and, per guidance, thin alt support cannot be upgraded.\n\nSTEP 7 - Decision: the allele appears only as part of a localized, position-varying error cluster concentrated at read starts, with the same motif recurring on unrelated reads. This is a sequencing/mapping-region error signature, not a somatic SNV. Verdict: ARTIFACT, p_real 0.2, medium confidence (the two clean double-strand reads at BQ42 leave residual real probability).",
+  "verdict_object": {
+    "variant_id": "VAR0013",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "All 3 alt reads carry C at BOTH 11556735 and 11556736; no read supports C at 735 alone (discordant TT->CC mismatch cluster)",
+      "alt_frac_near_end_30 = 3/3: every alt base is only 9-13bp from the read start",
+      "A 4th read carries C at adjacent 11556736 as its very FIRST base (qpos 0, NM=1) - independent same-motif error",
+      "Unrelated tumor read K...23462:23046 shows the same adjacent CC error at 11556741/11556742 (NM=4, BQ 7/7)",
+      "1 of 3 alt reads: alt BQ=7, MAPQ=28, NM=3 with an extra error at its first base (11556723 A); normal 0/55"
+    ],
+    "justification": "Tumor alt: 3/41 reads (VAF 7.3%), all with the variant base 9-13bp from the read start (3/3 within 30bp of end). Custom analysis shows every alt read carries C at both 11556735 and 11556736 (TT->CC cluster), and no read supports 735 alone, while a 4th read has a lone C at 736 at its qpos 0 - so alt support is a discordant adjacent mismatch cluster. The same CC error motif recurs on an unrelated tumor read (CC at 741/742, NM=4) and an NM=8 normal read mis-walks this region, proving local multi-mismatch/end-error behavior. One alt read is BQ7/MAPQ28/NM3 with a start-base error; only 2 distinct fragment starts. Both strands and two BQ42 clean reads plus normal 0/55 leave some real chance, but the error-cluster signature dominates: artifact.",
+    "key_features": {
+      "tumor_depth": 41,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0732,
+      "normal_depth": 55,
+      "normal_alt": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.55985,
+      "alt_BQ_median": 27.0,
+      "alt_BQ_min": 7.0,
+      "alt_BQ_lt20": 1,
+      "alt_MAPQ_median": 39.0,
+      "alt_MAPQ_min": 28.0,
+      "alt_MAPQ0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30": 1.0,
+      "alt_NM_median": 2.0,
+      "alt_NM_max": 3.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicates": 0,
+      "alt_reads_with_C_at_both_735_and_736": 3,
+      "alt_reads_with_C_at_735_only": 0,
+      "adjacent_11556736_extra_C_reads": 1,
+      "adjacent_4th_read_C_qpos": 0,
+      "same_motif_CC_error_read_741_742": 1,
+      "normal_NM8_read_in_region": 1
+    }
+  }
+}

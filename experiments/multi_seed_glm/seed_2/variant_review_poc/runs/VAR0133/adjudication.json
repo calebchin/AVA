@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Candidate: chr4:57138110 G>T, tumor 7/63 alt reads (VAF 0.111), normal 0/56. I ran the shared extractor as-is (evidence.json), then copied it to VAR0133_extractor.py and wrote a custom window analysis (custom_context.py) comparing every read over a +/-60bp window to the pileup consensus, to test whether the alt reads' NM=1 is the variant itself or off-locus misalignment.\n\nTumor alt evidence: 7 alt reads at BQ 42.0 (median=min=max, 0 reads BQ<20) and MAPQ 60.0 uniform (0 MQ0). Strand split 3 forward / 4 reverse with Fisher strand-bias p=1.0 - no strand bias; matches the ref-strand balance (26f/30r). None of the 7 alt bases sit within 5bp of a read end (min end distance 15bp, mean 24.6); 5 of 7 fall within 30bp of an end, but the shared 30bp window is loose and the minimum distance of 15bp plus uniform high base quality limits end-effect concern to minor. All 7 alt reads read from distinct fragment start positions (7/7, frac 1.0), 0 duplicates, 0 secondary/supplementary - not a duplicate stack, not the same fragment counted twice. All 7 alt reads are proper pairs.\n\nKey custom check: my window consensus comparison shows ALL 7 tumor alt reads carry exactly one mismatch to the local consensus, at offset 0 from the variant position, and no alt read carries any off-locus mismatch (no multi-mismatch patterns among alt reads). So the uniform NM=1 is fully explained by the G>T itself, not by misalignment; softclip burden is 0 on all alt reads. Ref reads in tumor show more mismatches (0:31, 1:20, 2:4, 3:1), a single ~0.4% +34bp-mismatch pattern shared by both tumor (17 reads) and normal (19 reads) - generic regional sequencing noise, not variant-associated, and alt reads do not carry it. Sparse neighbor bubbles (~0.4% both samples; one 1.2% at +8bp in tumor) are base-inconsistent noise, not a co-occurring somatic event.\n\nGermline vs somatic: the normal has 0 alt reads out of 56 (VAF 0.0) at comparable depth and quality, while the tumor shows 11% VAF. A germline het SNP would sit near 50% in the normal; a hom SNV near 100%. Normal absence rules out both. No fragment-start or strand bias suggests an FFPE/OXOG-type artifact; C>T/OXOG would show strand asymmetry and damage, and neither is present.\n\nIntegration: with only 7 alt reads, clean-but-sparse evidence is not by itself decisive - but here the artifact hypotheses each require a signature I can actively exclude: strand bias (excluded, p=1.0), poor base quality (excluded, BQ 42), poor mapping quality (excluded, MQ 60), end-position bias (excluded, min 15bp), duplicate stacking (excluded, 7/7 distinct starts), soft-clip/misalignment (excluded, 0 softclip, NM fully explained at offset 0), and germline sharing (excluded, 0/56 in normal). I judge this a real somatic SNV with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0133",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/56 reads (VAF 0.0) vs tumor 7/63 (VAF 0.111)",
+      "alt on both strands (3 fwd / 4 rev), Fisher strand-bias p=1.0",
+      "all 7 alt reads BQ 42.0 and MAPQ 60.0 (0 MQ0, 0 BQ<20)",
+      "7/7 alt reads from distinct fragment starts, 0 duplicates",
+      "all 7 alt reads carry exactly 1 mismatch, at the variant position only (offset 0), 0 softclips"
+    ],
+    "justification": "Tumor: 7/63 alt reads (VAF 0.111), balanced strands 3f/4r (SBp=1.0), uniform BQ 42.0 and MQ 60.0, no end bias (min end distance 15bp, 0 within 5bp), 7/7 distinct fragment starts, 0 duplicates, 0 softclips. My custom consensus comparison shows all 7 alt reads carry exactly one mismatch, at the variant locus only, so uniform NM=1 is the variant itself, not misalignment; the +34bp ref-read mismatch pattern appears equally in tumor (17) and normal (19), i.e. regional noise. Normal has 0/56 alt reads, ruling germline out (het would be ~50%). Every artifact mechanism needs a signature I can exclude; I call this real somatic.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.1111,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_min_end_dist_bp": 15,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_all_explained_by_variant": 1.0,
+      "alt_off_locus_mismatch_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_region_mm_pattern_shared_tumor_normal": "+34bp mismatch in 17 tumor / 19 normal ref reads"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr5:132982237 A>G. TUMOR: depth 33, ref 30, alt 3 (VAF 0.0909), all 3 alt reads reverse strand (0 fwd), alt BQ 22/11/37, alt MQ 39/40/60, MQ0=0, one alt base at end_dist=0 (terminal aligned base), 3/3 distinct fragment starts, no dups/secondary/softclips, NM 1-2. NORMAL: depth 44, ref 41, alt 3 (VAF 0.0682), also all 3 reverse strand, alt BQ 7/7/7, MQ 40/40/41, NM 1-3. Step 2 - Custom per-read dig (copied approach into VAR0008_dig.py, using bam_access open_tumor/open_normal with get_aligned_pairs; initial bug fixed: get_aligned_pairs returns (query_pos, ref_pos)). Discovered the BAM lacks MD-driven with_seq support but MD tags exist; verified orientation semantics using NM=0/MD=match reads: on BOTH strands the stored base at this site is 'A', so stored sequences are forward-reference oriented and the extractor's base counting is directly interpretable; ref A confirmed. Step 3 - Context analysis of the 6 alt reads (3 tumor + 3 normal): every one sits in the same GC-repeat 9-mer context GCGC[A/G]GCC-equivalent (read-space GCGC[G]GCC / GCGCGCGCC), with an alternating quality pattern (Q7 every other cycle: e.g. qctx 37,7,37,7 around the site) in both samples - the signature of a systematic GC-tract sequencing/quality error mode rather than an independent somatic event. Step 4 - Read-end placement: tumor alt end_dists 15/9/0 ref-space, one alt base literally the first aligned base (terminal cycle); normal alt end_dists 19/21/9. Step 5 - Integration: (a) the allele is present in the matched normal at similar VAF (6.8% vs 9.1%), so it is not tumor-restricted - against somatic; (b) all 6 alt fragments across both samples are on one strand, consistent with strand-linked systematic error; (c) normal alt bases are uniformly Q7 - essentially unusable; tumor alt bases Q22/Q11/Q37 - only one strong call (Q37) and that one is a terminal-base call; (d) MQ, distinct starts, and absence of dups are adequate, but at 3 alt reads per sample an absence of artifact signatures would not be positive evidence anyway - and here positive artifact signatures (GC-repeat context, periodic Q7, terminal placement, shared strand, shared low VAF) ARE present. Fisher strand p (0.26/0.27) is not formally significant at n=3, but the combined across-sample concordance is what carries weight. Step 6 - Conclusion: a low-level, strand- and context-specific systematic miscall shared by tumor and normal; probability of a true somatic SNV judged very low while not zero (tumor BQ 22/37 reads would pass casual review).",
+  "verdict_object": {
+    "variant_id": "VAR0008",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "alt present in normal at 3/44 (VAF 0.0682) vs tumor 3/33 (VAF 0.0909) - not tumor-specific",
+      "all 6/6 alt fragments (tumor+normal) on reverse strand, 0 forward",
+      "6/6 alt reads share GC-repeat 9-mer context with alternating Q7 neighbor cycles",
+      "tumor alt end_dist = 0/15/9 bp; 1 alt base is the terminal aligned base",
+      "normal alt base qualities 7/7/7; tumor alt min BQ 11 vs ref median 37"
+    ],
+    "justification": "IGV-review style read at this locus shows shared, strand-locked, GC-repeat-driven error: 3 alt reads in tumor (VAF 0.0909) AND 3 in normal (VAF 0.0682), all 6 reverse-strand, all in the same GCGC-repeat 9-mer with alternating Q7 cycles around the site. Normal alt bases are all Q7 (unusable); tumor alt bases 22/11/37 with the only high-BQ call sitting at end_dist=0 (terminal base). MQ 39-60 and 3 distinct starts each are acceptable, and Fisher strand p (0.26/0.27) is nonsignificant at n=3, but the allele is not tumor-restricted and the systematic context/Q7/terminal pattern indicates a miscall mode, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0909,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_end_dist_bp": "15/9/0",
+      "tumor_alt_terminal_base_reads": 1,
+      "tumor_alt_distinct_starts": "3/3",
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_strand_bias_fisher_p": 0.26136,
+      "normal_depth": 44,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.0682,
+      "normal_alt_strand_fwd_rev": "0/3",
+      "normal_alt_baseq_median": 7.0,
+      "normal_alt_baseq_lt20": 3,
+      "normal_alt_mapq_median": 40.0,
+      "normal_alt_end_dist_bp": "19/21/9",
+      "normal_alt_distinct_starts": "3/3",
+      "normal_strand_bias_fisher_p": 0.2722,
+      "combined_alt_fragments_both_samples": 6,
+      "combined_alt_fragments_reverse_strand": 6,
+      "combined_alt_fragments_in_GCGC_repeat_ctx": 6,
+      "combined_alt_fragments_terminal_aligned_base": 1,
+      "combined_alt_fragments_baseq_le20": 4
+    }
+  }
+}

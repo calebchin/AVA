@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "I ran the shared extract_pileup_features.py unmodified as instructed to build evidence.json for chr19:21712231 G>A, then judged the read-level evidence like an IGV review.\n\nSTEP 1 -- Counts. Tumor primary depth=68, ref=23, alt=45, other=0, read-derived VAF=0.6618. Normal primary depth=41, ref=41, alt=0 (vaf 0.0), no other-base and no del/ref-skip reads at the site. The allele is strongly present in the tumor and completely absent in the matched normal.\n\nSTEP 2 -- Normal-side exclusion (artifact of germline/shared signal?). With 41 well-mapped normal reads (ref_mapq median 60, min 60) and zero A reads, a germline heterozygous call is implausible: under a germline het we'd expect ~20/41 A reads; the probability of 0/41 by chance is of order 1e-13. The tumor VAF of 0.66 is above the 0.5 a het would give but tumor samples commonly show loss of heterozygosity / purity-corrected fractions >0.5 and near-clonality; this is compatible with a clonal somatic SNV, not germline contamination, because the normal carries none of the allele.\n\nSTEP 3 -- Strand balance. Tumor alt reads: 25 forward / 20 reverse, Fisher strand-bias p=0.80298 -- no strand bias at all. Reference reads are also balanced 12/11. This is the opposite of the classic artifact signature (single-strand support, SB p near 0).\n\nSTEP 4 -- Base qualities. Alt base quality median 42.0 (mean 39.778, min 22.0); alt_baseq_lt20=0. Ref base qualities are similar (median 42). No low-BQ alt support -- excludes low-confidence base-calling artifacts.\n\nSTEP 5 -- Mapping quality / placement. Alt read MQ median 60.0, min 40, alt_mapq0_count=0, alt_mapq_lt20=0. Only one alt read sits at MQ 40. No MQ0 or low-MQ alt reads, so this is not a mappability/misalignment artifact.\n\nSTEP 6 -- Mismatch and soft-clip burden. Alt NM median 1.0 (the variant base itself accounts for one mismatch), max 2.0 -- i.e. alt reads show no excess mismatching beyond the candidate change, so no surrounding misalignment context. Softclip mean/median/max 0.0 and alt_softclipped_reads=0 across all 45 alt reads. No evidence of reads dragged to this locus by soft-clipped alignment.\n\nSTEP 7 -- Read-position spread. alt_within_5bp_of_end=2/45 (frac 0.044) -- essentially no end-clustering; min end distance 4.0 is a single read at BQ 27. The alt_within_30bp_of_end=33/45 figure reflects short read geometry (median end_dist 24) not clustering: distances spread continuously from 4 to 73 (mean 28.8), and 30bp is not read-middle territory for this read length. Position distribution looks like a genuine pileup over the whole read body.\n\nSTEP 8 -- Fragment Independence / duplicates. 33 distinct fragment start positions among 45 alt reads (frac 0.733); alt_duplicate_reads=2 only; secondary/supplementary=0; alt_proper_pair=44/45. The handful of shared starts (e.g. four reads starting 21712200, three at 21712211/21712206) are consistent overlapping mates of the same fragments, not a duplicate stack manufacturing the signal. Support comes from a broad scatter of independent fragments across the locus (starts 21712111 through 21712226).\n\nSTEP 9 -- Per-read table inspection. 45 rows: 25 '+' / 20 '-'; BQs 22--42 with only three reads below 35; MQs 40--60; NM 1 in 41 rows and 2 in 4 rows; no soft-clips. Nothing in any individual row is suspicious, and no coherent artifact pattern (all-same-start, all-same-strand, all-low-BQ, all-end-clustered) exists.\n\nSTEP 10 -- Integration. Every artifact channel is closed: no strand bias (p=0.803), no low MQ (0 reads <20, 0 at MQ0), no low BQ (0 reads <20), no end-clustering (2/45 within 5bp), no soft-clip/mismatch burden (NM max 2, softclip 0/45), no duplicate-stack support (33 distinct starts, 2 dups), and 45/45 alt reads vs 0/41 in the normal. The only mild caveats: VAF 0.66 is high for a simple heterozygous somatic SNV (most consistent with a clonal variant and/or local LOH) and 2/45 reads touch the 5bp end zone. Neither alters the conclusion.\n\nDECISION: This is a real somatic SNV with high confidence. The tumor support is deep, bidirectional, high-quality, fragment-independent and clean, and the allele is entirely absent from 41 well-mapped normal reads.",
+  "verdict_object": {
+    "variant_id": "VAR0315",
+    "verdict": "real",
+    "p_real": 0.985,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads = 0 of 41 (vaf 0.0) at depth 41 with ref MQ median 60",
+      "tumor alt strand split 25 fwd / 20 rev, Fisher strand-bias p = 0.80298 (no bias)",
+      "tumor alt base quality median 42.0, min 22.0, 0 alt reads with BQ < 20",
+      "tumor alt MQ median 60.0, min 40.0, alt_mapq0 = 0 and 0 alt reads with MQ < 20",
+      "33 distinct fragment starts among 45 alt reads (0.733) and only 2 duplicate reads"
+    ],
+    "justification": "This looks like a clean, clonal somatic SNV. Tumor: 45/68 alt reads (VAF 0.662) supported 25 fwd / 20 rev with strand-bias p=0.803, alt BQ median 42 (min 22, none <20), MQ median 60 (min 40, none <20), NM median 1 and max 2 (no excess mismatches), zero soft-clipped reads, only 2/45 within 5bp of a read end, and 33 distinct fragment starts with just 2 duplicates and 0 secondary/supplementary alignments -- no artifact channel is active. Normal: 0 alt reads out of 41 well-mapped (MQ min 60) reads, excluding germline or shared origin; a het germline allele would show ~20/41. The 0.66 tumor VAF is consistent with a clonal event and/or LOH. Verdict: real somatic G>A.",
+    "key_features": {
+      "tumor_depth": 68,
+      "tumor_ref_count": 23,
+      "tumor_alt_count": 45,
+      "tumor_vaf_reads": 0.6618,
+      "tumor_alt_strand_fwd": 25,
+      "tumor_alt_strand_rev": 20,
+      "tumor_strand_bias_fisher_p": 0.80298,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_baseq_lt20_count": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_frac_near_end": 0.044,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 33,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 41,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_alt_baseq_lt20_count": 0
+    }
+  }
+}

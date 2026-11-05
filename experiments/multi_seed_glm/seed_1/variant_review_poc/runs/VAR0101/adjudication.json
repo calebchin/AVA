@@ -1,0 +1,47 @@
+{
+  "variant_id": "VAR0101",
+  "locus": "chr2:241193889 C>T",
+  "verdict": "artifact",
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged on chr2:241193889 C>T. Tumor: depth 81, ref 74, alt 7, read VAF 8.6%, alt strand fwd/rev 7/0, Fisher strand-bias p=0.0426, alt BQ median 32 / min 22, alt MQ median 54, MQ0=0, nearEnd(5bp) 1/7, nearEnd(30bp) 7/7, NM median 3 / max 7, softclipped 2/7, distinct fragment starts 7/7, dup=0, sec/supp=0. Normal: depth 69, ref 68, alt 1, VAF 1.45%, forward strand, 5bp from read end, BQ 32, MQ 60.\n\nSTEP 2 - My first impression: a clean-looking 7/0 strand split against a ref pileup split 44 fwd / 30 rev immediately fails the most basic IGV sanity check, and every single alt read lands within 30bp of a read end. But 7 reads is a small sample on its own, so I derived additional features before concluding.\n\nSTEP 3 - I copied the extractor to my own VAR0101_extractor.py and extended it (documented changes in the script header): (a) I computed the SAME burden metrics for the 74 REF reads at the site so alt-read NM/softclip/MAPQ/BQ could be compared against the local background rather than an abstract expectation - the shared script only reports alt-read burden; (b) I added indel (I/D CIGAR ops) counts within +/-15bp of the locus for the selected reads; (c) I added read names and reference start/end coordinates for the alt reads so I could check whether the alt support came from overlapping fragments of the same molecules. I ran only this copy with the venv python in -I mode and merged its output back into evidence.json under derived_features_VAR0101.\n\nSTEP 4 - The ref-vs-alt comparison is the decisive evidence. The 74 tumor REF reads have NM median 0.0, mean 0.068, max 2 (an essentially mismatch-free local window) with BQ median 42 and MAPQ median 60. The 7 alt reads have NM median 3, mean 3.14, max 7 - 46x the mean mismatch burden of their local background - with BQ median 32 (vs 42) and MAPQ as low as 40 (vs ref median 60, min 19). Reads whose sequence matches except at a genuine SNV do not accumulate 3-7 mismatches when every neighbor read has 0; that signature means misalignment to a similar/paralogous locus or damage-driven corruption, not a variant.\n\nSTEP 5 - Fragment structure from read names/coordinates: the 7 alt reads split into two clusters; three reads starting at 241193844-241193847 (NM 1, variant 5-11bp from the read's 3' end, two carrying 3-4bp soft clips) and three reads starting at 241193867-241193869 (NM 4-7, one with an indel within 15bp). 7/7 reads are the forward strand, so the variant sits at the 3' (forward, right) end of every read - the exact geometry in which end damage or end misalignment repeatedly creates the same false C>T. All 7 distinct fragment starts means this is not a duplicate stack, which is the one artifact pattern NOT present, but seven independent fragments failing the same way is precisely how systematic end/context artifacts behave at a low-VAF call.\n\nSTEP 6 - Normal check: 1 T-supporting read in 69 (1.45%), forward strand, 5bp from the read end, BQ 32. It is the same forward-end geometry as the tumor alt reads, and with n=1 confined to a read end it carries almost no weight either way per the instructions; it is consistent with the same end-damage mechanism rather than with germline heterozygosity.\n\nSTEP 7 - Integration. For a real somatic variant I would want: two-strand support (7/0 - failed), alt burden comparable to background (NM 3 vs 0-median - failed), variant interior to reads (7/7 within 30bp of an end, mean 11bp - failed), and clean MAPQ (alt floor 40 with 3 reads at 40 and median NM 3 - failed). Alt BQ 32 and MQ>60-ish are the only mild points in favor, plus 7 distinct fragments and no duplicates. The converging, mutually reinforcing artifact signatures (strand asymmetry direction matches, all-end clustering, NM excess vs site background, soft clips at the alt ends) outweigh the modest count of supporting fragments. Verdict: ARTIFACT. p_real=0.10; confidence medium because seven distinct fragments with decent BQ are the honest caveat, but they carry every other artifact feature simultaneously.",
+  "verdict_object": {
+    "variant_id": "VAR0101",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand 7 fwd / 0 rev vs ref 44/30 (Fisher p=0.0426)",
+      "7/7 tumor alt reads within 30bp of read end; mean end_dist 13.3 bp, median 11",
+      "tumor alt-read NM median 3.0 max 7.0 vs 74 ref reads NM median 0.0 mean 0.068",
+      "tumor alt BQ median 32 vs ref BQ median 42; 2/7 alt reads soft-clipped 3-4bp",
+      "tumor alt MAPQ 40 in 3/7 reads vs ref MAPQ median 60"
+    ],
+    "justification": "A true somatic SNV at 8.6% VAF should show two-strand support and reads that look like their neighbors. All 7 tumor alt reads are forward strand (7/0) while the 74 ref reads run 44/30, and 7/7 alt reads carry the variant within 30bp of a read end (mean 11bp). Ref-read background from my modified extractor: NM median 0, mean 0.07 among 74 ref reads, versus alt NM median 3, max 7 - a 46x mismatch excess indicating misalignment/damage. Alt reads also have lower BQ (32 vs 42), MAPQs down to 40, 2/7 with 3-4bp soft clips, and cluster into two position groups. The normal's lone alt read sits 5bp from a read end - misalignment/end artifact, not a real SNV.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt_count": 7,
+      "tumor_vaf_from_reads": 0.0864,
+      "tumor_alt_strand_fwd_rev": "7/0",
+      "tumor_ref_strand_fwd_rev": "44/30",
+      "strand_bias_fisher_p_tumor": 0.04259,
+      "tumor_alt_bq_median": 32.0,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_mapq_median": 54.0,
+      "tumor_alt_mapq_min": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 7.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.068,
+      "tumor_alt_reads_within_30bp_of_end": 7,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth": 69,
+      "normal_alt_count": 1,
+      "normal_vaf_from_reads": 0.0145,
+      "normal_alt_end_dist_bp": 5
+    }
+  }
+}

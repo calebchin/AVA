@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim: tumor depth 177, 7 alt reads, VAF 3.95%; normal depth 80, 1 alt read (VAF 1.25%). No other bases, no indels/skips at the position, no dups/secondary/supplementary.\n\nSTEP 2 -- Read the per-read alt table (7 rows). Signals mixed: both strands (2 fwd / 5 rev, Fisher strand p=0.126, not significant), alt BQ median 37 / min 22 with 0 reads BQ<20, 6/7 distinct fragment starts, no soft-clipping. But alt read MAPQ median only 39 vs 60 for ref reads, 2/7 alt reads at MAPQ 3 and 8, 2/7 alt reads within 5 bp of a read end, 6/7 (85.7%) within 30 bp, and alt NM median 2 vs ref reads essentially clean.\n\nSTEP 3 -- Since the raw numbers could reflect a different read-length/end baseline rather than artifact, I extended a private copy of the extractor (runs/VAR0303/VAR0303_extractor.py; additions noted in derived_notes): ref-read end-distance and NM baselines, read-cycle position of the variant base, QNAME/fragment overlap checks, and a +/-50 bp local background noise profile (non-consensus count at the 100 flanking positions vs their per-position consensus base).\n\nSTEP 4 -- Baseline comparisons (tumor): ref-reads have mean end_dist 28.7 and 12.4% within 5 bp of an end, so the alt reads' 28.6%-within-5bp is elevated but not extreme at n=7; the 30-bp metric (85.7%) is actually below the ref baseline (56.5%), indicating the raw 'near-end' counts partly track read-position layout rather than a pure artifact. More decisive: ref NM histogram is 159/170 reads with NM=0 (only 6.5% NM>=1, 2.9% NM>=2), while 4/7 alt reads have NM>=2, and alt reads show only 0.6%-expected MAPQ<20 in ref vs 2/7 (29%) in alt.\n\nSTEP 5 -- Read-by-read inspection (alt_read_detail_tumor in evidence.json): no alt read is unflagged. Read A is at cycle 1 of its read (end_dist 0, BQ 32); read B at cycle 2 (end_dist 1, BQ 32) -- classic leading-cycle error reads; reads D and E carry a CIGAR 1-bp deletion (133M1D6M and 73M1D4M, the latter at MAPQ 3 on a 77-bp read); read D also MAPQ 8; read F MAPQ 60 but BQ 22 with NM 5 (4 extra mismatches); read C MAPQ 27 with 1 extra mismatch. 4/7 alt reads carry >=1 mismatch beyond the variant itself vs 6.5% of ref reads with any mismatch at all (Fisher-type excess ~1e-3); the alt reads are a systematically degraded collection relative to the ref-read population at the same locus and depth.\n\nSTEP 6 -- Local background: across 100 flanking positions (17,951 reads) the aggregate non-consensus rate is 0.17%, no neighboring position exceeds 3 non-consensus reads, versus 7 here. So the site is a genuine local outlier -- but the outlier mass is structured as misalignment/error-prone reads, not an allele riding on otherwise-normal reads. A real 4% allele should be sampled from the same MAPQ/BQ/NM distribution as ref reads (29% MAPQ<20 among alt vs 0.6% among ref has p~1e-3 by chance alone); instead every alt carrier read is individually suspect.\n\nSTEP 7 -- Fragment structure: 7 distinct QNAMEs, 6 distinct fragment starts, 0 mate pairs both showing the allele, all proper pairs with mates mapping conventionally nearby, no SA tags/chimeras. No duplicate stack, but also no independent corroborating mate support; at n=7, distinct starts and both strands would arise anyway from any 7 error-prone draws, so these weakly-positive features carry little weight (per the guidance that absent artifact signatures at low alt counts are not evidence of real).\n\nSTEP 8 -- Normal: 1 alt read at MAPQ 8 (ref reads median MAPQ 60, 1.3% MAPQ<20), NM 1, single fragment, end_dist 19. At depth 80 and a ~0.2% background error rate, 1 such read is entirely background-consistent; an artifact read, not germline signal nor evidence against tumor-low-VAF artifact. No reliable alt support in the matched normal.\n\nSTEP 9 -- Integration. Pro-real evidence (both strands, BQ median 37, 6/7 distinct fragments, no dup/softclip/strand-bias significance) is all of the kind that fails to discriminate at n=7. Anti-artifact signature counts are concrete and concordant: 2/7 alt reads at sequenced cycles 1-2, 2/7 MAPQ<20, 2/7 with an extra 1-bp deletion, 1/7 with NM 5 at BQ 22, alt MAPQ median 39 vs 60, 4/7 extra-mismatch reads vs 2.9% ref baseline, and the matched normal's only alt read is itself a MAPQ-8 artifact read. Verdict: low-level technical artifact (edge-cycle sequencing error + misalignment-prone reads), not a real somatic SNV. Residual uncertainty: a small clean subcomponent (e.g., reads C and F) could in principle carry a real low-VAF allele; p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0303",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "2/7 tumor alt reads carry the variant at sequenced cycles 1-2 (end_dist 0 and 1 bp, BQ 32)",
+      "2/7 alt reads have MAPQ<20 (3 and 8) vs 0.6% (1/170) of ref reads",
+      "4/7 alt reads have NM>=2 (extra mismatch beyond the variant) vs 2.9% (5/170) of ref reads",
+      "2/7 alt reads carry a CIGAR 1-bp deletion (133M1D6M, 73M1D4M) adjacent to the variant",
+      "normal: 1/80 alt read at MAPQ 8 (ref median MAPQ 60) -- background-consistent, no germline support"
+    ],
+    "justification": "Tumor: 7/177 alt reads, VAF 3.95%. Every alt read is individually suspect: 2/7 sit at sequenced cycles 1-2 (end_dist 0 and 1, BQ 32), 2/7 have MAPQ 3 and 8 (0.6% of the 170 ref reads are MAPQ<20), 2/7 carry a CIGAR 1-bp deletion next to the variant, and 1/7 has NM=5 at BQ 22. Alt MAPQ median 39 vs 60 for ref; 4/7 alt reads have NM>=2 vs 2.9% of ref reads. A real 4% allele should ride on reads with the ref population's quality profile, not exclusively on misaligned, edge-cycle, deletion-containing reads. The normal's single alt read (MAPQ 8/80x) is background-consistent. Misalignment/edge-cycle artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 177,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0395,
+      "alt_strand_fwd_rev": "2/5",
+      "strand_bias_fisher_p": 0.12638,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_mapq_median": 39.0,
+      "alt_mapq_lt20_count": 2,
+      "ref_mapq_lt20_frac": 0.006,
+      "alt_reads_at_cycles_1_2": 2,
+      "alt_frac_within_5bp_of_end": 0.286,
+      "ref_frac_within_5bp_of_end": 0.124,
+      "alt_nm_median": 2.0,
+      "alt_nm_ge2_count": 4,
+      "ref_nm_ge2_frac": 0.029,
+      "alt_reads_with_1bp_deletion": 2,
+      "alt_distinct_fragment_starts": 6,
+      "alt_distinct_qnames": 7,
+      "alt_mate_pairs_with_alt": 0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "local_noise_window_positions": 100,
+      "local_noise_window_read_total": 17951,
+      "local_noise_window_mismatch_rate": 0.001671,
+      "local_noise_max_other_position_mm": 3,
+      "normal_depth": 80,
+      "normal_alt_count": 1,
+      "normal_alt_mapq": 8.0,
+      "normal_vaf": 0.0125
+    }
+  }
+}

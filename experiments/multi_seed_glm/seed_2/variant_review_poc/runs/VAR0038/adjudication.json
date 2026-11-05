@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Ran the provided extractor unchanged (scripts/extract_pileup_features.py) to build evidence.json for chr8:112935314 G>A. TUMOR: primary depth 109, ref(G)=91, alt(A)=18 (VAF 0.1651), other bases 0. Alt reads are on both strands (7 fwd / 11 rev, Fisher strand-bias p=0.788, no bias). Alt base quality median 42, min 37, zero BQ<20. All alt reads MAPQ 60, zero MAPQ<20/0, zero soft-clipped reads, 0/18 reads with the alt base within 5bp of a read end (median end distance 30bp), 18/18 distinct fragment starts (only 1 duplicate, 0 secondary/supplementary). NORMAL: depth 67, alt(A)=0, VAF 0.0 -- the allele is absent in the matched normal. This alone is a clean real-somatic profile, but the alt-read NM (median 2, max 4) vs tumor ref reads needed explanation, so I copied the extractor (VAR0038_extractor.py) and wrote two custom read-level analyses with the bam_access helper plus pysam get_aligned_pairs(with_seq=True): (1) compared alt vs ref reads over a +/-80bp window; (2) examined every read's base/base-quality at 112935313 (rel -1) grouped by the read's base at the candidate site, including MD-tag reference bases and the NM>=3 extras. FINDINGS: MD reference bases are T at 112935313 and G at 112935314. Tumor ref reads (91): NM mean 0.099 (median 0), zero reads carry any mismatch in the +/-80bp window -- the locus is otherwise a perfectly clean reference stretch. Tumor alt reads (18): ALL 18 carry G (not T) at 112935313 with BQ 37-42, plus the A at the candidate site; these two linked mismatches fully explain alt NM median 2.0 (the NM>=3 extras are at rel +21/+24 with BQ 7 and 11, i.e. negligible low-quality errors). No reads of either group have an indel within 10bp of the site, no other mismatch is shared within +/-80bp. NORMAL (67 reads): every read carries T at 112935313 and G at 112935314; the G/A haplotype is completely absent. The alt allele therefore rides on a coherent TG>GA dinucleotide substitution on one haplotype at VAF 16.5% (18/109), present on both strands in 18 independent molecules (18 distinct fragment starts), and absent from the matched normal. ARTIFACT LOGIC CHECKED: (a) strand bias -- none (p=0.788); (b) low alt BQ -- none (median 42, min 37); (c) low/zero MAPQ -- none (all 60); (d) end-of-read clustering -- none (0/18 within 5bp, median 30bp); (e) misalignment/paralog -- refuted: ref reads have NM~0 with zero other mismatches over 150bp of context and all reads map MAPQ 60 with no soft clips or nearby indels, so no locally repeat/divergent-copy explanation; (f) duplicate stack -- 18/18 distinct fragment starts; (g) germline -- 0/67 in normal; (h) error burst -- would need 18 independent molecules on both strands to make the same two adjacent high-quality (BQ 37-42) changes with no other difference, implausible. The linked doublet is itself evidence of a genuine mutational event on a single haplotype rather than random error, which is uncorrelated between adjacent bases. At 18 alt reads the absence of artifact signatures would normally be weak evidence, but here the coherent both-adjacent-base linkage with matched-normal absence pushes decisively to real. VERDICT: real somatic SNV (as part of a TG>GA doublet). p_real 0.93, confidence high; residual doubt is the modest (still >5%) depth of the normal and the inherent ceiling on read-level certainty.",
+  "verdict_object": {
+    "variant_id": "VAR0038",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/67 (vaf 0.0): allele absent in matched normal",
+      "all 18/18 tumor alt reads also carry T>G at 112935313 (BQ 37-42): coherent linked TG>GA doublet, 0/91 ref reads",
+      "no strand bias: alt 7 fwd / 11 rev, Fisher p=0.788",
+      "quality clean: alt BQ median 42 (min 37), all MAPQ 60, 0/18 within 5bp of read end",
+      "18/18 distinct fragment starts, 0 softclipped, ref-read NM mean 0.099 (no paralog/misalignment background)"
+    ],
+    "justification": "Tumor: 18/109 reads (VAF 16.5%) support G>A on both strands (7/11, Fisher p=0.788) with BQ 42/37 and all MAPQ 60; 0/18 alt bases within 5bp of read ends; 18/18 distinct fragment starts (1 dup); 0 soft-clips; no indels within 10bp. Normal: 0/67 alt reads. I also derived read-level context: all 91 ref reads have NM ~0 (mean 0.099, zero other mismatches in +/-80bp), while all 18 alt reads additionally carry T>G at 112935313 at BQ 37-42, fully explaining alt NM median 2 (NM>=3 extras only at BQ 7/11). Thus the alt sits on a coherent TG>GA dinucleotide haplotype absent from the normal -- evidence of a genuine mutational event on one haplotype, not random error, strand bias, end damage, or misalignment.",
+    "key_features": {
+      "tumor_depth": 109,
+      "tumor_ref_count": 91,
+      "tumor_alt_count": 18,
+      "tumor_vaf": 0.1651,
+      "tumor_alt_strand_fwd_rev": "7/11",
+      "tumor_strand_bias_fisher_p": 0.78811,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_min": 60,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_frac_within_5bp_of_end": 0.0,
+      "tumor_alt_median_end_dist_bp": 30,
+      "tumor_alt_distinct_fragment_starts": "18/18",
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_mean": 0.099,
+      "tumor_ref_reads_with_window_mismatch": 0,
+      "linked_base_112935313_ref": "T",
+      "linked_base_112935313_ref_reads": "T 91/91",
+      "linked_base_112935313_alt_reads": "G 18/18 (BQ 37-42)",
+      "linked_base_112935313_alt_reads_in_normal": "G 0/67",
+      "indel_reads_within_10bp": 0,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

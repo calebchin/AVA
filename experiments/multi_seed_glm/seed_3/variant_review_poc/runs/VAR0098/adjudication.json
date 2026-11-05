@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "VAR0098 chr3:127619598 G>A, blind read-level review.\n\nSTEP 1 -- Stock extractor pileup. Tumor depth 53, ref 38, alt 15, VAF 0.283, both strands (6f/9r, Fisher strand-bias p=0.37), alt BQ median 42, alt reads mostly 30-40bp from read ends (only 1/15 within 5bp of an end), 0 other bases, 0 duplicates/secondary. At face value this reads like a clean 28%-VAF somatic variant. The immediate red flag: tumor alt MAPQ mean 25.6 (median 29, 6/15 under 20, one MAPQ0) versus tumor ref MAPQ mean 57.5 (31/38 at MAPQ 60, all >=40). Normal: 42 G vs 3 A (6.7%) with one MAPQ0/11bp-softclip read.\n\nSTEP 2 -- Custom probes (copied extractor + bam_access into my workspace; probes probe3/4/5/6/7: full-read mismatch maps, mate pairing by name, fragment-level classification, neighbor-position base counts). NM tag: all 38 tumor ref reads have NM=0, while every one of the 15 alt reads has NM>=1 (4 with NM=1, 8 with NM=2, 3 with NM=3); Fisher exact p=0.0049. On a real-variant model, alt reads should carry exactly one mismatch (the variant); none of them do.\n\nSTEP 3 -- Where are the extra mismatches? Against a MAPQ>=40/BQ>=30 ref consensus built across both samples, alt reads share identical high-BQ mismatches at fixed neighbor offsets: -30 A>T and -26 G>A (both BQ42) on BOTH mates of the 536/560 fragment; +22 G>A, +40 T>C on the 572/582 fragment; +22 G, +59 C on the 575/575 and 577/578 fragments; +59 C in the normal's alt fragment. Identical mismatch haplotypes recurring across independent reads/mates is the signature of reads originating from a diverged homologous sequence (repeat/paralog), not random sequencing error (random errors cannot reproduce the same base at the same offset in two mates) and not a cis-haplotype (then the alt reads covering +22 would ALL carry G; only 5/9 do, and zero ref-read coverage carries it).\n\nSTEP 4 -- Fragment accounting. Pairing mates by name, the tumor's 15 alt reads collapse to only 9 fragments (the extractor's 12/15 distinct starts counted overlapping mates as independent). Seven of nine carry the divergent-haplotype markers; the only two 'variant-only' (NM=1) fragments are start 573 with MAPQ 10 and start 590 with MAPQ 1, both non-proper-paired, with mates placed on other chromosomes (tids 22 and 12) -- classic misplacement junk. So there is not one well-mapped, properly-paired, mismatch-clean alt fragment. The best-mapped alt fragment (577/578, MAPQ 60/42) itself carries G@+22 BQ37 and C@+59 BQ32 divergent markers.\n\nSTEP 5 -- Normal. Its 3 alt reads are 2 fragments: one properly-paired fragment (MAPQ 52/47, NM=3) with the same divergent-marker class (A@-25 twice, C@+59) and one MAPQ0 read with an 11bp softclip. So the alt allele is not 'essentially absent in normal' -- it sits at a ~6.7% baseline there, and every normal alt read likewise belongs to the divergent-mismatch class. All nearby high-MAPQ positions (127619568, 127619572/3, 127619620, 127619638) are monomorphic in both samples, so the neighborhood is uniquely mappable for ref reads and the divergent content enters only through the alt/misaligned class.\n\nSTEP 6 -- Integration. The 28% tumor VAF is dominated by misaligned reads from a diverged copy; the artifact class is present at baseline in the normal (2-3 fragments/45 reads) and ~2x-enriched in tumor (9 fragments/53 reads), consistent with tumor copy-number change of the source region. No fragment supporting the allele is both well-mapped and mismatch-clean. A residual real low-VAF variant cannot be excluded, but every strand, BQ, and fragment-count reassurance is explained by the divergent-copy model, and the decisive NM/MAPQ/marker evidence contradicts a true variant. Verdict: ARTIFACT (mapping/paralog misalignment, not germline -- no sample is het for it at 6.7% vs 28%; not a phasing artifact for the reasons in Step 3).\n\nModifications I made to shared tooling: copied extract_pileup_features.py and bam_access.py into my run directory (bam_access copy redirected to the shared scripts/ index dir); ran custom probes probe3-probe7 and merge_derived.py in my directory only. Shared scripts untouched.",
+  "verdict_object": {
+    "variant_id": "VAR0098",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads NM>=1 in 15/15 vs ref reads NM=0 in 38/38 (Fisher p=0.0049); zero alt reads carry the variant as their only high-BQ mismatch in a well-mapped fragment",
+      "tumor alt MAPQ: 11/15 below 40 (6 below 20, one MAPQ0) vs ref reads 31/38 at MAPQ 60 and all >=40; alt mates also low (0,0,6,8,11,11)",
+      "identical high-BQ mismatch haplotypes shared across mates/reads: A@-30(BQ42)+G@-26(BQ42) on both mates of fragment (starts 127619536/127619560), G@+22 and T@+40 on fragment 127619572/127619582",
+      "alt class present in normal at 6.7%: 2 fragments incl. one MAPQ 52/47 NM=3 fragment with the same divergent markers (A@-25 x2, C@+59), plus one MAPQ0 read with 11bp softclip",
+      "only 2 'variant-only' (NM=1) tumor fragments: MAPQ 10 and 1, both non-proper-pair with mates on other chromosomes (tids 22, 12); best-mapped alt fragment (577/578, MAPQ 60/42) itself carries divergent-marker mismatches G@+22 BQ37, C@+59 BQ32"
+    ],
+    "justification": "The 28% tumor VAF looks clean at first glance (both strands 6/9, BQ median 42, 1/15 near read ends, no duplicates), but the alt reads all trace to a diverged homologous sequence. All 15 tumor alt reads have NM>=1 while all 38 ref reads have NM=0 (p=0.0049); identical high-BQ mismatch sets recur across independent reads and mates (e.g., A@-30/G@-26 in both mates of one fragment), which no sequencing-error or real cis-haplotype model explains. 11/15 alt reads map below MAPQ 40 with several mates misplacing to other chromosomes; normal carries the same marker-carrying class at 6.7% (not a germline het, but an artifact baseline). The two NM=1 fragments supporting the variant alone are MAPQ 10 and 1 junk. IGV-style verdict: mapping artifact from a diverged copy, not a real somatic G>A.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 15,
+      "tumor_vaf": 0.283,
+      "tumor_alt_strand_f_fwd_rev": "6/9",
+      "tumor_strand_bias_fisher_p": 0.37175,
+      "tumor_alt_baseq_median": 42,
+      "tumor_altNM_hist": "1:4, 2:8, 3:3",
+      "tumor_refNM_hist": "0:38",
+      "fisher_NM_ge1_alt_vs_ref_p": 0.00494,
+      "tumor_alt_mapq_median": 29,
+      "tumor_alt_mapq_lt20": 6,
+      "tumor_alt_mapq0": 1,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_mates_mapq_under20": 4,
+      "tumor_alt_fragments_after_mate_pairing": 9,
+      "alt_fragments_with_divergent_extra_mismatches": 7,
+      "alt_fragments_variant_only_and_their_mapq": "2 fragments, MAPQ 10 and 1",
+      "shared_marker_offsets_bp_from_locus": "[-30,-26,+22,+40,+59]",
+      "normal_depth": 45,
+      "normal_alt_reads": 3,
+      "normal_vaf": 0.0667,
+      "normal_alt_fragments": 2,
+      "normal_alt_softclip_max": 11
+    }
+  }
+}

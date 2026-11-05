@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "Blind read-level adjudication of chr3:188956628 G>T from the extractor pileup plus two custom probes (probe_extra.py — per-alt-read full mismatch/context listing; probe2.py — true mismatch columns via get_aligned_pairs(with_seq), alt-read neighbor-error check, window mismatch rate). probe_extra.py in its first pass printed raw aligned bases (not true mismatches) because it lacked a reference track; probe2.py corrected this with with_seq reference bases. No feature values changed as a result — probe2 supersedes probe1.\n\nSTEP 1: Basic pileup. Tumor depth 76 (primary), ref 72, alt 4 (G>T), VAF 0.0526; normal depth 52, alt 0.\n\nSTEP 2: Quality of alt support. All 4 alt reads MAPQ 60 (MQ0=0), BQ median 32 / min 22, no BQ<20, zero soft-clipped bases, 0 duplicates, 0 secondary/supplementary, all proper pairs. NM median 1.5, max 3. Window mismatch rate in tumor 15/12350 = 0.12%, normal 19/8995 = 0.21% — no regional misalignment storm. These are all clean and would pass any naive QC gate.\n\nSTEP 3: Fragment diversity. Extractor reports 3 distinct fragment starts among 4 alt reads. My probe shows the two reads sharing start 188956592 are both read2-forward pairs with different mates (188956817, 188956828) and different read ends (667, 672), i.e. apparently two molecules with an identical start; both also share the same adjacent error, which is the classic signature of an unflagged duplicate/template family, and they are both NM>1 (2 and 3). Effective independent support is therefore closer to 3 fragments than 4.\n\nSTEP 4: Strand balance. All 4 alt reads are forward; 0 reverse, while ref reads split 42 fwd / 30 rev. With the reverse fraction ~0.42, P(4/4 forward) ≈ 0.11; Fisher exact p=0.149. Not formally significant at n=4, but a coherent all-one-direction-only signal with zero contrary-strand corroboration from ~34 reverse reads that span the site.\n\nSTEP 5: Position-in-read and context. Three of 4 alt reads are 32-35 bp from read ends; one is 8 bp from its end (1 of 4 within 30 bp of an end — mild). The locus sits in a T-rich context (TTTTT G C immediately upstream per read context). My probe2 found a low-quality error cluster 1 bp downstream (C>T at rel +1, n=2, BQ 11, both forward, same fragment start) and 2 of the 4 alt reads carry that adjacent T>C error at BQ 11 — i.e. a locally error-prone low-BQ stretch, with the G>T calls sitting beside it at BQ 32.\n\nSTEP 6: Normal. 0/52 reads carry T in the normal — rules out heterozygous germline and shared-signal explanations.\n\nSTEP 7: Integration. The evidence supporting real is purely negative (no artifact signature), which per the judging rules carries little weight at n=4. The positive signals are: 4/0 strand skew, apparent shared-template/duplicate support (3 effective fragments, with the duplicate pair sharing the same adjacent error), a sub-threshold 5.3% VAF, an error-clustered local context, and one read close to its end. A real 5%-VAF clone at 76x could by chance give 4 forward reads (~11%), so this is not conclusive — but three independent modest flags (strand coherence, template sharing, error context) are what an IGV reviewer calls a low-count pileup artifact unless proven otherwise.\n\nVERDICT: artifact (low-confidence lean). p_real 0.30.",
+  "verdict_object": {
+    "variant_id": "VAR0159",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "low",
+    "decisive_features": [
+      "alt_strand 4 fwd / 0 rev (fisher p=0.149) vs ref 42F/30R",
+      "3 distinct fragment starts among 4 alt reads; the 2 sharing start 188956592 also share an adjacent T>C error at BQ 11",
+      "locus sits next to a low-BQ error cluster 1bp downstream (C>T n=2, BQ 11, same fragment)",
+      "tumor VAF 0.0526 on only 4 alt reads at depth 76",
+      "normal alt 0/52; alt reads otherwise clean (MAPQ 60, BQ 22-32, 0 softclip, 0 dups)"
+    ],
+    "justification": "Only 4 alt reads out of 76 (VAF 5.3%), every one forward-strand with zero reverse-strand support while 30 of 72 ref reads are reverse (Fisher p=0.149). Effective independent-molecule support is ~3 fragments: two alt reads share start 188956628-36 and both carry the same adjacent T>C error at BQ1, an unflagged-duplicate pattern. The G sits in a T-rich context immediately downstream of a BQ-11 error cluster (C>T n=2) that 2 of the 4 alt reads also carry, one alt base is 8 bp from a read end, and the normal shows 0/52. The alt reads' MAPQ/BQ/softclip profiles are clean, but at n=4 that absence of artifact signatures is not positive evidence; the coherent strand skew plus shared-template and error-context flags make low-count pileup artifact the better call. p_real 0.30, low confidence.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 52,
+      "normal_alt": 0,
+      "alt_fwd": 4,
+      "alt_rev": 0,
+      "strand_bias_fisher_p": 0.14855,
+      "alt_distinct_fragment_starts": 3,
+      "alt_mapq_median": 60.0,
+      "alt_bq_median": 32.0,
+      "alt_bq_min": 22.0,
+      "alt_nm_max": 3.0,
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "alt_within_30bp_of_end": 1,
+      "tumor_window_mismatch_rate": 0.0012,
+      "normal_window_mismatch_rate": 0.0021,
+      "adjacent_error_1bp_downstream": "C>T n=2 BQ=11 both fwd same fragment"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr11:35652302 G>A for tumor and normal; full record saved to evidence.json. TUMOR: primary depth 56, ref 46 / alt 10 / other 0 / del-skip 0, read-level VAF 0.1786. NORMAL: depth 59, ref 59, alt 0 (VAF 0.0).\nStep 2: Artifact triage on the 10 tumor alt reads. Strand support 7 forward / 3 reverse with Fisher strand-bias p=0.72717 (no strand bias; alt and ref share strand proportions 28/18). Alt base qualities median 42.0, min 37.0, mean 40.5, none below 20 - as good as the ref bases (ref median 42, ref min 27). All alt reads MAPQ 60 (median/mean/min 60, zero MQ0, zero <20). Distribution of the alt base within the read: mean end-distance 31.7, median 30, only 1/10 within 5bp of a read end (frac 0.1; 5/10 within 30bp is expected for 100bp reads, not a tail-end cluster). Per-read NM: median 1.0, max 2.0 - consistent with the single variant base itself plus one other sporadic mismatch, not a misaligned read. Soft-clipping: 0 on all 10 alt reads. Duplicates 0, secondary/supplementary 0, all 10 proper pairs.\nStep 3: Fragment-level check. The 10 alt reads have 10 distinct reference_start positions (35652156...35652281; adjacent starts 35652277 and 35652278 are still distinct fragments), frac_distinct_starts = 1.0 - no duplicate-stack or single-fragment PCR artifact.\nStep 4: Custom features (added a modified copy VAR0116_extractor.py plus a new VAR0116_context.py in my workdir; I added: a +/-50bp consensus-reference window, per-read extra non-consensus bases with BQ>=20 for alt vs ref reads, and mate-overlap corroboration). Result: consensus ref base at the locus is G in both samples. Tumor alt reads carry 0 extra non-consensus bases in the +/-50bp window (mean 0.0, median 0, max 0, frac_zero=1.0), i.e. cleaner than the tumor ref-read background (mean 0.043, max 1, frac_zero 0.957). This rules out the classic 'alt base rides inside a locally misaligned segment' artifact. All 10 alt reads are proper pairs with mapped mates on the same chromosome; 4 mates also overlap the locus region and support the same alignment start pattern (mate starts 35651837-35652698, typical FR fragment spacing), no discordant partners.\nStep 5: Normal comparison. Matched normal shows 59 ref reads, 0 alt, 0 other - the allele is absent from the normal at any detectable level; normal ref-read background mismatches in the same window are also 0, so this is not a noisy base position. Tumor VAF 0.1786 (10/56) with no alt in 59 normal reads is incompatible with a germline het (which would show ~0.5 in both) and fits a heterozygous somatic SNV in a tumor of moderate purity, or a subclonal clone.\nStep 6: Integration. Everything an IGV reviewer wants for real is present: biallelic-style clean base support on both strands, BQ>=37, MQ=60 uniformly, spread across read positions (median 30bp from ends), NM ~1, no soft-clip, 10/10 distinct fragments, and complete absence in the matched normal. The only mild caveats: alt count is modest (10 reads), one alt read is 4bp from an end (BQ 37, MQ 60, so not concerning), and 5/10 alt bases fall within 30bp of an end - expected geometry for ~100bp reads rather than an end-effect, and the two single-end-close reads still have full BQ/MQ. At 10 alt reads the absence of artifact signatures is not by itself proof, but here every measurable feature is at ceiling quality and the matched-normal is 0/59, so the evidence is affirmative, not merely null.\nConclusion: REAL somatic SNV. p_real 0.9, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0116",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/59 (VAF 0.0) vs tumor 10/56 (VAF 0.179)",
+      "strand balance 7 fwd / 3 rev, Fisher strand-bias p=0.727",
+      "alt BQ median 42, min 37; alt MQ uniformly 60, MQ0=0",
+      "10/10 alt reads from distinct fragment starts, dup=0, softclip=0",
+      "0 extra non-consensus bases within +/-50bp on all 10 alt reads vs ref-read background 0.043 mean"
+    ],
+    "justification": "Tumor pileup: 10/56 reads support A (VAF 0.179), 7 fwd/3 rev with strand-bias Fisher p=0.727, alt BQ median 42 (min 37), all alt MAPQ 60, no soft-clipping, no duplicates or secondary/supplementary, and 10 distinct fragment starts out of 10 reads. Only 1/10 alt bases sits within 5bp of a read end; the median alt base is 30bp from an end, so no end-effect cluster. Per-read NM median 1 and my custom +/-50bp window check shows 0 extra non-consensus bases on every alt read (reads are otherwise perfectly clean), with proper-pair mates mapped on the same chromosome. Matched normal: 0/59 alt reads. This excludes germline signal and every common technical artifact signature; it reads as a heterozygous somatic SNV.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1786,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.72717,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end": 0.1,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_extra_mismatch_mean_50bp": 0.0,
+      "ref_extra_mismatch_mean_50bp_tumor": 0.043,
+      "alt_mate_overlapping_locus": 4
+    }
+  }
+}

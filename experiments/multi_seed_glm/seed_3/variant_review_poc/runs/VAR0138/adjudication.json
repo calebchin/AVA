@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr14:22253328 (GRCh38, 1-based) C>A. Tumor depth 99 primary, 10 A-supporting reads (VAF 0.101), 0 other bases, 0 indel/skip. Normal depth 56, 0 A reads. FIRST ACTION required by the task: I read the template at scripts/subagent_prompt_template.txt and substituted my parameters (workdir runs/VAR0138, evidence/adjudication paths, variant VAR0138 chr14:22253328 C>A).\n\nSTEP 2 - Extractor artifact panel. Strand balance of alt reads 5 fwd / 5 rev, Fisher strand-bias p 0.739 (no bias; ref reads are 37F/52R). Alt base quality median 37, mean 32.9, only 1 of 10 reads below BQ 20 (the single BQ-11 read); ref median 42. Alt MAPQ median 60 (one read at 40), zero MQ0, zero MAPQ<20. Alt support spans 10 distinct fragment starts out of 10 alt reads (frac 1.0), 0 duplicates, 0 secondary/supplementary, 9/10 proper pairs - not a duplicate stack. Zero soft-clipped alt reads. No alt base within 5 bp of a read end (0/10); 5/10 within 30 bp but spread from dist 10 to 72, so no end-clustering pattern. NM on alt reads: median 2, max 3.\n\nSTEP 3 - Modified extractor check (my copy-derived scripts in my workdir using bam_access; noted because I ran additional helpers, not the shared file). Comparison of per-read NM: the 89 ref reads have NM median 0 (mean 0.10) - the tumor genome matches the reference essentially exactly over these ~150bp reads - while alt reads have NM 1-3. So alt reads carry extra mismatches beyond the variant itself; I mapped them against a read-derived consensus (my first pass comparing every read base to the constant ref allele C was wrong because reference bases vary by position, so I rebuilt the consensus):\n\nSTEP 4 - Coordinated haplotype found. 9 of the 10 alt reads share ONE additional non-reference allele at the immediately adjacent base, 1-based 22253329: consensus A (56/56 in normal, 89/89 tumor ref reads), but G on those 9 alt reads with base qualities 37-42. Tumor counts at 22253329: A 89, G 9; G occurs ONLY on reads that carry the candidate A at 22253328 (haplotype tally: (C,A) 88, (A,G) 9, singletons: C-only 1 read, A-only 1 read, 3 no-coverage reads). Normal counts at 22253329: A 55, G 0. The 10th alt read (fragment start 22253317) carries C>A alone at BQ 11, 10 bp from a read end - I treat it as a random single read error, not part of the event.\n\nSTEP 5 - Interpretation. The evidence is a coherent 2-base linked haplotype: reference CA at 22253328-22253329 becomes AG on 9 tumor reads (~9-10% VAF) - i.e. a dinucleotide/MNV-class somatic event that includes the candidate C>A. Positive evidence: (a) balanced on both strands (4F/5R for the G carriers; 5/5 for the candidate), (b) 9 distinct fragment starts spanning 22253255-22253301, no duplicate stack, (c) high base qualities at both changed bases (median 37 for the A; BQ 37-42 for the G), (d) MAPQ 60, no soft-clips, no indel CIGAR signatures, (e) tumor-specific: 0/56 in the normal at BOTH positions - a germline or mosaic germline haplotype at ~50% VAF would show ~28 reads in 56x normal; a sequencing-error mechanism cannot put two specific adjacent substitutions on 9 independent fragments at BQ 42 while 89 ref reads have NM median 0. Negative checks: no MQ0, no MAPQ<20, no soft-clipping, no near-end clustering at 5 bp, no strand bias, no other shared mismatch positions (a lone -8 offset BQ-11 error on one read is random). The template's caution about low alt counts is noted: here the coherent haplotype across independent fragments is itself positive evidence, not merely absence of artifact signatures.\n\nSTEP 6 - Verdict. The candidate C>A at 22253328 is carried by a real, tumor-restricted mutant haplotype. Verdict real; residual doubt only for unknown systematic mechanisms that could fake a linked 2-base change, hence p_real 0.88, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0138",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 10/99 alt reads (VAF 0.101) vs normal 0/56 (0.0)",
+      "alt strand balance 5 fwd / 5 rev, Fisher p=0.739",
+      "alt in 10/10 distinct fragment starts, 0 duplicates, 9/10 proper pairs",
+      "9/10 alt reads carry linked A>G at 22253329 (BQ 37-42); normal 0/55 G there",
+      "alt BQ median 37 (one BQ-11 read), MAPQ median 60, 0 soft-clipped, 0 within 5 bp of end"
+    ],
+    "justification": "Tumor VAF 0.101 (10 alt / 99 depth), VAF 0 in the matched normal (0/56), so not germline or shared. Alt reads are balanced 5 fwd / 5 rev (Fisher p 0.739), from 10 distinct fragment starts (no duplicate stack), MAPQ 60 (one 40), BQ median 37 with only one low-BQ read, soft-clip 0, no base within 5 bp of a read end. Decisive positive: 9 of the 10 alt reads share a second non-reference allele on the adjacent base 22253329 (A consensus -> G, BQ 37-42; normal 0/55 G). A coordinated 2-base haplotype CA>AG across independent fragments on both strands cannot arise from random sequencing error, and shows no misalignment signature (ref reads there have NM median 0; the alt reads' only consistent extra difference is that linked G). This is a real tumor-restricted dinucleotide-class event including the candidate C>A; the lone C>A-only read (BQ 11, 10 bp from read end) is a random error. Residual doubt for unknown systematic artifacts -> p_real 0.88.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.101,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "5/5",
+      "strand_bias_fisher_p": 0.73929,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_softclip_max": 0,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "ref_reads_NM_median": 0.0,
+      "alt_reads_NM_median": 2.0,
+      "linked_22253329_tumor_G_count": 9,
+      "linked_22253329_normal_G_count": 0,
+      "linked_22253329_g_reads_BQ_range": "37-42",
+      "g_reads_strands": "4F/5R"
+    }
+  }
+}

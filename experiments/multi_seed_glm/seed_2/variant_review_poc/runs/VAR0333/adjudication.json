@@ -1,0 +1,70 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr14:84553147 G>T. TUMOR: depth 172, ref 167, alt 5, VAF 0.0291; all 5 alt reads forward strand (SB Fisher p=0.158); alt BQ median 22, min 11, 2/5 reads BQ<20 vs ref BQ median 42; alt MAPQ median 60 (min 53), MQ0=0; 1/5 alt reads within 5bp of a read end (end_dist=0), 5/5 within 30bp; alt NM median 3, max 5; no softclip, 0 duplicates, 0 secondary/supplementary, 5/5 distinct fragment starts. NORMAL: depth 75, alt 1 (fwd, BQ 11, MAPQ 51, NM 2), VAF 0.0133.\n\nStep 2 - Wrote a modified extractor copy (VAR0333_extractor.py) to derive three extra views: (a) ref-read NM statistics at the same site, (b) a +/-25bp per-position T-mismatch window scan to measure the local background T error rate, (c) alt-read cycle position within the read. Nothing else changed; same pileup logic, same alignment files.\n\nStep 3 - Derived findings. (a) Ref reads at this exact site have NM mean 0.048 (median 0, max 4, frac NM>=3 = 0.006, n=167), while the 5 alt reads have NM median 3 (range 1-5). Every single alt read is a mismatch-loaded outlier relative to the pileup it sits in - the probability that 5/5 random reads from this pileup carry NM 1-5 when 99.4% of ref reads have NM<3 is vanishingly small; this is the signature of error-prone or locally mismatching reads, not clean support of a true allele. (b) Window scan: the site is preceded by a 6-bp T homopolymer (84553141-84553146 all read T at full depth), and at neighboring positions where reference is not T the background T single-read error rate is substantial (84553148: 3/177=1.7%; 84553150: 2/175; 84553151: 2/177; 84553154, 84553155, 84553173, 84553177, etc.: 1/175-1/186 each). The candidate's own rate, 5/172=2.9%, sits only ~2-3x above that local T-error floor in a G immediately adjacent to a T6 homopolymer run - exactly the context where polymerase/misincorporation artifacts concentrate. (c) Alt bases fall at relative read positions 0.434-0.981 on short 53-63bp reads, with one alt at the literal terminal base (qpos 52/qlen 53, rel 0.981) - end-of-read position clustering on top of the near-end metrics.\n\nStep 4 - Integration against the real-vs-artifact rubric. Supporting real: 5 distinct fragment starts (no duplicate stack), good MAPQ (60/60/53/60/60), no softclipping, no secondary/supplementary, tumor VAF 2.9% with essentially absent normal (1 low-BQ read). But the task guidance is explicit that at very low alt counts absence of artifact signatures is not positive evidence, and here the artifact signatures are present, not absent: zero reverse-strand support among 5 alt reads (vs 67/167 reverse among ref reads), 2/5 alt bases with BQ 11-22 (vs tumor ref BQ median 42), 1/5 alt at the extreme read end and 5/5 within 30bp of an end, alt NM median 3 vs ref NM ~0, all alts in the late cycle of unusually short reads, a ~1-1.7% singleton T error floor at every neighboring non-T position, and the site abutting a T6 homopolymer. The normal's lone alt read (BQ 11, fwd, NM 2) is the same shape as the tumor's alt reads - both look like the same forward-strand low-quality error population rather than a germline or tumor-only allele.\n\nStep 5 - Verdict. The burden of evidence is technical artifact (low-quality forward-strand error reads in a homopolymer-adjacent context at a rate barely above the local noise floor), with only the fragment-level cleanliness (distinct starts, high MAPQ) arguing the other way. Decide artifact; residual uncertainty expressed via p_real=0.08, confidence medium (a true 2.9% subclone whose reads happen to have elevated NM/low BQ cannot be fully excluded from one site).",
+  "verdict_object": {
+    "variant_id": "VAR0333",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt NM median 3 (range 1-5) vs ref NM mean 0.048 / frac NM>=3 0.006 at the same site",
+      "tumor alt 5/5 forward strand, 0 reverse, vs ref 100 fwd / 67 rev (Fisher p=0.158)",
+      "tumor alt BQ median 22 with 2/5 reads BQ 11-22 vs tumor ref BQ median 42",
+      "one alt read at the terminal base of a 53bp read (rel position 0.981) and 5/5 alts within 30bp of a read end",
+      "candidate rate 5/172 (2.9%) barely above local background T error 3/177 (1.7%) at 84553148 in a T6-homopolymer-adjacent context; normal alt 1/75 at BQ 11"
+    ],
+    "justification": "Tumor: 5/172 alt (VAF 2.9%), all forward-strand, alt BQ median 22 (two reads BQ 11) vs ref BQ 42, one alt on the terminal base of a 53bp read, alt NM median 3-5 while 99.4% of ref reads there have NM 0. Those five reads are quality outliers in their own pileup. Window scan shows a ~1-1.7% singleton T error rate at neighboring non-T positions and a 6-bp T homopolymer directly upstream, so 2.9% is barely above the local noise floor. Normal: 1/75 alt, forward, BQ 11 - same error shape. Fragment-level signs look clean (5/5 distinct starts, MAPQ 53-60), but at 5 reads that is no proof of truth; strand, BQ, NM, end-position and context all say artifact.",
+    "key_features": {
+      "tumor_primary_depth": 172,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0291,
+      "tumor_alt_strand_fwd": 5,
+      "tumor_alt_strand_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.15782,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 53.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end": 0.2,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 5.0,
+      "tumor_ref_nm_mean": 0.048,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_frac_ge3": 0.006,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_frac_distinct_starts": 1.0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_rel_cycle_positions": [
+        0.981,
+        0.862,
+        0.603,
+        0.586,
+        0.434
+      ],
+      "tumor_alt_read_lengths": [
+        53,
+        58,
+        63,
+        58,
+        53
+      ],
+      "normal_primary_depth": 75,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0133,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_strand_fwd": 1,
+      "normal_alt_nm": 2.0,
+      "local_background_T_84553148": 0.0169,
+      "local_background_T_84553150": 0.0114,
+      "local_background_T_84553151": 0.0113,
+      "T6_homopolymer_84553141_84553146": true,
+      "window_half_width_bp": 25
+    }
+  }
+}

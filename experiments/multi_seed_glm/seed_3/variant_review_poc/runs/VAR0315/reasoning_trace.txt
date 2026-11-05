@@ -1,0 +1,44 @@
+VAR0315 chr19:21712231 G>A -- blind read-level adjudication
+
+Step 1. Ran the provided extractor over tumor + normal at the locus.
+  TUMOR: depth 68 (71 raw incl. 2 dup + 1 other filter), ref G=23, alt A=45, read-VAF 0.6618, other=0.
+  NORMAL: depth 41, ref G=41, alt=0, other=0.
+
+Step 2. artifact signature scan on tumor alt reads:
+  - Strand balance: 25 fwd / 20 rev (Fisher SBp=0.80) vs ref 12/11 -> no strand bias.
+  - Base quality: alt median 42, min 22, zero reads <20 -> not a low-quality-base artifact.
+  - Mapping quality: alt median 60, min 40, zero MQ0, none <20 -> not a mappability artifact.
+  - Read position: median end-distance 24bp, only 2/45 within 5bp of a read end ->
+    no context/low-complexity edge artifact.
+  - Alignment noise: NM median 1 (max 2), softclip 0/45 -> the alt base is essentially the
+    only mismatch on each alt read; no misalignment burden.
+  - Fragment structure: 33 distinct starts among 45 alt reads, 2 duplicates, 0
+    secondary/supplementary -> not a duplicate-stack or read-group artifact.
+
+Step 3. custom neighborhood check (modified copy, run as ctx2/ctx3/ctx4 scripts):
+  I copied the extractor locally and computed, for every read overlapping a +/-12bp
+  window, the number of positions disagreeing with the local pileup consensus
+  (nofilter stepper, min_baseq=0).
+  - TUMOR alt reads (n=47 with the 2 dup + 1 soft-filtered read included): mean 0.064,
+    max 1 off-consensus mismatch; ref reads mean 0.125, max 2. Depth curve through the
+    window is smooth (65-78), consensus = reference everywhere except the site itself
+    (site counts: A=47, G=24 with the extra reads). No misaligned island, no
+    neighboring-heterozygote masking.
+  - NORMAL: site consensus G over 42 reads, and ZERO disagreements with consensus at
+    every column of the window -> normal looks exactly like reference here; not a
+    recurrent technical context (e.g. a nearby indel or paralog gap that would shred
+    reads from a locus the mapper mis-places).
+
+Step 4. somatic/germline reasoning:
+  - Normal: 0/41 alt with BQ median 42, MQ 60. If this were heterozygous germline we
+    would expect ~20 alt reads; P(0/41 | het) is ~5e-13. Absence is deep enough to
+    bound any normal-alt fraction to ~7% (3/41) at 95%.
+  - Tumor VAF 0.66 with balanced strands and 33 independent fragments: consistent with
+    a clonal/LOH-type somatic event (or high purity); nothing about the read evidence
+    contradicts a genuine somatic SNV.
+
+Step 5. verdict:
+  Every artifact signature the IGV reviewer looks for is absent; all depth/quality/
+  structure metrics are clean in the tumor and the allele is completely absent in the
+  normal. Verdict: REAL somatic SNV. p_real=0.97, confidence high (small residual for
+  unknown platform/context effects not visible in these reads).

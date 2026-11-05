@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as instructed. Tumor: depth 49, ref 44, alt 5 (VAF 0.102), all 5 alt reads on the reverse strand (Fisher strand-bias p=0.00105), alt BQ 42 for all 5, alt MQ median 39 (min 18, 0 MQ0), NM 1-2, 0 soft-clipped, 5/5 distinct fragment starts, 0 duplicates, 1/5 alt bases within 5bp of a read end and 5/5 within 30bp. Normal: depth 25, ref 25, alt 0. No soft-clips or duplicates, no secondary/supplementary alt support.\n\nSTEP 2 - Wrote my own extractor copy (VAR0263_extractor.py) for a deeper IGV-equivalent view. Changes vs the shared script: (a) full per-read table for every primary read at the site including RG tag, template length (TLEN), mate start, CIGAR, proper-pair flag and both-side end distances; (b) a +-40bp per-position mismatch census split by read strand using a read-derived consensus; (c) mate inspection for each alt fragment; (d) TLEN distributions at tumor control sites and at the matched-normal site; (e) identification of indel context via the CIGARs. Output in evidence_deep.json; derived features merged into evidence.json.\n\nSTEP 3 - Region context: many tumor ref reads carry a 4bp deletion (CIGAR 4D, NM=4) at ~chr14:90695194-97, i.e. 19-22bp downstream of the SNV; the same deletion appears in the normal too (germline indel). All 5 alt reads carry the non-deleted haplotype (clean cigars, NM 1-2), yet ~6 non-deletion ref reads also span the SNV and still show T, so the alt is not explained by haplotype phasing with the indel.\n\nSTEP 4 - Fragment-class separation (decisive): template lengths of the 5 alt reads are 744, 751, 848, 960, 973 bp; the 44 ref reads at the site run 16-538 bp (median 421.5). Every alt TLEN exceeds every ref TLEN at the same site - a perfect rank separation, probability under a real allele ~ 1/C(49,5) ~ 5e-7. In a 1300bp window around the locus only 30/468 fragments (6.4%) have TLEN>=700 (median 387, p95 730), so an alt allele carried by random molecules would almost never land 5/5 in that tail. Control sites in the tumor show ~2-4 long-fragment reads out of ~180, confirming the tail is normally rare and T-mixed.\n\nSTEP 5 - Strand: 5/5 alt reads reverse vs 0/35 forward. Given the site's 35 fwd / 14 rev read composition and a 10.2% VAF, ~3-4 alt calls would be expected on forward reads; observing 0 of 35 (p~0.023) combined with 5/14 on reverse (36% of reverse reads call G - far above a uniform 10.2% VAF) shows the G signal is confined to one strand as a per-read systematic error, not a fragment-level allele.\n\nSTEP 6 - End-position bias: for reverse reads the alt base sits 9, 25, 12, 5, 16 bp from the read's original 5' end, i.e. 5/5 within 25bp of the read start (expected ~19% -> p~2.5e-4); 1/5 is within 5bp. The 5' end of reverse reads is a known locus of systematic base errors. Also 3/5 alt fragments are non-proper pairs while 0.98 of ref site reads are proper.\n\nSTEP 7 - Mitigating features I weighed against: alt base quality 42 for all 5 (no low-BQ), 5 distinct fragment starts (not a duplicate stack), MQ 18-47 with no MQ0 (though both a MQ-18 read and the region's poor MQ spread are consistent with local mapping difficulty), NM 1-2 and no soft-clips (so the alt reads are not grossly misaligned or from a divergent paralog), and 0/25 alt in the normal. But per the guidance, absence of misalignment signatures on 5 reads is weak positive evidence; it does not offset the three-way confinement of the alt (strand x fragment-length class x read-end position), which is jointly astronomically unlikely for a real molecule-level allele (any one factor alone p<1e-3, and they all point the same way).\n\nSTEP 8 - Conclusion: the G allele exists only as a systematic error in a tiny, homogeneous read subclass (long-insert, reverse-strand-mapping, read-start-localized fragments, enriched for non-proper pairs), while the 35 normal-insert forward fragments that dominate coverage show zero G at maximal quality. An IGV reviewer would filter this call as a strand/fragment-biased artifact, not a real 10.2%-VAF somatic SNV. Verdict: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0263",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "strand: 5/5 alt reads reverse vs 0/35 forward (Fisher p=0.00105); 0/35 forward reads call G",
+      "TLEN: all 5 alt reads 744-973 bp exceed all 44 ref reads (max 538) - perfect rank separation, p ~ 5e-7",
+      "TLEN>=700 is only ~6.4% of fragments (30/468; p95=730), yet 5/5 alt reads are in that tail",
+      "alt base sits 5-25bp from the 5'-end of all 5 reverse reads (5/5 within 25bp, ~19% expected)",
+      "3/5 alt fragments are non-proper pairs vs 0.98 proper fraction among ref site reads"
+    ],
+    "justification": "Tumor alt=5/49 (VAF 0.102) on 5 distinct fragments, all 5 reverse-strand (0/35 forward; Fisher p=0.00105), every alt base at max BQ 42 with MQ 18-47 and NM 1-2, normal 0/25. Despite clean per-base quality, the alt is confined to a homogeneous read subclass: TLEN 744-973 for all 5 alt fragments while all 44 ref reads at the site are <=538 (p~5e-7 under a real allele; only 6.4% of regional fragments exceed TLEN 700), the alt base lies 5-25bp from the 5'-end of every reverse read (5/5 within 25bp), and 3/5 fragments are non-proper pairs. Reverse reads call G at 36% (5/14) while forward reads call G at 0% - a per-read systematic error, not a fragment-level allele. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.102,
+      "alt_strand_fwd_rev": "0/5",
+      "strand_bias_fisher_p": 0.00105,
+      "ref_strand_fwd_rev": "35/9",
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 39.0,
+      "alt_mapq_min": 18.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_max": "5/25",
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median_max": "1/2",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "5/5",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_TLENs": "744,751,848,960,973",
+      "ref_site_read_TLEN_max": 538,
+      "ref_site_read_TLEN_median": 421.5,
+      "region_frac_TLEN_ge700": 0.064,
+      "alt_frac_non_proper_pair": 0.6,
+      "ref_frac_proper_pair": 0.98,
+      "alt_rate_on_reverse_reads": 0.357,
+      "alt_rate_on_forward_reads": 0.0,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "nearby_4bp_deletion_90695194_97": "present in both samples (NM=4 cigars); all 5 alt reads carry the non-deleted haplotype"
+    }
+  }
+}

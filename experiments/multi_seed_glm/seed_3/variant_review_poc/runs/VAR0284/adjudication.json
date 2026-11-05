@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Blind read-level review of chr2:42934941 C>A (VAR0284). Step 1: ran the shared extractor unmodified. TUMOR depth 44, ref 38, alt 6 (VAF 13.6%); NORMAL depth 66, ref 65, alt 0, other 1. Step 2: custom probe (my copy VAR0284_custom_probe.py on bam_access) to test the only alarming feature, strand bias (6F/0R, Fisher p=0.02199). The 6 alt reads are all read1 on + strand, from 6 DISTINCT fragment starts AND 6 distinct mate positions (mates at 42935099/42935275/42935208/42935163/42935366/42935156, no overlap with the locus, so no mate corroboration possible either way). This makes 6/0-strand and all-read1 the SAME single bit (fragment orientation), not two independent artifact strikes; with only 6 supporting molecules a 6/0 orientation split has ~2% probability by chance, matching Fisher p. Steps 3-5: artifact mechanisms checked and rejected. (a) Duplicate/molecule stack: 6 distinct starts, dup=0 secondary/supplementary=0. (b) Mapping artifact: every alt read MQ 60 (same as ref), NM=1 (the variant itself, no extra mismatches), softclip 0/6, mates clean (NM 0-3), no homopolymer/low-complexity context (ref-read consensus around locus: T C A G|C|T T C A). (c) Damage/first-cycle artifact (OxoG G>T seen as C>A; FFPE): variant cycle position in read1 is spread (2,7,20,40,49,64); only 2 of 6 are low-cycle and 1 of 6 is within 5bp of an aligned end; alt BQ 37-42, as high as ref BQ. (d) Random sequencing noise: computed local background over +/-150bp (my VAR0284_background.py): tumor 32 error bases / 15123 calls (0.21%), of which SIX sit at this one position (33% of the region's entire error budget at 1 of 301 positions); no other position in the window carries even 3 errors, and only 1 single-call C>A error total at all other C sites. Normal behaves like a proper negative: 0/66 A at the locus (its one non-ref call is a T, not our A), and 0 C>A error calls in 150bp of normal. Step 6: germline check via normal - 0/66 excludes a heterozygous germline call (would be ~30 A reads). Step 7: integrate. Six independent molecules carrying a high-BQ, high-MQ variant base away from read ends, at ~13% of tumor depth, with the site carrying 6/6 of the local window's largest error cluster rather than sitting in background noise - with the single strand/orientation flag being statistically mild (p~0.02) and explainable as the chance split of a low-support true variant. Verdict: real somatic SNV, probability tempered only by small alt count (6) and lack of mate-spans-locus corroboration. p_real 0.8, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0284",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 6 alt vs 38 ref (VAF 13.6%) at MQ 60 / alt BQ 37-42, NM=1, softclip 0",
+      "6 alt reads from 6 distinct fragment starts with 6 distinct mate positions; dup=0 (no molecule stack)",
+      "normal 0/66 A-supporting reads (normal non-ref call is a T, not A; 0 C>A errors in +/-150bp)",
+      "alt cycle positions spread 2-64 in read1; only 1/6 within 5bp of an aligned end",
+      "single orientation flag only: 6F/0R, Fisher p=0.022 (~2% chance split at n=6)"
+    ],
+    "justification": "Tumor: 6 alt reads / depth 44 (VAF 13.6%), all on + strand (6/0, Fisher p=0.022) - the sole artifact flag, and since all 6 are read1 it is one correlated fragment-orientation bit, ~2% by chance at n=6. Everything that actually discriminates mechanisms favors real: 6 distinct fragment starts and 6 distinct mate positions (no duplicate stack), MQ 60 and BQ 37-42 on every alt read, NM=1 (only the variant), zero softclips, variant base at varied cycle positions (2-64; one near end). Normal: 0 A reads in depth 66. Local +/-150bp background (derived) shows 0.2% random error and no other position with 3+ errors; this locus alone holds 6 of the region's 32 error bases - a coherent clone, not dispersed noise. A positional artifact hitting 6 independent mid-read read1-forward molecules with no low-complexity context is implausible. Real somatic SNV; p_real 0.8, medium confidence given only 6 alt reads and mates that cannot corroborate.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1364,
+      "tumor_alt_fwd_rev": "6/0",
+      "tumor_strand_bias_fisher_p": 0.02199,
+      "tumor_alt_all_read1_fwd": 6,
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_distinct_mate_positions": 6,
+      "tumor_alt_dup_secondary_supp": 0,
+      "tumor_alt_baseq_min_median": "37/42",
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_reads_with_end_dist_lt5": 1,
+      "tumor_alt_cycle_positions_read1": [2, 7, 20, 40, 49, 64],
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_mates_span_locus": 0,
+      "normal_depth": 66,
+      "normal_alt_A_reads": 0,
+      "normal_other_base": "T:1",
+      "tumor_regional_error_bases_150bp": 32,
+      "tumor_regional_calls_150bp": 15123,
+      "tumor_locus_share_of_regional_errors": "6/32",
+      "tumor_positions_with_3plus_errors_other_than_locus": 0,
+      "tumor_CtoA_errors_other_C_sites_150bp": 1,
+      "normal_CtoA_errors_150bp": 0
+    }
+  }
+}

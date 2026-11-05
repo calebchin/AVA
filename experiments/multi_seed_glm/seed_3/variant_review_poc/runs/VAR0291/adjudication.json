@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 -- ran the provided extractor into evidence.json. Tumor depth 49, ref 44, alt 5, read-VAF 0.102; normal depth 63, ref 63, alt 0, read-VAF 0.0. STEP 2 -- strand composition. Reference reads are perfectly balanced (fwd 22 / rev 22) in both tumor (22/22) and normal (30/33), yet EVERY one of the 5 alt reads is on the reverse strand (fwd 0 / rev 5; Fisher p=0.056, binomial 0.5^5=0.031 under an unbiased variant). For a ~10%-VAF clonal SNV one expects roughly 2 forward / 3 reverse; the probability of drawing 0 forward is ~3%. This is the classic complete-strand-bias signature of a directional sequencing error rather than a true bi-allelic site. STEP 3 -- base quality. The 5 alt bases carry BQ 11,11,32,11,32: median 11, mean 19.4, with 3/5 below 20. The 44 reference bases at this same site have median BQ 42 (mean 38.6), so the low quality is specific to the alt calls, not a generally poor locus. BQ=11 is the classic Illumina end/degradation error band, and this site sits immediately at a homopolymer boundary (flanking context CTGGCTA[G]AAAAAGA), a known misalignment/indel-slippage-prone context. STEP 4 -- derived custom views (I wrote a small script using bam_access to dump per-read context, position-in-read and raw base qualities). Findings: (a) two alt reads share reference_start 64138191, so the 5 alt reads come from only 4 distinct fragments, and because both mates are the same fragment, the true distinct-molecule count is likely ~3; (b) 2/5 alt reads carry an ADDITIONAL base substitution within 3 bp of the candidate (start 64138191 read: CTGGAAA[A] vs consensus CTAG; start 64138203 read: CTGGCAA[A] vs consensus CTAG) -- clustered adjacent errors, a damage/misalignment hallmark, also explaining their elevated NM (2-3); (c) the third BQ=11 alt read (start 64138203, BQ 11, NM 3) has an entire low-quality neighborhood (qual window 7,11,22,11,22,22,27); (d) alt base position-in-read is not at read termini (min distance 13 bp), so terminal-end clustering alone is NOT the driver -- the strand/quality evidence carries the weight. STEP 5 -- counter-evidence for real. Mapping quality is clean for all alt reads (all 60, no MQ0), no soft clipping (0/5), no duplicate flags, no secondary/supplementary, and the normal shows 0/63 alt. These argue against a pure mapping artifact. However, a base-level Illumina error at one strand does not need poor mapping to occur, and the normal having 0 alt only tells us it is not germline -- it says nothing against an artifact. STEP 6 -- net judgement. On 5 low-quality, single-strand, fragment-impoverished alt reads, absence of further artifact signatures is not positive real-variant evidence (template warning). The complete strand bias plus 3/5 alt bases at BQ 11 plus the clustered neighbor-error pattern and homopolymer-adjacent context dominate; I call this a technical artifact, but keep p_real in the 0.25-0.30 range because two alt reads do have BQ 32 and decent mapping, and the locus itself is clean, so a true low-allelic-fraction variant is not fully excluded.",
+  "verdict_object": {
+    "variant_id": "VAR0291",
+    "verdict": "artifact",
+    "p_real": 0.28,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt strand fwd/rev = 0/5 while ref is 22/22 (Fisher p=0.056, binomial 0.5^5=0.031)",
+      "tumor alt base-quality median=11 with 3/5 reads BQ<20 vs ref median=42",
+      "only 4 distinct fragment starts among 5 alt reads (2 reads share start 64138191)",
+      "2/5 alt reads carry an extra mismatch within 3 bp of the variant (clustered errors, NM 2-3)",
+      "normal 0/63 alt with clean MQ=60 tumor alt reads (rules out mapping, not base-level error)"
+    ],
+    "justification": "All 5 alt reads are reverse-strand while the 44 ref reads are 22/22 (binomial 0.5^5=0.031 under an unbiased ~10%-VAF variant) -- a complete directional error signature. Three of the five alt bases carry BQ 11 against ref median BQ 42, and the site abuts an A-homopolymer after CTGGCTA[G], a misalignment-prone context. Only 4 distinct fragment starts support 5 alt reads, and 2 of 5 alt reads carry a second adjacent substitution (CTGGAAA vs CTAG, CTGGCAA vs CTAG), a clustered-error pattern. The clean MQ=60, zero soft-clip and 0/63 normal argue against mapping artifacts and germline, but at 5 reads the absence of further artifact signatures is not positive real-variant evidence. Calling artifact, residual p_real ~0.28 because two alt reads do carry BQ 32.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_ref_count": 44,
+      "tumor_vaf_from_reads": 0.102,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 5,
+      "tumor_ref_strand_fwd": 22,
+      "tumor_ref_strand_rev": 22,
+      "strand_bias_fisher_p": 0.05615,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_mean": 19.4,
+      "tumor_alt_baseq_lt20_count": 3,
+      "tumor_alt_baseq_max": 32.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_dist_to_end_min": 13.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "normal_ref_strand_fwd": 30,
+      "normal_ref_strand_rev": 33,
+      "flanking_context": "CTGGCTA[G]AAAAAGA",
+      "alt_reads_sharing_fragment_start": 2,
+      "alt_reads_with_adjacent_mismatch_within_3bp": 2
+    }
+  }
+}

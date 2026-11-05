@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Candidate: chr11:63241221 G>A, judged blind from read-level evidence.\n\n1) Ran the shared extractor (unmodified output saved to evidence.json), then copied it to VAR0171_extractor.py (which I left byte-identical to the shared script) and computed additional comparator features in a one-off pysam script using bam_access (open_tumor/open_normal): an end-distance comparison of ALT vs REF reads at the same locus, per-read ALT base qualities, and REF read NM distributions. Results merged into evidence.json under derived_features.\n\n2) Alt support and strand behaviour. Tumor: depth 117, 22 alt reads, 0 other bases, VAF 0.188. Strand split 12 forward / 10 reverse, Fisher strand-bias p=0.81 -- no meaningful strand bias. Normal: depth 67, 0 alt reads; ref strand split 36/31 is balanced. Absence of the allele in 67 normal reads argues against germline/shared signal.\n\n3) Base and mapping quality. All 22 alt reads at MAPQ 60 (min=max=60, zero MQ<20 or MQ0). Alt base qualities: 20 of 22 at BQ 42, the other two at 37 and 32; none below 32 and BQ<20 count = 0. Ref BQ is similar (median 42, min 11). This is high-quality, error-free-looking evidence.\n\n4) Misalignment signatures. Every alt read has NM=1 (mean=median=max=1) -- exactly one mismatch, the variant base itself, no extra mismatches -- while ref reads have NM median 0 (histogram 75x0, 19x1, 1x2). Zero soft-clipped alt reads, no secondary/supplementary, only 2 duplicate-flagged among the 22. No indel/skip evidence at the site (0 del/skip).\n\n5) Fragment diversity and read position. 20 of 22 alt reads come from distinct fragment start positions (0.909); the 2 overlap pairs share starts 63241213 and 63241171 respectively and carry different strand/BQ patterns, so they look like PCR duplicates, not a single-fragment artifact stack. The 72.7% of alt reads within 30 bp of an end initially looked concerning, so I compared against the ref reads at the same locus: ref reads show 65.3% within 30 bp and 14.7% within 5 bp, essentially identical to the alt reads (72.7% / 13.6%). The site simply sits where fragments naturally end; there is no alt-specific end clustering beyond the local fragment distribution, and the 3 reads within 5 bp all carry BQ 37-42 and MQ 60 (two are in duplicate pairs on the reverse strand).\n\n6) Integration. Balanced strands, uniform MQ60, near-ideal BQ, exactly-one-mismatch alt reads, ~91% distinct fragments, and complete absence (0/67) in the matched normal. The two mildly unusual things -- VAF 0.188 and the tail-heavy end-distance profile -- are respectively compatible with a subclonal/clonal tumor variant in a heterogeneous sample and demonstrably a property of the locus rather than of the alt allele. The only caution is that this is a single-site read-out with no phasing/long-range or platform-specific error-model information; if a hot-spot technical error at this exact base existed on these fragments, it could in principle look like this -- but none of the classical artifact signatures (strand bias, low BQ/MQ, end clustering relative to baseline, misalignment, duplicate stacking, normal presence) is present.\n\nConclusion: REAL somatic SNV, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0171",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt count 0/67 (VAF 0.0)",
+      "tumor alt VAF 0.188 (22/117), strand split 12 fwd / 10 rev, Fisher SB p=0.81",
+      "all 22 alt reads MAPQ 60; alt BQ min 32, median 42, BQ<20 = 0",
+      "alt reads NM=1 (only the variant mismatch) and 0 soft-clipped, 0 secondary/supplementary",
+      "20/22 distinct fragment starts; alt end-dist matches ref baseline (72.7% vs 65.3% within 30 bp)"
+    ],
+    "justification": "Tumor shows 22 alt reads of 117 (VAF 0.188) with balanced strands (12 fwd/10 rev, Fisher p=0.81), uniform MAPQ 60, and base qualities of 42 for 20 of 22 reads (min 32, none <20). Each alt read carries exactly one mismatch (NM=1, the variant itself) with no soft-clips, no secondary/supplementary, and 20 of 22 have distinct fragment starts (2 flagged duplicates). The 72.7% within-30bp-of-end fraction alarmed me until I measured ref reads at the same locus: 65.3% within 30 bp and 14.7% within 5 bp, matching the alt profile, so there is no alt-specific end clustering. The matched normal has 0 alt reads in 67. No artifact or germline signature is present.",
+    "key_features": {
+      "tumor_depth": 117,
+      "tumor_alt_reads": 22,
+      "tumor_vaf": 0.188,
+      "normal_depth": 67,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "12/10",
+      "strand_bias_fisher_p": 0.81408,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 60,
+      "alt_mapq0_count": 0,
+      "alt_nm_median_max": "1/1",
+      "alt_softclipped_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 20,
+      "alt_frac_distinct_starts": 0.909,
+      "alt_duplicate_reads": 2,
+      "alt_frac_le5bp_of_end": 0.136,
+      "alt_frac_le30bp_of_end": 0.727,
+      "tumor_ref_frac_le5bp_of_end": 0.147,
+      "tumor_ref_frac_le30bp_of_end": 0.653,
+      "tumor_ref_nm_median": 0
+    }
+  }
+}

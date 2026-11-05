@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 48, 3 primary alt reads (VAF 0.0625); normal 0/50. Alt reads: all 3 on reverse strand (Fisher SBp=0.24, not significant given 22/23 ref split), MQ 60, BQ median 32 but min 11 (1 of 3 below 20), NM median 3 vs ref NM mostly 0, no softclips, no read-end clustering within 5bp, 3/3 distinct fragment starts, 1 duplicate.\nStep 2: Copied the extractor (VAR0036_extractor.py, unmodified logic) and wrote dig.py/dig3.py to inspect per-read detail: read1/read2 flags, mate positions, CIGAR, NM, and every mismatch within +/-15bp and +/-100bp windows, deriving the reference window from the read consensus (no FASTA available).\nStep 3: There are 4 alt reads counting the duplicate; all four are R2 (second-in-pair) and reverse strand, so all alt evidence sits on a single physically-stranded side of the fragments. Mates start 262-481bp upstream, so no mate overlap can confirm the call.\nStep 4: Decisive: every alt read (primary and duplicate) carries additional co-occurring A-discrepancies at a shared set of nearby positions: 67167164 T>A(q11), 67167166 T>A(q11-32), 67167169 C>A(q11/22), 67167173 C>A(q11). A REF read (start 67167136) independently shows the same 67167169 C>A and 67167173 C>A errors (plus 67167159 A>C). These positions form a positional error family whose members occur at ~2/48-2/50 primary reads each with low base qualities - a local damage/systematic-error cluster. The candidate C>A is simply one member of that family, with the fragment carrying the most errors duplicated and a BQ-11 third fragment.\nStep 5: A real somatic cluster of 5 distinct-to-A SNVs within 10bp would be biologically implausible at these VAFs, would not recur in a REF read at the same positions with BQ 11-22, and would not be confined to R2-reverse reads. Normal shows 0 alt reads and 0 A-error reads over +/-100bp.\nStep 6: Verdict: artifact (localized A-transversion error cluster / oxidative-damage-like signal, amplified once by a duplicate). No real-somatic feature (bi-directional strand support, clean alt reads, multi-fragment independent support) is present; the positive artifact signature is decisive.",
+  "verdict_object": {
+    "variant_id": "VAR0036",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "3 primary alt reads, all R2/reverse strand (single-strand support; mates 262-481bp away, no overlap)",
+      "all 4 alt reads (incl. 1 duplicate) carry extra A-errors at shared positions 67167164/66/69/73 (BQ 11-32)",
+      "a REF read (start 67167136) shows the same 67167169 C>A and 67167173 C>A errors",
+      "third alt fragment supports the site at BQ 11; alt BQ min 11, 1 of 3 below BQ20",
+      "NM of alt reads 2-5 vs ref NM mostly 0; normal 0 alt / 0 error reads over +/-100bp"
+    ],
+    "justification": "Tumor depth 48 with 3 primary C>A reads (VAF 6.25%), normal 0/50. All alt reads are R2-reverse, so support is single-strand. Decisively, every alt read carries co-occurring A-discrepancies at the same nearby positions (67167164 T>A q11, 67167166 T>A, 67167169 C>A, 67167173 C>A q11-32), and a REF read reproduces two of those same errors - a positional error family, not independent SNVs. One alt read has BQ 11 at the site, NM is elevated (2-5 vs 0), and one of the three fragments is observed twice as a duplicate, inflating support. No bidirectional, clean, multi-fragment evidence exists; this is a localized A-transversion/damage error cluster: artifact.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_reads_primary": 3,
+      "tumor_alt_reads_incl_dup": 4,
+      "tumor_vaf": 0.0625,
+      "normal_depth": 50,
+      "normal_alt_reads": 0,
+      "alt_reads_on_reverse_strand": 4,
+      "alt_reads_R2": 4,
+      "strand_bias_fisher_p": 0.23936,
+      "alt_baseq_median": 32,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragments": 3,
+      "alt_duplicate_reads": 1,
+      "alt_nm_median": 3,
+      "ref_nm_median": 0,
+      "alt_softclipped_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "shared_error_positions_in_alt_reads": "67167164 T>A, 67167167166 T>A, 67167169 C>A, 67167173 C>A",
+      "ref_read_sharing_error_family": 1,
+      "normal_reads_with_A_errors_pm100bp": 0
+    }
+  }
+}

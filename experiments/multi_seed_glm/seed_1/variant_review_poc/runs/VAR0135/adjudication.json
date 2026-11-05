@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr20:47367694 A>C. TUMOR: depth 55, ref 54, alt 1 (VAF 1.8%), alt read + strand, BQ 42, MQ 60, but alt_readend_dist = 3 (within 5bp of the read end) and alt NM = 3; NORMAL: depth 42, ref 41, alt 1 (VAF 2.4%), alt read + strand, BQ 11, MQ 31, same read-end distance 3, same NM 3, single fragment start in both samples. So both samples contain exactly one alt read and those reads share near-end placement and elevated mismatch counts. Step 2: Wrote a supplementary per-read script ('VAR0135 supplementary.py') using bam_access.open_tumor/open_normal to pull every primary read at the site and each alt read's aligned pairs; I computed, against the modal (consensus) base of the local +/-60bp pileup, exactly which reference positions each alt read disagrees with. Step 3: The tumor alt read (K00139:315:HKKFGBBXX:3:1228:28821:37145, 103M, NM=3) has all 3 of its mismatches in one contiguous block: 47367686 C>T, 47367687 A>G, 47367694 A>C, with the block ending 3bp from the read end. The normal alt read (K00139:316:HKKGKBBXX:7:1228:9069:22553, 56M, NM=3) shows the IDENTICAL 3-base block at the IDENTICAL reference positions, likewise ending 3bp from its read end. Step 4: These are unrelated fragments from different flowcells (HKKFGBBXX vs HKKGKBBXX), so their perfect agreement is not sample-specific biology sharing; it is a systematic read-end error signature (end misincorporation/misalignment over a 3bp stretch) that recurs independently in both the tumor and the normal. No read elsewhere in the 101-read pileup shows the A>C; the local consensus check found no recurrent polymorphism at the site itself (the only other dissenting bases are single scattered errors elsewhere in the window). Step 5: Integration - the candidate has neither the hallmarks of a real somatic SNV (absent: multi-fragment, both-strand, end-distributed alt support at meaningful VAF) nor merely a benign-looking single read: the single alt read in each sample carries a demonstrable, sample-reproducible technical error signature that includes the variant base itself. The normal read also has BQ 11 and MQ 31, but even the tumor read's high BQ/MQ are irrelevant when its whole 3bp end-block disagrees with the local consensus. Conclusion: artifact (read-end sequencing/misalignment error), high confidence; p_real 0.02.",
+  "verdict_object": {
+    "variant_id": "VAR0135",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "identical 3-bp end mismatch block (47367686 C>T, 47367687 A>G, 47367694 A>C) in both tumor and normal alt reads",
+      "tumor alt support only 1/55 reads (VAF 0.018), from 1 distinct fragment",
+      "normal also carries the same alt allele 1/42 (VAF 0.024) with BQ 11 / MQ 31",
+      "both alt reads sit 3 bp from a read end (alt_frac_near_end = 1.0) with NM = 3 and zero other mismatches",
+      "alt reads are on a single strand (+) in both samples; no alt read has a distinct paired fragment"
+    ],
+    "justification": "IGV-style read: each sample shows exactly one non-reference read (tumor 1/55, normal 1/42), single forward strand, 3 bp from the read end, and NM=3 with no soft-clipping. Pulling the aligned pairs, both unrelated reads (different flowcells) carry the identical contiguous 3-base block 47367686 C>T, 47367687 A>G, 47367694 A>C ending 3 bp from the read end, i.e. the variant base is one member of a reproducible read-end error signature that also appears in the matched normal. No other read at the site supports A>C and the position's consensus is clean. This is a systematic end-sequencing/misalignment artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0182,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_readend_dist_bp": 3,
+      "tumor_alt_frac_near_end": 1.0,
+      "tumor_alt_nm": 3,
+      "tumor_alt_softclip": 0,
+      "normal_depth": 42,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0238,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_mapq_median": 31.0,
+      "normal_alt_readend_dist_bp": 3,
+      "normal_alt_nm": 3,
+      "shared_mismatch_block_positions": [47367686, 47367687, 47367694],
+      "local_consensus_clean_at_site": true,
+      "alt_reads_from_different_flowcells": true
+    }
+  }
+}

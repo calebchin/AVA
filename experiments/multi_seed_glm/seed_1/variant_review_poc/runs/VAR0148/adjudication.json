@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged on chr13:110954574 C>T and saved its full report to evidence.json (tumor depth 47, ref 42, alt 5, read-VAF 0.1064; normal depth 41, ref 40, alt 1, VAF 0.0244). STEP 2 -- Read the tumor per-read alt table: 5 alt reads, all forward strand, Fisher strand-bias p=0.02194; alt MAPQ 40-44 (median 40, 0 reads <20, 0 MQ0); alt BQ median 37 but individual values only 42/42/37/22/32 -- one read at BQ 22; read-end distances 1/18/26/28/48 (only 1 of 5 within 5 bp of an end, but 4 of 5 within the 30 bp SOP window); soft-clip 0 on all 5; NM median 1 max 2 (the variant itself accounts for 1 mismatch, so alt reads are otherwise clean); 5/5 distinct fragment starts, 5/5 proper pairs, 0 duplicates, 0 secondary/supplementary. STEP 3 -- I copied the shared extractor into my own directory as VAR0148_extractor.py and extended it (I noted the change in the file docstring) to add: (a) local +/-10 bp consensus sequence context, showing context G|C|G, i.e. the C sits in a CpG dinucleotide; (b) per-alt-read identity detail (flowcell/lane/tile, read1/read2, mate start, template length); (c) a mismatch-by-read-position histogram of REF reads over +/-30 bp; (d) an allele scan of every reference position in a +/-30 bp window; (e) a strand-split site composition. Key extra findings: the 5 tumor alt reads come from a spread of lanes/tiles (e.g. :1:2227:17037:12269, :1:2124:4278:33242, :1:1205:3243:39220, :5:2104:16174:21077, :3:2127:9688:47746) and include one read2 -- these are 5 independent DNA molecules, not one molecule or one tile cluster counted five times; mates all start at distinct positions ~110954650-110954728 and do not overlap the site, so mate confirmation is not possible; every windowed background position shows a ~2% error rate carried by a single read each (positions -24, -6, -3, +3, +10, +19 each 1 read), while the variant site shows 5 reads on one identical allele -- about 5x the local background pattern. STEP 4 -- To rule out a systematic reverse-read quality problem that could explain all-forward alt support, I queried the pileup directly: the 24 reverse-strand REF reads at the site are uniformly high quality (median BQ 42, min 32) and cover the position across a broad range of read coordinates (query positions 6 to 135), so if a ~10% T allele were present on random molecules we would expect ~2-3 reverse-strand alt reads; we see 0. That is the single genuine red flag: the alt allele is strand-limited (5 forward / 0 reverse). STEP 5 -- The normal sample shows 1 alt read in 41, forward strand, BQ 37, but sitting 2 bp from the read end with an otherwise clean read -- the shape of a stochastic read-end error, not germline inheritance (a heterozygous germline variant would have shown ~20/41 alt reads). STEP 6 -- Integration. Points in favor of real: 5 independent fragments from multiple lanes/tiles including one read2; proper-pair, unique starts; alt BQs mostly high (median 37, only one borderline read at 22); ALT MAPQ 40-44 with zero MQ0/near-zero; no soft-clip; NM clean; site-specific rate 5/47 = 10.6% vs ~2% single-read background in the flanks; tumor 5/47 vs normal 1/41 where the 1 normal read is an end-proximal error. Points against: all 5 alt reads on one strand (Fisher p=0.022) when ~4-6% is expected by chance alone at n=5, and a reverse-strand expectation of ~2-3 reads is not met; 4/5 alt reads are within 30 bp of an end (SOP window) and one is 1 bp from the end; the C is in CpG context, the classic context for both real aging-somatic C>T transitions and single-strand cytosine deamination artifacts. Weighing it the way an IGV reviewer does: the coherent 5x-above-background signal shared by five independent molecules across lanes, with clean alignment and absent-from-normal, outranks a single borderline-signature strand imbalance that at n=5 arises by chance in roughly one of twenty loci. I rule this a real somatic SNV, but with limited confidence because the alt count is small and strand support is one-sided. p_real = 0.6, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0148",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 5/47 (VAF 0.1064) vs normal alt 1/41 (VAF 0.0244, that read 2 bp from the read end)",
+      "5 alt reads from 5 distinct fragment starts (starts 110954442/483/492/533/572) across 3 lanes and 5 tiles, incl. one read2",
+      "site-specific alt fraction 10.6% vs ~2% single-read background at all flanking positions in a +/-30 bp window",
+      "alt BQ median 37 (values 42/42/37/22/32), alt MAPQ 40-44, zero MQ0, zero soft-clip, NM median 1 max 2",
+      "alt strand split 5 forward / 0 reverse, Fisher p=0.022, while 24 reverse REF reads are high quality (median BQ 42)"
+    ],
+    "justification": "Tumor shows C>T 5/47 (10.6%) vs normal 1/41, whose single read is an end-proximal error 2 bp from its end. The 5 alt reads are independent molecules: distinct starts 110954442/483/492/533/572, distinct mates and template lengths, from three lanes and five tiles, one read2 -- not a duplicate stack. MAPQ 40-44 (no MQ0), BQ median 37 (one read 22), no soft-clips, NM 1-2 clean. Site fraction 10.6% is ~5x the ~2% flanking single-read mismatch background. Sole counter-signal: all-forward alt support (5F/0R, Fisher p=0.022, ~4-6% by chance at n=5; ~2-3 reverse alt reads expected, none seen vs 24 high-quality reverse C reads) and 4/5 reads within 30 bp of an end. That imbalance is outweighed, but the low alt count caps confidence.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1064,
+      "normal_depth": 41,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0244,
+      "alt_strand_fwd_rev": "5/0",
+      "strand_bias_fisher_p": 0.02194,
+      "alt_baseq_median": 37,
+      "alt_baseq_min": 22,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 40,
+      "alt_mapq_min": 40,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_reads_including_read2": 1,
+      "cpg_context_present": 1,
+      "flanking_background_mismatch_fraction": 0.021,
+      "reverse_ref_reads_bq_median": 42,
+      "site_alt_fraction": 0.1064
+    }
+  }
+}

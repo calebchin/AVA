@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:28467332 A>G for tumor and normal, writing evidence.json. Step 2: Read the full JSON including the capped per-alt-read tables. TUMOR: primary depth 63, ref 61, alt 2 (VAF 3.17%), 0 other bases. NORMAL: depth 44, ref 43, alt 1 (VAF 2.27%). Step 3: Assessed each anti-real feature in the tumor. (a) Support is only 2 reads total — far below any reliable somatic evidence floor; per the guidance, absence of artifact signatures at this count is not positive evidence, and here artifact signatures ARE present. (b) Read-end clustering: alt_readend_dist = [0, 19]; one alt base sits at distance 0 from the read end — the very last cycle of the read, a classic elevated-error position — and both reads are within 30 bp of an end (alt_frac_near_end_30 = 1.0, mean end distance 9.5). (c) Quality of the two alt reads is dichotomous: read 1 (BQ 37, MAPQ 60, NM 1) looks clean but is the end_dist=0 read, so its support is exactly from the read terminal position; read 2 is poor — BQ 11 (alt_baseq_lt20 = 1), MAPQ 41 vs ref MAPQ uniformly 60, and NM 8 mismatches in one read, i.e. a visibly noisy read where the G is as easily a miscall as a real mismatch. Mean alt MAPQ 50.5 vs ref 60 also shows the alt subset is degraded. (d) Strand support: both alt reads on '+' strand, alt_strand_rev = 0; Fisher p = 0.493 is formally non-significant only because n = 2, so it cannot rescue the strand picture — there is zero reverse-strand confirmation. Softclip 0 and duplicates 0, so no clipping/PCR-duplicate stack, but nothing else supports the call. Step 4: Assessed the normal. The alt allele is NOT absent: 1/44 normal reads carries G (VAF 2.27%, essentially the same read fraction as the tumor's 3.17%), and that normal alt read also has BQ 11 — low quality — and NM 4. Under a matched-pair design, an alt allele present in the normal at a comparable rate to the tumor rules out a somatic call and is most consistent with a recurrent low-level sequencing error (same forward-strand, low-BQ behavior in both samples). Step 5: Considered the pro-real side: alt reads come from 2 distinct fragment starts (no duplicate stack), no soft clipping, no secondary/supplementary reads, proper pairs, and one read has solid BQ/MAPQ. But that clean read is the one whose variant base is the terminal read base, and the other read plus the normal read are all low-BQ/high-NM/forward-only — the pattern integrates to a technical, error-driven signal present in both tissues. Step 6: Verdict. Decisive features: (1) alt allele present in the matched normal (1/44, VAF ~2.3% vs tumor 3.2%); (2) only 2 tumor alt reads at 63x (VAF 3.2%); (3) both tumor alt reads within 30 bp of a read end, one at distance 0; (4) one tumor alt read BQ 11 / MAPQ 41 / NM 8 and the normal alt read BQ 11; (5) zero reverse-strand alt support in either sample. Conclusion: artifact, p_real 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0219",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt present in matched normal: 1/44 reads (VAF 2.27%) vs tumor 2/63 (VAF 3.17%)",
+      "tumor alt support only 2 reads at depth 63",
+      "both tumor alt reads within 30 bp of read end; one at end_dist=0",
+      "poor-quality alt reads: tumor BQ 11 / MAPQ 41 / NM 8; normal alt read BQ 11",
+      "zero reverse-strand alt support in both tumor (0/2) and normal (0/1)"
+    ],
+    "justification": "Tumor shows only 2/63 alt reads (VAF 3.2%). Both sit near a read end (end_dist 0 and 19; frac_within_30bp = 1.0), one base being the terminal read base — a classic error position. The second alt read is clearly degraded (BQ 11, MAPQ 41 vs ref 60, NM 8); neither sample has a reverse-strand alt read. Decisively, the matched normal also carries the alt (1/44, BQ 11, VAF 2.3% — comparable to tumor), which contradicts somatic origin and matches a recurrent low-BQ sequencing error seen in both tissues. No duplicate stack or soft-clipping, but a 2-read call with alt-in-normal and end clustering is artifact.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0317,
+      "tumor_alt_strand_f_or_r": "2/0",
+      "tumor_strand_bias_fisher_p": 0.49309,
+      "tumor_alt_baseq_median": 24.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 50.5,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_end_dist_min_max": [0.0, 19.0],
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median_max": [4.5, 8.0],
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 44,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0227,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_mapq": 60.0,
+      "normal_alt_nm": 4.0,
+      "normal_alt_strand_f_or_r": "1/0"
+    }
+  }
+}

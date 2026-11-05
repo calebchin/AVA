@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "1) Extractor baseline: tumor depth 77 primary reads, 4 T-supporting (VAF 5.19%); normal 58 reads, 0 T. That alone looks like a low-VAF somatic candidate, but with only 4 alt reads, absence of artifact signatures is not proof, and here the signatures ARE present.\n2) Per-alt-read table: all 4 alt reads are forward strand (4F/0R) while ref is 42F/31R (Fisher p=0.14, only mildly skewed, but zero reverse support). Distinct fragment starts = 4, so no duplicate stack, but close pairing of starts (7329110/7329111 and 7329154/7329155) hints at overlapping same-fragment mates rather than independent molecules.\n3) Custom extractor observations (copy VAR0288_custom.py; added per-read qpos/end-distance, 6bp sequence+quality context, and a +/-15bp neighborhood pileup):\n   - Read 1 (start 7329110, cigar 63M, readlen 63): the T call is the PENULTIMATE base, 1 bp from the read end, directly followed by the terminal T. Read 2 (start 7329111): identical morphology. Context: CTTTTTTT.\n   - Read 3 (start 7329154): alt base BQ=11 embedded in a degraded-quality stretch (quals 37,11,37,11,37), NM=4.\n   - Read 4 (start 7329155): NM=6 with MAPQ 40 only - a misalignment-suspect read.\n   So every one of the four supporting reads is compromised: two carry the T at the read boundary (1 bp from end), one is a very-low-BQ call, one is heavily mismatched.\n4) Sequence context: the neighborhood pileup shows the locus sits INSIDE a T-homopolymer run - 7329167-7329171 are all T (65-82 reads) and 7329173-7329176 mostly T, with the reference C at 7329172. A C>T here completes the homopolymer. Illumina homopolymer slippage near read ends regularly produces exactly such terminal C>T calls; reads 1 and 2 end immediately after the run, which is the classic slippage zone.\n5) Error noise check: the tumor neighborhood shows single-read T droplets at 7329174 and 7329175 (1 of ~76), i.e. background C-family error noise in the tumor at adjacent homopolymer positions; the normal shows a similar isolated droplet at 7329165 but ZERO T at 7329172 in 62 high-quality reads (median BQ 42, MAPQ 60).\n6) Integration: normal-clean (0/58) argues against germline, but a 4-read, 5% VAF, single-strand, all-flawed, homopolymer-internal signal is the archetype of a technical artifact, not of a validated subclonal SNV. Verdict: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0288",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "2 of 4 alt reads have the T call exactly 1 bp from the read end (end_dist=1,1,17,16; alt_within_5bp_of_end=2)",
+      "all 4 alt reads on the forward strand only (4F/0R) with zero reverse support",
+      "1 alt read BQ=11 in a degraded-quality stretch (median BQ 32, min 11) and 1 alt read NM=6 with MAPQ 40",
+      "locus C at chr2:7329172 sits inside a T-homopolymer run (7329167-7329176) and C>T completes it",
+      "normal 0/58 alt reads vs tumor 4/77 (VAF 5.2%)"
+    ],
+    "justification": "IGV-style read: 4/77 tumor T-supports (5.2%), 0/58 in normal. Every supporting read is flawed: two place the T 1 bp from the read end immediately after a 7-T homopolymer run (classic slippage at the alignment boundary), one is a BQ=11 call inside a low-quality stretch (NM=4), one has NM=6 with MAPQ 40 (misalignment). All four reads are forward-strand only. The reference C sits within 7329167-7329176 of T's, so C>T completes the homopolymer, and the tumor shows single-read T droplets at 7329174/7329175 - the same error family. Normal is clean (median BQ 42, MAPQ 60), consistent with a sequencing artifact, not with a germline site or a validated subclonal SNV.",
+    "key_features": {
+      "tumor_depth_primary": 77,
+      "tumor_alt_reads": 4,
+      "tumor_ref_reads": 73,
+      "tumor_vaf": 0.0519,
+      "normal_depth_primary": 58,
+      "normal_alt_reads": 0,
+      "normal_ref_baseq_median": 42.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 42,
+      "ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.14384,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 1.0,
+      "alt_end_dist_median": 8.5,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 0.5,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 6.0,
+      "alt_softclip_max": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "locus_inside_T_homopolymer": 1,
+      "tumor_neighbor_T_droplets_7329174_75": 2
+    }
+  },
+  "custom_tooling_note": "Wrote VAR0288_custom.py in the workdir: used bam_access open_tumor/open_normal to print per-alt-read qpos/end-distance, 6bp sequence+quality context, and a +/-15bp neighborhood other-base pileup for tumor and normal. Findings merged into evidence.json under custom_features."
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor. TUMOR: depth 110, ref 104 C, alt 6 A, read-VAF 5.45%; alt all 6 on reverse strand (0 forward) vs ref 52F/52R, Fisher strand-bias p=0.028. NORMAL: depth 86, 1 A read (BQ 11, reverse strand). Distinct fragment starts 5/6, no duplicates, no secondary/supplementary, MAPQ 60 across the board, no soft clips.\nSTEP 2: Red flags visible in the base report: complete strand restriction of the alt allele at ~5% VAF (expect ~3 of 6 reads forward); alt BQ much lower than ref (median 22 vs 42, 2/6 alt reads BQ=11, ref min BQ 22); all 6 alt reads within 30bp of a read end (median end_dist 11, one within 3bp); elevated NM on every alt read (1,2,2,3,3,3).\nSTEP 3: Wrote my own probe (VAR0155_probe.py) using the shared bam_access helper to test these against background. (a) Ref-read NM background at this site is NOT the alt distribution: 104 ref reads have mean NM 0.077, max 2 -- i.e. essentially never more than one mismatch -- while all 6 alt reads carry NM 1-3 (median 2.5). Every alt read is a mismatch-laden outlier; no ref read is. (b) Alt fragment starts sit 30647124/30647148/30647151/30647172(x2)/30647176 -- five different fragments but all read through the region's last ~25bp on the reverse strand end.\nSTEP 4: Contextual error test -- I scanned all 65 nearby reference-C positions (+/-200bp, avg depth 107) in the tumor for A miscalls. At neighbor C positions the C>A rate is ~0.19% (13 A reads, nearly all reverse-strand), BUT position 30647185 -- only 5bp away from the candidate -- shows 5 A miscalls out of 113 (4.4%) with an IDENTICAL profile: all reverse strand, end_dist 8-20, BQ mix 11-32. The normal shows the same low-level rev-strand A at 30647185 (1/81, BQ 32) and at the candidate (1/86, BQ 11). Two independent reference-C positions 5bp apart both showing ~25x-background, reverse-strand-restricted, end-inclined C>A clusters cannot plausibly be two independent somatic SNVs; this is a lane/strand-specific C>A error mode concentrated in reverse-strand read ends in this flowcell (K00139:315).\nSTEP 5: Integration. For a real 5%-VAF SNV, strand-restriction (0/6 forward), uniformly elevated NM vs a background of ~0.077, BQ depression (median 22, min 11), and copy in the normal as a BQ-11 reverse-strand singleton all align with the same error process demonstrated 5bp away. Distinct fragment starts (5/6, no dup stack) and MAPQ 60 argue against a duplicate-stack or mapping artifact specifically, but the error model explains all features jointly while a real somatic SNV explains almost none of them. At only 6 alt reads, absence of a full signature stack is not positive evidence; the positive artifact signatures present (strand, NM, BQ, end-clustering, neighboring recurrent error) are collectively decisive.\nVERDICT: artifact. p_real 0.08, confidence medium (n=6, single-locus evidence). What would change my mind: forward-strand alt reads, ref-like NM, or absence of the neighboring error cluster.",
+  "verdict_object": {
+    "variant_id": "VAR0155",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/110 all reverse strand (0 fwd) vs ref 52F/52R, Fisher p=0.028",
+      "alt NM median 2.5 (1-3) vs 104 ref reads NM mean 0.077 max 2",
+      "rev-strand C>A cluster 4.4% (5/113) at chr5:30647185, 5bp away, same BQ/strand/end profile",
+      "alt BQ median 22, 2/6 reads BQ=11 vs ref median 42 min 22",
+      "normal has 1/86 alt read: BQ 11, reverse strand (same singleton-error mode)"
+    ],
+    "justification": "IGV view: 6 A-supporting tumor reads, all on the reverse strand among 52F/52R ref reads (SB p=0.028), all in the final ~30bp of the read (median 11bp), with NM 1-3 while 104 ref reads average NM 0.077 (max 2) and BQ median 22 vs 42 with two BQ=11 reads. My probe of 65 neighbor reference-C positions found the identical error signature recurring at chr5:30647185 (5/113 rev-strand A miscalls, BQ 8-32) and scattered BQ-11 reverse-strand C>A singletons elsewhere (~0.19% background). The normal carries one BQ-11 reverse-strand A read here, exactly the same error mode. A real 5%-VAF SNV does not explain 0/6 forward-strand support, mismatch-laden alt reads, end clustering, and a twin error cluster 5bp away; a strand-specific C>A sequencing error explains all of it. Artifact.",
+    "key_features": {
+      "tumor_depth": 110,
+      "tumor_alt_reads": 6,
+      "tumor_read_vaf": 0.0545,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 6,
+      "tumor_strand_bias_fisher_p": 0.0284,
+      "tumor_alt_baseq_median": 22,
+      "tumor_alt_baseq_min": 11,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_nm_median": 2.5,
+      "tumor_alt_nm_max": 3,
+      "tumor_ref_nm_mean": 0.077,
+      "tumor_ref_nm_max": 2,
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_end_dist_median": 11,
+      "tumor_alt_distinct_starts": 5,
+      "tumor_alt_dup": 0,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth": 86,
+      "normal_alt_reads": 1,
+      "normal_alt_baseq": 11,
+      "neighbor_C_positions_tested": 65,
+      "neighbor_background_CtoA_rate": 0.0019,
+      "neighbor_30647185_rev_A_count": 5,
+      "neighbor_30647185_depth": 113
+    }
+  }
+}

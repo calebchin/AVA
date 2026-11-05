@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Blind read-level review of chr14:28800268 A>T using the shared extractor (run as-is, unmodified) plus one custom copy-on-write script (VAR0062_extra.py) I wrote in my own workdir: it re-fetches the +/-30bp window in tumor and normal and, per read, counts mismatches against the tumor's own pileup consensus excluding the candidate position, so I could test whether alt reads are misaligned (extra local mismatches) or whether a nearby non-consensus cluster could be driving the signal. What I changed/reported: only that extra window/consensus-mismatch view; all other features come from the stock extractor.\n\nStep 1 - Support level. Tumor depth 86, ref 78, alt 8 (VAF ~0.093). Normal depth 90, ref 90, alt 0 (0/90). An 8-read alt in the tumor at ~9% VAF with a completely empty normal pileup fits a subclonal somatic SNV and excludes germline sharing. No other bases, no indels/skips at the site.\n\nStep 2 - Error-profile hygiene. Alt base qualities: median 42, min 22, mean 37.6; 0 alt bases with BQ<20 - indistinguishable from the ref base qualities (median 42). All 8 alt reads MAPQ 60, 0 MAPQ<20 or MAPQ0, identical to the ref distribution. Not a low-quality/misplaced-read artifact.\n\nStep 3 - Mapping artifacts. NM=1.0 for all 8 alt reads (median=min=max) and softclip=0 on all 8; 0 secondary/supplementary/duplicate alt reads. The single NM is the variant itself, so the reads are otherwise cleanly aligned. My window scan (custom) confirms: mean non-variant mismatches vs the tumor consensus on alt reads = 1.00, i.e. the same ~1-error background the ref reads show, and the only elevated non-consensus position in the whole +/-30bp tumor window is the candidate itself (8 reads at 28800268; every other position has 1 scattered error). No adjacent variant or indel-rich context to seed mismatches.\n\nStep 4 - Fragment-level independence. 8 alt reads from 8 distinct fragment starts (frac=1.0), all 8 proper pairs - not a duplicate stack or PCR-family collapse.\n\nStep 5 - Positional and strand structure. Per-read end distances: 0,7,13,30,32,38,43,51 - median 31, 1/8 within 5bp of a read end, 4/8 within 30bp. One read does carry the alt at end_dist=0, which is the one artifact-shaped signal here, but 7/8 reads are spread across the amplicon interior, so end clustering is absent overall. Strand split 2 fwd / 6 rev, ref split 36/42; Fisher strand-bias p=0.293 - mild skew, not significant, and both strands support the alt.\n\nStep 6 - Weighting. All artifact signatures (strand bias, low BQ, low MQ, end clustering, soft-clipping/misalignment, duplicate collapse, normal-pileup presence, local context misalignment) are checked; each is absent or trivial. The residual risks are only (a) the single end-dist=0 read, (b) modest depth of alt support for precision, and (c) the normal being 0/90 rather than directly informative about a tiny clone. Against that, this is the classic low-VAF clean somatic signature. Verdict: real somatic SNV, high-side-of-medium confidence; p_real ~0.86.",
+  "verdict_object": {
+    "variant_id": "VAR0062",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=8/86 (VAF 0.093) vs normal alt=0/90",
+      "alt MAPQ 60 on all 8 reads, MQ0=0",
+      "alt BQ median 42 (min 22), 0 bases BQ<20",
+      "8/8 distinct fragment starts; 0 dup/secondary/supplementary",
+      "Fisher strand-bias p=0.29 with alt on both strands (2 fwd/6 rev)"
+    ],
+    "justification": "Tumor shows 8/86 alt-supporting reads (~9% VAF) with the alt completely absent in the matched normal (0/90) - a subclonal somatic profile, not germline sharing. All 8 alt reads are MAPQ 60, high-quality bases (median BQ 42), NM=1 (the variant itself), zero soft-clipping, each from a distinct fragment start, with support on both strands (2 fwd/6 rev, strand-bias p=0.29) and no end clustering (7/8 reads far from read ends). My custom +/-30bp consensus scan shows alt reads carry only ~1 other mismatch, the same error background as ref reads, and no neighboring non-consensus cluster - arguing against local misalignment. The only blemish is one alt base at a read end (1/8 within 5bp). Every artifact signature is absent or negligible; this reads as a clean low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 86,
+      "tumor_ref_count": 78,
+      "tumor_alt_count": 8,
+      "tumor_vaf_from_reads": 0.093,
+      "normal_primary_depth": 90,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.29346,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end_5bp": 0.125,
+      "alt_frac_near_end_30bp": 0.5,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "custom_mean_nonvariant_mismatches_alt_reads_pm30": 1.0,
+      "custom_alt_reads_pm30": 8,
+      "custom_window_height_nonconsensus_positions": 1
+    }
+  }
+}

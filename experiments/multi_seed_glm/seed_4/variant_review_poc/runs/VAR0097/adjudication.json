@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 — Ran the shared extractor: tumor depth 113, alt G>A = 8 reads (VAF 7.1%), normal depth 59, 1 alt read (VAF 1.7%). On the surface this looks like a low-VAF somatic candidate: alt on both strands (6F/2R, Fisher p=0.16), alt BQ median 42 (min 32), 0 MQ0, 7/8 distinct fragment starts, only 1 duplicate.\n\nSTEP 2 — I copied the data access and built a custom script (VAR0097_extractor.py, using bam_access.open_tumor/open_normal) to compute REF-read baselines the extractor lacked: end-distance and NM distributions for the 105 ref reads, read lengths, softclips, and a same-fragment mate check. Custom outputs saved to extra_features.json.\n\nSTEP 3 — Ref baseline: 102/105 ref reads have NM=0 (only 3 with NM 1/2/5), all ref softclip=0, ref MAPQ 104/105 at 60. The 8 alt reads are wildly different: every one has NM>=2 (6x NM=2, 2x NM=4) and 2/8 are softclipped (5 and 10 bp). No NM=1 reads — a clean true SNV would show exactly that.\n\nSTEP 4 — Positional clustering: all 8 alt reads carry the variant within 21 bp of a read end (end_dist 1,4,7,9,10,11,11,21) while only 47% of ref reads (49/105) fall within 21 bp of an end; alt frac<=10 = 0.625 vs ref 0.276 and alt frac<=5 = 0.25 vs ref 0.152. Alt MAPQ also degraded (40,52,53,58 on 4/8) vs ref uniformly 60.\n\nSTEP 5 — I then dumped the exact mismatch positions of each alt read (alt_mismatch_detail.json). This is the decisive read: ALL 8 tumor alt reads AND the single normal alt read carry a second, co-occurring mismatch A>G at chr19:21636462 in the same read. Three tumor alt reads additionally carry C>A@21636421 and/or T>G@21636425, and the normal alt read carries the full 4-mismatch haplotype C>A@421 + T>G@425 + G>A@437 + A>G@462 with MAPQ 33 — a read whose MQ is far below the normal's uniform 60 (58/58 ref reads MQ 60).\n\nSTEP 6 — Interpretation: the 'alt' reads are not cleanly aligned reads carrying one base change; they form a recurring multi-mismatch haplotype (G>A at +0 and A>G at +25, sometimes more differences) that appears in BOTH tumor and normal. That is the signature of short reads from a nearby homologous/repetitive sequence (chr19 is gene-family-rich) misaligned onto this locus, plus possibly a low-level true sequence difference at the source repeat. A real somatic SNV would not put an identical extra mismatch 25 bp away in every supporting read, would not recruit 2/8 softclipped reads when the ref pileup has none, would not cluster all 8 supports within 21 bp of read ends, and would not appear in the matched normal as the same flawed haplotype.\n\nSTEP 7 — Points that would argue real (strand support 6/2, BQ 42, 7 distinct fragments, 7.1% VAF vs 1.7% in normal) are all explainable once the reads themselves are known to be misaligned; the per-read mismatch content overrides them.\n\nCONCLUSION — artifact (misalignment/repeat-context artifact shared by tumor and normal). p_real ≈ 0.03; confidence high that this is not a genuine somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0097",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 8 tumor alt reads carry a co-occurring A>G mismatch at chr19:21636462 (NM>=2 on 8/8 alt reads vs 102/105 ref reads NM=0)",
+      "Normal's single alt read has the identical 4-mismatch haplotype (C>A@21636421, T>G@21636425, G>A@21636437, A>G@21636462) at MAPQ 33 vs normal ref MAPQ 60 on 58/58",
+      "All 8 alt reads carry the variant within 21 bp of a read end (alt frac<=21=1.0) vs ref frac<=21=0.47",
+      "2/8 alt reads softclipped (5 bp, 10 bp) vs 0 softclipped among 105 ref reads",
+      "4/8 alt reads MAPQ<60 (40,52,53,58) vs 104/105 ref reads MAPQ 60"
+    ],
+    "justification": "Tumor shows 8/113 alt (7.1%), both strands (6F/2R), BQ median 42, 7/8 distinct fragments — superficially real-looking. But every alt read has NM>=2 while 102/105 ref reads have NM=0, all 8 alt reads sit within 21 bp of a read end (ref baseline 47%), 2/8 are softclipped (ref: none), and 4/8 have MAPQ 40-58 (ref all 60). Decisively, every alt read, plus the single normal alt read (MQ 33), shares a co-occurring A>G at chr19:21636462, and some share a fuller C>A/T>G/G>A/A>G haplotype — a recurring multi-mismatch pattern present in tumor AND normal. This is a repeat/paralog misalignment artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 113,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0708,
+      "tumor_alt_strand_f_r": "6/2",
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_mapq_values": [60,60,60,60,58,53,52,40],
+      "tumor_alt_nm_min": 2,
+      "tumor_ref_nm0_fraction": 0.9714,
+      "tumor_alt_all_within_21bp_of_end": 1.0,
+      "tumor_ref_frac_enddist_le21": 0.4667,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_ref_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": "7/8",
+      "tumor_alt_A_eq_G_at_21636462_reads": 8,
+      "normal_depth": 59,
+      "normal_alt_count": 1,
+      "normal_alt_vaf": 0.0169,
+      "normal_alt_mapq": 33,
+      "normal_alt_nm": 4,
+      "normal_normal_alt_read_shares_haplotype": true
+    }
+  }
+}
