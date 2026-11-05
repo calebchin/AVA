@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr8:121239329 C>T. Tumor: depth 93, ref 86 / alt 6 (VAF 6.5%), all 6 alt reads on the FORWARD strand (Fisher strand-bias p=0.011), alt base quality median 11 with 4/6 reads below BQ20 (ref median 42), alt NM median 2.5 max 5, 5/6 alt reads within 30bp of a read end, 5 distinct fragment starts, MQ fine (median 60, no MQ0). Normal: 39x depth, 0 alt reads. STEP 2 -- Wrote a custom extractor copy (VAR0143_extra.py) to test whether the site sits in an error-prone local context. Changes vs the shared script: per-position modal-base reference (no FASTA in workspace), a matched +-30bp mismatch window in tumor and normal, a NM baseline over the 92 ref reads at the site, and per-alt-read mate/start detail. STEP 3 -- NM baseline: the 92 ref reads have NM median 0, mean 0.15, only 2/92 with NM>=3. The 6 alt reads have NM median 2.5, max 5 -- their per-read mismatch burden is an order of magnitude above the local background, i.e. the alt-carrying reads are individually badly mismatched reads. STEP 4 -- Neighbor-error window: the tumor +-30bp window (approx 90x) carries 32 mismatches at 15 distinct positions, 30/32 of them on the FORWARD strand, 11 of them C>T, at scattered offsets (-7, +3, +12, +18 plus assorted G/A/C errors), mostly at BQ 11. The normal +-30bp window (39x, so per-read rate comparable or higher) shows only 12 mismatches, 9 forward, 1 C>T. The candidate sits inside a forward-strand-skewed C>T error field: three more forward C>T errors at -7 (3 reads), +3 and +18 besides the 6 at pos 0. This is the classic signature of strand-limited chemical/enzymatic damage (e.g. deamination-like C>T damage) or a local misalignment context, not of a clonal subpopulation. STEP 5 -- Fragment check: the two alt reads sharing reference_start 121239317 (both BQ 11, NM 5, dist_to_end 11) have different mate starts (121239787 vs 121239816), so they are distinct fragments, not a PCR duplicate stack -- but both are the same low-quality, heavily mismatched read tail class. STEP 6 -- Integration. Pro-real: MQ 60 with 0 alt MQ0, 5/6 distinct fragment starts, alt essentially absent in normal (0/39), 2 of 6 alt reads have decent BQ (42, 32). Pro-artifact: unanimous forward strand (6/0, p=0.011); 4/6 alt bases at BQ 11 vs ref median 42; alt reads carry NM 1-5 against a ref-read baseline of median 0/mean 0.15 (their whole reads are misaligned or damaged); 5/6 alt bases within 30bp of a read end with the two NM=5 reads at just 11bp; and the decisive custom finding -- the locus neighborhood is littered with additional forward-strand C>T errors at offsets -7/+3/+18 in the same tumor but not the normal, so the 'same' error is generated repeatedly by this read set. A real 6.5% somatic subclone would explain one site; it does not explain a forward-strand C>T error field. Conclusion: artifact, probability real ~0.10, medium confidence (small counts, but 4 independent artifact signatures and strand-skewed neighbor errors).",
+  "verdict_object": {
+    "variant_id": "VAR0143",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: alt 6 forward / 0 reverse (Fisher p=0.011), ref split 39/47",
+      "alt base quality median 11, 4/6 alt reads BQ<20 (ref median 42)",
+      "alt-read NM median 2.5 max 5 vs 92 ref reads NM median 0 mean 0.15",
+      "tumor +-30bp window: 32 mismatches, 30 of 32 forward strand, 11 C>T incl. extra C>T at offsets -7/+3/+18",
+      "5/6 alt reads within 30bp of a read end; two NM=5 BQ11 reads at 11bp from end"
+    ],
+    "justification": "6 alt reads at 93x (VAF 6.5%), all 6 forward strand (ref split 39/47, Fisher p=0.011). Four of six alt bases are BQ 11 vs ref median 42; alt reads are individually poor: NM median 2.5 (max 5) against NM 0 across 92 ref reads; 5/6 alt bases within 30bp of a read end. My custom +-30bp window scan shows the candidate is not isolated: 30 of 32 tumor-window mismatches are forward-strand, with further C>T errors at -7, +3, +18 absent from the normal (12 mismatches, 1 C>T). A strand-limited C>T error field plus zero alt in normal (0/39) marks a damage/context artifact, not a somatic subclone. MQ 60 and 5 distinct fragments are the only pro-real points. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 93,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.0652,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.01142,
+      "alt_baseq_median": 11,
+      "alt_baseq_lt20_count": 4,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_mean": 0.152,
+      "tumor_ref_nm_ge3": 2,
+      "tumor_ref_nm_n": 92,
+      "alt_within_30bp_of_end": 5,
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "tumor_window_mismatch_count": 32,
+      "tumor_window_mismatch_fwd": 30,
+      "tumor_window_ct_errors": 11,
+      "normal_window_mismatch_count": 12,
+      "normal_window_ct_errors": 1,
+      "normal_depth": 39,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

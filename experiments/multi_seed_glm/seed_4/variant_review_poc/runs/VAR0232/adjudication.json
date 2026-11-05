@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr12:16734413 A>G into evidence.json. Tumor depth 46 with 40 ref / 6 alt reads (read-VAF 0.1304); normal depth 28 with 25 ref / 3 alt (read-VAF 0.1071). Normal depth is modest, so normal non-ref observation is 3/28.\n\nStep 2: Strand behavior. In the TUMOR all 6 alt reads are on the reverse strand (fwd=0, rev=6), while the ref reads are split 21F/19R; Fisher strand-bias p = 0.0247. That is near-total strand asymmetry at a locus where ref coverage is balanced -- classic directional-consensus error signature rather than a bidirectional somatic allele. The NORMAL shows the same pattern: all 3 alt reads reverse-strand (fwd=0, rev=3), SBp = 0.05. The allele never appears once on a forward-strand read in either sample; the base has ~50% of reads on each strand in the pooled data, so a true somatic heterozygous SNV at 13% VAF would be expected to appear on both strands.\n\nStep 3: Quality and alignment context of alt reads. Tumor alt base-quality median 27 but bimodal in the per-read table: two of six alt bases are at BQ 7 (essentially unreliable), only two read at BQ>40; ref base-quality median 37. Tumor alt read mapping quality is 37-40 versus ref reads at median 60, so the alt-bearing reads are systematically lower-confidence alignments. Soft-clip burden is heavy: 3 of 6 tumor alt reads carry long soft clips (19bp, 17bp, 11bp; mean 7.8bp clipped), the signature of reads whose ends fail to align. Per-read mismatch counts (NM) are 1-2 in tumor but higher in normal alt reads (NM 4, 3, 1; mean 2.67), which is a misalignment/misincorporation profile, and the normal alt bases include one at BQ 7.\n\nStep 4: Fragment-level independence. The 6 tumor alt reads come from only 3 distinct fragment start positions (16734396, 16734400, 16734405), so the apparent support is three fragments, not six independent molecules; 1 of the 6 is a duplicate. In the normal, 3 alt reads come from 2 distinct starts, and two of them share start 16734392 -- the same low-quality, reverse-strand, high-NM reads. The variant position is not at the read terminus (end-distance 7-24bp), but ALL alt reads land within the outer 30bp of the read (frac_near_end_30 = 1.0 in both samples), i.e. clustered in the error-prone read tail region.\n\nStep 5: Normal cross-check. A real somatic SNV should be essentially absent from the matched normal. Here 3/28 normal reads support the same G, all reverse-strand, with the same soft-clip/mismatch quality problems and the same fragment-start clustering seen in the tumor. The tumor and normal alt evidence share identical failure modes (reverse-only strand, tail clustering, clipped ends, low BQ tails), which strongly indicates one shared sequencing context artifact rather than two independent allelic observations.\n\nStep 6: Integration. No positive somatic feature holds up: strand bias both samples, ~3 independent fragment events total, systematically reduced BQ/MQ on alt reads, heavy soft-clipping, concordant weakness in the normal. The presence of the same reverse-strand G signal in the normal -- even at only 3 reads -- means the allele cannot be called somatic from read-level evidence, and the mechanism of that evidence (misaligned/clipped reverse reads) explains the tumor observation without invoking a true mutation. Conclusion: technical artifact.\n\nStep 7: Confidence. Decisive features are unanimous and independent of one another, but normal depth is low (28) so an ultra-low-level mosaic/germline contribution cannot be quantified precisely from here; nevertheless the artifact mechanism is fully explanatory, so confidence is high and p_real is set very low.",
+  "verdict_object": {
+    "variant_id": "VAR0232",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "All 6 tumor alt reads (6/6) and all 3 normal alt reads (3/3) are reverse-strand; zero forward-strand alt support; tumor strand-bias Fisher p=0.0247",
+      "Alt allele present in matched normal: 3/28 reads (read-VAF 0.107), not somatic-specific",
+      "Only 3 distinct fragment start positions among 6 tumor alt reads (alt_frac_distinct_starts=0.5); 1 duplicate; normal alt reads come from just 2 starts",
+      "Elevated soft-clip burden on alt reads: 3/6 tumor alt reads soft-clipped (up to 19bp), 2/3 in normal; tumor NM up to 2, normal alt NM up to 4",
+      "Degraded alt-read quality: tumor alt BQ median 27 vs ref 37 with 2/6 alt bases at BQ=7; alt MAPQ 37-40 vs ref median 60; no alt read beyond outer 30bp of the read"
+    ],
+    "justification": "chr12:16734413 A>G shows 6 tumor alt reads at 13% read-VAF, but every alt read is reverse-strand in both samples (fwd=0/6 tumor, 0/3 normal; strand-bias p=0.0247 and 0.05) while ref reads split roughly evenly across strands -- the signature of a directional-consensus error. The same alt allele is present in the matched normal (3/28), so it is not somatic, and those normal alt reads carry NM up to 4 and BQ=7. Only 3 distinct fragment starts underlie the 6 tumor alt reads (one duplicate), and 3 of 6 are soft-clipped by up to 19bp with MAPQ 37-40 versus ref median 60. Misaligned, clipped, end-cached reverse reads explain the tumor signal. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt_reads": 6,
+      "tumor_vaf_from_reads": 0.1304,
+      "tumor_alt_fwd_strand_reads": 0,
+      "tumor_alt_rev_strand_reads": 6,
+      "tumor_strand_bias_fisher_p": 0.0247,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_softclip_max_bp": 19.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicates": 1,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "normal_depth": 28,
+      "normal_alt_reads": 3,
+      "normal_vaf_from_reads": 0.1071,
+      "normal_alt_fwd_strand_reads": 0,
+      "normal_alt_rev_strand_reads": 3,
+      "normal_strand_bias_fisher_p": 0.05037,
+      "normal_alt_baseq_median": 22.0,
+      "normal_alt_baseq_min": 7.0,
+      "normal_alt_nm_mean": 2.667,
+      "normal_alt_nm_max": 4.0,
+      "normal_alt_softclipped_reads": 2,
+      "normal_alt_distinct_fragment_starts": 2
+    }
+  }
+}

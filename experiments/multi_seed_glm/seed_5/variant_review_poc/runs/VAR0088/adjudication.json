@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "VAR0088 chr15:89351520 T>A, judged read-level only.\n\nSTEP 1 -- Ran the shared extractor exactly as given; output saved to evidence.json. Tumor depth 81 (primary), 66 ref vs 15 alt (VAF 0.185); normal depth 55, 55 ref vs 0 alt.\n\nSTEP 2 -- Artifact signature sweep on the 15 tumor alt reads. Strand: 9 forward / 6 reverse, Fisher p=0.776 -- no strand bias (ref split is 35/31, similar). Base quality: median 42, min 27, zero alt bases with BQ<20 -- alt BQ is as high as ref BQ (ref median 42, min 11, i.e. ref actually has more weak bases). Mapping quality: every alt read MQ=60, MQ0=0, none <20 -- no mapping ambiguity. Alignment: NM=1/1/1 (median/max) on all 15 alt reads with 0 soft-clipped reads -- verified per-read: the variant site is the SOLE mismatch on every alt read, so no alt read is a misaligned read carrying a spurious base. Duplicates/fragments: 0 duplicates, 0 secondary/supplementary, all 15 proper pairs, 14/15 distinct fragment starts -- the support is not one fragment amplified (the 2 reads sharing a start are on different strands, a normal overlapping-pair).\n\nSTEP 3 -- End-distance check. Extractor nearEnd=3/15 within 5bp and 8/15 within 30bp. Per-read end distances [8,28,43,71,51,6,1,8,56,1,44,32,31,19,1]: three reads at 1-6bp of an end are worth discounting, but 12/15 sit well inside the read (median 28) and the near-end reads span 4 independent fragments on both strands -- no end-clustered FFPE/OG-style stack. Even dropping the 3 weakest reads leaves 12 high-quality alt reads.\n\nSTEP 4 -- Local context (modified copy VAR0088_extra.py, run with -I): profiled nonconsensus base counts at every position in a +/-60bp window in both samples (primary, non-dup, non-sec/supp, min_bq=0). Tumor: median depth 84, the candidate site is 15/81 non-consensus while NO other position in the window exceeds 2 nonconsensus reads (total 27 across ~120 positions); normal: median depth 57, max 1. There is no local error hotspot and the site stands out ~7x above local background.\n\nSTEP 5 -- Normal comparison. 0/55 alt reads in the normal at min_bq=0 with clean strand split (29/26). Against the tumor's 15/81, a germline het would give ~27 normal alt reads (observed 0; binomial p astronomically small), and read-through sequencing noise at the observed tumor background rate would give <<1 read in 55. The allele is tumor-specific.\n\nSTEP 6 -- Weigh it up. Every classic artifact signature is absent (strand balance, high BQ/MQ, sole-mismatch alignments, no duplicates, many distinct fragments, normal-negative, no local error hotspot). The only blemish is 3/15 alt reads within 5bp of a read end. 15 supporting reads from 14 distinct fragments is well above the count regime where 'absence of artifact signatures' would be vacuous. VAF 0.185 with normal VAF 0.0 fits a clonal/subclonal somatic SNV. Verdict: real somatic SNV, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0088",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/55 reads (VAF 0.00) vs tumor alt=15/81 (VAF 0.185)",
+      "alt strand split 9 fwd / 6 rev, Fisher p=0.776 -- no strand bias",
+      "all 15 alt reads MQ=60, median BQ=42 (min 27), NM=1 everywhere (variant is sole mismatch on each alt read)",
+      "14/15 distinct fragment starts, dup=0, sec/supp=0",
+      "+/-60bp window: site 15/81 nonconsensus vs max 2 at any other tumor position -- no local error hotspot"
+    ],
+    "justification": "Tumor: 15/81 alt reads (VAF 0.185), balanced on strands (9/6, Fisher p=0.776), high base quality (median 42, min 27), uniform MQ=60. Each alt read carries exactly one mismatch -- the variant itself (NM=1, no soft-clips) -- so none is misaligned. Support from 14/15 distinct fragment starts, zero duplicates: not a duplicate stack. Normal: 0/55 alt reads (a germline het would show ~27; noise <<1), making the allele tumor-specific. A +/-60bp profile shows no local error hotspot (max 2 nonconsensus reads at any other position vs 15 at the site). Only 3/15 alt reads lie within 5bp of a read end, spanning 4 fragments on both strands -- minor, not end-clustering. Verdict: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt": 15,
+      "tumor_vaf": 0.1852,
+      "tumor_alt_fwd": 9,
+      "tumor_alt_rev": 6,
+      "strand_bias_fisher_p": 0.77595,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 14,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end_frac": 0.533,
+      "normal_depth": 55,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "window_max_nonconsensus_other_positions_tumor": 2,
+      "window_max_nonconsensus_other_positions_normal": 1,
+      "derived_by": "VAR0088_extra.py (window nonconsensus profile); VAR0088_extractor.py copy for per-read table inspection"
+    }
+  }
+}

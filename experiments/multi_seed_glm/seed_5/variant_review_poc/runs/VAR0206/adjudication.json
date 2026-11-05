@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr4:95717649 C>T. Tumor depth 114, alt 6/108 ref (VAF 5.3%), 6 fwd / 0 rev (Fisher strand-bias p=0.0086). Normal depth 68, alt 1/67 (VAF 1.5%) on the forward strand too. Red flag: the reference pileup is strand-balanced (47F/61R tumor) but every alt read in both samples is forward-strand. STEP 2 -- Read the tumor per-alt-read table. Read-end distance is 1 bp for 3 of 6 alt reads, and all 6 alt reads fall within 30 bp of a read end (alt_frac_near_end_30 = 1.0). Base qualities: 37/37/32/27/22/11 (median 29.5 vs ref median 42); MAPQ 60 except 47 and one read flagged duplicate (alt_dup=1); NM median 3, max 6. Fragment starts 5/6 (not a duplicate stack). STEP 3 -- Copied the extractor to VAR0206_custom.py and modified it (recorded in-script) to dump, for EVERY read spanning the locus in both samples, the full per-read mismatch list against the reference via the MD tag, plus exact read-position coordinates of the variant base and of every mismatch (dist_5p / dist_3p), and mate/template info for alt reads. Key derived result (merged into evidence.json under custom_features; full detail in custom_analysis.json): among 134 tumor reads spanning the locus there are 16 C>T mismatch events, ALL of them on forward-strand reads, 15 of 16 within 30 bp of a read end and only 1 mid-read. Among 75 normal spanning reads there are 2 C>T events, both forward-strand and near read ends. STEP 4 -- Inspected each alt read at base level. 3 of 6 non-duplicate alt reads carry the alt T as the literal last base of the read (dist_3p = 1; BQ 37, 37, 32); two of those also carry a second C>T error 5 bp upstream at chr4:95717644 (BQ 32/37). The remaining non-duplicate alt reads are an error/misalignment cluster: e.g. read ...:7:2215:13038:8085 (MAPQ 47, NM 6) carries adjacent T errors at 95717649/51/52/53/54/56 with BQ 22/27/11/11/11/11; read ...:7:1122:9404:24856 carries four BQ-11 T's at 95717644/49/51/52; one alt read is a duplicate with MAPQ 48 and the same adjacent C>T motif. STEP 5 -- The decisive cross-sample observation: the single normal alt read (1/68, forward strand, dist_3p = 1, BQ 37) carries the EXACT same two-cytosine motif -- C>T at 95717644 (BQ 32) combined with C>T at 95717649 (BQ 37) at the read end -- seen in 5 of the 7 tumor alt-support reads. The alt allele is not a pileup-position phenomenon but a recurring forward-strand, read-end C>T error motif (CC->TT) produced in both samples; the tumor/normal count difference (6/114 vs 1/68) is expected because the tumor read-length distribution at this site is more fragmented (many reads simply end at/near the locus), and this error fires at 3' read ends. STEP 6 -- Weighed the pro-real features honestly: 5/6 distinct fragment starts, MAPQ 60 for 5/6, no soft-clipping, and 3 high-BQ (32-37) alt bases. But none of these offsets the decisive negatives: 0/6 reverse-strand support against a 47/61 balanced reference, 50% of alt bases at literally the last read position, a deterministic adjacent-cytosine error motif replicated in the matched normal, and a 15-of-16 near-end forward-strand C>T error background in the tumor. Verdict: TECHNICAL ARTIFACT. p_real set low (0.06); residual probability only for the small chance that a genuinely low-VAF somatic base sits underneath the error background. Confidence high in the artifact call.",
+  "verdict_object": {
+    "variant_id": "VAR0206",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "Strand bias: 0/6 tumor alt reads on reverse strand vs 61/108 ref reads reverse (Fisher p=0.0086)",
+      "End clustering: 3/6 tumor alt bases at literal last read base (dist_3p=1); 6/6 within 30bp of a read end",
+      "Error motif: 5/7 alt-support reads also carry adjacent C>T at chr4:95717644; 3/6 carry BQ-11/27 T-clusters at 95717651-95717656",
+      "Background: 16/16 tumor C>T mismatch events at this locus are forward-strand, 15/16 within 30bp of a read end",
+      "Normal shows the identical motif: its only alt read (1/68, fwd, dist_3p=1, BQ37) has C>T at both 95717644 and 95717649"
+    ],
+    "justification": "Classic context/edge error, not a somatic SNV. All 6 tumor alt reads are forward-strand (ref 47F/61R, p=0.0086); 3/6 alt bases are the literal last base of the read and 6/6 sit within 30bp of an end. Per-read MD-tag analysis (modified extractor copy) shows 16 C>T mismatch events among 134 spanning tumor reads, all forward-strand, 15 near read ends, and 5/7 alt-support reads also carry C>T at 95717644 (CC->TT motif). The normal's single alt read (1/68) carries that exact same two-cytosine motif at BQ 32/37. Alt-read T-clusters at 95717651-56 come with BQ 11-27, NM up to 6, one duplicate, MAPQ 47/48. Fragment diversity (5/6) and MAPQ 60 elsewhere cannot offset zero reverse-strand support plus a replicated error process in both samples.",
+    "key_features": {
+      "tumor_depth": 114,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 68,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0147,
+      "strand_bias_fisher_p": 0.00861,
+      "alt_fwd_rev_tumor": "6/0",
+      "ref_fwd_rev_tumor": "47/61",
+      "alt_baseq_median": 29.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 47.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_frac_at_last_base": 0.5,
+      "alt_nm_median_max": "3/6",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "5/6",
+      "alt_duplicate_reads": 1,
+      "tumor_spanning_reads": 134,
+      "tumor_C_to_T_mismatch_events": 16,
+      "tumor_C_to_T_all_fwd_near_end": "16/16 fwd, 15/16 within 30bp of end",
+      "normal_spanning_reads": 75,
+      "normal_C_to_T_mismatch_events": 2,
+      "normal_alt_read_motif": "C>T at 95717644 (BQ32) + 95717649 (BQ37), fwd, dist_3p=1"
+    }
+  }
+}

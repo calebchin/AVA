@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor unchanged on chr7:149979189 G>C against tumor and normal BAMs; saved full output to evidence.json. No extractor modification or custom BAM views were needed; all features below come from it. (I treated the --out file as my evidence record.)\n\n2. TUMOR pileup: primary depth 177, alt_count 7 (7/184 total reads), ref_count 170, other_base_count 0, no del/skip. Read-derived VAF 0.0395.\n\n3. Strand support: 7 alt reads split 2 forward / 5 reverse, Fisher strand-bias p = 0.126 - NOT significant, so the allele is observed on both strands. This argues against the classic single-strand/edge artifact mode.\n\n4. Base quality: alt BQ median 37, min 22, mean 34.9, with 0 reads below BQ 20. Even the weakest alt base (22) is callable. High-quality alt bases are hard to square with pure base-caller noise.\n\n5. Clonality/fragment independence: 6 distinct fragment start positions among the 7 alt tumor reads (0.857), 0 duplicates, 0 secondary/supplementary, all proper pairs. The two reads sharing ref_start 149979082 are a pair from the same fragment (MAPQ 8 and 40), so effectively 6 independent molecules support C. A duplicate stack cannot explain this.\n\n6. Position-in-read: mean end distance 17, median 18; 2/7 (0.286) within 5 bp of a read end (end_dist 0 and 1), and 6/7 (0.857) within 30 bp. The two end-touching reads (starts 149979039/149979043) are plausible edge-error reads, but the remaining 5 sit from 17 to 32 bp inside and include the 32-bp-in BQ42 read.\n\n7. Mapping quality: alt MAPQ median 39, mean 31.7, 0 MQ0, but 2/7 below 20 (an MQ=3 read and an MQ=8 read). Ref reads have median MAPQ 60. This is the weakest signal in the tumor: a minority of the alt support comes from poorly anchored alignments, a known source of mapping artifacts.\n\n8. Mismatch/soft-clip burden: alt NM median 2 (1,1,2,1,2,2,5); 0 soft-clipped alt reads. One alt read is dirtier (NM=5, BQ 22, start 149979171); the rest are clean (NM<=2). No CIGAR soft-clip evidence of misalignment at the locus.\n\n9. NORMAL pileup: depth 80, alt_count 1 (0.0125), BQ 37 but MAPQ 8 (below 20), start 149979082, mid-read (end_dist 19), NM 1. A single, low-MQ, normal read is consistent with residual random/mapping-level error; it carries no strand (reverse only) and does not approach germline heterozygote levels (~50% VAF), so this is not germline/shared signal.\n\n10. Background check: at this exact position the 170 ref tumor reads show 0 C calls (other_base_count 0) and the normal's 79 ref reads likewise show none; the only C-bearing normal read is itself low-MQ. So the site does not show a systematic C error background, which weakens the pure-sequencing-error explanation.\n\n11. Integration: the 7 tumor alt reads come from ~6 independent fragments, sit on both strands with non-significant strand bias, carry high base qualities, zero soft-clips, and NM<=2 for 6/7; the normal shows only 1 low-MQ read. The main reservations are the small number of molecules, 2/7 alt reads with MAPQ<20, and 2/7 within 5 bp of read ends; discounting for these keeps the balance clearly toward a genuine but low-VAF (~4%) somatic SNV.\n\n12. Weighing 1-11 I estimate about a 70% residual probability (with ~30% left for the possibility that much of the tumor support is a mapping/edge artifact concentrated in the two low-MQ and two end-clipped reads). Verdict: real, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0303",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "7 tumor alt reads from 6 distinct fragment starts (0.857), 0 duplicates",
+      "alt on both strands 2 fwd / 5 rev, Fisher strand-bias p=0.126 (ns)",
+      "alt base quality median 37, min 22, 0 alt reads below BQ 20",
+      "0 soft-clipped alt reads, alt NM median 2, normal alt is only 1 low-quality read (MAPQ 8) at depth 80, so the tumor 7 vs normal 1 split is not germline",
+      "residual artifact risk: 2/7 tumor alt reads have MAPQ < 20 (3 and 8) and 2/7 are within 5 bp of a read end"
+    ],
+    "justification": "Tumor shows 7 alt reads at depth 177 (read-set VAF 4%), arising from 6 distinct fragment starts with 0 duplicates, 0 secondary/supplementary, and 0 soft-clipped reads, split 2 forward / 5 reverse with non-significant strand bias (Fisher p=0.126). Alt base qualities are strong (median 37, min 22, none below 20) and alt NM is low (median 2, 6/7 reads <= 2), with the alt base at least 17 bp from a read end in 5/7 reads. The matched normal has only a single alt read (VAF 1.25%, depth 80) with MAPQ 8, far from heterozygous germline levels, so the signal is not shared. Remaining caution: two tumor alt reads map at MAPQ 3 and 8 and two sit within 5 bp of a read end, so a fraction of the support could be a mapping artifact; the overall independence and quality of the reads favors a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 177,
+      "tumor_alt_reads": 7,
+      "tumor_vaf_from_reads": 0.0395,
+      "tumor_other_base_count": 0,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 5,
+      "tumor_strand_bias_fisher_p": 0.12638,
+      "tumor_alt_baseq_median": 37,
+      "tumor_alt_baseq_min": 22,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 39,
+      "tumor_alt_mapq_lt20": 2,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_median": 18,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_frac_near_end": 0.286,
+      "tumor_alt_nm_median": 2,
+      "tumor_alt_nm_max": 5,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_starts": 6,
+      "tumor_alt_frac_distinct_starts": 0.857,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 80,
+      "normal_alt_reads": 1,
+      "normal_vaf_from_reads": 0.0125,
+      "normal_alt_baseq_median": 37,
+      "normal_alt_mapq": 8,
+      "normal_alt_end_dist": 19,
+      "normal_alt_distinct_starts": 1
+    }
+  }
+}

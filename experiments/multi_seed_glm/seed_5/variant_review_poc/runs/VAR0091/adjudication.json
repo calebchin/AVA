@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "I ran the shared extractor at chr12:130085082 T>C and saved its full record to evidence.json, then wrote my own custom script (custom_view.py, inside my run directory) that re-piles the locus via bam_access to compute features the extractor lacked: ref-read NM statistics for comparison, raw strand tallies, and whether alt-read reference start positions coincide with ref-read start positions. I appended these under the 'derived' key of evidence.json. I did not modify the shared script.\n\nSTEP 1 Support and fraction. Tumor: 10 C-supporting reads out of 56 primary reads (VAF 0.1786), zero other-base reads, zero indel/skip reads at the site. Normal: 0/64 reads carry C. The normal alone (64x, clean ref) argues against germline; tumor-only alt of 10 reads is a plausible clonal-ish subclonal fraction (18%).\n\nSTEP 2 Strand. Alt reads: 7 forward / 3 reverse, Fisher strand-bias p = 0.4849 - no meaningful strand bias; ref reads are 24f/22r, and my re-tally confirmed 31f/25r ref and alt on both strands. Orientation-specific sequencing artifact (e.g. C>T deamination-style) is not supported.\n\nSTEP 3 Base and mapping quality. Alt base quality median 42, mean 37.9, only 1 of 10 reads below Q20 (that single read is BQ 11). Alt mapping quality is uniformly 60 (min=median=max=60); zero MQ0, zero MQ<20. Ref reads match (median BQ 42, MQ 60). No low-quality signal typical of random sequencing error.\n\nSTEP 4 Position in read. No alt read places the variant within 5 bp of a read end (min end distance 17 bp); mean 33 bp. 5 of 10 are within 30 bp of an end, but the 30 bp bucket still leaves 17-29 bp of aligned read beyond the base, so there is no end-clustering signature.\n\nSTEP 5 Misalignment burden. Alt softclip = 0 on all 10 reads; no secondary/supplementary reads; 0 duplicates. NM: my custom comparison shows ref reads in the tumor have NM median 0 (mean 0.02, max 1), i.e. the region is otherwise mismatch-clean, while 8 of 10 alt reads have NM exactly 1 - consistent with the variant base being the ONLY mismatch on that read. Two alt reads are noisier: one NM=2 (BQ 37) and one NM=4/BQ 11, which looks like a low-quality read that happens to carry C from random error; even excluding both leaves 8 clean supporting reads.\n\nSTEP 6 Fragment independence. The 10 alt reads have 10 distinct reference start positions (fraction 1.0) - not a duplicate-stack or single-fragment PCR echo. My derived check shows 5 of 10 alt start positions coincide with ref-read start positions, which is simply overlapping read pairs at 56x depth, not a red flag.\n\nSTEP 7 Normal. 0 alt reads in 64x normal; normal ref reads are strand-balanced (31f/33r) with NM median 0, so I am not looking at a region that systematically produces C reads.\n\nSTEP 8 Integration. Every artifact axis (strand balance, BQ, MQ, end distance, softclip, duplicates, fragment multiplicity, absent in normal) is clean; the 10x support with 18% VAF and 10 independent fragments is well above the level where absence-of-artifact-signature is meaningless. The only blemishes - one BQ11/NM4 read and mild 30bp-end proximity - are minor and are exactly offset by 8 reads carrying the variant as their sole mismatch. I judge this a real somatic SNV with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0091",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/64 reads (tumor 10/56, VAF 0.1786)",
+      "alt reads on both strands: 7 fwd / 3 rev, Fisher strand-bias p=0.4849",
+      "alt base quality median 42 (mean 37.9) and alt MAPQ uniformly 60 (0 reads MQ<20)",
+      "8 of 10 alt reads have NM=1, the variant is their only mismatch; ref reads NM median 0; 0 alt softclips",
+      "10 alt reads from 10 distinct reference start positions (fragment fraction 1.0), 0 within 5 bp of read end"
+    ],
+    "justification": "Tumor shows 10/56 C-supporting reads (VAF 18%) on both strands (7 fwd/3 rev, p=0.48) vs 0/64 in the matched normal. Alt reads are high quality throughout: uniform MAPQ 60, median BQ 42, no read within 5 bp of a read end (min 17 bp), zero softclipping, zero duplicates/secondary. Fragment multiplicity is maximal: 10 alt reads from 10 distinct start positions. My derived NM comparison shows region ref reads are mismatch-clean (median NM 0) and 8/10 alt reads carry exactly one mismatch - the variant itself; the lone BQ11/NM4 read is a plausible noise read, and even discarding it leaves strong support. No sequencer- or mapping-artifact signature, no germline leak into normal. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1786,
+      "normal_depth": 64,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 7,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.4849,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_min_end_dist_bp": 17,
+      "alt_within_30bp_of_end": 5,
+      "alt_softclip_max": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_frac_distinct_starts": 1.0,
+      "derived_ref_read_nm_median": 0.0,
+      "derived_alt_reads_with_nm_1_only": 8,
+      "derived_alt_nm_max": 4
+    }
+  }
+}

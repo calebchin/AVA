@@ -1,0 +1,54 @@
+{
+  "reasoning_trace": [
+    "Step 1 - Ran the shared extractor exactly as specified on chr5:69019677 T>G. TUMOR: depth 40, ref 37, alt 3 (VAF 7.5%), alt on forward strand 3 / reverse 0, ref strands 18F/19R, Fisher strand-bias p=0.233. NORMAL: depth 94, ref 94, alt 0.",
+    "Step 2 - First pass reads as low-count but clean: alt BQ median/min 42/42 (0 reads below BQ20), alt MQ median 60 (no MQ<20, no MQ0), no soft-clipped alt reads, no duplicates, no secondary/supplementary, 3/3 distinct fragment starts, 0 alt reads within 5bp of a read end.",
+    "Step 3 - Copying the extractor and opened the BAMs for a deeper template look (my copy VAR0254_extractor.py + companion VAR0254_deep.py, which reports qname/strand/mate coordinates/MD-NM per alt read). All 3 alt reads have distinct query names and distinct reference starts (69019555, 69019644, 69019652) => 3 independent DNA molecules, NOT a PCR/optimical duplicate stack.",
+    "Step 4 - Template/mate structure: each alt read is a proper pair and its mate maps separately ~340-625bp downstream (69020082, 69020018, 69020275, all reverse). No mate re-covers the locus, so there is no double-counting of the same fragment and no way the signal is a pair-overlap artifact.",
+    "Step 5 - Misalignment check via MD/NM: NM=1 on every alt read, and the MD tags (122T23, 33T77, 25T35) place each read's single mismatch at exactly ref offset 122/33/25 - i.e. precisely the variant position (69019677 minus each read start). Every other base of those reads matches the reference. No shared secondary mismatch, no indel, no soft-clip => the alt reads are well aligned and the G is not a passenger of a larger misaligned block.",
+    "Step 6 - Instrument/cluster artifact check: the three alt reads come from different lanes and different x,y tiles (lane 5 tile 2126, lane 7 tile 2218, lane 7 tile 2125), so a single flowcell/tile cluster or phasing error is unlikely to have manufactured all three.",
+    "Step 7 - Normal comparison: 0/94 normal reads show the G (ref strands 45F/49R, all BQ>=22, MQ>=40). The allele is absent from the matched normal, so germline/shared origin is excluded at this depth.",
+    "Step 8 - Weigh the negatives honestly: (a) all 3 alt reads are forward-strand while ref reads split 18/19; under a balanced model P(3/3 forward) is ~0.12, and the formal Fisher p=0.233, so the strand pattern is suspicious but compatible with chance given only 3 alt reads. (b) 2 of 3 alt bases sit within 30bp of the read end (distances 23/25/33), though none within 5bp and BQ is uniformly 42, so there is no end-quality decay signature. (c) Only 3 alt reads at 7.5% VAF means the evidence base is thin - absence of artifact signatures at this count is not strong positive evidence on its own.",
+    "Step 9 - Integration: every hard artifact axis tested is clean (BQ 42, MQ 60, NM=1 confined to the variant position, no soft clips, 3 distinct molecules from 3 different flowcell positions, no duplicate/secondary support), the allele is 0/94 in the matched normal, and the only real concerns are the 3/0 strand split and small count. A mapping or chemistry artifact typically leaves additional fingerprints (low MQ, low BQ, clustered ends, shared neighbouring mismatches) that are absent here. I therefore judge the candidate a real (low-level, subclonal-looking) somatic SNV, with genuine uncertainty driven mainly by the forward-strand-only support and the 3-read count.",
+    "Note on modifications: extractor was copied to VAR0254_extractor.py unchanged; companion script VAR0254_deep.py added alt-read qnames, mate coordinates, MD/NM mismatch placement and lane/tile identity; results merged into evidence.json under 'deep_dive'."
+  ],
+  "verdict_object": {
+    "variant_id": "VAR0254",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 3/40 reads (VAF 7.5%) vs normal alt 0/94 reads",
+      "alt base quality median/min 42/42; 0 alt reads with BQ<20",
+      "alt mapping quality median 60 (no MQ<20, no MQ0 reads)",
+      "3 distinct fragment starts, mates map ~340-625bp downstream, 0 duplicates/secondary; MD/NM=1 places the sole mismatch exactly at the variant position on every alt read",
+      "strand support 3F/0R vs ref 18F/19R (Fisher p=0.233); alt base 23-33bp from read end on 2/3 reads"
+    ],
+    "justification": "IGV-style read: 3 tumor reads carry T>G at BQ 42 and MQ 60; their MD/NM tags show the only mismatch on each read is the variant itself, so they are cleanly aligned, and the reads come from three distinct molecules on different lanes/tiles with mates mapping far downstream - not a duplicate stack or a mapping artifact. The allele is absent in the matched normal (0/94), excluding germline. The one worry is strand: all 3 alt reads are forward while refs split 18F/19R (p=0.233), and 2/3 alt bases sit ~23-25bp from the read end, though with no quality decay. That keeps me from high confidence, but the per-read cleanness and normal absence tilt this to a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 40,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.075,
+      "normal_depth": 94,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "18/19",
+      "strand_bias_fisher_p": 0.23269,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_end_dist_min": 23,
+      "ref_baseq_min": 11.0,
+      "alt_read_lanes_tiles": "5:2126, 7:2218, 7:2125",
+      "mate_overlaps_locus": false
+    }
+  }
+}

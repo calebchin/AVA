@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Blind read-level adjudication for chr12:65861040 T>A, judged only from the pileup evidence produced by the shared extractor (run unmodified; no features were added, so no extractor copy was needed). STEP 1 -- Tumor support: depth 60, ref 56, alt 4, VAF 0.0667, no other bases. A 6.7% VAF with only 4 supporting reads is the low-alt-count regime where the prompt warns that absence of artifact signatures is not positive evidence, so each positive artifact signal carries extra weight. STEP 2 -- Strand: all 4 alt reads are on the reverse strand (alt_fwd=0, alt_rev=4) while the 56 ref reads are split 23 forward / 33 reverse. A genuine ~6% somatic allele sequenced across a balanced library should almost certainly contribute at least one forward-strand read; seeing 4/4 on one strand with 0/23 forward is a classic low-VAF artifact pattern. The Fisher one-sided p is only 0.288, so the skew alone is not decisive at n=4, but with only 4 alt reads any strand-completeness signature is about as strong a signal as the data can show. STEP 3 -- Base quality: alt base qualities are degraded relative to ref (alt mean 24.25 / median 24.5 / min 11 vs ref mean 38.96 / median 42), with 1 of 4 alt reads at BQ 11 (below 20). The ref reads at this site are uniformly high quality (min 22), so the alt-specific quality dip looks like base-calling or aligner error, not a site-wide effect. One alt read with BQ 11 would typically be filtered as unreliable evidence. STEP 4 -- Read position: end distances are 12, 23, 25, 33 bp; none within 5 bp but 3 of 4 within 30 bp of a read end, a mild end-cluster trend for an indel-free single-base call. STEP 5 -- Alignment quality on alt reads: mapping quality is uniformly 60 (0 MQ0, 0 MQ<20), no soft clipping, no secondary/supplementary, 4/4 proper pairs, and 4 distinct fragment starts (only 1 duplicate) -- so there is no duplicate stack and no misalignment-by-MQ evidence. However, the alt reads carry NM 1-4 (median 3), i.e. every alt read has one or more additional mismatches besides the variant, a modest misalignment/mismatch burden consistent with sequenced-error or repeat-context error alleles. STEP 6 -- Normal: 63 reads at depth, ref 63, alt 0, VAF 0.0 -- no germline or shared signal, which is the strongest single fact pointing toward real (a germline SNP would show ~50% normal VAF); it excludes germline but says nothing about sequencing artifact. STEP 7 -- Integration: the normal-clean finding removes the germline branch but leaves the technical-artifact branch fully open. The positive artifact evidence (complete single-strand restriction, alt BQ dip with one BQ11 read, 3/4 near read end, all alt reads carrying extra mismatches) outweighs the supportive-but-non-specific clean-alignment facts (MQ60, 4 distinct starts), and clean alignment metrics are exactly what a low-rate random/FFPE-type error also shows. With n_alt=4 and one duplicated-flagged read, this is not a confident call either way, but by IGV-reviewer intuition I would not call this real. Verdict: artifact, with p_real 0.30 and confidence low to reflect the borderline nature of the 4-read evidence.",
+  "verdict_object": {
+    "variant_id": "VAR0123",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "low",
+    "decisive_features": [
+      "alt_strand_fwd=0, alt_strand_rev=4/4 (all alt reads reverse; ref 23F/33R)",
+      "alt BQ median 24.5, min 11 vs ref mean 38.96 (1/4 alt reads BQ<20)",
+      "3/4 alt reads within 30bp of read end (end_dist 12/23/25/33)",
+      "alt NM median 3, max 4 (every alt read carries extra mismatches)",
+      "normal alt=0/63 (excludes germline; VAF 0.0667 tumor, n_alt=4 only)"
+    ],
+    "justification": "At this locus the tumor shows 4 alt reads out of 60 (VAF 0.0667), all four on the reverse strand (fwd=0, ref strands 23F/33R), a complete strand restriction at the smallest possible alt count -- a hallmark low-VAF artifact pattern even though the Fisher p is 0.288. Alt base qualities are degraded (median 24.5, min 11 vs ref mean 38.96), 3/4 alt reads sit within 30bp of a read end (12/23/25/33), and every alt read carries NM 1-4, so these bases look like sequenced errors in mildly misaligned reads. Mitigating: all MQ 60, no soft clips, 4/4 distinct fragment starts, and normal 0/63 (rules out germline, not artifact). Given only 4 alt reads and one duplicate, the clean-alignment positives do not outweigh the strand-plus-quality defect; I judge this an artifact at p_real 0.30.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0667,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 33,
+      "strand_bias_fisher_p": 0.28798,
+      "alt_baseq_median": 24.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_gt20_lt": 1,
+      "ref_baseq_mean": 38.964,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 12.0,
+      "alt_end_dist_median": 24.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 63,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

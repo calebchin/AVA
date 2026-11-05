@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor. Tumor depth 170, 167 ref G / 3 alt A (VAF 1.76%); normal 75/75 G, 0 alt A. Step 2: inspected the 3 tumor alt reads individually (custom_analysis.py, a copy of the extractor logic extended with MD-tag mismatch enumeration; mates checked with mate_check2.py; raw seq/BQ dumps with seq_tail.py). All 3 alt reads are read2 on the reverse strand (0 forward of 3; Fisher strand-bias p=0.10) and all have the variant 12-17bp from the read end (0/3 within 5bp). Among 167 ref reads the baseline end-distance distribution is 40/172 within 10bp and 44/172 within 20bp, so 3/3 alt reads within 17bp of an end is over-represented relative to that baseline. Step 3: enumerated all mismatches on each alt read via MD tags. The 70bp read (start 85048632, NM=4) carries A mismatches at chr14:85048676, 85048680, 85048684 and the site 85048685 - four G/T-to-A calls in its last 18bp, inside a literal 16-A homopolymer run in its stored sequence; the 53bp read (NM=2) carries an additional A mismatch 5bp upstream of the site; only the 56bp read is clean (NM=1). All three reads share a near-identical A-rich tail motif (TAAGATA...ACTTTTAGTGTAT) with variable homopolymer-A lengths between reads, plus scattered BQ=11 bases - an A-homopolymer slippage/low-complexity misalignment context, not independent variant alleles. Four or three ultra-low-VAF substitutions within a few bp of each other on individual reads cannot be real somatic biology. Step 4: quality comparison. Alt basequalities are 22/27/32 vs a ref median of 42 (135/172 ref reads at BQ>=40); MAPQ is 60 everywhere so mapping itself is not flagged, but the sequencer expressed uncertainty exactly where it called A. Step 5: mates. None of the three mates spans the site (mate inserts span chr14:85048251-85048417), so each alt observation is a single-end observation from a distinct molecule - no double-strand confirmation exists, and all three come from read2/reverse reads only. Step 6: normal. 0/75 alt reads in the normal excludes germline at any detectable level; for a 1.8% VAF clone the probability of 0 observations in 75 normal reads is ~0.27, so normal absence barely discriminates against a real clone - but also the tumor-only signal must be judged on its own (3 reads). Step 7: integration. Points for real: 3 distinct fragment starts, no duplicates/secondary, MAPQ 60, alt absent in normal. Points against: 3/3 one strand, 3/3 within 12-17bp of read end, alt site BQ 22-32 vs ref 42, 2/3 reads with additional clustered A mismatches in A-homopolymer runs, all three evidence reads sharing the same corrupt tail motif, effectively one clean supporting read (BQ22). The prompt's caution applies directly: at 3 alt reads, absence of a single artifact signature is not positive evidence, and here positive artifact signatures (strand skew, end clustering, clustered A-mismatch tails, lowered BQ) are all present. Verdict: technical artifact (homopolymer/low-complexity tail error or damage-type A-misread near read ends on reverse-strand read2s). Confidence medium given only 3 supporting reads; residual chance that the site is a genuinely low-VAF clone coincidentally observed in damaged tails.",
+  "verdict_object": {
+    "variant_id": "VAR0334",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads reverse-strand read2 (0 forward; Fisher SB p=0.10)",
+      "3/3 alt reads 12-17bp from read end vs only 26% of 167 ref reads within 20bp",
+      "2/3 alt reads carry extra A mismatches within 9bp (NM=4 read: 4 A calls in last 18bp inside a 16-A homopolymer)",
+      "alt site BQ 22/27/32 vs ref median 42; only 1 clean alt read (BQ22, NM=1)",
+      "0/75 alt reads in normal; no mate overlaps the site so each alt is a single-end observation"
+    ],
+    "justification": "Only 3 of 170 tumor reads call A (VAF 1.76%), 0/75 in normal. All 3 are reverse-strand read2 and sit 12-17bp from a read end, versus 26% end-proximity baseline among 172 ref reads. Their base qualities (22/27/32) sit far below the ref median of 42. Two of the three carry additional A mismatches within 9bp of the site - the NM=4 read holds 4 A calls in its final 18bp inside a literal 16-A homopolymer run, and all three share the same A-rich corrupt-tail motif with variable homopolymer lengths, the signature of homopolymer slippage/misalignment damage, not independent somatic alleles. Effectively one clean supporting read (BQ22). Mates do not cover the site, so there is no double-strand confirmation. A real 1.8% clone would likely escape 75x normal detection, but the error-mode clustering overwhelms this. Artifact.",
+    "key_features": {
+      "tumor_depth": 170,
+      "tumor_alt_reads": 3,
+      "tumor_vaf_reads": 0.0176,
+      "normal_depth": 75,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.10213,
+      "alt_baseq_min": 22,
+      "alt_baseq_median": 27,
+      "alt_baseq_max": 32,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq_lt20": 0,
+      "alt_max_end_distance_bp": 17,
+      "alt_min_end_distance_bp": 12,
+      "alt_within_30bp_of_end": 3,
+      "ref_reads_within_20bp_of_end": 44,
+      "ref_reads_total_for_baseline": 172,
+      "alt_nm_median": 2,
+      "alt_nm_max": 4,
+      "alt_reads_with_extra_A_mismatch_within_9bp": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "mates_overlapping_site": 0,
+      "all_alt_reads_read2_reverse": 1,
+      "proba_0_alt_in_normal_for_1p8pct_vaf": 0.266
+    }
+  }
+}

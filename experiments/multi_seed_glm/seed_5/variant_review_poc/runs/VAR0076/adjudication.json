@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Base counts. Ran the shared extractor at chr7:139487303 C>T. TUMOR: 91 primary reads, 88 C, 3 T, VAF 0.033, no other bases, no del/skip. NORMAL: 51 reads, 51 C, 0 T. No germline signal, so candidate is at best a very low-VAF somatic event.\n\nSTEP 2 - Read-quality profile of the alt reads. Alt base qualities 11/11/22 (median 11) versus ref-base median 42; 2 of 3 alt bases have BQ<20 despite the locus itself calling BQ~42 on ref reads. Alt mapping qualities 60/60/40 are fine, and no MV0 reads, so mapping is not per se the problem.\n\nSTEP 3 - Strand and end position. All 3 alt reads are forward strand (3/0; ref reads 49/39; Fisher p=0.257 - not significant with n=3, but the direction is consistent). All 3 alt reads sit 24-29bp from their read ends (0 within 5bp; 3/3 within 30bp, the Barnell SOP threshold).\n\nSTEP 4 - Fragment diversity (mitigants checked). 3 distinct fragment starts out of 3 alt reads; 0 duplicates, 0 secondary/supplementary, 0 soft-clipped; all proper pairs. So this is not a duplicate stack. But per the prompt, absence of visible artifact signatures on 3 reads is not positive evidence.\n\nSTEP 5 - Modified extractor (VAR0076_extractor.py in my run dir). I added: ref-read NM baseline; MD-tag based per-read mismatch positions within +/-30bp of the site with read base and base quality (necessary because no reference FASTA is available, so get_aligned_pairs(with_seq=True) returns no ref bases and my first attempt with it was vacuous - I discarded that); local sequence context. Results: ref NM median 0, max 1 over 88 reads - ref reads are essentially perfect alignments. Alt reads have NM 3/4/6.\n\nSTEP 6 - The decisive observation. MD-tag parsing: all 3 alt-supporting reads, besides the candidate C>T at the site, carry a cluster of additional C/G/A>T calls within +/-12bp of the site: read1 T at -1(BQ11) and +6(BQ11); read2 T at +3, +5, +6 (all BQ11); read3 T at -2(BQ32), -1(BQ11), +3(BQ11), +6(BQ11) and C at +12(BQ11). That is 13 near-site mismatch events across the 3 alt reads, every one a T except one C, almost all at BQ 11, at SHARED positions (+6 in 3/3 reads; -1 and +3 in 2/3 reads). Background: across 88 tumor ref(C) reads only 2 reads carry ANY mismatch within +/-30bp of the site (2 events total), and in the normal 1 event over 51 reads. So 3% of reads at this locus supply >85% of its local sequencing errors, at coordinated positions and uniformly low BQ. This is the signature of a run of low-quality, phase-correlated T-calls / clustered sequencing errors on a few error-prone molecules, not of a haplotype or of 3 independent true variant reads (a real subclone at 3.3% VAF would not also be 2-3% at two or three other nearby positions that no other read in 91 supports at these error rates).\n\nSTEP 7 - Integration. Real-variant signals present: normal 0/51; MQ high; distinct fragments. Real-variant signals absent: no both-strand support; alt BQ far below ref BQ at a locus where ref is called at BQ42; alt reads not internally clean (NM 3-6 vs 0 for all ref reads). Artifact signals present: mono-strength strand bias 3/0; alt-call BQ 11 in 2/3 reads; near-end clustering within the 30bp SOP window on all 3 reads; and most importantly a coordinated multi-position T-error cluster confined to exactly the alt-supporting reads against a ~2/88 read local-error background.\n\nCONCLUSION: artifact (clustered low-quality T errors on 3 forward-strand near-end reads). p_real ~0.02, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0076",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "13 extra T-calls clustered within +/-12bp of the site across the 3 alt reads (BQ mostly 11; shared positions +6 in 3/3 reads, -1/+3 in 2/3) vs only 2 near-site mismatch events in 88 ref reads",
+      "alt base quality median 11 (11/11/22) vs ref median 42; 2/3 alt bases BQ<20",
+      "all 3 alt reads forward strand (3/0 vs ref 49/39) and all 24-29bp from a read end (3/3 within 30bp)",
+      "alt-read NM 3-6 vs ref-read NM median 0 max 1",
+      "normal: 0/51 alt-supporting reads"
+    ],
+    "justification": "Tumor shows 3/91 (VAF 0.033) T reads, normal 0/51. The 3 alt reads are not clean: BQ at the site 11/11/22 vs ref median 42, NM 3-6 vs ref NM 0, all forward strand, all 24-29bp from read ends. MD-tag parsing shows each alt read carries additional T-calls at shared nearby positions (+6 in all three, -1 and +3 in two), 13 near-site mismatches with BQ ~11, while 88 ref reads have only 2 mismatches in the whole +/-30bp window. This is a phase-correlated cluster of low-quality T sequencing errors confined to the alt-supporting molecules, not a somatic allele; 3/0 strand support and near-end position corroborate. Not a duplicate stack (3 distinct fragments, MQ 40-60), but read-content evidence dominates.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.033,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "49/39",
+      "strand_bias_fisher_p": 0.25714,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_per_read": [11, 11, 22],
+      "ref_baseq_median": 42.0,
+      "alt_mapq_per_read": [60, 60, 40],
+      "ref_mapq_median": 60.0,
+      "alt_end_dist_bp": [24, 28, 29],
+      "alt_within_30bp_of_end": 3,
+      "alt_nm": [3, 4, 6],
+      "ref_nm_median": 0.0,
+      "ref_nm_max": 1.0,
+      "alt_near_site_mismatch_events_total": 13,
+      "alt_near_site_mismatch_positions": [-2, -1, 0, 3, 5, 6, 12],
+      "ref_reads_with_any_mismatch_within_30bp_tumor": 2,
+      "ref_reads_with_any_mismatch_within_30bp_normal": 1,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicates": 0,
+      "alt_softclipped_reads": 0
+    }
+  }
+}

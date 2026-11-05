@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as-is: tumor depth 63, alt (A) reads 3 (VAF 4.8%), normal depth 39 with 0 alt reads. Strand split of alt reads 0 forward / 3 reverse versus ref reads 36F/24R; Fisher strand-bias p=0.07366.\n\nStep 2: Copied the extractor to VAR0059_extractor.py and wrote two additional helpers (extra_features.py to pull ref-read NM/BQ baselines, per-alt-read query positions, cigar and +/-10bp mismatch window; ref_context.py to reconstruct the local reference from read consensus; mate_check.py to inspect the 3 alt reads' mates). I did not modify the shared script.\n\nStep 3: Ref-read baseline check: 60 tumor ref reads have NM mean 0.033 (median 0, max 1); the 3 alt reads have NM 2-5 (median 3, max 5). So the locus itself aligns cleanly -- only the alt-carrying reads deviate at multiple positions, which is not expected for a clean somatic SNV.\n\nStep 4: Local context (from read consensus): ...AAAAAACTAAAAA-TGC-AAAAAATTAG... at offsets -10..+10, site C at offset 0. A-rich, low-complexity neighborhood.\n\nStep 5: True mismatches of the alt reads versus the consensus window: read ...46885 has A at offsets -9,-8,-2,-1 and the site (NM=5); read ...20620 has A at -2,-1 and the site (NM=3); read ...39923 has A at -2 and the site (NM=2). Every one of the 3 alt reads also carries an adjacent A at offset -2 (3/3) and 2/3 carry A at -1, i.e. A inserted where consensus is T/G, with base qualities as low as BQ 11-22 (site BQ's 32/22/42; one read MAPQ 18, NM 5). This is a correlated multi-base error motif, not an isolated C>A; it is also not a coherent haplotype (read 3 keeps G at -1), so the pattern looks like homopolymer / low-complexity slippage or misalignment rather than a simultaneous 3bp somatic block.\n\nStep 6: Strand and fragment support: 0/3 alt reads on forward strand (all reverse-strand read2s of ~313-446bp FR fragments whose mates do not cover the site, so no independent within-fragment confirmation). At the observed ref-strand ratio, 3/3 reverse alt reads happens ~6% of the time by chance -- weak on its own, but it stacks with the adjacent-mismatch motif.\n\nStep 7: Normal: 0/39 alt reads, no artifact signature in normal either; normal depth 39 gives limited power to exclude germline, but nothing supports the alt there.\n\nStep 8: Integration: for/against. For real: alt absent in normal, 3 distinct fragment starts, no duplicates, no soft-clipping, site BQ median 32. Against real: only 3 alt reads at VAF 4.8%; 100% one-strand support (0 fwd); 3/3 alt reads carry adjacent mismatches at offset -2 (mostly at BQ 11-22), with one read at MAPQ 18 / NM 5 while ref reads have NM max 1; A-rich low-complexity context that favors slippage/quality artifacts. Net: an IGV reviewer sees three same-strand reads each ALSO carrying a neighboring error = classic low-count technical artifact. The prompt's warning that absence of artifact signatures at low alt counts is not evidence of realness applies with extra force here because artifact signatures ARE present.\n\nVerdict: artifact. p_real 0.10, confidence medium (final call rests on 3 reads, but every one of them shows the artifact motif).",
+  "verdict_object": {
+    "variant_id": "VAR0059",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt support 0 fwd / 3 rev (ref 36F/24R), Fisher strand-bias p=0.074",
+      "3/3 alt reads also carry an adjacent non-reference A at offset -2 (2/3 at -1), BQ 11-22",
+      "alt-read NM median 3, max 5 vs ref-read NM median 0, max 1",
+      "one alt read MAPQ 18, NM 5; VAF 0.048 (3/63)",
+      "normal 0/39 alt reads"
+    ],
+    "justification": "Tumor depth 63 shows only 3 alt reads (VAF 0.048), all on the reverse strand (0 fwd vs ref 36F/24R, Fisher p=0.074), and none of their mates cover the site. Decisively, every alt read is not a clean C>A: all 3 carry a neighboring mismatch at offset -2 (and 2/3 at -1), where consensus is T/G; site BQs are 32/22/42 while adjacent positions read BQ 11-22, one read is MAPQ 18 with NM 5, versus ref reads NM max 1. The A-rich low-complexity neighborhood plus a correlated multi-base error motif on all supporting reads indicates slippage/misalignment, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0476,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "fisher_strand_p": 0.07366,
+      "alt_bq_median": 32.0,
+      "alt_bq_min": 22.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 18.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "ref_read_nm_median": 0.0,
+      "ref_read_nm_max": 1.0,
+      "alt_reads_with_adjacent_mm_offset_m2": 3,
+      "alt_reads_with_adjacent_mm_offset_m1": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 39,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

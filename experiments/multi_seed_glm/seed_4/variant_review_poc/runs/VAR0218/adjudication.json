@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor: tumor depth 50, ref 45 / alt 5 (VAF 0.10), normal 0/44 alt at chr1:17845756 A>G. Alt BQ median 32, MQ median 60, 0 alt BQ<20 or MQ<20, 4/5 distinct fragment starts, 1 dup-flagged, softclip 0. Immediately suspicious: all 5 alt reads on the forward strand (strand bias p 0.054) and all 5 within 30 bp of a read end.\n2. Ran custom_probe.py (my copy; fixes pysam column-reuse, aligns coordinates to the extractor, adds ±40 bp neighbor pileups, per-read mismatch maps vs consensus, indel/CIGAR and read-class inventory). Confirmed the extractor coordinates (pos0 = pos-1): 52 nofilter-depth reads, A=46 / G=6 (6th alt read is duplicate-flagged).\n3. Local sequence context: the locus 'A' sits inside a (GT)n dinucleotide repeat tract (consensus ...CTGTGTGTCTGTGTCAG|TGTGTGTGTCTGTGTATGTGTGTGTGT...). Indel burden in the window is heavy in BOTH samples: 18/52 tumor reads and 20/46 normal reads carry indels, 16/46 and 20/46 within ±30 bp of the locus excluding alt reads. This is a classic slippage/misalignment-prone low-complexity locus.\n4. Per-read mismatch maps: 5 of 6 alt reads carry EXTRA mismatches clustered in the same GT tract besides the locus base - read 5817 shows A at 17845749 and G at 17845750, read 17578 shows G at 17845750/17845760/17845770, read 5606 (MQ40, NM7, BQ22) shows errors at -7,+4,+8,+10,+12,+14, read 24048 (dup, NM6) at -6,+4,+10,+20,+22, read 8313 a single +14 error. The errors are dominated by T->G at GT positions, the signature of phase-shifted repeat alignments, not of an independent point mutation. Only reads 26157 and 8313 are near-clean at the locus.\n5. Read-class pattern: the 52 tumor reads at the locus split into fwd-R1 24 A / fwd-R2 15 (6 G, 9 A) / rev-R1 9 A / rev-R2 15 A. Every single alt read is a forward-strand R2 (second-in-pair) end - i.e. 100% of the alt support comes from one read category, ~40% of that category. No reverse-strand read carries G at all. The mates of all 6 alt reads start >= 17845941 and do not span the locus, so there is zero overlap corroboration.\n6. Cross-sample contrast: the same A site 17845773 inside the same repeat shows a sporadic A->G read cluster in the NORMAL (4/44 reads, all on the reverse strand, the G lying 1 bp from the read start, NM=1) and 2/50 in the tumor - multi-read G clusters at A positions in this repeat arise spontaneously in both samples. That the tumor's own independent error cluster exists at 17845773 strengthens the region-specific artifact interpretation for our 6-read cluster at 17845756.\n7. Also against a clean somatic call: 2 of 5 primary alt reads share fragment start 17845729 (26157 + 5606, both G, MQ60/NM3 vs MQ40/NM7 - not dup-flagged), 1 of 5 alt reads is duplicate-flagged, and one read is 4 bp from its read end (end_dist 3).\n8. Weighing: normal absence (0/44) argues the site is not germline, base qualities and mapping qualities are mostly solid, and 5 primary reads span 5 distinct fragments - that keeps the 'real, sample-restricted' hypothesis alive but it must explain 100% strand+R2 restriction with 4/6 reads carrying clustered repeat-mismatch noise. A true 10% VAF clone would place alt reads across read classes; seeing 100% in one category plus repeat-slippage context plus twin independent G-clusters at neighboring A sites in the SAME samples favors a misalignment/damage-driven artifact. p_real ~ 0.2, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0218",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "6/6 alt reads are forward-strand R2 ends; 0/24 reverse reads carry G (SBp 0.054)",
+      "locus is an 'A' inside a (GT)n dinucleotide repeat: CAG|TGTGTGTGTCTGTGTATGTGTGT...; 16/46 non-G tumor and 20/46 normal reads carry indels within +-30 bp (slippage-prone locus)",
+      "5/6 alt reads carry extra clustered mismatches in the same tract (T->G at offsets -7,-6,+4,+10,+14); read 5606: MQ40, NM7, BQ22",
+      "independent A->G read cluster in the NORMAL at 17845773 (4/44 reads, all rev, G 1 bp from read start) and 2/50 in tumor - same artifact mechanism seen twice",
+      "normal alt 0/44; alt reads span only 4-5 distinct fragments, 1 dup-flagged, 2 sharing start 17845729"
+    ],
+    "justification": "Tumor 5 primary alt reads (6 with dup), VAF 0.10, normal 0/44. Against real: every alt read is a forward-strand second-in-pair end (6/6; 0/24 reverse reads show G, p=0.054), the locus is an A inside a GT dinucleotide repeat, and 5/6 alt reads carry clustered adjacent T->G mismatches in the same tract (17845749/50/60/66/70) with NM up to 7 - the signature of phase-slipped repeat alignments. Indels abound in this window in both samples (16/46 and 20/46 reads within 30 bp), and the same pair shows an unrequested 4-read A->G cluster in the normal at 17845773, i.e. this region sporadically fakes G-clusters in both libraries. Fragment support is thin: 4-5 starts, 1 duplicate, 2 same-start reads, one read 4 bp from its end, one only MQ40. No mate corroboration. Artifact favored; modest residual doubt kept for the two near-clean alt reads and the normal-negative status (p_real 0.2).",
+    "key_features": {
+      "tumor_depth_primary": 50,
+      "tumor_ref": 45,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1,
+      "normal_depth": 44,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "strand_bias_fisher_p": 0.05398,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 22.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 7.0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "locus_in_GT_dinucleotide_repeat": 1,
+      "tumor_nofilter_depth": 52,
+      "tumor_G_reads_incl_dup": 6,
+      "alt_reads_all_fwd_R2": 1,
+      "nonalt_reads_indel_within_30bp_tumor": 16,
+      "nonalt_reads_indel_within_30bp_normal": 20,
+      "alt_reads_with_extra_clustered_mismatches_in_repeat": 4,
+      "normal_A_to_G_cluster_at_17845773": 4,
+      "mate_reads_spanning_locus": 0
+    }
+  }
+}

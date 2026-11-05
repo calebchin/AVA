@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor as instructed. Tumor: depth 38, ref 33, alt 5 (VAF 13.2%), strand 4F/1R (Fisher p=0.038), alt BQ med 42 min 37, alt MQ med 41 with 1 MQ0 read, 0/5 within 5bp of end but 5/5 within 30bp of end, NM median 1 max 2, 0 softclipped, 5/5 distinct fragment starts, no dups/secondary/supplementary. Normal: depth 20, ref 20, alt 0.\n\nSTEP 2: Ran a modified copy (VAR0251_extractor.py copy untouched; I added three helper scripts in my own directory: context_check.py, context2.py, context3-6.py) to add features the extractor lacks: ref-read end-distance baseline, read lengths, mate/fragment geometry, CIGAR indel check around the site, alt-read mismatch positions (via get_aligned_pairs), wider reference context, and a position-matched background error census.\n\nSTEP 3: Mate support: none of the 5 alt fragments has its mate covering the site (mates start 61533775+ for the 4 forward reads; the MQ0 reverse read's mate starts 61533302, upstream). So there is no fragment-level duplex confirmation, but also no double-counting.\n\nSTEP 4: Context: the site T sits immediately downstream of a 4xT homopolymer (TTTT) and immediately upstream of a GTGTGTG dinucleotide repeat; the wider region (~100bp both sides) is dense with GTn/ATn repeats and repeated ~50bp modules. This is a classic slippage/phase-shift boundary. The alt reads show NM=1 with NO explicit indel and no softclip - under BWA-like scoring a 1bp slippage at the TTTT tract or GT repeat resolves as a single T>G mismatch (gap-open ~11 vs mismatch ~4), exactly matching the observation. So the data cannot distinguish slippage-presented-as-SNV from a true substitution by CIGAR alone.\n\nSTEP 5: Background error census. Among forward reads within 30bp of read end with BQ>=30 (the exact class containing the 4 forward alt reads): at the candidate site, 4/10 reads show G; at the 41 other reference-T positions in the +/-. window, 0/572 show G-at-T. The site is a local hotspot for this specific error class, not part of a run-wide read-end error pattern. Note also BQ overstated reliability here: the window contains bq42 mismatches on mapq 2-8 reads in both tumor and normal, and one alt read (MQ41, NM=2) additionally carries a bq37 G>A error at the very last base of its read (enddist 0).\n\nSTEP 6: Read-stratum concentration. The 38 site reads split into: fwd/end<=30 = 10 reads (26%), rev = 24 reads (63%), fwd/end>30 = 3 reads, plus 1 read del/skip excluded earlier. All 4 good-mapq alt reads are forward and within 30bp of read end (end_dist 10,10,13,28); the 5th alt read is the ONLY alt read among all 24 reverse reads and is MQ0 (mapping-ambiguous in this repeat-dense region). Under a real-variant model where alt reads are a random sample of reads, hypergeometric P(exactly 4 of 5 alt reads from the 10-read stratum) is ~0.012, and observing the single reverse-strand alt as the lone MQ0 read adds an independent low-probability coincidence; strand balance alone (4F/1R vs ref 9F/24R) already gives Fisher p=0.038. The alt fragment starts (61533523-61533605) and inserts (323-372) are geometrically typical, so the concentration is in strand/end position, not in molecule type - the signature of a chemistry/phase-slip artifact, not of mis-mapped foreign reads (alt reads align cleanly: MAPQ 60,60,41,23, no softclips, no nearby indels, NM=1 apart from the site itself).\n\nSTEP 7: Normal comparison. 0/20 normal reads show G (the normal is a different run, K00139:316 vs tumor K00139:315). This excludes a germline heterozygote but, at P(0/20 | VAF 13%) ~ 0.06, does not by itself confirm somatic status; it contributes little discriminating power either way because the artifact mechanism (run-dependent chemistry) need not reproduce in the other run.\n\nSTEP 8: Integration. Points for REAL: 5 distinct fragments, high reported BQ (37-42), clean alignments (NM=1 with the site being the only mismatch on 3 of 5 reads), no duplicates, typical fragment geometry, absent in normal. Points for ARTIFACT: alt reads concentrated in the smallest, error-prone stratum (fwd + <=30bp from read end) with hypergeometric p~0.012; strand bias p=0.038; all high-BQ alt evidence on one read orientation; the lone reverse-strand alt read is MQ0; site-specific hotspot (4/10 same-class G-at-T at the site vs 0/572 at 41 neighboring ref-T positions); TTTT-homopolymer/GT-dinucleotide-repeat boundary providing a concrete slippage mechanism that presents as a single T>G mismatch; no mate confirmation on any fragment; demonstrated BQ unreliability in this data. The artifact hypothesis explains all observations with one mechanism; the real hypothesis requires two independent low-probability coincidences (stratum concentration and strand skew). At 5 alt reads, absence of artifact signatures would not be positive evidence anyway - but here positive artifact signatures are present. VERDICT: artifact, p_real 0.18, medium confidence (small counts leave residual chance this is a genuine low-VAF subclonal SNV).",
+  "verdict_object": {
+    "variant_id": "VAR0251",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/5 tumor alt reads in the fwd & <=30bp-from-read-end stratum (only 10/38 site reads, hypergeo p~0.012); 0 good-mapq alt reads among the 24 reverse reads",
+      "strand bias 4F/1R vs ref 9F/24R, Fisher p=0.038",
+      "same-class background G-at-T: 4/10 at the site vs 0/572 at 41 neighboring ref-T positions (fwd, end<=30, BQ>=30)",
+      "site sits at a TTTT homopolymer | GTGTGTG dinucleotide-repeat boundary; alt reads have no explicit indel and NM=1 (slippage resolving as single T>G mismatch); 1/5 alt reads MQ0 vs ref min MQ 19",
+      "normal 0/20 alt (P(0/20|13%)~0.06, weak discrimination); no any fragment has mate coverage of the site (no duplex confirmation)"
+    ],
+    "justification": "Tumor depth 38, 5 G reads (13%), normal 0/20. The alt evidence is structurally biased rather than randomly distributed: 4 of 5 alt reads are the only good-mapq forward reads within 30bp of read end (10/38 reads), the sole reverse-strand alt is MQ0, and strand balance alone gives Fisher p=0.038. A same-class background census shows 0/572 G-at-T at 41 neighboring ref-T positions versus 4/10 at this site - a position-specific hotspot. The site is a TTTT-homopolymer/GTGTGTG-repeat boundary where a 1bp slippage resolves as a single T>G mismatch (alt reads: NM=1, no indel, no softclip, MAPQ 60/60/41/23). One alt read also carries a bq37 G>A error at its terminal base, and BQ 37-42 is demonstrably unreliable here (bq42 mismatches on mapq2-8 reads). No mate confirms any fragment; the run-matched normal is 0/20. Verdict: artifact; p_real 0.18.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1316,
+      "normal_depth": 20,
+      "normal_alt_count": 0,
+      "strand_bias_fisher_p": 0.03818,
+      "alt_strand_fwd_rev": "4/1",
+      "ref_strand_fwd_rev": "9/24",
+      "alt_reads_in_fwd_endle30_stratum_of_10": 4,
+      "alt_reads_among_24_reverse_good_mapq": 0,
+      "alt_mapq_list": [60, 60, 23, 41, 0],
+      "alt_baseq_median_min": [42, 37],
+      "alt_within_30bp_of_read_end": "5/5",
+      "alt_end_dist_list": [13, 10, 10, 28, 23],
+      "site_G_at_T_fwd_endle30_bqge30": "4/10",
+      "background_G_at_T_same_class_41_window_positions": "0/572",
+      "alt_nm_median_max": [1, 2],
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_reads_with_mate_covering_site": 0,
+      "context": "TTTT|GTGTGTG homopolymer/dinucleotide-repeat boundary in a repeat-dense region"
+    }
+  }
+}

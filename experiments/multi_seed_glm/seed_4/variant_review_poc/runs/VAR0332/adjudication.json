@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor; evidence.json saved. Tumor: depth 131, ref 127, alt 4 (VAF 3.05%), alt all on forward strand (4 fwd / 0 rev; Fisher SBp=0.1214, not significant alone). Normal: depth 53, ref 52, alt 1 (1.89%), also forward strand only.\nSTEP 2: Read-level table (evidence.json tumor.alt_read_table): 4 alt reads from 4 distinct fragment starts (no duplicate stack), no soft clipping, no secondary/supplementary. Alt BQ 42/42/42/32, alt MAPQ 60/60/60/18. Variant sits 2/4/8/18 bp from the read end: all 4 within 30 bp of an end, 2 of 4 within 5 bp. All reads are short (54-108 bp), so end proximity is partly a consequence of short reads, but the two within-5bp reads are still edge-of-read calls.\nSTEP 3: Custom inspection (inspect2.py, written in my working directory; walked get_aligned_pairs over chr17:72568316-72568436 for both samples) reproduced the pileup exactly: tumor 72568376 = fwd C65/T4, rev C62/T0; normal = fwd C29/T1, rev C23/T0. So the alt is present ONLY on forward reads in both samples while reverse coverage is substantial (62 tumor, 23 normal).\nSTEP 4: Linked-mismatch analysis from MD tags: the tumor alt reads carry mismatches at chr17:72568376 and, in 3 of 4 reads, a second mismatch 5 bp downstream at chr17:72568380; the single normal alt read carries the identical pair of mismatches (its MD ends 83C4C3). Ref reads almost never mismatch at 72568380 (1 tumor ref read), so the candidate and the downstream mismatch travel together in the alt reads but not in ref reads. A shared, strand- and context-specific two-mismatch pattern across BOTH samples is the signature of a systematic sequencing/mapping artifact, not a somatic allele.\nSTEP 5: Consider real-variant scenarios: (a) genuine subclonal variant at ~3% VAF - would normally be seen on both strands given 62 reverse ref reads; 4/0 is incompatible with clean support; (b) germline - normal VAF would be ~50%, but normal shows 1/53; (c) the normal alt read is the same artifact signature, not evidence of germline. Counterweights in favor of real (distinct starts 4/4, high BQ/MQ on 3 reads, VAF 3%) are not enough to overturn total strand confinment plus end clustering plus the shared two-mismatch pattern.\nVERDICT: artifact. The 4 tumor alt reads (and the 1 normal alt read) all come from forward reads within 30 bp of the read end with a recurring second mismatch 5 bp downstream, which is a coherent technical-error signature. p_real low, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0332",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand 4 fwd / 0 rev while 62 ref reads are reverse (SBp=0.1214)",
+      "4/4 tumor alt reads within 30 bp of a read end; 2/4 within 5 bp (enddist 2/4/8/18)",
+      "second mismatch 5 bp downstream (chr17:72568380) in 3/4 tumor alt reads vs 1/127 ref reads",
+      "normal alt read (1/53, fwd) shares the identical 72568376+72568380 two-mismatch signature",
+      "one tumor alt read has MAPQ 18 and BQ 32"
+    ],
+    "justification": "Tumor support is only 4 reads (VAF 3.05%) out of 131 and every alt read is a forward-strand read within 30 bp of the read end (2 of 4 within 5 bp), while 62 reverse-strand ref reads are C - complete strand confinement. MD-tag analysis shows a linked second mismatch 5 bp downstream at chr17:72568380 in 3 of the 4 tumor alt reads; the sole normal alt read (1/53, forward) carries the same two-mismatch pair, so the site produces a reproducible orientation- and context-specific error, not a somatic allele. Distinct fragment starts (4/4) and good BQ/MQ on 3 reads are the only pro-real signals and cannot offset the strand bias, end clustering and shared double-mismatch artifact signature. Judged artifact; low residual chance of a true subclonal variant.",
+    "key_features": {
+      "tumor_depth": 131,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0305,
+      "tumor_alt_fwd": 4,
+      "tumor_alt_rev": 0,
+      "tumor_fisher_strand_p": 0.1214,
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_bq_min": 32,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_min": 18,
+      "tumor_alt_enddist_values": [2, 4, 8, 18],
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_ref_reads_reverse": 62,
+      "normal_depth": 53,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0189,
+      "normal_alt_fwd": 1,
+      "normal_alt_rev": 0,
+      "alt_reads_with_second_mismatch_at_72568380_tumor": 3,
+      "alt_reads_with_second_mismatch_at_72568380_normal": 1,
+      "ref_reads_with_mismatch_at_72568380_tumor": 1
+    }
+  }
+}

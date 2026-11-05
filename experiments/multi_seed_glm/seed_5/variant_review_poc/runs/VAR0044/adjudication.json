@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified and saved its report to evidence.json. TUMOR: depth 91 (primary), ref 84 / alt 7 (VAF 0.0769), alt reads 0 forward / 7 reverse (strand-bias Fisher p=0.00473), alt BQ median 32 but min 11 with 3/7 reads at BQ<20, alt MQ 60 (no MQ0), 4/7 alt bases within 5bp of a read end and 7/7 within 30bp (median end-distance 2bp), NM median 2 max 3, no soft-clip, 4 distinct fragment starts among 7 alt reads, 0 duplicates. NORMAL: depth 52, ref 49 / alt 2 plus 1 'other' (VAF 0.039), both alt reads reverse strand, BQ 42, MQ 54-60, one read 25bp soft-clipped (25S32M), one duplicate-flagged alt read, only 1 distinct fragment start among the 2 alt reads.\n\nStep 2: Copied the extractor (VAR0044_extractor.py, unmodified) and wrote a custom inspection script (VAR0044_inspect.py) using the shared read-only bam_access helper to add: (a) a +/-40bp per-position pileup base-composition window, (b) CIGAR indel scan within 10bp of the site, (c) per-alt-read fragment start, mate start, duplicate flag, end distance, and query context. Merged the derived features into evidence.json under 'custom_features'.\n\nStep 3: Context findings. The window shows a uniform C-homopolymer run at 30118347-30118351 running directly into the site (reference A at 30118352, then AGATC), i.e. the reverse-strand reads end right where 'CCCCC' meets the site. Tumor alt reads fragment starts: 30118328, 30118339, 30118343 and 30118350 x4 -- four of seven alt reads share the single fragment start 30118350 and all four have the alt base exactly 2bp from the read end, BQ 32-37, NM 1-2. The other three (starts 28/39/43) are the low-quality population: BQ 11, NM 3, end-distance 9-24. No reads carry an indel anchor within 10bp of the site in the tumor, so this is not misalignment over a nearby indel; the pattern is end-adjacent base error within a homopolymer context, restricted to one strand.\n\nStep 4: The normal at the same site: window counts A:51, N:1, G:3 over 55 reads. The three G reads include the duplicate-flagged one, and the two primary alt reads again have the identical signature as the tumor artifact reads -- reverse strand, one at fragment start 30118346 (of which the 25S32M soft-clipped read is a partner), one at start 30118350 with end-distance 2, BQ 32. So the allele is not tumor-specific: the same strand-specific, end-clustered error appears in the matched normal.\n\nStep 5: Weighing. Real somatic candidates would need alt support spread over both strands, many independent fragments, and absent from normal. Here every alt read is reverse-stranded (Fisher p=0.0047); 4/7 are identical-position end artifacts (2bp from read end, same fragment start); 3/7 are sequencing-quality fails (BQ 11); and the same allele recurs in the normal (VAF 0.039) with the same signature. MQ is uniformly 60 and NM is modest, but that only rules out mapping misalignment, not a strand/end-specific sequencing error in a C-homopolymer. The effective independent evidence is ~3 low-quality end reads plus 3 copies of one fragment; no feature argues for a true clonal/subclonal event. Verdict: ARTIFACT with high confidence; p_real low (residual ~5% in case a tiny true subclone coincides with the artifact).",
+  "verdict_object": {
+    "variant_id": "VAR0044",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads 0 forward / 7 reverse, strand-bias Fisher p=0.00473",
+      "4/7 tumor alt bases within 5bp of a read end (median end-distance 2.0bp)",
+      "4/7 tumor alt reads share one fragment start (30118350), all end-dist 2",
+      "3/7 tumor alt reads at BQ=11 vs ref median BQ 42",
+      "alt present in normal: 2 reads (VAF 0.039), same reverse/end-dist-2 signature incl. one 25S32M soft-clip"
+    ],
+    "justification": "IGV view: all 7 tumor alt reads are reverse-stranded (Fisher p=0.00473) and the alt base sits at the very end of reverse reads crossing a CCCCC homopolymer (30118347-30118351). Four alt reads share fragment start 30118350, each 2bp from the read end -- an identical-endpoint artifact stack, not independent molecules. The three non-end reads all carry BQ 11 with NM 3. MQ 60 and zero soft-clips only exclude mapping error, not a strand-specific end-adjacent sequencing error. Critically, the same G appears in the matched normal (2 of 52 reads, 1 duplicate-flagged, one 25S32M soft-clipped read), reproducing the exact reverse/end-dist-2 signature. This is a recurrent sequencing error near read ends, present in both samples, not a somatic SNV; residual p_real 0.05 covers a coincidental tiny subclone.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0769,
+      "tumor_alt_fwd_rev": "0/7",
+      "tumor_strand_bias_fisher_p": 0.00473,
+      "tumor_alt_bq_median": 32.0,
+      "tumor_alt_bq_lt20_count": 3,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 4,
+      "tumor_alt_median_end_distance": 2.0,
+      "tumor_alt_distinct_starts": 4,
+      "tumor_alt_reads_at_shared_start_30118350": 4,
+      "tumor_alt_nm_median_max": "2.0/3.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_near_indel_reads_10bp": 0,
+      "context_C_homopolymer_ref_30118347_30118351": "CCCCC",
+      "normal_depth": 52,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0392,
+      "normal_alt_fwd_rev": "0/2",
+      "normal_alt_bq": 42.0,
+      "normal_alt_distinct_starts": 1,
+      "normal_alt_duplicate_reads": 1,
+      "normal_alt_softclipped_reads": 1,
+      "normal_window_at_site": "A:51 N:1 G:3 / 55"
+    }
+  }
+}

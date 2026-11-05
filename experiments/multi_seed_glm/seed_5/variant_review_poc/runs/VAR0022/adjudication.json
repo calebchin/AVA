@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed and saved its structured report to evidence.json. TUMOR: 56 primary reads at chr11:115457796, 51 G, 5 A (VAF 8.9%), 0 other bases, 0 del/skip. NORMAL: 71 primary reads, 71 G, 0 A (VAF 0%). Step 2: Strand balance. Alt reads are 1 forward / 4 reverse; Fisher exact p = 0.64 against the ref strand split (20 F / 31 R), so the 4:1 skew is well within what 5 reads produce by chance and is NOT evidence of strand bias. Step 3: Base quality. Alt bases median BQ 42, min 32; zero alt bases below BQ 20 (ref min was 11). These are strong, library-quality base calls, not tail/low-quality errors. Step 4: Mapping quality. All 5 alt reads and all 51 ref reads are MAPQ 60; zero MAPQ<20 alt reads, zero MQ0. No mappability signature. Step 5: Position within reads. No alt base falls within 5 bp of an end (min end-distance 8); the Barnell-SOP 30 bp count is 5/5, which I note but do not overweight since the end distances (8/23/28/29/26) reflect the varied read lengths and not a tight end cluster. Step 6: Misalignment burden. Every alt read has NM exactly 1 -- the variant itself is the only mismatch on the read -- and zero soft-clipping. Reads whose 'error' is a genuine misalignment almost always carry extra mismatches or clips; these do not. Step 7: Fragment independence. My modified extractor (copy VAR0022_extractor.py) added: (a) per-alt-read length/name/mate-start detail, (b) +/-15bp per-offset base composition. The 5 alt reads come from 5 distinct read names on distinct tiles (names_citing_more_than_one_read = 0), lengths 53/64/105/87/76 with no clipping, and proper FR mate geometry (mates ~350-430 bp away), so they are 5 independent library molecules, not a duplicate stack or overlapping read-pair counted twice. Step 8: Locus context (custom feature ±15 bp context). Every neighboring offset from -15 to +15 except the variant position itself is essentially pure reference in tumor (max minor fraction 1-2%, single stray reads, comparable to background in normal) and pure in normal, so this alt does not sit inside a local misalignment cluster or near another variant that could seed false calls. It sits in a short G-run (offset -1..+2 = TGGG). Step 9: Normal comparison. Alt allele fully absent in 71 normal reads at the site and anywhere in the ±15 window. For a germline/shared artifact this VAF (~9%) across 71 clean normal reads would very likely show at least one alt read; absence is consistent with a low-VAF somatic event. Step 10: Integration. Every positive-real signature (both strands with no significant bias, high BQ/MQ, NM=1, no clip, 5 independent fragments, clean single-site context) is present, and every artifact signature (strand bias, low BQ, low MQ, end-clustering within 5 bp, extra mismatches, clip, duplicate stack, alt in normal) is absent. The honest limitations: only 5 alt reads (at this count absence of artifact signatures is weaker positive evidence), all alt reads lie within 30 bp of a read end, and a G-run context can error. I weigh these as modest deductions only, giving p_real = 0.78 at medium confidence. Modified extractor noted in custom_features.custom_note inside evidence.json.",
+  "verdict_object": {
+    "variant_id": "VAR0022",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/56 (VAF 8.9%) vs normal alt 0/71 (VAF 0%)",
+      "strand 1 F / 4 R with Fisher SBp = 0.64 (no significant bias)",
+      "alt MAPQ all 60 (MQ0 = 0, MAPQ<20 = 0)",
+      "alt BQ median 42, min 32, BQ<20 = 0",
+      "5/5 distinct read-name fragments, dup = 0, all alt NM = 1, softclip = 0"
+    ],
+    "justification": "Five alt reads out of 56 tumor reads (8.9%) versus 0/71 in normal: a low-VAF somatic pattern. The alt bases call cleanly (BQ 32-42), map perfectly (all MAPQ 60), sit on both strands with no significant strand bias (1F/4R, Fisher p = 0.64 vs a 20F/31R ref split), and never fall within 5 bp of a read end (min end-distance 8). Crucially, every alt read carries exactly one mismatch (NM = 1, the variant itself) with zero soft-clipping, so there is no misalignment signature, and the 5 reads come from 5 distinct read-name fragments (0 duplicates, varied lengths and tiles, proper mate geometry). The +/-15 bp neighborhood is otherwise pure reference in tumor and normal, so this is not part of a local error cluster. Doubt remains because support is only 5 reads and all lie within 30 bp of an end; I still call it real.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_ref": 51,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0893,
+      "tumor_other_bases": 0,
+      "normal_depth": 71,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 20,
+      "ref_strand_rev": 31,
+      "strand_bias_fisher_p": 0.64018,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min": 8.0,
+      "alt_end_dist_median": 26.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_read_name_fragments": 5,
+      "names_citing_more_than_one_read": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_read_lengths": [53, 64, 105, 87, 76],
+      "neighbor_window_minor_frac_max_tumor": 0.019,
+      "neighbor_window_minor_frac_max_normal": 0.014,
+      "local_context_pos_m1_to_p2": "TGGG"
+    }
+  }
+}

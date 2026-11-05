@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 85, alt 3 (VAF 3.5%), normal depth 57, alt 1 (1.75%). Alt MQ 60, no soft-clips, no duplicates/secondary, 3 distinct fragment starts -> no mapping or duplicate-stack red flag. But alt base qualities are poor: tumor alt BQ 11/11/32 vs ref-read BQ median 42 (ref min 22); 2/3 alt reads BQ<20. All 3 tumor alt reads are on the reverse strand (0 forward; Fisher SBp=0.24, not significant on its own with n=3) and all within 30 bp of a read end (end distances 9/25/29). Step 2: Wrote custom probes (var0172_probes.py) to (a) get the local reference consensus, (b) count A misincorporations at flanking positions with their BQs, (c) check read1/read2 status and strand of alt reads, (d) compare NM tag of ref vs alt reads. Findings: (i) Reference context -- 54594713 is a lone G immediately followed by a 7 bp A homopolymer (54594714-54594720 read-consensus A at 74-80/89 reads), i.e. the G>A alt base extends an A-run, a classic polymerase-slurp/error context. (ii) Background error rate inside this same context: non-variant flanking G/T positions show the identical pattern of sporadic low-BQ A calls -- 54594710 (ref G): 3/87 A reads at BQ 11,11,22; 54594711 (ref T): 4/86 A reads at BQ 11,11,11,22; 54594705: 1/86 at BQ 11; 54594708: 1/87 at BQ 11 (tumor), and normal 54594707: 2 A reads at BQ 11,22. The candidate's 3/85 at BQ 11,11,32 is statistically indistinguishable from this local background; these comparator positions cannot be somatic alleles. (iii) All 3 tumor alt reads and the 1 normal alt read are read2 of the pair (is_read1=False) on the reverse strand -- a strand/run-specific error pattern, not a strand-balanced allele. (iv) Mismatch burden: tumor alt reads carry NM 3,4,5 versus ref-read NM median 0 (mean 0.22, n=82); the normal alt read has NM 3 vs normal ref mean 0.07. Multi-mismatch reads are exactly where random misincorporations cluster. Step 3: Normal check -- 1/57 alt read. For a real tumor VAF of 3.5% the expected normal count is ~0; one BQ32 read with NM 3 in the same read2-reverse A-run-error class fits a random error read (also consistent with the shared low-level context error), and 1.75% VAF is far below any germline state, so germline/shared signal is excluded either way. Step 4: Integration. Features that push toward real are essentially all absent or weak: MQ is fine (60) but that only says reads are well-placed, not that the base call is right; distinct starts (3/3) rule out a duplicate stack; SBp 0.24 is non-significant only because n=3. Every quality-dependent feature points to error: BQ 11 on 2/3 reads vs ref median 42, all reads in the last ~30 bp half of the read, all read2/reverse, NM 3-5 vs ~0, an allele choice (A) that extends a homopolymer in which flanking positions replicate the exact same 3-4-reads-at-BQ~11 error signature, and one similar error read in the normal. Conclusion: systematic/random read-2 reverse-strand base errors in an A-run context, not a somatic SNV. Verdict: artifact, high confidence; a genuine 3.5%-VAF clone in an 85x pileup showing 3 clean reads on both strands with BQ >= 32 would look very different from this. p_real ~0.03 (residual chance that a tiny true subclone coincides with the background errors, but the comparator positions strongly cap it).",
+  "verdict_object": {
+    "variant_id": "VAR0172",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "Tumor alt-read BQ 11/11/32 vs ref-read BQ median 42 (2/3 alt reads BQ<20)",
+      "0/3 tumor alt reads on forward strand; all 3 (and the 1 normal alt read) are read2/reverse",
+      "Flanking non-variant positions 54594710 (ref G) and 54594711 (ref T) show A calls in 3/87 and 4/86 reads at BQ 11-22 -- the same 3-4-read error pattern as the candidate",
+      "Tumor alt-read NM 3/4/5 vs ref-read NM median 0 (mean 0.22, n=82); normal alt read NM 3 vs ref mean 0.07",
+      "Alt A sits at a lone G immediately 5' of a 7bp A-homopolymer (54594714-54594720), so G>A extends the A-run"
+    ],
+    "justification": "The 3 tumor alt reads (3/85, VAF 3.5%) are BQ 11/11/32 against ref-read BQ median 42, all reverse-strand read2, within 30bp of read ends, with NM 3-5 vs ref NM median 0 (mean 0.22). MQ 60, no dups/soft-clips, 3 distinct starts, and Fisher SBp 0.24 avoid only the crude red flags. The decisive comparator: the site is a lone G directly 5' of a 7bp A-run, and flanking non-variant G/T positions show the identical sporadic low-BQ A-error pattern (54594710: 3/87 at BQ 11/11/22; 54594711: 4/86 at BQ 11/11/11/22; 54594705/08: 1 read at BQ 11), replicated in the normal (54594707: 2 reads BQ 11/22; plus 1 alt-like read here). The candidate signal equals the local background error rate of A misincorporations in this A-run context, all on read2/reverse -- a systematic sequencing-error signature, not a somatic allele.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0353,
+      "normal_depth": 57,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0175,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_values": [11, 11, 32],
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_fwd_strand_count": 0,
+      "tumor_alt_rev_strand_count": 3,
+      "tumor_alt_all_read2": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_end_dist": [9, 25, 29],
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_nm": [4, 3, 5],
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.22,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_strand_bias_fisher_p": 0.2437,
+      "neighbor_54594710_A_calls": 3,
+      "neighbor_54594710_A_BQs": [11, 11, 22],
+      "neighbor_54594711_A_calls": 4,
+      "neighbor_54594711_A_BQs": [11, 11, 11, 22],
+      "neighbor_54594705_A_calls": 1,
+      "neighbor_54594708_A_calls": 1,
+      "neighbor_54594714_to_54594720_ref_base": "A x7",
+      "site_is_lone_G_before_A_run": 1
+    }
+  }
+}

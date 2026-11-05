@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr4:95717649 C>T. TUMOR: depth 114 (primary, non-dup), ref 108 / alt 6 / other 0, VAF 0.0526, alt strand 6F/0R vs ref 47F/61R, Fisher strand-bias p=0.00861; alt BQ median 29.5 (min 11) vs ref BQ median 42; alt N<20 BQ=1; alt MQ median 60 (min 47), MQ0=0, no soft-clip; NM median 3.0 (max 6) on alt reads; 5 distinct alt fragment ref-starts of 6; normal: depth 68, exactly 1 alt read (forward, BQ 37, MQ 60, end_dist=1). STEP 2 - The two loudest extractor signals (6/0 strand lock with p=0.0086 and 3/6 alt reads with end_dist exactly 1) needed a mechanism, so I wrote a private probe (probe_ends.py, probe_cliff.py, probe_ctx.py, merge_custom.py in my run dir; changes vs shared copy: none in the shared file - I only added independent reads-level analyses over the same pileups) to reconstruct each read's sequence in REFERENCE frame via aligned_pairs (variant -9..+9) and the distance dR from the variant to each read's aligned right reference end. STEP 3 - Found a forward-read alignment CLIFF: 9 primary forward reads end their alignment at one shared coordinate 95717650 (i.e. 1 bp past the variant) although their read lengths are 55,58,85,88,98,99,112,127,130 - reads of wildly different lengths cannot share a 3' end by shearing, this is a common alignment terminus 1 bp downstream of the candidate, and for 3-4 of them the variant is the terminal aligned base. STEP 4 - Among reads that read THROUGH the site (>10bp further right, n=40) 37 call C and only 3 call T, and those 3 are junk: NM 4-6, BQ 11-27, one MQ 47, and their 3' sequences are shifted into a T-homopolymer (TTTTTTTTTTTTATGTCTG / TTTTCTTTTTTTTTTTTTG) versus the reference-consensus window TTTTCTTTTCTGAAGTCTG. Two cliff-T reads show the flanking C at -5 (95717644) also converted to T (refwin TTTTTTTTTTT), i.e. more than one C in the same T-run flips in the same reads - a multi-base-shift signature, not a single-base haplotype. STEP 5 - All 61 reverse-strand primary reads call C (0 reverse support). A real ~5% subclonal allele would appear in reverse reads (p~0.007 of getting 6/6 forward by chance at this forward/read fraction) and would not appear in the matched normal. STEP 6 - NORMAL: the single alt read is again a forward 62M read whose alignment ends at the same coordinate 95717650 (dR=1, BQ 37, NM 2, MQ 60), i.e. the identical terminal-base T-call seen at the tumor cliff. A somatic variant cannot be present in the matched normal, but the same systematic boundary artifact is exactly where this T appears; base rate at the boundary matches (tumor cliff: 3 C, 3 T of 9; normal cliff: 2 C, 1 T of 3). STEP 7 - Integration: pro-real features (6 distinct fragment molecules, MQ 60, BQ 37 on the cliff reads, no soft-clip) are all confined to the boundary artifact pool; the totality (strand lock, variant-as-final-base of truncated alignments, T-run shift, junk through-reads, identical artifact reproduced in the normal) makes a technical artifact overwhelmingly more probable than a real somatic SNV. Verdict: ARTIFACT, p_real 0.06, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0206",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "alt strand 6F/0R vs ref 47F/61R (Fisher p=0.00861); 0 of 61 reverse reads support T",
+      "3 of 6 alt reads are the TERMINAL aligned base of forward reads truncated at 95717650; 7 of 53 forward reads share that one end coordinate across read lengths 55-130 (alignment cliff 1bp past the variant)",
+      "matched NORMAL carries the same T (1/68): a forward 62M read ending at the same coordinate 95717650, BQ 37, NM 2 - same artifact geometry as the tumor cliff reads",
+      "all 3 'through' alt reads are degraded/misaligned: NM 4-6, BQ 11-27, one MQ 47, 3' sequence shifted into a T-homopolymer (TTTTTTTTTTTTTG) vs reference-consensus TTTTCTTTTCTGAAGTCTG",
+      "alt BQ median 29.5 vs ref 42 (1 read at BQ 11) and alt NM median 3.0 vs ref ~0; 2 cliff-T reads also flip the flanking C at 95717644 (-5bp) to T"
+    ],
+    "justification": "Six alt calls (VAF 5.3%, 114x) are not a credible somatic allele: 6/6 are forward-strand reads (ref reads 47F/61R; Fisher p=0.0086) and 0 of 61 reverse reads support T. The locus sits 1bp upstream of a forward-read alignment cliff: reads of lengths 55-130 all terminate their alignment at 95717650, and 3 of 6 alt calls are the last aligned base of such truncated reads. The 3 remaining alt reads are misaligned junk (NM 4-6, BQ 11-27, one MQ 47) whose 3' ends shift into the local T-homopolymer (TTTTCTTTTC[T]TGAAG...), converting several run Cs to T in one read. Decisively, the matched normal shows the identical terminal-base T (1/68, 62M read ending at the same coordinate, BQ 37): a systematic boundary artifact, not a somatic change.",
+    "key_features": {
+      "tumor_primary_depth": 114,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.0526,
+      "normal_alt_reads": 1,
+      "normal_depth": 68,
+      "normal_vaf": 0.0147,
+      "alt_strand_fwd_rev": "6/0",
+      "ref_strand_fwd_rev": "47/61",
+      "reverse_alt_support": 0,
+      "reverse_reads_total": 61,
+      "strand_bias_fisher_p": 0.00861,
+      "alt_baseq_median": 29.5,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_mismatch_median": 3.0,
+      "alt_mismatch_max": 6.0,
+      "alt_reads_ending_at_boundary_95717650": "3 of 6 (dR=1)",
+      "fwd_reads_ending_at_boundary_tumor": "9 of 53 (dR<=2), lengths 55-130",
+      "fwd_reads_ending_dR1": 7,
+      "through_fwd_reads_supporting_C": 37,
+      "through_fwd_reads_supporting_T": 3,
+      "through_T_reads_nm": "4-6",
+      "through_T_reads_bq": "11-27",
+      "through_T_reads_mq_min": 47,
+      "cliff_bucket_normal": "3 fwd cliff reads: 2 C, 1 T",
+      "normal_alt_read_geometry": "forward 62M, dR=1 at 95717650, BQ 37, NM 2, MQ 60",
+      "alt_distinct_fragment_starts": "5 ref-starts / 6 distinct molecules, 0 soft-clip, dup 1",
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "context": "TTTTCTTTT[C]TGAAGTCTG - T-rich run; alt reads convert multiple run Cs (incl. -5bp C) to T"
+    }
+  }
+}

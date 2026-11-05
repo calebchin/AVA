@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor (evidence.json). Tumor: depth 48, ref 46, alt 2 (VAF 4.2%). Normal: depth 43, ref 42, alt 1 (VAF 2.3%). Step 2: copied the shared extractor to VAR0181_extractor.py and wrote a custom inspector (inspect_alt_reads.py) that dumps each ALT-carrying read's cigar, start, per-read MD-decoded mismatch list, and a +/-30bp pileup profile of all non-reference alleles; results saved to alt_read_detail.json. Step 3: examined the two tumor ALT reads directly. Read A (flag 147, 131M, start 45114779, MQ 60, BQ 42): the variant base sits at query offset 1 of 131, i.e. 1 bp from the fragment's aligned start, and the same read carries a second mismatch (C>T at chr13:45114790, query offset 11) for NM=2 -- a classic end-of-read damage/error signature. Read B (flag 147, 63M, start 45114772, MQ 40, BQ 42): variant at query offset 8 of 63, end_dist 8 -- also hugging the read end. Both tumor ALT reads are reverse-strand (0 forward / 2 reverse) against 29F/17R reference reads; Fisher p=0.15 is not significant but with only 2 reads the absence of any forward-strand support is uninformative-to-negative, and 100% of ALT evidence sits within 30 bp of a read end (1 of 2 within 5 bp). Step 4: examined the single normal ALT read (flag 147, 2S51M): MAPQ 23 vs a reference median of 60, BQ 22, 2 bp soft-clipped -- a low-quality junky read; its ALT call is far more plausibly a random error than a germline allele (a true heterozygote would show ~20/43 ALT-bearing reads). Step 5: checked the window for context: no other non-ref cluster with >1 read anywhere within +/-30 bp except the site itself (45114761 G-ref shows 2 stray T reads in tumor, 1 T + 1 C in normal -- background error noise level), so there is no neighboring real variant or paralog-misalignment explanation requiring the ALT. Step 6: integrate. Support is 2 reads from 2 fragments in tumor (4.2% VAF), both reverse-only, both end-proximal (one at the very first aligned base, one carrying an additional mismatch); the allele also appears once in the normal on a MAPQ-23, soft-clipped, BQ-22 read. Per the stated rule, at very low alt-read counts the absence of worse artifact signatures (BQ 42, MQ 40/60, no soft-clipping, 2 distinct fragment starts, no duplicates) is NOT positive evidence. Every strand/position/read-quality axis either favors artifact or is uninformative at n=2, and the allele is not absent from the normal. This is the profile of a low-level sequencing/random-error phantom rather than a reproducible somatic SNV. Verdict: artifact, p_real 0.20, confidence medium (the single clean-ish tumor read B keeps residual uncertainty above 'high').",
+  "verdict_object": {
+    "variant_id": "VAR0181",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 2/48 (VAF 4.2%), both reverse strand (0 fwd / 2 rev) vs ref 29F/17R",
+      "tumor alt read A carries variant at query offset 1 of a 131M alignment (1 bp from read start) and has NM=2 with a second mismatch (C>T at 45114790)",
+      "both tumor alt reads within 30bp of a read end; 1/2 within 5bp (end_dist 1 and 8)",
+      "alt allele also present in normal: 1/43 reads on a MAPQ-23, BQ-22, 2bp-softclipped read",
+      "only 2 distinct fragment starts support the alt in tumor (46 ref reads, median MQ 60)"
+    ],
+    "justification": "IGV-style read: tumor shows 2/48 ALT reads (4.2% VAF), both reverse-strand with zero forward support. Reading the alignments directly, one ALT read (131M, MQ60) has the variant as its first aligned query base (1 bp from the end, NM=2 with an extra C>T mismatch 10 bp away) and the other (63M, MQ40) has it 8 bp from its closest end; both sit within 30 bp of read ends. The allele is not absent from the normal either: 1/43 reads, on a MAPQ-23, BQ-22, 2S51M soft-clipped read, far below what a heterozygote would show. Clean BQ/MQ and 2 distinct fragments at n=2 carry little weight; end-clustering, all-reverse support, a second mismatch on one ALT read, and normal contamination together mark this as a low-level sequencing-error phantom, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0417,
+      "tumor_alt_fwd_rev": "0/2",
+      "tumor_ref_fwd_rev": "29/17",
+      "tumor_strand_bias_fisher_p": 0.1516,
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_mapq_median": 50,
+      "tumor_alt_end_dist_median_bp": 4.5,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_max_nm": 2,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 43,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0233,
+      "normal_alt_mapq": 23,
+      "normal_ref_mapq_median": 60,
+      "normal_alt_bq": 22,
+      "normal_alt_softclip_bp": 2,
+      "window_nonref_clusters_besides_site": 0
+    }
+  }
+}

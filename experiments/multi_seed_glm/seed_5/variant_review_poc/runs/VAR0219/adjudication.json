@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:28467332 A>G. Tumor: depth 63, ref 61, alt 2 (VAF 3.2%). Normal: depth 44, ref 43, alt 1 (VAF 2.3%). That an 'A>G' allele is also present in the matched normal at nearly the same read-level VAF is the first red flag against a somatic call; the normal is not quiet (43 of 44 reads are clean A). Step 2: The tumor alt evidence is only 2 reads, and each individual read is defective on inspection. I copied the extractor to VAR0219_extractor.py and rewrote the read sweep to use fetch + get_aligned_pairs so I could get the exact base, per-read BQ/MAPQ/NM/MD, distance from the alt base to the read end, and mate coordinates for every read spanning the locus. Step 3: Tumor alt read 1 (K00139:315:...3182:25788) looks superficially good (BQ 37, MAPQ 60, NM 1) but the alt G is the LAST aligned base of the read - it spans 28467265-28467332 and 0 bases lie downstream of the variant (dist_to_end = -1 by min(readStart->pos, pos->readEnd) - 1; extractor's alt_within_5bp_of_end = 1/2, alt_frac_near_end_30 = 1.0). A terminal-base call is exactly where polymerase phase error rates peak. Step 4: Tumor alt read 2 (K00139:315:...2120:12530:37409) is globally bad: BQ 11 (site-wide ref BQ median 42, zero ref reads below BQ 20), MAPQ 41 (every ref read is 60), NM 8 in 65bp with MD '19A0A1A5A7C1C0C1G23' - a scatter of mismatches across the whole read, i.e. a misaligned or damaged read, not a specific G event. Ref reads at this site have NM distribution {0:58, 1:2, 2:1}, so both alt reads are clear NM outliers. Step 5: The normal's single G read is also a low-BQ misaligned-ish read: BQ 11, NM 4, MD '32A9T2C0A7' (4 mismatches in 54bp). Step 6: Strand check: all 3 alt observations across tumor and normal are forward strand, while ref reads are strand-balanced (tumor 31F/30R, normal 23F/20R). With 2 tumor alt reads Fisher SBp=0.493 (not significant by itself at n=2, but with the normal read it is 3/3 forward). Step 7: Not a duplicate stack: 2 distinct tumor fragment starts (28467265, 28467313), no duplicates/secondary/supplementary on alt reads, mates (28467559, 28467532) do not cover the locus, so no overlap support exists. No soft-clipping on any alt read. Step 8: Integrate: total alt support is 2 reads in tumor + 1 in normal; every one of those reads is either a terminal-base call or a high-NM/low-BQ read; allele absent from the reverse strand entirely; tumor VAF (3.2%) shows no enrichment over the normal (2.3%) - i.e. this looks like a recurrent base-calling/alignment error mode that fired once in each sample, not tumor-restricted signal. There is not a single clean, mid-read, high-BQ, both-strand alt read anywhere; per the brief, absence of artifact signatures on n=2 reads would not have been positive evidence anyway. Verdict: artifact (germline-shared/sequencing error signal). p_real low; confidence high because all available pieces point the same way.",
+  "verdict_object": {
+    "variant_id": "VAR0219",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt = 2/63 (VAF 3.2%) vs normal alt = 1/44 (VAF 2.3%): allele present in matched normal, no tumor enrichment",
+      "1 of 2 tumor alt reads has the alt G as the literal last aligned base of the read (0 bp downstream; alt_within_5bp_of_end = 1/2)",
+      "other tumor alt read: BQ 11, MAPQ 41, NM 8/65bp vs site background ref NM median 0 (58/61 ref reads NM=0) and ref BQ median 42",
+      "all 3 alt observations are forward-strand while ref reads are balanced (tumor 31F/30R, normal 23F/20R)",
+      "only 2 distinct tumor fragment starts, mates do not cover the locus - no overlap confirmation"
+    ],
+    "justification": "The entire alt case rests on 2 tumor reads plus 1 normal read. Tumor read 1 places the G on the very last base of the read (dist to read end 0 bp) - a classic terminal-base error site. Tumor read 2 is BQ 11, MAPQ 41 with NM 8 in 65bp (MD '19A0A1A5A7C1C0C1G23'), a globally misaligned read; the 61 ref reads have MAPQ 60, median BQ 42 and NM 0 except 3 reads. The normal carries the same G on yet another low-BQ (11), NM 4 read, at VAF 2.3% - indistinguishable from tumor's 3.2%. All alt reads are forward strand while ref reads are strand-balanced, and the two tumor alt fragments' mates do not cover the site. No mid-read, high-BQ, reverse-strand, normal-negative support exists anywhere: this is a recurring sequencing/alignment error plus shared signal, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0317,
+      "normal_depth": 44,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0227,
+      "tumor_alt_reads_forward": 2,
+      "tumor_alt_reads_reverse": 0,
+      "normal_alt_reads_forward": 1,
+      "normal_alt_reads_reverse": 0,
+      "tumor_alt_baseq_values": [37, 11],
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_mapq_values": [60, 41],
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_nm_values": [1, 8],
+      "tumor_ref_nm_distribution": {"0": 58, "1": 2, "2": 1},
+      "normal_alt_nm": 4,
+      "alt_within_5bp_of_end_tumor": 1,
+      "alt_within_30bp_of_end_all_alt_reads": 3,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "alt_reads_softclipped": 0,
+      "normal_negative_reads": 43
+    }
+  }
+}

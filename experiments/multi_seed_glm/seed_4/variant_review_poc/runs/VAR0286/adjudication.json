@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 -- Base pileup (shared extractor). Tumor: depth 42, ref 39, alt T 3 (VAF 0.0714), no other bases, no indel/skip rows. Normal: depth 52, alt 0. So the event is tumor-only at read level, which rules out germline/shared as the primary explanation but leaves a low-VAF somatic vs. a tumor-specific technical error.\n\nSTEP 2 -- Per-alt-read quality screen. All 3 alt reads are high quality on the usual axes: BQ 22/32/32 (none <20), MQ 60/60/44 (none <20, no MQ0), 0 soft-clipped, 0 duplicates, 0 secondary/supplementary, 3 distinct fragment starts (3/3), and 0 reads within 5bp of a read end. Taken alone this looks benign. But this is exactly the regime the prompt warns about: at 3 alt reads, absence of gross artifact signatures is weak positive evidence.\n\nSTEP 3 -- Strand and position. All 3 alt reads are forward strand (3/0; Fisher p=0.084) while ref reads are balanced (16F/23R); the variant is covered by only one strand, so no independent reverse-strand confirmation exists. End distance is 16/26/32 -- none within 5bp, but 2/3 within the 30bp SOP margin; read 1 carries the alt at BQ 22 only 16bp from the end.\n\nSTEP 4 -- Custom check A (baseline mismatch burden). I copied the extractor to VAR0286_extractor.py and compared alt reads to the 39 tumor ref reads. Ref reads at this locus are essentially perfect: NM median 0, max 1 in BOTH samples (52 normal ref reads identical). The 3 alt reads have NM 2/3/5 -- they stand out as the only locally messy reads.\n\nSTEP 5 -- Custom check B (WHERE the mismatches sit; decisive). With no FASTA in reach I built the pileup consensus (no candidate-position leakage: consensus at 85701891 is G=39,T=3) and mapped each alt read's mismatches within +/-30bp. Every one of the 3 alt reads carries, in addition to the candidate T at 85701891, a second T substitution at the immediately adjacent 85701892 (BQ 11, 11, 37). Read 2 adds C>T at 85701898 (BQ 22); read 3 adds G>T at 85701894 (32), C>T at 85701898 (32) and G>T at 85701901 (11) -- five G/C-to-T changes in an 11bp window. Neighborhood pileup confirms the same singletons: tumor 85701894 2T/42, 85701898 2T/41, 85701901 1T/43. A real point SNV would usually appear as an isolated substitution on otherwise clean reads; here it NEVER appears alone, and co-mutated read 3 is the kind of multi-mismatch read that aligners and basecallers produce in error-prone sequence context.\n\nSTEP 6 -- Context. The read contexts around the site are 'GACTCTTTTTTTTGTTTCTTG', 'GACTCTTTTTTTTGTTTTTTG', 'GACTCTTTTTTTTTTTTTTTT': the variant G sits directly beside a 7-8bp T homopolymer run, i.e. low-complexity error-prone sequence. The neighborhood scans also show this whole stretch accumulating T singletons in the NORMAL sample too: 1/54 T at 85701891 and 1/56 T at 85701894 -- the site is intrinsically noise-prone, and the tumor alt reads are a larger-than-noise instance of the same T-error mode on one strand, not a clean haplotype.\n\nSTEP 7 -- Fragment identity. The 3 alt reads are 3 distinct qnames, all read2/proper-pair (tlen 377/453/381), same run/lane tile differences: 3 independent molecules, not one duplicated cluster. This is the strongest pro-real fact, but it cannot override steps 3-6: 3 systematically co-mutated reads all on one strand in a T-run context is a repeating systematic error, not 3 independent observations of a clean allele (each molecule independently carries 1-4 extra G/C>T changes).\n\nSTEP 8 -- Verdict integration. For REAL: 3 distinct fragments, MQ 44-60, BQ 22-32, no soft-clip/dup/MQ0, normal alt 0/52. For ARTIFACT: variant never observed as an isolated substitution (3/3 alt reads co-mutated at +1bp); clustered G/C>T mismatches within 11bp (up to 4 extra) on alt reads while all 89 ref reads have NM<=1; total strand bias 3/0 with single-strand coverage; VAF only 0.0714; low-complexity T-homopolymer context; T singletons at the same sites in the normal. The co-occurring 85701892 C>T could be dressed up as a CC>TT dinucleotide event, but read 3's further T's at 85701894/98/101 and the normal-sample singletons make a mutational cascade/sequence-context error the far simpler explanation. Artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0286",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "3/3 tumor alt reads also carry T at adjacent 85701892; the candidate T never appears as an isolated substitution",
+      "alt reads carry 1-4 extra G/C>T mismatches within 11bp (read3: 85701892/94/98/01) while all 89 ref reads have NM<=1 (median 0)",
+      "all 3 alt reads on forward strand (3/0 vs ref 16F/23R, Fisher p=0.084) -- single-strand-only confirmation",
+      "tumor VAF 0.0714 (3/42); normal alt 0/52 with T singletons at same positions (85701891 1/54, 85701894 1/56)",
+      "variant flanks a 7-8bp T homopolymer (read context GACTCTTTTTTTTGTTTCTTG) -- low-complexity error-prone context",
+      "despite this, no dup/MQ0/softclip and 3 distinct fragment starts (MQ 44-60, BQ 22-32) -- the only pro-real evidence"
+    ],
+    "justification": "Tumor 42x shows only 3 T-supporting reads (VAF 0.0714), all forward strand (3/0, single-strand coverage), at 16/26/32bp from read ends. Decisive: none of the 3 alt reads is clean -- all carry a second T at adjacent 85701892, and read 3 carries four more G/C>T changes within 11bp (NM 5), while every ref read (39 tumor + 52 normal) has NM<=1. The site sits beside a T homopolymer ('...TTTTTTTG TTT...') and the same positions show T singletons in the normal (1/54, 1/56), i.e. intrinsic noisiness. Three distinct high-MQ fragments is the only pro-real evidence; systematic strand-specific G/C>T error clustering in a T-rich context outweighs it. Artifact.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0714,
+      "tumor_alt_strand_fwd_fwd": "3/0",
+      "strand_bias_fisher_p": 0.08441,
+      "alt_baseq_median": 32,
+      "alt_baseq_min": 22,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 44,
+      "alt_nm_median_max": "3/5",
+      "ref_nm_median_max_tumor": "0/1",
+      "ref_nm_median_max_normal": "0/1",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_reads_co_mutated_at_85701892": 3,
+      "max_extra_G_or_C_to_T_mismatches_within_11bp_single_read": 4,
+      "neighborhood_tumor_T_singletons": "85701892 3/42, 85701894 2/42, 85701898 2/41, 85701901 1/43",
+      "normal_depth_and_alt": "52 / 0",
+      "normal_T_singletons_same_positions": "85701891 1/54, 85701894 1/56"
+    }
+  }
+}

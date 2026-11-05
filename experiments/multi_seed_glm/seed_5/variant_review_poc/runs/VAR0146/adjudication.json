@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged and saved its report to evidence.json. TUMOR: depth 50, ref 42, alt 8 (VAF 0.16); NORMAL: depth 56, ref 54, alt 2 (VAF 0.036). Step 2 - Read the per-alt-read table and saw 8/8 tumor alt reads on the NEGATIVE strand (forward alt = 0, reverse = 8), while ref reads split 22/20. Fisher strand-bias p = 0.00638: this alone is a strong artifact signature, since a real clonal ~16%-VAF SNV is observed on both strands. Step 3 - Position within reads: alt_within_5bp_of_end = 0 of 8, but alt_within_30bp_of_end = 8 of 8 (100%); mean alt end distance 10.75 bp, min 6, max 18. Every alt read carries the variant in the terminal ~1/5 of the read, a Barnell-SOP end-clustering pattern. Step 4 - Fragment structure: only TWO distinct reference-start positions among the 8 alt reads (73008269 x3 reads, 73008271 x5 reads) and 8 distinct qnames. Custom check of the mate fields (extra_views.py) shows alt read lengths of only 53-67 bp (vs ~150 for typical WGS reads), 3 of 8 tumor alt reads soft-clipped 9-12 bp, and one alt read with its mate mapped to a different chromosome (next_reference_start 118707018, template_length 0). Step 5 - Neighborhood context (my added +-6 bp pileup): consensus at chr9:73008271 is T in BOTH samples (tumor 39T/3C/1G, normal 57T/2C). Cross-check shows the C's at 73008271 in tumor belong precisely to the 3 alt-supporting reads of start 73008269: i.e. the same reads bear a left-edge mismatch AND the variant T 8 bp in, on short, reverse-strand reads - the classic terminal-misalignment/end-error artifact. Step 6 - Normal: 2/56 reads show T, both negative strand, both at start 73008271, one with base-quality 11 and one soft-clipped 15 bp with a mate on a far-away chromosome; the tumor and normal artifact signatures match qualitatively. The alt allele is therefore present in the matched normal at a detectable level, undermining somatic specificity. Step 7 - Weights on the 'real' side (base quality median 29.5 with min 11 and two reads < 20; mapping quality uniformly 60; NM median 1, max 2; no flagged duplicates) are not sufficient: at 8 supporting reads with 0 on the forward strand, absence of some artifact signatures is weak positive evidence per the brief. Integration: perfect strand confinement, 100% end-of-read placement on short reads, two-only alignment starts, left-edge mismatches on the same reads, soft-clipping, discordant/inter-chromosomal mates, and alt signal in the normal all point the same way. VERDICT: technical artifact, p_real = 0.07, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0146",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt strand f/r = 0/8 (all negative strand), Fisher strand-bias p = 0.00638",
+      "8/8 tumor alt reads have the variant within 30 bp of a read end (mean end distance 10.75 bp, min 6)",
+      "only 2 distinct reference-start positions among 8 tumor alt reads (73008269 x3, 73008271 x5)",
+      "3/8 tumor alt reads soft-clipped 9-12 bp AND the same 3 reads carry an extra left-edge C mismatch at chr9:73008271 (consensus T in both samples)",
+      "normal shows the same alt on 2/56 reads, both negative strand (one BQ 11, one soft-clipped 15 bp, mate on another chromosome)"
+    ],
+    "justification": "The 8 tumor alt reads (VAF 0.16) look superficially clean (MAPQ 60, median alt BQ 29.5) but every artifact axis is hit at once: 0/8 on the forward strand (p = 0.0064), 8/8 put the variant within 30 bp of a read end (mean 10.75 bp, min 6), all 8 come from just two alignment starts (73008269, 73008271) on short 53-67 bp reads, 3 reads are soft-clipped 9-12 bp and the same three carry a second left-edge C mismatch at 73008271 (consensus T in both samples), and one alt read has its mate on another chromosome (tlen 0). The matched normal repeats the exact pattern on 2/56 reads (both reverse, same start, one BQ 11), so the allele is not tumor-specific. This is end-of-read misalignment/edge-error, not a somatic SNV. My copy-side extras (extra_views.py): qname/mate/fragment structure, per-end distances, neighborhood pileup, and the 73008271 left-edge-mismatch cross-check; evidence.json holds both.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.16,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 8,
+      "tumor_strand_bias_fisher_p": 0.00638,
+      "tumor_alt_baseq_median": 29.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 8,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_end_dist_mean": 10.75,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_frac_distinct_starts": 0.25,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_softclip_max": 12,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_read_lengths": [57, 53, 67, 53, 55, 56, 57, 58],
+      "tumor_alt_discordant_mate_reads": 1,
+      "normal_depth": 56,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0357,
+      "normal_alt_strand_fwd": 0,
+      "normal_alt_strand_rev": 2,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_softclipped_reads": 1,
+      "normal_alt_discordant_mate_reads": 1,
+      "tumor_alt_reads_with_left_edge_mismatch_73008271": 3,
+      "consensus_73008271_tumor": "T(39/43)",
+      "consensus_73008271_normal": "T(57/59)"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor (scripts/extract_pileup_features.py) on chr11:64774081 A>T (VAR0323). Tumor: primary depth 155, ref 151, alt 3 (VAF 1.95%), 1 other. Normal: depth 82, alt 0 (VAF 0.0). Raw alt features looked excellent: BQ median/min 42/42, alt BQ<20 = 0; MQ median 60, MQ0 = 0, MQ<20 = 0; strand 2F/1R (Fisher p=1.0); 0 within 5bp of a read end (end distances 8/34/18; 2/3 within 30bp); 0 soft-clipped; 0 duplicates; 0 secondary/supplementary; 3 distinct fragment starts out of 3; mate starts on 3 different positions (64774323, 64773772, 64774359); NM median 2; BQ of ref reads median 42.\n\nSTEP 2 - NM=2 on all three alt reads with otherwise perfect-looking features raised the question: what is the second mismatch on each? I copied and modified the extractor to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/runs/VAR0323/VAR0323_extractor.py. Changes: (a) fixed per-read base mapping for pysam 0.24.1, whose get_aligned_pairs returns (query_pos, ref_pos) tuples - essential to attribute bases to reference positions correctly (initial version was reversed, found and fixed); (b) added MD/NM tag capture, CIGAR, flag, mate position per read; (c) added a +-30bp per-position context pileup in both samples; (d) identified the 'other-base' read. Result: MD tags of the three alt reads are 80T0A8, 33T0A108, 17T0A127 - each read carries EXACTLY two adjacent mismatches and nothing else anywhere in its 90-146bp alignment: T>C at chr11:64774080 (the base immediately 5'-adjacent to the candidate) plus the candidate A>T at 64774081. The companion C base quality is also 42 in all three reads. The 'other-base' read is a 56bp low-quality (BQ11) read with 4S47M5S cigar, NM 5, single-count only - a plain random/clip noise read, unrelated.\n\nSTEP 3 - Cross-checked with direct pileup (stepper=nofilter) as ground truth: tumor site counts A:165 / T:3 / G:1 over 169 reads; at 64774080 (one base before): ref T 155, C:3 - the SAME 3 reads carry the C. Normal: 86/86 A at the site and 85/85 T at 64774080 - zero alt evidence for either base; the sole normal minor alleles in the +-30bp window are isolated single-count random errors at +6 and +39. Tumor context likewise shows only single-count errors elsewhere at ~0.5% per base - so the adjacent C exists exclusively in combination with the tumor T's.\n\nSTEP 4 - Integration. The pattern is a dinucleotide (doublet) base substitution TA>CT spanning chr11:64774080-64774081 at ~2% VAF in the tumor; the nominated candidate is its A>T component. Testing artifact explanations: (a) misalignment/paralog - would need soft-clips, low MQ, indels, or several scattered mismatches; instead alignments are pure 90M/143M/146M, MQ 60, NM exactly 2, no clips - rejected; (b) random or damage-induced sequencing error - errors are single-base, quality-correlated, and end- or strand-biased; here both bases are BQ42 (max), reads sit on both strands, come from 3 distinct fragments with 3 distinct mates, positions span 8/34/18bp from ends (no clustering at one end) - rejected; (c) duplicate stack - 0 dups, 3/3 distinct starts - rejected; (d) germline - 0/82 in matched normal at both bases makes germline het or homozygous impossible - rejected. The one atypical feature, an adjacent paired substitution in every alt read, is in fact the hallmark of the real 'doublet base substitution' mutation class, and the two altered bases rise together in the same reads at equal quality - exactly what a real doublet looks like, and not what any single-base error process produces. Residual doubt: only 3 alt reads support the event (thin coverage at 2% VAF), one read places the site only 8bp from its alignment end, and in principle a low-level cross-sample contamination with this rare haplotype cannot be ruled out from reads alone. Conclusion: real somatic SNV (the A>T component of a TA>CT doublet), p_real 0.8, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0323",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/82 at the site and 0/85 at the adjacent companion base chr11:64774080",
+      "3/3 distinct fragment starts, 0 duplicate reads, 0 secondary/supplementary; mates at 3 different positions",
+      "alt on both strands 2F/1R, strand-bias Fisher p=1.0; alt MQ 60/60/60; alt BQ 42/42/42",
+      "MD tags 80T0A8 / 33T0A108 / 17T0A127: TA>CT doublet at 64774080-81 with NM exactly 2 per read, 0 soft-clips, no other mismatches in 90-146bp alignments",
+      "alt read end distances 8/34/18 (no single-end clustering); all other context minors are single-count ~0.5% random errors"
+    ],
+    "justification": "Tumor 3/155 (VAF 1.95%), normal 0/82. All three alt reads: BQ 42, MQ 60, no soft-clip, no duplicate, 3 distinct fragments, both strands (p=1.0), placed 8/34/18bp from read ends. MD tags show every alt read carries TA>CT at chr11:64774080-64774081 - the candidate A>T plus an adjacent T>C - with NM exactly 2 and otherwise near-perfect alignments (90M/143M/146M). That is the signature of a real somatic doublet base substitution, not a sequencing error (errors are single-base, low-BQ, end/strand-biased) and not misalignment (no clips/indels/scattered mismatches). The companion T>C is likewise tumor-only and BQ42. Germline excluded by the matched normal. Thin support (3 reads) is the main residual doubt.",
+    "key_features": {
+      "tumor_primary_depth": 155,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0195,
+      "normal_depth": 82,
+      "normal_alt_site": 0,
+      "normal_alt_companion_base": 0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq_lt20": 0,
+      "alt_strand_fwd_rev": [2, 1],
+      "strand_bias_fisher_p": 1.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_distances": [8, 34, 18],
+      "alt_nm_all_reads": 2,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supplementary": 0,
+      "alt_distinct_fragment_starts": "3/3",
+      "companion_mismatch": "T>C at chr11:64774080, in all 3 alt reads only, base quality 42 each, absent from normal (0/85) and from all ref reads",
+      "pattern": "somatic TA>CT doublet base substitution at ~2% VAF; candidate is the A>T component"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Run the shared extractor at chr4:79326548 A>T. Tumor: depth 62, 1/62 alt reads, VAF 0.0161. Normal: depth 55, 2/55 alt reads, VAF 0.0364. First red flag: the alt allele is MORE frequent in the matched normal (3.6%) than in the tumor (1.6%). A real somatic SNV must be tumor-enriched; this locus shows the opposite, so the shared signal is most consistent with a site-specific sequencing error present in both libraries.\n\nSTEP 2 - Read-level anatomy of each alt-carrying read (custom deep-dive, VAR0276_custom.py, built by copying the shared extractor and using bam_access open_tumor/open_normal; changes: MD-tag mismatch profiling, local context from read consensus, and a matched +/-30bp window background A>T error calculation, all merged into evidence.json under custom_views).\n- TUMOR read K00139:315:...:5:1207:10896:11232: CIGAR 69M, MD='67A1', NM=1, BQ=42, MQ=60, forward strand, alt base at 1 bp from the read end (end_dist=1, alt_frac_near_end_5bp=1.0), fragment start 79326481 - the only alt read, the only fragment, and the alt base is the terminal-adjacent base of a short 69 bp read.\n- NORMAL read 1 (...:1:1109:23979:26368): MD='36A19', NM=1, but BQ=11 (alt_baseq_lt20=1), forward strand, end_dist 19.\n- NORMAL read 2 (...:1:1109:20153:18440): MD='21A1C0A0A15C14', NM=5 - the alt base is 1 of 5 mismatches scattered through a 56 bp read, classic noisy-read profile; MQ 58, forward strand, end_dist 21.\nSo of 3 alt reads across both samples, 2 have direct artifact-quality signatures (BQ 11; NM=5) and the third sits at a read end.\n\nSTEP 3 - Strand and fragment structure. All 3 alt reads (tumor 1, normal 2) are on the forward strand, while ref reads are roughly balanced (tumor 29F/32R; normal 23F/30R). One-sample Fisher p is weak (tumor 0.48, normal 0.20) because counts are tiny, but the combined 3/3 forward pattern is not what a genuine heterozygote/low-VAF variant looks like. Distinct fragment starts are not a duplicate stack (1 and 2 distinct starts), so the shared signal is independent sequencing errors, not PCR duplication - which still means error, not variant.\n\nSTEP 4 - Sequence-context hotspot test. The local consensus context is 'AATTTTTTTTATCAATTCTAC': the site A sits immediately after an 8-bp T homopolymer (...TTTTTTTT-A-TCA...), a classic polymerase slippage/error context. I measured the background A>T error rate at every other A position within +/-30 bp (mapq>=30, excluding the site itself): tumor 1 A>T error in 2508 reads (rate 0.00040), normal 2 in 2421 (rate 0.00083). At our site's depth the expected A>T reads are ~0.025 (tumor) and ~0.046 (normal); observed are 1 and 2. The site produces A>T errors ~50-100x the local background rate in BOTH samples - a local error hotspot, not an allele.\n\nSTEP 5 - Integration. Features favoring real (good BQ/MQ/NM on the single tumor read, no duplicates/soft-clips, no MQ0) are negated by: (a) no tumor enrichment over the normal; (b) the tumor alt read's base abutting the read end of a short read; (c) normal alt reads with BQ 11 and NM=5; (d) 3/3 forward-strand-only alt support; (e) an error hotspot context where A>T errors vastly exceed the measured local background in both libraries. At 1 alt tumor read, per the brief's guidance, absence of artifact signs is not positive evidence - and here the artifact signs are present. Verdict: TECHNICAL ARTIFACT (likely context-driven sequencing error shared across samples).\n\nNote: custom_views added to evidence.json were produced by my modified copy VAR0276_custom.py (MD mismatch profiling, consensus context, +/-30bp background A>T error scan); the shared extractor's output is otherwise unmodified and run once first as instructed.",
+  "verdict_object": {
+    "variant_id": "VAR0276",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "medium",
+    "decisive_features": [
+      "Normal VAF 0.0364 (2/55) exceeds tumor VAF 0.0161 (1/62) - no tumor enrichment, shared noise signal",
+      "Tumor alt base sits 1 bp from the read end (end_dist=1/1, alt_frac_near_end_5bp=1.0)",
+      "Normal alt reads: BQ=11 on one read, NM=5 (4 extra mismatches in 56bp) on the other",
+      "All 3 alt reads (tumor 1 + normal 2) are forward-strand vs 29/61 and 23/53 forward among ref reads",
+      "Site A follows an 8-bp T homopolymer; observed A>T errors 1 and 2 vs expected 0.025 and 0.046 from local +/-30bp background rate (0.00040/0.00083)"
+    ],
+    "justification": "IGV-style read: the alt allele appears in 1/62 tumor and, critically, 2/55 normal reads - more alt in the normal than the tumor, which a somatic SNV cannot show. The sole tumor alt read has BQ 42/MQ 60 but the variant base is 1 bp from the read end of a short 69M read (MD 67A1). The normal alt reads are poor-quality evidence (BQ 11; NM=5 with 4 other mismatches). All 3 alt reads are forward-strand while ref reads are strand-balanced. The site sits immediately after a TTTTTTTT homopolymer, and the measured local A>T error rate (1/2508 tumor, 2/2421 normal at neighboring A positions) predicts ~0.03 and ~0.05 A>T errors at this depth versus 1 and 2 observed - a context-driven sequencing-error hotspot in both libraries, not an allele.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0161,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_end_dist": 1,
+      "tumor_alt_frac_near_end_5bp": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_nm_median": 1.0,
+      "normal_depth": 55,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0364,
+      "normal_alt_baseq_min": 11.0,
+      "normal_alt_baseq_lt20": 1,
+      "normal_alt_nm_median": 3.0,
+      "normal_alt_nm_max": 5.0,
+      "normal_alt_end_dist_19_21": 2,
+      "normal_alt_frac_near_end_30bp": 1.0,
+      "normal_alt_strand_fwd": 2,
+      "combined_alt_reads_forward_of_forward": "3/3",
+      "local_context": "AATTTTTTTTATCAATTCTAC (site A after 8-bp T homopolymer)",
+      "bg_AtT_error_rate_tumor_minus30plus30": 0.0004,
+      "bg_AtT_error_rate_normal_minus30plus30": 0.00083,
+      "expected_AtT_reads_tumor_site": 0.025,
+      "expected_AtT_reads_normal_site": 0.046,
+      "observed_AtT_reads": "tumor 1, normal 2"
+    }
+  }
+}

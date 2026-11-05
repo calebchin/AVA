@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor exactly as specified. TUMOR: depth 37, ref 36, alt 1 (VAF 0.027); alt read: strand +, BQ 27, MQ 40, end_dist 10bp, NM 5, no softclip, 1 distinct fragment start, no dup/secondary. NORMAL: depth 49, alt 0. A single-read call: per the brief, absence of artifact signatures at this alt count is not positive evidence.\n\nStep 2 - Wrote a modified copy (VAR0194_extractor.py) plus custom_features.py to derive extra context: (a) ref-read NM baseline in both samples (tumor ref NM mean 0.25, median 0, max 3; normal median 0, max 1) to compare against the alt read's NM 5; (b) a full mismatch/indel map of the alt read using a consensus reference built from the tumor pileup (MQ>=30, BQ>=20 reads); (c) attribution of every non-consensus base within +/-50-100bp to read names, to tell a messy read from scattered random errors; (d) mate support for the alt read's fragment.\n\nStep 3 - Follow-up script (alt_read_profile.py) settled the picture. The single alt-supporting read (K00139:315:HKKFGBBXX:1:2227:6237:27915) is only 53bp (CIGAR 53M, span 152157923-152157975) and its query_sequence is shorter than its CIGAR (get_aligned_pairs raised IndexError reading past the sequence) - a malformed/over-clipped record. Pileup-column attribution shows that same read carries G>T at 152157931, G>T at the candidate 152157933, A>T at 152157939 and G>T at 152157940: four G/A-to-T miscalls inside a 10bp window, consistent with its NM=5 tag, versus a local background of NM median 0 (ref-read max 3 over 36 reads). The read's BQ at the candidate is 27 (ref median 42), its MQ is 40 while 60 is common at the site, and the candidate sits 10bp from the read start (within the 30bp end-distance SOP threshold).\n\nStep 4 - Context scan: within +/-50bp the tumor also shows one-read mismatches at 152157939/152157940 (same read) plus A>T at 152157939 and T>G at 152157954 from two other reads; the normal independently shows one-read mismatches (G>T at 152157945, A>G at 152158018). So the locus sits at the ordinary single-read error floor of both samples; the candidate is exactly one such error, contributed by a demonstrably error-riddled 53bp read.\n\nStep 5 - Integration. Against REAL somatic: none of the standard supports hold - 1 alt read on 1 forward-strand fragment (strand Fisher p=1.0 is meaningless at n=1), BQ 27 well below the ref median 42, MQ 40 at the site floor, 10bp from the read end, NM 5 (4 adjacent G/A>T miscalls), a malformed record, and 2.7% VAF with no normal support (0/49). For REAL: only that the alt allele is absent in the normal - uninformative for a 1-read tumor call. Every strand/quality/fragment-start/misalignment axis points the same way; the neighborhood error floor and the same read's G>T at 152157931 (a near-identical non-called event 2bp away) seal it. Verdict: technical artifact of one damaged read. p_real 0.03, confidence high. Residual doubt only that a true variant with VAF ~3% could show as a single read at depth 37 (P(seen)=1-exp(-1)~63%), but that hypothetical read would not carry 4 clustered miscalls and a broken CIGAR.",
+  "verdict_object": {
+    "variant_id": "VAR0194",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=1/37 reads (VAF 0.027) from 1 distinct fragment start, forward strand only",
+      "alt read NM=5 with 4 G/A>T miscalls within 10bp (152157931/933/939/940) vs 36 ref reads NM median 0, max 3",
+      "alt BQ 27 vs ref median 42; alt MQ 40 = site minimum; candidate 10bp from read end",
+      "alt read is 53bp with query_sequence shorter than its 53M CIGAR (malformed record)",
+      "normal alt 0/49; +/-50bp shows 4 other one-read mismatches in both samples (error floor)"
+    ],
+    "justification": "All alt evidence is one 53bp read on one fragment, forward strand, MQ 40 (site minimum), BQ 27 (ref median 42), 10bp from the read end. That read has NM=5: pileup attribution shows G>T at 152157931, G>T at the candidate, A>T at 152157939 and G>T at 152157940 - four G/A>T miscalls clustered within 10bp - while 36 ref reads have NM median 0 (max 3). Its sequence is shorter than its CIGAR, a malformed record. The normal shows 0/49, and both samples carry scattered one-read mismatches nearby (tumor T>G 152157954; normal G>T 152157945), the ordinary error floor. One error-riddled, structurally damaged read is a sequencing artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.027,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_strand_forward": 1,
+      "tumor_alt_strand_reverse": 0,
+      "tumor_alt_baseq": 27,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_mapq": 40,
+      "tumor_ref_mapq_median": 57.5,
+      "tumor_alt_readend_dist_bp": 10,
+      "tumor_alt_nm": 5,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_max": 3,
+      "tumor_alt_read_length_bp": 53,
+      "alt_read_point_mismatches_within_10bp": 4,
+      "alt_read_mismatch_positions": [152157931, 152157933, 152157939, 152157940],
+      "normal_depth": 49,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "local_one_read_mismatches_tumor_pm50bp": 3,
+      "local_one_read_mismatches_normal_pm100bp": 2,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicate_reads": 0
+    }
+  }
+}

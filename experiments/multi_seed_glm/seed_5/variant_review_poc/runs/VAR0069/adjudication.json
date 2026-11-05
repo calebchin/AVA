@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the provided extractor. TUMOR: depth 74, ref 72, alt 2 (VAF 0.027), both alt reads reverse strand (fwd 0 / rev 2), alt BQ median 29.5 / min 22 vs ref BQ median 42, alt MQ 60, alt end_dist min 0 (1 of 2 within 5 bp of a read end, both within 30 bp), alt NM median 1.5, no softclip, 2 distinct fragment starts, 0 dups. NORMAL: depth 89, ref 88, alt 1 (VAF 0.0112) after excluding 1 duplicate; BQ 11, NM 2, reverse strand.\n\nStep 2 - Copied the extractor to VAR0069_extractor.py and, in a separate script (custom_view.py), pulled full per-read detail the shared tool does not report: query position of the variant base within each read, read length, CIGAR, duplicate flag, mate/insert info, and the local read sequence context; plus a +/-12 bp window scan of non-consensus alleles with their base qualities in both samples.\n\nStep 3 - Per-read detail. Tumor alt read 1 (57 bp, reverse, cigar 57M): variant at query position 32, BQ 22 (well below the ref median 42), NM=2, read context ATAAG[A]AAAAAA. Tumor alt read 2 (81 bp, reverse): variant at query position 0 - i.e. the aligned-read extremity (extractor end_dist=0), BQ 37, NM=1, context [A]AAAAA. Both alt reads sit immediately 5' (in read orientation) of a poly-A stretch (poly-T in the reference), a classic slippage/miscall-prone homopolymer-adjacent context.\n\nStep 4 - Normal detail incl. the duplicate-flagged read: the alt A appears on TWO normal reads (one primary, one duplicate), both BQ 11 - drastically below the normal ref median BQ 42 - both reverse strand, both NM=2, both in the same A-rich context. This is a real recurrent sequencing error, not a genuine shared allele: the normal's alt support is entirely composed of low-quality miscalls (the duplicate read does not even count as an independent molecule).\n\nStep 5 - Neighborhood scan. In the NORMAL, position 12010614 (immediately adjacent) shows 2 A miscalls against consensus G, both BQ 11, and position 12010615 shows 1 A miscall at BQ 11; the TUMOR shows a BQ 11 A miscall at 12010607. So this exact G>A low-quality, reverse-strand, read-extremity/miscall pattern recurs at and around the locus in both samples - the region is error-prone, and the candidate's alt allele is reproduced as noise next door.\n\nStep 6 - Integrating. Points toward real: alt MQ 60 with zero MQ0, no softclips, 2 distinct tumor fragment starts, low NM (1-2), Fisher strand-bias p=0.52 not formally significant (but ref itself is 28F/44R, so all-alt-reverse is weak evidence with n=2). Points toward artifact: only 2 supporting molecules in tumor at VAF 0.027; 1 of the 2 tumor alt reads calls the variant at the terminal base of the read; the other alt read has BQ 22 (vs ref median 42) and NM=2 (an extra mismatch elsewhere on the read); all 4 alt observations across tumor+normal are reverse strand; the normal independently shows the same alt allele twice at BQ 11 plus a further A miscall at the adjacent base; the variant G abuts a homopolymer A/T run. An absence of gross artifact signatures is weak positive evidence at 2 reads, and here the signatures that ARE visible (terminal-base call, below-median BQ, normal repeats at BQ 11, strand uniformity, homopolymer adjacency) all point to recurrent technical error. Verdict: ARTIFACT, p_real 0.08, confidence medium (small counts, and the BQ37 MQ60 terminal read keeps a small chance of a true subclonal variant).",
+  "verdict_object": {
+    "variant_id": "VAR0069",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal shows same alt A on 2 reads (1 duplicate-flagged), both BQ=11 vs ref median BQ=42",
+      "1 of 2 tumor alt reads calls variant at aligned read extremity (end_dist=0)",
+      "adjacent base 12010614 shows 2 A miscalls at BQ=11 in normal",
+      "all 4 alt observations (tumor+normal) reverse strand; tumor alt min BQ 22 vs ref median 42",
+      "tumor VAF 0.027 (2 alt / 74 depth, 2 distinct molecules); variant G abuts a poly-A/T homopolymer"
+    ],
+    "justification": "Tumor alt support is only 2 reads (VAF 0.027): one calls A at the terminal base of an 81 bp reverse read (end_dist=0), the other has BQ 22 vs ref median BQ 42 with NM=2; both sit adjacent to a poly-A (reference poly-T) run. The matched normal independently shows the same alt A on 2 reads at BQ 11 (one duplicate-flagged, 1 unique molecule), plus 2 further A miscalls at adjacent base 12010614, all reverse strand. Recurrent low-quality reverse-strand G>A miscalls at and next to this locus in both samples are the signature of a site-specific sequencing error, not a somatic variant. Clean features (MQ 60, 2 distinct fragment starts, NM 1-2) are insufficient at 2-read support. Artifact.",
+    "key_features": {
+      "tumor_depth": 74,
+      "tumor_alt_count_dedup_primary": 2,
+      "tumor_vaf": 0.027,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_strand_bias_fisher_p": 0.52314,
+      "tumor_alt_bq_median": 29.5,
+      "tumor_alt_bq_min": 22.0,
+      "tumor_ref_bq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_end_dist_min": 0.0,
+      "tumor_alt_frac_within_5bp_of_end": 0.5,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 89,
+      "normal_alt_count_dedup_primary": 1,
+      "normal_alt_reads_raw_incl_dup": 2,
+      "normal_alt_bq": 11.0,
+      "normal_ref_bq_median": 42.0,
+      "normal_alt_duplicate_reads_flagged": 1,
+      "normal_adjacent_pos_12010614_A_miscalls": 2,
+      "normal_adjacent_miscall_bqs": "11,11",
+      "all_alt_observations_reverse_strand": 4,
+      "variant_context": "G immediately followed by poly-T run in reference (poly-A in read orientation)",
+      "tumor_alt_query_positions_in_read": "32/57 and 0/81",
+      "tumor_neighbor_BQ11_A_miscall_at_12010607": 1
+    }
+  }
+}

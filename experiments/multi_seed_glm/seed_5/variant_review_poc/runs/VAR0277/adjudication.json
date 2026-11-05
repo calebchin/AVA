@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "VAR0277 chr5:84428650 A>G \u2014 step-by-step read-level adjudication.\n\n1. Ran the shared extractor (blind). Tumor depth 78, ref 54, alt 24, VAF 0.31 \u2014 nominally suggestive of a heterozygous/hemizygous somatic event. Tumor alt reads look superficially clean: base quality median 42, no BQ<20, strand balanced 10F/14R (Fisher p=0.81), 19/24 distinct fragment starts. BUT three alarm bells from the standard report: alt MAPQ median 31 vs ref MAPQ median 60 (7/24 alt reads MQ<20, 3 MQ0); alt NM median 2 (max 4) while the region should be a clean match; 16/24 alt bases within 30bp of a read end. And 8/56 (14%) alt-carrying reads in the matched NORMAL \u2014 alt present in normal, which alone argues against somatic.\n\n2. Custom view #1 (custom_view.py, my copy): per-read table showed every tumor alt read carries NM 1-4, and most pair discordantly: raw tid mates printed as off-chrom (chr15 dominant), chrX, chr1, chr11, or unmapped. Ref reads showed NM median 0.0, MQ 60. (Note: my first attempt at per-position bases was wrong because pysam get_aligned_pairs returns (query_pos, ref_pos); I verified orientation on a test read before trusting any base call.)\n\n3. Cross-tab (ctab.py): base call x mate location at the exact position, tumor: A/same-chr 54, G/off-chr 19, G/same-chr 5; normal: A/same-chr 47, G/off-chr 7, G/same-chr 1, A/off-chr 1. So 79% of tumor and 88% of normal alt support comes from pairs whose mate maps OFF chromosome 5, predominantly to chr15:68,395,744-68,396,203. All off-chr-mate alt reads have MQ 2-35 and NM 2-4; every A read is cleanly placed (MQ 60, NM ~0.05).\n\n4. Decisive check (mate_view.py follow-up): I fetched the chr15 counterpart end of these pairs. The mate reads align at chr15:68.395-68.396M cleanly (tumor MQ mean 59.1, NM mean 0.37; normal MQ mean 58.8, NM mean 0.41), with 23 tumor and 21 normal pairs bridging chr5:~84,428,6xx <-> chr15:~68,395,7xx-8xx. This is the signature of a segmentally duplicated/paralogous region: reads whose true origin is the chr15 copy (which carries G at the homologous position) are mis-placed onto the chr5 copy, adding 1-3 extra mismatches (NM 1-4) and depressed MAPQ. The same structure and the same G-carrying mis-placed reads appear in BOTH tumor and normal.\n\n5. What the clean chr5 copy says: 54/54 spanning tumor reads with same-chr mates support A (NM ~0.06, MQ 60); 47/48 in normal. There is zero alt contamination inside the well-mapped population. A real somatic heterozygous G at this chr5 position would have to appear among those clean reads; instead all G support is confined to poorly-mapped, NM-elevated, cross-mapping pairs.\n\n6. Weighing: strand-balance and high BQ of the alt reads initially argued real, but those are properties of the misaligning reads, not evidence of a variant at this locus. Decisive: cross-map mate structure (19/24 tumor, 7/8 normal alt reads), elevated NM vs background, MAPQ gap (31 vs 60), allele confined to the mis-mapped population, and identical artifact in the matched normal (14% alt there \u2014 germline/shared/technical, not somatic). The 5 same-chr-mate G reads in tumor also carry NM 1-4, i.e. additional divergence consistent with the same mis-placement mechanism.\n\nCONCLUSION: technical artifact (paralog/segmental-duplication misalignment with shared signal in the normal). p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0277",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "19/24 tumor alt reads have off-chr mates (chr15/chrX/chr1/chr11); only 5 same-chr",
+      "7/8 normal alt reads have chr15 mates: normal alt 8/56 (14%) -> shared technical/germline signal",
+      "alt NM median 2, max 4, vs ref NM ~0.05 in both samples",
+      "alt MQ median 31 (tumor)/26 (normal) vs ref MQ 60; 7/24 tumor alt MQ<20, 3 MQ0",
+      "chr15 counterpart mates align cleanly (MQ mean 59.1, NM mean 0.37; 23 tumor pairs bridge chr5<->chr15)"
+    ],
+    "justification": "The 24 tumor alt reads (VAF 0.31, BQ 42, balanced strands 10F/14R, 19 distinct starts) look plausible until inspected per read: 19/24 pair discordantly to chr15:68,395,7xx-68,396,2xx (plus chrX/chr1/chr11), and 7/8 normal alt reads do the same. Alt reads carry NM 2-4 and MQ 0-38 (median 31) against NM ~0.05 and MQ 60 for the 54 clean A reads; their chr15 counterpart ends align cleanly (MQ 59.1, NM 0.37). This is sequence from a chr15 paralog mis-placed on the chr5 duplicate copy, present identically in the matched normal (14% alt). Real somatic evidence is absent within the well-mapped population (54/54 A, NM 0.06).",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_alt_count": 24,
+      "tumor_vaf": 0.3077,
+      "normal_depth": 56,
+      "normal_alt_count": 8,
+      "normal_vaf": 0.1429,
+      "tumor_alt_reads_offchrom_mate": 19,
+      "tumor_alt_reads_samechr_mate": 5,
+      "normal_alt_reads_offchrom_mate": 7,
+      "tumor_alt_nm_median": 2,
+      "tumor_ref_nm_mean": 0.06,
+      "tumor_alt_mapq_median": 31,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_distinct_fragment_starts": 19,
+      "tumor_alt_strand_fwd_rev": "10/14",
+      "tumor_strand_bias_fisher_p": 0.80699,
+      "chr15_mate_mq_mean_tumor": 59.1,
+      "chr15_mate_nm_mean_tumor": 0.37,
+      "chr5_chr15_bridging_pairs_tumor": 23,
+      "chr5_chr15_bridging_pairs_normal": 21,
+      "alt_within_30bp_of_end_tumor": 16
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor for chr12:115906968 A>G on tumor and normal; saved evidence.json. 2. Copied the extractor unmodified (VAR0279_extractor.py) and wrote a companion script custom_view.py using bam_access to get per-read detail the extractor omits: read-internal position fraction, read length, TLEN/proper-pair status, full NM, and normal read detail. 3. Tumor pileup: 26 reads at site, 25 primary depth, 20 A / 4 G / 1 C, VAF 0.167. The 4 G reads come from 4 distinct fragment starts, 0 duplicates, 0 softclipped, no MQ0, and are split 2 forward / 2 reverse (Fisher SBp=0.61, no strand bias) - the classic duplicate-stack and strand-bias artifact signatures are both absent. 4. Quality profile: alt base-quality median 37 min 32 (0 reads under BQ20); alt MAPQ median 39.5 min 35. Custom view splits the 4 alt reads cleanly: two are high-quality and mid-read on opposite strands from separate proper-pair fragments (both at read-internal fraction 0.79, NM=1, i.e. the variant is their ONLY mismatch; BQ 42 and 37, MQ 40/39). The other two are weak but not disqualifying: one is 1bp from the end of a short 94bp read (BQ32, NM2), one is an unpaired/mate-odd read with MQ35, NM2, TLEN=0. Only 1/4 alt reads sits within 5bp of a read end. 5. Normal: 27x, 26 A, 1 G - and that single G read has BQ=11 with NM=2, the signature of a random sequencing error rather than a shared germline allele; fractionally the normal alt rate 0.037 is noise-level. 6. NM distribution on surrounding tumor reads (two reads with NM 5-6 start just downstream at 115906964-65) hints at local background misalignment, but no alt read overlaps those reads' error zones and no alt read is soft-clipped. 7. Integration: a ~17% VAF at 25x with 4 independent fragments, both strands, mid-read NM=1 support from two independent proper-pair reads on opposite strands, solid BQ/MQ, no strand bias, no duplicates, and a single low-BQ normal read. This looks like a low-VAF but genuine somatic SNV; the two weak reads and tiny alt count cap my confidence. Verdict: real, p_real ~0.66, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0279",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/25 (VAF 0.167), strands 2f/2r, Fisher SBp=0.61 - no bias",
+      "4/4 distinct fragment starts, 0 dups, 0 softclipped, 0 alt MQ<20",
+      "2 independent clean alt reads: NM=1, mid-read (frac 0.79), BQ 42/37, MQ 40/39, opposite strands",
+      "only 1/4 alt reads within 5bp of a read end; alt BQ med 37 min 32",
+      "normal alt 1/27 (0.037) at BQ=11 only - noise-level, not germline"
+    ],
+    "justification": "IGV-style read of the pileup: tumor shows 4 G reads of 25 (VAF 0.167) from 4 distinct fragment starts, balanced 2f/2r, alt BQ median 37 (min 32) and MQ median 39.5, no MQ0, no duplicates, no soft-clipping. Most telling: two alt reads on opposite strands from separate proper-pair fragments sit mid-read (internal fraction 0.79) with NM=1, meaning their only mismatch against reference is the variant itself - hard to produce by misalignment. One weak read (1bp from end, NM=2) and one unpaired MQ35 read exist but alone cannot explain the signal. Normal has 27x with a single G at BQ=11, i.e. a random error, not a shared allele: not germline, so somatic. Verdict real; small alt count limits confidence.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.1667,
+      "tumor_strand_fwd_rev_alt": "2/2",
+      "tumor_strand_fisher_p": 0.6146,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 39.5,
+      "tumor_alt_mapq_min": 35.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_clean_midread_NM1_alt_reads": 2,
+      "normal_depth": 27,
+      "normal_alt": 1,
+      "normal_vaf": 0.037,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 2,
+      "tumor_other_base_reads": 1,
+      "tumor_ref_depth_fwd_rev": "7/13"
+    }
+  }
+}

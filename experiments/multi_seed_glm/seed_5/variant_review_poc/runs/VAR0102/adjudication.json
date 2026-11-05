@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor as instructed at chr6:155085331 (G>A). Tumor: depth 60, ref 53 / alt 7 / other 0, read-VAF 0.1167; normal: depth 57, ref 57 / alt 0 (VAF 0.0).\n2) Strand support: 5 forward / 2 reverse alt reads in the tumor, Fisher strand-bias p = 0.235 - no significant strand bias (the 5/2 split is well within expectation for 7 reads).\n3) Base quality: alt BQ median 42, min 37, zero alt bases with BQ<20; ref BQ median 42. Alt bases are as high quality as ref bases - no sequencer-error signal.\n4) Mapping quality: all 7 alt reads MQ 60 (min 60), zero MQ0, zero MQ<20; ref reads likewise MQ 60. No ambiguous-mapping signal.\n5) Read position: 1/7 alt reads within 5 bp of a read end (the end_dist=3 read), 3/7 within 30 bp, median end distance 34 bp. Mostly internal support; weak end-clipping concern.\n6) Alignment integrity: every alt read has NM=1 (exactly one mismatch - the variant itself) and 0 soft-clipped bases; no nearby indels. Misaligned-read artifacts almost never present with a single-mismatch profile. 0 duplicates, 0 secondary/supplementary reads among alt supports.\n7) Fragment independence: 6 distinct fragment starts among 7 alt reads (frac 0.857), starts spread across ~90 bp (155085208-155085297). Not a duplicate/stack artifact.\n8) My custom pass (copy of extractor, see below) confirmed each alt read reads 'A' at the position with identical local reference context (ACATA), and confirmed the normal: 0 A-bearing reads among 56 normal pileup reads. If this were germline or a shared mapping artifact, the normal at depth 57 would almost certainly show it (P(0/57 at VAF 11.7%) ~ 7e-4; a germline het would give ~28 reads).\n9) Integration: the only soft points are the modest alt count (7 reads) and one read 3 bp from an end - both weak concerns in a 12% VAF clonal-ish signal whose every other feature is clean: both strands, BQ 37-42, MQ 60, NM=1, 6 distinct fragments, and complete absence in the matched normal. I judge this a REAL somatic SNV with high confidence.\n\nTools used: shared extract_pileup_features.py (unmodified) wrote evidence.json; I additionally copied it for a custom view and, per the prompt's helper guidance, wrote a small script (VAR0102_extra_check.py) that uses bam_access.open_tumor/open_normal to do a per-read pileup query at the position extracting base, BQ, MQ, strand, NM, fragment start, local 5bp context and indel-offset flags for both tumor and normal (output in extra_check.json). No features were edited in the shared script; all files remain inside my run directory.",
+  "verdict_object": {
+    "variant_id": "VAR0102",
+    "verdict": "real",
+    "p_real": 0.92,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/57 (VAF 0.0) at depth 57 - tumor-only allele",
+      "all 7 alt reads MQ 60 and BQ 37-42, 0 with BQ<20 or MQ<20",
+      "alt support on both strands (f/r = 5/2, strand-bias p = 0.235)",
+      "6 distinct fragment starts among 7 alt reads; 0 duplicates, 0 secondary/supplementary",
+      "NM = 1 and 0 soft-clipped bases on every alt read (1/7 within 5bp of read end)"
+    ],
+    "justification": "Tumor shows 7/60 reads (VAF 12%) supporting G>A with clean support on both strands (5 fwd/2 rev, Fisher p=0.235), alt BQ 37-42 (median 42, none <20), MQ 60 on all alt reads, and no artifact signature: every alt read has NM=1 (the variant itself) with zero soft-clips and no nearby indel, from 6 distinct fragment starts across ~90 bp with 0 duplicates. One alt read sits 3bp from a read end, a minor concern. Decisively, the matched normal shows 0/57 alt reads - the allele is tumor-specific, not germline or shared misalignment. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.1167,
+      "normal_depth": 57,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "5/2",
+      "strand_bias_fisher_p": 0.2349,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 3,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

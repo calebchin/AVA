@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on tumor+normal pileups at chr7:89868426 G>T; wrote evidence.json. Tumor primary depth 137, ref 127 G, alt 10 T, VAF 0.073; normal depth 65, 0 alt. Step 2: copied the extractor to my own script is not needed for these features, so I additionally wrote VAR0080_custom_probe.py (pysam via bam_access) to (a) count alt molecules by query NAME rather than by reference start, (b) record read1/read2, mate starts, insert sizes and strand per alt read, (c) reconstruct the +/-15bp local consensus, and (d) scan for other-base evidence. Changes vs shared script: qname-level molecule counting, pair metadata, local consensus rebuild, no other logic changed; results merged into evidence.json under 'derived_extra'. Step 3 interpretation: For real: all 10 alt supports are from 10 DISTINCT fragments (10 unique query names, 10 unique starts, 10 unique mate starts, 0 duplicates/secondary/supplementary/qcfail) - this is not a duplicate stack or one fragment amplified. Alt base qualities are high (median 42, min 37, none <20); alt mapping qualities 40-60 with 0 at MQ0; NM is exactly 1 on every alt read (the variant itself, no extra mismatches), zero softclipping. Normal shows 0/65 alt reads - at tumor VAF ~7% a germline het would show ~4-5 alt reads in the normal (binomial p ~ 0.01-ish), so germline is unlikely. Local ±15bp consensus from tumor reads has exactly ONE variable position (the candidate); no homopolymer, repeat, or neighboring variant context. No other bases (no A/C) at the site - a clean biallelic G/T pileup. Against real / for artifact: strand skew 9 fwd : 1 rev with Fisher p 0.017 (marginal, not extreme); 1 of 10 alt reads has the variant base exactly at the read's last base (end_dist 0) and 6/10 within 30bp of an end, though this is largely a byproduct of these being left-end R1/R2 molecules reading through the site (start offsets span 32-138bp, median end_dist 23.5, not the tight <=5bp spike typical of terminal misalignment); the two lowest-MQ alt reads (40) are a small minority. No mate corroboration available (mates start outside the locus window for all 10 fragments). Verdict: the artifact signatures that matter (dup stack, low MQ/BQ, softclips, extra mismatches, >1bp local messiness) are all absent, the alt comes from 10 independent molecules, and the normal is empty; the 9:1 strand skew is a modest statistical flag, not a mechanistic one, and with NM=1/high-BQ reads it looks like sampling of a 7% subclone. Calling real with medium confidence and p_real 0.8 to reflect the strand-bias uncertainty.",
+  "verdict_object": {
+    "variant_id": "VAR0080",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=10 of depth 137 (VAF 0.073) from 10 distinct fragment molecules (10 unique qnames/starts, 0 duplicates)",
+      "normal alt=0 of depth 65 while tumor VAF is 7.3% (germline het would show ~4-5 alt reads)",
+      "alt base quality median 42 / min 37, none under 20; alt MQ median 60 (min 40), MQ0=0",
+      "NM exactly 1 and softclip 0 on all 10 alt reads - no misalignment burden",
+      "strand skew 9 fwd / 1 rev (Fisher p 0.017) and 1 alt read at end_dist 0 - the main counter-evidence"
+    ],
+    "justification": "Ten independent molecules (10 unique qnames/mate starts, 0 dups/secondary) support G>T at 7.3% VAF with high base quality (median 42, min 37), MQ 40-60, NM uniformly 1, and zero softclipping - none of the classic error signatures. The normal has 0/65 alt, inconsistent with a germline het. The local +/-15bp consensus varies at exactly this one position, so it is not regional misalignment. The one real flag is strand skew (9 fwd / 1 rev, Fisher p 0.017) plus a single alt read with the variant at its terminal base; but median end distance is 23.5bp and the 30bp-window count partly reflects left-end read-through geometry. Weighing 10 clean independent fragments against one marginal statistical flag, I call this a real somatic SNV, with medium confidence and p_real 0.8.",
+    "key_features": {
+      "tumor_depth": 137,
+      "tumor_ref": 127,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.073,
+      "normal_depth": 65,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "9/1",
+      "strand_bias_fisher_p": 0.01744,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_near_end_5bp": 1,
+      "alt_near_end_30bp": 6,
+      "alt_end_dist_median": 23.5,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_distinct_query_names": 10,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0,
+      "local_variable_positions_15bp_window": 1,
+      "tumor_alt_insert_sizes_distinct": 10
+    }
+  }
+}

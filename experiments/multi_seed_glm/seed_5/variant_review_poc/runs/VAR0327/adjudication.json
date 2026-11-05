@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed. Tumor: depth 44, ref=0, alt=44 (VAF 1.0), 19 fwd / 25 rev, alt BQ median 42 (min 32), zero BQ<20, MAPQ 60 on all 44, zero MQ0, alt reads median distance from read end 26 (only 2/44 within 5bp of an end), 0 soft-clipped reads, 0 duplicates, 0 secondary/supplementary, 37 distinct fragment starts of 44. Normal: depth 66, 66/66 ref, 0 alt. On paper every artifact signature is absent. Step 2: One number needed explaining: NM median=2 on every tumor read (uniform, min=max=2). I copied the extractor to VAR0327_extractor.py and wrote custom read-level scripts (custom_view.py, dinuc_view.py, window_compare.py) using bam_access handles. I walked the MD tags: every one of the 44 tumor reads has exactly two mismatches, at 77993444 (C>G, the candidate) and at 77993445 (ref C, read G) - i.e. a second, adjacent change. All 44 normal reads carry C at both positions and 64/66 normal reads have NM=0. Step 3: Checked for mapping artifact: MAPQ 60 uniformly, 151M cigars, NM=2 means the tumor reads match the reference perfectly except at these two adjacent bases - a paralog or mis-mapped read family would show many more mismatches, so mis-mapping is excluded. Step 4: Checked for strand/fragment artifacts: split per strand at both variant bases, 19+/25- shows GG on both strands; 37 distinct fragment starts, no duplicate flags - a duplicate stack is excluded. Base qualities 42 (min 32) at BQ<20=0 - sequencing error at both adjacent bases in 100% of 37 independent fragments is not a credible error mechanism. Step 5: Checked haplotype/contamination alternative: compared tumor vs normal majority base over +/-200bp (depth>=20): the ONLY two disagreeing positions in the window are 77993444 and 77993445, and everywhere else the tumor is internally uniform. So this is not a region-wide haplotype difference or contamination signature. Step 6: Synthesis: matched-normal is 0/66 alt at 66x, so the change is tumor-specific (not germline). The 100% VAF is unusual for a heterozygous SNV, but it reads naturally as a homozygous/LOH somatic CC>GG dinucleotide substitution in a tumor with copy-number loss of the wild-type haplotype; two coordinated adjacent changes seen on both strands across 37 independent fragments at BQ42/MQ60 with no other mismatch noise is the signature of real sequence, not error. Verdict: real, high confidence, p_real 0.9 (the 1.0 VAF is the only mild caveat).",
+  "verdict_object": {
+    "variant_id": "VAR0327",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 44/44, normal alt 0/66 at depth 66 (tumor-specific)",
+      "alt strand split 19 fwd / 25 rev, both strands identical at both bases",
+      "alt BQ median 42 (min 32), BQ<20 = 0; MAPQ 60 on all 44 reads",
+      "37 distinct fragment starts of 44, dup=0, softclip=0, no secondary/supplementary",
+      "NM=2 on all 44 tumor reads: only 77993444 C>G plus adjacent 77993445 C>G (CC>GG), no other mismatch"
+    ],
+    "justification": "Tumor shows 44/44 alt (VAF 1.0) vs normal 0/66 at 66x, so the change is tumor-specific. All classic artifact signatures are absent: alt on both strands (19+/25-), BQ median 42 with none <20, MAPQ 60 on every read, median distance from read end 26 with only 2/44 within 5bp, 37 distinct fragment starts, zero duplicates/soft-clips/secondaries. MD tags show every tumor read is reference-perfect except two adjacent bases: CC>GG at 77993444-45; a mis-mapped family would carry many extra mismatches (NM=2 total), so mapping artifact is excluded. Two coordinated adjacent changes cannot arise as sequencing error across 37 fragments. Over +/-200bp these are the only two tumor/normal disagreements, ruling out haplotype/contamination. 100% VAF is best read as LOH-homozygous somatic dinucleotide substitution. The sole caveat is the 1.0 VAF.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt_count": 44,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd_rev": "19/25",
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_all": 60,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_median_end_dist": 26,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 37,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_nm_median_min_max": "2/2/2",
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "second_adjacent_change_pos_77993445_C_to_G_tumor": 44,
+      "second_adjacent_change_pos_77993445_base_G_normal": 66,
+      "tumor_normal_disagreeing_positions_plusminus200bp": 2,
+      "min_depth_window": 20
+    }
+  }
+}

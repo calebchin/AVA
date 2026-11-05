@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified at chr14:33969764 T>G. Tumor: depth 84, ref 80, alt 4 (VAF 0.0476), strand 3f/1r (Fisher p=0.6158, no significant bias), alt BQ median 37 min 37 (0 reads BQ<20), alt MAPQ all 60 (0 MQ0), 4/4 distinct fragment starts, NM median 1 max 2, 0 soft-clipped, 1 duplicate. Normal: 0 alt of 67 (VAF 0.0).\n\nSTEP 2 - Wrote my own deep-dive (deep_look.py in VAR0107/, shared script untouched) to go beyond the extractor: enumerate every read overlapping the locus (primary and dup), resolve each alt read to its parent fragment via mate_start/TLEN, list every mismatch on each alt read with its base quality, and profile non-ref bases across a 21bp window.\n\nSTEP 3 - Read-level census. Tumor shows exactly 5 G observations (5 G / 83 T, no other bases); normal shows 68/68 T, zero G. The 5 observations resolve to 4 distinct fragments (fragment left ends 33969367, 33969664, 33969691, 33969736): one near-end read (33969632, flag 83, variant 4bp from read end) and one 56bp read (flag 1107 duplicate, also 4bp from end) are the reverse read and its PCR duplicate of the SAME fragment (both mates at 33969367, both TLEN -402); the forward mate of that fragment spans 33969367-33969462 and does not cover the variant. So the extractor's '2 of 4 alt reads within 5bp of an end' collapses to a single near-end fragment, leaving 3 alt fragments with the variant mid-read (offsets 34, 73, 28) plus 1 near-end fragment.\n\nSTEP 4 - Mismatch/CIGAR quality. On 4 of 5 alt observations the T>G is the ONLY mismatch on the read (NM=1); one 57bp read carries one extra A>C mismatch at BQ 11 (low-quality noise). All alt reads are clean M-only CIGARs, no soft clips, no indels, all MAPQ 60. Alt BQ 37-42 on every observation. Reference-read background is quiet: 78/83 ref reads have zero mismatches, and across the 21bp window every other non-ref count is a 1-read singleton while the target G count is 5.\n\nSTEP 5 - Context. Local reference context TGATG[T]GAGAA - not a homopolymer or simple-repeat context prone to slippage. The 3 G-contexts read TGATG[G]GAGAA.\n\nSTEP 6 - Weighing. FOR real: alt absent from normal (0/68) argues against a site-level sequencing/mapping artifact, which typically also fires in the matched normal; MAPQ 60 and clean CIGARs argue against misalignment; BQ 37-42 argues against random base error; 4 distinct fragment starts argues against a duplicate/PCR stack; strand 3f/1r (2f/1r among primary non-dup... actually 3/+ and 1/- primary) is not significant (p=0.616); alt stands out from a background of 1-read singletons. FOR artifact: only 4 alt reads (~5% VAF), one fragment carries the observation 4bp from the fragment end, and its duplicate observation is not independent; one alt read has an extra mismatch. STEP 7 - Verdict. The near-end signal is genuinely only one fragment, and that read still has BQ 37 and a clean 137M alignment; at most that discounts one of four observations, not the variant. Every classic artifact signature (strand bias, low BQ, low MQ, end clustering across independent fragments, soft-clip/mismatch burden, duplicate stack, normal contamination) is absent, and the normal is completely clean at depth 67. With only ~3-4 independent supporting fragments I cannot reach high confidence, but the totality favors a real low-VAF somatic SNV: verdict real, p_real 0.70, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0107",
+    "verdict": "real",
+    "p_real": 0.7,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/67 (vaf 0.0) at depth 67",
+      "4 distinct tumor alt fragment starts (frac 1.0), alt MAPQ all 60, 0 MQ0",
+      "alt base-quality median 37 min 37, 0 reads BQ<20; alt is the ONLY mismatch on 4/5 alt observations",
+      "near-end observations (2 reads at 4bp from end) are both from ONE fragment (both mates at 33969367, TLEN -402), leaving 3 mid-read alt fragments",
+      "strand 3 forward / 1 reverse among primary alt reads, Fisher p=0.6158 (no significant bias)"
+    ],
+    "justification": "IGV view: 4/84 tumor reads carry T>G (VAF 4.8%) from 4 distinct fragment starts, all MAPQ 60, alt BQ 37-42, clean M-only CIGARs, no soft clips; T>G is the sole mismatch on 4 of 5 alt observations. Strand split 3f/1r is non-significant (p=0.616). The 2 reads within 5bp of an end are a reverse read and its PCR duplicate of one fragment (both mates 33969367, TLEN -402), so end-clustering is one fragment, not a pattern; 3 alt fragments have the variant mid-read (offsets 34/73/28). Normal is 0/67 T-only; a site-level artifact should recur there and does not. Context TGATG-T-GAGAA is not a repeat. Residual doubt: small support, one near-end fragment, one low-quality A>C extra mismatch. Real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt_primary": 4,
+      "tumor_vaf": 0.0476,
+      "tumor_alt_incl_duplicate_observation": 5,
+      "tumor_distinct_alt_fragments": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.6158,
+      "alt_reads_within_5bp_of_end": 2,
+      "near_end_reads_same_fragment": true,
+      "alt_reads_with_variant_as_only_mismatch": 4,
+      "alt_reads_with_extra_low_bq_mismatch": 1,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "local_context": "TGATG[T]GAGAA",
+      "tumor_window_21bp_max_nonref_singleton_other_than_target": 1
+    }
+  }
+}

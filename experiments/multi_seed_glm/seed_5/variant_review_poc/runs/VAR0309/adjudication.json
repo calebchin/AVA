@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as specified. Tumor chr11:80473017 G>C: depth 51, ref 0, alt 51, VAF 1.0; strands 25 fwd / 26 rev; alt BQ median 42 (min 37), no BQ<20; all 51 reads MQ 60, zero MQ<20; end-distance median 34 (11.8% within 5bp of an end); NM median 1 (max 3); no soft-clipping; 42/51 distinct fragment starts; 1 duplicate. Normal: depth 79, ref 79, alt 0.\n\nStep 2: The striking feature is VAF 1.0 with zero ref reads. I tested the main artifact mechanism that could produce a 100% alt pileup: regional mis-mapping (read copies of a paralogous/repeat haplotype displacing true reads). I wrote a custom window scan (chr11:80472995-80473040, added to evidence.json as derived_context_window). If tumor reads at this site were mis-mapped copies of another haplotype, the whole window would diverge from the reference haplotype. It does not: at all 45 non-target positions the tumor matches the exact same base sequence the normal shows (A,T,G,T,C,T,G,C,...) with zero minor bases anywhere, whereas the normal carries the ordinary error floor (1-2 reads deviating at 5 scattered positions). Tumor alt reads have NM min 1, i.e. the variant base is their single difference from the reference. So the tumor pileup is reference-identical everywhere except one base changed on essentially every molecule.\n\nStep 3: Ruled out remaining artifact classes point by point. Random sequencing error cannot reach 51/51 concordant reads. Strand bias: absent (25/26). Read-end clustering: minimal (median 34bp from end; the few end-dist<=3 reads are low-NM, high-BQ reads). Duplicate fragment stack: 42 distinct starts of 51, proper pairs. Low base/map quality: none. Contamination/other-molecule signature: none of the normal's error-floor deviations appear in the tumor. The 2bp insertion at 80473094 (12 tumor / 6 normal reads, roughly depth-proportional) sits outside the read-spanning window for most reads and is shared by both samples, so it is not generating the alt signal at 80473017.\n\nStep 4: Interpreting the residual oddity - VAF 1.0 in tumor vs 0.0 in an 79x normal. A germline hom-alt call is excluded by the normal. A germline het is excluded twice over (0/79 in normal; would not give 0 ref reads in tumor). The tumor pattern is consistent with a somatic change present on all tumor copies, e.g. a clonal SNV on a background of allele loss / copy-neutral LOH or high purity; it is not consistent with any technical mechanism I can construct from the reads, because nothing in the read-level data differs between tumor and normal except that one position where every tumor molecule carries C with maximal quality values. The prompt's caution about low alt counts does not apply: support is 51 reads across 42 fragments.\n\nConclusion: real somatic variant; probability it is a real SNV in the tumor DNA rather than an artifact ~0.9 (residual doubt only because a homozygous-clonal VAF is atypical and I cannot verify sample identity or copy number from reads).",
+  "verdict_object": {
+    "variant_id": "VAR0309",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 51/51 reads (VAF 1.0), balanced strands 25 fwd / 26 rev",
+      "normal alt 0/79 reads at depth 79 (allele absent)",
+      "all 51 alt reads MQ 60; alt BQ median 42, min 37; 0 BQ<20 or MQ<20",
+      "42/51 distinct fragment starts; duplicates 1; softclip 0; NM median 1 (variant is the sole mismatch)",
+      "custom window chr11:80472995-80473040: tumor shows no minor base at any of the 45 non-target positions while normal shows only a 1-2 read error floor at 5 positions"
+    ],
+    "justification": "Every tumor read (51/51, VAF 1.0) carries C on balanced strands (25/26) at MQ 60, BQ median 42 (min 37), NM median 1, no soft-clipping, from 42 distinct fragments - while the 79x normal has zero alt reads. No artifact signature: no strand bias, no end clustering (median 34bp from read end), no quality burden, no duplicate stack. A custom 46bp window scan shows the tumor matches the reference haplotype at all 45 neighboring positions (zero minor-base reads), excluding paralog mis-mapping as the source of a 100% alt pileup; the normal shows only a 1-2 read error floor. Germline excluded by 0/79 in normal. Clonal VAF fits a somatic SNV with allele loss/high purity.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt_reads": 51,
+      "tumor_ref_reads": 0,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 25,
+      "tumor_alt_strand_rev": 26,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 37.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 42,
+      "tumor_alt_frac_distinct_starts": 0.824,
+      "tumor_alt_duplicates": 1,
+      "tumor_alt_within_5bp_of_end": 6,
+      "tumor_alt_within_30bp_of_end": 22,
+      "normal_depth": 79,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "window_non_target_positions": 45,
+      "tumor_window_minor_base_positions": 0,
+      "normal_window_minor_base_positions": 5,
+      "nearby_2bp_insertion_80473094_tumor_reads": 12,
+      "nearby_2bp_insertion_80473094_normal_reads": 6
+    }
+  }
+}

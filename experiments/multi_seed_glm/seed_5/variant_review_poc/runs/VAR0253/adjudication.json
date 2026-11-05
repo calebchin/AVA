@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor verbatim for chr21:13115661 T>G. Tumor: depth 52, ref 47, alt 5 (VAF 0.096); normal: depth 57, ref 56, alt 1 (VAF 0.018). Alt reads have excellent base quality (median 42, min 37, BQ<20=0), NM=1 on all five, zero soft-clips, 5/5 distinct fragment starts, no duplicates/secondary/supplementary, and are 13-58 bp from read ends (none within 5 bp). At first glance this looks like a clean, fragment-diverse, mid-read somatic call.\n\nStep 2: I copied the extractor to VAR0253_extractor.py in my run directory and extended it (changes: mate/fragment detail per alt read including mate coordinate, insert size, read length, query cycle; CIGAR strings; a +/-50 bp window scan; and a normal-sample MQ0 alt enumeration). I also wrote a second pass (deepdive2.py) that infers the reference by majority pileup in the normal and tabulates strand x MQ-bucket base calls at the locus. All custom features were merged into evidence.json.\n\nStep 3: Mate and CIGAR inspection. All five tumor alt reads are read segments on the forward strand of proper F/R pairs with normal insert sizes (422-554) and mates mapping ~300-400 bp downstream; no fragment has both segments overlapping the locus. CIGARs are all clean match blocks (123M/150M/151M/129M/60M), NM=1 (only the variant mismatch), alt base falls at query cycles 31-110 (not end-clustering). The five reads come from distinct lanes/tiles (3:1202, 7:2102, 5:1222, 3:1226, 3:2226), ruling out a single-tile/duplicate error stack. So these are not low-quality or end-of-read errors.\n\nStep 4: Mapping-quality confinement -- the decisive pattern. The extractor alone showed alt MQ median 25 (range 23-25) vs ref MQ median 44, which was already a flag. My strand x MQ table makes it stark: at the locus, tumor reads split as fwd/MQ<30 = 22 reads (5 G + 17 T), fwd/MQ>=30 = 8 (all T), rev/MQ<30 = 4 (all T), rev/MQ>=30 = 18 (all T). Every single G-calling read is a low-MQ forward read, and there are ZERO G calls among the 30 reverse or high-MQ reads. Under the null that a real ~10%-VAF variant's alt reads are a random draw from the 52-read pileup, P(all 5 land in the 22/52 fwd-lowMQ subset) = (22/52)^5 ~= 0.014. The strand-only test (5/0 forward vs ref 25/22, Fisher p=0.065) is not significant alone, but strand and MQ confinement acting together is highly unlikely for a true SNV.\n\nStep 5: Normal sample. The normal has exactly 1 G read at depth 57 -- and it is a MAPQ=0 (repeat-ambiguous, multi-mapping) forward read with NM=1, the same low-MQ forward pattern seen in the tumor. This is not germline signal; it shows the same artifact mode arises independently in the matched normal and is filtered out by mapping quality. The one-alt-read normal also means the locus itself is not prone to producing many G calls in general.\n\nStep 6: Why the reads otherwise look good. High BQ and NM=1 are not exculpatory: base quality scores per-base random sequencing error, not misalignment. A T>G produced by reads mis-assigned from a homologous/repetitive copy differing at this base gives exactly this signature -- clean single mismatch, no soft-clipping, reduced MAPQ (23-25 vs 44), because the aligner had near-equal alternatives. Context is consistent: the inferred local sequence is homopolymer-rich (...GGCATTCC..., AAAAAGCC...) and other singleton minority-G positions appear in both samples' windows at background frequency, while 5 of 22 forward low-MQ reads (23%) call G at this one position -- a systematic, not random, excess. Window scan found no other position with more than 1 minority G anywhere in chr21:13115611-13115711, i.e., this one position among 101 is a isolated spike only in the low-MQ forward compartment.\n\nStep 7: Integration. Points for real: normal is essentially clean (0/57 at informative mapping quality), alt BQ high, NM=1, 5 distinct fragments, spread over cycles, no duplicates. Points for artifact: 5/5 forward strand with 0/30 on reverse or MQ>=30 reads, alt confined to the lowest-mapping-read compartment, mirror-image MQ0 G read in the normal, isolated spike within a 100 bp window, error rate of 23% within that compartment (far too high for random per-base error at BQ 37-42, i.e. systematic error or mis-mapping), and VAF of only 0.096 for a putative subclonal mutation. A real SNV's alt reads do not sort themselves by mapping quality and strand; mis-assigned reads from a similar locus do. Weighing everything, the confinement signature dominates the clean-looking per-read metrics, which are exactly what misalignment artifacts produce.\n\nConclusion: judged a TECHNICAL ARTIFACT (mis-mapping / repeat-region systematic error), not a real somatic SNV. Residual probability kept for the real hypothesis because NM=1 with clean CIGARs is unusually tidy for a misalignment and the fragment diversity is genuine; p_real=0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0253",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 tumor alt reads on forward strand, 0 reverse (Fisher p=0.065)",
+      "0 G calls among the 30 tumor reads that are reverse-strand or MQ>=30",
+      "all 5 alt reads MAPQ 23-25 vs ref MAPQ median 44",
+      "P(alt reads all in fwd-MQ<30 subset) = (22/52)^5 = 0.014",
+      "normal has 1 alt read and it is MAPQ=0 forward strand (same artifact mode)"
+    ],
+    "justification": "Tumor shows 5/52 G (VAF 0.096) but every alt read is a forward-strand read with MAPQ 23-25 (ref median 44), and zero G appears among the 30 reverse or MQ>=30 reads, which all read T. A true ~10%-VAF SNV would not sort this way ((22/52)^5=0.014). Per-read metrics look clean (BQ 37-42, NM=1, no soft-clips, cycles 31-110, 5 distinct fragments, no duplicates) -- the signature of reads mis-mapped from a homologous region differing by T>G. The normal mirrors it: its single G read (1/57) is a MAPQ=0 forward read, the same low-MQ forward artifact mode. This T>G is an isolated spike: no other window position has >1 minority G while 5/22 (23%) of forward low-MQ reads call G here. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0962,
+      "normal_depth": 57,
+      "normal_alt_count": 1,
+      "normal_alt_mapq": 0,
+      "alt_strand_fwd_rev": "5/0",
+      "strand_bias_fisher_p": 0.06496,
+      "alt_mapq_median": 25,
+      "alt_mapq_range": "23-25",
+      "ref_mapq_median": 44,
+      "alt_reads_all_fwd_MQlt30": 1,
+      "g_calls_among_rev_or_MQge30": 0,
+      "alt_confinement_null_p": 0.014,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_baseq_lt20": 0,
+      "alt_nm_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_query_cycle_range": "31-110",
+      "alt_insert_size_range": "422-554",
+      "window_minority_G_max_elsewhere": 1
+    }
+  }
+}

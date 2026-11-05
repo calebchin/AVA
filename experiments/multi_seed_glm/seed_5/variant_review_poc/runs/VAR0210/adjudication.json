@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified on chr12:85701892 C>T. Tumor: depth 42, ref 39, alt 3, VAF 0.0714. Normal: depth 53, ref 53, alt 0. Saved to evidence.json. Step 2: Surface features look borderline: alt mapping quality is fine (median 60, min 44, MQ0=0), 3 distinct fragment starts (no duplicate stack), no soft-clipping, no secondary/supplementary, and site base is 15-31 bp from read ends (0/3 within 5 bp). But the red flags start immediately: all 3 alt reads are forward strand (3/0 vs ref 16f/23r; Fisher p=0.084), 2 of 3 alt bases have BQ=11 (median alt BQ 11, min 11, 2/3 BQ<20) while ref bases are median BQ 42, and alt reads carry elevated mismatch loads (NM median 3, max 5) against a clean local background. Step 3 (modified extractor, VAR0210_extractor.py): copied the shared script into my working directory and extended it with a per-read mismatch map over a +/-60 bp window using aligned-pair comparison (added read_mismatches(), a window fetch loop, background mismatch BQ buckets, and mate/insert metadata; run with python -I). This showed every alt read has additional private mismatches clustered within +/-9 bp of the candidate: read starting 85701847 = G>T at 85701891 (BQ22) plus the site call (BQ11), NM 2; read starting 85701858 = G>T at 85701891 (BQ32), site call (BQ11), C>T at 85701898 (BQ22), NM 3; read starting 85701862 = G>T at 85701891 (BQ32), site call (BQ37), G>T at 85701894, C>T at 85701898 (BQ32), G>T at 85701901 (BQ11), NM 5 -- 5 mismatches in a 10 bp window. Step 4: Direct pileups at the four neighboring positions confirm the T/C calls there occur on exactly those same 1-3 alt reads and on no other tumor or normal read: 85701891 tumor G39/T3 (T on BQ 22/32/32, the 3 alt reads), normal 0/52; 85701894 tumor G40/T2 (BQ 11/32), normal 0/53; 85701898 tumor C39/T2 (BQ 22/32), normal 0/53; 85701901 tumor G41/T1 (BQ11), normal 0/53. Step 5: Interpretation. A genuine 7% somatic subclone would not coincide with a private block of 4-5 additional nearby mismatches on the exact same three reads; the pattern -- a tight cluster of exclusively-on-these-reads substitutions spanning ~11 bp, two site calls at BQ 11, NM up to 5, and 3/3 forward-strand-only support -- is the classic signature of locally misaligned/damaged or miscalled reads, not a real SNV. The normal data (0/53) rules out germline but does not rescue the read-level artifact signature on the tumor side. Background context: across the 121 bp tumor window there are only 59 mismatches on 96 reads, so this cluster is an outlier, not a global error mode of the sample. Conclusion: technical artifact; p_real = 0.07, confidence high (only 3 supporting reads, but the artifact signature is specific and strong).",
+  "verdict_object": {
+    "variant_id": "VAR0210",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt BQ median/min = 11/11, 2 of 3 alt bases at BQ 11 vs ref median BQ 42",
+      "alt strand 3f/0r (Fisher p=0.084), ref 16f/23r",
+      "all 3 alt reads carry the same private G>T at neighbor 85701891; T at 85701894/98/1901 seen on only the same 1-3 alt reads and 0 reads elsewhere including normal (0/52-53)",
+      "alt read mismatch clusters: NM 2/3/5 with 4-5 mismatches within 10 bp on the read starting 85701862",
+      "normal alt 0/53 (depth 53)"
+    ],
+    "justification": "Tumor 42x with 3 alt reads (VAF 0.071), all forward strand (3/0, SB Fisher p=0.084), 2 of 3 site bases at BQ 11 (ref median 42), NM up to 5. The modified extractor shows every alt read carries additional private mismatches clustered within 9 bp (e.g. read 85701862: 5 mismatches in 10 bp), and direct pileups confirm G>T at 85701891 on all 3 alt reads plus T calls at 85701894/98/1901 that appear on no other tumor or normal read (normal 0/52-53 at each). This is a locally misaligned/miscalled read cluster, not a subclonal SNV; the 3 distinct fragment starts and good alt MQ are the only clean features, and they do not outweigh the cluster. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0714,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "alt_BQ_median": 11.0,
+      "alt_BQ_min": 11.0,
+      "alt_BQ_less20_reads": 2,
+      "ref_BQ_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 44,
+      "alt_mapq0": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "16/23",
+      "strand_bias_fisher_p": 0.08441,
+      "alt_within_5bp_of_end": "0/3",
+      "alt_within_30bp_of_end": "2/3",
+      "alt_NM_median": 3.0,
+      "alt_NM_max": 5.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_duplicates": 0,
+      "alt_secondary_supplementary": 0,
+      "neighbor_85701891_G_T_tumor": "39G/3T, T on BQ 22/32/32 = only the 3 alt reads",
+      "neighbor_85701891_normal": "52G/0T",
+      "neighbor_85701894_tumor": "40G/2T (BQ 11/32, alt reads only)",
+      "neighbor_85701894_normal": "53G/0T",
+      "neighbor_85701898_tumor": "39C/2T (BQ 22/32, alt reads only)",
+      "neighbor_85701898_normal": "53C/0T",
+      "neighbor_85701901_tumor": "41G/1T (BQ 11, alt read only)",
+      "neighbor_85701901_normal": "53G/0T",
+      "read_85701862_mismatches_in_10bp": 5
+    }
+  }
+}

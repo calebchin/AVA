@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor exactly as specified. TUMOR: depth 41, ref 38, alt 3 (VAF 7.3%); NORMAL: depth 55, alt 0. So the alt is absent from the matched normal, the single strongest pro-somatic signal.\n\nStep 2 -- Examined the 3 tumor alt reads individually (extractor per-read table + my extended script VAR0013_extra.py, which adds the ref-read NM baseline, mate/fragment identity, a +/-10bp majority-consensus context scan, and alt CIGARs).\n  Read A: '...:3:1202:22203:13763' rev, BQ=7, MQ=28, NM=3, 12bp from read end -- poor-quality support.\n  Read B: '...:3:2115:23594:38956' fwd, BQ=42, MQ=39, NM=2, 9bp from read end.\n  Read C: '...:1:2117:27938:49223' rev, BQ=27, MQ=60, NM=2, 9bp from read end.\nAll three are within 9-12bp of a read end (nearEnd<=5bp = 0, but 3/3 within the 30bp SOP window; offsets from the read-start alignment position are 10, 13, 10bp).\n\nStep 3 -- Checked whether the two reads sharing alignment start (11556725 0-based) are one molecule: different query names and different tiles, so they are 3 independent fragments; no duplicates, no secondary/supplementary, no soft-clipping. Strand split 1 fwd / 2 rev, Fisher p=0.56 -- no significant strand bias.\n\nStep 4 -- Context scan of the +/-10bp window comparing every read against the local majority: ALL 3 alt reads also carry a second adjacent T>C at chr19:11556736 (positions 11556735 and 11556736 are CC in reads B and C, both mismatching). Zero alt reads disagree with the majority at any other window position; alt CIGARs are pure M (59M/53M/65M), so no local indel that could explain a shifted alignment. Additionally, one more read (MQ=60, BQ=32) shows C at 11556736 as its very first sequenced base while not covering 11556735 -- evidence that this read-start neighborhood is error-prone. Elsewhere in the window only isolated 1-2-read sporadic mismatches appear (11556727/11556728/11556741/11556742).\n\nStep 5 -- Baseline comparison: 34/38 ref reads have NM=0 (median 0, mean 0.21) while alt reads carry NM 2-3, i.e. the alt reads are misalignment- or error-heavy relative to the local baseline; this inflates their mismatch count consistently with an error/motif cluster rather than a clean true allele.\n\nStep 6 -- Weighing: FOR real: alt absent in normal (0/55), present on both strands, 3 distinct fragments, no MQ0 or duplicates, two reads with solid BQ 27-42 and MQ 39-60. AGAINST (decisive): 100% co-occurrence of a second adjacent T>C mismatch (11556736) in every alt-supporting read -- a genuine single-nucleotide substitution would not put an adjacent T>C in all 3 reads; two adjacent mismatches sitting 10-13bp from the read start in error-prone read-start territory; one alt read with BQ=7/MQ=28; alt NM 2-3 vs ref median 0; 2/3 alt reads share an alignment start. The T-T (reference) to C-C (alt) double mismatch in the same reads is the classic signature of a systematic sequencing-error motif or locally shifted homologous-alignment artifact, not an independent somatic SNV at 11556735. Note also that at 3 alt reads the absence of artifact signatures would not have established reality, but here positive artifact signatures ARE visible.\n\nConclusion: TECHNICAL ARTIFACT. The 0/55 normal reads and both-strand support keep a small chance of a real adjacent double substitution, but the co-varying adjacent mismatch, end/start clustering and elevated NM make that the minority hypothesis. p_real ~0.15, confidence medium (small alt count cuts both ways: only 3 reads, so a mis-classification risk remains, but the pattern is consistent across all 3).",
+  "verdict_object": {
+    "variant_id": "VAR0013",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads also carry a second adjacent T>C at chr19:11556736 (co-occurring double mismatch, ref TT -> CC)",
+      "alt-read end distance 9/9/12 bp: all 3 alt reads within 9-12bp of read start/end, offsets 10/13/10bp from alignment start",
+      "alt NM 2.0-3.0 vs ref-read NM median 0.0 (34/38 ref reads NM=0)",
+      "weakest alt read BQ=7, MQ=28 (vs ref median BQ 42, MQ 60)",
+      "normal alt count 0/55 but tumor alt only 3/41 (VAF 0.073), 2/3 alt reads share alignment start 11556725"
+    ],
+    "justification": "Tumor shows 3/41 C-supporting reads (VAF 0.073) vs 0/55 in the normal, on both strands (1 fwd/2 rev, Fisher p=0.56) from 3 distinct fragments, MQ median 39, no MQ0/dups/soft-clip -- superficially real. Decisive against: every one of the 3 alt reads also carries an adjacent T>C at 11556736, producing a ref TT to alt CC double mismatch inside the same reads; both mismatches lie only 10-13bp from the read start (end dists 9/9/12bp), where sequencing errors cluster, and a fourth read shows C at 11556736 as its first base. Alt reads have NM 2-3 versus ref-read NM median 0 (34/38 at 0), and one alt read is junk (BQ=7, MQ=28). A true single T>C SNV would not put an adjacent T>C in all supporting reads; this is a read-start error/misalignment motif. Residual uncertainty from the tiny alt count and clean normal gives p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 41,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0732,
+      "normal_depth": 55,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "1/2",
+      "strand_bias_fisher_p": 0.55985,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 39.0,
+      "alt_mapq_min": 28.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_median_max": "9/9/12",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.21,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_reads_also_mismatched_at_11556736": 3,
+      "alt_reads_mismatched_only_at_11556735": 0,
+      "adjacent_alt_read_offset_from_read_start_bp": "10/13/10",
+      "extra_read_C_at_11556736_first_base": 1,
+      "alt_distinct_fragments_name_checked": 3
+    }
+  }
+}

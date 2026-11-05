@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as-is at chr14:77793808 (A>G) to build the base feature set: TUMOR depth 53, alt 3 (VAF 5.7%), all 3 alt reads forward strand, alt BQ median/min 11/11 (2/3 reads below BQ20), alt MAPQ 40 vs site median 60, 0/3 alt reads within 5 bp of an end but 3/3 within 30 bp, NM median 3, 0 soft-clipped, 3/3 distinct fragment starts; NORMAL depth 30, alt 1 (VAF 3.3%), also forward strand, BQ 11, NM 3. Step 2 - Copied the extractor to VAR0140_extractor.py in my directory and extended it (extra_profile): (a) alt-read fragment identity - QNAME, read length, exact distance to each read end, template length, and whether the mate covers the locus and what base it calls; (b) NM distribution of the REF reads as a background mismatch rate; (c) all BQ<=15 calls at the exact column with base/strand/NM; (d) a local +/-50 bp error profile - per column, the consensus of BQ>=25 calls and the count of BQ<=15 calls that disagree with it, so the locus can be compared with its neighbours; (e) indels within +/-5 bp; (f) an expected-miscall Poisson test from the reported base qualities (per-call perr=10^(-BQ/10) split over the 3 non-called bases). Step 3 - Fragment geometry: the 3 tumor alt reads are 55-59 nt reads with the G at query positions 42-47, i.e. 9-12 nt from the 3' end (dist_to_right 9/12/12); the normal alt read has the G 18 nt from its 3' end (qpos 38 of 57). None of the mates covers the locus (mates start ~300-540 bp away), so no overlap-concordance is available. All 4 alt calls across both samples are on forward-strand reads falling in the degraded-read-end zone. Step 4 - Read quality of alt-bearing reads: 2/3 tumor alt reads and the single normal alt read carry BQ=11, versus site ref median BQ 37 (tumor) / 42 (normal). Every alt read is also mismatch-laden: NM 3/3/2 in tumor and 3 in normal, versus ref-read median NM 1 (tumor, mean 0.8) and 0 (normal). MAPQ of alt reads (40 tumor, 36 normal) sits below the site ref median (60), i.e. these are the poorly-placed reads. The single alt read with BQ 32 still has NM 3 and MAPQ 40, 9 bp from its read end - the same degraded profile. Step 5 - Position-specific error rate in-column: at the tumor column, 5 of 53 calls carry BQ<=15; 2 of those 5 are G (the low-BQ disagree calls are exactly two G's); the 3 low-BQ A calls have NM 0 while both low-BQ G calls have NM 2-3, so the G miscalls co-occur with other errors in end-degraded, misaligned reads rather than being isolate low-BQ noise. Step 6 - Local hotspot comparison: mean low-BQ(<=15) disagreement per column over the +/-50 bp window is 0.076 (tumor, 341 window calls max 3 at any single neighbour column) and 0.054 in normal; the variant column carries 2 (tumor) / 1 (normal) such calls - among the highest of any column in the window. A genuine heterozygous/subclonal SNV would not make its column a top error column. Step 7 - Shared signal: the alt allele is not absent from the matched normal - 1/30 reads at 3.3% with the identical signature (forward strand, BQ 11, NM 3, near end, MAPQ 36). For a real somatic SNV with tumor VAF 5.7% (3/53), a 3.3% normal rate is far above expected leakage, and the shared strand/end/NM/BQ signature is exactly a recurrent sequencing error. It is also far below heterozygous germline (≈50%), so this is neither somatic nor germline: it is a technical error. Step 8 - Counterpoints weighed: 3 distinct fragment starts (no duplicate stack), no MQ0, no soft-clips, no nearby indel in alt reads. These only say the error is not a mapping/duplicate artifact of the classic stack form - they do not rescue the strand lock, end clustering, BQ 11 calls, elevated NM burden, or normal contamination. The Poisson test from nominal BQ (observed 3 vs expected 0.085, p~1e-4 tumor; 1 vs 0.030, p~0.03 normal) nominally flags the miscalls as excess, but read-end and context errors are systematically miscalibrated, and the error profile of the neighbours shows this data has a heavy low-BQ error tail; the qualitative recurrence across BOTH samples in the same strand/end/quality mode outweighs the nominal-quality calculation. Conclusion: the alt signal is a strand-locked, read-end, low-quality, mismatch-laden miscall that recurs identically in the matched normal. Verdict: artifact, p_real 0.04, confidence medium (low alt count in tumor caps certainty, but every artifact signature is present and none of the real-variant criteria are met).",
+  "verdict_object": {
+    "variant_id": "VAR0140",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "medium",
+    "decisive_features": [
+      "Alt allele present in matched normal: 1/30 reads (VAF 3.3%) with the same signature as the tumor (BQ 11, NM 3, + strand)",
+      "Strand lock: all 4 alt calls across both samples are forward-strand (tumor 3/0, normal 1/0) and 9-18 bp from the 3' read end (tumor nearEnd30 3/3)",
+      "Alt base quality: BQ=11 in 2/3 tumor alt reads and 1/1 normal vs site ref median BQ 37/42",
+      "Alt-read mismatch burden: NM 2-3 (tumor) and 3 (normal) vs ref-read median NM 1 (tumor) / 0 (normal); alt MAPQ 40/36 below site median 60",
+      "Local error hotspot: 2 low-BQ(<=15) disagree calls at the column vs window mean 0.076/column (+/-50 bp, tumor) - among the highest columns in the window"
+    ],
+    "justification": "Tumor shows 3/53 (5.7%) alt reads, all forward-strand, 9-12 bp from the 3' read end, MAPQ 40 vs site median 60, 2/3 at BQ 11, NM 2-3 (ref median NM 1). The matched normal also carries the alt allele (1/30, 3.3%) with the identical signature: forward strand, BQ 11, NM 3, near end. A recurrent read-end error explains both samples; a real 5.7% somatic SNV does not leak into the normal at 3.3% on artifact-grade reads, and the rate is far below germline. The column is also a local low-BQ error hotspot (2 low-BQ disagree calls vs 0.076 mean/column). 3 distinct fragments, no MQ0/soft-clips, but strand lock, end clustering, low BQ and normal presence make this a technical error.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0566,
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_alt_BQ_median_min": "11/11",
+      "tumor_alt_BQ_lt20": 2,
+      "tumor_ref_BQ_median": 37,
+      "tumor_alt_MAPQ_median": 40,
+      "tumor_ref_MAPQ_median": 60,
+      "tumor_alt_NM_median": 3,
+      "tumor_ref_NM_median": 1,
+      "tumor_alt_within30bp_of_end": 3,
+      "tumor_alt_dist_to_right_end": "9/12/12",
+      "tumor_alt_distinct_fragments": 3,
+      "tumor_alt_mates_covering_site": 0,
+      "tumor_nearby_indels_in_alt_reads": 0,
+      "tumor_expected_alt_miscalls_from_BQ": 0.0852,
+      "tumor_lowBQ_le15_calls_at_site": 5,
+      "tumor_lowBQ_G_calls_at_site": 2,
+      "tumor_local_mean_lowBQ_disagree_per_column": 0.0756,
+      "normal_depth": 30,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0333,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_BQ": 11,
+      "normal_alt_NM": 3,
+      "normal_alt_MAPQ": 36,
+      "normal_alt_dist_to_right_end": 18,
+      "normal_ref_NM_median": 0
+    }
+  }
+}

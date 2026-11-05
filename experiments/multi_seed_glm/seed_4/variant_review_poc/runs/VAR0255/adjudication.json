@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor (extract_pileup_features.py) unchanged to /runs/VAR0255/evidence.json. TUMOR depth=167 (167 primary non-del), ref=159 alt=8 (VAF 4.8%), other=0; NORMAL depth=53 ref=53 alt=0. No del/skip, 0 MQ0, 0 soft-clip, 0 duplicates, 0 secondary/supplementary, 8/8 alt reads proper pairs and 8 distinct fragment starts (no duplicate stack). Step 2: strand picture. Alt reads: 0 forward / 8 reverse, Fisher p=0.0087, while ref reads are balanced (75 F / 84 R) and the normal is balanced (27 F / 26 R). So the locus itself has ample forward-strand coverage (~77 forward ref reads) yet every alt-containing molecule is on the minus strand. Under a strand-neutral error/variant model p(8/8 on one strand) ~ 0.009 - a coincidental real variant at this VAF is unlikely, though p~0.01 alone is not decisive. Step 3: sequencing quality of the alt calls. Alt BQ mean 29.4 / median 32 / min 11, vs ref BQ mean 39.3 / median 42 - the alt bases are called at distinctly lower quality at a site whose ref bases score 42. One of 8 alt bases has BQ=11 (sub-20). Alt MAPQ median 40 (min 27, max 52), no MQ0 - mapping itself is fine, so this is not a misalignment artifact. Step 4: end position. Alt bases are 2-30bp from the nearest aligned end (mean 15.7), 1/8 within 5bp of an end; 8/8 are within 30bp of an end, which is unremarkable for these read lengths. Mates: I fetched full templates in a +/-400bp window; each alt template has both mates present but only ONE of the two mates actually covers the locus (0/8 templates with overlapping mates), so overlapping-pair double-counting is excluded and true fragment count = 8. Step 5 (decisive): local error context. Computing the pileup consensus in a +/-15bp window from the reads themselves shows the reference sequence ...T T C(021) A G(023) A A G(026, our locus) AAAAAA... - i.e. the candidate G sits as a single G inside an A-rich run; in ORIGINAL read orientation for these minus-strand mates that is a single C inside a T-rich run. Spurious A calls appear at several nearby reference G/C positions - 151467021 (3 reads), 151467023 (7 reads!), 151467026 (8 reads), plus 1-3 at 151467013/017/018 - and they are essentially reverse-strand-only. Displayed-A on a reverse read = C>T misincorporated on the original sequenced strand: the classic cytosine-deamination damage signature. I then listed every mismatch of each of the 8 alt templates vs the local consensus: 5 of the 8 alt templates ALSO carry the identical reverse-strand C>T error at chr7:151467023, 3bp away (e.g. HKKFGBBXX:1:1121:17412:16646 C>T@023 BQ42 plus the candidate A@026; HKKFGBBXX:1:1223:7435:44546 carries three separate errors: G>T@021, C>T@023 BQ42, and the candidate A@026; HKKFGBBXX:5:2115:21817:36301 carries C>T@023 AND C>T@151466985 BQ27 plus T>A BQ11), and 2 additional templates that do NOT show the candidate also show the same C>T@023 error. A true somatic SNV cannot explain molecules mis-calling several different cytosines to T within 40bp; damage/chemistry can, and it also explains why the error recurs on independent fragments with zero duplication. Step 6: normal. 0/53 alt with balanced strand coverage - no germline sharing, but at depth 53 the normal only rules out VAF above roughly 6-10 percent; it cannot distinguish a 4.8 percent somatic event from a strand-specific artifact. Step 7: integration. The complete picture is a 4.8 percent VAF call whose entire support is 8 minus-strand molecules in a context where (a) the identical reversed C>T error recurs on independent templates 3bp away, (b) 5/8 supporting molecules carry additional C>T/T>A errors (NM median 2.5, max 4), (c) the alt base qualities are notably weaker than the ref at the same site, and (d) strand balance is 8/0 against a 75/84 balanced ref. No clean-support counterargument is strong enough: distinct fragments and good MAPQ are equally consistent with a strand-wide damage process (e.g. FFPE deamination) rather than PCR duplicates. I judge this an artifact with residual uncertainty. Copy of extractor: VAR0255_extractor.py (unmodified); my added analyses are VAR0255_extra.py (template/mate structure, orientation-aware alt-base positions, +/-15bp per-strand window counts) and VAR0255_mismatch.py (per-template mismatches vs read-derived local consensus) - all reading only the two alignment files via the shared bam_access helper (imported from the shared scripts path after a copy failed on relative-index paths).",
+  "verdict_object": {
+    "variant_id": "VAR0255",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "alt strand 0 fwd / 8 rev (Fisher p=0.0087) vs ref 75 F / 84 R balanced",
+      "5 of 8 alt templates also carry the same reverse-strand C>T error at chr7:151467023, 3bp away; 1 template carries 3 separate errors (G>T@021, C>T@023, the candidate G>A@026)",
+      "reverse-strand-only spurious A at nearby ref G/C sites 151467021(n=3), 151467023(n=7), 151467026(n=8), including 2 non-alt templates at 151467023",
+      "alt BQ mean 29.4 / median 32 / min 11 vs ref BQ mean 39.3 / median 42",
+      "normal 0/53 alt; alt MAPQ median 40, 0 MQ0, 0 soft-clip, 0 dups, 8 distinct fragments (rules out misalignment and duplicate stack, not strand-wide damage)"
+    ],
+    "justification": "All 8 alt reads are minus strand (0 F / 8 R, Fisher p=0.0087) against a balanced local pileup (ref 75 F / 84 R), and the alt bases call weak (BQ mean 29.4 / median 32 with one at 11) where ref bases score 42. The decisive read-level view: the locus G sits in an A-rich run - a single C in the original sequenced strand (mates are reverse) - and the identical reverse-strand C>T damage error recurs on independent molecules at chr7:151467023, 3bp away (7 reverse A calls there, 5 of them on the very templates supporting the candidate, plus 2 templates on other molecules), on other G/C references at 151467021 and 151466985, and as extra C>T/T>A errors on 5 of 8 alt templates with NM up to 4. That multi-cytosine-per-molecule damage pattern, not misalignment (MAPQ med 40, no soft clips, no MQ0) and not duplicates (8 distinct fragments, mates non-overlapping), reproduces every number in this call. Normal 0/53 excludes germline only above ~VAF 0.06. Verdict: strand-specific C-to-T damage artifact.",
+    "key_features": {
+      "tumor_depth": 167,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0479,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 8,
+      "strand_bias_fisher_p": 0.00869,
+      "ref_strand_fwd": 75,
+      "ref_strand_rev": 84,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_softclip_reads": 0,
+      "alt_duplicates": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_templates_with_both_mates_covering_locus": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 4.0,
+      "spurious_rev_A_at_151467021": 3,
+      "spurious_rev_A_at_151467023": 7,
+      "spurious_rev_A_at_151467026": 8,
+      "alt_templates_with_extra_CtT_error_at_151467023": 5,
+      "non_alt_templates_with_CtT_error_at_151467023": 2,
+      "normal_depth": 53,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

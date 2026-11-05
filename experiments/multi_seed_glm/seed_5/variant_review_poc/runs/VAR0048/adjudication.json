@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:101060651 (T>A). Tumor: depth 92 primary, 77 ref / 15 alt, read-VAF 0.163. Normal: depth 54, 53 ref / 0 alt.\n\nStep 2 - artifact signature screening on the 15 tumor alt reads:\n- Strand balance: 8 forward / 7 reverse; Fisher strand-bias p = 1.0 (ref reads 38F/39R, so no library-wide strand skew confound). No strand bias.\n- Base quality: alt BQ median 42, min 37, mean 41; 0 alt reads with BQ<20. Ref min BQ is 11, so the alt bases are actually better than the worst ref bases. No low-BQ miscall signature.\n- Mapping quality: every alt read MQ = 60 (median/min/max all 60); 0 with MQ0 or MQ<20. Not a mappable-elsewhere / repeat artifact.\n- End clustering: 0/15 alt reads within 5 bp of a read end; min end distance 9 bp, median 24 (mean 24.5). The 30-bp window shows 11/15 (73%) but that is simply typical mid-read placement on 100-ish bp WGS reads, not end-clustering. No edge-error signature.\n- Misalignment burden: alt NM median 1 (mean 1.27, max 4); only one read has NM=4 and it still has BQ 42 / MQ 60 / mid-read placement. 0 soft-clipped alt reads. NM=1 is the expected baseline mismatch load for short-read WGS, so the alt reads do not look like misalignments.\n- Fragment diversity: 14 of 15 alt reads come from distinct fragment start positions (frac 0.933); only 2 are PCR duplicates and they are not the sole support. 15/15 proper pairs, 0 secondary/supplementary. This is genuine independent molecular support, not a duplicate stack or a single fragment seen twice.\n\nStep 3 - matched-normal check and custom derivation: I copied the extractor to VAR0048_extractor.py and additionally ran a custom pileup (via bam_access, stepper=nofilter, min BQ 0, no flag filtering) at the variant position and at flanking positions -3..+3 in both samples. Tumor base counts with all flags: T 77 / A 17 (the 17 includes the 2 duplicate alt reads). Normal base counts: T 53 / G 1 - the single non-ref normal read is a G, NOT the alt allele A (BQ 32, MQ 60, NM 1, mid-read, 42 bp from the end, not a duplicate). It is a sporadic low-quality miscall rather than alt-allele evidence, so normal alt VAF remains 0.0 at 54x depth. Flanking positions in both samples are essentially homogeneous (worst minor fraction 1/92 = 0.01 in tumor, 0 in normal), showing there is no local misalignment/mapping-collapse zone that would create a localized false signal, and no neighboring variant pileup shifting the context.\n\nStep 4 - integration: every artifact axis is clean (strand p=1.0; BQ median 42; MQ 60 across the board; no end clustering; NM median 1; zero soft-clips; 14/15 distinct starts). The allele is completely absent from the matched normal (0/54) while present at 16-18% VAF in the tumor on both strands from many independent fragments. The only hesitation is quantitative: 15 supporting reads is a moderate count and two of them are duplicates, so I stop short of maximum certainty, but this is what a clean real somatic SNV looks like in IGV. Deciding REAL.",
+  "verdict_object": {
+    "variant_id": "VAR0048",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt count 0 of 54 reads (VAF 0.0); the lone non-ref normal read is a G miscall, not the A allele",
+      "tumor alt on both strands: 8 fwd / 7 rev, strand-bias Fisher p = 1.0",
+      "alt base quality median 42, min 37, 0 reads BQ<20; all 15 alt reads MQ 60, 0 MQ0",
+      "0/15 alt reads within 5 bp of a read end (min end-dist 9 bp, median 24); 0 soft-clipped, alt NM median 1",
+      "14/15 alt reads from distinct fragment starts; only 2 duplicates, 0 secondary/supplementary"
+    ],
+    "justification": "Tumor shows 15/92 alt reads (VAF 0.163, 17/94 including duplicates) with no artifact signature: balanced strands 8F/7R (Fisher p=1.0), alt BQ median 42/min 37 with none below 20, uniform MQ 60, no read-end clustering (0/15 within 5 bp, min dist 9 bp), soft-clip 0, NM median 1, and 14/15 distinct fragment starts so support is not a duplicate stack. Matched normal has 0/54 alt reads - the single non-ref normal base is a G (BQ 32, NM 1, mid-read), a sporadic miscall, not the A allele. Custom flanking pileup (-3 to +3) is clean in both samples (worst minor fraction 0.01), excluding a local misalignment zone. Absent in normal, present on both strands from many independent fragments in tumor: a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_count": 15,
+      "tumor_vaf": 0.163,
+      "tumor_alt_incl_dups_all_flags": 17,
+      "normal_depth": 54,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 8,
+      "alt_strand_rev": 7,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 9.0,
+      "alt_end_dist_median": 24.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 14,
+      "alt_frac_distinct_starts": 0.933,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_nonref_reads": 1,
+      "normal_nonref_base": "G",
+      "normal_nonref_baseq": 32,
+      "flank_minor_frac_max": 0.01
+    }
+  }
+}

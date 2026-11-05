@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor. TUMOR depth 72, ref 69, alt 3 (VAF 4.17%), all 3 alt reads forward strand (ref 37f/32r), SB Fisher p=0.249, alt BQ median 22 / min 11 (1 of 3 BQ<20), alt MQ all 60, MQ0=0, none within 5bp of read end (but 2/3 within 30bp of an end), NM median 2 max 3, softclip 0, 3/3 distinct fragment starts, 0 dup/secondary/supplementary. NORMAL: depth 58, alt 0, one stray C at the site, zero T.\n\nSTEP 2 - Judged the surface features. 3/0 strand split is not significant at n=3 (p~0.25); MQ, start diversity, no duplicates all look clean. But NM median 2 against background (see Step 4) and BQ 11 on one alt read are flags. At 3 alt reads absence of artifact signatures is not positive evidence, so I went deeper with custom pysam views.\n\nSTEP 3 - Custom views (copied extractor as-is to VAR0119_extractor.py; wrote VAR0119_custom.py / VAR0119_custom2.py and ad-hoc pysam runs): built a +/-160bp pileup consensus, decoded each alt read with get_aligned_pairs + NM/MD tags (noting get_aligned_pairs returns (query_pos, ref_pos), an easy trap that invalidated my first two passes), checked mate coverage, and counted mismatches of every read near the site against the local consensus.\n\nSTEP 4 - The decisive finding: localization of every alt read's mismatches. Background: of 69 ref reads, 57 have NM=0 and only ONE ref read carries any mismatch within 8bp of the site (a single T>A at site-5). The three alt reads each carry, besides the A>T at 161359373, extra T-substitutions on the SAME read within 5bp of the site: read A (start 161359331) C>T at 371 (BQ22) plus site T at BQ11; read B (start 161359360) C>T at 372 (BQ11) plus site T at BQ22; read C (start 161359366) C>T at 372 (BQ11) AND G>T at 376 (BQ11) plus site T at BQ27. Every extra mismatch is a T, and every T error anywhere in the 8bp window (pileup shows T:1 at 371, T:2 at 372, T:1 at 376, all forward strand) belongs to one of these three alt reads - the independent local error rate is 1/69 read-windows, yet 3/3 alt reads have clustered adjacent T errors with BQ 11. Read C reads a T-run across 372-376 (CTTTTTT) where reference is CCATTGT - a homopolymer/clustered-substitution pattern, impossible to explain as a shared haplotype because the extra mismatches differ from read to read and each read shows the consensus (correct) base at the neighbors the other reads flagged.\n\nSTEP 5 - Mate check: mates of the three alt fragments start at 161359578/161359632/161359725 (~275-360bp fragments), so no reverse read covers the site; all alt support is single-strand by design, which removes the usual cross-strand confirmation a real variant could show.\n\nSTEP 6 - Synthesis. Pro-artifact: 100% forward-strand alt support with no mate coverage; 3/3 alt reads carry 1-2 additional clustered T-substitutions within 5bp with BQ 11 versus a 1/69 local background; VAF only 4.2%; one alt BQ of 11; alt T-errors confined to a T-rich slippage context. Pro-real: 3 distinct fragment starts, MQ 60, no duplicates/softclips, normal 0/58 (a true 4.2% VAF SNV would miss in 58 normal reads ~9% of the time). The clustered-mismatch signature is the systematic-error hallmark that a real SNV should not have on all of its supporting reads; the clean MQ/start metrics are compatible with reads that align fine while carrying base-level errors. I therefore call this an artifact with low residual probability of being real, confidence medium-high because the counts are small but the error clustering is unambiguous.",
+  "verdict_object": {
+    "variant_id": "VAR0119",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads carry extra T-substitutions within 5bp (371/372/376) vs 1/69 ref reads with any mismatch in 8bp",
+      "all extra mismatches are BQ11 T-errors and all window T errors (1+2+1) belong to the 3 alt reads",
+      "alt strand split 3/0 with mates ~275-360bp away so no reverse read covers the site",
+      "tumor VAF 0.0417 (3/72) with normal alt 0/58",
+      "alt BQ min 11 (1 of 3 below Q20); site NM 2/2/3 vs ref NM=0 in 57/69"
+    ],
+    "justification": "Depth 72, 3 alt reads (VAF 0.0417), all forward strand, normal 0/58. Alone that is weak-but-compatible with a low-VAF SNV. The custom mismatch localization decides it: every alt read also carries clustered adjacent T-substitutions on the same read (C>T at 371 BQ22; C>T at 372 BQ11; C>T 372 plus G>T 376 BQ11), while only 1/69 background reads shows any mismatch within 8bp of the site. All stray T's at 371/372/376 in the pileup are these same three reads. Mates (fragments ~275-360bp) never cover the locus, so support is single-strand. Clustered per-read BQ11 T-errors in a T-rich context plus strand confinement is a sequencing/slippage artifact signature, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0417,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.249,
+      "alt_baseq_median_min": "22/11",
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60,
+      "alt_distinct_fragment_starts": "3/3",
+      "alt_nm_median_max": "2/3",
+      "ref_nm0_fraction": "57/69",
+      "ref_reads_with_mismatch_within_8bp": "1/69",
+      "alt_reads_with_clustered_adjacent_T_error": "3/3",
+      "extra_mismatches_positions_bases_bq": "371 C>T BQ22; 372 C>T BQ11 x2; 376 G>T BQ11",
+      "mate_overlap_of_site": 0,
+      "normal_depth": 58,
+      "normal_alt": 0,
+      "normal_other_at_site": "1 C",
+      "alt_with_30bp_of_read_end_fraction": 0.667
+    }
+  }
+}

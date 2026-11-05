@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr8:83388879 C>T. Tumor: depth 66, alt 4 / ref 62 (VAF 6.1%); normal: 74 reads, 0 alt. On its face this is a plausible low-VAF somatic call, but with only 4 alt reads the prompt warns that absence of artifact signatures is not positive evidence, so I dug deeper with a modified extractor copy.\n\nStep 2: Standard artifact screen from the extractor: all 4 alt reads on the forward strand (0 reverse; Fisher strand-bias p=0.024) while ref reads split 23 fwd / 39 rev. Alt base quality is uniformly 11 (median/min/max=11), far below ref reads at the same site (median 42; only 1 of 62 ref reads has BQ 11). Alt base sits 14-30 bp from a read end in every read, but MAPQ is 60 everywhere (no MQ0), no soft clipping, no duplicates/secondary, 4 distinct fragment starts, NM of alt reads 2-4 vs 0-2 for ref reads. Mixed picture: strand bias + low BQ + NM excess = suspect; MQ/fragments = clean.\n\nStep 3: Custom pass (modified copy VAR0162_extractor.py + pass2.py, both written into my working dir; I changed the extractor to emit full per-read mismatch tables against a read-derived local consensus, the local consensus sequence block, and mate/fragment layout). Decisive finding: all 13 mismatches within the 83388854-83388903 block across these reads are T (observed-base histogram: 13 T, 0 other). The 4 candidate reads do not differ from reference at one position only - they carry a cluster of adjacent T substitutions: 83388873 A>T, 83388874 A>T, 83388877 G>T, 83388878 C>T, 83388879 C>T (the candidate), 83388880 A>T.\n\nStep 4: Pattern test for a real linked haplotype vs systematic error. 5 tumor reads carry T at 83388877 (BQ 11,11,11,22,27); one of them still reads C at 83388879 and instead has T at 83388878. If two adjacent sites were real 6-7% somatic SNVs they would be independent events; here every read carries a different overlapping subset of T-substitutions in an A/T-rich context immediately downstream of a TTTTTTT homopolymer (block consensus ...AATTTTTTTAAATTGCCATTTGATAATCACC...), all on one strand at BQ 11. That is the signature of a local sequencing/misincorporation (or homopolymer-adjacent misalignment) error cluster, not a somatic SNV.\n\nStep 5: Normal control: 74/74 reads C at the site, 0 reads with T at 83388877, 0 reads with >=2 mismatches in the whole block (only 3 scattered single mismatches of mixed bases, consistent with random error). Normal shows no trace of the T-block, so there is no germline/shared haplotype either.\n\nStep 6: What argues the other way: alt present in tumor (4 reads) and absent in normal, high MAPQ 60, 4 distinct fragment starts, no soft clipping. But co-occurring adjacent substitutions confined to one strand and BQ-11 bases cannot be reconciled with a true single-nucleotide variant: a real C>T SNV would leave ref alleles intact at 83388877/78/80 on the very same reads. Verdict: technical artifact, high confidence. p_real 0.05.",
+  "verdict_object": {
+    "variant_id": "VAR0162",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "All 13 mismatches in the 83388854-83388903 block across these reads are T (13/13), including 83388873 A>T, 83388874 A>T, 83388877 G>T, 83388878 C>T co-occurring on the same reads at 83388879 C>T",
+      "All 4/4 alt reads forward strand (0 reverse), Fisher strand-bias p=0.024 vs ref split 23 fwd/39 rev",
+      "Alt base quality uniformly 11 at all 4 reads vs ref median BQ 42 (only 1 of 62 ref reads at BQ 11)",
+      "A 5th tumor read carries T at 83388877 and 83388878 while remaining C at 83388879 - incompatible with two independent somatic SNVs",
+      "Normal: 0/74 alt, 0 reads with T at 83388877, 0 reads with >=2 block mismatches"
+    ],
+    "justification": "Tumor alt support is 4/66 (VAF 6.1%), normal 0/74. The 4 alt reads are all forward strand (p=0.024), all BQ 11 (ref median 42), and each carries a cluster of adjacent T substitutions (83388873 A>T, 83388874 A>T, 83388877 G>T, 83388878 C>T plus the candidate C>T at 83388879 and A>T at 83388880); every one of the 13 block mismatches is a T. A 5th read shows T at 83388877+83388878 but C at 83388879. Two-to-four adjacent substitutions riding on the same low-BQ, single-strand reads, just downstream of a TTTTTTT homopolymer, are a misincorporation/misalignment cluster, not an SNV, and the matched normal is completely clean (74/74 C, no block misreads). MAPQ 60 and distinct starts do not rescue it.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt": 4,
+      "tumor_ref": 62,
+      "tumor_vaf": 0.0606,
+      "normal_alt": 0,
+      "normal_depth": 74,
+      "alt_baseq_median": 11,
+      "ref_baseq_median": 42,
+      "alt_bq_lt20_frac": 1.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.02435,
+      "alt_mapq_median": 60,
+      "alt_mapq0": 0,
+      "alt_dist_to_read_end_min_max": [14, 30],
+      "alt_within_30bp_of_end_frac": 1.0,
+      "alt_nm_median_max": [3, 4],
+      "ref_nm_range": [0, 2],
+      "alt_softclip_frac": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "block_mismatches_all_T": 13,
+      "block_mismatches_non_T": 0,
+      "reads_with_T_at_83388877": 5,
+      "reads_with_2plus_block_mismatches_tumor": 5,
+      "reads_with_2plus_block_mismatches_normal": 0,
+      "nearest_homopolymer": "TTTTTTT ending ~83388872"
+    }
+  }
+}

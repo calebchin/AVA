@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared feature extractor exactly as specified for chr10:132378892 T>C; it returned tumor 78x depth, 70 ref / 7 alt / 1 other, VAF 0.0909, and normal 44x, 43 ref / 1 alt, VAF 0.0227 (saved to evidence.json).\n\nSTEP 2 - Copied the extractor to VAR0167_extractor.py and extended it (shared script untouched). Modifications: (a) per-alt-read names, cigars, mate positions, and fragment grouping; (b) for each alt read, a local-deviation count vs the ref-read consensus over a +/-20bp window (how many positions besides the variant itself disagree with the local consensus); (c) a +/-30bp window pileup to look for neighboring mismatch clusters; (d) orientation-aware raw alt base per strand; (e) a normal-sample scan for alt-supporting reads at ANY base quality, not just primary-depth calls. Ran it with -I and merged both outputs into evidence.json.\n\nSTEP 3 - Window context. The +/-30bp pileup shows no neighboring mismatch cluster: at position 132378892 the tumor C count is exactly the 7 alt reads; the elevated C counts at other window positions simply reflect reference C bases, and no position within +/-30bp shows more than a couple of stray non-reference calls. So this is not part of a broader misalignment cluster.\n\nSTEP 4 - Fragment independence. All 7 tumor alt reads come from 7 DISTINCT fragment starts (frac 1.0), with 0 duplicate-flagged, 0 secondary/supplementary alt reads. This is not a duplicate stack of one molecule.\n\nSTEP 5 - Per-read quality triage. Sorting the 7 alt reads: 4 reads look solid (BQ 37 / MQ 60 / NM 1; BQ 32 / MQ 56 / NM 1; BQ 27 / MQ 60 / NM 1 on the only reverse-strand alt read; BQ 22 / MQ 54 / NM 1), plus one marginal mid-read read (BQ 22 / MQ 31 / NM 1). Three weak reads inflate the count: BQ 11 / MQ 51 / end_dist 3 / NM 4, BQ 11 / MQ 0 / NM 2, and BQ 22 / MQ 31. The weak ones would be discounted by any caller; the strong core remains.\n\nSTEP 6 - Local misalignment check (my extension). Deviation-vs-consensus over +/-20bp: 5 of 7 alt reads deviate at exactly 1 position within the window - the variant itself - with dev_frac 0.008-0.017 across 52-136 checked bases. Only the two weak reads (NM 4 and NM 2) carry extra deviations (dev 4 at frac 0.077, dev 2 at frac 0.031). There are no soft-clipped alt reads (0/7), no indels/skips at the site (0).\n\nSTEP 7 - End clustering. 5/7 alt reads fall within 30bp of a read end, which at first glance screams end-clustering. But the read lengths here are short (52, 60, 63, 65, 68, 90, 122bp): for a 52-68bp read, end_dist can NEVER exceed ~30bp, so the 30bp SOP metric is meaningless at this site. The strict within-5bp count is 1/7, which matches the ~0.15 expected by chance for ~60bp reads, and the median end_dist (14) is close to the ~16 expected for random placement on ~63bp reads. So there is no true end clustering - the 30bp flag is a read-length artifact.\n\nSTEP 8 - Strand. Alt is 6 forward / 1 reverse vs ref 35/35. Fisher p = 0.113 - the skew is visible but not significant at n=7, and both strands do support. The normal's single alt read is also forward.\n\nSTEP 9 - Normal comparison. The normal contains exactly 1 C-supporting read even scanning at BQ>=0: BQ 42, MQ 36, clean 85M cigar, NM 1, end_dist 36 (mid-read). A germline heterozygote would show ~22 of 44 reads; 1/44 (2.3%) excludes germline het outright. One high-quality alt read in the normal is the main counter-evidence: it is consistent either with a lone sequence-context error (a single-read systematic error, run-specific - tumor and normal are different flowcells, K00139:315 vs K00139:316) or with very low-level shared/contaminant signal, but it is nowhere near germline levels.\n\nSTEP 10 - Synthesis. Read as an IGV reviewer: a ~9% VAF candidate with 7 independent fragments, a clean core of 4-5 reads (MQ 54-60, BQ>=22, NM=1, single deviation across +/-20bp, both strands present, zero soft-clips, zero duplicates), no neighboring mismatch cluster, no true end clustering, and the alt allele essentially absent in the matched normal (1/44 far below any germline expectation). The artifact hallmarks present (median alt BQ 22 with 2 reads below 20, one MQ0 alt read, NM up to 4, mild strand skew 6/1, one isolated BQ42 alt read in the normal) are all attributable to low-level noise reads plus one lone normal error read, and they sit on top of - rather than replace - the independent clean core. Weighing it: the core evidence for a real subclonal somatic SNV outweighs the noise signatures; the alternative (a run-context artifact reaching exactly 7 independent fragments with NM=1, high MQ and high BQ on 5 reads while never reaching the normal) fits this data worse. I call it REAL, with p_real 0.65 and medium confidence, the residual doubt resting on the 9% VAF, the single BQ42 normal read, and the 6/1 strand skew.",
+  "verdict_object": {
+    "variant_id": "VAR0167",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 7/78 alt (VAF 0.091) vs normal 1/44 alt (VAF 0.023): far below the ~50% a germline het would show at 44x",
+      "7/7 tumor alt reads from distinct fragment starts; 0 duplicate, 0 secondary/supplementary alt reads",
+      "5/7 alt reads deviate from the +/-20bp ref-read consensus at exactly 1 position (dev_frac 0.008-0.017): the variant itself",
+      "1/7 alt reads within 5bp of a read end - no true clustering (the 5/7 within-30bp flag is a read-length artifact: reads are 52-68bp)",
+      "0 soft-clipped alt reads; alt MQ median 54 with only 1 MQ0; strand 6/1, Fisher p=0.113"
+    ],
+    "justification": "Tumor shows 7/78 alt reads (VAF 0.091) from 7 distinct fragments, 0 duplicates, 0 soft-clips, both strands (6/1, Fisher p=0.113, n.s.). A clean core of 4-5 alt reads (MQ 54-60, BQ 22-37, NM 1) deviates from the local +/-20bp consensus only at the variant itself (dev_frac 0.008-0.017), with no neighboring mismatch cluster and only 1/7 alt reads truly near a read end (the 5/7 within-30bp flag reflects 52-68bp read lengths). The normal carries 1/44 alt (VAF 0.023) - nowhere near the ~22 reads a germline het needs. Residual artifact concerns (2 alt reads at BQ 11, one MQ0/NM4, one BQ42 normal read, mild strand skew) fit low-level noise better than a 7-fragment misalignment stack. Called real subclonal somatic: p_real 0.65.",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_ref": 70,
+      "tumor_alt": 7,
+      "tumor_other": 1,
+      "tumor_vaf": 0.0909,
+      "normal_depth": 44,
+      "normal_ref": 43,
+      "normal_alt": 1,
+      "normal_vaf": 0.0227,
+      "tumor_alt_strand_fwd_rev": "6/1",
+      "tumor_ref_strand_fwd_rev": "35/35",
+      "tumor_strand_bias_fisher_p": 0.11334,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_ref_baseq_median": 39.5,
+      "tumor_alt_mapq_median": 54.0,
+      "tumor_alt_mapq0": 1,
+      "tumor_alt_within_5bp_of_end": "1/7",
+      "tumor_alt_within_30bp_of_end": "5/7",
+      "tumor_alt_read_lengths_bp": "52-122 (median ~65)",
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_fragment_starts": "7/7",
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_supp": 0,
+      "tumor_alt_local_dev_core_reads": "5/7 deviate at exactly 1 position (+/-20bp), dev_frac 0.008-0.017",
+      "window_neighboring_mismatch_cluster": "none within +/-30bp",
+      "normal_alt_read": "1 read: BQ 42, MQ 36, 85M, NM 1, end_dist 36, forward strand",
+      "germline_het_expectation_normal": "~22/44 reads; observed 1/44 excludes germline het"
+    }
+  }
+}

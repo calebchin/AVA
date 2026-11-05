@@ -1,0 +1,52 @@
+{
+ "reasoning_trace": "Step 1 -- Base evidence (shared extractor, VAR0118 chr7:77064413 G>A, GRCh38). TUMOR depth 105, ref 98 / alt 7 / other 0, VAF 0.0667. NORMAL depth 70, ref 69 / alt 1, VAF 0.0143. So the allele is strongly tumor-enriched vs the normal (7 vs 1), which alone would be consistent with a low-VAF somatic call, but the normal is not completely clean (1 alt read).  Step 2 -- Strand analysis. Tumor alt reads: 0 forward / 7 reverse. Crucially this is NOT just the library-wide skew: there are 27 forward-strand reference reads at this position, all with base-quality median 42, and not one of the 27 forward reads shows the alt. The Fisher p on the 2x2 (0.186) is softened by the ref skew (71/98 ref reads are reverse), but the point-estimate pattern -- allele observed exclusively on reads in one orientation -- is the classic single-strand artifact pattern. Additionally, on minus-strand reads the reference G displays as C and the alt A displays as T, so the read-space change is C>G->T i.e. a C->T transition confined to one read orientation, the canonical signature of cytosine-damage / oxidative or FFPE-type artifacts, which typically appear on one strand and cluster toward read ends.  Step 3 -- Read-end clustering. alt_within_5bp_of_end = 0, so nothing is literally at the end, but 6/7 alt reads fall within 30bp of a read end (mean end distance 20.9, min 8). Part of this is explained by read length: 4 of the 7 alt reads are only 53-58bp long (vs 118/102/82 for the others), but a real somatic allele should distribute across read positions roughly in proportion to coverage, not sit predominantly in the terminal 30bp of reads.  Step 4 -- Mapping quality. Alt MAPQ median 27 (mean 20.1) vs ref MAPQ median 40 (mean 36.8); 2 of the 7 alt reads are MAPQ 0. Alt reads map substantially worse than the reference reads at the same position. For a true 6.7% VAF allele the alt reads' MQ distribution should match the reference distribution; instead the entire alt cohort is MQ-depressed, which points to the alt reads being soft-placed (repetitive / paralogous region or alignment error).  Step 5 -- Mismatch (NM) burden. My modified extractor computed the reference-read NM distribution, which the shared extractor omits: tumor ref NM median 0 / mean 0.73 (n=98) vs alt NM median 2 / mean 2.43 (n=7). Every alt read carries at least one additional mismatch besides the variant itself. Alt reads that consistently disagree with the reference at multiple positions are the signature of reads from a divergent paralog or misaligned segment rather than a genuine point mutation.  Step 6 -- Fragment/PCR structure. alt_distinct_fragment_starts = 7/7 (no duplicate stack), dup=0, sec/supp=0, all proper pairs, no soft clipping anywhere, alt BQ 37-42. These rule out PCR duplicate stacking, optical duplicates, secondary-alignment inflation and low-quality-base artifacts, i.e. the alt support is not an inflated pileup of one fragment. Mates of the alt reads are all forward-strand reads anchoring ~450-630bp upstream (positions 77063786-77063961) and provide no independent confirmation at the locus.  Step 7 -- Normal sample. One alt read in the normal: MAPQ 40, BQ 42, end distance 10, NM 3, its own fragment start. A single read out of 70 is at the noise floor and cannot be excluded as a random error or an unrelated misaligned read; it does not show the 50% fraction that a germline polymorphism would.  Step 8 -- Local context. My +/-60bp neighbor sweep found no tumor-specific secondary allele at any neighboring position (all isolated single-read mismatches); the only recurring non-reference signal (C at offset -7, 14/107) is equally present in the normal (14/66), so it is a local germline/mapping quirk unrelated to this candidate. Indel CIGAR ops near the locus are sparse (tumor 12 vs normal 2 within +/-10bp of overlapping reads, not localized to the variant).  Step 9 -- Integration. For a real somatic SNV at VAF 6.7% with 27 Q42 forward reference reads, the chance of drawing zero forward alt reads is roughly e^-1.8, ~16% -- possible but not likely, and here that single-strand pattern is not the only red flag: it comes with MQ depression (2/7 MAPQ0, median 27 vs ref 40), consistently elevated NM (median 2 vs ref 0), 6/7 alt reads within 30bp of a read end, and 4/7 alt reads being a short 53-58bp low-MQ cohort. The genuinely favorable features (7/7 distinct fragment starts, high base quality, no soft-clipping, absence in the normal) are features that specific artifact mechanisms (duplicate stacks, low-BQ errors, germline) do NOT explain, but they are exactly the features that a C->T-in-read-space, one-orientation, soft-placed misalignment artifact DOES satisfy. Per the instruction that at low alt counts an absence of some artifact signatures is not positive evidence, the weight falls on the artifact signatures that are present, which are multiple and mechanistically coherent.  Conclusion: artifact (p_real 0.15, confidence medium).",
+ "verdict_object": {
+  "variant_id": "VAR0118",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt reads 0 forward / 7 reverse while 27 forward ref reads all show REF at BQ median 42",
+   "alt MAPQ median 27 / mean 20.1 vs ref MAPQ median 40 / mean 36.8, with 2/7 alt reads MAPQ 0",
+   "alt NM median 2 / mean 2.43 vs ref NM median 0 / mean 0.73: every alt read carries extra mismatches",
+   "6/7 alt reads within 30bp of a read end, and 4/7 alt reads are short 53-58bp reads",
+   "read-space change is C>-T on minority orientation only (minus-strand reads), the classic damage/mapping artifact signature"
+  ],
+  "justification": "Tumor alt support is 7/105 reads (VAF 6.7%), but all 7 are on the reverse orientation while 27 forward reference reads at BQ median 42 show zero alt support. On minus-strand reads this G>A displays as a C>T transition confined to one read orientation, the canonical single-strand damage/misalignment pattern. The alt cohort is systematically different from reference reads: MAPQ median 27 vs 40 (2/7 MAPQ 0), NM median 2 vs ref 0, 6/7 reads within 30bp of an end, 4/7 short 53-58bp reads. What is clean (7/7 distinct fragment starts, BQ 37-42, no soft clipping, normal alt only 1/70) rules out duplicate stacks and germline but not a soft-placed one-orientation artifact, which all present signatures fit. Artifact.",
+  "key_features": {
+   "tumor_depth": 105,
+   "tumor_alt_count": 7,
+   "tumor_vaf": 0.0667,
+   "tumor_alt_fwd_reads": 0,
+   "tumor_forward_ref_reads_Q42": 27,
+   "tumor_alt_strand_bias_fisher_p": 0.18644,
+   "tumor_alt_mapq_median": 27,
+   "tumor_ref_mapq_median": 40,
+   "tumor_alt_mapq0_count": 2,
+   "tumor_alt_nm_median": 2,
+   "tumor_ref_nm_median": 0,
+   "tumor_alt_within_30bp_of_end": "6/7",
+   "tumor_alt_read_lengths": [
+    118,
+    102,
+    82,
+    58,
+    55,
+    53,
+    56
+   ],
+   "tumor_alt_baseq_median": 42,
+   "tumor_alt_distinct_fragment_starts": "7/7",
+   "tumor_alt_softclipped_reads": 0,
+   "tumor_alt_duplicate_reads": 0,
+   "normal_depth": 70,
+   "normal_alt_count": 1,
+   "normal_vaf": 0.0143,
+   "normal_alt_read_mapq_bq_nm": [
+    40,
+    42,
+    3
+   ]
+  }
+ }
+}

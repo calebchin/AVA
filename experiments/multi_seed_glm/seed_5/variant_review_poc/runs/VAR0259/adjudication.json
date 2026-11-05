@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor unchanged to get the standard pileup features into evidence.json. Tumor: depth 77, ref 73, alt 4 (5 raw T bases at min_base_quality=0, 4 after primary filtering), VAF 5.2%, all 4 alt reads forward strand, alt BQ median 34.5 min 11, alt MQ median 50 (40-60), MQ0=0, 1 alt read near read end, NM median 3.5 max 4, 0 soft-clipped, 4 distinct starts, 1 duplicate. Normal: depth 95, alt 0, VAF 0. Step 2. Copied the extractor to VAR0259_extractor.py and wrote VAR0259_probe.py to add: (a) ref-read NM baseline, (b) a per-read +/-25bp mismatch scan via get_aligned_pairs, (c) a +/-60bp per-read mismatch dump for the locus-alt read family, (d) a neighbor-site table showing which read (start, BQ, strand) supports each non-reference base within 10bp, and (e) mate/duplicate detail for each alt read. During development I fixed an aligned-pairs ordering bug in my own probe code (query_pos, ref_pos) and corrected refseq indexing by read-relative offset. Step 3. Ref-read NM baseline: tumor NM median 0, mean 0.16, max 4 (n=77); normal median 0, mean 0.07 (n=95). So reads that span this region are normally mismatch-free; an alt read carrying NM 3-4 is a large outlier. Step 4. Mismatch scan: all 116 ref reads in the +/-25bp window have 0-1 mismatches; the locus-alt reads have 1-4 mismatches inside that same window, and one alt read is a PCR duplicate (start 13648) whose only mismatches are the locus G>T and G>T at 54913685, both BQ 22. Step 5. Read-family dump: of the 5 tumor T-supporting reads only one is clean (start 54913589, NM 1, BQ 32) and its alt base sits at query pos 101/104, i.e. 2bp from the read end. The other four all carry a bundle of additional mismatches: 54913685 G>T, 54913694 A>T, 54913695 C>T, 54913696 A>T, 54913701 C>A, several at BQ 11, and one at the final base of the read (54913701, BQ 11). Step 6. Neighbor-site context: chr2:54913685 G>T has 5 tumor supporting reads (all forward strand, BQ 11-37; two of them are REF at the locus and are not part of the alt family) AND appears once in the normal (1/95 reads, BQ 22), so it is not a co-clonal somatic event with our locus. chr2:54913694 A>T has 3 tumor supports (BQ 11/32/42) and zero normal supports; crucially all 3 reads belong to the same forward-strand family that supports the locus T. Step 7. Integration. The locus signal is 4 primary (5 raw) alt reads at ~5% VAF: every one is forward strand while ref reads split 38/35; 4 of 5 carry clusters of extra mismatches the surrounding reads never show; 1 is a duplicate; the single clean read has the alt base at the terminal 2bp; and the 'family' of reads simultaneously creates a tight cluster of five other putative low-VAF substitutions (13685/13694/13695/13696/13701) within 16bp, supported by overlapping read sets and one of them (13685) also present in the normal. High-BQ A>T at 54913694 shared by several reads means these reads genuinely derive from non-reference sequence at several positions rather than random polymerase error, pointing to a mis-mapped/contaminating short-read family rather than a true point mutation at chr2:54913691. A real 5% subclonal SNV in a 95x normal-clean locus would typically show: clean alt-only reads (ref NM~0), roughly balanced strand support (expect ~1-2 reverse-strand alt reads; P(0 of 5) ~16%), and no correlated mismatch cluster. Step 8. Conclusion: the absence of normal supports and the 40-60 MQ mean little when the alt-supporting read family itself shows the classic localized artifact signature (strand bias + correlated mismatch cluster + duplicate + terminal alt base + a mini-mutation cluster riding on the same reads). At this low alt count the one clean read is not positive evidence (a 2bp-from-end 32-quality base is exactly what a terminal misincorporation looks like). I judge this a technical/germline-free artifact, with a modest residual probability that a true ~5% subclonal G>T is hiding under this error family.",
+  "verdict_object": {
+    "variant_id": "VAR0259",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4 reads, 4 forward / 0 reverse vs ref 38/35 (SB fisher p=0.121)",
+      "4 of 5 alt reads carry extra mismatches (NM 3-4) vs ref-read NM median 0 (n=77)",
+      "5 reads share A>T at chr2:54913694 (BQ 11/32/42), all in the same locus-alt read family",
+      "alt-base BQ 11 with NM 3 on one read; duplicate read carries G>T at both 13685 and the locus (BQ 22)",
+      "cleanest alt read (NM=1, BQ 32) has the alt base 2bp from the 3' read end; normal alt 0/95"
+    ],
+    "justification": "IGV-style read: 4-5 tumor T reads at 5% VAF, all forward strand (ref 38/35), none observed on reverse. The surrounding reads are mismatch-free (NM median 0), but 4 of 5 alt reads show NM 3-4 clustered in a 16bp window with shared non-reference alleles (G>T@13685, A>T@13694 BQ42/32, C>T@13695, A>T@13696, C>A@13701 BQ11) - a correlated localized error family, not independent strands. One alt read is a duplicate; the single clean read places the alt base 2bp from the read end. G>T@13685 also appears once in the normal, arguing against a co-clonal lesion. Normal at the locus is clean (0/95), and MQ/BQ are decent, which is why p_real is not near zero, but the read-family structure dominates: artifact.",
+    "key_features": {
+      "tumor_primary_depth": 77,
+      "tumor_alt_primary": 4,
+      "tumor_alt_raw_T": 5,
+      "tumor_vaf": 0.0519,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 38,
+      "ref_strand_rev": 35,
+      "strand_bias_fisher_p": 0.1214,
+      "alt_baseq_median": 34.5,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 50,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 4,
+      "ref_nm_median": 0,
+      "ref_nm_mean": 0.16,
+      "alt_softclipped": 0,
+      "alt_distinct_starts": 4,
+      "alt_duplicate_reads": 1,
+      "neighbor_13685_GtT_tumor": 5,
+      "neighbor_13685_GtT_normal": 1,
+      "neighbor_13694_AtT_tumor": 3,
+      "neighbor_13694_AtT_normal": 0,
+      "neighbor_13695_CtT_tumor": 1,
+      "neighbor_13696_AtT_tumor": 1,
+      "neighbor_13701_CtA_tumor": 1,
+      "normal_depth": 95,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

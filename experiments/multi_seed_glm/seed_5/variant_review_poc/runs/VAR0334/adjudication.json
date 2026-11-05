@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr14:85048685 G>A. Tumor: primary depth 170, ref 167, alt 3 (VAF 1.76%), other bases 0, no indels/skips. Normal: depth 75, ref 75, alt 0. So a very-low-VAF tumor-only signal.\n\nSTEP 2 - Strand check. All 3 alt reads are on the reverse strand (0 forward / 3 reverse), while reference reads are 90 fwd / 77 rev. Fisher p = 0.102 is nominally not significant, but with only 3 alt reads the correct read is the pattern itself: 3/3 single-strand when the underlying strand mix is ~46% forward. Chance of all-3-reverse by luck ~ (77/167)^3 = 0.095. A real variant should sample both strands; a single-strand-only 3-read call is the classic damage/edge-error footprint.\n\nSTEP 3 - Custom view (custom_view2.py, my copy; additions: 21bp local consensus built from MQ>=20/BQ>=20 reads, per-alt-read full detail incl. cigar, insert size, exact distance to each read end, position-in-read; no other changes to methods). Local consensus both samples: ATAAAGAAAT G AAAACTTTT - clean G center, so the variant call itself passes a naive pileup test. But alt read detail shows: alt read base qualities are only 22/27/32 vs ref-call median BQ 42 at the same site; two of the three alt reads are short trimmed reads (70M, 56M, 53M cigars, read lengths 53-70) and the alt base sits only 17, 12 and 15 bp from a read end respectively (3/3 within 30bp of an end, 0 within 5bp). On reverse reads the site is near the molecule 5' end for reads 1 and 2 (12-17bp), the exact window where cytosine-deamination / end-error artifacts concentrate (a C>T on the molecule reads as G>A on the reverse-strand BAM read).\n\nSTEP 4 - Mismatch burden. Alt reads have NM 1, 2, 4 (median 2, mean 2.33) in a region where the local consensus is clean and MQ is uniformly 60 with zero soft clipping - these alt reads are individually error-laden, consistent with random-error reads rather than a clean variant haplotype.\n\nSTEP 5 - Negative checks that do NOT rescue it: alt reads come from 3 distinct fragment starts (85048632, 85048641, 85048669), not a duplicate stack (dup=0, sec/supp=0, all proper pairs), and mapping quality is 60 for all. So this is not a duplicate/soft-clip artifact and not a mapping artifact - the evidence, if artifact, is sequence-context / strand / end-error (damage-type), which distinct starts do not exclude. Normal alt 0/75 is consistent with either (a VAF<2% subclonal variant can easily be absent in 75x normal) or (a site-specific error that normal reads happened not to repeat).\n\nSTEP 6 - Integration. Per the task guidance, at 3 alt reads the absence of artifact signatures would not be positive evidence - but here we DO have artifact signatures stacking: 3/3 single strand, alt BQ 22-32 well below the 42 of ref calls at the same position, 3/3 alt bases within 30bp (best 12-17bp) of a read end on 53-70bp trimmed reads, and elevated NM (mean 2.33) in an otherwise clean, uniquely-mapped (MQ60, no softclip, no end-clustering at 5bp) locus. VAF 1.76% is at the raw per-base error scale, and a G>A at a G-AAAAA (molecule C in T-run) context in a strand-restricted pattern matches systematic damage/edge error rather than an independent-molecule somatic event. Verdict: technical artifact. p_real 0.30, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0334",
+    "verdict": "artifact",
+    "p_real": 0.3,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt = 3/170 tumor reads (VAF 1.76%), all 3 on reverse strand, 0 forward",
+      "alt base Q only 22/27/32 vs ref-call median Q42 at same site",
+      "alt site 15-17 bp from a read end on all 3 reads (3/3 within 30bp, read lengths 53-70bp)",
+      "alt read NM = 1/2/4 (mean 2.33) despite MQ60, hard-clip-free 70M/56M/53M cigars",
+      "normal alt 0/75; but 3 distinct fragment starts (no dup stack) cannot rescue strand/BQ/end signals"
+    ],
+    "justification": "Tumor pileup: 170x, 3 'A' reads (VAF 1.76%), 0 other bases; normal 75x all G. The 3 alt reads are all reverse-strand (0 fwd) while ref calls split 90/77 - a single-strand-only call at ~10% random-likelihood. Alt base qualities 22-32 sit far below the ref-read median of 42 at this exact position. Each alt base lies 12-17bp from a read end (reads 53-70bp, NM 1-4 with mean 2.33) in a clean MQ60, zero-soft-clip consensus - the footprint of strand-restricted end/damage error at a G-AAAAA context, not an independent-molecule somatic event. Distinct fragment starts (3) and absence from normal are the only features favoring real, and both are weak at n=3. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 170,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0176,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.10213,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 22.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_min_dist_to_read_end": 12.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_mean": 2.333,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_max_read_base_position_from_start": 52,
+      "alt_read_lengths": "70/56/53",
+      "local_context_21bp_tumor": "ATAAAGAAATGAAAAACTTTT",
+      "normal_depth": 75,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

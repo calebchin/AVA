@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged at chr7:97951035 T>C. Tumor depth 124, alt 3 (VAF 2.4%), normal depth 49, alt 0. Step 2: The headline looked favorable (alt absent in normal, no dups/secondary/supplementary, 3 distinct fragment starts, alt BQ median 37), so I built a private follow-up (VAR0338_extra.py; changes: ref-read NM/end-distance/MAPQ baselines, and per-read +/-50bp mismatch neighborhoods parsed from each read's MD tag, since bam_access exposes no reference FASTA) to get the background and local context the extractor omits. Step 3: Baselines say the tumor locus is otherwise clean: ref NM median 0 (116/121 reads NM=0, max 2), ref MAPQ median 60 with only 1/121 below 30, zero soft-clipping, and only 3/121 ref reads carry ANY mismatch in the +/-50bp window. Step 4: The three alt reads are radically unlike this background. Every one of them (3/3) ALSO carries a T>A mismatch at the immediately adjacent base 97951036, i.e. a consecutive TC>CA double-mismatch across 97951035-36; the first read has 2 window mismatches, the other two have 3 each (including a shared C>T at 97951084, +49bp, in reads starting at 97951013 and 97951024). A true T>C SNV does not bring a coordinated second substitution at the neighboring base into 100% of its supporting reads while 121 ref reads show none there - that signature is reads misaligned onto a different sequence context (paralog/duplicated-sequence mapping). Step 5: Their NM 2/3/4 vs ref median 0 confirms it: these reads match the reference poorly everywhere, they are not clean reads carrying one point mutation. Their MAPQ 22/29/0 vs ref median 60 (only 0.83% of ref reads <30) says the aligner itself flags them. Step 6: All 3 alt reads are forward-strand against a balanced ref (63/58) - not decisive at n=3 (Fisher p=0.247), consistent with the misalignment story. Being within 30bp of a read end (3/3) also does NOT condemn them - 64.5% of ref reads here are similarly positioned (this dataset has short/trim-tailed reads, ref end-dist median 23) - so I discarded that surface-level negative; the discriminative features are the adjacent co-mismatch, NM, and MAPQ. Step 7: Normal: 0/49 alt reads, and no stray sites of relevance; the artifact is confined to the tumor file's small population of poorly mapped reads (the tumor window has 7 stray-mismatch sites vs 1 in the normal). Step 8: Integration: the only thing supporting 'real' is the normal's 0/49 and decent alt BQs (37/42/27); everything structural - 3/3 alt reads with an adjacent coordinated double-mismatch, NM 3-4 vs background 0, MAPQ 0-29 vs background 60, unidirectional strand - says these three reads are misaligned fragments, not evidence of a somatic SNV. Note the prompt's caution that absence of artifact signatures is not positive evidence - here the signatures are present and specific. Verdict: artifact, p_real 0.04, high confidence (the double-mismatch-in-all-supporters signature is the same one an IGV reviewer would use to close the case in seconds).",
+  "verdict_object": {
+    "variant_id": "VAR0338",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "3/3 alt reads also carry T>A mismatch at adjacent base 97951036 (TC>CA double-mismatch across 97951035-36); 0/121 ref reads have any mismatch there",
+      "alt NM 2/3/4 vs ref NM median 0 (116/121 ref reads NM=0)",
+      "alt MAPQ 22/29/0 vs ref MAPQ median 60, ref MAPQ<30 = 1/121 (0.83%)",
+      "alt strand 3 f / 0 r vs ref 63/58 balanced",
+      "shared stray C>T at 97951084 in 2/3 alt reads; tumor 100bp window has 7 stray-mismatch sites vs 1 in normal"
+    ],
+    "justification": "IGV view: the tumor's 3 alt reads (VAF 2.4%) are the same misaligned-fragment population, not a point mutation. All three carry a coordinated second mismatch T>A at the immediately adjacent base 97951036 - a consecutive TC>CA double-mismatch present in 100% of alt reads and in none of 121 ref reads, plus a shared extra mismatch at +49bp in two of them. Their NM (2-4) sits far above the ref background (median 0, 116/121 reads NM=0) and their MAPQ (22/29/0) far below it (ref median 60, 1/121 <30). All 3 are forward-strand vs balanced ref 63/58. Absent in the normal (0/49) is expected for a mapping artifact confined to the tumor's short alt-read tail. Real somatic SNV ruled out.",
+    "key_features": {
+      "tumor_depth": 124,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0242,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "alt_dual_mismatch_at_adjacent_base_frac": 1.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_hist": {"0": 116, "1": 4, "2": 1},
+      "alt_mapq_median": 22.0,
+      "alt_mapq0_count": 1,
+      "ref_mapq_median": 60.0,
+      "ref_mapq_lt30_frac": 0.0083,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 63,
+      "ref_strand_rev": 58,
+      "strand_bias_fisher_p": 0.24705,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "ref_frac_within_30bp_of_end": 0.6446,
+      "alt_distinct_fragment_starts": 3,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_reads_with_mismatch_in_50bp_window": 3,
+      "tumor_stray_mismatch_sites_100bp_window": 7,
+      "normal_stray_mismatch_sites_100bp_window": 1,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 27.0
+    }
+  }
+}

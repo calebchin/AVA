@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor on chr5:83995990 G>T. TUMOR: primary depth 56, REF 55, ALT 1 (VAF 0.0179); NORMAL: depth 79, REF 79, ALT 0. So the entire somatic signal is a single tumor read. Step 2. Scrutinized that single alt read (K00139:315:HKKFGBBXX:3:1109:7739:13042). Favorable features: MAPQ 60, NM=1 (its only mismatch is at this locus), softclip 0, not flagged duplicate/secondary/supplementary, proper pair, and MD=32G28 confirms the T is a genuine aligned mismatch at read offset 33 rather than part of a larger misalignment. Step 3. Artifact signatures on the same read: base quality of the variant base is 11, far below the tumor ref median of 42 (1/1 alt reads with BQ<20); the alt is supported on only one strand (1 forward / 0 reverse); it comes from a single distinct fragment start (1 of 1); and it sits within 30 bp of the read end (28 bp; 1/1 in the 30bp window), in the low-quality tail. Step 4. Custom view (copy VAR0245_extractor.py using bam_access open_tumor/open_normal, run with python -I): piled up chr5:83995985-83995995 in both samples. Tumor shows an independent low-BQ C>T error (BQ 11) on a different read (…:3:2113:3162:44037) at neighboring position 83995988 -- i.e., background BQ-11 errors occur here. The 5-bp window in the NORMAL (depth 80-82 at each position) has zero non-ref bases anywhere. Step 5. Integration: the candidate is a one-read call, at alt BQ 11, single strand, single fragment, end-proximal, in a sample that demonstrably produces BQ-11 errors at this locus; the mate read does not corroborate. Absence of other artifact signatures adds nothing because n=1 (per prompt guidance). A 1.8% VAF supported by exactly one fragment with a BQ-11 base is the classic profile of a sequencing error rather than a clonal somatic variant. Verdict: technical artifact. p_real = 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0245",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt support = 1 read of 56 (VAF 0.0179), from 1 distinct fragment start",
+      "alt base quality 11 vs tumor ref median 42 (1/1 alt reads BQ<20)",
+      "alt on 1 strand only: 1 forward / 0 reverse",
+      "alt base 28 bp from read end (1/1 within 30 bp window; 0 within 5 bp)",
+      "normal alt = 0/79, and 0 non-ref bases across chr5:83995985-83995995"
+    ],
+    "justification": "The entire somatic signal is one tumor read out of 56 (VAF 0.0179). That read's variant base has BQ 11 against a ref median of 42, sits 28 bp from the read end (inside the 30 bp low-quality tail), is supported on only the forward strand, and comes from a single distinct fragment start with no mate corroboration (MD=32G28, NM=1). A second, unrelated read at this locus carries an independent BQ-11 error, showing background low-BQ errors here. Normal has 0/79 alt reads and none anywhere in the 5-bp window. One clean read cannot rescue an n=1, one-strand, BQ-11, end-proximal call: sequencing artifact.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0179,
+      "alt_baseq_median": 11,
+      "tumor_ref_baseq_median": 42,
+      "alt_baseq_lt20_fraction": 1.0,
+      "alt_strand_fwd_rev": "1/0",
+      "alt_distinct_fragment_starts": 1,
+      "alt_within_30bp_of_end": 1,
+      "alt_dist_from_nearest_end_bp": 28,
+      "alt_mapq_median": 60,
+      "alt_nm": 1,
+      "alt_softclip": 0,
+      "alt_mate_corroboration": 0,
+      "normal_depth": 79,
+      "normal_alt_reads": 0,
+      "background_bq11_errors_at_locus": 1
+    }
+  },
+  "extractor_change_note": "Copied the shared extractor to VAR0245_extractor.py (this copy is a standalone custom view, run with python -I; the shared script's output is unchanged). The copy adds: full pileup of chr5:83995985-83995995 in both samples, MD/NM/flag/mate tags of the alt-carrying read, enumeration of independent low-BQ error reads at neighboring positions, and a derived_custom_view block appended into evidence.json."
+}

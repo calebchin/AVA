@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr3:18745244 C>A. Tumor depth 76, ref 72, alt 4 (VAF 5.3%); normal depth 57 with 0 alt reads. 2) The four alt reads looked initially plausible at a glance (MQ 60, no soft-clips, no duplicates, 4 distinct fragment starts, all proper pairs), but every classic artifact counter-check failed once I compared alt reads to the local background. 3) I copied the extractor to VAR0178_extractor.py and extended it with: (a) ref-read NM baseline in tumor and normal, (b) full per-read detail (CIGAR, flags, insert size, mate coords), (c) a +/-60bp per-base consensus and per-alt-read mismatch mapping; I also deep-checked via a second scratch script (deep2.py, output merged into evidence.json as alt_read_mismatch_context) to localize the mismatches. No reference file outside the alignment data was used - the consensus comes solely from the tumor pileup; no other files were read. 4) Findings: (i) all 4 alt reads are second-in-pair reverse-strand reads (flag 147) - 0 forward - versus ref reads at 35F/37R, so support is single-stranded; (ii) alt NM median 3.5 (2-5) against a tumor ref-read background of NM median 0.0, mean 0.18, max 4 (normal background mean 0.09) - the alt reads are mismatch-laden relative to every other read at this locus; (iii) mapping the alt reads' bases against the local consensus shows the A at 18745244 never occurs alone: it always travels with an identical cluster of additional mismatches - G at 18745247 and T at 18745250 and G at 18745251 in most reads - i.e., a recurring multi-base error/misalignment pattern, not an independent clean substitution; (iv) alt base qualities are degraded (median 16.5, two reads at BQ 11) versus ref median 42; (v) all 4 alt bases sit within 30bp of a read end (distances 10-27bp), none beyond; (vi) no nearby variant (context positions clean in tumor and normal) that would explain a complex event, and the normal shows zero alt at depth 57. 5) Integration: a real 5% VAF somatic SNV is supported here by only 4 reads drawn exclusively from the reverse strand whose sequences disagree with the reference at 2-5 bases each (background ~0.2) and which reproduce the very same neighboring errors across reads - the signature of misaligned/damaged reads at read ends, not of a true allele. The absence of the allele in the matched normal is expected either way and is not positive evidence. Conclusion: technical artifact (misalignment/end-of-read + quality decay), p_real ~0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0178",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor ref-read NM median 0.0 / mean 0.18 vs alt-read NM median 3.5 (2-5): alt reads are mismatch-laden",
+      "identical mismatch cluster (G@18745247, T@18745250, G@18745251) recurs on 3 of 4 alt reads alongside the A call",
+      "all 4 alt reads reverse strand (0/4 fwd) vs ref 35F/37R; all within 30bp of read end (10-27bp)",
+      "alt BQ median 16.5, 2 of 4 reads at BQ 11, vs ref BQ median 42",
+      "normal: 0/57 alt reads"
+    ],
+    "justification": "Tumor depth 76 shows 4 A-supporting reads (VAF 5.3%), normal 0/57. Superficially clean (MQ 60, no soft-clips/duplicates, 4 distinct starts), but alt reads differ from a very clean background: tumor ref reads have NM median 0.0 (mean 0.18) while alt reads have NM 2-5 (median 3.5). Mapping alt bases against the local consensus shows the 18745244 A never occurs alone: it co-occurs with the same cluster of extra mismatches (G@18745247, T@18745250, G@18745251 in 3/4 reads) - a recurring multi-base misalignment pattern. All 4 alt reads are reverse-strand, within 30bp of read end, and half carry BQ 11 (ref median 42). This is misaligned, low-quality end-of-read sequence, not an independent substitution.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "ref_strand_fwd": 35,
+      "ref_strand_rev": 37,
+      "strand_bias_fisher_p": 0.11975,
+      "alt_bq_median": 16.5,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20": 2,
+      "ref_bq_median": 42.0,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 5.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_ref_nm_mean": 0.18,
+      "tumor_ref_nm_max": 4,
+      "normal_ref_nm_mean": 0.09,
+      "alt_mapq_median": 60,
+      "alt_readend_min_bp": 10,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "recurring_neighbor_mismatch_positions": "18745247(G),18745250(T),18745251(G) in 3/4 alt reads"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "\nVAR0236 chr4:164755096 C>G adjudication trace (blind, read-level only)\n\nSTEP 1 - Ran the provided extractor as-is (venv python, scripts/extract_pileup_features.py) -> evidence.json.\nHeadline: TUMOR depth 25, ref 22, alt 3, VAF 0.12; NORMAL depth 38, ref 38, alt 0. Suspicious fields in the tumor summary:\n  - alt_strand_fwd/rev = 0/3 (all reverse), Fisher strand-bias p=0.01522 (ref is 18 fwd / 4 rev).\n  - alt_readend_dist mean/median/min/max = 0.0/0.0/0.0/0.0; alt_within_5bp_of_end = 3/3 (frac 1.0); alt_within_30bp_of_end = 3/3.\n  - alt_distinct_fragment_starts = 1, alt_frac_distinct_starts = 0.333; all 3 rows of alt_read_table show ref_start=164755095.\n  Favorable fields: alt BQ med/min 37.0/32.0 (none <20), alt MQ all 60, MQ0=0, NM med/max 1.0/1.0, softclip 0, dup=0, secondary/supplementary 0, all proper pairs.\n\nSTEP 2 - Copied the extractor to VAR0236_extractor.py and wrote a custom per-read view using bam_access.open_tumor/open_normal.\n  Changes relative to the shared script: I dropped the generic summary and emitted, for every read overlapping the locus,\n  read name, FLAG, duplicate flag, strand, 1-based alignment start, full CIGAR, MAPQ, mate contig/position, the base AT the\n  variant position, inferred read length and NM tag; in the normal I filtered to any non-reference base. I also fixed a bug in\n  my first draft: get_reference_positions() returns reference coords, not query indices, so I switched to\n  get_aligned_pairs() to index the base correctly (my first run therefore reported 0 alt reads and false 38 'non-ref' normal\n  bases; after the fix I reproduce the shared script: 3 tumor alt reads / 25 total, 0 normal alt / 38).\n\nSTEP 3 - Custom per-read result (custom_view.json):\n  All 3 alt reads are reverse strand (flags 147, 83, 83), clean CIGARs (55M, 117M, 132M), MAPQ 60, NM=1, dup=false,\n  mates all on chr4 at ~164754649 / 164754745 / 164754776 (proper ~350-900 bp fragment library), read names/tiles differ\n  (K00139:315:HKKFGBBXX:3:1214..., :3:1224..., :5:1228...), and every one has alignment START = 164755096 - i.e. the\n  variant base is exactly the first stored base = the terminal base of the read in its native sequencing orientation.\n  So the extractor's '1 distinct fragment start' is really 'all three reads START at the identical coordinate'; the three\n  reads are distinct molecules from at least two tiles/lanes, but they all share the same left edge and the alt is the\n  read's very last (3', sequencing-direction) base in every case. Normal sample: no non-reference base at this position in\n  any of the 38 reads.\n\nSTEP 4 - Weighing (IGV-style):\n  For REAL: BQ 32-37, MQ 60, NM=1 (only mismatch is the variant itself), no soft-clipping, not duplicate-flagged, distinct\n  molecules, and 0/38 alt in the matched normal.\n  For ARTIFACT: a true ~12%-VAF SNV would place the alt allele at random positions along overlapping reads. Instead 3 of 3\n  alt reads have the alt exactly 0 bp from the read end, all on the reverse strand (SB p=0.015), and all share the identical\n  alignment start coordinate - the alt exists ONLY as a terminal base on reverse reads. This is the classic last-base /\n  strand-limited sequencing error signature (e.g. terminal-base phasing/adapter chemistry errors); with only 3 alt reads,\n  the absence of other artifact signs is weak positive evidence, while the perfect read-end confinement is overwhelming\n  negative evidence. P(all 3 independent alt reads carry the allele within the last base | real variant) is vanishingly small.\n  The high BQ/MQ do not rescue a pattern that is structurally impossible for a real variant to localize this cleanly.\n\nSTEP 5 - Verdict: ARTIFACT. p_real = 0.10 (residual doubt only because n_alt=3 and the normal is uncontaminated).\nConfidence: medium (clear pattern, small alt count).\n",
+  "verdict_object": {
+    "variant_id": "VAR0236",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads have the variant 0 bp from the read end (alt_within_5bp_of_end=3/3, end_dist mean=0.0)",
+      "all 3 alt reads reverse strand, 0 forward, Fisher strand-bias p=0.0152 vs ref 18f/4r",
+      "all 3 alt reads share the identical alignment start chr4:164755095-96 with the alt as the read's terminal base",
+      "alt reads come from only 1-3 fragments with the exact same left-edge coordinate (alt_distinct_fragment_starts=1, frac=0.333)",
+      "normal has 0/38 alt reads, but tumor depth is only 25 with alt=3 (VAF 0.12)"
+    ],
+    "justification": "The three tumor alt reads all carry the alt as the terminal base of the read (end_dist=0.0 for all 3; alt_within_5bp_of_end=3/3), all are reverse strand with Fisher SB p=0.0152, and all three begin at the identical alignment start (164755095/96) with the variant at that first base - despite differing read lengths (55/117/132M) and lanes. Per my custom view they are technically distinct molecules (different names/tiles, dup=false, MQ=60, BQ 32-37, NM=1, no soft-clip), so this is not a duplicate stack - but a real 12% VAF SNV would scatter the alt across read positions; seeing it exclusively as the very last sequenced base on one strand is the classic terminal-base/strand-limited sequencing artifact signature. Normal is 0/38. Weighing the low alt count, the read-end confinement dominates: artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.12,
+      "normal_depth": 38,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "0/3",
+      "strand_bias_fisher_p": 0.0152,
+      "alt_end_dist_mean_bp": 0.0,
+      "alt_frac_near_end_5bp": 1.0,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_share_identical_alignment_start": 3
+    }
+  }
+}

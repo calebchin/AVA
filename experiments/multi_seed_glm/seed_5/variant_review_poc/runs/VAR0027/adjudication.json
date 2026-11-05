@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 55 with alt=3 (VAF 5.45%); normal 0/44 at depth 44. No other non-ref base. Alt on both strands (2 fwd / 1 rev), Fisher strand p=1.0, so no strand bias. Alt MQ median 60 (min 40), MQ0=0, no duplicates/secondary/supplementary, 3 distinct fragment starts among 3 alt reads, no soft-clipping.\n\nStep 2: Base quality looks acceptable at first glance (alt BQ median 37) but 1 of 3 alt bases is BQ=11, i.e. at the quality floor, while ref BQ median is 42.\n\nStep 3: Wrote my own modified extractor (VAR0027_extractor.py) to pull per-read mismatch lists (CIGAR-derived) plus baselines from the ref reads. Changes vs shared script: added per-alt-read mismatch positions/qualities, ref-read NM distribution and ref-read end-distance distribution as a baseline, and alt read lengths/start alignment.\n\nStep 4: Per-read findings. (a) Alt read 1: clean (NM=1, only the variant itself, BQ 37, MQ 60) but the variant sits just 2 bp from the read end - the classic fragment-end/single-strand-overhang artifact position. (b) Alt read 2: BQ 37 but NM=2, carrying a second mismatch at 52812073, also C>T (BQ 32) - two C>T changes 2 bp apart in the same read, a C-damage signature rather than an independent clean allele. (c) Alt read 3: decisively bad - BQ 11 on the alt base, MQ 40, NM=5 with four additional mismatches (52812073 C>T BQ22, 52812082 T>G, 52812083 C>G, 52812093 G>T, all BQ 11). So of 3 alt reads only one is individually clean, and it carries the end-proximity flag.\n\nStep 5: Baselines. Tumor ref-read NM median is 0 (only 5/52 ref reads reach NM>=2); the altitude of mismatches on the alt reads (NM 1, 2, 5) is therefore not a property of the locus but of these specific reads. The 30-bp end-proximity metric is uninformative here because 73% of tumor ref reads and 77% of normal ref reads are themselves within 30 bp of a read end; I down-weighted it accordingly. Within-5-bp is more specific: 1/3 alt (2 bp) vs 4/52 (7.7%) tumor ref and 9/44 normal ref.\n\nStep 6: Integration. Favoring real: normal is 0/44 at solid depth, both strands are represented, MQ is high, fragment starts are distinct, and one alt read is individually flawless. Favoring artifact: extremely low alt count (3 reads, so even one noisy read swings the read-out); only 1 of 3 supporting reads is clean; a second read pairs the allele with an adjacent same-ref->alt-base C>T; the third read is transparently error-riddled (NM=5, four other mismatches, all BQ 11), showing these alt reads are error-prone; the sole clean read places the allele 2 bp from the fragment end; C>T is the canonical cytosine-damage/oxidation artifact change; and the normal, while 0/44, has no power to exclude a ~5% artifact-rate process because depth 44 gives a ~90% only detection bound near VAF 5% in fact no alt is seen which does help somewhat. On balance the quality/mismatch texture of the alt reads (two of three carrying independent errors, allele embedded in the error cluster) matches a fragment-end damage/misalignment pattern rather than a clonal allele, and I would not call this in a manual IGV review. Verdict: artifact, p_real 0.22, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0027",
+    "verdict": "artifact",
+    "p_real": 0.22,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support only 3/55 reads (VAF 0.0545); normal 0/44",
+      "alt read 3: BQ 11, MQ 40, NM=5 with 4 additional mismatches (52812073 C>T, 52812082 T>G, 52812083 C>G, 52812093 G>T)",
+      "alt read 2: NM=2 with adjacent same-motif C>T at 52812073 (BQ 32) 2 bp from the allele",
+      "the only clean alt read (BQ 37, NM=1, MQ 60) has the allele 2 bp from the read end; ref within-5-bp baseline is 4/52 (7.7%)",
+      "tumor ref-read NM median = 0 (5/52 with NM>=2) vs alt reads NM 1/2/5 - mismatches specific to alt reads"
+    ],
+    "justification": "Tumor: 3/55 alt (VAF 5.45%), normal 0/44, both strands, MQ 60/60/40, 3 distinct fragment starts, no strand bias (p=1.0), no soft-clips or duplicates. That looks superficially favorable, but per-read detail does not: only 1 of 3 alt reads is clean (BQ 37, NM 1) and its allele sits 2 bp from the read end (ref within-5-bp baseline 7.7%); read 2 carries a second C>T at nt 52812073 (BQ 32) 2 bp away; read 3 is BQ 11/MQ 40/NM 5 with four further mismatches. Alt-read NS texture (NM 1, 2, 5) versus ref NM median 0 in the tumor marks the supporting reads as error-prone - a C>T damage/fragment-end artifact pattern, not a clonal allele. I would not confirm this manually in IGV.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.0545,
+      "normal_depth": 44,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "2/1",
+      "strand_bias_fisher_p": 1.0,
+      "alt_bq_median": 37.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20": 1,
+      "ref_bq_median": 42.0,
+      "alt_mq_median": 60.0,
+      "alt_mq_min": 40.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 5.0,
+      "ref_nm_median_tumor": 0.0,
+      "ref_nm_ge2_tumor": 5,
+      "alt_end_dist_median": 6.0,
+      "alt_end_dist_min": 2.0,
+      "ref_within5bp_frac_tumor": 0.077,
+      "ref_within30bp_frac_tumor": 0.731,
+      "ref_within30bp_frac_normal": 0.773,
+      "alt_distinct_starts_frac": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supp_reads": 0,
+      "alt_reads_with_adjacent_52812073_CT": 2,
+      "alt_reads_with_extra_mismatches": 2
+    }
+  }
+}

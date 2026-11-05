@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor as specified; report saved to evidence.json. Tumor: depth 79 primary reads, 74 ref / 5 alt (VAF 6.3%), normal: depth 65, 0 alt. Step 2 - copied the extractor to VAR0061_extractor.py (unmodified safety copy) and wrote custom_check.py, a read-side probe using pysam get_aligned_pairs + MD tags (my modifications: MD/NM walking to enumerate every off-site mismatch on each alt read and its base quality; baseline NM distribution across all primary reads in tumor and normal; duplicate/mate inspection). Step 3 - per-read audit of the 5 non-duplicate alt reads: all MAPQ 60, alt BQ 37-42 (min 37, none <20), zero soft-clip, none within 5 bp of a read end, 5 distinct fragment starts among 5 reads, both strands present (4 fwd / 1 rev, Fisher p=0.359 - no significant strand bias). Step 4 - the single NM=2 alt read (3:2202) was investigated: its MD tag (25T20T8) shows exactly two T-reference substitutions - the variant C at chr5:175899578 (BQ 37) and one additional G at chr5:175899557 with BQ 11, where the tumor pileup is 82 T / 1 G. That is an ordinary low-BQ sequencing error, not a misalignment or a second event; the other four alt reads carry only the variant mismatch (NM=1, MD confirms single T-ref substitution). Step 5 - regional context: baseline NM is 0 for 71/81 tumor and 63/69 normal primary reads, so the locus sits in a clean, non-repetitive stretch; the two NM!=0 background reads are unrelated. No soft-clipped reads at the site in either sample. Step 6 - integration. Real-somatic signals: alt allele completely absent in the normal (0/65 at depth 65) argues against germline; independent fragment starts (5/5) argue against duplicate stacking (1 duplicate read flagged, excluded); no end-clustered support within 5 bp, no MQ0, no low-BQ alt calls, no soft-clip or mismatch burden on the supporting reads. Cautionary signals: only 5 alt reads at 6.3% VAF, so the absence of artifact signatures is weak positive evidence by itself; 2/5 alt reads fall within 30 bp of an end (end distances 8 and 13 bp; the 8 bp one is the read carrying the NM=2 error), and the strand count is 4:1 - mild but not significant (p=0.359). Nothing in the read table (start positions 175899514/531/541/545/564, spanning both tiles 3 and 7 of the flowcell) suggests a single optical/run-lane event; support comes from two lanes and six independent fragments. Verdict: the profile is that of a genuine low-VAF somatic SNV - clean, multi-fragment, two-lane support at MAPQ 60 with BQ>=37, absent from the matched normal. Residual uncertainty is driven by the small alt count (5) and the two reads within 30 bp of read ends, so p_real 0.72 with medium confidence rather than high.",
+  "verdict_object": {
+    "variant_id": "VAR0061",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/65 reads at depth 65 (allele absent in matched normal)",
+      "5 alt tumor reads from 5 distinct fragment starts across 2 lanes (starts 175899514-175899564)",
+      "alt read MAPQ median 60 with MQ0 count 0, no soft-clipped alt reads",
+      "alt base-quality median 42, min 37, 0 alt calls below BQ 20",
+      "0/5 alt reads within 5 bp of a read end; strand split 4 fwd / 1 rev (Fisher p=0.359, no significant bias)"
+    ],
+    "justification": "Tumor depth 79 with 5 C-supporting reads (VAF 6.3%) versus 0/65 in the normal. Supporting reads are clean: MAPQ 60 all, alt BQ 37-42 (none <20), no soft-clips, 5 distinct fragment starts over two flowcell lanes, both strands represented (4/1, p=0.36), 0/5 within 5 bp of ends. Per-read MD audit shows 5/5 non-duplicate alt reads carry only the variant mismatch; the one NM=2 read's extra mismatch is a single G at BQ 11 in an 82T/1G pileup - a low-BQ sequencing error, not misalignment. Regional NM is clean (median 0 in both samples). Nothing suggests duplicate stacking or germline leakage; only the small alt count (5, with 2 reads within 30 bp of ends) tempers confidence, giving p_real 0.72, medium.",
+    "key_features": {
+      "tumor_depth_primary": 79,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0633,
+      "normal_depth": 65,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.35887,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_reads_within_30bp_of_end": 2,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_reads_only_variant_mismatch_md_audit": 5,
+      "alt_reads_with_real_extra_event": 0,
+      "extra_offsite_mismatch_baseq_bq11": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supplementary": 0,
+      "ref_reads_mapq_min": 60,
+      "baseline_nm0_fraction_tumor": "71/81",
+      "baseline_nm0_fraction_normal": "63/69",
+      "flowcell_lanes_among_alt_reads": 2
+    }
+  }
+}

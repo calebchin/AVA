@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr19:21636437 G>A. TUMOR depth 113, ref 105, alt 8 (VAF 7.08%); NORMAL depth 59, ref 58, alt 1 (1.69%). Superficially the tumor alt support looks clean (BQ median 42, MQ median 59, MQ0=0, 6F/2R strands with Fisher strand p=0.162, 7/8 distinct fragment starts) and the normal is near-absent (1 read). Neither surface picture is decisive at 8 alt reads.\n\nSTEP 2 - Copied the extractor to VAR0097_extractor.py and extended it (changes noted: +/-45bp window fetch via get_aligned_pairs, per-read query-position fraction along the read, comparison of alt-read signatures to the ref-read baseline, NM/softclip/indel comparison, sliding consensus over the window from non-duplicate primary reads, per-read mismatch positions vs consensus, extended per-alt-read table). Fixed one bug during development (pysam get_aligned_pairs returns (query_pos, ref_pos); I initially mapped the tuple order inverted).\n\nSTEP 3 - Position-in-read test. Ref reads place the site uniformly along the read (query-pos fraction mean 0.498, median 0.539, range 0.007-0.992). All 8 tumor alt reads carry the A in the FIRST 21 aligned bases (qpos 1-21, fraction 0.011-0.168); a fisher test on early(<=21)/late gives p=2.06e-5 (hypergeometric if the alt were position-uniform: 2.6e-6). Correspondingly all 8 alt fragment starts fall in a 21bp window immediately upstream of the site (21636435 to 21636415) while 32 reads total start there. A real 7% clonal SNV cannot have all its alt support confined to the first 21 bases of every read while 24 ref reads spanning those same early positions stay G.\n\nSTEP 4 - Baseline comparison of read quality signatures. Alt reads carry NM>=2 on 8/8 (median 2, mean 2.5, max 4) while the 105 ref reads have NM median 0, mean 0.076 - in a region that is otherwise mismatch-clean (only the candidate column exceeds 3% non-consensus across +/-45bp). Soft-clips: 2/8 alt reads (5bp and 10bp) vs 0/105 ref reads; those two alt reads also have the lowest MQ (52, 40) vs median 60. The two deepest-end reads (qpos 1 and 4) have BQ 32 at the physical read start. So every alt read deviates from the regional read norm in at least one artifact-prone way, and several in more than one.\n\nSTEP 5 - Cross-sample motif check (decisive). Per-read mismatch positions vs the local consensus show tumor alt read K00139:315:...:27542:12919 mismatches at offsets -16,-12,0 relative to the site, and the normal's single alt read (K00139:316:...:23035:47728) shows the identical offsets -16,-12,0: single-read rare C>A at 21636420 (tumor 1/103, normal 1/56) and T>G at 21636424 (tumor 1/99, normal 1/55) plus the candidate G>A. Two independent molecules in different samples, different flowcell lanes (315 vs 316), recurring with the SAME private mismatch combination is the signature of a systematic, sequence-context-dependent error motif, not independent allelic evidence. The normal's alt read is itself artifact-laden (MQ 33 vs 60 for its ref reads, NM 4, 5bp softclip, 30bp from its aligned 5' edge), so it is not germline support either.\n\nSTEP 6 - Context plausibility. The consensus context around the site is ...AAGTGCTAAAAATACAG...: the G sits immediately before a 5bp A homopolymer tract (GCT-AAAAA) - a class of context known for recurrent sequencing errors at read edges.\n\nSTEP 7 - Consider the real-variant case and integrate. In favor of real: two strands (6F/2R, strand p=0.162), 7/8 distinct fragment starts (not a duplicate stack), 1 duplicate only, no secondary/supplementary, high median BQ 42 and MQ 59. But 7 'distinct' starts does not rescue the pattern: those starts cluster inside a 21bp window because that is exactly the geometry of reads whose site lands in the first 21 bases - a position artifact, not fragment independence. High BQ cannot prevent a systematic motif error (the motif-carrying reads in BOTH samples had BQ 42 at their errors), and strand balance is compatible with an error that fires at both read edges (for reverse-strand reads the 'first 21 aligned bases' are the physical 3' end of the read - so all 8 alt reads sit near a physical read terminus: 5' edge for the 6 forward reads, 3' edge for the 2 reverse reads). The single decisive feature is the 8/8 positional collapse (p ~ 2e-5 to 2e-6) corroborated by the NM burden (8/8), the alt-only soft-clips (2/8 vs 0/105) and the shared cross-sample mismatch motif. A 113x, 8-read, 7% VAF candidate whose every alt read is a read-edge read with extra mismatches, in both tumor and normal showing the same motif, is a systematic sequencing error, not a somatic SNV.\n\nVERDICT - ARTIFACT. p_real 0.03, confidence high: the positional collapse leaves no mechanism by which 8 independent real alt fragments would all place the site in their first 21 bases while 81 late-position reads never do.",
+  "verdict_object": {
+    "variant_id": "VAR0097",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "8/8 tumor alt reads carry the A within the first 21 aligned bases (qpos_frac 0.011-0.168) vs ref reads uniform (median 0.539); Fisher p=2.1e-5",
+      "all 8 alt fragment starts cluster in the 21bp window 21636415-21636435 immediately upstream of the site",
+      "alt NM>=2 on 8/8 reads vs ref NM median 0 / mean 0.076 in a mismatch-clean window",
+      "soft-clips on 2/8 alt reads (5bp, 10bp; MQ 52/40) vs 0/105 ref reads",
+      "normal's lone alt read repeats the same rare single-read motif (C>A 21636420, T>G 21636424: 1 read per sample) with MQ 33 vs ref 60"
+    ],
+    "justification": "IGV-style read: the 8 tumor alt reads look superficially clean (BQ median 42, MQ median 59, MQ0=0, strand 6F/2R p=0.162, starts 7/8), but every one places the site within its first 21 aligned bases (fraction 0.011 to 0.168), while 24 early and 81 late ref reads all stay G (Fisher p=2.1e-05). All 8 have NM>=2 versus ref NM mean 0.076, and 2 of 8 are soft-clipped versus 0/105 ref reads. The 2 reverse alt reads sit near their physical 3-prime end, so all 8 alt bases rest at read termini. The normal alt read repeats the same two private mismatches (MQ 33, NM 4): a recurring systematic error motif at G before a 5bp A homopolymer, not somatic support.",
+    "key_features": {
+      "tumor_depth": 113,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0708,
+      "normal_depth": 59,
+      "normal_alt_count": 1,
+      "alt_strand_fwd_rev": "6F/2R",
+      "strand_bias_fisher_p": 0.162,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_mapq_median": 59.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 2.0,
+      "alt_nm_min": 2.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.076,
+      "alt_softclipped_reads": 2,
+      "ref_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 1,
+      "alt_qpos_frac_max": 0.168,
+      "ref_qpos_frac_median": 0.539,
+      "alt_reads_site_in_first_21_aligned_bases": "8/8",
+      "ref_reads_site_in_first_21_aligned_bases": "24/105",
+      "position_stratified_fisher_p": 2.0554837628014472e-05,
+      "hypergeom_p_all8_early_if_uniform": 2.6378093144547877e-06,
+      "alt_start_window_bp": "21636415-21636435",
+      "shared_motif_columns": "21636420 C>A (1 read/sample), 21636424 T>G (1 read/sample)",
+      "reference_context": "AAGTGCTAAAAATACAG",
+      "normal_alt_read_mapq": 33,
+      "normal_alt_read_nm": 4
+    }
+  }
+}

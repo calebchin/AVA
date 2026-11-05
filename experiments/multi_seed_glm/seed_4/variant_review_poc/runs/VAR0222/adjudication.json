@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Candidate: chr1:183067824 G>T, tumor depth 79 (75 G + 4 T, VAF 0.0506); normal 63 reads, 0 alt.\n\nSTEP 2 -- Ran the stock extractor (read-only) to produce evidence.json. Then copied it to VAR0222_extractor.py per instructions (no extraction logic changed) and wrote two custom views (custom_view.py, custom_view2.py) that use bam_access.open_tumor/open_normal to (a) dump every alt read with its mate, (b) compute the ref-read NM background. These scripts add mate-level and background-NM evidence the stock report lacks.\n\nSTEP 3 -- Alt-read count and composition. Tumor primary (non-duplicate, non-secondary) depth 79; only 4 primary reads call T. A 5th T read exists but is a PCR duplicate (flagged, start 183067796, same as one of the 4), so true fragment support is ~4-5. At this alt count any single signature can mislead, so I weighed mate/orientation structure, base quality, NM, and end position together.\n\nSTEP 4 -- Mate/orientation structure (decisive, custom-derived). All 5 T reads are R2, forward-strand: 0 reverse, 0 R1. I fetched each read's mate from the BAM: every mate is an R1 reverse read, and every mate starts +218 to +437 bp downstream of the variant (starts 183068042, 183068099, 183068175, 183068206, 183068261), i.e. no mate covers the site, so there is zero mate-pair/overlap confirmation and literally all alt evidence comes from one orientation class of one read-end per fragment. The Fisher strand p of 0.5716 understates this because the reference reads are themselves strand-skewed (53 fwd / 22 rev), but perfect R2-forward segregation of 5/5 alt reads with 0/22 expected-ish rev coverage pattern is a classic single-mate-error signature. The reference pileup contains reads with the same R2-forward structure that still call G, so the locus is not intrinsically unreadable on that class -- the alt is confined only to a subset.\n\nSTEP 5 -- Base quality. Alt BQ values are 22, 22, 11, 11 (median 16.5, min 11); 2/4 primary alt bases have BQ<20. Reference bases at the same site: median 42, min 22. The aligner itself is telling us these two calls are marginal; BQ 11 is close to the basecaller's discard zone.\n\nSTEP 6 -- Read-end position. All alt bases sit 16-27 bp from the read end (26, 27, 26, 19, 16 across the 5 reads). None within the strict 5 bp end zone, but 4/4 (and 5/5) inside the 30 bp SOP end-of-read zone, all on the same (forward-3') end -- consistent end-proximity clustering rather than mid-read spread.\n\nSTEP 7 -- Mismatch burden / misalignment (decisive, custom-derived). Tumor ref reads at this site: NM median 0, max 2, only 1/75 with NM>=2, none >=4 (normal ref reads: max 1). The alt reads have NM = 2, 3, 2, 3, 5 -- four distinct reads, all in a tail the 75 ref reads essentially never occupy (one read with NM=5 in ~53 aligned bases is ~1 error/10 bases). This says the alt reads are generally noisy/misaligning reads, exactly where a spurious base error concentrates. Soft clip = 0 on all reads; no secondary/supplementary support; MAPQ 60 (one 42) so mapping itself is not the cause -- it is a sequence-error cluster in these reads, not bad alignment placement.\n\nSTEP 8 -- Fragment support. 4 distinct fragment starts among 4 primary alt reads (frac 1.0), plus 1 duplicate read. So this is not a single-molecule duplicate stack; it is 4-5 independent DNA molecules. That is the strongest pro-real feature present.\n\nSTEP 9 -- Normal. 0/63 alt, all 63 ref (fwd 35 / rev 28, ref BQ median 42, NM max 1). The site is cleanly G in the normal and the normal pileup is healthy, so this is not germline or a mapping artifact of the locus itself; it confines the question to 'low-level somatic' vs 'tumor-side random/clustered sequencing error'.\n\nSTEP 10 -- Integration. Real-somatic support is thin: normal 0/63, MAPQ 60, 4 distinct fragments, no read-end-degenerate (<=5bp) clustering. Everything specific about the 4-5 alt reads is artifact-shaped: perfect R2-forward-only mate segregation, all within the 30 bp end-proximity band and all on the same end, BQ half at 11 (2/4 below the usual 20 floor), and NM 2-5 versus a ref background whose NM median is 0 and max is 2. The only pro-real feature is distinct fragments, and at n=4 a 25% artifact-subset error pattern reproduces easily. Per the brief, absence of artifact signatures at low counts would be weak evidence anyway -- here the artifact signatures are demonstrably present and mutually coherent (same read-end, low BQ, noisy reads). I judge artifact, but 4 independent non-duplicate molecules and a clean normal leave a residual chance, so confidence medium and p_real 0.15.",
+  "verdict_object": {
+    "variant_id": "VAR0222",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 5/5 all R2 forward-strand, 0 reverse and 0 R1 (custom mate fetch); mates start +218..+437 bp away, no mate confirmation",
+      "alt base quality 22/22/11/11 (median 16.5, 2/4 below 20) vs ref median 42",
+      "all 5 alt bases 16-27 bp from the same (forward-end) read end, 4/4 primary in the 30 bp end zone, 0 mid-read",
+      "alt-read NM 2,3,2,3,5 vs tumor ref-read NM background median 0 max 2 (1/75 with NM>=2)",
+      "1 of 5 alt reads is a PCR duplicate; only 4 primary fragments support the alt"
+    ],
+    "justification": "Only 4 primary T reads at depth 79 (VAF 0.051); a 5th is a PCR duplicate. Every alt read (5/5) is R2 forward-strand with 0 reverse and 0 R1 support, and their R1 mates start +218..+437 bp downstream, giving no mate confirmation. Alt base qualities are 22/22/11/11 versus ref median 42, and all alt bases sit 16-27 bp from the same read end (4/4 in the 30 bp end zone). Alt reads are unusually noisy: NM 2-5, versus a ref background with NM median 0, max 2 (1/75 with NM>=2). Mapping is fine (MQ 60, no softclips), and the normal is clean 0/63, ruling out germline. The coherent low-BQ + end-clustered + R2-only + noisy-read pattern marks a sequence-error cluster on one mate orientation; 4 distinct fragments keep some residual real chance.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_primary": 4,
+      "tumor_alt_including_duplicate": 5,
+      "tumor_vaf": 0.0506,
+      "alt_strand_fwd_rev": "4/0",
+      "alt_all_R2_forward": 5,
+      "alt_read1_count": 0,
+      "alt_reverse_count": 0,
+      "strand_bias_fisher_p": 0.57157,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_5_reads": [26, 27, 26, 19, 16],
+      "alt_nm_values": [2, 3, 2, 3, 5],
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_max": 2,
+      "tumor_ref_nm_ge2": 1,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_supplementary": 0,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

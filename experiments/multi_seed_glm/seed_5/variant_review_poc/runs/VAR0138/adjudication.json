@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the provided extractor on chr14:22253328 C>A. Tumor: depth 99, ref 89, alt 10, VAF 0.101; normal: depth 56, ref 56, alt 0. Alt already absent in 56 normal reads (P(0/56 | true 10% VAF) ~ 0.0025), good first signal. STEP 2 -- Canonical artifact checks. Strand balance 5 fwd / 5 rev (Fisher p = 0.74), so no strand bias. Alt MQ median 60 (min 40, zero below 20, no MQ0). Alt BQ median 37 (9/10 >= 22; one read at BQ 11). No alt base within 5 bp of a read end (0/10; min distance 10 bp). No soft-clipping (0/10), no duplicates (0), no secondary/supplementary, and 10/10 alt reads come from 10 DISTINCT fragment starts -- rules out a duplicate stack or single-molecule artifact. One ref-supporting read in the window carries an indel, zero alt reads do. STEP 3 -- The one anomaly: alt reads had NM median 2 while ref reads (tumor and normal) had NM ~0.1. I wrote a custom script (VAR0138_extra.py) to localize the extra mismatches. Result: 9/10 alt reads carry exactly one additional high-quality mismatch, G>A at neighboring chr14:22253329 (BQ 32-42 on 8 of them); one read carries only the candidate (BQ 11); one carries both plus a single low-BQ (11) C>T. This is NOT random damage: the same two adjacent substitutions recur together on 9 independent fragments on both strands at BQ 37-42. It reads as a real somatic adjacent-dinucleotide substitution (CC>AA) carried on one haplotype, fully explaining the NM elevation. STEP 4 -- I checked for the classic misalignment mimics: pileup at 22253330 and 22253331 is uniform (100/100 C, 103/103 A) with no indel or skip at the site, and ref reads show no mismatch at offset +1, so this is not an alignment shadow of a nearby event. STEP 5 -- I checked for a systematic cycle-specific sequencing error: the variant base falls at widely different offsets within the alt reads (cycles ~3-141, from distinct read starts 22253255-22253317), and the normal shows zero reads with either change (0/56 and 0/55). STEP 6 -- Integration. Positive evidence: both strands, MQ 60, BQ ~37-42, mid-read positions, 10 distinct fragments, coherent linked variant, complete normal absence over 56 reads, VAF 10% typical of a clonally-present subclone. Residual doubt: only 10 alt reads, one BQ 11, one MQ 40 read, and a C>A context that can be oxidative-damage-prone; but damage artifacts appear as low-BQ singletons without fragment diversity, which is not what we see. Verdict: real somatic SNV, p_real ~0.9, confidence medium (modest alt count).",
+  "verdict_object": {
+    "variant_id": "VAR0138",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 10/99 (VAF 0.101) vs normal alt 0/56",
+      "strand balance 5 fwd / 5 rev, Fisher p=0.739",
+      "alt MQ median 60 (min 40, MQ0=0) and alt BQ median 37 (min 11)",
+      "10/10 alt reads from 10 distinct fragment starts, 0 duplicates, 0 soft-clipped, 0 near read ends",
+      "9/10 alt reads carry linked G>A at chr14:22253329 (tumor 9/98, normal 0/55), fully explaining alt NM median 2"
+    ],
+    "justification": "Tumor shows 10/99 A-supporting reads (VAF 0.101) against 0/56 in the matched normal -- a normal depth this high makes a germline or shared signal essentially invisible. The alt evidence behaves like real sequencing: balanced strands (5/5, p=0.74), all MQ >= 40 (median 60), alt BQ median 37 with only one low-BQ read (11), no alt base within 5 bp of a read end, no soft-clips, no duplicates, and 10 alt reads from 10 distinct fragment starts. The only anomaly, alt-read NM median 2 vs ~0.1 in ref reads, resolved cleanly: 9/10 alt reads also carry a linked G>A at chr14:22253329 (tumor 9/98, normal 0/55), i.e. a somatic adjacent CC>AA dinucleotide change, not scattered misalignment. Neighboring bases are uniform and the variant base spans many read cycles, excluding a cycle-specific or mapping artifact. Reads say real.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.101,
+      "tumor_ref_fwd_rev": "37/52",
+      "tumor_alt_fwd_rev": "5/5",
+      "strand_bias_fisher_p": 0.73929,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30bp": 0.5,
+      "alt_nm_median": 2.0,
+      "ref_nm_mean": 0.10,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": "10/10",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "adjacent_22253329_tumor_G": "9/98",
+      "adjacent_22253329_normal_G": "0/55",
+      "alt_reads_carrying_both_changes": "9/10",
+      "alt_reads_with_indels": 0
+    }
+  }
+}

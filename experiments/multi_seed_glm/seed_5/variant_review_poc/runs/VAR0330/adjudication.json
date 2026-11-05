@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as-is and saved evidence.json. Tumor: depth 39, ref=0, alt=39 (VAF 1.0), normal: depth 49, ref=49, alt=0. Step 2: Assessed artifact signatures on the 39 alt reads. All alt reads at MAPQ 60 (min=60, MQ0=0, none below 20); alt base qualities median 42, min 27, zero reads below BQ20; strand split 21 forward / 18 reverse (well balanced); soft-clip burden 0 reads; NM median 1, max 2 (the single mismatch is the variant base itself, at most one extra); 0 duplicates, 0 secondary/supplementary; 32 distinct fragment starts out of 39 alt reads (frac 0.82). Step 3: End-position distribution: mean end-dist 23bp, median 19; 8/39 within 5bp of an end, 25/39 within 30bp (a soft-clipped 30bp window over a ~100bp read, not strong end clustering; the within-5bp fraction 0.21 is not extreme and those reads have BQ 37-42, MQ 60). Not a Barnell-SOP end-clustering pattern concentrated at one read terminus. Step 4: Custom check (my modified extractor copy / helper): counted bases over chr12:80867131-80867141 with min_base_quality=0. TUMOR and NORMAL bases are IDENTICAL and uniform at all 10 flanking positions except the candidate itself (tumor C 39/39, normal G 50/50; normal shows a single T at 80867139, i.e. 1/50 - a lone low-level noise base elsewhere, none of C at 80867136). This rules out paralogous/shifted misalignment as the source of the tumor C: a foreign sequence misaligning here would perturb neighboring bases too. Step 5: Duplicate-stack check on raw reads: all 39 alt reads have DISTINCT query names and heterogeneous read lengths (53-150bp, 30 distinct lengths), so not a PCR-duplicate stack inflating depth. Normal carries zero C at this locus (0/49), excluding germline/shared signal. Step 6: Integration. Every artifact axis (strand bias, BQ, MQ, end clustering, soft-clips, NM, duplicates, fragment diversity) is clean, and the flanking sequence shows the tumor is a true alignment of this region. The only atypical feature is VAF 1.0 (0 ref reads in tumor) - consistent with loss of the reference allele (LOH) or a clonal/ homozygous-alt state rather than artifact; it does not carry any artifact signature. I judge this a REAL somatic SNV. Note the caveat: at VAF 1.0 there is no heterozygous ref/alt mixture to interrogate, so some caution is warranted; expressed via confidence=medium rather than low, since the artifact hypotheses are effectively exhausted by the read evidence.",
+  "verdict_object": {
+    "variant_id": "VAR0330",
+    "verdict": "real",
+    "p_real": 0.82,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 39/39 reads, 32 distinct fragment starts, 0 duplicates",
+      "alt strand split 21 fwd / 18 rev (no strand bias)",
+      "alt BQ median 42, min 27; all 39 alt reads MAPQ 60, MQ0=0",
+      "NM median 1, max 2 and 0 soft-clipped reads across 39 alt reads",
+      "normal alt 0/49 reads; flanking chr12:80867131-80867141 identical between tumor and normal"
+    ],
+    "justification": "IGV-style read: 39/39 tumor reads carry C while the matched normal shows 0/49 C at chr12:80867136, so this is tumor-specific, not germline. Artifact signatures are absent: alt reads all MAPQ 60 (MQ0=0), base quality median 42/min 27, strands balanced 21/18, no soft-clips, NM median 1 with max 2 (only the variant mismatch itself), 0 duplicates/secondary/supplementary, and 32 distinct fragment starts over 39 reads with all distinct query names and heterogeneous read lengths - not a duplicate stack. My custom window scan shows tumor and normal bases identical at all 10 flanking positions except the candidate, excluding shifted/paralogous misalignment. The one unusual feature, VAF 1.0 with 0 ref reads in tumor, is best read as loss of the reference allele rather than an artifact; no artifact mechanism explains it. Real somatic SNV, medium-high certainty.",
+    "key_features": {
+      "tumor_depth": 39,
+      "tumor_alt_reads": 39,
+      "tumor_ref_reads": 0,
+      "tumor_vaf": 1.0,
+      "normal_depth": 49,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 21,
+      "alt_strand_rev": 18,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 8,
+      "alt_within_30bp_of_end": 25,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 32,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "custom_distinct_query_names": 39,
+      "custom_distinct_read_lengths_span": 30,
+      "custom_flank_window_checked_bp": 11,
+      "custom_flank_mismatches_tumor_vs_normal_excluding_candidate": 0
+    }
+  }
+}

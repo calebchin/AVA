@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged to /evidence.json. TUMOR: primary depth 61, ref 60, alt 1 (VAF 1.64%), other bases 0, no dels/skips. NORMAL: depth 46, ref 46, alt 0. The candidate rests entirely on ONE tumor read.\n\nStep 2: The single alt read is unimpressive on the standard checks. Alt base quality BQ=11 (vs ref median 42); MQ=41 while all 60 ref reads are MQ=60 and MQ0=0; the base is 20bp from the read end, i.e. within the 30bp SOP end zone (1/1 alt reads within 30bp of an end), though not within 5bp. Strand: 1 forward / 0 reverse (single read, so strand stats are uninformative). One distinct fragment start; not a duplicate/secondary/supplementary stack.\n\nStep 3: I copied the extractor to VAR0095_extractor.py and additionally wrote VAR0095_supplement.py (my only script changes; shared scripts untouched) to pull (a) the NM distribution over ALL primary reads at the locus and (b) the alt read's full record. Results are decisive against the call. The alt read has NM=8 over a 65bp alignment (cigar 65M), while the local tumor population is NM 0 (57 reads), 1 (2 reads), 2 (1 read) - max 2 among ref reads. The normal's NM profile is the same (0/1/4). So the alt read carries 4x more mismatches than any other read at the site: it is a globally divergent, poorly-aligned read, exactly the population where random base errors appear.\n\nStep 4: The alt read's per-base qualities around the site are 37,42,42,42,11,11,11,11,7,7,27 - the alt base (position 20) sits inside a low-quality patch, another stochastic-error signature. Its mate is fine (MQ=60, NM-normal) but that provides no corroborating alt evidence at this locus.\n\nStep 5: Normal has 0/46 alt reads, so this is not germline/shared - but with 1 alt read in tumor, absence in normal is expected either way and adds no discriminating power. Per the brief, at very low alt counts absence of artifact signatures is not positive evidence; here we actively HAVE artifact signatures (NM=8 vs <=2, BQ=11 in a low-Q patch, MQ 41 vs 60, 1 read/1 fragment, base 20bp from the read end).\n\nConclusion: single low-quality, high-mismatch, marginal-MQ read 20bp from the read end -> sequencing noise, not a somatic SNV. Verdict: artifact, p_real 0.02, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0095",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "1/61 tumor reads support alt (VAF 1.6%); 0/46 in normal",
+      "alt read NM=8 vs NM<=2 for all 60 other tumor reads (57 with NM=0)",
+      "alt base BQ=11 inside a low-Q patch (BQ window 37,42,42,42,11,11,11,11,7,7,27); ref median BQ 42",
+      "alt read MQ=41 vs MQ=60 for every ref read; 0/1 alt reads at MQ 60",
+      "alt base 20bp from the read end (1/1 alt reads within 30bp SOP end zone); 1 distinct fragment start"
+    ],
+    "justification": "IGV read: depth 61 tumor with a single G read (VAF 1.6%) against 60 A reads; normal 46 reads all A. The lone alt read is disqualified on its own merit: NM=8 over 65bp while every other read at the locus has NM<=2 (57 have NM=0), MQ 41 vs 60 for the entire ref pileup, alt base BQ 11 embedded in a run of Q7-Q11 bases, and the base sits 20bp from the read end (1/1 within the 30bp end zone) with only one distinct fragment start. This is a misaligned, low-quality read carrying a random miscall, not a somatic event; absence in the normal is uninformative at n=1. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 61,
+      "tumor_alt_count": 1,
+      "tumor_vaf_from_reads": 0.0164,
+      "tumor_ref_count": 60,
+      "normal_primary_depth": 46,
+      "normal_alt_count": 0,
+      "alt_baseq_site": 11,
+      "alt_baseq_window": [37, 42, 42, 42, 11, 11, 11, 11, 7, 7, 27],
+      "ref_baseq_median": 42.0,
+      "alt_mapq": 41.0,
+      "ref_mapq_median": 60.0,
+      "alt_read_nm": 8,
+      "tumor_ref_nm_max": 2,
+      "tumor_ref_nm_median": 0,
+      "alt_read_end_dist": 20,
+      "alt_within_30bp_of_end": 1,
+      "alt_distinct_fragment_starts": 1,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "strand_bias_fisher_p": 1.0
+    }
+  }
+}

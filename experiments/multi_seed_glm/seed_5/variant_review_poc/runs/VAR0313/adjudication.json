@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as specified. TUMOR: depth 46, ref 0, alt 46 (VAF 1.0), strand 22 fwd / 24 rev, alt BQ median 42 / min 27, alt MAPQ all 60 (MQ0=0, MQ<20=0), near-end (<=5bp) 11/46, NM median 1 max 2, softclip 0, distinct fragment starts 41/46, 2 duplicates, 0 secondary/supplementary. NORMAL: depth 43, ref 43, alt 0 (VAF 0.0). STEP 2 - Noted the unusual VAF 1.0: a candidate somatic SNV that is homozygous in the tumor. This is atypical for a clean heterozygous call and warrants ruling out systematic artifact, so I built a modified extractor copy (VAR0313_extractor.py) to interrogate the alignments directly. MODIFICATIONS: (a) added a 31bp window pileup (pos-15..pos+15) in both samples to look for mismatch clustering / haplotype blocks / local indels; (b) added per-read CIGAR inspection at the locus for indel ops; (c) added fragment-level grouping by query name (detects overlapping mates) with mate orientation; (d) added a +/-30bp per-position coverage profile; (e) ran samples one at a time because holding two remote BAM handles open failed; results merged into evidence.json under custom_features by final_checks.py. STEP 3 - Window result: in 1391 tumor base calls across pos 66816918-66816948, exactly ONE minority base exists outside the variant (a single C among 43 T reads at 66816936, carried by the single NM=2 read); the normal's 1285 calls likewise show exactly 1 minority base. Both samples are otherwise perfectly concordant with the reference across the window, and the tumor/normal pileups are identical at every flanking position. A misalignment / paralog-mapping artifact or a shifted haplotype block would show a cluster of mismatches; there is none. STEP 4 - CIGARs: 0 of 46 tumor reads carries any indel op; no reads are soft-clipped; all MAPQ 60. This excludes indel-shift and local-realignment artifacts. STEP 5 - Fragment structure: 46 primary reads come from 45 query-name fragments and 43 distinct leftmost starts (43/46 with mates counted); only 2 reads carry the duplicate flag; the single overlapping mate pair covering the locus is concordant (both mates G, no discordant overlaps). So the 46 G calls rest on ~43 independent DNA templates, not a duplicate stack. STEP 6 - Sequencing-error sanity: alt BQ median 42 (40/46 reads at BQ 42; min 27 on one read, BQ<20 = 0). A systematic base error would need to hit 43 independent molecules on both strands while the normal's 43 fragments at the same position are all C with the same quality profile. STEP 7 - Germline/shared signal: the normal has 0/43 G. Under even a 50% germline VAF, P(0 alt in 43 reads) = 0.5^43 ~ 1e-13; a homozygous germline allele is excluded outright (normal is C/C). Contamination or sample-swap would require the normal to be contaminated with pure ref DNA at this locus only, and the tumor with pure alt DNA at this locus only, at 100% each - not a plausible process. STEP 8 - Near-end clustering: 11/46 alt calls within 5bp of a read end (mean end-dist 23.7, range 0-66) is within expectation for this coverage, and the 35 reads not near the end all call G too. STEP 9 - Interpretation of VAF 1.0: the tumor carries G on essentially all molecules covering this diploid-depth (~40-48 reads across +/-30bp, no coverage dropout) locus, while the normal is homozygous C. The coherent explanation is a genuine somatic mutation accompanied by loss of the wild-type allele (copy-neutral LOH or mutation-on-both-copies in a high-purity sample) - biologically well-documented in tumors, and read-level data cannot distinguish those sub-mechanisms. Every classic artifact signature (strand bias, low BQ/MQ, end clustering, mismatch clusters, duplicate stack, presence in normal) is contradicted by the data. VERDICT: real somatic SNV, high confidence; residual doubt reserved for the homozygous-VAF configuration and any whole-sample-level event read-level analysis cannot see.",
+  "verdict_object": {
+    "variant_id": "VAR0313",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 46/46 alt, 0 ref (VAF 1.0); normal 0/43 alt (VAF 0.0) at depth 43",
+      "all 46 alt reads MAPQ 60; MQ0=0, MQ<20=0; alt BQ median 42, min 27, BQ<20=0",
+      "43 distinct fragment starts / 46 alt reads; only 2 duplicates; single overlapping mate pair concordant G/G; strand 22 fwd / 24 rev",
+      "NM median 1 (max 2), 0 reads with indel CIGAR ops, 0 soft-clipped reads",
+      "31bp window: 1 minority base in 1391 tumor calls / 1 in 1285 normal calls outside the variant - no mismatch cluster"
+    ],
+    "justification": "All 46 tumor reads at chr8:66816933 call G (VAF 1.0) from 43 distinct fragments with MAPQ 60 and BQ median 42, balanced 22 fwd / 24 rev, NM median 1, zero indel CIGARs, zero soft clips, and no duplicate stack; the matched normal is 43/43 C, excluding germline/shared origin (P(0/43 alt under a 50% germline)~1e-13). A 31bp window shows tumor and normal perfectly concordant with reference at every flanking base (1 stray base in 1391 tumor and 1 in 1285 normal calls), ruling out misalignment, haplotype block, and indel-shift artifacts. The striking VAF 1.0 points to loss of the wild-type allele (LOH) in the tumor rather than error: no artifact process produces G on 43 independent molecules on both strands while the normal is C/C. Real.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 46,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 22,
+      "tumor_alt_strand_rev": 24,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_baseq_min": 27,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_distinct_fragment_starts": 43,
+      "tumor_alt_distinct_fragments_by_name": 45,
+      "tumor_alt_duplicate_reads_flagged": 2,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_near_end_5bp": 11,
+      "tumor_alt_near_end_frac_5bp": 0.239,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_nm_max": 2,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_reads_with_indel_cigar": 0,
+      "tumor_window_minority_bases_outside_variant": 1,
+      "tumor_window_total_base_calls": 1391,
+      "tumor_overlapping_mate_pairs_at_locus": 1,
+      "tumor_overlapping_mate_discordance": 0,
+      "normal_depth": 43,
+      "normal_ref_count": 43,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_window_total_base_calls": 1285,
+      "normal_window_minority_bases_outside_variant": 1,
+      "window_positions_checked": 31,
+      "coverage_profile_no_dropout_plusminus30bp": 44
+    }
+  }
+}

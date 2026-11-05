@@ -1,0 +1,62 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr7:150918417 A>T for tumor and normal. Tumor: depth 169, 164 ref, 4 alt (VAF 2.4%), 1 other base. Normal: depth 93, 93 ref, 0 alt (VAF 0). Step 2: Strand check. Ref reads split 65 fwd / 99 rev, but all 4 alt reads are forward-strand (Fisher strand-bias p=0.027). Complete lack of reverse-strand support is suspicious, though with n=4 the p-value is only moderate. Step 3: Base quality. Alt BQ median 16.5 (min 11, max 22) vs ref BQ median 42; 2 of 4 alt calls are BQ < 20. Real somatic variants typically show alt BQ comparable to ref. Step 4: Position in read. No alt base within 5 bp of a read end, but all 4 are within 30 bp of an end (end_dist 19-27), and my extra check shows the underlying reads are short (qlen 56-83 bp, not the ~150 bp standard), 3' trimmed/quality-trimmed, with the alt falling at read cycles 19-32 from the 5' end in a low-quality zone. Step 5: Mapping quality and fragmentation. Alt MAPQ all 60, no MQ0, 0 duplicates, 0 secondary/supplementary, 4 alt reads from 4 distinct fragment starts. So this is NOT a duplicate-PCR stack, and reads map confidently - a misalignment-driven artifact at the read level is not directly indicated by MAPQ. Step 6: The decisive check. I copied the extractor and added an MD-tag-based per-read mismatch scan (extra_checks.py, note: modified copy used, not the shared script, plus evidence from my own script only). Tumor REF reads (n=164) have NM mean 0.04, median 0, max 1, and zero reads with NM >= 3 - the reference background is essentially perfectly matched. The 4 tumor ALT reads have NM 2, 2, 4, 4 and each carries additional mismatched reference bases clustered next to the variant site itself: offsets -1/-0/+2/+6 relative to the variant (3 extra nearby mismatches) for the BQ-22 reads and an adjacent mismatch at offset -1/0 (1 extra) for the BQ-11 reads. In contrast, tumor ref reads have essentially no other mismatches (NM mean 0.04), and normal ref reads similarly (NM max 3 in 93 reads, 1 read >= 3). Step 7: Synthesis. The 4 alt reads are not a clean set of low-mismatch reads carrying a single consensus T; they are low-quality short reads with a small local cluster of mismatches around the site, all on one strand, at sub-Q20 base qualities. This is the classic signature of a localized sequencing/error or read-tail artifact on a few damaged reads rather than a true somatic SNV. The allele's absence in the normal (0/93) is consistent with both real low-VAF somatic and this artifact, so it does not discriminate. Per the instruction that at very low alt counts, absence of artifact signatures is not positive evidence - here the artifact signatures are in fact present and consistent (strand bias p=0.027, alt BQ 11-22 vs ref 42, alt NM 2-4 vs ref 0, extra mismatches within 6 bp of the site on every alt read). Step 8: Verdict - artifact, with moderately high confidence. I set p_real 0.04: small residual chance that a real variant coincides with an error cluster on these few reads, but every independent artifact signal aligns.",
+  "verdict_object": {
+    "variant_id": "VAR0322",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt read NM median 3 (2-4) with 1-3 extra MD-tag mismatches within 6 bp of the site vs tumor ref NM mean 0.04 / max 1 (n=164)",
+      "all 4 alt reads forward-strand vs ref 65F/99R, Fisher strand-bias p=0.027",
+      "alt base quality median 16.5 (min 11) vs ref median 42; 2/4 alt calls BQ<20",
+      "all 4 alt reads low-quality short reads (qlen 56-83), alt at cycle 19-32, alt within 30 bp of read end for 4/4",
+      "normal alt count 0/93 (VAF 0)"
+    ],
+    "justification": "Only 4 alt reads in tumor (VAF 2.4%), all forward-strand against a 65F/99R ref background (strand-bias p=0.027). Alt base quality median 16.5 (min 11) vs ref 42; all 4 alt reads lie within 30 bp of an end on short 56-83 bp reads. Decisively, MD-tag scanning shows tumor ref reads near-perfectly matched (NM mean 0.04, max 1, none >=3) while every alt read has NM 2-4 with extra mismatches clustered at offsets -1 to +6 bp around the site - a localized error cluster on a few damaged reads, not a clean allele. MAPQ 60, 0 duplicates, 4 distinct fragment starts rule out a duplicate stack. Normal 0/93. Judged artifact.",
+    "key_features": {
+      "tumor_depth": 169,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0238,
+      "normal_depth": 93,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd": 65,
+      "tumor_ref_strand_rev": 99,
+      "strand_bias_fisher_p": 0.027,
+      "tumor_alt_baseq_median": 16.5,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_end_dist_median": 22.5,
+      "tumor_alt_nm_median": 3.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_ref_nm_mean": 0.04,
+      "tumor_ref_nm_max": 1,
+      "tumor_ref_nm_ge3_count": 0,
+      "tumor_alt_reads_with_extra_mismatches_within_6bp_of_site": 4,
+      "tumor_alt_read_lengths": [
+        60,
+        56,
+        83,
+        67
+      ],
+      "tumor_alt_cycle_from_5prime": [
+        32,
+        25,
+        20,
+        19
+      ],
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_softclip_count": 0,
+      "normal_ref_nm_max": 3
+    }
+  }
+}

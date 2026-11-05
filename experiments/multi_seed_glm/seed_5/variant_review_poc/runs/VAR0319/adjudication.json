@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 - Run the shared extractor exactly as given to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/runs/VAR0319/evidence.json. Tumor: depth 133, alt C = 5 (VAF 0.0376), all 5 alt reads reverse strand (0 fwd / 5 rev, Fisher strand-bias p = 0.0185), alt BQ median 37 (min 32), alt MQ median 39 with 1 MQ=0 and 1 MQ=9 (2/5 < 20) vs ref MQ median 60, end Distances-to-nearest-read-end 4/7/19/18/14 (1/5 within 5 bp; 5/5 within 30 bp), NM median 2 (NM>=1 on every alt read), softclip 0, 5/5 distinct fragment starts, 0 duplicates, 0 secondary/supplementary. Normal: depth 47, 1 alt read (VAF 0.0213), forward strand, MQ 15.\n\nSTEP 2 - Because the summary looked ambiguous (good BQ and no duplicate stack, but perfect strand skew), I copied the extractor to VAR0319_extractor.py (unmodified copy) and wrote a second custom script deep_alt_view.py that re-piles the same locus via bam_access with stepper=nofilter and, for every REF/ALT read, walks aligned pairs to list ALL mismatches, plus read length, query position (cycle), mate start and TLEN. This is my only extractor modification: per-read mismatch coordinates and mate/fragment info instead of aggregate tags.\n\nSTEP 3 - Per-read findings on the 5 tumor alt reads: (a) every one is reverse strand AND carries the variant within 19 bp of a read end (4, 7, 19, 18, 14 bp); (b) MQ values 9/40/39/39/0 vs ref median 60 - a low-MQ subpopulation; (c) NM >= 1 on all alt reads, with extra mismatches ON THE ALT READS at low base quality: read 3:2109:1771:20215 (MQ 9) has a SECOND A>C at ref 150016369 at BQ 42, read 3:1101:11048:3549 adds A>T at 150016439 BQ 11, read 7:2113:7222:7153 (MQ 0) adds T>G at 150016440 BQ 11; (d) all 5 alt fragments have mates far to the left (TLEN -418 to -616), a distinct fragment-size signature from the mixed reference pileup. Ref reads at the same site are overwhelmingly NM=0 at MQ 48-60.\n\nSTEP 4 - Interpretation. An A>C call on reverse-strand reads corresponds to a G>T error in the original read orientation - the classic oxidative-damage (8-oxoG) signature, which is strongly end-of-read enriched; here it appears ONLY on reverse reads, only near read ends, partly on low-MQ reads, and accompanied by adjacent low-BQ mismatches including a second same-type A>C on one read. This is a coherent technical-error picture, not an independent-fragment mutation picture. The 5 distinct fragment starts do confirm it is not one duplicate stack, but independent starts only say the damage affects many molecules of one damaged library strand population. The lone normal alt read is a single forward-strand, MQ-15 read (1/47) - noise-level support, not germline evidence either way.\n\nSTEP 5 - Weighing. Pro-real: alt BQ median 37 min 32, no soft-clipping, no duplicates/secondary, 5 distinct fragments, low-MQ sub-population could reflect clonal rearrangement. Pro-artifact: exact strand lock (p=0.0185), 100% of alt evidence within 19-30 bp of read end, MQ 9 and 0 reads among 5, NM>=1 and adjacent low-BQ mismatches on every alt read, double same-type error on one read, G>T-in-orientation (8-oxoG) mechanism, TLEN population shift. The artifact features are multiple, mutually consistent and mechanistically specific, whereas real somatic variants of VAF 3.8% show no reason to be 5/5 reverse, 5/5 end-localized and 2/5 poorly mapped. With such low alt counts absence of artifact signatures means little, but here the artifact signatures are PRESENT and stacking. Verdict: technical artifact. Residual p_real 0.12 reflects the small chance that a genuinely rare subclone coincidentally shows this pattern; confidence medium because counts are small even though the pattern is strong.",
+  "verdict_object": {
+    "variant_id": "VAR0319",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "Tumor alt strand 0 fwd / 5 rev (Fisher p = 0.0185) while ref is 72/56",
+      "All 5 tumor alt reads within 19 bp of a read end (mean 12.4; 5/5 within 30 bp)",
+      "Tumor alt MQ 9/40/39/39/0 vs ref median 60 (2/5 below MQ 20, one MQ 0)",
+      "NM >= 1 on all 5 alt reads incl. an extra A>C on the MQ=9 read and A>T/T>G errors at BQ 11 elsewhere — A>C on reverse reads = G>T 8-oxoG signature",
+      "Normal alt is a single MQ 15 read (1/47, VAF 0.021), tumor VAF only 0.0376"
+    ],
+    "justification": "Like an IGV reviewer: the 5 tumor C-supporting reads are all reverse strand (0/5, Fisher p=0.0185) while the 128 ref reads split 72/56; every alt base sits 4-19 bp from a read end; alt MQs are 9, 0, 39, 39, 40 against ref median 60; every alt read carries NM>=1 with additional low-BQ errors (A>T bq11, T>G bq11, and a second A>C bq42 on the MQ=9 read). A>C reverse-strand reads equal G>T in original orientation - the oxidative-damage/end-repair artifact signature. No soft-clips, no duplicates, 5 distinct fragments, and alt BQ median 37 are the only pro-real features, and distinct starts merely confirm many damaged molecules, not one clonal fragment. A lone MQ-15 normal read (1/47) is noise, not germline. Multiple, mechanistically coherent artifact signatures outweigh good base qualities from very few reads: technical artifact, p_real 0.12.",
+    "key_features": {
+      "tumor_depth": 133,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0376,
+      "tumor_alt_fwd_rev": "0/5",
+      "tumor_strand_bias_fisher_p": 0.01851,
+      "tumor_alt_baseq_median_min": "37/32",
+      "tumor_alt_MQ_values": "9,40,39,39,0",
+      "tumor_ref_MQ_median": 60,
+      "tumor_alt_end_dists": "4,7,19,18,14",
+      "tumor_alt_frac_near_end_30bp": 1.0,
+      "tumor_alt_NM_median": 2.0,
+      "tumor_alt_NM_all_ge1": 1,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_softclip_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_tlen_range": "-418 to -616 (mates all left)",
+      "normal_depth": 47,
+      "normal_alt_reads": 1,
+      "normal_alt_MQ": 15,
+      "normal_vaf": 0.0213
+    }
+  }
+}

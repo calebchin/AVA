@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Candidate: VAR0009 chr9:104169108 C>T, judged purely from the read-level pileup of tumor and matched normal.\n\n1) Ran the shared feature extractor as instructed to build evidence.json. Tumor: depth 77, ref 74, alt 3, read VAF 3.9%, all 3 alt reads forward strand (Fisher SB p=0.24 vs 38f/36r ref), alt BQ median 11 with 2/3 reads at BQ 11, alt MQ median 60 (min 40), no MQ0, no reads within 5bp of read end, end_dist 24-26bp (all 3 within the 30bp SOP window), NM median 3 / max 5, no soft-clipping, no duplicates/secondary/supplementary, 3 distinct fragment starts. Normal: depth 53, alt 0 (VAF 0.0), 53/53 clean ref.\n\n2) A 3-read alt is weak support on its own, so I copied the extractor (VAR0009_extractor.py) and wrote a custom view (custom_view.py) to test whether those 3 alt reads look genuinely aligned. Changes I made: materialized pileups inside the iterator (pysam PileupColumn is invalidated after the iterator ends); added the NM (mismatch-tag) distribution of the REF reads as an alignment-quality baseline for the same site; added per-alt-read MD-tag parsing to localize every substitution on each alt read as a fraction of the aligned span; and recorded mate start positions and the spread of the alt fragment starts.\n\n3) Baseline: at this exact locus the 78 tumor ref reads have NM median 0 (mean 0.17, max 4; 72 of 78 perfectly matched) and the 53 normal ref reads have NM median 0 (mean 0.09, max 2). The locally well-aligned pileup shows NM of 3-5 on the alt reads is a severe outlier, not a site-wide property.\n\n4) Localization of the alt reads' other mismatches is the decisive observation. Every single substitution on all 3 alt reads sits in a tight mid-read cluster, and the alt base itself (C>T) is inside the cluster:\n   - read 1 (BQ 37, MQ 40, NM 5, 56bp span): MD 20G0C3A0G2C26 -> substitutions at read fractions 0.357, 0.375, 0.446, 0.464 and the variant at 0.518; 5 mismatches within an 8bp window; reads as G,C,A,G,C against a clean reference.\n   - read 2 (BQ 11, MQ 60, NM 3): MD 17G0C7C28 -> subs at 0.309, 0.327, 0.473.\n   - read 3 (BQ 11, MQ 60, NM 3): MD 15G0C7C47 -> subs at 0.208, 0.222, 0.333.\n   Reads 2 and 3 share the same MD layout (two consecutive substitutions, 7 clean bases, one more mismatch near the variant); this identical mismatch signature on staggered reads is the signature of a locally misaligned segment (adjacent indel/paralog/repeat), not independent evidence for a true SNV.\n\n5) Fragment-level: the 3 alt reads all start forward, at 104169078/104169081/104169083 - a 5bp window. Although counted as 3 'distinct' starts, this staggered same-strand cluster is far tighter than expected for independent fragments and is consistent with a few near-duplicate copies of one misaligning molecule group.\n\n6) Integrating: against real - 100% forward strand on 3 reads (SB p=0.243), 2/3 alt BQ = 11 (vs ref median 42), NM 3-5 on reads whose every substitution clusters mid-read with two reads sharing an identical MD pattern, all alt reads within 24-26bp of one read end (0 within 5bp but all within the 30bp SOP window), staggered same-strand fragment starts spanning only 5bp. For real - absent in normal (0/53), MQ mostly 60, alt base not at the terminal bases. Given the extreme NM elevation (3-5 vs site baseline of 0) plus the shared mismatch-cluster signature, the alt reads look locally misaligned; the 3 reads give essentially no independent support. Verdict: technical artifact, p_real low, medium confidence (the count is small, but the artifact signature is unambiguous and internally consistent).",
+  "verdict_object": {
+    "variant_id": "VAR0009",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt NM 3-5 vs 78 ref reads at same site with NM median 0 (72/78 perfectly matched)",
+      "on every alt read all MD substitutions cluster mid-read; alt base itself inside the cluster (read1 subs at 0.357-0.518)",
+      "alt reads 2 and 3 share identical MD pattern (15/17 G 0C 7C), duplicated misalignment signature not independent evidence",
+      "2/3 alt reads at base quality 11 vs ref median 42; all 3 alt reads forward strand (SB p=0.243)",
+      "3 alt fragment starts span only 5bp (104169078-083), all reads 24-26bp from read end; normal alt 0/53"
+    ],
+    "justification": "Tumor: 3 alt reads of 77 (VAF 3.9%), normal 0/53. The alt reads themselves are badly aligned: NM 3-5 against a site baseline where 72 of 78 ref reads have NM 0, 2/3 alt BQ are 11, all 3 are forward-strand with fragment starts spanning just 5bp and sit 24-26bp from a read end. Critically, MD parsing shows every substitution on all three alt reads clusters mid-read and reads 2 and 3 carry an identical MD pattern (G0C7C); the C>T is one member of that mismatch cluster, the signature of a locally misaligned segment (indel/paralog context), not of three independent true SNV observations. With no independent fragment evidence, I call artifact (p_real 0.08).",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt": 3,
+      "tumor_vaf": 0.039,
+      "normal_alt": 0,
+      "normal_depth": 53,
+      "strand_f_r": "3/0",
+      "strand_fisher_p": 0.24334,
+      "alt_bq_median": 11.0,
+      "alt_bq_lt20_count": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 5.0,
+      "ref_nm_median_tumor": 0.0,
+      "ref_nm_mean_tumor": 0.17,
+      "ref_nm_max_tumor": 4,
+      "ref_nm_median_normal": 0.0,
+      "alt_reads_within_30bp_of_end": 3,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_end_dist_min_max": "24-26",
+      "alt_distinct_starts": 3,
+      "alt_start_spread_bp": 5,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_reads_sharing_identical_md_mismatch_pattern": 2,
+      "alt_reads_with_all_mismatches_clustered_mid_read": 3
+    }
+  }
+}

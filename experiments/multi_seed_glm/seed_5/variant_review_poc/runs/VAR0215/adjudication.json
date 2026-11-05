@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified on chr16:35201211 T>C. TUMOR: depth 75, ref 68, alt 7 (VAF 9.3%), 0 other bases, 0 del/skip. NORMAL: 24 ref, 0 alt. Germline/share hypothesis eliminated up front (0/24 in normal; a germline het would show ~50%). So the choice is real-somatic vs technical.\n\nSTEP 2 - Quality screen of the 7 alt reads is clean: BQ median 42 (min 37), zero alt BQ<20; MAPQ all 60, zero MQ0; NM exactly 1 on every alt read (the variant base is the only mismatch); zero soft-clips; 0 duplicates, 0 secondary/supplementary; 7 distinct fragment starts (7/7 = independent molecules, no duplicate/optical stack).\n\nSTEP 3 - The decisive screen is strand. ref reads split 38 fwd / 30 rev (balanced region), but ALL 7 alt reads are reverse strand and 0 of 39 forward reads support the alt (Fisher strand-bias p=0.0052). Under a real variant at VAF 9.3%, ~3.6 forward alt reads are expected; P(0 of 39)~0.026 in the forward-margin test, and P(all 7 on reverse)~0.003-0.01 marginally (~30-100:1 against real).\n\nSTEP 4 - Read-position screen: alt end-dists = 62, 37, 11, 25, 23, 21, 0. One read begins exactly at the variant (0-based start 35201210, end_dist 0 - the alt is its first aligned base, near-zero information despite BQ 37); 5/7 alt reads fall within 30 bp of an alignment end (frac 0.714 vs ~0.4 expected). Edge/position-restricted support is a classic strand/position artifact pattern.\n\nSTEP 5 - Custom checks (my copies custom_context.py and mate_check.py, shared extractor untouched): (a) +-30bp per-position, per-strand base composition: the variant position is the only site in the window with multi-read non-consensus support (7 reverse reads); all other non-consensus calls are 3 lonely singletons on reverse reads - so this is a site-concentrated, strand-restricted signal, not a regional error burst. (b) Mate-overlap consistency test: all 7 alt fragments have mates starting 266-509 bp upstream (tlen 329-589), so no mate covers the locus and fragment-level cross-validation is impossible.\n\nSTEP 6 - Integration. The clean BQ/MQ/NM profile is necessary but not sufficient: it only says the reads are not grossly misaligned - it cannot rescue a one-sided strand pattern, because sequencing-quality scores do not capture strand- or position-specific systematic error. What remains is 7 independent molecules agreeing on one base but only ever observed on one strand, with 5/7 near read ends and 1 read starting exactly at the variant. The single most powerful discriminator for this case (mate overlap agreement) is structurally unavailable here. Weighing: total strand restriction (LR ~30-100 against real) dominates the neutral quality features; edge clustering adds a smaller tilt the same way. I judge ARTIFACT (strand/position-restricted sequencing error), not a real somatic SNV. p_real 0.2, medium confidence (7 independent clean molecules and a clean normal keep a real-variant scenario alive).",
+  "verdict_object": {
+    "variant_id": "VAR0215",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 7 tumor alt reads reverse strand, 0/39 forward reads support alt (strand-bias Fisher p=0.0052)",
+      "ref reads balanced 38 fwd / 30 rev while alt is 0 fwd / 7 rev",
+      "1 of 7 alt reads starts exactly at the variant (end_dist=0); 5/7 alt within 30bp of read end",
+      "7 distinct fragment starts with NM=1, BQ median 42, MAPQ all 60 - clean but strand-restricted",
+      "normal 0/24 alt; 3 singleton reverse-strand errors in the whole +-30bp window vs 7 concordant at this one base"
+    ],
+    "justification": "The 7 alt reads are individually clean (BQ median 42, min 37; MAPQ all 60; NM=1; soft-clips 0; 7 distinct fragment starts, no dups), yet support is entirely one-sided: 7/7 alt on reverse strand vs refs split 38 fwd/30 rev, Fisher p=0.0052, zero forward alt among 39 forward reads (~3.6 expected at VAF 9.3%). Position support is also edge-restricted: one read begins exactly at the variant and 5/7 lie within 30bp of a read end. High BQ/MQ does not rescue a strand-restricted pattern - it only excludes gross misalignment. Site-concentrated, strand-only, read-end-tilted support across 7 independent molecules is the signature of a systematic sequencing artifact, not a somatic SNV; normal is 0/24. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0933,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 7,
+      "ref_strand_fwd": 38,
+      "ref_strand_rev": 30,
+      "strand_bias_fisher_p": 0.00519,
+      "forward_ref_reads_all_T": 39,
+      "p_zero_forward_alt_given_real_vaf": 0.0256,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_read_end_dist_range": "0-62",
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_frac_near_end_30": 0.714,
+      "read_starting_exactly_at_variant": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 24,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "mate_overlap_testable": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor exactly as instructed and saved the pileup report. Tumor: depth 59, REF 53, ALT 6 (read VAF 10.2%), alt reads 6 fwd / 0 rev, alt BQ median 42 (min 32), alt MQ median 26 (min 3), 1/6 alt reads within 5bp of a read end and 6/6 within 30bp, NM median 2 (max 4), 0 soft-clipped, 6/6 distinct fragment starts, 0 duplicates/secondary. Normal: depth 65, REF 64, ALT 1 (1.5%), that read forward strand, MQ 21, 3bp from read start, NM 2.\n\nSTEP 2 -- Copied the extractor to VAR0292_extractor.py (kept verbatim as an audit copy, shared script untouched) and wrote a custom per-read analysis (VAR0292_custom.py) because the extractor's per-alt-read table implied something odd: the alt reads' reference starts (105771414-105771431) all sit at the extreme right of the start distribution of reads covering the site, so the 'near end' fractions need a REF-read control distribution and an explicit view of read starts, read lengths, and per-read mapping quality. The custom script collects every primary read at the site and computes: (a) the end-distance distribution of REF reads overall and by strand (the null distribution for the alt end-clustering signal), (b) min/median/max and within-30bp fractions, (c) full start-position spread, (d) per-read table with left/right end distances, query lengths and CIGARs, and (e) a +/-30bp window mismatch profile against the reference (site excluded) for REF vs ALT reads. I then merged these outputs into evidence.json under 'custom_controls'.\n\nSTEP 3 -- Controls computed. Tumor REF end-distance: median 22, 75.5% within 30bp, so the pileup legitimately contains many reads whose aligned query position is near the read's left edge (starts span 105771303-105771431, a 128bp window). The alt clustering is NOT explained by this baseline: among forward-strand REF reads, 13/34 (~38%) have end distance <=17, yet 6/6 forward-strand ALT reads have end distance <=17 (values 0,6,7,8,14,17) and the alt reads' starts occupy only the last ~18bp of the 128bp start spread (P ~ 0.38^6 ~ 0.003, and ~2e-5 for the start-band restriction). The alt is confined to the shortest-spanning reads rather than being distributed across all covering reads, which a true ~10%-VAF somatic variant would be.\n\nSTEP 4 -- Mapping quality asymmetry. Every one of the 53 REF reads maps at MQ >= 40 (median 60, min 40 in tumor; median 60 in normal). The ALT reads map at MQ 15, 3, 50, 25, 27, 37: 4/6 below 30, median 26, including MQ 3. The only reads at this site that both disagree with the reference base and map poorly are precisely the alt-supporting reads -- a mis-mapping (repetitive/paralogous) population signature.\n\nSTEP 5 -- Alignment noise on alt reads. Alt reads carry NM 2-4 vs essentially clean ref reads (window mismatches excluding the site: 49/53 tumor ref reads have 0 mismatches, 4 have 1; alt reads: 4 have 0, 1 has 1, 1 has 2 extra mismatches nearby). Alt reads therefore look like reads from a divergent source sequence, not error-free evidence of a single substitution on an otherwise-matching read.\n\nSTEP 6 -- Strand and normal comparison. All 6 tumor alt reads are forward-strand (ref split 34F/19R; Fisher p=0.163, not significant because counts are small, but the direction is consistent with a strand-specific start-proximal error: all alt reads' variant base sits 0-17bp from the START of a forward read). The matched normal repeats the identical signature: 1 alt read of 65, forward-strand, MQ 21 (ref min 24), variant base 3bp from the read start, NM 2. That is ~1.5%, far from the ~50% of a germline allele but a recurring fingerprint of the same low-level sequencing/alignment error, at roughly the expected rate for such an error (1 of 65 reads vs the tumor's 6 of 59 at low depth).\n\nSTEP 7 -- Weighing. Pro-real signals: alt BQ 32-42 (high), 6 distinct fragment starts (no duplicate stack), no soft-clipping, proper pairs, MQ0=0. Pro-artifact signals: (i) alt MQ median 26 vs ref 60 with 4/6 reads < 30 and two < 20; (ii) all 6 alt reads within 17bp of read start AND the entire alt support confined to a narrow band of read-start positions; (iii) 6/6 alt reads forward-strand only; (iv) NM 2-4 and extra nearby mismatches on alt reads while ref reads are clean; (v) the same strand/start-proximal/low-MQ signature recurs in the normal. With only 6 alt reads, absence of some artifact signatures carries little weight, and here the artifact signatures are multiple and coherent: this is a start-proximal, forward-strand, mis-mapped-read error, and the single normal read is the same error, not germline signal. Given the normal alt read at 1.5% and the uniform MQ contrast, I judge ARTIFACT. p_real low (0.08) because a residual chance remains that a rare true clonotype's reads coincide with the late-start band, but every read-level feature points the other way. Confidence medium (very low alt counts limit statistical power even though the pattern is one-sided).",
+  "verdict_object": {
+    "variant_id": "VAR0292",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt mapq median 26 vs ref 60; 4/6 alt reads MQ<30 (3,15,25,27) while all 53 ref reads MQ>=40",
+      "all 6 tumor alt reads within 17bp of read START and confined to starts 105771414-105771431 of a 128bp start spread (ref-fwd control: 13/34 with dl<=17)",
+      "6/6 tumor alt reads forward strand, 0 reverse (ref 34F/19R)",
+      "alt reads NM 2-4 with 1-2 extra +/-30bp-window mismatches; 49/53 ref reads have 0 nearby mismatches",
+      "normal repeats the signature: 1/65 alt read, forward, MQ 21, 3bp from read start"
+    ],
+    "justification": "This looks like the classic mis-mapped-read artifact, not a real SNV. Every one of the 53 ref reads maps at MQ>=40 (median 60), while 4 of 6 alt reads map at MQ 3-27. All 6 alt reads are forward-strand with the variant base 0-17bp from the read start, and their fragment starts (105771414-431) crowd the extreme of the 128bp start distribution -- a true ~10% VAF variant would spread across all starts. Alt reads carry NM 2-4 plus 1-2 extra nearby mismatches; ref reads are essentially clean. The matched normal repeats the same forward-strand, start-proximal, low-MQ alt read (1/65, MQ21, dl3). High alt BQ (32-42) and 6 distinct starts are the only pro-real features and do not outweigh the coherent misalignment signature. At 6 alt reads, this is a start-proximal, strand-specific mapping/sequencing error present in both samples.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1017,
+      "tumor_alt_strand_fwd_rev": "6/0",
+      "tumor_ref_strand_fwd_rev": "34/19",
+      "tumor_strand_bias_fisher_p": 0.16321,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 26.0,
+      "tumor_alt_mapq_per_read": [15, 3, 50, 25, 27, 37],
+      "tumor_ref_mapq_min": 40,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_end_dist_values": [0, 6, 7, 8, 14, 17],
+      "tumor_ref_fwd_end_dist_le17": 13,
+      "tumor_ref_fwd_total": 34,
+      "tumor_alt_start_band": "105771414-105771431",
+      "tumor_start_spread_bp": 128,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 4,
+      "tumor_ref_window_mismatch_clean": 49,
+      "tumor_ref_window_mismatch_1": 4,
+      "tumor_alt_window_mismatch_hist": "0:4,1:1,2:1",
+      "tumor_alt_distinct_starts": 6,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 65,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0154,
+      "normal_alt_read": "fwd, mq21, end_dist 3, nm2, start 105771428",
+      "normal_ref_mapq_min": 24
+    }
+  }
+}

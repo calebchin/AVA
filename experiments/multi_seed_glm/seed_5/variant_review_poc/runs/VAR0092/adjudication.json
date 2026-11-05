@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr11:108864493 G>T. Tumor: depth 64 primary, ref 60, alt 4, read-VAF 6.25%. Normal: 72 reads, 0 alt. 2) Immediately notable in the tumor report: all 4 alt bases have BQ=11 (site ref median BQ=42, min 22; all 4 alt bases < BQ20); all 4 alt reads are forward-strand (0 reverse; Fisher SB p=0.149, underpowered at n=4 but directionally consistent with strand bias); all 4 variant bases sit only 12-24bp from a read end (4/4 within the 30bp end-of-read SOP window; 0 within 5bp); alt NM is 3-4 while the ref-read NM median at this site is 1; alt reads are short fragments (59/62/66/77bp) versus the site's typical ~107bp reads. MAPQ is high (3x60, 1x37) and there are no duplicates/soft-clips/secondary reads; 4 distinct fragment starts, which on its own argues against a bare duplicate stack — but several other signals override it. 3) Modified extractor/custom views: I computed the 11bp read-sequence context around the candidate base for every primary read. The tumor reference consensus is TTGGTG[G]ACAGG (55/60 ref reads). The 4 alt reads split into two mutually incompatible flanking contexts: two reads show TTTGTTACAGG (an extra G>T 5bp upstream of the variant site) and two show TTGGTTTCAGG (an extra A>T 1bp downstream), both differing from each other AND from the reference haplotype. Each alt read carries the candidate mismatch plus additional mismatch(es) packed immediately around it, which is the signature of misaligned or foreign-haplotype sequence clustered at the variant position — not of a clean single-nucleotide substitution, which would sit on the reference flanking haplotype. NM 3-4 on ~60-77bp reads vs ref-read NM median 1 (tumor) and normal NM 0-2 (72/72 ref) confirms elevated misalignment burden. 4) Quality context: the quality streak around the alt bases is irregular (e.g. 42,42,22,22,32,11,11,22,22,11,11) with the variant base always at BQ 11, i.e. the alt calls coincide with poor-quality base positions near read ends — classic end-of-read/trailing-quality error, on a single strand only. 5) Integrating: absence in a healthy 72x normal is expected for a low-VAF somatic clone but equally consistent with artifact. The decisive features are the unanimous BQ=11 alt bases, 4/4 within 30bp of a read end, all-forward-strand support, elevated read-end-clustered NM with two contradictory flanking contexts, and elevated NM overall. A real 6% SNV on these reads would show BQ~37-42, both strands, and reference-like flanks. Verdict: technical artifact (likely strand- and end-of-read-enriched misalignment/sequencing error), with a small residual chance it is a real low-VAF subclonal SNV sitting coincidentally on poor reads. p_real = 0.06, confidence medium-high; stated as medium because n=4 and end-distance is 12-24bp rather than within 5bp.",
+  "verdict_object": {
+    "variant_id": "VAR0092",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt bases have BQ=11 vs site ref median BQ=42 (4/4 below BQ20)",
+      "all 4 alt reads forward-strand, 0 reverse (SB Fisher p=0.149)",
+      "4/4 alt bases 12-24bp from a read end (alt_within_30bp_of_end=4/4)",
+      "alt NM median 3 (max 4) vs ref NM median 1; normal ref reads all NM<=2 (0/72 alt)",
+      "two incompatible alt flanking contexts (TTTGTTACAGG x2, TTGGTTTCAGG x2) vs ref consensus TTGGTGGACAGG (55/60)"
+    ],
+    "justification": "Tumor shows 4/64 alt reads (VAF 6.25%), normal 0/72. Every alt call fails the IGV sanity bar: BQ=11 on all 4 (site median 42, 4/4 <BQ20), forward strand only (0 reverse), and 4/4 variant bases 12-24bp from a read end. Alt reads carry NM 3-4 versus ref-read NM median 1, and their 11bp contexts split into two incompatible patterns, each packing extra mismatches beside the candidate base, against the 55/60-read reference context TTGGTGGACAGG — misaligned/foreign sequence, not a substitution on the reference haplotype. Alt reads are short fragments (59-77bp vs ~107bp). No duplicate stack (4 distinct starts, MAPQ mostly 60, no soft-clips), but quality, strand, end-position and context misalignment jointly outweigh that; normal silence is uninformative at this VAF. Artifact.",
+    "key_features": {
+      "tumor_primary_depth": 64,
+      "tumor_alt_count": 4,
+      "tumor_vaf_from_reads": 0.0625,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_frac": 1.0,
+      "ref_baseq_median": 42.0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.14936,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_min_max": [12, 24],
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median_tumor": 1.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_read_lengths": [59, 66, 62, 77],
+      "ref_read_length_median": 107,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "ref_consensus_context": "TTGGTGGACAGG",
+      "alt_context_counts": "TTTGTTACAGG:2; TTGGTTTCAGG:2"
+    }
+  }
+}

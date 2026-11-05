@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as-is at chr13:21192501 A>G. TUMOR: depth 35, ref 33 / alt 2 (VAF 5.7%), alt on both strands (1 fwd, 1 rev), alt BQ 42 in both, alt MQ 46 and 60, no MQ<20, alt end-distance 8 and 22 bp (0 within 5 bp of end, but both within the 30 bp SOP window), NM 2-3, zero soft-clips, zero duplicates/secondary/supplementary, 2/2 distinct fragment starts. NORMAL: depth 29-30, ref 28, alt 0, VAF 0. On the extractor alone this is a clean-looking but very thin pileup: 2 supporting reads, so per the brief, absence of artifact signatures is not by itself positive evidence.\n\nSTEP 2 - Copying the extractor to my directory and adding two deep-dive scripts (VAR0017_deepdive.py, VAR0017_deepdive2.py). Changes vs the shared tool: (a) base-level mismatch mapping for every alt read against a local primary-read consensus (no external reference file used); (b) mate-pair inspection (mate start, mate MQ, whether the mate overlaps the site); (c) a +/-10 bp window pileup of minor alleles in both samples; (d) strand/BQ of the reads carrying a nearby minor allele; (e) local reference context.\n\nSTEP 3 - Context: the site sits in a C/G-rich, partly degenerate motif (...CCACCACGCC...), i.e. indel/error-prone territory, so I explicitly looked for a slippage/phase-shift artifact mechanism.\n\nSTEP 4 - The decisive derived observation: BOTH alt reads carry, in cis, a second mismatch at chr13:21192500 (C>T; BQ 32 and 42) adjacent to the A>G, i.e. molecule haplotype CA>TG at 21192500-21192501. Read 1 (forward, 95M, NM=2) has exactly these two mismatches and NOTHING else in the whole read. Read 2 (reverse, 91M1I14M, NM=3) has the doublet plus one 1bp C insertion at 21192509 (BQ 42, MQ 60). Each alt read is otherwise reference-perfect: zero soft-clipping, no extra mismatches, MQ 46/60 (site background median 60). This rules out paralog misalignment and gross misregistration, which leave scattered mismatches, clipping and low MQ.\n\nSTEP 5 - Independence of the two molecules: different fragments (starts 21192415 vs 21192418; mates at 21192762 vs 21192402), different flowcell tiles (3:1105 vs 1:2220), 0 duplicates, 0 secondary/supplementary. Read 2's mate (forward, 98M, NM=0, MQ 60) spans 21192402-21192499 and ends just before the site, so it neither overlaps nor contradicts the call, and there is no overlapping-mate double counting.\n\nSTEP 6 - Is the adjacent C>T an artifact or part of a real event? Window pileups: C>T at 21192500 appears at 4/35 in tumor and 1/30 in normal - the extra T reads are low quality (BQ 22/MQ 40 and BQ 11/MQ 30, mixed strands) and the normal's single T read is an ordinary high-BQ error read that does not reach 21192501. So a random single-base error background of ~3-11% exists at that C in BOTH samples; it is not itself a somatic variant. What separates the alt molecules from that background is that their adjacent error is at BQ 32-42 and coordinated across independent reads on both strands. A G at 21192501 appears in 0/29 normal reads (normal has only one other-base error, a C), while the tumor has 2/35; if the A>G were a systematic motif error of the chemistry, an equivalent rate should appear in the matched normal at similar depth, which it does not.\n\nSTEP 7 - Weighing. PRO-REAL: both strands; BQ 42 in both reads (above the ref median of 37); MQ 46/60 with 0 MQ0; alt not within 5 bp of read end (8 and 22 bp); 2 distinct fragments, distinct tiles, no dup/sec/supp; no soft-clips; every alt read reference-perfect except the 2-bp event; 0/29 in the matched normal; and the coordinated CA>TG in two independent molecules is far more consistent with a real di-nucleotide somatic event (a known, if uncommon, class) than with two independent random Q42 errors at the same adjacent positions. PRO-ARTIFACT: only 2 alt reads (VAF 5.7%) - thin support by any standard; read 1's alt is only 8 bp from its alignment end (inside the 30 bp SOP end window); read 2 carries a 1bp insertion 8 bp downstream in a C-rich motif, showing the region can produce alignment/slippage oddities; error background at the adjacent C exists in both samples, so a systematic motif-level error cannot be fully excluded from one locus; 0/29 in normal only gives a weak exclusion (p(0/29 | 5.7%) is ~0.18).\n\nSTEP 8 - Verdict: the artifact signatures I actively hunted (strand bias, low BQ, low MQ, end clustering, soft-clip/mismatch burden, duplicate stack, normal-pool signal, paralog misalignment, mate conflict) are all absent, and the one suspicious-looking feature (the adjacent C>T) turns out to be in-cis on both independent molecules and matches a coherent 2-bp event, not a misalignment pattern. I call this REAL, but with 2-read support the confidence stays LOW; doubt expressed via p_real.",
+  "verdict_object": {
+    "variant_id": "VAR0017",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt 2/35 (VAF 5.7%) vs normal alt 0/29",
+      "alt reads on both strands (1 fwd/1 rev), 2 distinct fragment starts (21192415, 21192418), 0 duplicates/secondary/supplementary",
+      "alt base quality 42 in both reads; alt MQ 46 and 60, zero MQ<20, zero soft-clips",
+      "alt base 8 bp and 22 bp from read ends - 0 reads within 5 bp",
+      "both alt reads carry cis C>T at 21192500 (BQ 32/42) -> CA>TG doublet; read1 NM=2 = exactly this event, nothing else"
+    ],
+    "justification": "Tumor: 2/35 G reads (VAF 5.7%), both strands, two distinct fragments (different tiles), BQ 42, MQ 46/60, no soft-clips or duplicates, alt 8 and 22 bp from read ends. Normal: 0 G among 29 reads. Both alt reads share an in-cis adjacent C>T at 21192500 (BQ 32/42), a coordinated CA>TG 2-bp event; read 1 is NM=2 - exactly these changes - so paralog misalignment is unlikely. The C>T error background at the adjacent C (tumor 4/35, normal 1/30) is low-quality error in both samples. Against real: only 2 reads, read1's alt sits 8 bp from the alignment end, read2 has a insertion downstream in a C-rich motif. The coherent doublet and absent artifact signatures favor a genuine low-VAF somatic variant.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0571,
+      "tumor_ref_reads": 33,
+      "tumor_other_base_reads": 0,
+      "normal_depth": 29,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_values": [46, 60],
+      "alt_mapq0_count": 0,
+      "alt_end_dist_bp": [8, 22],
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 2.5,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "cis_adjacent_C>T_reads": 2,
+      "cis_adjacent_C>T_bq": [32, 42],
+      "tumor_adjacent_T_reads_total": 4,
+      "normal_adjacent_T_reads_total": 1,
+      "normal_site_G_reads": 0,
+      "read1_cigar": "95M",
+      "read1_NM": 2,
+      "read2_cigar": "91M1I14M",
+      "read2_NM": 3,
+      "read2_mate_spans_bp": [21192402, 21192499]
+    }
+  }
+}

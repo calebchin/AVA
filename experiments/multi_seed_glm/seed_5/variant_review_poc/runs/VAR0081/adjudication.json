@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as specified. TUMOR depth 47, ref G 38, alt T 9 (VAF 0.1915); strand fwd/rev = 9/0 (Fisher p=0.00251) while ref strands are balanced (17 fwd / 21 rev). Alt BQ median 32 (min 11, 2/9 reads BQ<20), alt MQ median 60 (min 35, zero MQ0), 3/9 alt reads within 5 bp of a read end, 9/9 within the 30 bp SOP threshold, NM median 2 (max 4), 2/9 soft-clipped, 9/9 distinct fragment starts, zero duplicates/secondary/supplementary. NORMAL depth 25, 0 alt reads. STEP 2 -- Built a modified extractor copy (VAR0081_extractor.py) plus three follow-up views (pass2/pass3/pass4) to test the artifact hypotheses the summary numbers leave open: (a) are the 9 'distinct starts' really 9 DNA molecules, (b) what is the sequence context and read geometry behind the strand bias, (c) is there a nearby indel or neighboring variant causing misalignment. Changes implemented: qname-based fragment identity, offsets from BOTH read ends plus read length, +/-120 bp per-position consensus with secondary-allele scan, CIGAR indel scan, full base+quality string of every read covering the locus (105598595-105598616), lane/tile/read-group breakdown, and consensus of the upstream homopolymer. STEP 3 -- Key discoveries. (i) Context: 105598606 G is the FIRST BASE 3' of a 17-bp T-homopolymer (105598589-105598605); the alt turns the run into 18 consecutive T in the reads. (ii) No indels and no neighboring consensus change within +/-120 bp in either sample, so misalignment/neighbor-variant is excluded; alignment artifacts (MQ, NM, soft-clip) are mild and would not explain a one-allele signal. (iii) Fragment check: 9 unique qnames, mates all start >=105598803 and do not overlap the locus -> genuinely 9 distinct molecules, spread over lanes 1/3/5/7 and many tiles of the single read group WGS_IL_T_1 -> not a duplicate stack or single-lane failure. (iv) BUT the T signal is not randomly distributed across molecules: among forward reads covering the locus, short reads (<=65 bp) are 8 G / 8 T while long reads (>65 bp) are 11 G / 1 T, and all 21 reverse reads are G. A real heterozygous somatic allele at 19 % VAF cannot care whether the covering read is 53 bp or 119 bp long, nor which strand it reads. (v) Read strings show the mechanism: every alt read contains the T-run followed by an EXTRA T (18 Ts total), and two alt reads (HKKFGBBXX:7:1113:7506:16717 and :3:2118:23482:42947) carry a SECOND extra T at 105598607 (ref A) -- a 2-base run expansion, impossible for a true point mutation and characteristic of polymerase run-length error at a long homopolymer. Three of nine alt reads call the T at the very last or second-to-last sequencing cycle; five of the six mid-read alt reads show strings of Q11 immediately distal to the run boundary (e.g. T22-A11-G11-A11-C11-A11-G11), i.e. the sequencer degraded right after copying the run. (vi) The mirror-image test: reverse reads traverse the same run on the complementary strand and should show their boundary artifact at the run's left edge (105598588, ref A); the tumor pileup there is A:82-84 with NO secondary alleles, so the only direction carrying the error is the one that copies the run as T and exits into G. (vii) Normal: 25/25 reads G, same context, same T-run -- excludes germline/shared, but absence in normal equally supports a tumor-only technical error. STEP 4 -- Weighing. For REAL: 9 independent molecules across 4 lanes, decent median alt BQ (32) and MQ (60), 0/25 in normal, VAF 19 %. For ARTIFACT: total strand restriction 9/0 with 21 reverse reads covering the identical boundary showing zero alt (p=0.0025); the allele sits exactly at the canonical +-1 error position of a 17-bp homopolymer; read-level strings show 1- and 2-base run EXPANSIONS plus post-run quality collapse; the T rate depends on sequencing geometry (8/14 short-forward vs 1/12 long-forward); 2/9 alt BQ are 11; 3/9 calls come from terminal cycles where run-length errors are most frequent. The distinct-fragments point, which usually defends a real call, has little power against a systematic context error that independently recurs across molecules and lanes. The read-geometry dependence (allele rate 57 % in short forward reads vs 0 % in all reverse reads for the same reference sequence) is the decisive discriminator: a true somatic SNV is a property of the molecule, not of which read happens to cover it. STEP 5 -- Conclusion: systematic run-length/sequencing-context artifact at the 3' edge of a 17-bp T-homopolymer, mis-called as a somatic SNV because 47x depth and 0/25 normal look textbook. Verdict artifact; residual probability that a genuine (possibly strand-affected, lesion-derived) subclonal allele hides among the 9 reads kept low but non-zero. p_real = 0.12, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0081",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 9 fwd / 0 rev (Fisher p=0.00251) vs ref 17/21, all 21 reverse reads G",
+      "allele rate depends on read geometry: 8/14 short(<=65bp) forward reads T vs 1/12 long forward reads T",
+      "ref context: candidate G is first base 3' of a 17-bp T-homopolymer (105598589-105598605); alt reads carry an 18th T, and 2/9 alt reads carry 2 extra Ts (T also at ref-A 105598607)",
+      "3/9 alt calls at the last or second-to-last sequencing cycle; distal-to-run quality collapse (Q11 strings) in 5/6 mid-read alt reads, 2/9 alt BQ=11",
+      "9 alt = 9 unique qnames across lanes 1/3/5/7 and normal is 0/25 -- argues real, but powerless against a recurring context error"
+    ],
+    "justification": "Tumor 47x: 9 T reads all forward (9/0, Fisher p=0.0025); ref splits 17F/21R; all 21 reverse reads are G. The candidate G sits immediately 3' of a 17-bp T-homopolymer; every alt read carries the run plus one extra T, and 2/9 alt reads carry a second extra T at the next base (ref A) -- run-length expansion, not point mutation. T rate tracks read geometry: 8/14 short forward reads vs 1/12 long forward reads, impossible for a real 19%-VAF allele. 3/9 calls sit at terminal cycles amid post-run Q11 collapse (BQ min 11). No close indels or neighbor variants; MQ median 60; 9 distinct fragments across lanes 1/3/5/7 (context error recurs across molecules); normal 0/25. Artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 9,
+      "tumor_vaf_from_reads": 0.1915,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 17,
+      "ref_strand_rev": 21,
+      "strand_bias_fisher_p": 0.00251,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 9,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 2,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "upstream_t_homopolymer_length_bp": 17,
+      "fwd_short_read_G_T_at_locus": "6/8",
+      "fwd_long_read_G_T_at_locus": "11/1",
+      "reverse_read_G_T_at_locus": "21/0",
+      "alt_reads_with_second_extra_T_at_105598607": 2,
+      "alt_reads_terminal_or_penultimate_cycle": 3,
+      "indel_events_+/-120bp_both_samples": 0
+    }
+  }
+}

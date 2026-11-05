@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr8:136370294 C>T. Tumor: depth 132, 124 C ref, 8 T alt (VAF 0.0606), 0 other bases, 0 dels/skips. Normal: depth 57, 57 ref, 0 alt (VAF 0.0). STEP 2 - Evaluated artifact signatures in the tumor alt reads. (a) Strand: 5 forward / 3 reverse alt calls, Fisher strand-bias p=1.0 (ref 74F/50R) - no strand bias. (b) Base quality: alt BQ median 42, min 37, zero alt bases BQ<20; ref BQ min 11 shows the caller only sees clean high-quality T calls. (c) Mapping quality: all 8 alt reads and all 124 ref reads MQ=60, 0 MQ0 - no region mapping ambiguity. (d) Read position: alt base is 4-44 bp from read ends (mean 22); only 1/8 within 5 bp of an end (and that read still carries BQ 37); 6/8 within the 30 bp SOP window, which on ~150 bp reads is unremarkable - the distribution is centered mid-read, not end-clustered. (e) Misalignment context: NM median 1, max 2; 0 soft-clipped alt reads; 0 duplicates; 0 secondary/supplementary; 8/8 proper pairs. STEP 3 - Extended my copy (VAR0011_extractor.py, extra_profile(), keyed on bam_access qnames) to test the two things the base report cannot show. Fragment identity: the 8 alt reads have 8 DISTINCT qnames (the two reads starting at 136370274 are different fragments from different lanes: run HKKFGBBXX lanes 3 and 5; the two reads starting at 136370229 are the opposite-strand mates' region but distinct qnames/mate starts), so alt support comes from 8 independent molecules, not a duplicate or PCR stack. Hidden-mismatch check: over a +/-20 bp window (224 consensus positions with >=20 covered ref reads), alt reads carry ZERO additional high-BQ disagreements with the ref-read consensus beyond the variant base itself, and no nearby position shows >=10 percent disagreement in the tumor - so the NM=1 on most alt reads is genuinely just the variant, not an anchor mismatch from a misaligned read or a cluster of nearby errors. STEP 4 - Normal: 0/57 reads show T at 57x depth; with a 6% tumor VAF the binomial chance of seeing 0 T reads at 57x if the allele were germline/shared is ~3 percent, so the normal absence is real evidence, not just sampling. STEP 5 - Integration. Every artifact axis is clean (balanced strands, BQ>=37, MQ 60, mid-read placement, no soft-clip/dup/secondary signal, 8 distinct molecules, no hidden extra mismatches, no local noise) and the allele is absent from the matched normal. The only caution is the low absolute alt count (8 reads, 6% VAF), which caps certainty - at counts this low absence of artifact signatures is not positive proof - but with no failing feature anywhere and molecular redundancy of 8 independent fragments, the balance of evidence is a genuine low-VAF somatic SNV. I derive p_real ~0.9, verdict REAL, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0011",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "Normal 0/57 alt reads at 57x (P(0 alt | 6% VAF) ~3%)",
+      "Strand balance 5 fwd / 3 rev alt, Fisher SB p=1.0",
+      "Alt base quality median 42, min 37, zero BQ<20; all alt reads MQ=60, zero MQ0",
+      "8 distinct fragment qnames among 8 alt reads; 0 duplicates, 0 soft-clipped",
+      "0 extra mismatches on alt reads vs ref consensus across +/-20 bp; NM median 1 / max 2"
+    ],
+    "justification": "Tumor 132x, 8 T reads (VAF 6.1%), normal 57x with 0 T reads. Every artifact axis is clean: alt support on both strands (5F/3R, SB p=1.0), alt BQ median 42 min 37 (0 below 20), all alt reads MQ 60 with no MQ0, alt base mid-read (only 1/8 within 5 bp of an end, min 4 bp), NM median 1/max 2 with zero soft-clips, zero duplicates, zero secondary/supplementary reads. My extended run shows the 8 alt reads are 8 distinct fragment qnames (even the two starting at 136370274 sit on different lanes), and within +/-20 bp alt reads carry zero high-BQ disagreements with the ref-read consensus beyond the variant itself - no misalignment stack, no duplicate molecules, no hidden error cluster. Absence in the matched normal at 57x is informative. Reads look exactly like a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 132,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "5/3",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_min_dist_to_read_end_bp": 4,
+      "alt_within_5bp_of_end": 1,
+      "alt_nm_median_max": "1/2",
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_qnames_fragments": 8,
+      "alt_extra_mismatches_vs_consensus_pm20bp": 0,
+      "nearby_noisy_positions_10pct": 0
+    }
+  }
+}

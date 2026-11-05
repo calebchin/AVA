@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor: depth 49, ref T 44, alt G 5 (VAF 0.102). Normal: depth 25, alt 0. Alt BQ 42/42/42/42/42 (floor of scale), alt MQ median 39 (one read at 18), no soft-clips, no duplicates, 5 distinct fragment starts. Two red flags immediately: 0/5 alt reads on the forward strand (Fisher strand-bias p=0.00105) and 5/5 alt reads have the variant base within 30bp of a read end (5-25bp; one at 5bp). Step 2: I copied the extractor and wrote custom probes (custom_probe.py, custom_probe2.py) because direct get_aligned_pairs(with_seq) was unusable in the pileup context (a pysam quirk) - I switched to MD/XA tag parsing and mate fields, all deterministic. Step 3: Per-read mismatch context via MD tags. The 5 alt reads are otherwise pristine: NM=1-2 with the ONLY mismatch being the site itself (one read adds a 1bp insertion at 90695176). Meanwhile the ref baseline is dirty: 35/44 ref reads carry NM=4 (a shared 4bp TTAG deletion at ~90695194 plus an SNV), and 29/44 reads (ref and alt alike) carry XA alternate-alignment hits at chr14:~90694679, ~500bp away - a divergent/paralogous copy. Step 4: Mate-pair geometry. Every T read has a mate 72-462bp (median ~304) away; every one of the 5 G reads has its mate 627-841bp upstream (distances 627,814,627,841,713) and 3/5 are flagged non-proper. These are not local fragments. Step 5: Paralog mapping. For each G read I mapped the variant base through its XA CIGAR (20S112M etc.); since query_index - softclip = 99 for all five, they all place the G over the SAME paralog position chr14:90694778. Step 6: Pileup at chr14:90694778 in both samples: tumor depth 64 = 58 G + 6 T; normal depth 26 = 19 G + 7 T - a constitutive, both-strand (27+/31- tumor) G at MQ ~48-50, while this locus is T. Step 7: Synthesis. The 5 G-supporting reads are molecules from a nearby divergent copy that constitutionally carries G at the corresponding position; they each have a near-equal alternative alignment here, their only mismatch is the site, they are all reverse-strand, all with the site 5-25bp from the read end where the alignment anchors, and their mates anchor ~600-850bp upstream. This is copy bleed-through/misalignment, not an independent somatic SNV. A true 10%-VAF somatic variant should appear on random molecules regardless of strand or read position and with locally normal mates; observing 5/5 reverse, 5/5 end-adjacent, 5/5 with XA hits, 5/5 with abnormal mates - while the identical G exists at the homologous position in BOTH samples - rules that out. The normal's 0/25 does not rescue the call (P(0 in 25 | VAF 0.10) ~ 8%) and the paralog G is demonstrably germline-shared. I could not find any feature favoring a real variant beyond the raw alt count and high BQ. Verdict: artifact, p_real=0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0263",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "All 5 tumor alt reads mate 627-841bp upstream (T reads: 72-462bp); 3/5 non-proper",
+      "5/5 alt reads carry XA alternate hit at chr14:90694679; all map variant base to paralog 90694778",
+      "Paralog chr14:90694778 is G in both samples (tumor 58/64, normal 19/26, both strands, MQ~50)",
+      "0/5 alt reads forward strand (Fisher p=0.00105); 5/5 within 30bp of read end (5-25bp)",
+      "Alt reads NM=1-2 with site as only mismatch, amid a local baseline of 35/44 ref reads at NM=4"
+    ],
+    "justification": "Tumor shows 5/49 G (VAF 0.102), normal 0/25. The alt support fails an IGV-style audit: all 5 G reads are reverse strand (strand-bias p=0.00105), all have the variant 5-25bp from a read end, each carries an XA alternate alignment at chr14:90694679, and each has a mate mapped 627-841bp upstream (3/5 non-proper) while all 44 T reads have mates 72-462bp away. Mapping each variant base through its XA CIGAR puts it over the same paralog position chr14:90694778, where the pileup is 58/64 G in tumor and 19/26 G in normal on both strands - i.e., a nearby divergent copy constitutionally carries G and bleeds onto this T-locus with a single-mismatch alignment anchored at the read end. This is misalignment from a repetitive/paralogous region, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.102,
+      "normal_depth": 25,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "0/5",
+      "alt_strand_bias_fisher_p": 0.00105,
+      "alt_baseq_median": 42,
+      "alt_mapq_median": 39,
+      "alt_mapq_min": 18,
+      "alt_frac_within_30bp_of_read_end": 1.0,
+      "alt_end_dist_range_bp": "5-25",
+      "alt_nm_median_max": "1/2",
+      "alt_reads_with_XA_alternate_hit": "5/5",
+      "ref_reads_with_XA": "29/44",
+      "ref_reads_NM4_TTAGdel_baseline": "35/44",
+      "alt_mate_distances_bp": [627, 814, 627, 841, 713],
+      "ref_mate_distance_range_bp": "72-462",
+      "paralog_90694778_tumor_G_of_depth": "58/64",
+      "paralog_90694778_normal_G_of_depth": "19/26",
+      "alt_softclipped_primary": 0,
+      "alt_duplicates": 0,
+      "alt_distinct_fragment_starts": "5/5"
+    }
+  }
+}

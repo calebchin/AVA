@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as specified (output kept in evidence.json, later extended with a 'derived' block). Tumor: depth 167, ref 159, alt 8, VAF 4.8%; normal: depth 53, ref 53, alt 0. So the signal is tumor-specific (excludes germline), and rare.\n\nSTEP 2 - First-order artifact screen. Favorable: alt BQ median 32 (one read at 11), alt MQ median 40 with zero MQ<20, no soft-clipping, 0 duplicates/secondary/supplementary, 8 distinct fragment starts among 8 alt reads (not a duplicate stack), NM median 2.5 (max 4, acceptable), no near-end clustering within the strict 5bp rule (1/8). Unfavorable: strand bias with all 8 alt reads on the reverse strand and ref reads balanced (75/84 in the extractor, 80/86 in my independent recount); Fisher exact p=0.0087; 8/8 alt reads within 30bp of a read end, 4/8 within 7bp; a 4.8% VAF variant seen on only ~5% of molecules with no corroboration in the normal.\n\nSTEP 3 - Custom read-level inspection (scratch scripts in my directory; the shared extractor was left untouched). I rebuilt the local reference context from the pileup: forward-strand sequence around the locus is ...TAACAGAA(G)AAAAAAGAAGC... so the candidate G sits between A-runs (2bp A immediately upstream, a 6bp poly-A run at 151467027-151467032 immediately downstream). I fetched each of the 8 alt reads individually: read lengths 53-64bp, all CIGARs clean (M only), all reverse-strand, all proper pairs, distinct fragments with inserts ~315-572bp.\n\nSTEP 4 - Orientations. For a reverse-strand read the stored sequence is reference-forward; the observed A corresponds to a T in the sequenced read. The reference base on that (complement) strand is C. So every one of the 8 alt reads carries a C>T change in its ORIGINAL orientation, in a T-run context (the reverse complement of the adjacent poly-A/poly-G block), and every alt read is drawn from the same physical strand orientation. This is the classic single-strand cytosine-deamination / end-damage signature (C>T confined to one read orientation), layered on a low-complexity homopolymer context where single-base errors are most likely.\n\nSTEP 5 - Mate corroboration. The mate of every alt read maps 315-572bp away and does not overlap the locus, so none of the 8 supporting molecules can internally confirm the base; each alt observation is a single strand-read with no orthogonal check available.\n\nSTEP 6 - Probability framing. If the variant were real at ~4.8% VAF, alt-bearing molecules should be distributed ~evenly across strand orientations; observing 0/8 on the forward strand has probability ~ (86/166)^8 ~ 0.6%, matching the Fisher p=0.0087. Combined with the one-orientation C>T damage motif, adjacent homopolymer, and 4/8 reads within 7bp of an read end, the integrated evidence points to a strand-specific sequencing/damage artifact. The absence of gross red flags (good MQ/BQ, distinct fragments) is what a subtle chemistry artifact looks like, not proof of a real variant; at 8 alt reads absence of visible artifact signatures carries little weight anyway.\n\nSTEP 7 - Verdict: ARTIFACT (strand-restricted C>T damage/homopolymer-context sequencing error). p_real set low but not zero (a handful of artifacts can co-occur with a true subclonal change and 8 molecules is a small sample); confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0255",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 0 fwd / 8 rev (Fisher p=0.0087) vs balanced ref 80/86",
+      "all 8 alt reads are reverse reads => C>T in original orientation on one physical strand (deamination signature)",
+      "variant G is immediately adjacent to a 6bp poly-A run (151467027-151467032) in an A/T-rich block",
+      "8/8 alt reads within 30bp of a read end, 4/8 within 7bp; one alt BQ=11",
+      "mates of all 8 alt reads sit 315-572bp away and never cover the locus (no independent confirmation)"
+    ],
+    "justification": "Tumor pileup: 8/167 alt reads (VAF 4.8%), all on the reverse strand while ref reads split ~80 fwd/86 rev; Fisher strand p=0.0087. Custom inspection shows the local reference is A/T rich with a 6bp poly-A run immediately downstream of the candidate G, and every alt read, from 8 distinct fragments (MQ median 40, BQ median 32, NM median 2.5, no soft-clips), carries a C>T change in its original read orientation - i.e., all alt support comes from one physical strand in a homopolymer context, the signature of one-sided cytosine-deamination/end damage rather than a true allele. 4/8 alt calls fall within 7bp of a read end (one BQ=11), and mates map 315-572bp away so no molecule is internally confirmed. Normal: 0/53 alt (excludes germline). A real 4.8% VAF SNV would land on both orientations; 0/8 forward has ~0.6% probability. Reading the whole picture, this is a strand-specific damage/sequencing artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 167,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.0479,
+      "alt_strand_fwd_rev": "0/8",
+      "ref_strand_fwd_rev": "80/86",
+      "strand_bias_fisher_p": 0.00869,
+      "alt_baseq_median": 32,
+      "alt_baseq_min": 11,
+      "alt_mapq_median": 40,
+      "alt_readend_dist_median": 14,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_7bp_of_stored_end": 4,
+      "alt_within_30bp_of_end": 8,
+      "alt_nm_median": 2.5,
+      "alt_alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_duplicate_reads": 0,
+      "alt_read_lengths_bp": "53-64",
+      "alt_insert_sizes_bp": "315-572",
+      "homopolymer_run_downstream_bp": 6,
+      "normal_depth": 53,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "orig_orientation_CtoT_alt_reads": 8
+    }
+  }
+}

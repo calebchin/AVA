@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor at chr10:105325197 A>G. Tumor: primary depth 52, ref 46, alt 6 (VAF 11.5%), other bases 0. Normal: depth 66, ref 66, alt 0. Step 2. Artifact signatures from the extractor: (a) strand support 4 fwd / 2 rev, Fisher strand-bias p = 0.175 (not significant); (b) alt base qualities median 37, min 22, zero reads with BQ<20; (c) all 6 alt reads MAPQ 60, zero MQ0, identical to reference-read MQ; (d) zero soft-clipped alt reads, zero duplicates, zero secondary/supplementary, 6/6 proper pairs; (e) 6 distinct fragment starts spanning 1.05325058e8-1.05325197e8 (~139 bp spread), so alt support is not a duplicate stack; (f) NM = 1 for every alt read. Step 3. Wrote a custom script (VAR0193_check.py, run with venv/bin/python) pulling reads directly via bam_access to confirm the NM=1 mismatch on each alt read is the variant itself and not a second mismatch elsewhere: I recomputed MD-tag mismatch offsets (my first parse mishandled multi-digit MD lengths; after fixing, all six alt reads start at 1-based 105325059/105325126/105325160/105325177/105325184/105325197 and each has its single mismatch exactly at chr10:105325197, MD entries 138A5, 71A22, 37A79, 20A48, 13A47, 0A115). No read in either sample has any other mismatch within 100 bp, so there is no misalignment cluster around the locus. Step 4. Normal check: 0/66 reads carry G; the only NM=1 reads in the normal have mismatches at other positions (nearby single mismatches do not touch the locus), so no germline or shared signal. Step 5. Concerns weighed: only 6 alt reads, and 2/6 are within 5 bp of a read end (one read begins exactly at the locus, its variant base at offset 0 with BQ 32; 5/6 within 30 bp of an end). Read-position spread is partly a depth artifact, and the lone at-read-start base still has BQ 32 / MAPQ 60 / NM=1 (no other mismatch to confuse alignment or quality). All six alt observations are independent fragments. Step 6. Synthesis: every canonical artifact signature is absent, independent-fragment support is broad, the normal is clean at 66x, and the tumor VAF (~11.5%) fits a clonal/subclonal somatic variant. Main residual doubt is small alt count and modest end proximity, so I call real with medium confidence and p_real ~0.82.",
+  "verdict_object": {
+    "variant_id": "VAR0193",
+    "verdict": "real",
+    "p_real": 0.82,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 6/52 (VAF 11.5%), normal alt 0/66 reads",
+      "alt strand break 4 fwd / 2 rev, Fisher SB p=0.175 (no significant bias)",
+      "all 6 alt reads MAPQ 60 with zero MQ0; alt BQ median 37, min 22, none BQ<20",
+      "6/6 alt reads are distinct fragment starts spread over ~139 bp; 0 dups/secondary/supplementary",
+      "NM=1 on all alt reads, custom MD check places that single mismatch exactly at chr10:105325197 with no other mismatch within 100 bp (VAR0193_check.py)"
+    ],
+    "justification": "Tumor shows 6/52 reads carrying G (VAF 11.5%) on both strands (4F/2R, Fisher SB p=0.175), MAPQ 60 on all alt reads, alt BQ median 37 with none below 20, zero soft clips, zero duplicates or secondary alignments, and 6 distinct fragment starts spread over ~139 bp. A custom MD check (VAR0193_check.py) confirms each alt read's single NM=1 sits exactly at chr10:105325197 with no other mismatch within 100 bp in either sample, ruling out misalignment. The matched normal has 0/66 alt reads - no germline signal. Only caution: small alt count and 2/6 reads within 5 bp of a read end (one base at a read start, still BQ 32). Every artifact signature is absent and fragment support is independent, so real somatic with medium confidence.",
+    "key_features": {
+      "tumor_primary_depth": 52,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1154,
+      "tumor_other_base_reads": 0,
+      "normal_depth": 66,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.17511,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_reads_within_30bp_of_end": 5,
+      "alt_nm_median": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_start_spread_bp": 139,
+      "alt_nm1_mismatch_at_variant_custom": 6,
+      "other_mismatches_within_100bp_tumor": 0,
+      "normal_reads_supporting_alt": 0
+    }
+  }
+}

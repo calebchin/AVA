@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor to produce evidence.json (tumor + normal pileup at chr13:45114780 T>C). Step 2: Because the headline counts were tiny, I copied a small pysam view into my own directory (VAR0181_extractor.py, using bam_access open_tumor/open_normal over a +/-60bp window) to get per-read detail the shared report truncates: exact read start/end coordinates, softclip length, duplicate flag, and mate locality. Results are in custom_view.json and agree with the shared report (it excludes some reads slightly differently: primary depth 48 vs 51 by my fetch window). Step 3: Feature-by-feature assessment. TUMOR: only 2 of 48 primary reads support C (VAF 4.2%). Both alt reads are reverse-strand (0 forward, Fisher strand-bias p=0.15 nominally non-significant but with n=2 the test has no power; 0/2 is still one-sided). One alt read sits 1 bp from its read end (dist_left=1, within the 5bp end window; NM=2, i.e. it carries a second mismatch in the same read) and the other is 8 bp from the opposite end of a 62bp-alignment fragment (NM=1) — both alt observations are within 8 bp of a fragment edge, i.e. full end-clustering (alt_frac_near_end_30 = 1.0). Base qualities look good (both BQ 42, MAPQ 40/60), so these are clean-looking miscalls, not misalignment debris — but a C at a fragment edge is exactly where end-repair/overhang conversion and edge-cycle errors put a reference-mismatching base, and a BQ42 miscall at 1bp from an end is a common FFPE/edge artifact. No duplicates, no softclips, 2 distinct fragment starts among 2 alt reads, so it is not a duplicate stack — but 2 independent fragments is the minimum for any claim. NORMAL: 1 of 43 reads shows C (VAF 2.3%) with BQ=22, MAPQ=23, 2bp softclip, NM=1 — the signature of a low-quality random error read, and its start (45114771) differs from both tumor alt-fragment starts, so it is not shared fragment cross-talk. Step 4: Integration. The normal alt allele is not absent, merely at low quality — a real somatic T>C cannot appear in the matched normal at all even once at this depth unless it is a germline/shared signal, and 1/43 germline heterozygosity is impossible; so either it is noise in both samples or a very-low-level shared/sequencing artifact. Tumor VAF 4.2% is compatible with subclonal reality but equally compatible with a ~4% position-specific error rate; with only 2 supporting reads, both edge-clustered, both on one strand, and an alt count below the threshold where absence-of-artifact-signatures means anything, there is no positive evidence of a real variant. Step 5: Verdict artifact, p_real=0.15, confidence medium (small numbers keep this from being high confidence, but every discriminating signal points the wrong way).",
+  "verdict_object": {
+    "variant_id": "VAR0181",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt_count=2 of 48 (VAF 0.0417), barely above single-read level",
+      "normal alt_count=1 of 43 (VAF 0.0233): alt allele not absent in matched normal",
+      "tumor alt reads all reverse strand 0/2 (Fisher p=0.15, no powered support)",
+      "tumor alt end-clustering: 1 read 1bp from read end, alt_frac_near_end_30=1.0",
+      "normal alt read is low-quality junk: BQ=22, MAPQ=23, 2bp softclip, NM=1"
+    ],
+    "justification": "IGV-style read: tumor shows only 2/48 C-supporting reads (VAF 4.2%), both reverse-strand (0/2, Fisher p=0.15), both within 8bp of a fragment edge — one just 1bp from the read end with NM=2. The alt allele is also present in the matched normal (1/43, VAF 2.3%) on a low-quality, 2bp-softclipped read (BQ 22, MAPQ 23), so it is not cleanly tumor-specific. Two alt reads from 2 distinct starts rule out a duplicate stack, but at n=2 with full end-clustering, one-sided strand support, alt visible in normal, and no positive signatures of a real call, this reads as edge/cycle sequencing error rather than a somatic SNV. Confidence limited by the tiny counts.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0417,
+      "tumor_alt_strand_fwd_rev": "0/2",
+      "tumor_strand_bias_fisher_p": 0.1516,
+      "tumor_alt_baseq_median": 42,
+      "tumor_alt_mapq_median": 50,
+      "tumor_alt_min_end_dist_bp": 1,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_nm_median_max": "1.5/2.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 43,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0233,
+      "normal_alt_baseq": 22,
+      "normal_alt_mapq": 23,
+      "normal_alt_softclip_bp": 2,
+      "normal_alt_nm": 1,
+      "custom_per_read_start_coords_tumor": "45114772 (dist_left=8, NM=1, MQ40), 45114779 (dist_left=1, NM=2, MQ60)",
+      "custom_per_read_coord_normal": "45114771 (dist_left=9, BQ22, MQ23, softclip2, NM=1)"
+    }
+  }
+}

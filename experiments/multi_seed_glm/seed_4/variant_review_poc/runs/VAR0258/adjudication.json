@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor to produce tumor/normal pileup features at chr2:205905834 C>G (evidence.json).\n2. Tumor: depth 61, 56 ref / 5 alt (VAF 0.082), 0 other bases, 0 del/skip. Normal: depth 64, 64 ref / 0 alt — the alt allele is completely absent from the matched normal, which argues against germline or a shared/mapping artifact at the limit detectable with 64 reads (a germline het would show ~32 normal alt reads; observed 0).\n3. Alt read quality: all 5 alt reads have BQ 37-42 (median 42, 0 reads BQ<20) and MQ 60 (uniform, 0 at MQ0) — indistinguishable from ref-read quality (ref BQ median 42, ref MQ median 60).\n4. Position within reads: end distances 10/60/35/29/13 (mean 29.4); 0/5 within 5bp of a read end. 3/5 are within 30bp of an end, but the closest case (10bp) still carries BQ 42 and MQ 60, and the reads span distinct offsets; no terminal clustering signature.\n5. Misalignment signature check: alt reads have NM median 2 (range 1-2) while ref reads at this site have NM median 1 (Counter: 46/59 NM=1, 9 NM=0, 2 NM=2, 2 NM=3 in my custom pass) — NM is at most 1 above background, and both alt and ref reads carry NM>=1, so the site sits in a mildly divergent region but the alt reads are not outliers. Soft-clip burden is 0 on all 5 alt reads.\n6. Fragment support: 5 distinct fragment starts out of 5 alt reads (frac 1.0), spanning starts 205905693-205905820; 0 duplicate, 0 secondary/supplementary, 5/5 proper pairs. This is not a duplicate or collapsed-fragment stack.\n7. Strand: alt is 1 fwd / 4 rev. The site overall is strand-skewed (13 fwd / 43 rev ref reads), and the Fisher strand-bias p is 1.0, i.e. alt strand distribution is consistent with the local library strand skew rather than a unidirectional error signature.\n8. Custom pass (VAR0258_extractor.py in my working dir; modified from the shared script to compare per-read NM/mismatch profiles of alt vs ref reads and alt base qualities directly through bam_access — ref FASTA was not available via get_reference_sequence so mismatch positions per read could not be tallied, only the NM tag was used): confirms all 5 alt reads are distinct fragments on different lanes/tiles, BQ 42/37/42/42/42, MQ 60.\n9. Balance: 5 alt reads is a low count, and absence of artifact signatures at n=5 is weakly positive evidence, so I do not claim certainty. But every conventional artifact tell is clean (BQ, MQ, ends, NM, clips, duplicates), the alt spread across 5 independent fragments, strand split mirrors the site background, and normal shows 0/64 supporting reads. The only residual concerns are the modest NM=2 elevation (region has some divergence) and 3/5 reads within 30bp of a read end.\n10. Verdict: real, low-VAF subclonal somatic SNV; p_real=0.78, confidence medium, driven primarily by normal absence (0/64), 5 distinct fragment starts, and uniformly high BQ/MQ.",
+  "verdict_object": {
+    "variant_id": "VAR0258",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/64 (vaf 0.0)",
+      "5/5 alt reads from distinct fragment starts (frac 1.0)",
+      "alt BQ median 42, min 37, 0 reads BQ<20",
+      "alt MQ uniformly 60 on 5/5 reads, MQ0=0",
+      "strand-bias Fisher p=1.0 (1f/4r matches site skew 13f/43r)"
+    ],
+    "justification": "Tumor depth 61 with 5 alt reads (vaf 0.082); the matched normal is 64/64 ref with 0 alt reads, excluding germline sharing. All 5 alt reads carry BQ 37-42 and MQ 60, come from 5 distinct fragment starts (0 duplicates, 0 soft clips), and are not clustered at read ends (0/5 within 5bp). Alt strand split (1f/4r) matches the site's strand skew (13f/43r ref, Fisher p=1.0), so no unidirectional error signature. Alt NM is 1-2 vs ref background median 1 — at most one mismatch above background in a mildly divergent region. With only 5 alt reads, absence of artifact signatures is weaker evidence, but the combined picture favors a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.082,
+      "normal_depth": 64,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_near_end_5bp": 0.0,
+      "alt_frac_near_end_30bp": 0.6,
+      "alt_nm_median": 2.0,
+      "ref_nm_median": 1.0,
+      "ref_nm_ge1_fraction": 0.847,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_strand_fwd_rev": "1/4",
+      "ref_strand_fwd_rev": "13/43",
+      "strand_bias_fisher_p": 1.0
+    }
+  }
+}

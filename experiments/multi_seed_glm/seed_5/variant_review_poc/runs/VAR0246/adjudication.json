@@ -1,0 +1,58 @@
+{
+  "reasoning_trace": [
+    "Step 1. Ran the shared extractor at chr9:28004285 T>C. TUMOR: depth 74 primary, 67 ref / 7 alt / 0 other, VAF 0.0946. NORMAL: depth 74, 73 ref / 1 alt / 0 other, VAF 0.0135.",
+    "Step 2. Strand check. Tumor alt reads: 3 forward / 4 reverse, Fisher strand-bias p = 1.0 (same as ref 28F/39R). No strand bias -> argues against a single-strand (e.g. cytosine-deamination-style or end-of-read single-direction) artifact.",
+    "Step 3. Base quality. Tumor alt BQ median 42, min 32, zero reads with BQ<20. Normal alt read BQ 32 (still >=32). This is not a low-Q miscall pattern.",
+    "Step 4. Mapping quality. All 7 tumor alt reads and the 1 normal alt read at MQ 60 (median/min 60/60); MQ0 = 0, no alt read below MQ20. Not low-mappability / MQ0 artifact.",
+    "Step 5. Read-position check. Zero of 7 alt reads within 5 bp of a read end; end-distance mean 22.7 bp (min 6, max 47). 5/7 fall within the 30 bp SOP window, which is normal for a ~100 bp read and not end-clustering (starts differ). This rules out the classic end-of-read error motif.",
+    "Step 6. Misalignment check. Tumor alt NM median = max = 1: each alt read carries exactly one mismatch, which is the variant base itself. Zero soft-clipped alt reads, zero duplicate, secondary or supplementary alt reads. No signature of displaced/misaligned mapping.",
+    "Step 7. Fragment check (independent duplicates). All 7 tumor alt reads come from 7 DISTINCT fragment start positions (28004142, 28004178, 28004191, 28004237, 28004258, 28004266, 28004270) -> not a PCR duplicate stack from one starting molecule, which is the strongest single artifact mechanism at this VAF.",
+    "Step 8. Normal contamination. In the matched normal only 1 of 74 reads shows the alt (single forward-strand read, Q32, MQ60, NM1, mid-read at 30 bp from end). A germline heterozygote would show ~35/74 reads; this is ~1 read and is consistent with random base miscall noise at one Q32 position across 74 reads (expected per-read error at Q32 ~ 6e-4). It is not a shared germline signal. (My custom extractor copy confirmed this normal supporting read is from a different fragment start, 28004254, than the tumor alt starts.)",
+    "Step 9. Integration. Every classic tumor-artifact channel is negative: MQ0/low-MQ = 0, BQ<20 = 0, end-clustering within 5 bp = 0, softclip = 0, NM>1 = 0, dup/secondary/supplementary = 0, strand bias p = 1.0, and 7/7 alt reads are independent fragments on both strands. The tumor VAF (0.095) is ~7x the normal VAF (0.0135), and the normal's lone read is strand- and fragment-unreproducible.",
+    "Step 9b. Confirmed with my modified extractor (VAR0246_extractor.py): the 7 tumor alt reads carry 7 different query names and 7 distinct fragment starts, and their mates (next_reference_start 28003794-28004501) do NOT overlap the site, so no single fragment is counted twice. MD tags of every alt read (e.g. 142T6, 106T13, 93T35, 47T54, 26T122, 18T34, 14T57) place exactly one mismatch at refpos 28004285 and zero elsewhere; the normal's lone alt read MD 30T83 likewise has the site as its only mismatch. No other-base (non-T/C) reads exist in either sample.",
+    "Step 10. Caveat. At 7 alt reads the count is low, so absence of artifact signatures is not strong positive evidence by itself; but here the signature structure (both strands, 7 independent fragments, NM exactly 1 with no other mismatches, Q42 dominant) is exactly what genuine low-VAF somatic support looks like, and there is no negative channel pointing anywhere. I judge this a real somatic SNV with moderate-to-good confidence; residual uncertainty mainly comes from the 7-read count and the single normal read.",
+    "Custom-extractor note: I copied the shared script to VAR0246_extractor.py and added (a) a +/-15 bp reference-context view, (b) fragment-level collapse of alt reads (query_name grouping, overlap of mates at the site) to separate true fragment support from mate-count inflation, (c) per-alt-read mismatch positions from the MD tag to confirm the variant is the single mismatch on each alt read, and (d) a listing of any non-ref/non-alt reads. None of these changed the decision; they confirmed it."
+  ],
+  "verdict_object": {
+    "variant_id": "VAR0246",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7/74 (VAF 0.0946) vs normal 1/74 (VAF 0.0135)",
+      "alt reads on both strands 3F/4R, Fisher SB p=1.0",
+      "7/7 alt reads from distinct fragment starts (no duplicate stack)",
+      "alt BQ median 42 (min 32), MQ 60 on all 7; MQ0/BQ<20 = 0",
+      "NM=1 on every alt read, 0 soft-clipped, 0 within 5bp of read end"
+    ],
+    "justification": "IGV read: tumor 7 alt of 74 (VAF 0.095) vs 1/74 in normal, so tumor-enriched and far below germline heterozygote level. Alt support is balanced across strands (3F/4R, strand-bias p=1.0), every alt read maps at MQ60 with alt BQ median 42 (min 32), and the 7 alt reads are 7 independent fragments (distinct starts 28004142-28004270; mates do not overlap the site), not a duplicate stack. MD tags confirm the site is each alt read's only mismatch (NM exactly 1, 0 soft-clipped), none within 5bp of a read end. No artifact channel fires; the lone normal read (Q32, one strand) is miscall-level noise. Low read count caps confidence at medium.",
+    "key_features": {
+      "derived_frag_check": "7 tumor alt reads = 7 distinct query names/fragments; mates non-overlapping",
+      "derived_md_check": "all 7 tumor alt MD tags single mismatch at 28004285 (142T6,106T13,93T35,47T54,26T122,18T34,14T57); normal alt MD 30T83 single mismatch",
+      "derived_no_other_base": "0 non-T/C reads in tumor and normal",
+      "tumor_depth_primary": 74,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.0946,
+      "normal_depth_primary": 74,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0135,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 4,
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_alt_reads_detail": "1 read, fwd strand, BQ32, MQ60, NM1, end_dist 30, distinct start"
+    }
+  }
+}

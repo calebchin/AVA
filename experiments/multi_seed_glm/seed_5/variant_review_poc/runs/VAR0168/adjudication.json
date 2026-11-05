@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr10:78567403 T>C. TUMOR: depth 31 primary (34 spanning incl. 3 duplicate-flagged), ref 31, alt 0, VAF 0.0. NORMAL: depth 38, ref 38, alt 0, VAF 0.0. No other-base, no DEL/skip reads, no alt-support table rows (0 rows) in either sample. Step 2: Since the extractor's alt features are all null when alt_count=0, I copied the extractor to VAR0168_extractor.py and wrote a custom script (context_check.py) using bam_access.pysam handles with stepper='nofilter', min_base_quality=0, min_mapping_quality=0 so that duplicates, secondary/supplementary and low-quality reads are also visible (no masking that could hide a low-VAF alt stack). Step 3: Custom view: tumor has 34 spanning reads at the locus, normal has 38; base composition is 34/34 and 38/38 T; ZERO C bases at the position in either sample, and zero C at any of the 11 positions from 78567398 to 785608 (context is hom-ref TTG T T G GTA), so there is no nearby alternate allele that a coordinate/offset error could be pointing at. Step 4: Per-read detail on all spanning reads: every read carries the REF base T with NM=0 in almost all reads (tumor max NM=1, normal max NM=2), mapping quality 60 on every read, base quality median 42 (min 11 tumor / 27 normal), zero soft-clipping, reads on both strands (tumor 11 fwd/20 rev primary), and position-in-read spread from +2 to +143/151, so the locus is not an alignment artifact hotspot; there is simply no alternate-allele signal of any kind. Step 5: Weighing: a real somatic SNV requires some tumor alt support; here alt support is 0/34 tumor and 0/38 normal with high-quality, well-mapped, NM=0 ref evidence, and no low-MQ/low-BQ/duplicate pileup that could be masking a hidden C read. With 34x tumor coverage, even a 1% VAF subclonal event would be expected to show ~0.3 reads (Poisson P(X>=1) ~ 0.3); the probability that a genuinely somatic variant presents with literally zero C-supporting reads in both samples is very small, and there is also no stranded or end-effect artifact to even misinterpret. The absence is not 'absence of artifact signatures' being read as positive proof -- it is the direct absence of the allele itself at 34x/38x, which is the decisive fact. Conclusion: the candidate has no read-level support and cannot be a real somatic SNV; classify as artifact (non-existent/wrongly-called candidate), confidence high, p_real 0.01.",
+  "verdict_object": {
+    "variant_id": "VAR0168",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count = 0 of 31 primary (34 spanning incl. dups), VAF = 0.0",
+      "normal alt_count = 0 of 38, VAF = 0.0",
+      "nofilter pileup base composition at locus: 34/34 T (tumor), 38/38 T (normal); zero C reads on either strand",
+      "zero C at all 11 context positions 78567398-785607 (nearby-sequence TTG T T G GTA), no shifted-locus alt",
+      "covering reads are clean ref evidence: MQ 60 on all reads, BQ median 42, NM=0 in ~all reads, 0 soft-clipped, both strands represented"
+    ],
+    "justification": "An IGV-style read of chr10:78567403: tumor pileup 0/31 C reads (34 including duplicates), normal 0/38, VAF 0.0 in both. My nofilter pysam view (MQ0/Q9/quality thresholds all relaxed, duplicates kept) still shows zero C bases at the locus and at the 10 flanking positions, ruling out a coordinate shift. Covering reads are high quality on both strands (ref MQ 60, BQ median 42, NM 0, no soft clips, positions spread 2-143/151), so there is no low-quality/misaligned pileup hiding even one alt read. With 34x tumor and 38x normal coverage, a real somatic SNV of any VAF above ~3% would be visible; zero alt reads everywhere is decisive.",
+    "key_features": {
+      "tumor_primary_depth": 31,
+      "tumor_spanning_reads_nofilter": 34,
+      "tumor_alt_count": 0,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.0,
+      "normal_primary_depth": 38,
+      "normal_spanning_reads_nofilter": 38,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_reads_on_either_strand": 0,
+      "tumor_ref_strand_fwd_rev": "11/20",
+      "normal_ref_strand_fwd_rev": "19/19",
+      "tumor_ref_BQ_median_min": "42/11",
+      "normal_ref_BQ_median_min": "42/27",
+      "all_spanning_reads_MQ": 60,
+      "max_NM_spanning_reads_tumor_normal": "1/2",
+      "softclipped_spanning_reads": 0,
+      "C_base_count_in_11bp_window_tumor_normal": "0/0"
+    }
+  }
+}

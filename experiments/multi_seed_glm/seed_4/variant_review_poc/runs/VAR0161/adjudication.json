@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor for chr13:67605863 C>T. Tumor: depth 50, ref 47, alt 2 (VAF 4.1%), plus 1 'other' (A); normal: depth 59, ref 59, alt 0.\n\nSTEP 2 - Baseline artifact checks from the extractor: alt reads both forward strand (2 f / 0 r; Fisher SB p=0.49 given n=2, not decisive); alt MQ median 59 and 60 (MQ0=0, fine); alt base qualities 11 and 27 vs ref median BQ 42 (one alt call is at BQ=11, essentially noise); end_dist 22 and 21 (not within 5bp of end, but both within 30bp); NM median 3.5 max 5 vs ref reads almost all NM=0; softclip 0; 2 distinct fragment starts, dup 0. Normal has zero alt in 59 reads at similar depth/quality - no germline/shared signal, but that alone cannot rescue a 2-read tumor event.\n\nSTEP 3 - Since support was only 2 reads (extractor warns absence of artifact signs is not proof at this count), I wrote a modified copy (VAR0161_extractor.py) that pulls per-read 13bp sequence windows, per-base qualities, QNAMEs, NM, aligned lengths and duplicate flags directly via bam_access. Changes vs shared script: added window context, base qualities around the site, QNAME and read-length fields; removed nothing.\n\nSTEP 4 - KEY FINDING: the reference context is TTTTTGC[T]TTTAA (poly-T rich). The ref reads in BOTH samples are almost all NM=0 with BQ 42. The two tumor T reads are NOT clean single-base substitutions:\n  Read 1 (...:1:1201:16692:13921, frag start 67605840): window TTTTTTTTTTTAA -> C>T at the site AND G>T at the immediately adjacent base (index 5), both at BQ=11, NM=2, aligned read length only 58bp.\n  Read 2 (...:1:2113:13109:3391, frag start 67605841): window TTTTTTTTTTTTT -> C>T, G>T and two further A>T within 13bp (NM=5), BQ 27, also a 58bp read.\nConsecutive adjacent mismatches on an all-T window are the classic signature of a local sequencing error / low-quality cycle smear, not a true SNV. Additionally, two other tumor reads at this exact position carry an A (BQ 11, NM 2) and a low-BQ C - the site sits in a locally error-prone stretch.\n\nSTEP 5 - Integration: the alt evidence reduces to at most 2 low-BQ reads on one strand, whose 'support' for C>T is actually part of a multi-base error cluster on both reads; effective independent support is ~1 molecule. Ref support is uniformly NM=0/high-BQ in tumor and normal. Alt base quality (11/27 vs ref median 42), elevated NM only on alt reads, mono-strand support, and the error-cluster windows decisively outweigh MQ (59-60) and distinct-start counts, which are weak positives here.\n\nVERDICT: technical ARTIFACT. p_real low; only residual uncertainty is the small chance one read's site base is a real error-free C>T coinciding with an error cluster.",
+  "verdict_object": {
+    "variant_id": "VAR0161",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "both tumor alt reads carry adjacent G>T alongside the site C>T (window TTTTTTTTTTTAA / TTTTTTTTTTTTT) - consecutive-mismatch error cluster",
+      "alt base qualities 11 and 27 vs ref median 42 (1 of 2 alt calls at BQ=11)",
+      "alt NM median 3.5 / max 5 while all 47 tumor ref and 59 normal ref reads are NM<=1",
+      "only 2 alt reads, both forward strand, fragment starts 67605840/67605841 (1bp apart), VAF 0.041",
+      "normal: 0 alt in 59 reads; site also shows an A-at-BQ11 read in tumor (N>=3 non-ref reads, all error-like)"
+    ],
+    "justification": "A 2-read C>T at VAF 4.1% is already borderline, and the reads themselves fail: both are 58bp reads on a poly-T context (TTTTTGC TTTTAA) that show the site change as part of a consecutive-mismatch cluster - one read has C>T plus adjacent G>T at BQ 11/11, the other shows C>T, G>T and two A>T within 13bp (window all T, NM=5). Ref reads at this site are uniformly NM=0 with median BQ 42 in both samples. Alt support is mono-strand (2 f / 0 r), low-BQ (11/27 vs ref 42), with NM elevated only on alt reads; normal has zero alt at equal depth. This is a local sequencing-error smear (and the site separately shows an A-at-BQ11 error read), not a somatic SNV. MQ 59-60 and 2 distinct starts are the only real-variant features and cannot offset the error-cluster evidence.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0408,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 19.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 59.0,
+      "ref_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_strand_fwd_rev": "2/0",
+      "strand_bias_fisher_p": 0.4949,
+      "alt_nm_median": 3.5,
+      "alt_nm_max": 5.0,
+      "alt_within_30bp_of_end": "2/2",
+      "alt_distinct_fragment_starts": 2,
+      "alt_frag_starts": "67605840,67605841",
+      "alt_read_lengths": "58/58",
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "ref_context_13bp": "TTTTTGCTTTTAA",
+      "alt_read1_window": "TTTTTTTTTTTAA (site C>T + adjacent G>T, both BQ 11)",
+      "alt_read2_window": "TTTTTTTTTTTTT (C>T + G>T + 2x A>T within 13bp, NM=5)",
+      "other_reads_at_site": "1 A read at BQ11 NM2; 1 C read at BQ27 NM2 (dup)"
+    }
+  }
+}

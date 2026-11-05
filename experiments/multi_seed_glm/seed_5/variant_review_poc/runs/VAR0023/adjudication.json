@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor at chr4:66856003 C>A. TUMOR depth 79, REF 76, ALT 3 (VAF 0.038); 1 additional duplicate-flagged ALT read in the raw pileup. All 3 tumor ALT reads are REVERSE strand (0 fwd/3 rev; Fisher SBp=0.098), all are read2; ALT BQ median 32 (min 32), MQ median 53 (min 40), none MQ0, no soft clipping, NM median 5. NORMAL depth 75, REF 73, ALT 2 (VAF 0.0267); one ALT read has BQ 11 and sits 6 bp from its read end (a classic end-of-read sequencing error), the other has BQ 32.\n\nSTEP 2: Wrote a modified copy (VAR0023_extractor.py) that reports ALT-read qnames/read1-read2/mate-start, per-read non-variant mismatch positions (via aligned pairs vs reference), and a +/-10 bp context window. Derived: tumor ALT support comes from only 3 primary reads / 3 distinct qnames and only 2 distinct ref_start positions (66855944, 66855967 x2) with 1 duplicate-flagged ALT read -> effectively 2-3 independent fragments, not an independent, spread-out cluster.\n\nSTEP 3 (decisive): The per-read mismatch profile shows ALL 3 primary tumor ALT reads (plus the dup read) carry an IDENTICAL block of extra mismatches immediately upstream of the candidate base: chr4:66855996 A>T, 66855997 A>C, 66855998 A>T, and 2/3 also 66855993 A>G. Every mismatch in these reads substitutes to the same base (A on the forward reference), the block sits toward the read end, and the candidate C>A base is 13-31 bp from a read end (13/28/18; all 3 within the 30 bp end-window). The candidate base is never seen without this co-occurring error block in the tumor.\n\nSTEP 4: The same signature also appears in the MATCHED NORMAL: read K00139:316:...:23411 carries the exact same 5-mismatch block including the candidate base (66855993 A>G, 66855996 A>T, 66855997 A>C, 66855998 A>T, 66856003 A). So the ALT-bearing read signature is shared between tumor and normal, not somatic. No real single-base somatic substitution would be perfectly linked to 3-4 additional adjacent errors in every supporting read, and the shared error haplotype across samples points to a systematic sequencing/mapping artifact (e.g. end-associated error run / misaligned paralog), not germline or somatic truth.\n\nSTEP 5: Context window 66855993-66856013 shows no other variant signal; the ALT reads are exactly the reads carrying this error block. Strand restriction (all reverse, all read2), duplicate-flagged ALT support, and >=1 normal ALT read weigh against a genuine low-VAF somatic call.\n\nWeighing everything: no strong standalone artifact signature (BQ/MQ are decent), but the co-segregating multi-error block in every ALT read in BOTH samples, single-strand/single-read2 dependence, and only 2-3 fragments make a real independent somatic SNV very unlikely. Verdict: artifact; p_real 0.12, medium confidence given the tiny alt counts.",
+  "verdict_object": {
+    "variant_id": "VAR0023",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 primary tumor ALT reads carry the identical non-variant mismatch block 66855996 A>T / 66855997 A>C / 66855998 A>T plus the candidate base",
+      "same 5-mismatch block (incl. 66856003 A) present in matched-normal read K00139:316:...:23411",
+      "tumor ALT support from only 3 primary reads / 2 distinct ref_start fragments, 1 duplicate-flagged ALT read",
+      "tumor ALT reads 100% reverse strand and 100% read2 (0/3 fwd, SBp=0.098)",
+      "every mismatch in ALT reads substitutes to the same base (A), block end-proximal (13-31 bp from read ends, 0/3 within 5 bp)"
+    ],
+    "justification": "IGV-style read-through: the 3 tumor ALT reads (BQ>=32, MQ>=40, no softclips - individually clean) all carry the same block of adjacent mismatches (66855996 A>T, 66855997 A>C, 66855998 A>T, 2/3 also 66855993 A>G) alongside the candidate C>A, all substitutions to one base and all at read-end-proximal positions (13/28/18 bp). One of the 2 normal ALT reads shows the exact identical 5-error block - the signature is shared tumor/normal, so this is a systematic read-level artifact, not an independent somatic SNV. Support is also thin: 3 primary reads, 2 distinct fragment starts, 1 duplicate-flagged read, 0/3 forward strand, all read2. The second normal ALT read (BQ 11, 6 bp from end) is a trivial end error. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_primary": 3,
+      "tumor_vaf": 0.038,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_alt_all_read2": true,
+      "tumor_alt_baseq_median_min": "32.0/32.0",
+      "tumor_alt_mapq_median_min": "53.0/40.0",
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_end_dist_mean": 19.7,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_reads_with_shared_error_block_66855996_98": 4,
+      "tumor_alt_reads_total_with_dup": 4,
+      "normal_depth": 75,
+      "normal_alt_primary": 2,
+      "normal_vaf": 0.0267,
+      "normal_alt_reads_with_shared_error_block": 1,
+      "normal_alt_min_baseq": 11,
+      "normal_alt_min_end_dist": 6,
+      "alt_reads_with_all_mismatches_to_same_base": 4,
+      "fisher_strand_bias_p_tumor": 0.09826
+    }
+  }
+}

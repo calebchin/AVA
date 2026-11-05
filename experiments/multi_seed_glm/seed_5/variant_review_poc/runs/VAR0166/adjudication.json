@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor exactly as specified: tumor depth 53, ref 47, alt 6 (VAF 11.3%); normal depth 38, alt 0. Copied the extractor to VAR0166_extractor.py and wrote custom_view.py plus focused fetch scripts (my modifications: strand-aware position-in-read of the variant base using CIGAR walks; mate reads of the alt fragments located and checked for overlap/allele; non-ref base identities; alt-read read1/read2 flags and lengths). Derived features were merged into evidence.json under custom_derived.\n\nSTEP 2 -- Per-alt-read review (IGV-style). The six alt reads: BQ 42/32/42/42/11/37, MQ 55/60/60/60/13/19, all 133/110/93/74/65/60bp clean linear cigars, no soft clips, 0 duplicates, 0 secondary/supplementary, NM 1 or 2 (median 1 = the variant mismatch itself, so no excess misalignment burden). Six distinct fragment starts (6/6), so not a duplicate/PCR stack. Two of the six (MQ 13 + BQ 11; MQ 19) are weak support; the other four look like high-quality mismatches.\n\nSTEP 3 -- Strand balance. All 6 alt reads are forward-strand (6 fwd / 0 rev, Fisher p = 0.0077), while the reverse strand has 28 REF reads covering the locus (fwd-ref 19 / rev-ref 28). A real ~11% VAF variant with this much opposite-strand coverage would be expected on ~3 of 6 alt reads; observing zero is a strong single-feature artifact flag, the standard criterion IGV reviewers reject on.\n\nSTEP 4 -- Position in read. For every read I computed the distance of the variant base from the nearest read end, strand-aware. All 6 alt bases fall in the last 28% of their forward read (fractions from the 3' end 0.03, 0.14, 0.20, 0.25, 0.27, 0.28; one only 2bp from the read end). Part of this is a coverage-layout property (the locus sits near the 3' edge of most forward reads: 15/19 fwd-ref reads are also within the last 30%), but the alt reads are still the most terminal of all forward reads -- under the fwd-ref distribution only ~1/19 is below 0.3, so all 6 alt below 0.28 is extreme 3'-terminal clustering, a classic base-call-error signature rather than a real allele pattern.\n\nSTEP 5 -- Mate/fragment corroboration. All six alt reads' mates are reverse mates starting 132-293bp downstream (242028529-242028690); none overlap the locus, so there is no independent mate-level confirmation and also no mate contradiction. Alt support is one read per fragment, all in proper pairs.\n\nSTEP 6 -- Normal comparison. 0/38 normal reads carry the alt; the only non-ref base in the normal is a single A with BQ 11 (random low-quality error, not the alt C). With tumor VAF 11.3% and normal 0/38, germline/homozygote is excluded, but 0/38 only bounds normal VAF at ~8% (95%), so this alone cannot rescue the variant when the strand evidence already argues artifact.\n\nSTEP 7 -- Integration. Positive-for-real features: good alt BQ (median 39.5), decent alt MQ (median 57.5, MQ0 = 0), no soft clips, low NM, 6 distinct fragments, absent in normal (0/38). Artifact features: absolute strand confinement (6/0, p = 0.0077, against 28 competent reverse REF reads), 6/6 alt bases in the terminal 28% of forward reads with one 2bp from the end, and 2 of 6 supporting reads low-MQ/low-BQ. The prompt's warning cuts the other way at low alt counts: the artifact signatures are present and concordant (the same reads are forward-stranded AND terminal), while absence of artifact signatures would not have proven real. A real allele at this VAF has no mechanism to be forward-strand-only and uniformly 3'-terminal.\n\nVERDICT: technical artifact -- 3'-end, forward-strand-specific misincorporation. p_real 0.20 (residual chance the reverse-strand sampling and terminal clustering are both coincidence and a low-VAF clone is real), confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0166",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand bias: all 6 alt reads forward, 0/28 reverse reads carry the alt (Fisher p = 0.0077)",
+      "6/6 alt bases in the terminal 28% of the forward read (fractions-from-3' 0.03-0.28; one 2bp from the end) vs 15/19 fwd-ref also terminal but only 1/19 below 0.3",
+      "2 of 6 alt reads are weak support (MQ 13 with BQ 11; MQ 19)",
+      "6 distinct fragment starts, no duplicates, no soft clips, NM median 1 (the variant itself) - reads are clean, pointing to base error not misalignment",
+      "normal 0/38 alt (tumor VAF 11.3%), excluding germline but only bounding normal VAF < ~8%"
+    ],
+    "justification": "Tumor 6/53 alt (VAF 11.3%); normal 0/38. The alt is confined to the forward strand (6 fwd / 0 rev, Fisher p = 0.0077) despite 28 competent reverse REF reads at the locus, and every alt base sits in the terminal 28% of its forward read (fractions-from-3' 0.03-0.28, one 2bp from the end) -- extreme 3'-terminal clustering beyond the local coverage layout. Two of six supporting reads are low quality (MQ 13/BQ 11; MQ 19). Reads are otherwise clean (distinct starts 6/6, no dups/soft-clips, NM median 1), which fits a strand- and position-specific misincorporation rather than misalignment. IGV reviewer call: forward-strand 3'-end artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 6,
+      "tumor_vaf": 0.1132,
+      "alt_strand_fwd_rev": "6/0",
+      "strand_bias_fisher_p": 0.0077,
+      "ref_strand_fwd_rev": "19/28",
+      "reverse_reads_ref": 28,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 11.0,
+      "alt_mapq_median": 57.5,
+      "alt_mapq_min": 13.0,
+      "alt_mapq_lt20": 2,
+      "alt_frac_near_end_30": 1.0,
+      "alt_frac_of_read_from_3p_min": 0.03,
+      "alt_frac_of_read_from_3p_max": 0.28,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 38,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor on chr20:47367694 A>C. TUMOR: depth 55, ref 54, alt 1, VAF 0.0182. NORMAL: depth 42, ref 41, alt 1, VAF 0.0238. The alt allele is not tumor-specific - it is present in the matched normal at a comparable, slightly higher VAF, with normal depth 42 (P(0 alt reads | VAF~2% present in normal) is small), so the 'absent in normal' requirement for a somatic call fails.\n\nStep 2. Copy-flagged features of the tumor alt read (1 read only): strand + only (1/0), BQ 42, MAPQ 60, but it sits 3 bp from the read end (alt_within_5bp_of_end = 1/1, read K00139:315:HKKFGBBXX:3:1228:28821:37145, 103M, qpos 99/103) and carries NM=3, i.e. 2 additional mismatches elsewhere plus the locus. Only 1 distinct fragment start (1/1), no duplicates/secondary.\n\nStep 3. I wrote a custom extractor (VAR0135_extractor.py copied and extended as derive_context.py) to inspect reads directly with bam_access: per-read position of the alt base within the read, full read details (qpos, qlen, cigar, NM, neighbor BQs, mate), 11-bp consensus context, and a 21-bp per-position base-composition scan (derive_hotspot.py). Findings: (a) the locus A is the last A of a 4-bp A homopolymer (47367691-93 = AAA) immediately followed by CCCC (47367695-98) - an A>C at exactly the A/C boundary; (b) the normal alt read K00139:316:HKKGKBBXX:7:1228:9069:22553 (56M, qpos 52/56) has BQ 11, MAPQ 31, NM 3, and is also 3 bp from its 3' end, also forward-strand; (c) both alt reads come from different flowcells/lanes and different fragments, yet share the identical error signature (forward strand, alt base 3 bp from read end, NM 3) - a recurrent read-end error at the AAAA->CCCC boundary, not a shared clodal event; (d) the 21-bp scan shows scattered non-consensus reads at neighbouring positions (e.g. 8/109 C at 47367686, 6/106 A at 47367687, singles at 47367699/700/701), i.e. background per-read error at the few-percent level in this window, consistent with the locus 'C' being one such error.\n\nStep 4. Weighing: against real - allele present in normal (1/42, VAF 0.0238 >= tumor VAF), single-strand alt support in both samples, alt base clustered 3 bp from read end in both, low BQ (11) and low MAPQ (31) in the normal alt read, NM=3 on both alt reads, single fragment each, total alt support n=1 in a 55x library. For real - the tumor alt read itself is high quality (BQ 42, MAPQ 60, no softclip, no dup), and at VAF 1-2% a true subclonal variant would show exactly 1-2 reads. But per the brief, at such an alt count the absence of visible artifact signature is not positive evidence, and here the artifact signatures are positive and reproduce in the normal. Integration: artifact (sequencing error at homopolymer boundary / read-end error), with a small residual chance the tumor read is a true low-VAF event coinciding with a normal error.\n\nDerived-feature scripts: derive_context.py and derive_hotspot.py (copies/extensions of the shared extractor, run from my working directory), results merged under 'derived' in evidence.json.",
+  "verdict_object": {
+    "variant_id": "VAR0135",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt allele present in matched normal: 1/42 reads, normal VAF 0.0238 >= tumor VAF 0.0182",
+      "alt base 3 bp from read end in BOTH samples (tumor qpos 99/103; normal qpos 52/56), forward-strand only in both",
+      "normal alt read BQ 11 and MAPQ 31 vs ref medians 42/60",
+      "NM=3 on both alt reads (2 extra mismatches each); 1 distinct fragment start per sample",
+      "locus is last A of AAAA homopolymer (47367691-94) at AAAA->CCCC boundary, with scattered 1-8/109 non-consensus reads at neighbouring positions"
+    ],
+    "justification": "Tumor shows 1/55 alt (VAF 0.0182) and the matched normal shows 1/42 (VAF 0.0238) at the same allele, so it is not tumor-specific. Both supporting reads are forward-strand, carry NM=3, and put the alt C exactly 3 bp from the read 3' end - a classic end-of-read error, and the locus is the last A of an AAAA homopolymer abutting CCCC. The normal's alt read is low quality (BQ 11, MAPQ 31); each sample contributes a single fragment with a different start. The tumor read itself is clean (BQ 42, MAPQ 60), but n=1 with the same artifact signature reproducing in the normal and scattered per-read mismatches across the window makes a sequencing error the parsimonious explanation. Artifact, p_real ~0.07.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0182,
+      "normal_depth": 42,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0238,
+      "tumor_altBQ_median": 42.0,
+      "normal_altBQ_median": 11.0,
+      "tumor_altMQ_median": 60.0,
+      "normal_altMQ_median": 31.0,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "normal_alt_strand_fwd_rev": "1/0",
+      "tumor_alt_end_dist_bp": 3,
+      "normal_alt_end_dist_bp": 3,
+      "tumor_alt_NM": 3,
+      "normal_alt_NM": 3,
+      "tumor_alt_distinct fragment_starts": 1,
+      "normal_alt_distinct_fragment_starts": 1,
+      "alt_softclipped_reads_both": 0,
+      "alt_duplicate_reads_both": 0,
+      "alt_secondary_or_supp_reads_both": 0,
+      "context": "TGA AA[A]CCC CA (11bp consensus around locus)",
+      "window_nonmodal_positions_21bp": "47367686:8/109, 47367687:6/106, 47367699:1/97, 47367700:2/95, 47367701:1/96"
+    }
+  }
+}

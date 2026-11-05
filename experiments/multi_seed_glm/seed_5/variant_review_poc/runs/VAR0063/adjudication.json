@@ -1,0 +1,35 @@
+{
+  "reasoning_trace": "Running the supplied extractor on chr11:1873867 A>G gave tumor depth 25 / alt 4 (VAF 0.16) and normal depth 28 / alt 2 (VAF 0.071). On raw tumor numbers this looks superficially somatic-like: alt absent-ish in normal (2/28), Fisher strand-bias p=0.60 (no bias), alt BQ med 39.5, alt MQ med 36, no MQ0, no soft clips, no duplicates. Two things did not fit that story and drove a custom analysis with a modified extractor copy (VAR0063_extractor.py) plus a small CIGAR/context scan (ctx_check.py): (1) alt_readend_dist mean/median/min/max = 0.0 for ALL 4 tumor alt reads and 1.0 for both normal alt reads, i.e. alt_frac_near_end = 1.0 in both samples; (2) alt_distinct_fragment_starts = 1 out of 4 tumor alt reads. My per-read view confirmed the mechanism: the four tumor G-supporting reads all have reference_start exactly equal to the variant position (1873866, 0-based), so the G is the first aligned base of three reverse-strand reads and the aligned first/edge base of the forward read; the two normal G reads terminate within 1 bp of the locus (reference_end at the position) with BQ 22 and 7 and NM 2-3 at MAPQ 21-22. Critically, every read that spans the locus internally shows REF A with BQ 42 (21 tumor, 26 normal) - zero internally-covering read in either sample carries a single G here. I scanned CIGARs within 15 bp of the locus in both samples: no nearby I/D events, so the pattern is not a simple indel-shift, but reads whose alignment edge lands exactly on the variant position consistently display G at that terminal base while all deep-overlap reads show A. That is the classic read-edge/clipping misalignment artifact: the 'alt' signal exists only at the termini of reads that barely reach the site, and even the matched normal shows the identical 2-read edge artifact (which is why the normal is not a clean 0/28). Fragment-level support is also weak - all 4 tumor alt reads share one reference start coordinate (distinct_starts 1/4), so effective independent molecular support is far below the nominal 4 reads. IGV-style conclusion: alt support is confined to read termini in both samples, absent from all 20+ internally overlapping reads, on essentially one alignment-start class of reads. I call this a technical/mapping artifact, not a somatic SNV. p_real set low (0.04) because a real variant with a systematic edge artifact mimicking it is conceivable but would require the true G to be invisible in every internally spanning read of both samples; confidence high that the read-level signatures point to artifact. Features changed in my extractor copy: per-read alt base and base quality, distance to each read end separately (5'/3'), mate/flag/start positions, reference_start == variant position counting, and a 15 bp CIGAR indel scan.",
+  "verdict_object": {
+    "variant_id": "VAR0063",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "All 4 tumor alt reads and both normal alt reads put the G at the read terminus (end_dist 0/1, alt_frac_near_end 1.0 in both samples)",
+      "All 4 tumor alt reads have reference_start exactly at the variant position; distinct fragment starts = 1/4",
+      "0 of 21 tumor and 0 of 26 normal internally-spanning reads show G; all carry REF A at BQ 42",
+      "Normal alt reads have BQ 7 and 22 with NM 2-3 at MAPQ 21-22, replicating the same edge artifact",
+      "Zero indel events within 15bp of the locus in either sample (not a simple indel-shift; pure alignment-edge/trimming artifact)"
+    ],
+    "justification": "Tumor shows 4/25 alt (VAF 0.16) but the G appears ONLY at the aligned terminal base: all four alt reads begin exactly at chr11:1873867 (ref_start == variant position), distinct fragment starts 1/4. Every read spanning the locus internally (21 tumor, 26 normal) reads REF A with BQ 42 - not one carries G. The normal replicates the same signature (2 alt reads, both within 1 bp of the read end, BQ 7/22, NM 2-3, MAPQ 21-22), ruling out a clean tumor-only somatic call. Strand bias is absent (p=0.60) and alt BQ/MQ look fine (39.5/36), which is exactly why this needs the per-read view: the artifact is positional, not quality-driven. No indels within 15 bp either; the pattern is reads clipped/mis-started at the locus showing a systematic terminal G. IGV reviewer verdict: mapping/edge artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.16,
+      "normal_depth": 28,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0714,
+      "tumor_alt_frac_near_end": 1.0,
+      "normal_alt_frac_near_end": 1.0,
+      "tumor_alt_distinct_fragment_starts_frac": 0.25,
+      "tumor_alt_baseq_median": 39.5,
+      "normal_alt_baseq_min": 7.0,
+      "tumor_alt_reads_with_start_at_variant_position": 4,
+      "tumor_internally_covering_reads_showing_alt": 0,
+      "normal_internally_covering_reads_showing_alt": 0,
+      "nearby_indel_events_within_15bp": 0,
+      "tumor_strand_bias_fisher_p": 0.60435
+    }
+  }
+}

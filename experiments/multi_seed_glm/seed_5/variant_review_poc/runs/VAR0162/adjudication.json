@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "I ran the shared extractor at chr8:83388879 C>T, then wrote a modified local copy (VAR0162_extractor.py) plus two custom scripts to drill deeper.\n\nStep 1 - Extractor output. TUMOR: depth 66, ref 62, alt 4, VAF 0.0606. Alt strand 4 forward / 0 reverse (ref 23/39, Fisher strand-bias p=0.02435). Alt base quality: all four reads exactly BQ=11 (BQ<20: 4/4) vs ref median 42 (ref distribution 42x37, 32x12, 37x12, 27x2, 11x1). Alt mapping quality 60 on all four, MQ0=0. Alt is not hard against the read ends (end_dist 14-30; none within 5bp) but all 4 fall within 30bp of an end. Alt NM median 3, max 4; softclip 0; duplicates 0; 4 distinct fragment starts. NORMAL: depth 74, alt 0, no alt anywhere in the normal pileup, ref BQ median 42.\n\nStep 2 - IGV-style context view (custom_view.py): I dropped min_base_quality and scanned a +/-15bp window. The surrounding tumor pileup has scattered T errors at adjacent positions: 83388873 (T:1), 83388874 (T:1), 83388877 (T:5 vs G:61), 83388878 (T:1), 83388880 (T:1). The normal is clean at every one of those columns.\n\nStep 3 - Read identity of the neighboring errors (neighbor_check.py, consensus computed per column from the pileup itself): ALL the scattered T errors at 83388873/74/77/78/80 sit on the same four alt reads (plus one additional forward-strand read carrying T at 83388877 and 83388878 but not at the locus). Every alt read carries 2-4 of these adjacent errors: read 22483 has T at 83388877 and 83388879; read 10071 at 83388873, 83388877, 83388879; read 42911 at 83388874, 83388877, 83388879, 83388880; read 43017 at 83388877, 83388879. BQ at all of these neighboring errors is 11-27.\n\nStep 4 - Mismatch burden comparison: ref reads at the locus have NM median 1, max 2, 0/62 with NM>=3; alt reads have NM median 3, max 4 (3/4 with NM>=3). No soft-clipping, no duplicates, MQ 60 - so the reads are well aligned globally; the extra mismatches are localized base errors.\n\nStep 5 - Integration. The features that favor real (MQ 60, 4 distinct fragment starts, no duplicates, absent in normal at depth 74) are weak at alt count 4. The features that favor artifact are strong and convergent: (a) every alt call sits at BQ=11, uniformly, while ref calls are 27-42 - the base caller itself is not confident in any of the 4 T calls; (b) 4/4 alt reads also carry additional T errors at adjacent positions within 14-32bp of their read ends - a clustered error tail, the classic signature of end-of-read/short-region errors, and none of it is present in the normal; (c) alt is 100% single-strand (all forward), Fisher p=0.024, while ref splits 23/39; (d) alt reads are much more mismatch-laden than ref reads (NM 3-4 vs median 1). A real 6% clonal somatic SNV would show the T cleanly on reads whose other bases match reference; here the 'support' is a handful of reads whose local sequence is itself peppered with BQ-11 errors. I therefore call this an artifact (localized read-error/error-tail cluster, not a somatic SNV). p_real 0.04; confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0162",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 alt bases at BQ=11 vs ref median BQ=42 (BQ<20: 4/4)",
+      "4/4 alt reads also carry extra T errors at adjacent positions (83388873/74/77/78/80), BQ 11-27, only in tumor",
+      "alt strand 4 fwd / 0 rev (Fisher p=0.024) vs ref 23/39",
+      "alt NM median 3, max 4 vs ref NM median 1, max 2 (0/62 ref reads with NM>=3)",
+      "normal alt 0/74 at depth 74 with clean neighboring columns"
+    ],
+    "justification": "Four forward-strand reads show T at chr8:83388879 (VAF 0.0606), and superficially they look clean: MQ 60, no soft clips, 4 distinct fragment starts, absent in normal. But every alt call is at BQ=11 while 61/64 ref calls are BQ>=27, and a per-read scan shows all 4 alt reads also carry extra T errors at the immediately adjacent columns 83388873/74/77/78/80 (BQ 11-27) - a clustered error tail, plus NM 3-4 vs ref median 1 (0/62 ref reads above NM 2). Strand is 4/0 vs ref 23/39 (p=0.024), all within 30bp of read ends. This is a localized misinterpretation of sequencing error as alt support - a technical artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0606,
+      "alt_baseq_all_reads": [11, 11, 11, 11],
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 4,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.02435,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 39,
+      "alt_mapq_median": 60.0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_nm_median": 1.0,
+      "ref_nm_max": 2.0,
+      "ref_reads_nm_ge3": 0,
+      "alt_reads_with_extra_adjacent_T_errors": 4,
+      "adjacent_T_error_bq_max": 27,
+      "alt_end_dist_range": [14, 30],
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "normal_depth": 74,
+      "normal_alt_count": 0,
+      "normal_neighbor_columns_nonconsensus": 0
+    }
+  }
+}

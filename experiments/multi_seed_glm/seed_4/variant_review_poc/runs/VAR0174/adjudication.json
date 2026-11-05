@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor at chr8:95423640 C>T. Tumor: depth 45, ref 41, alt 4 (VAF 0.089). Normal: depth 54, alt 0 (0/54) -- so there is no germline/shared signal, which is the one line that could have pulled this toward 'real'. 2. Everything else about the 4 tumor alt reads is the fingerprint of a low-quality, end-of-read sequencing error, not a somatic mutation: (a) strand: alt reads are 4 forward / 0 reverse while the 41 ref reads are well balanced (22 fwd / 19 rev); a true 9%-VAF somatic clone would show the alt on both strands at this depth. The Fisher strand-bias p is only 0.126, but that is expected with n=4 -- the 4/0 vs 22/19 imbalance is still exactly the strand-restricted-error pattern. (b) base quality: every one of the 4 alt bases is Q11, while 40 of 41 ref calls at this site are Q32-42 (median Q42). Q11 is the bottom of this dataset's usable scale (a ref read at the first read cycle is the only other Q11). The caller is effectively telling the sequencer 'maybe error' in all 4 alt cases; a real alt base at VAF 9% would normally carry reference-level quality. (c) read-position clustering: by the extractor's end-distance metric the 4 alt calls sit 12, 16, 17 and 29 bp from a read end, so 4/4 (100%) fall in the outermost 30 bp, versus the usual mid-read placement of true alleles; none is soft-clipped. 3. I copied bam_access into a private script (VAR0174_extra.py) to look at per-read context the extractor does not expose: the exact query offset of the variant base, its base quality, and the read's NM. The 4 alt reads sit at query offsets 46/59 (79% along a short read), 29/73 (40%), 17/95 (18%) and 16/58 (28%) -- i.e. all four variants live in the degraded low-quality head/tail of the read, the region where errors concentrate; all carry BQ=11 and elevated mismatch burden NM = 2, 3, 4, 4. Not one of the 41 ref reads at this site has NM >= 2 (median NM 0). The one normal read that shares this degraded signature (1 of 54 normal reads, BQ 11, NM 3 at the same site) still calls C -- the same low-quality environment, but with no T support. 4. Mitigating reads: all 4 alt reads come from 4 distinct fragment starts (no duplicate stack), none is a duplicate/secondary/supplementary flag, MQ is uniformly 60 with no MQ0, there is no soft-clip burden, and the matched normal has zero alt in 54x. But 'no artifact signature' from start-diversity is weak evidence at n=4, and here the artifact signatures are direct and multiplicative rather than absence-based: strand restriction (4/0), uniformly minimal base quality (4/4 at Q11 vs ref median Q42), 100% end-cluster (all in the outer 30 bp) and elevated within-read mismatch burden (NM 2-4 vs median 0 in ref reads). A real low-VAF clone would have to hide its alt calls exclusively in the low-quality outer 30 bp of forward-strand reads only, with none surviving on the reverse strand although 19 reverse-strand ref reads covered the site -- that is not how a somatic 9% clone reads out. 5. Integration: base-call quality at the variant site (Q11 x4), strand restriction (4/0), end clustering (4/4 within 30 bp), and elevated NM on every alt read are four independent, mutually consistent artifact mechanisms; the only real-somatic features are the 4 distinct fragment starts and the 0/54 normal, which are necessary but far from sufficient at this alt count. I judge VAR0174 a sequencing artifact concentrated in the low-quality read tails. Because the alt count is only 4 (Fisher p unpowered) I keep p_real low but not zero and set confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0174",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt reads forward-strand (4 fwd / 0 rev) vs ref 22/19 balanced",
+      "alt base quality Q11 in 4/4 reads vs ref median Q42 (only 1/41 ref read <Q20)",
+      "4/4 alt calls within 30bp of a read end (distances 12/16/17/29 bp), zero soft-clip",
+      "alt reads carry NM 2-4 while 0 of 41 ref reads have NM>=2 (median 0)",
+      "normal shows 0 alt in 54 reads (no shared/germline signal)"
+    ],
+    "justification": "Tumor depth 45 with 4 alt reads (VAF 0.089); normal 0/54. All 4 alt reads are forward-strand while ref strands split 22/19; every alt base is Q11 against ref median Q42; all 4 calls sit 12-29 bp from a read end (my per-read query-offset scan shows them at 18-79% along the read in the degraded head/tail); their NM is 2-4 versus a ref-read median of 0. These four independent low-quality-tail artifact mechanisms outweigh the 4 distinct fragment starts and MAPQ 60. A true 9% somatic clone would show reverse-strand support at this depth. Artifact.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 4,
+      "tumor_ref_count": 41,
+      "tumor_vaf": 0.0889,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_strand_fwd_rev": "22/19",
+      "strand_bias_fisher_p": 0.12635,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_lt20": 4,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_reads_bq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_end_dist_range_bp": "12-29",
+      "tumor_alt_nm_range": "2-4",
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_reads_nm_ge2": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_frag_starts": 4,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_frac_along_range": "0.181-0.793",
+      "normal_depth": 54,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

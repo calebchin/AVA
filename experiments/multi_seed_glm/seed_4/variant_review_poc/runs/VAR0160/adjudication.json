@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as instructed (evidence.json). TUMOR depth=72 primary reads; ref(C)=69, alt(T)=3, other=0, no dels/skips; VAF=0.0417. NORMAL depth=70; ref=70, alt=0, VAF=0.\n\nSTEP 2 -- Read the three tumor alt reads from alt_read_table: all three are FORWARD strand (3/0) while tumor ref reads split 44 fwd / 25 rev (Fisher strand p=0.547 -- weak as a formal test with n=3, but the alt sits entirely in one strand's reads). MAPQ 60/40/60 (no MQ0, one read at 40). End distance 27/21/8 bp: not a near-end cluster at the strict 5 bp threshold, though one read is 8 bp from the read end; 44/69 ref reads are also within 30 bp of an end, so the 30 bp window is not discriminative here. Softclips 0, no duplicates/secondary/supplementary, 3 distinct fragment starts among 3 alt reads (no duplicate stack).\n\nSTEP 3 -- Contrast of evidence quality between alt and ref bases. Alt base qualities: 11, 11, 22 (median 11; 2 of 3 below 20). Ref base qualities: median 42, min 27, ZERO below 20. Every T call sits on a weak base while every C call sits on a strong one.\n\nSTEP 4 -- Copied the extractor to VAR0160_extractor.py and added (a) REF-read NM distribution and REF BQ stats in the same sample, (b) a +/-2bp neighbor-window T-count, (c) indel-adjacency check; ran it as VAR0160_mod.json. Found: tumor ref-read NM history = 68 reads NM=0, 1 read NM=1; the 3 alt reads have NM=2, 3, 5. The alt reads each carry 2-4 extra errors beyond the locus -- they are systematically noisy reads. Fixed the pileup-iterator bug from listing the iterator; no output changed.\n\nSTEP 5 -- Neighbor error-run test with a direct per-read look (neighbor_context.py). For each of the three alt reads, the base it carries at 26774286-26774292 and its BQ: (i) read ...6440:40011 carries T/11 at 26774287 AND T/11 at 26774288 AND the candidate T/11 at 26774289, plus A/11 at 26774292 -- a run of at least three C>T/G>T errors on the SAME read where ref is G,C,C,G; (ii) read ...24071:27476 carries T/22 at 26774289 plus T/27 at 26774292 (ref G), NM=5, MAPQ 40; (iii) read ...25796:5254 (8 bp from read end) carries T/11 at 26774289 plus A/11 at 26774292 (ref G). So the candidate T's are not an isolated allele: the same molecules misread consecutive C/G positions as T/A at BQ 11-27, and the tumor shows T at 26774287 (n=3), 26774288 (n=2), 26774292 (n=1) on reference-C/G positions; the normal shows 0 and 0/1 there on 70-73x depth. Low-quality forward-strand tail reads of a run of Cs turn C into T, which is exactly what all three alt reads are.\n\nSTEP 6 -- Absence in the normal: 0/70 alt reads, and the normal's own ref BQ min is 11 with 3 reads under 20 -- the normal's depth here does show a low-quality tail, just none that hit T at this position. So the normal does NOT support germline, but the normal's clean 70x ref pileup at a site which the tumor reads with the same fragment-size distribution makes the absence of the allele in normal a necessary-but-not-sufficient condition; with only 3 low-quality tumor molecules the somatic claim rests entirely on them.\n\nSTEP 7 -- Integration. Positive-looking facts (MAPQ median 60, no softclips, 3 distinct fragment starts, no duplicates, no indels adjacent, not end-clipped within 5 bp) are all explained by normal mapping of otherwise unremarkable fragments; none of them validate the BASE CALL, and every feature that touches the base call itself is adverse: BQ 11/11/22 against a 42-median background, NM 2/3/5 against a NM=0 background, one extra neighbor T within 2 bp on the same strand, and a third error on the same molecules 3 bp away. Per the prompt's warning, at 3 alt reads the absence of artifact signatures would not prove somatic -- and here we have affirmative artifact signatures. The candidate is a low-BQ C>T error cluster on three forward-strand molecules overlapping a C-run, not a real somatic variant.\n\nVERDICT: artifact, p_real=0.02, confidence=medium (confidence capped at medium because the call rests on just 3 molecules and an artifact mechanism inferred from neighbor errors rather than a repeated, independently detectable pattern).",
+  "verdict_object": {
+    "variant_id": "VAR0160",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt BQ 11/11/22 (median 11, 2/3 <20) vs ref BQ median 42, min 27, 0/69 <20",
+      "3 alt reads all forward strand (3/0) at VAF 4.2% (3/72)",
+      "alt-read NM 2/3/5 vs ref-read NM 68/69 at 0 (max 1): alt reads carry 2-4 extra errors each",
+      "read ...6440:40011 carries T/11 at 26774287, T/11 at 26774288 AND the candidate T/11: a run of co-located C>T errors on the SAME molecule",
+      "read ...25796:5254 also misreads ref G at 26774292 as A/11; alt is 8 bp from the read end"
+    ],
+    "justification": "The T evidence is 3/72 reads, all forward strand, at VAF 0.042, absent from the normal (0/70). Every base-call-quality feature points to error, not allele: alt BQ median 11 (2 of 3 <20) against a ref background of BQ median 42, zero below 20; alt reads carry NM 2, 3 and 5 while 68 of 69 ref reads carry NM 0. A direct per-read look (modified extractor + neighbor_context.py) shows the same low-BQ forward reads also misreading neighboring C/G positions in the same window: one read carries T at 26774287, 26774288 and the candidate 26774289 (all BQ 11), two of the three also call the ref G at 26774292 as A/11 or T/27. This is an error cluster on damaged low-quality tail reads over a C-run, not an isolated somatic allele. Clean MAPQ/softclip/no-duplicate features do not rescue a base call that only ever appears on weak bases. p_real 0.02.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0417,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "44/25",
+      "alt_bq_median_11_min_11_max_22": true,
+      "alt_bq_lt20_count": 2,
+      "ref_bq_median": 42,
+      "ref_bq_min": 27,
+      "ref_bq_lt20_count": 0,
+      "alt_mapq_median": 60,
+      "alt_nm_median": 3,
+      "alt_nm_max": 5,
+      "ref_nm_zero_count": 68,
+      "ref_nm_max": 1,
+      "alt_end_dist_bp": "27/8/21",
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_softclip_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supp_reads": 0,
+      "strand_bias_fisher_p": 0.54686,
+      "neighbor_T_count_tumor_pos_minus2": 3,
+      "neighbor_T_count_tumor_pos_minus1": 2,
+      "neighbor_T_count_tumor_pos_plus3_on_refG": 1,
+      "neighbor_T_count_normal_pos_minus2": 1,
+      "neighbor_T_count_normal_pos_minus1": 1,
+      "same_read_neighbor_T_at_pos_minus2_and_minus1": "read K00139...6440:40011, BQ 11 at all three",
+      "alt_indel_adjacent_count": 0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor exactly as specified; it reported TUMOR depth=60, ref=56, alt=4 (VAF 6.7%), NORMAL depth=63 with alt=0. 2) All four alt reads carry MQ=60 and 4 distinct fragment starts, so no duplicate stack, no low-MQ mapping artifact. 3) But all 4 alt reads are on the reverse strand (0 fwd / 4 rev) while ref reads split 23F/33R; Fisher p=0.288 is not significant only because n=4, yet full strand concordance is a warning. 4) I copied the extractor and added a per-read NM baseline: tumor ref reads have NM median 0 (NM>=1 in only ~2/56, max 2), while ALL 4 alt reads have NM>=1 (median 3, max 4). Alt-supporting reads are exactly the noisy reads at this site. 5) I then compared each alt read's bases (reference-oriented; verified this pysam access path yields ref-oriented bases, qbase==refbase in 11580/11600 aligned columns) against the local consensus within +-60bp, excluding the variant column: alt reads 1 and 4 share extra A-calls at offsets -5/+1/+4, read 2 at +4, read 3 has none (its NM=1 is the variant call itself). All extra errors are A-calls inside the A-rich context ...AAA-A-TAA-GAAA...; the same sporadic A-calls appear at 65861041 (A:2) in BOTH tumor and normal, and at 65861035 (A:2) / 65861044 (A:3) in tumor at low BQ (21.5-33.7). 6) Alt BQ is suppressed: mean 24.25 / median 24.5 / min 11 vs ref BQ mean 38.96 / median 42; 1/4 alt bases < BQ20. Alt read placement is mid-read (mean distance to nearest end 23.2, none within 5bp) but 3/4 are within the 30bp SOP end window. 7) Normal is clean (0/63 alt), which is consistent but not exculpatory at this depth; at 4 alt reads, absence of artifact signatures would not be positive evidence anyway, and here positive artifact signatures ARE present. Integrated judgement: the alt support comes entirely from four systematically error-prone reverse-strand reads whose extra mismatches are spurious A-calls in an A-run, with degraded base qualities; this is a context/strand-specific sequencing-error cluster, not a credible somatic allele.",
+  "verdict_object": {
+    "variant_id": "VAR0123",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 4, ALL on reverse strand (0F/4R) vs ref 23F/33R",
+      "alt read NM median 3 (min 1, max 4) vs ref NM median 0 (only ~2/56 ref reads NM>=1)",
+      "3/4 alt reads share extra spurious A-calls at offsets -5/+1/+4 in the A-run context (65861041 A:2 also present in normal)",
+      "alt BQ mean 24.25 / min 11 vs ref BQ mean 38.96 / median 42; 1/4 alt bases BQ<20",
+      "NORMAL alt 0/63 at depth 63"
+    ],
+    "justification": "Tumor shows only 4 alt reads of depth 60 (VAF 6.7%), all on the reverse strand while ref splits 23F/33R. Every alt read carries extra mismatches (NM 1-4, median 3) versus 96% of ref reads with NM=0, and 3 of the 4 share identical spurious A-calls at offsets -5/+1/+4 - all inside the A-rich context, the same error mode seen at neighboring 65861035/41/44 (65861041 A:2 also in normal). Alt base quality is depressed (mean 24.25, min 11, one BQ<20) versus ref (mean 38.96); 3/4 reads fall in the 30bp end window. Clean MQ=60, 4 distinct fragment starts, no soft-clips, 0/63 alt in normal - but at n=4 these absences carry little weight against convergent error signatures. Sequencing-error cluster, not somatic.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_ref": 56,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0667,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "0/4",
+      "ref_strand_fwd_rev": "23/33",
+      "strand_bias_fisher_p": 0.28798,
+      "alt_baseq_mean_median_min": "24.25/24.5/11.0",
+      "ref_baseq_mean_median": "38.96/42.0",
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_mean_min": "23.25/12.0",
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median_min_max": "3.0/1.0/4.0",
+      "ref_nm_median_max": "0.0/2.0",
+      "ref_reads_NM_ge1_of_56": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supplementary": 0,
+      "alt_reads_with_extra_A_mismatches_in_window": "3/4 (offsets -5,+1,+4 / +4 / -5,+1,+4)",
+      "neighboring_sporadic_A_calls": "65861035 A:2 (tumor), 65861041 A:2 (tumor AND normal), 65861044 A:3 (tumor)"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged for VAR0236 chr4:164755096 C>G; evidence.json holds its full output. I did not modify or copy the extractor, since its default features already captured the dimensions I needed (strand, BQ, MQ, end-distance, NM, soft-clip, fragment starts, normal alt evidence).\n\nStep 2: Tumor read-level picture. Depth 25, 22 ref / 3 alt (VAF 0.12), 0 other bases. The 3 alt reads are all 'G' with BQ 32-37 (median 37) and MAPQ 60 with 0 MQ0 reads, and NM median = 1 with 0 soft-clipped bases -- so individually each alt base is a clean, well-mapped, high-quality call with no misalignment burden.\n\nStep 3: Fragment-level picture is the opposite. All 3 alt reads report exactly the same reference start (164755095), so alt_distinct_fragment_starts = 1 out of 3 alt reads (alt_frac_distinct_starts = 0.333): the total alt support is a single DNA fragment counted three times, not three independent molecules. They are also all on the minus strand (0 forward / 3 reverse) while the ref reads are mostly forward (18/4), giving a Fisher strand-bias p = 0.0152.\n\nStep 4: Position-in-read. Every alt read has end_dist = 0 -- the variant base is literally the terminal base of the read (alt_within_5bp_of_end = 3/3, alt_frac_near_end = 1.0). An alt observed only as the last base of reads from one fragment is the canonical end-of-read terminal-error pattern: a single damaged/base-called base at a read end, duplicated across overlapping or unmarked-duplicate reads of the same fragment.\n\nStep 5: Normal. 38x depth with 0 alt reads (VAF 0.0), so the allele is absent from the matched normal. That is the one feature pointing real, but it only rules out germline/shared signal -- it cannot rescue tumor-side evidence that all alt support is one fragment plus one read-end base.\n\nStep 6: Integration. Prompt guidance: at very low alt counts, absence of artifact signatures is not positive evidence. Here the artifact signatures are present and specific: 1/3 distinct fragment starts, 3/3 reads at read end, 3/3 one strand, SB p = 0.015. No feature besides normal-absence supports real, and the supporting-base count collapses from 3 independent reads to essentially 1 fragment at 1 terminal position. Independent molecular support for a somatic variant is effectively absent.\n\nStep 7: Verdict. Artifact, with the fragment-start count, read-end clustering and strand collapse as the decisive features; p_real kept low but not zero (0.05) leaving a small chance the duplicate/overlap accounting under-counts independent molecules, and confidence medium given only 3 alt reads total.",
+  "verdict_object": {
+    "variant_id": "VAR0236",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads from 1 distinct fragment start out of 3 (alt_frac_distinct_starts=0.333)",
+      "3/3 alt reads have the alt base exactly at the read end (end_dist=0, alt_frac_near_end=1.0)",
+      "all 3 alt reads on minus strand vs 18/4 fwd/rev for ref (Fisher SB p=0.0152)",
+      "tumor alt support is only 3 of 25 reads (VAF 0.12) and every alt read carries the same ref_start 164755095",
+      "normal has 0 alt of 38 reads, so absence in normal cannot outweigh the single-fragment end call"
+    ],
+    "justification": "Tumor shows 3/25 reads (VAF 0.12) supporting C>G with good per-base quality (BQ 32-37) and MAPQ 60, but the support is not independent: all 3 alt reads share one fragment start (164755095, distinct_starts=1/3), all are minus strand (SB p=0.015) while ref reads are mostly forward, and the alt base sits at the terminal base of every read (end_dist=0 for 3/3). This is the classic single-fragment read-end error, not multi-molecule tumor evidence. Normal is 0/38, which excludes germline but cannot rescue one terminal base from one fragment. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.12,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_frac_distinct_starts": 0.333,
+      "tumor_alt_reads_at_read_end": 3,
+      "tumor_alt_frac_near_end": 1.0,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_ref_strand_fwd_rev": "18/4",
+      "tumor_strand_bias_fisher_p": 0.01522,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 38,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

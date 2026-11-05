@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unchanged (extract_pileup_features.py, output -> evidence.json). TUMOR chr19:32282318 C>A: depth 85, ref 75, alt 10, other 0, read-level VAF 0.1176. NORMAL: depth 61, alt 0, VAF 0.0. So 10 tumor-only alt reads out of a 61x-normal site.\nSTEP 2 -- Strand. Alt reads 5 forward / 5 reverse (Fisher P=1.0), ref reads 35f/40r. No strand bias whatsoever; the alt does not sit on one read orientation artifact.\nSTEP 3 -- Base quality. Alt BQ median 39.5 (min 22, max 42), zero alt reads with BQ<20; ref-read BQ background median 42 with 1 of 75 below BQ20. Alt bases are as high-quality as -- slightly better-filtered than -- the ref background.\nSTEP 4 -- Mapping quality. Alt MQ median 60, min 24, mean 51.9; alt MQ0=0, alt MQ<20=0. Ref reads on the same sample include 4 MQ0 and 9 MQ<20 reads plus 4 duplicates and 1 clipped read, i.e. the site's background is dirtier than the alt-supporting reads themselves. No MQ0 pileup artifact signature.\nSTEP 5 -- Read-position spread. Zero alt bases within 5bp of a read end (alt_frac_near_end=0.0); end distances min 10, median 23.5, mean 27.4. 7/10 lie within the standard 30bp SOP window, but with fragment centers ~ the read interior that is what a typical 100bp non-end read predicts, and there is no clustering (distances 10,10,16,21,21,26,26,35,51,58 -- spread, not stacked). Not end-clipping/mispaired-end artifact.\nSTEP 6 -- Fragment independence. alt_distinct_fragment_starts = 9 of 10 (frac 0.9), ref_starts spread across 32282197-32282307 (~110bp), 0 duplicates, 0 secondary/supplementary, all 10 proper pairs. The alt is not a duplicate stack or a single odd fragment amplified.\nSTEP 7 -- Misalignment / neighbouring error cluster (my custom copy: VAR0293_extractor.py, additions noted under extractor_note in evidence.json). For each read I counted other mismatched bases (BQ>=20) within +/-25bp of the site, excluding the variant position itself. Tumor alt reads: extra mismatches median 0.0, mean 0.10, zero reads with >=2, indel-near reads 0, softclipped 0. Tumor ref background: median 0.0, mean 0.013, zero reads >=2. Alt reads carry essentially only the variant mismatch and match the ref background -- no paralog/misalignment cloud around the site in either sample.\nSTEP 8 -- Normal, relaxed. Because absence at low counts is weak evidence I rescreened the normal unfiltered (all records, min BQ 0, no primary/dup filtering): 66/66 reads show C, 0 show A, no secondary/supp/dup alt anywhere. With 61 primary passes an obligate germline het would give ~30 alt reads; a shared low-level alt is absent entirely. Tumor relaxed counts likewise 79 C / 10 A, no third allele and no deletion/skip at the column.\nSTEP 9 -- VAF plausibility. Tumor VAF 11.8% at depth 85 is consistent with a subclonal somatic SNV or a clonal one in a low-purity sample; normal is clean. Counting the one mildly weak read (BQ22, MQ24, NM3) as possibly artifact still leaves 9 well-supported, strand-balanced, independent-fragment alt reads where the normal has none.\nCONCLUSION -- Every artifact signature class is negative: no strand bias (P=1.0), no low BQ (median 39.5, none <20), no low MQ (median 60, none <20 or MQ0), no end clustering (0 within 5bp), no duplicate/secondary dependence (9/10 distinct starts), no adjacent error cluster (extra mismatch mean 0.10 alt vs 0.013 ref), no soft clips, and the allele is completely absent in the matched normal at 61x even unfiltered. On the given decision rubric this is a real somatic SNV. Residual uncertainty is confined to the fact that the alt support is only 10 reads; I set p_real=0.90, confidence medium-high, and report confidence 'medium' to carry that residual.",
+  "verdict_object": {
+    "variant_id": "VAR0293",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 10/85 reads on balanced strands 5f/5r, Fisher P=1.0",
+      "matched-normal alt reads 0/61 primary and 0/66 unfiltered (relaxed scan)",
+      "alt BQ median 39.5 (min 22), 0 reads BQ<20; alt MQ median 60, 0 alt reads MQ0 or MQ<20",
+      "0/10 alt bases within 5bp of read end; end distances spread 10-58 (median 23.5)",
+      "9/10 distinct fragment starts, 0 duplicates, 0 secondary/supplementary, 10/10 proper pairs"
+    ],
+    "justification": "Tumor shows 10 alt reads of 85 (VAF 0.118) against a normal with 0 alt of 61 (0/66 even unfiltered), so the allele is tumor-specific. It is on both strands (5/5, P=1.0) from 9 distinct fragment starts with no duplicates or clipping. Alt BQ median 39.5 (min 22) and MQ median 60 (none <20, MQ0=0) sit at or above the site's ref background, which itself holds 4 MQ0 and 9 MQ<20 reads. No alt base lies within 5bp of a read end and end distances spread 10-58bp. My custom +/-25bp scan: alt-read neighbouring mismatches mean 0.10 (median 0), vs ref background 0.013 -- no misalignment cloud, no indels. Every artifact signature fails; this reads as a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 85,
+      "tumor_alt": 10,
+      "tumor_ref": 75,
+      "tumor_vaf": 0.1176,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 24.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_readend_dist_min": 10.0,
+      "alt_readend_dist_median": 23.5,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 3.0,
+      "custom_extra_mismatch_mean_alt": 0.1,
+      "custom_extra_mismatch_mean_ref": 0.013,
+      "custom_extra_mismatch_ge2_alt": 0,
+      "custom_indel_near_alt": 0,
+      "normal_depth": 61,
+      "normal_alt": 0,
+      "normal_relaxed_alt": 0,
+      "normal_relaxed_records": 66
+    }
+  }
+}

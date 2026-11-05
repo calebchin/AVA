@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Candidate chr8:2919712 C>T, tumor VAF 5.6% (2 alt / 34 ref of 36 primary reads of 40 total), normal 0 alt / 37 reads.\n\nStep 1 - Extractor run. Tumor alt_count=2, both on FORWARD strand (ref strand split 10 fwd / 24 rev); Fisher strand-bias p=0.105 (mild, driven by tiny n). Alt base qualities are poor: median 19, min 11 (one read below Q20); ref median 42. High-quality mapping though (alt MAPQ 53/60, no MQ0), no other non-ref base, no duplicates on alt reads, 2 distinct fragment starts among 2 alt reads (no duplicate stack).\n\nStep 2 - Read-position context. alt_frac_near_end_30 = 1.0: BOTH alt bases fall within 30bp of the read end (end-distance 17 and 23), one only 17bp from the aligned end of a 48bp-aligned read. Custom check (own copy of extractor + md_scan.py on fetched reads): the alt base at 2919712 sits at offset 30/48 in a 6S48M read (BQ 11, MAPQ 53, NM 2, soft-clipped 6bp) and at offset 24/55 in a 55M read (BQ 27, MAPQ 60, NM 3). The low-BQ read is clearly end-degraded, effectively unusable support.\n\nStep 3 - Local error context via MD tags. The region is locally noisy: in tumor, 33/36 spanning reads carry a substitution at nearby position 2919720 (ref C), 13/37 in normal; scattered single-base substitutions also occur at 2919703, 2919715, and 2919730-2919739 in tumor and 2919717-2919726 in normal. Both ALT reads carry the shared 2919720 sub too (expected, since ~92% of tumor reads do), and the second alt read adds a third mismatch at 2919730 (NM=3 in 55bp). Critically, at 2919712 itself, T appears in exactly 2 tumor reads and 0/37 normal reads and in no other read, so this is not a systematic reference/context error at this exact base - it is 2 individual read calls in a locally error-prone region.\n\nStep 4 - Normal. 0/37 alt reads. At a claimed 5.6% tumor VAF, missing 2 expected normal reads has probability ~0.945^37 = 12%, so normal absence is uninformative - it cannot rescue the call as evidence of somatic specificity.\n\nStep 5 - Integration. Support is only 2 reads; one is a BQ11, soft-clipped, MAPQ53, end-proximal read (negligible support), the lone credible read is a single BQ27 call. Both alt calls are on one strand against a 29% forward-strand background, both near read ends, with elevated NM (2-3) in the shortest aligned span, and the locus sits in a stretch where C-position basecalls misfire frequently (C>T transition is the dominant substitution-error class). No reverse-strand corroboration with 24 reverse-strand ref reads available is the decisive failure mode. Per the instructions, absence of artifact signatures at low alt counts would not be positive evidence - but here artifact signatures ARE present. I therefore adjudicate ARTIFACT, p_real 0.20, confidence medium (the single BQ27 MAPQ60 read on an independent fragment keeps residual probability of a low-VAF subclonal real variant).",
+  "verdict_object": {
+    "variant_id": "VAR0179",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support only 2/36 reads (VAF 0.0556) with 0 other bases",
+      "both alt reads forward strand (2/0) vs 10/24 forward/reverse among ref reads; Fisher p=0.105",
+      "alt base quality median 19, min 11 vs ref median 42 (1 alt read BQ<20)",
+      "both alt bases within 30bp of read end (end dist 17 and 23); alt_frac_near_end_30=1.0",
+      "noisy local context: substitutions at 2919720 in 33/36 tumor and 13/37 normal spanning reads; alt reads carry NM 2-3"
+    ],
+    "justification": "Only 2 of 36 tumor reads support C>T, both forward-strand while the pileup is 24/36 reverse (Fisher p=0.105), and both alt bases sit near read ends (17 and 23bp from the aligned end). One supporting read is unusable: BQ11, MAPQ53, 6bp soft-clip, NM2; the other is a lone BQ27/MAPQ60 call still carrying NM3 with two extra substitutions in 55bp. MD inspection shows the neighborhood is mismatch-prone (subs at 2919720 in 33/36 tumor and 13/37 normal reads), so these are sporadic C>T basecalls in an error-prone stretch. No reverse-strand support among 24 reverse ref reads; normal 0/37 at a 5.6% VAF (12% chance of missing it) is uninformative. IGV-reviewer call: sequencing error.",
+    "key_features": {
+      "tumor_depth": 36,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0556,
+      "normal_depth": 37,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 10,
+      "ref_strand_rev": 24,
+      "strand_bias_fisher_p": 0.10476,
+      "alt_baseq_median": 19.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 56.5,
+      "alt_mapq0_count": 0,
+      "alt_dist_from_read_end_bp": [17, 23],
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_nm_median": 2.5,
+      "alt_softclipped_reads": 1,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "custom_subs_at_neighbor_2919720_tumor": 33,
+      "custom_subs_at_neighbor_2919720_normal": 13,
+      "custom_alt_read_bqs": [11, 27]
+    }
+  }
+}

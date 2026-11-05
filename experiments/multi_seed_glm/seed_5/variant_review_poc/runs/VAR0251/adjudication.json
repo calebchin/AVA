@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "I ran the shared extractor first (tumor: 38 primary reads, 5 G-supporting, VAF 0.1316; normal: 20 reads, 0 G). I then copied the extractor to VAR0251_extractor.py and wrote VAR0251_extra.py (my own aux script) to add: (a) the ref-read end-distance distribution and read lengths to test whether the alt reads' near-end positions are unusual; (b) a full per-read mismatch map on every alt read, comparing each base against the pileup consensus (no reference fasta is available via bam_access, so per-position consensus over a +-20bp window was used as the reference); (c) NM distributions of ref vs alt reads; (d) mate coordinates and insert sizes of alt reads; (e) a +-15bp window pileup in both samples to look for neighboring mismatch/indel clusters. One implementation note: get_aligned_pairs returns (query_pos, ref_pos) tuples in this pysam build, which I initially read backwards; I debugged and corrected before drawing conclusions (the first run's zero counts were my bug, not the data's). Findings: 1) ALT quality is high everywhere: alt base qualities 37-42 (median 42), zero below BQ20. 2) Mapping quality is largely fine: 4/5 alt reads at MAPQ 60/60/41/23; a single read is MAPQ0 and reverse-strand with a short 66bp length -- one of five, not the backbone. 3) Misalignment burden is minimal: 3 of 5 alt reads have NM=1, i.e. the variant base is their ONLY mismatch against the reference over a whole 117-138bp read; the other two have NM=2, and their single extra mismatch sits at scattered, non-shared offsets (+28 A), so there is no common misalignment signature. For contrast, 30 of 33 ref reads are NM=0. 4) Fragment-level independence is solid: all 5 alt reads come from distinct leftmost alignments (61533523/533/541/545/605), none duplicates, none secondary/supplementary, zero soft-clipping, all proper pairs with mates mapped 300+bp downstream -- so the 5x support is not a duplicate stack. 5) End clustering: all 5 alt reads fall 10-28bp from a read end, which superficially hits the 30bp SOP threshold -- but 16 of 33 (48%) ref reads at this site are also within 30bp of an end, none of the alt reads is within 5bp of an end, and the site sits at alt positions 10-28bp in reads of 66-138bp; this is a mild positional skew, not a classic terminal-misalignment pattern. 6) Strand: alt 4 forward/1 reverse versus ref 9 forward/24 reverse (Fisher p=0.038). The locus is already heavily reverse-skewed in the ref baseline, yet alt support is mostly forward -- a modest flag, largely because the alt count is only 5 and binomially 4F/1R happens ~3% of the time even under the ref strand proportions. 7) Normal: 0 alt reads in 20x depth. A germline heterozygote would be expected to show roughly 5-10 G reads here; a sequencing/PCR artifact that made it into the tumor at 13% would usually leave some trace in the matched normal or show the artifact signatures above, and it shows neither. 8) The +-15bp window pileups are clean in both samples (one scattered C at 61533662 in tumor, single scattered bases in normal), so there is no local repeat/indel context suggesting systematic mismapping. Weighing: five independent fragments, flawless base qualities, near-zero alignment burden, clean normal at 20x, versus a 13% VAF with mild strand skew and one MAPQ0 read. At low alt counts absence of artifact signatures is not positive proof, but here the signatures are absent AND the fragment/quality/mismatch evidence is positive, with the allele completely absent from a 20x normal. I call it a real somatic SNV, medium-high confidence, with the ~35% uncertainty budget spent on the low alt count, the mild 4F/1R strand skew (Fisher p=0.038), and the single low-MAPQ read.",
+  "verdict_object": {
+    "variant_id": "VAR0251",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal: 0/20 reads carry the alt (VAF 0.0) at 20x depth",
+      "tumor alt base quality median 42, min 37, 0 reads below BQ20",
+      "3/5 alt reads have NM=1 (variant is their only mismatch); no shared secondary mismatch offsets",
+      "5/5 alt reads from distinct fragment starts, 0 duplicates, 0 soft-clipped, strand 4F/1R (Fisher p=0.038)",
+      "4/5 alt reads MAPQ >= 23 (60/60/41/23), 1 MAPQ0 read"
+    ],
+    "justification": "Tumor shows 5 G-supporting reads of 38 (VAF 0.1316) with high base qualities (median 42, min 37), mapping quality 60/60/41/23 plus one MAPQ0, NM=1-2 (in 3/5 the variant is the only mismatch), no soft-clipping, 5 distinct fragment starts and no duplicates, so this is independent fragment support rather than a duplicate or misalignment stack. All alt reads sit 10-28bp from a read end, but 48% of ref reads are within 30bp of an end too and none is within 5bp, a mild positional skew. Strand is 4F/1R against a ref baseline of 9F/24R (Fisher p=0.038) -- a flag but binomially plausible at n=5. Normal: 0/20 alt at 20x, so germline/shared signal is ruled out. Weighing clean fragment-level evidence against a slightly strand-skewed low-VAF call, this reads as a low-frequency real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 38,
+      "tumor_alt_count": 5,
+      "tumor_alt_vaf": 0.1316,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 1,
+      "tumor_ref_strand_fwd": 9,
+      "tumor_ref_strand_rev": 24,
+      "tumor_strand_bias_fisher_p": 0.03818,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_values": [60, 60, 23, 41, 0],
+      "tumor_alt_mapq0_count": 1,
+      "tumor_alt_end_dist_min": 10,
+      "tumor_alt_end_dist_max": 28,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_ref_frac_within_30bp_of_end": 0.485,
+      "tumor_alt_nm_values": [1, 1, 1, 2, 2],
+      "tumor_ref_nm_mostly_zero": 30,
+      "tumor_alt_softclip_total": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_count": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_read_lengths": [138, 125, 117, 131, 66],
+      "tumor_window_pileup_other_mismatches": "1 C at 61533662 only",
+      "normal_primary_depth": 20,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

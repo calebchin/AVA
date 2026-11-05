@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr14:81846098 C>T. TUMOR depth=144, ref=141, alt=3, VAF=2.08%, all 3 alt reads on the reverse strand (0 forward), alt BQ median 37 (min 37), alt MQ median 60 (values 60/60/40, none <20), no softclips, no indels, end_dist 46/26/14 bp (0 within 5bp, 2/3 within 30bp), 3/3 distinct fragment starts, 1 duplicate-marked alt read, NM median/max = 2/2. NORMAL: 0 alt / 60 depth (60 ref, all NM=0). STEP 2 - Built a modified copy (VAR0312_extractor.py) adding: ref-read NM baseline, per-alt-read MD/CIGAR mismatch profiles, mate checks, insert sizes, a +-150bp neighbour scan and duplicate read identity, plus a focused follow-up script. Key additions found: tumour ref reads are overwhelmingly clean (135/141 NM=0, median 0; only 5/141 NM>=1) whereas ALL 3 alt reads have NM=2 - the alt reads each carry one extra mismatch. STEP 3 - MD tags expose where: 100G0C46, 25G0C74, 13G0C58 (plus duplicate 61G0C46). Every alt molecule deviates at TWO ADJACENT positions: 81846098 C>T (the candidate) AND 81846097 G>A, at high base quality (co-mismatch BQ=42) and different read offsets (13-14, 25-26, 100-101), so this is not a cycle-specific or low-quality error burst. Reverse of MD: only the alt molecules show G>A at 81846097 (0/141 other reads, 0/60 normal), so the two deviations co-occur perfectly in all 3 primary + 1 duplicate molecule. STEP 4 - Mate/orientation checks: all 4 alt molecules are reverse-strand; forward mates (mapq 60) end upstream (81846016/81846016ish) and do NOT cover the locus, so every fragment supports the alt on one strand only. With 72 forward reads spanning the site, the probability that a real ~2% allele shows 3/3 (or 4/4 with the dup) reverse molecules is ~12-6% - and Fisher exact on the primary table is p=0.245, so strand restriction alone is weak, but the pattern is one-sided. STEP 5 - Interpretation. The candidate cannot exist as an isolated C>T in these reads: every read supporting it simultaneously carries an adjacent G>A. The only 'real' explanation is a compound dinucleotide mutation GC>AT (81846097-98) - a CpG double transition. But a real doublet lives in both strands of genomic DNA and should appear in forward and reverse reads equally; here it is restricted to reverse-strand molecules only, and in fragment orientation the pair reads exactly as adjacent C>T + G>A - the classic methylated-CpG double-strand deamination damage signature, which by construction hits one molecule strand class at a time (explaining 100% reverse-strand support at a 2.1% VAF). Neighbour scan confirms no other pileup context (nearby variants/indels) and the 6 NM>=1 ref reads in the window have their mismatches 8-56bp away, unrelated. STEP 6 - Balance. Points for real: high BQ (37-42), good MQ (60/60/40), distinct fragments, absent in normal; but per the low-count caveat, absence of classic low-level noise is not positive evidence at n=3. Points for artifact: single-strand-only support on 4/4 molecules, a coherent adjacent high-quality co-mismatch in every alt read (NM=2 vs NM=0 background), and the fragment-orientation double-deamination motif - a real single C>T SNV cannot generate that signature. Verdict: technical artifact (sample damage / CpG deamination-like signature), not a real somatic SNV. p_real set low (0.18) but confidence medium because with only 3 independent molecules, an unlikely-looking real doublet cannot be fully excluded.",
+  "verdict_object": {
+    "variant_id": "VAR0312",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt=3/144 (VAF 2.08%) with 0 of 72 forward-strand reads supporting; 3/3 (4/4 incl. dup) molecules reverse",
+      "all 3 alt reads NM=2 vs tumor ref-read NM distribution 135/141 at NM=0 (median 0)",
+      "every alt read carries an adjacent co-mismatch G>A at chr14:81846097 (MD tags 100G0C46/25G0C74/13G0C58), i.e. ref GC->AT dinucleotide",
+      "co-mismatch at 81846097 appears in 0/141 other tumor reads and 0/60 normal reads; alt absent in normal (0/60)",
+      "alt bases themselves clean: BQ 37/42/37, MQ 60/60/40, softclip 0, no indels, none within 5bp of read end (2/3 within 30bp)"
+    ],
+    "justification": "Only 3 alt reads (VAF 2.08%), all reverse-strand (0/72 forward; Fisher p=0.245) with no forward mate over the locus. In my modified extractor every alt read shows NM=2 (ref reads 135/141 NM=0), and MD tags show each alt molecule carries a second, adjacent, high-quality G>A at 81846097 alongside the candidate C>T - ref GC->AT. In fragment orientation that is the classic CpG double-deamination damage pair, and restriction to a single strand class at 2% VAF is exactly how damage artifacts present; a real dinucleotide GC>AT or an isolated C>T would appear in forward reads too. Normal is 0/60. High BQ/MQ and 3 distinct fragments rule out gross misalignment, but the reads support a damage doublet, not a clean somatic SNV.",
+    "key_features": {
+      "tumor_depth": 144,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0208,
+      "alt_strand_fwd_rev": "0/3",
+      "strandedness_fisher_p": 0.24476,
+      "alt_baseq_median_min": "37/37",
+      "alt_mapq_values": [60, 60, 40],
+      "alt_readend_dist_values": [46, 26, 14],
+      "alt_frac_within_30bp_of_end": 0.667,
+      "alt_nm_median_max": "2/2",
+      "ref_nm_median": 0,
+      "ref_nm_gt0_reads": "6/141",
+      "alt_softclip": 0,
+      "alt_indel_cigar_events": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp": 0,
+      "adjacent_G>A_at_81846097": "3/3 primary alt reads + 1 duplicate; 0 ref reads; BQ 42",
+      "forward_reads_supporting": 0,
+      "mates_covering_locus": 0,
+      "normal_depth": 60,
+      "normal_alt_count": 0
+    }
+  }
+}

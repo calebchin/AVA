@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor exactly as instructed; evidence.json holds its full output. Tumor: depth 72, ref 64, alt 7 (1 other), read-VAF 0.0986; normal: depth 44, alt 0. The tumor/normal asymmetry alone is not decisive at this alt count.\n\nStep 2: Extractor artifact signatures, pro: (a) total strand bias, 7 alt forward / 0 reverse while ref splits 24F/40R, Fisher p=0.00198; (b) alt base qualities weak, BQ median 11, mean 15.6, 5/7 reads BQ<20 (one BQ32, one BQ22), vs ref BQ median 42; (c) read-end proximity: all 7 alt observations fall within 8-24 bp of the alignment-block end (4/7 exactly 8 bp), alt_frac_near_end_30=1.0; (d) NM median 3 on alt reads and 1 read with 7 bp soft-clip. Pro-real signals: all alt MAPQ=60, MQ0=0, no duplicates, 6/7 distinct fragment starts (not a single-dup stack), zero alt in the normal (0/44, ref BQ median 42 shows the normal library is competent).\n\nStep 3: Custom check 1 (VAR0202_extra.py, my copy of the extractor plus: alt-vs-ref forward read end-distance comparison and neighbor-mismatch counting at +/-5 bp). Ref forward reads end-distance median 19.5, only 5/24 within 10 bp; alt reads 8,8,8,8,16,17,24 - alt is end-shifted relative to ref on the same strand. Neighbor mismatch counts in the +/-5 bp window: alt reads 5-6; BUT ref reads tumor 4.83 mean and normal reads 4.90 mean, i.e. the local reference sequence genuinely diverges from the GRCh38 base for the whole sample, so this is NOT alt-specific misalignment evidence and does not discriminate real vs artifact.\n\nStep 4: Custom check 2 (VAR0202_mate2.py): the alt reads' mates start at 14419711-14420063 and never overlap the site (first attempt VAR0202_mate.py had a self-matching bug and was discarded). So the T is supported only by R2-forward read ends, with no second-strand fragment confirmation.\n\nStep 5: Custom check 3 (VAR0202_orient.py, decisive): read-class composition at the site is G_fwd_r1=21, G_fwd_r2=3, G_rev_r1=27, G_rev_r2=13, T_fwd_r1=0, T_fwd_r2=7, T_rev=0. The alt exists ONLY inside the one non-dominant orientation class (forward R2), and in that 10-read stratum T actually outnumbers G 7:3. A true allele at a uniform ~10% VAF would be distributed across classes (expected ~2 T among the 21 G_fwd_r1 and ~4 T among the 40 reverse reads; probability of 0/40 alt with 10 reads showing 7/10 in one stratum is implausible). Instead the signal behaves like a systematic end- and orientation-associated error (low BQ 11 tail bases, soft-clip on one read, 8 bp from block end) confined to a minor read orientation.\n\nStep 6: Verdict. The two clean pro-real observations (MAPQ 60, normal absent) cannot outweigh: orientation confinement 7/7 forward-R2 with 7:3 vs G in that stratum, zero of 40 reverse reads, all alt within 30 bp of read end, BQ median 11 with 5/7 <20, Fisher p=0.00198. Integrated judgment: sequencing error mode, not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0202",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "All 7 alt reads are forward-R2; 0 alt among the 40 reverse reads and the 21 G forward-R1 reads (Fisher p=0.00198)",
+      "Within the 10-read forward-R2 stratum the alt outnumbers ref 7 to 3 (expected ~10% allele rate if real)",
+      "All 7 alt observations lie 8-24 bp from the alignment-block end (4/7 exactly 8 bp); ref forward read end-distance median 19.5 with 21/24 farther than 10 bp",
+      "Alt base quality median 11, 5/7 reads BQ<20, vs ref BQ median 42",
+      "0/44 alt in the normal, but the normal's competent library (0/44 BQ-median-42 ref) does not rescue the tumor-only orientation confinement"
+    ],
+    "justification": "IGV-reviewer logic: the T is confined to a single minor orientation class, forward R2, where it appears in 7 of 10 reads while every other read class (21 G fwd-R1, 27 G rev-R1, 13 G rev-R2) is 100 percent ref; mates of the T fragments start at 14419711+ and do not cover the site, so there is no second-strand confirmation. All 7 alt observations sit 8-24 bp from the alignment end (4 at exactly 8 bp) with base qualities of 11-32 (5 of 7 below 20) and one 7 bp soft-clip, while ref reads at the site show BQ 42. Fisher strand-bias p=0.00198. The +/-5 bp neighbor-mismatch burden (~5 per read) is identical in ref and normal reads, so it reflects reference divergence, not alt-specific misalignment. MAPQ 60 and absence from the normal are the only pro-real features; 0/40 reverse-support and orientation-stratum dominance 7:3 mark a systematic end/forward-R2 error, not a somatic allele.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 7,
+      "tumor_read_vaf": 0.0986,
+      "normal_depth": 44,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev_split": "7/0",
+      "ref_strand_fwd_rev_split": "24/40",
+      "strand_bias_fisher_p": 0.00198,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_fraction": 0.714,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_end_dist_range_bp": "8-24",
+      "alt_nm_median": 3.0,
+      "nm_neighbor_pm5_ref_tumor_mean": 4.83,
+      "nm_neighbor_pm5_ref_normal_mean": 4.90,
+      "nm_neighbor_pm5_alt_tumor_mean": 5.29,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_read_class_composition": "T: 0 fwd_r1 / 7 fwd_r2 / 0 rev_r1 / 0 rev_r2 ; G: 21 fwd_r1 / 3 fwd_r2 / 27 rev_r1 / 13 rev_r2",
+      "alt_rate_within_forward_R2_stratum": 0.70,
+      "mate_reads_cover_site": 0,
+      "one_alt_read_7bp_softclip": 1
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr12:115906968 (A>G). Tumor: primary depth 25, ref 20, alt 4, other 1, read-VAF 0.1667. Normal: depth 27, ref 26, alt 1 (BQ 11). Low tumor alt count (4) -> per the prompt, absence of artifact signatures at this count is weak positive evidence, so I extended the extractor.\n\nStep 2: Copied the extractor to VAR0279_extractor.py and added: aligned ref_span per read (for read-length-normalized end distance), indel/N/refskip events within +/-10bp of the locus per read (from CIGAR walk), +/-5bp query context, mate start/tlen, and a ref-read table for baseline comparison. Ran it with -I; all original features reproduced identically.\n\nStep 3: Strand/fragment structure. Tumor alt 2 fwd / 2 rev, Fisher strand-bias p=0.615 (no bias); 4 alt reads come from 4 distinct left-aligned fragment starts (frac 1.0); 0 duplicates, 0 secondary/supplementary. Not a duplicate stack, not single-strand noise.\n\nStep 4: Base/map quality. Alt BQ median 37, min 32 (0 reads <20); ref median 42. Alt MAPQ median 39.5, min 35, none <20, none MQ0; ref MAPQ median 60. Read #2 (ref_start 115906891, MAPQ 35) has an off-chromosome discordant mate (next_reference_start ~26.9Mb, tlen 0) -- mild structural/mapping flag, but it carries no other artifact signatures.\n\nStep 5: End position. Read lengths here are short (aligned spans 66/67/91/94bp; median 79), so 'within 30bp of end' is close to expected by chance (expected mean end_dist ~ span/4 = ~17-23). Observed end_dists 13, 13, 14 are unremarkable; one read is 1bp from an aligned end (BQ 32, MAPQ 60) - at most 1/4 reads shows genuine terminal placement, and its quality is intact. No soft clipping on any alt read, and no indel/N event within 10bp of the base in any tumor read (alt_indel_near=0, ref_indel_near=0), so this is not an indel-caused miscall.\n\nStep 6: Mismatch burden. Alt-read NM median 1.5 (max 2) vs ref-read NM median 0 (max 6); the tumor's single 'other' base (C) sits on a low-quality read (BQ 7, MAPQ 24, NM 2) - background noise, not alt. Mild NM elevation but no soft-clip or local indel context; 3 of 4 alt reads have clean +/-5bp context (CCTGGGTGACA, a GG-run before the base but no homopolymer of the alt base itself).\n\nStep 7: Normal comparison. 1 alt read out of 26, BQ 11 (below 20), NM 2 - reads like a sequencing error, and the normal offers no credible germline/shared signal at the locus (0.037 VAF, single low-quality read). Tumor-vs-normal contrast (4 well-moderated alt reads vs 1 BQ-11 read) supports somatic status.\n\nStep 8: Integration. Evidence FOR real: both strands, 4/4 distinct fragments, BQ >= 32, MAPQ >= 35, no indel/soft-clip/strand pathology, essentially absent from normal. Evidence AGAINST: very low alt count (4), low VAF (16.7%) typical of either a minor subclone or a marginal artifact (e.g. one terminal-base read and one discordant-mate read out of 4). Weighing: the artifact-prone reads are at most 2 of 4; even the cleanest 3 spanning both strands and 3 distinct fragments with BQ >= 37 favor a real low-VAF somatic event. Verdict: real, moderate confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0279",
+    "verdict": "real",
+    "p_real": 0.68,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt on both strands 2 fwd / 2 rev, Fisher SB p=0.615",
+      "4 alt reads from 4 distinct fragment starts; 0 duplicates, 0 secondary/supplementary",
+      "alt BQ median 37 min 32 (0 reads BQ<20); alt MAPQ median 39.5 min 35, 0 MQ0",
+      "normal alt = 1/26 reads with BQ 11 (<20) and NM 2 - consistent with sequencer error",
+      "0 alt reads with indel/refskip within 10bp, 0 soft-clipped alt reads; 1/4 alt reads 1bp from read end, 1/4 has off-chromosome discordant mate"
+    ],
+    "justification": "Tumor shows 4 alt reads (VAF 0.167) on both strands (2/2, SB p=0.615), all 4 from distinct fragment starts, with solid base quality (median 37, min 32, none <20) and adequate MAPQ (median 39.5, none <20, none MQ0); no soft clipping and no indel/refskip within 10bp in any read, so not an indel-miscall. Read spans are 66-94bp, so end distances of 13/13/14 are near chance; only one alt read sits 1bp from an end and another has an off-chromosome discordant mate (MAPQ 35). The normal carries one alt read with BQ 11 and NM 2, i.e. a sequencing error, not germline signal. Both-strand, multi-fragment, well-moderated alt support absent from normal favors a real low-VAF somatic SNV despite the small count.",
+    "key_features": {
+      "tumor_depth": 25,
+      "tumor_ref": 20,
+      "tumor_alt": 4,
+      "tumor_other": 1,
+      "tumor_vaf": 0.1667,
+      "tumor_alt_strand_fwd_rev": "2/2",
+      "tumor_strand_bias_fisher_p": 0.61462,
+      "tumor_alt_BQ_median": 37.0,
+      "tumor_alt_BQ_min": 32.0,
+      "tumor_alt_BQ_lt20": 0,
+      "tumor_alt_MAPQ_median": 39.5,
+      "tumor_alt_MAPQ_min": 35.0,
+      "tumor_alt_MAPQ0": 0,
+      "tumor_alt_end_dist": "1/13/13/14 (spans 94/91/67/66)",
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_NM_median_max": "1.5/2.0",
+      "tumor_ref_NM_median_max": "0.0/6.0",
+      "tumor_alt_indel_near_10bp": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_fragment_starts": "4/4",
+      "tumor_alt_discordant_mate_reads": 1,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supp": 0,
+      "normal_depth": 27,
+      "normal_alt": 1,
+      "normal_alt_BQ": 11.0,
+      "normal_alt_NM": 2.0,
+      "normal_vaf": 0.037
+    }
+  }
+}

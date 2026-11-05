@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Ran the shared extractor as-is (no modification needed; features returned covered everything I would have derived). The record shows tumor depth 53 primary reads with 6 alt (VAF 0.113) and normal depth 38 with 0 alt reads (1 'other' base), so the germline/shared explanation is excluded.\n\n1. Normal check: 0/38 alt in normal -> not germline, not shared. The only remaining question is real-vs-technical.\n\n2. Strand analysis (decisive): all 6 alt reads are forward-strand (6F/0R) while ref reads are 19F/28R -- reverse coverage at the locus is abundant (28 ref reverse reads) yet none of them carries the alt. Fisher strand-bias p = 0.0077. On a true 11% VAF heterozygote-ish subclone, seeing 0/6 on reverse with 28 reverse ref reads present is unlikely.\n\n3. Read-position clustering: every one of the 6 alt reads has the variant base within 30bp of a read end (end_dist 27, 27, 13, 2, 18, 16; mean 17.2; frac_within_30bp = 1.0), and one read has it only 2bp from the read end. This is end-clustering, the classic misincorporation-at-fragment-edge pattern, not the spread you expect from real alt molecules.\n\n4. Per-read quality: alt BQ median 39.5 is superficially good, but the table shows the support is thin: read 5 has BQ 11 with MQ 13, read 6 has MQ 19, read 4 carries the call 2bp from its end. Only reads 1-3 (BQ 42/32/42, MQ 55/60/60) look clean, and even they are all forward-strand and all within 30bp of an end. Two of six alt reads have MQ<20 (mapq_lt20=2) vs 2/47 for ref reads.\n\n5. Misalignment/duplication burden: soft-clip 0 on all alt reads, NM median 1 / max 2 (mild), 0 duplicates, 0 secondary/supplementary, 6 distinct fragment starts. So no duplicate stack and no obvious mapping-debris signature -- the artifact, if any, is small in molecule count, consistent with a low-level sequencing-context error (e.g. end-of-read misincorporation acting on one strand) rather than a gross mapping failure.\n\nIntegration: the prompt warns to treat absence of artifact signatures as non-evidence at low alt counts; here the signatures are actively present, not absent. The strand asymmetry (6F/0R against a balanced ref with 28 reverse ref reads), combined with 100% of alt reads falling within 30bp of a read end and 2/6 alt reads having poor map quality, outweighs the positive signals (alt absent in normal, 6 distinct starts, decent median alt BQ). Verdict: technical artifact. Confidence medium: the total alt evidence is only 6 reads, so residual probability (~0.2) that a genuinely sparse subclonal event happens to present this way cannot be fully excluded.",
+  "verdict_object": {
+    "variant_id": "VAR0166",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 6F/0R vs ref 19F/28R (Fisher p=0.0077) with 28 reverse ref reads present",
+      "6/6 alt reads have the variant within 30bp of a read end (one at end_dist=2)",
+      "2 of 6 alt reads have poor map quality (MQ 13 and 19); 1 has BQ 11",
+      "normal: 0/38 alt reads (not germline, but no independent corroboration)",
+      "only 6 alt reads total (VAF 0.113) -- thin support against a 28-read reverse-strand ref pool"
+    ],
+    "justification": "IGV-style read: 6 alt reads out of 53 in tumor, 0/38 in normal. The killer features are strand (6 forward, 0 reverse while 28 reverse ref reads cover the locus; Fisher p=0.0077) and position (every alt read carries the C within 30bp of a read end, one just 2bp from an end). Two alt reads also look low-grade (MQ 13 and 19; one BQ 11). No duplication/soft-clip stack, 6 distinct starts, alt absent in normal, so it is not a duplicate stack or germline share -- but the one-sided, edge-of-read structure matches a sequencing/misincorporation artifact on the forward strand, not a real variant.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1132,
+      "tumor_ref": 47,
+      "normal_depth": 38,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 19,
+      "ref_strand_rev": 28,
+      "strand_bias_fisher_p": 0.00771,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "alt_mapq_median": 57.5,
+      "alt_mapq_min": 13.0,
+      "alt_mapq_lt20": 2,
+      "alt_end_dist_min": 2.0,
+      "alt_end_dist_mean": 17.167,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "ref_mapq_lt20_fraction_ref": 0.0426
+    }
+  }
+}

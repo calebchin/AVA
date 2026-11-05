@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1. Ran the shared extractor as instructed: TUMOR depth 70, ref 65, alt 5 (VAF 0.0714); NORMAL depth 70, ref 68, alt 2 (VAF 0.0286). Wrote evidence.json. STEP 2. Copied the extractor to my directory (custom_view.py, mate_check.py, neighborhood_scan.py derivatives, shared script untouched) to add: (a) qname/fragment identity of alt reads, (b) mate-read bases at the site, (c) per-read query position, (d) local reference context from the reads, (e) background minor-allele load in a +/-30bp window. STEP 3. Tumor alt-read QC: 5 alt reads, all distinct qnames -> 5 molecules, no duplicates/secondary/supplementary, alt BQ median 32 (min 22), MQ median 60 (one 40, one 44), NM=1 on every alt read (the only mismatch is the variant itself), no read within 5bp of an end but every alt read within 30bp (dist 15-18). On its face this passes most naive artifact filters. STEP 4. Fragment-level audit, the deciding view. Reads 1,2,4,5 are minus-strand single reads from ~350-480bp fragments -> 4 independent minus-strand molecules. Molecule #3 (qname ...3:1208:20782:19248) is a 106bp fragment whose mates BOTH overlap the site: the forward read calls A (BQ 42, NM 1, mapq 40, 6bp softclip) but its reverse mate calls REF G cleanly (BQ 42, NM 0, mapq 60). Two reads of the same molecule disagreeing, with the ref-mate the cleaner call, is read-level error at this base, not heritable alt support; after removing it, clean support is 4 molecules, ALL minus strand. STEP 5. Strand/context signature. Reference reads are 21f/44r (68% minus) so minus-strand skew is partly library-wide, but the alt is 4/5 minus (80%) on only 5 molecules. The reads' reference context shows the site G is the 2nd base of a CpG (-1 C, 0 G, +1 T, from read consensus), so a minus-strand G>A here is a C>T-type cytosine deamination-style error on the opposite strand -- the most common single-base error mode. STEP 6. Normal comparison, the strongest discriminator. The identical A allele appears in the NORMAL at 2/70 (2.9%): molecule 1 = the same plus-strand read signature (mapq 40, 5bp softclip, BQ 42, ref_start 28190231) whose tumor counterpart is exactly the fragment with discordant mates; molecule 2 = BQ 11, NM 2, unambiguously noisy. So the 'alt' is not tumor-specific: the site already produces A-calls in the normal at ~1 read per 35, and both samples' plus-strand A reads share the same low-MAPQ/softclip/start-cohort signature. The +/-30bp neighborhood scan shows every other polymorphic-looking position carries 0-2 singleton minor reads at depth 45-81; this site's 5-vs-2 excess in tumor is only ~3 molecules above the normal's own site background (fragment-level Fisher-like contrast 5/70 vs 2/70 is far from significance). STEP 7. Weighing. Pro-real points: decent BQ (median 32), MQ 60, NM=1, no duplicate stack, 4-5 distinct fragments, VAF 7.1% > normal 2.9%. Pro-artifact points: the same allele recurs in the normal (2 molecules, one at BQ11/NM2); one tumor molecule's mates cleanly disagree (G BQ42 NM0 mate); clean alt support collapses to 4 molecules, all minus strand; all alt reads sit 15-18bp from a read end; the plus-strand A reads in both samples are the same low-MAPQ/softclip error cohort; CpG C>T-type error context. At 5 alt reads, absence of artifact signatures would not prove reality, and here the signatures are present. VERDICT: artifact (recurring C>T-deamination-style / mapping-adjacent error plus normal bleed of the same allele), p_real 0.18, medium confidence (n=5 keeps residual uncertainty).",
+  "verdict_object": {
+    "variant_id": "VAR0111",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal shows the same A allele in 2/70 reads (VAF 2.9%), one at BQ11/NM2",
+      "tumor molecule ...3:1208:20782:19248: mates of one 106bp fragment disagree (G BQ42 NM0 vs A BQ42 NM1)",
+      "clean alt support is only 4 molecules and all 4 are minus-strand (4/5 alt reads minus)",
+      "all 5 tumor alt reads within 30bp of a read end (dist 15-18), CpG context (C-G-T)",
+      "plus-strand A reads in both samples share low-quality signature: mapq 40, softclip 5-6bp, ref_start 28190231-33"
+    ],
+    "justification": "Tumor shows 5/70 A reads (VAF 7.1%), but fragment-level audit weakens it: one 106bp fragment has overlapping mates that disagree (ref G, BQ42, NM0 vs alt A, NM1) proving read-level error here; clean support is 4 molecules, all minus-strand. The identical allele appears in the normal at 2/70 (VAF 2.9%), one read BQ11/NM2, and both samples' plus-strand A reads share mapq 40 + 5-6bp softclip + start 28190231-33 - the same error cohort. The site is a CpG (C-G-T from read consensus), so minus-strand G>A is a C>T-deamination-type error. Alt BQ median 32 / MQ 60 / NM=1 are fine but every alt read sits 15-18bp from a read end and the tumor excess over normal background is only ~3 molecules. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0714,
+      "tumor_clean_alt_fragments_after_mate_audit": 4,
+      "tumor_alt_minus_strand_frac": 0.8,
+      "tumor_alt_bq_median": 32,
+      "tumor_alt_bq_min": 22,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq_min": 40,
+      "tumor_alt_nm_median": 1,
+      "tumor_alt_end_dist_min_max": "15-18",
+      "tumor_alt_distinct_fragments": 5,
+      "discordant_mate_fragment_tlen": 106,
+      "normal_depth": 70,
+      "normal_alt_reads": 2,
+      "normal_vaf": 0.0286,
+      "normal_alt_bq_min": 11,
+      "site_is_CpG": 1,
+      "alt_frac_near_end_30_tumor": 1.0,
+      "neighbor_positions_with_minor_reads_pm30bp_tumor": 5,
+      "neighbor_positions_with_minor_reads_pm30bp_normal": 4
+    }
+  }
+}

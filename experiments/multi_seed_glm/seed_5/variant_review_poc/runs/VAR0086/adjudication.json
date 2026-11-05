@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified at chr4:68154364 C>T; output saved to evidence.json. Tumor: depth 47, ref 43, alt 4 (VAF 0.0851). Normal: depth 48, ref 48, alt 0 (VAF 0.0 -> the alt allele is completely absent from the matched normal, so a germline heterozygote is effectively excluded; at 48x a germline het would show ~24 alt reads). STEP 2 - Base-quality and mapping-quality: all 4 alt bases have BQ 42 (max) vs ref median 42 (min 27); all 4 alt reads MQ 60, MQ0 count 0, no alt reads below MQ20. No low-quality or low-mapping evidence. STEP 3 - Strand support: 3 forward / 1 reverse; Fisher exact strand-bias p = 0.617 vs ref 23F/20R -> no significant strand bias; the alt is not a single-strand artifact. STEP 4 - Read-position: end distances 37/31/14/9 (median 22.5); 0 of 4 within 5bp of a read end; only 2 of 4 within the 30bp SOP end window, and those bases still carry BQ 42. Not end-clustered. STEP 5 - Alignment integrity: derived with a custom scan (my modification - see note below, extra_features.json): all 4 alt reads have NM=1, i.e., exactly one mismatch against the reference - which is this variant itself - and no indels; 42 of 43 ref reads have NM=0 (one ref read NM=1). A +/-30bp scan around the locus found NO offset where >20% of reads disagree with the majority base, in either tumor or normal -> no block of neighboring mismatches, no misaligned/paralog signal. Softclip 0 on all alt reads. STEP 6 - Independence of molecules: 4 distinct fragment start positions (frac 1.0), 4 distinct read names from different lanes/tiles (1:1102, 7:2128, 5:1217, 3:1206), 0 duplicates, 0 secondary/supplementary, all 4 proper pairs with mates mapping concordantly nearby. So the alt support is NOT a duplicate/optical stack. STEP 7 - Integrate: tumor-only allele (0/48 in normal), maximal base and map qualities, both strands, non-clustered position, single-mismatch reads, independent fragments. The only weaknesses are the low alt count (4 reads, VAF 8.5%) and one alt read 9bp from its end; at this depth those limit statistical power rather than indicating artifact. tumor-vs-normal Fisher 4/47 vs 0/48 gives p~0.06, consistent with a low-VAF clonal/subclonal somatic SNV. Verdict: real, p_real ~0.85, medium confidence (small alt count precludes higher).\n\nMODIFICATIONS: besides running the shared extractor as-is, I ran an additional pysam scan in my working directory (per-read NM histograms for alt and ref reads, mate/proper-pair and read-name/lane detail for the 4 alt reads, and a +/-30bp per-offset scan for any column where >20% of reads disagree with the majority base) whose outputs were merged into evidence.json under 'derived_features'. No shared script was modified; no file outside my directory or the alignment access helper was used.",
+  "verdict_object": {
+    "variant_id": "VAR0086",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/48 (VAF 0.0) -> not germline/shared",
+      "tumor alt 4/47 reads on both strands (3F/1R), strand-bias Fisher p=0.617",
+      "all 4 alt bases BQ=42 and all alt reads MQ=60, MQ0=0",
+      "all 4 alt reads NM=1 (only the variant itself; ref reads 42/43 NM=0), softclip=0",
+      "4/4 distinct fragment starts from different lanes/tiles, 0 duplicates"
+    ],
+    "justification": "Tumor shows 4/47 (VAF 0.085) C>T alt reads while the matched normal shows 0/48, excluding germline sharing. Alt bases are max quality (BQ 42 all) on fully unique reads (MQ 60 all, MQ0=0); no strand bias (3F/1R, Fisher p=0.617). Alt support is not end-clustered (0/4 within 5bp of a read end; median end distance 22.5bp) and comes from 4 independent fragments with distinct starts across four lanes/tiles, no duplicates or supplementary reads. My custom scan shows every alt read has NM=1 - the variant itself is the only mismatch - and no +/-.30bp offset has >20% non-majority bases, ruling out misalignment/paralog signal. Weaknesses: only 4 alt reads, one 9bp from its read end. Everything else clean -> low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0851,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.61736,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_end_dist_median": 22.5,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_ref_reads_nm0": 42,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "normal_depth": 48,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "rare_mismatch_offsets_within_30bp": 0
+    }
+  }
+}

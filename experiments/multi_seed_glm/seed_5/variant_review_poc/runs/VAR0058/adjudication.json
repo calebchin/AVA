@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared feature extractor verbatim for chr4:72678009 G>T; results in evidence.json (tumor depth 62, ref 56, alt 6, VAF 0.0968; normal depth 54, alt 0). Step 2: Copied the extractor to VAR0058_extractor.py and additionally wrote context_check.py, which opens the alignments via bam_access and computes per-alt-read detail beyond the extractor: offset of the variant base within each read, read length, read1/read2 status, mate start, insert size, CIGAR, NM tag, and a +/-30bp window mismatch scan. What I changed/added versus the shared script: new per-read fields (offset_in_read, read_len, is_read1/is_read2, mate_start, template_length, full CIGAR) and an explicit +/-30bp neighborhood check on every alt read; nothing was removed. Step 3: Weighed the evidence like an IGV review. FOR REAL: alt is seen 6 times on both strands (4 fwd / 2 rev; Fisher strand-bias p = 1.0, i.e. no bias); every alt base has BQ >= 32 (median 39.5, min 32) and every alt read MQ = 60 (0 reads at MQ<20 or MQ0); the alt occupies varied positions along the reads (offsets 74, 32, 20, 19, 13, 0 in reads of 53-136bp) so it is not end-clustering except for one read where it is the first aligned base; NMTag = 1 on all six alt reads, meaning the variant base is the ONLY mismatch in the aligned 30bp window, with 0 soft-clipped bases and simple M-only CIGARs - this argues against local misalignment around a repeat or indel; all six alt reads have distinct fragment starts (6/6, frac 1.0), zero duplicates, zero secondary/supplementary, proper pairs with varied insert sizes (498, 343, -487, 610, -323, 341) and a mix of read1 (2) and read2 (4), so this is not a duplicate stack or an amplifying single fragment; all six reads carry the T at high quality with G-only consensus elsewhere. AGAINST / uncertainty: only 6 alt reads out of 62 gives a broad confidence interval on the 9.7% VAF; one alt read has the variant at offset 0 (immediately at a read end); tumor depth itself is low. Step 4: Normal evidence is decisive on the germline/shared axis: 0/54 reads carry T (VAF 0.0) at comparable depth and normal MQ 60 median, min 27 BQ, so it is not germline and not a systematic sequencing error present in both samples. Step 5: Integration. The pattern - moderate VAF, absent in normal, both strands, high MQ/BQ, unique fragments, NM=1 with no soft-clipping and no companion mismatches - is that of a genuine low-VAF somatic SNV. The artifact hypotheses each require a signature that is absent here: mapping error would show low MQ or neighboring soft-clip/NM burden; duplicate stack would show shared fragment starts; strand-specific error would show strand skew; end damage would cluster alt at read ends. Only one read touches an end, and its BQ 32 is still solid. Given the small alt count I temper the probability rather than the verdict: p_real = 0.85, confidence medium. Final verdict: real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0058",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt = 0/54 reads (VAF 0.0%)",
+      "tumor alt = 6/62 reads on both strands (4 fwd / 2 rev), strand-bias Fisher p = 1.0",
+      "alt BQ median 39.5 / min 32 and alt MQ 60 on all 6 reads (0 at MQ<20 or MQ0)",
+      "NM = 1 on all 6 alt reads, 0 soft-clipped, 6/6 distinct fragment starts, 0 duplicates",
+      "alt offsets 74/32/20/19/13/0 bp into reads of 53-136 bp (only 1/6 at a read end)"
+    ],
+    "justification": "Six tumor reads support T out of 62 (VAF 0.097), split 4 forward / 2 reverse with no strand bias (p = 1.0). Alt bases are high quality (median BQ 39.5, min 32) on MQ 60 reads with MQ0=0. Per-read inspection shows the T is the only mismatch (NM=1) within a +/-30bp window, with no soft-clipping, and the alt reads come from 6 distinct fragment starts with zero duplicates, mixed read1/read2 and diverse insert sizes - not a duplicate stack. Alt sits mid-read in 5/6 reads (offsets 13-74 bp; one read at offset 0). The matched normal shows 0/54 alt reads, excluding germline or shared error. No artifact signature is present; low alt count tempers confidence.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_ref": 56,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.0968,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_bq_median": 39.5,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_frac_within_30bp_of_end": 0.667,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_read1_count": 2,
+      "alt_read2_count": 4,
+      "alt_insert_sizes": [498, 343, -487, 610, -323, 341],
+      "normal_depth": 54,
+      "normal_ref": 54,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

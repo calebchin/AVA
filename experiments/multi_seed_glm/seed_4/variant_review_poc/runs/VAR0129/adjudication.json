@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 -- Extractor run (shared tool, unmodified) at chr1:57432684 C>T. TUMOR: depth 70, ref 66, alt 4, VAF 5.7%; alt strand fwd/rev = 4/0 (Fisher p=0.124); alt BQ median 16.5, min 11, 2/4 bases below Q20 (ref median 42); alt MAPQ all 60, 0 at MQ0(<=60); no read within 5 bp of end, 2/4 within 30 bp; alt NM median 2.5 max 5; softclip 0; 4/4 distinct fragment starts; 0 dup/sec/supp. NORMAL: depth 59, alt 0/59 (0.0%). A real 4-base signal in an otherwise clean normal.\n\nSTEP 2 -- Custom probe (my modified copy, runs/VAR0129/custom_probe.py, plus custom_probe2.py/3.py; changes documented in evidence.json derived_custom_probe). Orientation: all 4 alt reads are forward-strand R2 (second-in-pair) reads. In the tumor at this site the ref alleles split 21/15/16/15 across fwd-R1/fwd-R2/rev-R2/rev-R1, so P(four independent true-alt reads all landing in the fwd-R2 15/67 class) = (15/67)^4 = 0.0011. The entire alt signal comes from one physical read-configuration class. This is a classic damage/strand-confined artifact signature, not explained by chance at n=4 alone (the simple 4/4-forward binomial two-sided p=0.125).\n\nSTEP 3 -- Base quality: alt T bases are Q11, Q27, Q22, Q11 vs ref median Q42. Two alt supports sit at Q11 (approx 8% per-base error each); one of those (read 57432633-start) is 6 bp from its read end (end_dist 6 of a 57 bp read) with NM=1 -- consistent with a single end-of-read error.\n\nSTEP 4 -- Correlated mismatch cluster: MD-tag parsing shows reads 3 and 4 (starts 57432647 and 57432670) carry the SAME extra non-ref bases at 57432686 (G>T), 57432689 (A>T), 57432691 (A>T), and read 4 adds 57432693 (G>T). Column scans of tumor 57432659-57432709 show these T's exist ONLY inside those two alt reads (the sole non-consensus bases in the window besides T@84 and singleton miscalls). Every alt/non-ref base at this locus in either read is a T. Two independent fragments sharing a 4-5 bp identical mismatch cluster, all X>T, overlapping the variant base, is coherent correlated damage rather than a clean independent haplotype -- and if it were a real T-haplotype block, reads 1-2 supporting 84T WITHOUT the block are then errors, while the block reads give the variant 2/70.\n\nSTEP 5 -- Mates and normal: all 4 alt reads have well-placed R1 mates ~477-620 bp away, none covering the variant column (no overlap-contradiction test available, but no chimeric/soft-clip evidence either). Normal has 0/59 alt and a clean 84-93 stretch (one isolated C at 88), so the signal is tumor-specific, but at 4-read counts a normal-zero is equally compatible with a tumor-only artifact.\n\nSTEP 6 -- Integration: For a REAL variant I would expect (a) both strands (ref side is balanced 35/31), (b) most alt bases at ref-like quality, (c) independence of the alt reads. I observe instead: 4/4 same strand AND 4/4 same read-class (fwd-R2, p~0.0011), half the alt bases at Q11 including one 6 bp from the read end, and 2/4 alt reads sharing an identical adjacent multi-T mismatch cluster. Only read 2 (Q27, end_dist 36, NM=1) is a clean independent witness -- one high-quality read is not enough against this pattern. Distinct fragment starts (4/4), MAPQ 60, no duplicates/soft-clips are the features that keep this from being certainty, so I do not go below ~0.8 probability artifact. Verdict: artifact, p_real = 0.18, medium confidence (small alt count limits resolution).",
+  "verdict_object": {
+    "variant_id": "VAR0129",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 4/0 fwd/rev with ref balanced 35/31 (tumor)",
+      "all 4 alt reads are forward R2: (15/67)^4 = 0.0011 under site orientation mix",
+      "alt BQ median 16.5 vs ref 42; 2/4 alt bases at Q11, one 6 bp from read end",
+      "reads 3+4 share identical extra T mismatches at 57432686/89/91(+93), the only non-consensus bases in the 57432659-57432709 window",
+      "normal alt 0/59 at depth 59 but tumor signal confined to 4 reads (VAF 5.7%)"
+    ],
+    "justification": "Tumor VAF 5.7% (4/70), normal 0/59. The entire alt signal is strand- and orientation-confined: 4/4 alt reads are forward-strand R2 reads while ref reads split ~21/15/16/15 across classes, P = 0.0011 under a real variant. Alt base qualities are 11/27/22/11 vs ref median 42, with two Q11 bases, one lying 6 bp from its read end (NM=1, isolated error pattern). MD tags show reads 3 and 4 share an identical adjacent T-mismatch cluster (T at 57432684/86/89/91 and 93) spanning the variant -- the only non-consensus bases in the whole tumor window -- indicating correlated damage rather than independent witnesses. Only one clean high-quality witness remains (Q27, NM=1). Distinct starts (4/4), MAPQ60 and no duplicates prevent certainty, but the combined signature is best explained by a strand/orientation-specific sequencing artifact.",
+    "key_features": {
+      "tumor_depth": 70,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_from_reads": 0.0571,
+      "tumor_alt_strand_fwd_rev": "4/0",
+      "tumor_ref_strand_fwd_rev": "35/31",
+      "strand_bias_fisher_p": 0.12402,
+      "p_all4_alt_fwd_R2_under_site_mix": 0.0011,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_bp": 6,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 5.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_secondary_supplementary": 0,
+      "shared_mismatch_cluster_reads": 2,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "all_alt_reads_R2_forward": 1,
+      "mates_overlapping_variant_column": 0
+    }
+  }
+}

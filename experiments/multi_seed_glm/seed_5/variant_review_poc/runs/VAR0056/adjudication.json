@@ -1,0 +1,35 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor as specified for chr12:55114997 A>T; saved evidence.json. TUMOR: depth=43, ref=43, alt=0, VAF=0.0. NORMAL: depth=42, ref=41, alt=1, VAF=0.0238.\n2) Sanity-checked that the extractor targeted the right position: copied the extractor to VAR0056_extractor.py (unmodified logic) and wrote my own window_scan.py using a local copy of bam_access.py (only change: pointed the .bai path back at the shared read-only data dir, since my run dir lacks ../data). A 21bp window (chr12:55114987-55115007) shows clean consensus at every surrounding position in both samples, so there is no coordinate offset and no neighboring variant spike.\n3) The candidate site in the TUMOR reads exactly A=43, T=0, on both strands (ref strand f/r = 28/15) at MAPQ 60 (mean 60, min 60) and reference BQ median 42 (mean 39.6, min 27). There is no other-base or deletion/skipped-base evidence either (other=0, del_or_skip=0).\n4) The single alt-supporting read, in the NORMAL, carries every artifact signature at once: base quality 11 (below the 20 threshold; ref reads there have median BQ 42), read-end distance 26 bp (within the 30bp SOP end zone; 0 of the ref reads show this pattern), NM=5 mismatches in the read while ref-site NM is negligible, and 11 bp of soft-clipping. MAPQ 51 vs ref MAPQ 60.\n5) Context for that normal misread: my window scan shows isolated single-read disagreements from consensus scattered across both samples in a 21bp window (normal at 55114987, 55114992, 55115004, 55115005; tumor at 55115005) - roughly one random misread per ~45 reads. The lone normal T fits exactly this random-error background; it is not a germline or mosaic signal, and certainly not tumor-derived.\n6) A real somatic SNV requires tumor support: with 43 clean tumor reads, even a 7% VAF clonal/subclone would be expected to show ~3 alt reads; we see 0 (95% binomial upper bound on VAF ~7%). No strand-bias, duplicate-stack, or soft-clip story is even needed - there is simply no alt allele in the tumor at all.\n7) Conclusion: the candidate is a technical/sequencing-artifact call (in fact the alt evidence exists only as a single noisy read in the NORMAL, and none in the tumor). Verdict: artifact, p_real low, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0056",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count = 0 of 43 reads (VAF 0.0)",
+      "normal alt_count = 1 of 42, and that single read has BQ 11 vs ref median BQ 42",
+      "normal alt read NM=5 with 11bp soft-clip and end_dist 26bp (inside 30bp SOP end zone)",
+      "tumor reference support is clean: MAPQ median 60 (min 60), ref BQ mean 39.6, on both strands 28f/15r",
+      "window scan: 0 T reads in tumor across the site; isolated 1-read consensus disagreements elsewhere in both samples (~1 random misread per ~45 reads)"
+    ],
+    "justification": "Like an IGV reviewer: the tumor pileup at chr12:55114997 is unanimous A (43/43, MAPQ 60, BQ median 42, both strands), with no T base, no other-base, and no indel/skip evidence - a real somatic SNV cannot produce zero tumor alt reads in 43x clean data. The only alt-supporting read anywhere is one NORMAL read with BQ 11 (vs 42 for ref), NM=5, 11bp soft-clip, and base 26bp from a read end, i.e. a low-quality sequencing misread, part of a background in which both samples show isolated ~1/45-read disagreements from consensus at neighboring positions. No germline or mosaic signal and no coordinate offset (window consensus clean). Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 43,
+      "tumor_alt_count": 0,
+      "tumor_vaf": 0.0,
+      "tumor_ref_mapq_median": 60,
+      "tumor_ref_baseq_mean": 39.558,
+      "normal_depth": 42,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0238,
+      "normal_alt_baseq": 11,
+      "normal_alt_nm": 5,
+      "normal_alt_softclip_bp": 11,
+      "normal_alt_end_dist_bp": 26,
+      "normal_alt_sop_30bp_end_zone": 1,
+      "tumor_binomial_95pct_max_vaf_for_0_of_43": 0.068,
+      "window_scan_21bp_single_read_deviants_total": 5,
+      "tumor_ref_strand_fwd_rev": "28/15"
+    }
+  }
+}

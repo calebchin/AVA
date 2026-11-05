@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": [
+    "STEP 1: Ran the shared extractor on chr18:54239111 C>T. TUMOR: depth 204, ref 199, alt 4, VAF 1.97%, all 4 alt reads forward strand (0 reverse; ref is 107F/92R), alt BQ median 27 / min 22, all MQ 60, 2/4 alt bases within 5bp of a read end and 4/4 within 30bp, NM 1-2 vs ref NM median 0, 0 soft-clips, 4/4 distinct fragment starts, 1 duplicate-flagged alt read. NORMAL: depth 85, 1 alt read, BQ 11.",
+    "STEP 2: Copied the shared extractor and rewrote a custom deep-feature script (VAR0304_deep_features.py) using bam_access. It extracts: strand/read1-read2 orientation of every read at the site, which END (left vs right) the variant base is near, the full mismatch list of each alt read against the consensus of ref reads, the ref-read NM baseline, the +/-12bp local sequence context, and a +/-50bp scan for other disagreements. (First run had a bug: get_aligned_pairs(matches_only=True) yields query_pos BEFORE ref_pos; I had unpacked them reversed, so the consensus came out empty. Fixed the unpack order.)",
+    "STEP 3: Local context from read consensus: GAAATATTTTTT[C]TTTAAAAGACAT - the site C sits between two T-homopolymer tracts (6 T on the left, 3 T on the right): low-complexity context that elevates both misalignment and damage/sequence-error risk.",
+    "STEP 4: Read geometry. The 4 tumor alt reads end-distances: 3 (right), 9 (right), 22 (right), 5 (left). So 100% (4/4) are within 30bp of a read end and 2/4 within 5bp. This is textbook end-clustering of a C>T change, the classic cytosine-deamination/damage artifact pattern (C>T, low VAF, clustered at read ends, single strand).",
+    "STEP 5: Orientation. Ref reads are balanced across orientations (tumor r1F/r1R/r2F/r2R = 68/49/44/43; r2F = 21.6%). Yet ALL 4 tumor alt reads AND the 1 normal alt read are read2-forward (r2F). P(4/4 tumor alt reads r2F | 21.6% background) ~ 0.002; including the normal alt read (~24% background) the joint probability is ~5e-4. This is a systematic, non-random orientation bias - a specific-molecule/chemistry artifact signature, not sampling noise.",
+    "STEP 6: Correlated extra mismatch. Two of the four tumor alt reads (ref_start 54239072 and 54239105, distinct fragments) carry not only C>T at the site but a SECOND mismatch A>T at chr18:54239115 (BQ 27 and 22), 4bp away. Two independent fragments sharing the exact same two-base error pattern is characteristic of a fragment-level artifact mechanism; no other read in either sample carries T at 54239115 except a single normal read (so it is not a nearby real variant at any meaningful VAF). Meanwhile NM of alt reads (1-2) is consistent with these being the read's ONLY errors - i.e. the signal itself looks like damage, not misalignment.",
+    "STEP 7: Alignment quality is otherwise clean: MQ 60 on all alt reads, no soft clipping, 4 distinct fragment starts, only ~10 stray ref-read disagreements in a +/-50bp window across 204 reads. So this is not a mapping artifact - it is a sequence/damage artifact pattern.",
+    "STEP 8: Normal sample. 1 alt read out of 85 (VAF 1.2%) with base quality 11 - a very low quality base, but the PRESENCE of the alt in the matched normal at comparable relative support (1/85 vs 4/204) plus the same forward-strand/r2F orientation gives no tumor specificity.",
+    "STEP 9: Balance of evidence. Pro-real: decent alt BQ (median 27, min 22), MQ 60, no soft clips, 4 distinct fragment starts, both samples show some alt. Pro-artifact: 4/4 tumor alt reads on one strand (0 reverse vs 92 reverse ref reads), 100% within 30bp of a read end (2/4 within 5bp), all 5 alt reads (tumor+normal) in the r2F orientation against a 22-24% background (joint p ~5e-4), a correlated second A>T error shared by 2 of 4 fragments, C>T in a T-homopolymer-adjacent context, and alt present in the normal. The prompt's own caution applies: at 4 alt reads, absence of artifact signatures would mean little - here the artifact signatures are actively PRESENT and mutually reinforcing (single strand + single orientation + end clustering + double-error pattern).",
+    "STEP 10: Verdict: TECHNICAL ARTIFACT (cytosine-deamination/damage-class C>T sequencing artifact, low-level, end-clustered, strand- and orientation-restricted, also detectable in the normal). p_real 0.08; confidence medium (n_alt is only 4, so the exact probability is coarse, but the direction is clear)."
+  ],
+  "verdict_object": {
+    "variant_id": "VAR0304",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/4 forward strand, 0 reverse (ref 107F/92R)",
+      "4/4 alt bases within 30bp of a read end; 2/4 within 5bp (dists 3,9,22 right / 5 left)",
+      "all 5 alt reads (tumor 4 + normal 1) are read2-forward vs 22-24% r2F background (joint p ~5e-4)",
+      "2 of 4 tumor alt reads share a second A>T mismatch at chr18:54239115 (BQ 27/22), 4bp from the site",
+      "normal alt 1/85 reads with BQ 11; tumor VAF 1.97%"
+    ],
+    "justification": "Tumor shows only 4 alt reads (VAF 1.97%) of 204, and every one is forward-strand (0 reverse vs 92 reverse ref reads) and within 30bp of a read end - 2 within 5bp (dists 3, 9, 22 right; 5 left). All 5 alt reads across tumor and normal are read2-forward although only ~22-24% of ref reads are (joint p ~5e-4): a systematic chemistry/orientation artifact. Two fragments share a second A>T error 4bp away (chr18:54239115), and the site C sits between T-homopolymer tracts. Alt also appears in the normal (1/85, BQ 11). BQ (median 27) and MQ (60) are decent, which at n=4 is not positive evidence. This is a damage/deamination-class C>T artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 204,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.0197,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_ref_strand_fwd_rev": "107/92",
+      "strand_bias_fisher_p": 0.12788,
+      "tumor_alt_baseq_median_min": "27/22",
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_30bp_of_end": 4,
+      "tumor_alt_read_orientation": "all r2-forward",
+      "ref_reads_r2F_fraction": 0.2157,
+      "correlated_second_mismatch_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_NM_median_max": "1.5/2.0",
+      "context_flank": "TTTTTT[C]TTT (T-homopolymer adjacent)",
+      "normal_depth": 85,
+      "normal_alt_reads": 1,
+      "normal_alt_baseq": 11,
+      "normal_vaf": 0.0118
+    }
+  }
+}

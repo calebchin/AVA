@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Core pileup (extractor): tumor depth=172 (primary), ref=171, alt=1, other=0, VAF=0.0058; normal depth=68, alt=0, VAF=0. The normal shows zero alt support, so this is not germline/shared. A real somatic SNV at VAF 0.6% in 172x would be expected to appear on ~1 read, so the count alone cannot decide anything; every feature below is judged against a single-read evidence base.\n\nStep 2 - Sanity of the one alt read (extractor + my supplement): BQ=42 (not <20), MQ=60 (no MQ0, no MQ<20), end distance=49 bp (well beyond the 5 bp and 30 bp end thresholds), no soft-clip, proper pair, not duplicate/secondary/supplementary, 1 distinct fragment start (trivially, n=1), forward strand with Fisher SB p=0.494 (meaningless at n=1). On its face the read looks clean. Per the prompt, the absence of artifact signatures at n=1 alt is NOT positive evidence.\n\nStep 3 - Correlated-error test (my modified copy): the alt read K00139:315:HKKFGBBXX:1:1108:29623:35862 has NM=2 with MD=\"67C0C48\", i.e. two CONSECUTIVE mismatches at read offsets 67 and 68. Offset 67 is the candidate site (chr7:115563236, ref C -> read T). Offset 68 (chr7:115563237) is also ref C -> read T at BQ42, confirmed by direct probe (base T, BQ 42, refpos0=115563236). So the single alt read deviates from consensus at two ADJACENT positions, both C>T, in one forward read (context: consensus ...AAAG-CC-ACA..., read ...AAAG-TT-CCA...). A genuine somatic SNV would appear as an isolated deviation; two adjacent C>T substitutions on one read is a classic correlated error/lesion burst, not two independent real mutations. Ref reads' NM distribution (161/171 NM=0, only 3/171 NM>=2) shows the alt read sits exactly in the read-error tail of the reference distribution.\n\nStep 4 - Haplotype alternative rejected quantitatively: if 'CC>TT' were a real double mutation present at VAF ~0.006 each, the probability that the ~1 read showing site 236 is the SAME read also showing site 237 is ~0.006 (odds ~170:1 against); vastly more parsimonious is one correlated two-base error. There is no second read at either position (both covered by ~172x tumor reads and ~68x normal reads) supporting either base.\n\nStep 5 - Local background error rate (my copy, tumor +/-60 bp, BQ>=20, MQ>=20): 6 mismatching high-Q bases out of 19,728 (3.0e-4 per base); C>T specifically 2/3,084 C bases (6.5e-4). Of the 6 window mismatches, TWO belong to this one read (the adjacent pair); the other four are singleton one-base errors on separate reads at BQ 22-32. The candidate's T is part of this same read's error burst.\n\nStep 6 - Mate check (my copy): the alt read's mate maps at 115563438-115563575 and does NOT cover the locus, so there is no overlapping-mate confirmation available (and nothing contradicts the call; confirmation is simply absent).\n\nStep 7 - Verdict integration: no normal support, single fragment, single strand, and a correlated adjacent double C>T error signature on the only supporting read. The clean BQ/MQ/position of that read weakly favors real, so p_real is not zero, but the read-level burst signature is decisive: artifact.",
+  "verdict_object": {
+    "variant_id": "VAR0326",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor depth=172 with alt=1 read, VAF=0.0058; normal alt=0/68",
+      "alt read NM=2 with MD=67C0C48: two ADJACENT read offsets (67,68) both ref C->read T, i.e. a correlated C>C>T>T error burst on one read",
+      "ref reads NM median=0 (161/171 NM=0; only 3/171 with NM>=2) - the alt read sits in the read-error tail",
+      "background error in tumor +/-60bp window: 6/19,728 high-Q bases mismatch (3.0e-4), and 2 of those 6 are the same alt read",
+      "only 1 distinct fragment start (n=1) and no overlapping-mate confirmation (mate spans 115563438-115563575)"
+    ],
+    "justification": "Tumor 172x shows exactly 1 alt read (VAF 0.58%); normal is 0/68. The single supporting read is superficially clean (BQ42, MQ60, 49 bp from read end, no soft-clip, no duplicate), but its MD tag 67C0C48 reveals two consecutive mismatches at offsets 67 and 68: the candidate C>T at chr7:115563236 plus an adjacent C>T at 115563237 in the same forward read. Ref reads' NM median is 0 (161/171 at NM0), so a double-deviation read is a clear error-tail outlier. Two adjacent C>T calls on one read are a correlated error/lesion burst, not independent real mutations, and a real CC>TT haplotype at VAF 0.6% landing both deviations on the same single read is ~170:1 against. No second supporting read at either position; mate does not cover the locus. Artifact.",
+    "key_features": {
+      "tumor_depth": 172,
+      "tumor_ref_count": 171,
+      "tumor_alt_count": 1,
+      "tumor_vaf_from_reads": 0.0058,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "normal_depth": 68,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_end_dist_bp": 49,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 0,
+      "alt_softclip_bp": 0,
+      "alt_nm_tag": 2,
+      "alt_read_md_tag": "67C0C48",
+      "alt_read_adjacent_second_mismatch_pos1": 115563237,
+      "alt_read_adjacent_second_mismatch_change": "C>T",
+      "ref_nm_median": 0,
+      "ref_reads_with_nm_ge2": 3,
+      "ref_reads_total": 171,
+      "tumor_window_highq_mismatch_rate_per_base": 0.000304,
+      "tumor_window_CtoT_rate_per_cytosine": 0.000649,
+      "window_mismatches_belonging_to_alt_read": 2,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "strand_bias_fisher_p": 0.49419,
+      "mate_covers_locus": false
+    }
+  }
+}

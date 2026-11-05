@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as-is for the base pileup report (tumor + normal), saved to evidence.json. Tumor: depth 91, ref 84, alt 7, VAF 7.7%. Normal: depth 61, ref 61, alt 0.\nStep 2 - Copied the extractor to VAR0051_extractor.py and extended it. Changes made (all appended as a new extra_features() function merged into the report under 'derived'; base features untouched): (a) fragment structure of alt reads - distinct QNAMEs, per-fragment template lengths, any QNAME with two site-spanning reads (mate overlap double-count check), and whether each alt read's mate spans the locus; (b) ref-read NM distribution as a baseline to interpret alt-read NM=1; (c) per-alt-read CIGAR op audit and read-space allele (T>G on forward reads, A>C on reverse) to confirm the call is strand-consistent with a T reference base; (d) a +/-15bp window scan building the per-position read consensus, measuring background mismatch fraction per column and whether alt reads additionally disagree at any non-site offset; (e) indel scan within +/-3bp; (f) consensus context +/-5bp. bam_access path was added to sys.path in my copy so the helper resolves from the scripts dir.\nStep 3 - Tumor alt-support quality: 7 alt reads, all base quality 42 (min=42), all mapping quality 60 (MQ0=0, none <20), 0 duplicates, 0 secondary/supplementary, 0 soft-clipped, all proper pairs. No 'other' base at the site (other=0) and no del/refskip columns.\nStep 4 - Structure: strand split 4 forward / 3 reverse (Fisher p=0.714, no strand bias), mixed R1/R2, template lengths 222-421 bp, 7 distinct fragment starts spanning 100597483-100597553, and derived scan shows 7 distinct QNAMEs across lanes 1 and 3 with no fragment counted twice. This is independent-molecule support, not a duplicate stack or lane-local artifact.\nStep 5 - Alignment audit: every alt read has NM=1 and a pure-M CIGAR (no I/D/S/H), while ref reads are 75/84 NM=0. So the alt reads' single mismatch is the variant base itself. The +/-15bp window scan found no position (other than the site) where any alt read disagrees with the local consensus, and no indel columns within 3bp. Softclip 0. So no misalignment or neighboring-mismatch motif.\nStep 6 - Position-in-read: end-distance mean 33.6 (min 0, max 70); only 1/7 within 5bp of a read end (that one read sits at the very last base but has BQ 42, MQ 60 and NM=1); 3/7 within 30bp (SOP threshold), spread across different fragments. Not end-clustered.\nStep 7 - Background: window mismatch noise is ~1-2% single-read scatter at scattered offsets, i.e. ordinary sequencing error; 7 independent BQ42/MQ60 molecules all showing the same G is far above anything that background explains.\nStep 8 - Germline check: the matched normal has 0/61 alt reads (ref-only, depth 61, MQ 59.95 mean, BQ median 42), so there is no germline/shared signal; a germline het at this depth would show ~30 alt reads.\nStep 9 - Weighing: every artifact axis (strand, BQ, MQ, end clustering, mismatch/softclip burden, fragment duplication, normal presence) is either neutral or favorable; the only limitations are the low absolute alt count (7) and one read at the extreme read end. Per the brief, absence of artifact signatures at low counts is not itself positive evidence, so I temper certainty accordingly. Net judgment: real somatic SNV with moderate-high probability.",
+  "verdict_object": {
+    "variant_id": "VAR0051",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 7/91 (VAF 7.7%), both strands 4F/3R, Fisher p=0.71",
+      "all 7 alt reads BQ=42 and MQ=60; 0 dup/secondary/supplementary/soft-clip",
+      "alt NM=1 on all 7 reads vs ref NM=0 in 75/84 -> the only mismatch is the variant; zero alt-read disagreements at any other offset in +/-15bp",
+      "7 distinct fragment starts (100597483-100597553), 7 distinct QNAMEs across lanes 1 and 3, tlen 222-421 -> independent molecules",
+      "normal 0/61 alt reads (no germline/shared signal)"
+    ],
+    "justification": "Tumor: 7/91 reads (VAF 7.7%) support G with BQ 42 and MQ 60 on every alt read, no duplicates, secondary/supplementary, or soft-clipping. Both strands support (4F/3R, Fisher p=0.71); mixed R1/R2, template lengths 222-421 bp, 7 distinct fragment starts over 70 bp across two lanes - independent molecules, not a duplicate stack. Every alt read has NM=1 while 75/84 ref reads have NM=0, so the only mismatch is the variant itself; a +/-15bp scan shows no other shared disagreements and no indels within 3bp. Variant is absent from the matched normal (0/61). One read sits at the read end (BQ 42). With 7 reads, clean evidence is not proof, yet every artifact axis is favorable: a genuine low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 91,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.0769,
+      "tumor_other_bases": 0,
+      "alt_strand_fwd_rev": "4/3",
+      "strand_bias_fisher_p": 0.71391,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0": 0,
+      "alt_bq_lt20": 0,
+      "alt_dup_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median_max": "1/1",
+      "ref_nm0_fraction": 0.893,
+      "alt_distinct_qnames": 7,
+      "alt_distinct_fragment_starts": 7,
+      "alt_frag_start_span_bp": 70,
+      "alt_tlen_range": "222-421",
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "window_pos_where_alt_reads_also_disagree_nonzero": 0,
+      "indel_columns_within_3bp": 0,
+      "normal_depth": 61,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

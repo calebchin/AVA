@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr2:240185712 A>G. Tumor: depth 79, ref 73, alt 6 (VAF 7.6%), alt strands 5F/1R (Fisher p=0.079, not significant), alt BQ median 27 (min 11), alt MQ median 57 (0 reads at MQ0, 1 read <20), 6/6 distinct fragment starts, 0 dups/secondary/supplementary, 0 soft-clipped alt reads, alt NM median 1.5 (min 1, max 3), 2/6 alt reads within 5bp of a read end. Normal: depth 56, ref 55, alt 1 (VAF 1.8%), that single alt read has BQ 11 and MQ 36.\n\nStep 2: Because 6/6 alt reads fell within 30bp of a read end (mean end-distance 11), I suspected end-clustering/misalignment artifact. I copied the extractor (VAR0290_extractor.py) and wrote a supplementary control script (VAR0290_ref_controls.py) computing the REF-read background at the same site for both samples: ref-read end-distance distribution, ref-read NM distribution, and read lengths. Changes vs shared script: computed ref-read end_dist/NM/qlen controls, per-alt-read lengths, and merged controls into evidence.json.\n\nStep 3: Control results (tumor): reads are short (median 89bp, min 53), so the background itself is end-heavy - ref reads have mean end-distance 23 and 66% within 30bp of an end (normal: mean 19, 78% within 30). Alt reads (mean 11, 100% within 30) are only mildly more end-shifted than this background; under the ref background (p~0.66) seeing 6/6 is not unusual (p~0.08), and only 2/6 are within 5bp vs 16% of ref reads. End-clustering is therefore weak-to-neutral evidence, not a strong artifact flag.\n\nStep 4: Mismatch burden: tumor ref reads are essentially perfect (ref NM median 0, mean 0.12), while every alt read has NM >= 1 with median 1.5 - i.e. for the three NM=1 reads the variant base is their ONLY mismatch, exactly the profile expected of real variant reads on otherwise clean sequence; only 2 of 6 (NM 2-3, including the MQ29 read) carry extra mismatches. No alt read is soft-clipped.\n\nStep 5: Fragment independence: all 6 tumor alt reads come from distinct fragment start positions (240185646/647/655/666/683/699) - this rules out a duplicate stack or a single over-read fragment, the most common low-VAF artifact mode. 4 of 6 alt reads are high quality (MQ 54-60 with BQ 27-32); the weak reads are one BQ11 read and one MQ3 reverse-strand read, which I discount.\n\nStep 6: Normal: 1 alt read out of 56, at BQ 11 with NM 1 - consistent with a random sequencer error, not germline (a germline het at depth 56 would show ~28 alt reads). Alt allele is effectively absent in the matched normal.\n\nStep 7: Integration. Artifact signals are largely ABSENT: no MQ0, no duplicate clustering, 6 distinct fragments, no soft-clipping, acceptable median BQ/MQ, and the normal does not carry the allele. Real-somatic signals are PRESENT though modest: both-strand support (5F/1R, Fisher p=0.079, not significant), distinct fragments, alt base often the sole mismatch, VAF 7.6% plausible for a low-purity/early subclone. The residual worries are the small n (6), the 5:1 strand skew (the lone reverse read is also the MQ3 read, so effective support is mostly one strand), and mild end-shift. On balance the absence of classic artifact signatures plus multi-fragment, decent-quality support on one strand with clean normal tips me to real somatic, with low confidence and p_real modestly above 0.5: p=0.65.",
+  "verdict_object": {
+    "variant_id": "VAR0290",
+    "verdict": "real",
+    "p_real": 0.65,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=6 reads from 6 distinct fragment starts, 0 duplicates (no dup stack)",
+      "tumor alt MQ median 57 with 0 MQ0 reads; 4/6 alt reads MQ 54-60 with BQ 27-32",
+      "tumor ref reads NM median 0 vs alt NM median 1.5: alt base is the only mismatch on 3/6 reads",
+      "normal alt=1/56 at BQ 11 only (allele effectively absent in matched normal)",
+      "alt strand 5F/1R, Fisher p=0.079 not significant; ref background 66% of reads within 30bp of an end, so 6/6 alt end-distance<=30 is not anomalous"
+    ],
+    "justification": "Tumor shows 6 alt reads of 79 (VAF 7.6%) from 6 distinct fragment starts with 0 duplicates, 0 soft clips, MQ median 57 and BQ median 27; ref reads at this site have NM median 0 while alt reads have NM median 1.5, so the alt base is the sole mismatch on 3 reads - a real-variant profile, not misalignment. Alt is on both strands (5F/1R, p=0.079) though the lone reverse read is MQ3. The apparent 6/6 end-clustering is explained by the control background: ref reads (median 89bp) have mean end-distance 23, and only 2/6 alt reads are within 5bp. Normal has 1/56 alt at BQ11, i.e. a single low-quality error, not germline. Residual doubt is small n and one-stranded effective support, so verdict real at low confidence.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0759,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0179,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.07919,
+      "alt_bq_median": 27.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 1,
+      "alt_mapq_median": 57.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20_count": 1,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 1.5,
+      "alt_nm_min": 1.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.12,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 6,
+      "ref_frac_end_le30_tumor": 0.658,
+      "ref_frac_end_le5_tumor": 0.164,
+      "ref_end_dist_mean_tumor": 23.04,
+      "alt_end_dist_mean_tumor": 11.0,
+      "median_read_len_tumor": 89.0,
+      "normal_alt_bq": 11.0
+    }
+  }
+}

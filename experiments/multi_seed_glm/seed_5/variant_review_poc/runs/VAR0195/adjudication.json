@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr2:8550639 G>A. Tumor: depth 60, 54 REF G, 6 ALT A, VAF 0.10, no other bases or indels/skips at the site. Normal: depth 51, 51 REF, 0 ALT. STEP 2 -- Read the per-read alt table: all 6 alt reads have BQ 37-42 (median 42), MAPQ 60/60, NM exactly 1 (the variant mismatch alone, no additional mismatches), 0 soft-clipped bases, 6/6 proper pairs, 1 duplicate flagged, 0 secondary/supplementary. Strand split 3 forward / 3 reverse; Fisher strand-bias p = 0.686 (no strand bias). STEP 3 -- End-of-read concern: the shared extractor flags alt_frac_within_30bp_of_end = 1.0 (min end distance 14, median 17.5, none within 5bp). To test whether that is anomalous I copied and modified the extractor (changes noted in evidence.json: added REF-read end-distance and NM distributions, fragment/lane grouping, mate/tlen info, and a +-50bp CIGAR indel scan). Result: REF reads at this same locus have median end distance 21 with 72.2% (39/54) also within 30bp of an end, so the alt reads' 6/6-within-30bp pattern matches the local read-geometry background and is NOT end-clustering; and none are within 5bp of an end. STEP 4 -- Fragment structure: 5 distinct ref_start positions, and the two reads sharing start 8550622 come from different lanes/tiles (K00139:315:1:1206 vs K00139:315:7:1106) with incompatible insert sizes (+486 / -258), so they are unrelated fragments, not a duplicate stack -- 6 independent fragments on 3 forward and 3 reverse strands. Mates map concordantly (proper pairs, insert 258-534bp). STEP 5 -- Local context: ZERO indel events in the +-50bp window across all covering reads, so no nearby realignment-prone context; alt reads carry the single variant mismatch and nothing else (NM=1 each) while ref reads' NM median is 0 (mean 0.037). STEP 6 -- Normal comparison: normal depth 51 shows 0 alt reads; Fisher 6/60 vs 0/51 gives p=0.030, and if the allele were present at the tumor's observed 10% the probability of seeing 0/51 in normal is 0.9^51 = 0.005 -- consistent with somatic, inconsistent with germline. If the locus merely had a ~2% error rate, seeing >=6/60 alt reads has probability 0.0013. STEP 7 -- Integration: every independent artifact axis (strand balance, base quality, mapping quality, misalignment burden, end clustering, duplicate/fragment structure, normal presence) is clean or matches background. The only caveat is the modest absolute alt count (6 reads), which is inherent to a 10% VAF at depth 60; absence of artifact signatures in such a small set is limited positive evidence, but nothing pulls toward artifact while several independent observations (normal absence, two-sided strand support, 6 distinct fragments, perfect base/mapping qualities) pull toward real. Decided REAL with p_real 0.87 and medium confidence, withheld slightly below the evidence's apparent strength only because the alt count is small and the tumor-vs-normal Fisher p (0.030) is only modestly significant.",
+  "verdict_object": {
+    "variant_id": "VAR0195",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/51 reads vs tumor 6/60 (Fisher p=0.030; 0.9^51=0.005 if germline at VAF 0.10)",
+      "alt reads 3 forward / 3 reverse, strand-bias Fisher p=0.686",
+      "alt BQ median 42 (min 37) and MAPQ 60 on all 6 alt reads; BQ<20 = 0, MQ0 = 0",
+      "alt reads NM=1.0 each (variant only) vs ref NM median 0 (mean 0.037); softclip 0; 0 indels in +-50bp window",
+      "6 alt reads from 6 distinct fragments (5 ref_starts; the 8550622 pair is from different lanes/tiles with tlen +486/-258); ref reads at this locus are 72.2% within 30bp of an end, so alt end-dist 14-30 is background, not clustering"
+    ],
+    "justification": "Tumor shows 6/60 reads (VAF 0.10) carrying G>A on both strands (3f/3r, SB p=0.686) with excellent base qualities (median BQ 42, min 37), uniform MAPQ 60, NM exactly 1 per alt read (no extra misalignment), zero soft-clip and zero indels in a +-50bp window. Alt reads come from 6 independent fragments in different lanes; the apparent duplicate is 2 same-start reads from different tiles with incompatible insert sizes. The flagged 100% within-30bp-of-end is background: 72% of ref reads here are too. Normal is 0/51 at the site, strongly against germline (p=0.005 at VAF 0.10). No artifact signature in any axis; small alt count is the only limitation.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.1,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "fisher_tumor_vs_normal_p": 0.0301,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 3,
+      "alt_strand_bias_fisher_p": 0.68624,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.037,
+      "alt_softclipped_reads": 0,
+      "indels_within_50bp": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 6,
+      "alt_enddist_median": 17.5,
+      "ref_frac_within_30bp_of_end": 0.722,
+      "alt_distinct_fragment_starts": 5,
+      "alt_independent_fragments": 6,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "p_normal_zero_alt_given_vaf_0.1": 0.0046,
+      "p_ge6_alt_given_error_0.02": 0.0013
+    }
+  }
+}

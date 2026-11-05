@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor: TUMOR depth 92, ref 88, alt 4 (VAF 4.35%), all 4 alt reads on the forward strand (4/0, Fisher p=0.29954, not significant at n=4); alt BQ median 21.5 with 2/4 reads at BQ 11; alt MAPQ 40-60 (no MQ0); 3/4 alt bases 27bp from the read end and 1/4 only 2bp from the end; alt NM 3-6; softclip 0; 4 distinct fragment starts; no dup/secondary/supp. NORMAL: 0 alt in 55 (0.0 VAF), which on its own is consistent with a low-VAF somatic call but also with a tumor-only error. Step 2 - Wrote a modified copy of the extractor (VAR0281_extractor.py) with bam_access to add: ref-read NM baseline, read lengths, mate starts, per-read mismatch enumeration via aligned_pairs(with_seq=True), reference-context reconstruction, and a 37507929-37507941 allele profile in both samples. Step 3 - Ref-read baseline: 97 ref reads in tumor have NM median 0.0, mean 0.031, max 1 (normal max 3); i.e. the four alt-bearing reads (NM 3, 3, 5, 6) are exactly the most mismatched reads in the whole pileup. Step 4 - Reference context reconstructed from the alignments: ...TTTTTTT(37507922-37507928) C(37507930) TT(37507931-32) CTTCC(37507933-37) CTACCC... The candidate C>C->T sits immediately downstream of a 7-bp T homopolymer in a C-rich short motif - a context where strand/context sequencing errors and deaminated-cytosine damage both produce C>T. Step 5 - Per-read mismatch enumeration: read1 (len 106, NM 1, BQ 32, locus 2bp from its 3' end, read stops at 37507932 inside the motif) supports only the variant; the other three alt reads (lens 58/57/56) all end together at 37507957-58 (locus 27bp from a coincident read end) and share a common secondary error haplotype: C>T at 37507934, C>T at 37507935 (reads 3,4) and T/A error at 37507937 (reads 2,3,4), at BQs of 11-42. Step 6 - Neighborhood allele profile: beside the candidate (4/92) the tumor shows the same class of low-level T errors at 37507933 (1/89), 37507934 (2/87), 37507935 (2/87), 37507937 (3/91) and 37507938 (1/91); the NORMAL shows the same error class at 37507934 (1/54) and 37507941 (1/58). So this micro-region is a reproducible multi-site low-frequency error/damage hotspot in both samples, not a single point mutation. Step 7 - Mates of all four alt reads start at 37508195-37508282, so no mate overlaps the locus: there is no independent second-read confirmation of any alt base. Step 8 - Integration: the only pro-real points are 4 distinct fragments, MAPQ 40-60, one NM=1 read with BQ 32, and 0/55 in normal. Against: VAF 4.4% on 4 reads, 4/0 strand skew, alt support exclusively on the pileup's 3-4 outlier mismatch reads, alt base quality 11 on half the supporting reads, end-of-read placement of all 4 alt calls, homopolymer-flanked C context, a shared error haplotype on the alt reads, and the same error class recurring at adjacent sites in BOTH samples. A real somatic SNV would produce clean alt reads from independent molecules with a single-allele signature; instead the alt evidence is a component of a multi-mismatch damage/error read signature. Verdict: ARTIFACT. Given the one otherwise-clean supporting read, p_real is kept low (~0.12) rather than near zero, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0281",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "high",
+    "decisive_features": [
+      "alt NM median 4.0 (3-6) vs ref-read NM median 0.0, max 1 over 97 ref reads - alt support only on mismatch-richest reads",
+      "3/4 alt reads share secondary errors C>T at 37507934/37507935 and an error at 37507937 (BQ 11-37)",
+      "same low-level error class recurs in matched normal at 37507934 (1/54) and 37507941 (1/58)",
+      "all 4 alt reads forward strand (4/0) and 3/4 alt base 27bp from a coincident read end (reads end 37507957-58)",
+      "tumor alt 4/92 (VAF 0.0435), alt BQ 11 on 2/4 reads, normal alt 0/55"
+    ],
+    "justification": "Tumor: 4 alt reads at 4.35% VAF, all forward strand (4/0, Fisher p=0.29954); 3/4 sit 27bp from a coincident read end, 1 sits 2bp from its end inside a CTTCC motif directly following a 7-bp T homopolymer (37507922-37507928). The 97 ref reads have NM median 0 (max 1), while all 4 alt reads carry NM 3-6, half of the alt bases at BQ 11. Three alt reads share an identical secondary error haplotype (C>T at 37507934 and 37507935, error at 37507937), and the same low-level error class appears at five adjacent tumor sites (1-3/87-91) and in the matched normal (37507934: 1/54) - a multi-site damage/error hotspot, not a single point mutation. No mate overlaps the locus. Alt reads are the pileup's dirty outliers: technical artifact.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0435,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.29954,
+      "alt_baseq_median": 21.5,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 55.5,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 4.0,
+      "alt_nm_range": [3, 6],
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.031,
+      "ref_nm_max": 1,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_distinct_fragment_starts": 4,
+      "alt_read_ends_coincident": "37507957-58 (3/4 reads)",
+      "ref_flank_homopolymer": "TTTTTTT at 37507922-37507928",
+      "neighbor_low_level_errors_tumor": {"37507933": 1, "37507934": 2, "37507935": 2, "37507937": 3, "37507938": 1},
+      "neighbor_error_alleles_in_normal": {"37507934": 1, "37507941": 1},
+      "mate_overlap_confirmation": 0,
+      "softclip_alt": 0,
+      "duplicate_alt": 0
+    }
+  }
+}

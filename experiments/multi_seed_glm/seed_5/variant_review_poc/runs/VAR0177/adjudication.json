@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr22:16031389 (G>A). TUMOR: depth 60, ref 51, ALT 9 (VAF 0.15), 0 other bases, 0 del/skip. NORMAL: depth 81, ref 81, ALT 0.\n\nStep 2 - Strand behaviour. ALT reads split 3 forward / 6 reverse; Fisher strand-bias p = 0.48, i.e. no strand bias (the expected values 25/26 for ref reads shows the site itself is strand-balanced). A strand-confined artifact is not supported.\n\nStep 3 - Base quality. ALT base qualities: median 42, min 32, 0 of 9 below BQ 20, and the distribution (32,32,37,42,42,42,42,42,42) is indistinguishable from the ref reads (mean 41.3, min 32). Not a terminal-mismatch or low-quality pattern.\n\nStep 4 - Mapping quality. ALT MAPQ: median 50, values 60,60,60,60,50,48,31,12,5. Only 2 of 9 are MQ<20, and the deep-dive shows both low-MQ reads (MQ 12 '+' and MQ 5 '-') are the mate pair of ONE fragment (qname K00139:315:HKKFGBBXX:5:1120:20863:33383). So the questionable support collapses to a single fragment, leaving 7 ALT reads at MAPQ>=31, 4 of them MQ 60. This locus also has a modest low-MQ background generally: 5/51 tumor ref reads and 3/81 normal ref reads are MQ<20, so low-MQ reads here are not ALT-specific evidence of a misalignment artifact. In the MQ>=20 stratum, ALT fraction is 7/53 vs 2/7 at MQ<20 - modest enrichment, consistent with 1-2 of 9 supports being mapping-noise rather than the whole signal being noise.\n\nStep 5 - Alignment integrity of ALT reads. All 9 ALT reads have whole-read NM = 1, i.e. the ONLY mismatch on each ALT read is the variant base itself; ref reads are mostly NM 0 (41/51), and both samples show a few NM 1-2 / NM 9 outliers symmetrically. 0 ALT reads soft-clipped, 0 duplicates, 0 secondary/supplementary, all proper pairs. No misalignment signature on the ALT-supporting reads.\n\nStep 6 - Position within read and fragment independence. Distances from nearest read end: 0,2,8,14,17,25,33,52,61 (median 17). Only 2/9 are within 5 bp of an end, and the two end-touching reads are high quality (BQ 32-37, MQ 60) - a weak and non-clustered end signal. Fragment starts: the 9 ALT reads come from 8 distinct qnames (the deep-dive catches that two reads are mates of one fragment; the extractor's 9/9 'distinct starts' overcounts fragments slightly). 8 independent fragments at ~150 bp is ample; there is no duplicate/PCR-stack signal.\n\nStep 7 - Normal evidence. 0 of 81 normal reads carry the ALT, with 0 other bases, and normal ref BQ is equally high (median 42). If the allele were shared/germline at the tumor VAF of 0.15, we would expect ~12 ALT reads in the normal; P(0/81) under p=0.15 is 0.85^81 ~ 1.8e-6. The allele is absent in the normal at adequate depth - this is the strongest single argument for somatic rather than germline.\n\nStep 8 - Integration. The artifact story would require the ALT to be driven by low-MQ/end-positioned/misaligned reads: I checked each of those and each fails - strand-balanced, high BQ, NM=1 (variant alone), no soft-clip, 8 independent fragments, only 2 low-MQ reads that are mates of one fragment, and 7/9 ALT reads at MAPQ>=31 even after discounting. Caveats kept in mind: 15% VAF is subclonal/low-purity consistent, the local region has some MQ0 background in both samples, and my custom per-window mismatch proxy was orientation-buggy for reverse reads so I relied on the NM tag instead. On balance this reads like a clean, modest-VAF somatic SNV; the residual doubt is mainly the small absolute ALT count and the somewhat low complexity of the region.\n\nStep 9 - Verdict: REAL somatic SNV, p_real = 0.85, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0177",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal ALT 0/81 reads (depth 81; P(0|p=0.15)~1.8e-6)",
+      "tumor ALT 9/60 (VAF 0.15) on both strands: 3 fwd / 6 rev, SB Fisher p=0.48",
+      "8 distinct ALT fragments, 0 dup/secondary/supplementary reads",
+      "ALT BQ median 42 min 32, 0 ALT reads BQ<20; 0 soft-clipped; all 9 ALT reads NM=1",
+      "7/9 ALT reads MAPQ>=31 (the 2 low-MQ reads are mates of one fragment); locus has 5/51 and 3/81 ref MQ<20 background in tumor/normal"
+    ],
+    "justification": "The ALT pool behaves like real support: 9/60 reads (VAF 0.15) with no strand bias (3 fwd / 6 rev, Fisher p 0.48), high base qualities (median 42, min 32, none <20), clean alignments (all NM=1, i.e. the variant is the only mismatch; 0 soft-clips; 0 duplicates), and 8 distinct fragments. The two low-MQ ALT reads (MQ 5 and 12) are mates of a single fragment, and only 2/9 sit within 5 bp of a read end, both otherwise clean, while the locus shows a few MQ<20 ref reads in both samples (5/51 and 3/81), so low-MQ here is background, not ALT-specific. Decisively, the normal shows 0/81 ALT reads at depth 81, incompatible with germline or shared signal at this VAF. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt_reads": 9,
+      "tumor_vaf": 0.15,
+      "tumor_alt_fwd": 3,
+      "tumor_alt_rev": 6,
+      "strand_bias_fisher_p": 0.48202,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 50.0,
+      "tumor_alt_mapq_lt20": 2,
+      "tumor_alt_mapq_ge31": 7,
+      "tumor_alt_reads_near_end_5bp": 2,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_histogram": "{'1': 9}",
+      "tumor_ref_nm_histogram": "{'0': 41, '1': 5, '2': 1, '3': 1, '9': 3}",
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragments": 8,
+      "tumor_alt_duplicate": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_ref_reads_mq_lt20": 5,
+      "normal_depth": 81,
+      "normal_alt_reads": 0,
+      "normal_ref_reads_mq_lt20": 3,
+      "normal_alt_vaf": 0.0
+    }
+  }
+}

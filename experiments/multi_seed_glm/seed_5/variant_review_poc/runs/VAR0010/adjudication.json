@@ -1,0 +1,60 @@
+{
+  "reasoning_trace": "STEP-BY-STEP REASONING (blind, read-level only)\n\n1. Ran the shared extractor at chr17:12306364 G>A. TUMOR: depth 72, ref 64, alt 8, VAF 0.111; NORMAL: depth 66, ref 66, alt 0. No other bases (other=0) and no del/skip in either sample. Immediately excluded: germline/shared signal (0/66 alt in normal).\n\n2. Artifact signature sweep on the 8 tumor alt reads:\n   - Strand: 4 fwd / 4 rev; Fisher strand-bias p = 1.0. No strand bias.\n   - Base quality: median 42, min 32; zero reads BQ<20.\n   - Mapping quality: all 8 at MAPQ 60; zero MQ0, zero MQ<20 -> not a mis-mapped stack.\n   - Fragment support: 8 distinct fragment starts out of 8 alt reads; 0 duplicates, 0 secondary/supplementary, 0 proper-pair issues -> not a duplicate/PCR stack.\n   - Soft-clipping: 0 reads.\n   - End clustering: strict <=5bp-of-end count is 1/8 (that read sits exactly at query position 0, BQ 32); SOP <=30bp count 7/8 is high, so I checked placement directly (step 3).\n\n3. Custom copy of the extractor (VAR0010_extractor.py copied to my dir; plus VAR0010_extra.py using bam_access). Changes: (a) built a +/-60bp window pileup and, per read, counted extra mismatches against the local consensus (excluding the locus itself and excluding alt reads from the consensus); (b) extracted exact query-position placement of the alt base (qpos/qlen fraction, front vs back); (c) NM tag distributions for primary reads; (d) scanned BOTH samples at min_base_quality=0 for any non-ref base at the locus (to catch low-BQ alt evidence).\n   Results:\n   - Alt reads: NM=1 in all 8 (the variant mismatch and nothing else); 0 extra consensus mismatches in the 120bp window on all 8. Ref-read background: 60x0, 2x1, 1x4 extra mismatches -> alt reads are as clean as the cleanest ref reads; no local misalignment context.\n   - Alt base placement (qpos/qlen): 0.0, 0.116, 0.211, 0.233, 0.516, 0.735, 0.785, 0.795 -> spread across read centers with 4/8 at the outer quarter and 1 exactly at position 0. 7/8 within 30bp of an end (reads are ~76-117bp) is partly a consequence of short reads; the strict 5bp metric (1/8) is reassuring for the worst case, and the read at position 0 still carries BQ 32 and MQ 60 with zero extra mismatches.\n   - Low-BQ scan: no non-ref base anywhere in either sample at this locus (tumor raw bases G:66/A:8 among 74 incl. dups which are all G; normal G:71/71).\n\n4. Integration: every standard artifact axis (strand, BQ, MQ, end clustering, duplicates, soft-clip, NM/misalignment, fragment diversity) is negative on this call; 8 supporting reads spanning 8 distinct fragments on both strands with high quality is genuine allelic support, not error noise (random G>A errors at this rate across 8 independent fragments are vanishingly unlikely). The only caution: alt count is small (8), one alt base lies at the first base of a read, and 3/8 sit in the outer quarter of the read, so I do not claim certainty about the base call of every single read.\n\nCONCLUSION: a modest-depth but internally consistent somatic signal with no artifact signature and complete absence in the matched normal -> REAL somatic SNV. p_real = 0.87 (main uncertainty: only 8 alt reads, 1 of them at read position 0). Confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0010",
+    "verdict": "real",
+    "p_real": 0.87,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/72 (VAF 0.111) vs normal 0/66 alt reads",
+      "alt strand balance 4 fwd / 4 rev (Fisher SBp=1.0)",
+      "all 8 alt reads MQ=60 and BQ median 42 (min 32), BQ<20 = 0",
+      "8/8 alt reads from distinct fragment starts, 0 duplicates/secondary/softclipped",
+      "0 extra consensus mismatches in +/-60bp on all 8 alt reads; NM=1 (= variant only)"
+    ],
+    "justification": "IGV-style read of chr17:12306364 G>A: tumor shows 8/72 alt reads (VAF 0.111) split evenly 4 forward / 4 reverse (Fisher SBp=1.0), with median base quality 42 (min 32) and uniform MAPQ 60 - no quality or mapping red flags. All 8 alt reads come from 8 distinct fragment starts with zero duplicates, secondary/supplementary reads, or soft-clipping, so this is not a duplicate or paralog-misalignment stack. In my custom 120bp view, all 8 alt reads carry NM=1 (the variant itself) and 0 extra mismatches vs the local consensus, matching the clean ref background (median NM=0) - no local misalignment. One alt base sits at read position 0 (BQ 32) and 3/8 in the outer 25% of the read, the only mild caveat. The normal has 0/66 alt reads, excluding germline/sharing. Overall a clean, modest-depth somatic signal: real.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1111,
+      "normal_depth": 66,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "4/4",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "42/32",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_or_lt20": 0,
+      "alt_within_5bp_of_end": "1/8",
+      "alt_within_30bp_of_end": "7/8",
+      "alt_qpos_fracs": [
+        0.0,
+        0.116,
+        0.211,
+        0.233,
+        0.516,
+        0.735,
+        0.785,
+        0.795
+      ],
+      "alt_nm_median": 1,
+      "alt_extra_consensus_mismatches_120bp": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ref_extra_consensus_mismatches_120bp": "60x0, 2x1, 1x4",
+      "alt_distinct_fragment_starts": "8/8",
+      "alt_duplicates": 0,
+      "alt_secondary_or_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "tumor_other_base_count": 0,
+      "nm_primary_tumor_distribution": "0:115, 1:53, 2:2, 4:2 (incl overlapped mates)"
+    }
+  }
+}

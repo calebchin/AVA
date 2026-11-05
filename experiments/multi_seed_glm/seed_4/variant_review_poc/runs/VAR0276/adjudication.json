@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Ran the shared extractor at chr4:79326548 A>T (evidence.json), then wrote a custom script (custom_checks.py) against bam_access to get full site base counts, strand context, and per-read detail that the default report truncates (read names, end distances both directions, nearby mismatches). What I found:\n\n1) TUMOR: depth 62, 61 A / 1 T, VAF ~0.016. The single supporting alt read (K00139:315:...:11232) is a 69M read whose alt base sits exactly 1 bp from its 3' end; BQ 42, MQ 60, NM 1, no soft-clip, forward strand only (1/0 f/r). One read from one strand at the very terminal position of the read is a classic sequencer/damage error pattern at read ends, even with a high base quality; there is no independent second fragment or opposite-strand corroboration anywhere in the pileup.\n\n2) NORMAL: depth 55, 53 A / 2 T, VAF ~0.036. Two forward-strand alt reads at distinct fragment starts. One is BQ 11 (far below the site ref median of 42, below typical high-quality threshold); the other has NM=5 (5 mismatches in the read - substantially noisier than the tumor alt read's NM=1 and the general site baseline). These read like random errors at the same position, not a true heterozygous germline allele, which at this depth would be ~25-28 supporting reads (normal is clearly ~0/53 ref, not het).\n\n3) Cross-sample comparison: the alt allele is NOT absent from the matched normal - the normal shows 2/55 (~3.6%) T, which is actually higher than the tumor's 1/62 (~1.6%). For a real somatic SNV you expect essentially zero alt reads in the matched normal. Here the normal carries an equal-or-greater alt fraction, which is most consistent with a low-level, locus-shared artifact error mode (same strand, same base change appearing in both samples) rather than a tumor-specific event.\n\n4) Other checks: no structural red flags like soft clipping, duplicates, secondary/supplementary, or MQ0 reads on the alt reads; alt fragment starts are distinct (no duplicate stack); no other mismatches in a 51 bp window. So this is not a mismapping story - it is simply too little support, on one strand, with a normal-patient (not tumor-specific) background signal, and the one tumor alt read sits at the extreme read terminus.\n\nIntegration: every individual feature is weak-to-ambiguous on its own; the combination that is decisive is (a) alt present in the matched normal at a VAF >= the tumor's, (b) all 3 alt reads (tumor + normal) on the forward strand, and (c) the lone tumor alt read 1 bp from the read end with only ~50x total depth. A real clonal somatic SNV would be well-sampled at ~50x depth and be absent from the normal. I call this artifact, with moderate confidence given the very small counts leave non-trivial uncertainty.",
+  "verdict_object": {
+    "variant_id": "VAR0276",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt depth 1/62 with matching-normal alt 2/55 - alt NOT absent from normal",
+      "normal alt VAF (0.036) exceeds tumor alt VAF (0.016)",
+      "all 3 alt reads, tumor and normal, forward-strand only (1/0 and 2/0, no reverse support)",
+      "lone tumor alt read is 1 bp from its 3' read end (end_dist_right=1)",
+      "one normal alt read BQ=11, the other NM=5"
+    ],
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0161,
+      "tumor_alt_fwd_rev": "1/0",
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_dist_to_read_end": 1,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "normal_depth": 55,
+      "normal_alt_count": 2,
+      "normal_vaf": 0.0364,
+      "normal_alt_fwd_rev": "2/0",
+      "normal_alt_bq_min_median": "11.0/26.5",
+      "normal_alt_nm_median": 3.0,
+      "normal_alt_near_end_30bp_frac": 1.0,
+      "alt_absent_in_normal": false,
+      "softclip_on_alt_reads": 0,
+      "alt_reads_at_MQ0": 0
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor verbatim for chr14:28800268 A>T on the tumor and matched normal (summary: tumor depth 86, ref 78, alt 8, VAF 0.093, SBp 0.293; normal depth 90, alt 0). Saved to evidence.json.\nStep 2 -- Weighing artifact signatures in the tumor. (a) Base quality: alt BQ median 42, min 22, zero alt bases with BQ<20; the ref pileup is essentially identical (median 42, min 22), so the alt base is not quality-degraded relative to ref. (b) Mapping quality: all 8 alt reads MQ 60, MQ0=0, no alt read MQ<20; ref reads are also MQ 60 -- no weak-mapping read stack. (c) Misalignment burden: NM is exactly 1.0 for every alt read (min/median/max all 1.0), i.e. the variant is the ONLY mismatch on each supporting read; alt softclip mean 0.0 with 0 softclipped reads; secondary/supplementary 0. (d) Positional bias: mean alt distance from read end 26.75 bp, median 31; 1/8 reads (12.5%) within 5 bp of an end and 4/8 (50%) within 30 bp, which is roughly what spread support looks like at this depth, not end-clustering. The one edge read sits at BQ 32 (not a low-quality end call) while the other 7 are at 30-51 bp from ends. (e) Strand: 2 fwd / 6 rev, Fisher p=0.293 -- no significant strand bias vs the ref pileup (36/42). Note the 'rev-biased' look is mild and not significant, and reads from both orientations carry the allele. (f) Fragment/de-dup check: 8 distinct alignment starts, 0 duplicate-flagged, 0 secondary/supplementary, 8 proper pairs.\nStep 3 -- Custom probes (my modified copy/bonus script, VAR0062_extra.py + extra2.py, using the shared bam_access helper on the same two BAMs; noted here as required). (i) Molecule deconvolution: the 8 alt pileup rows resolve to 7 distinct QNAMEs -- one fragment (K00139:315:HKKFGBBXX:5:2117:22020:14431) contributes BOTH overlapping mates, each independently showing T with BQ 42; so 7 distinct molecules, molecular VAF ~7/86 = 0.081). (ii) No insertion or deletion CIGAR op within 15 bp of the site on any tumor read. (iii) Zero additional base mismatches within +/-20 bp of the site on every alt and ref read (checked via aligned pairs against the reference) -- the locus is not embedded in a misaligned/repetitive neighborhood.\nStep 4 -- Normal comparison: 0/90 reads carry the alt (VAF 0.0) with 93 reads passing the same pileup accounting; no del/skip/other base at the position. The alt is tumor-restricted.\nStep 5 -- Integration and prior-weighting. Every classic artifact channel is negative: high alt BQ (42), high uniform MQ (60), non-significant strand bias (p=0.293), flat position distribution (median 31 bp from ends, one edge read out of 8), no mismatch or soft-clip burden (NM=1 = variant only), no nearby indels, and independent support from 7 distinct molecules -- of which one fragment's two mates are concordant (an independent pair of observations, not a PCR stack). The normal has no alt support at 90x. The caveat in the protocol cuts the other way here: with 8 supporting reads I DO have enough counts to see artifact signatures, and none are present. Remaining uncertainty: 7 molecules at ~8% VAF is still a modest stack, one read terminates exactly at the variant, and one fragment counted twice slightly inflates the naive count; these keep me off 'high' confidence, but the preponderance of read-level evidence matches a genuine low-VAF clonal/subclonal SNV.\nStep 6 -- Verdict: real somatic SNV, p_real = 0.88, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0062",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=8 ref=78 of depth 86, VAF 0.093; alt absent in normal (0/90)",
+      "alt BQ median 42 (min 22), BQ<20 = 0, alt MQ uniformly 60, MQ0 = 0",
+      "strand 2 fwd / 6 rev, Fisher p = 0.293 (no significant strand bias)",
+      "NM = 1.0 on all 8 alt reads and softclip = 0 (variant is the only mismatch)",
+      "8 alt reads from 7 distinct fragments (both mates of one fragment concordant T, BQ 42); median end-distance 31 bp"
+    ],
+    "justification": "Tumor pileup shows 8/86 alt reads (VAF 0.093) with the allele absent in the matched normal (0/90). Alt base quality is solid (median 42, min 22, none <20) and every alt read maps at MQ 60 with MQ0=0. Strand split 2/6 (fwd/rev) gives Fisher p=0.293, i.e. no significant bias, and support spans both orientations. Misalignment signatures are absent: NM is exactly 1.0 on all 8 alt reads (the variant is the sole mismatch), soft-clip burden 0, secondary/supplementary 0, no indel CIGAR op within 15 bp, and zero extra mismatches within +/-20 bp of the site on any read. Position is spread (median 31 bp from read ends; only 1/8 at an end). De-convolving mates, the 8 rows come from 7 distinct fragments -- one fragment's overlapping mates independently both show T at BQ 42 -- with 0 duplicate-flagged reads, so there is no duplicate-stack inflation. Every canonical technical-artifact channel is negative at a depth where such signatures would be visible; the allele is tumor-restricted. I read this as a genuine low-VAF somatic SNV, held at medium confidence given the modest 7-molecule support.",
+    "key_features": {
+      "tumor_depth": 86,
+      "tumor_ref_count": 78,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.093,
+      "molecular_alt_fragments": 7,
+      "molecular_vaf": 0.081,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 22.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_median_mapq": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 6,
+      "tumor_strand_bias_fisher_p": 0.29346,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_near_end_5bp_count": 1,
+      "tumor_alt_enddist_median": 31.0,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_distinct_qnames": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_reads_with_indel_within15bp": 0,
+      "extra_mismatches_within20bp_alt_reads": 0,
+      "normal_depth": 90,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified; saved output to evidence.json. Tumor: depth 139, alt 4 (VAF 2.9%), normal: depth 48, alt 1 (VAF 2.1%). The alt allele is present at a comparable-level rate in the matched normal, which alone would argue against somatic specificity, though at these counts a single read is weak evidence either way. Step 2: Since tumor alt support is only 4 reads, per-read quality dominates. Extracted per-alt-read stats: alt read lengths 110/80/58/53 bp (tumor) and 45 bp (normal) vs the typical ~150 bp in this pileup; 1 of 4 tumor reads within 5 bp of a read end, 4/4 within 30 bp; tumor alt NM median 1.5, alt MAPQ median 44.5 with one read at MAPQ 18 and BQ 11 plus 15 bp softclip. Step 3: Because the aggregate stats could still fit real low-VAF support, I wrote two custom probes (custom_probe.py, custom_probe2.py; no modification to the shared extractor) using bam_access to read the MD tag, read length, softclip, mate position for every read carrying the alt base. Result per tumor alt read: (1) start 57955917, 110 bp, MD '109A0' -- the variant is the LAST base of the read and its only mismatch; (2) start 57955960, 80 bp, MD '66A12C0' -- a short read with two mismatches, the extra C sitting 2 bp from the 3' end; (3) start 57955977, 58 bp, MD '11T37A8' -- three mismatches in a 58 bp read, variant 8 bp from the end; (4) start 57956009, 53 bp, '17A20' with 15 bp softclip and MAPQ 18. The normal alt read: 45 bp, MD '11C27A5' -- two mismatches, variant 5 bp from the read end. Step 4: Cross-check: ref reads at this site are ~128-151 bp with MD='150'-style full-match tags (NM=0) and MAPQ 48-60; the only ref-read errors I saw were also single end-proximal mismatches in otherwise clean reads (offsets 101/138 and 106/148), i.e. the same end-of-read error mechanism. Step 5: Integration. Every feature that superficially favors 'real' (both strands, 4/4 distinct fragment starts, no duplicates, alt BQ 37-42 on the two cleanest reads, no strand bias p=0.62) is fully explained by independent end-of-read/misalignment errors in short, degraded reads; in every alt read the variant base is at or within 17 bp of a read end and every alt read carries at least one additional mismatch or severe degradation (softclip 15, MAPQ 18, read lengths 45-80 bp). The same signature recurs in the normal, so the locus is simply error-prone. There is not a single alt read with a clean MD tag, normal read length, and deep-in-read placement. Verdict: technical artifact. p_real 0.05, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0311",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "variant base is read offset 109/110 (last base) in tumor alt read 1 (MD '109A0'); all 4 tumor alt reads are within 30 bp of an end, 1 within 5 bp",
+      "tumor alt reads are 80/58/53 bp vs ~150 bp typical, with extra mismatches (MD '66A12C0', '11T37A8'), 15 bp softclip and MAPQ 18 on one read",
+      "normal alt read is 45 bp with MD '11C27A5' and variant 5 bp from read end",
+      "alt counts: tumor 4/139 (2.9%), normal 1/48 (2.1%) -- alt present in matched normal at comparable rate",
+      "ref reads at the site are NM=0, ~150 bp, MAPQ 48-60; alt-read median NM 1.5 vs ref mean 0"
+    ],
+    "justification": "All 4 tumor alt reads are degraded short reads (80, 58, 53 bp; one 45 bp in normal) versus ~150 bp typical ref reads, each with the variant at or within 17 bp of a read end and at least one additional mismatch or softclip (MD tags 109A0, 66A12C0, 11T37A8, 17A20, 11C27A5); one has MAPQ 18, BQ 11 and 15 bp softclip. The apparent strengths (4/4 distinct fragment starts, both strands, SBp 0.62) are explained by independent read-end errors. The same end-proximal signature recurs in the normal, so there is no somatic specificity. Artifact.",
+    "key_features": {
+      "tumor_depth": 139,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0288,
+      "normal_depth": 48,
+      "normal_alt": 1,
+      "normal_vaf": 0.0208,
+      "tumor_alt_read_lengths_bp": [110, 80, 58, 53],
+      "normal_alt_read_length_bp": 45,
+      "typical_ref_read_len_bp": 150,
+      "tumor_alt_end_dist_bp": [0, 13, 8, 17],
+      "normal_alt_end_dist_bp": [5],
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_md_tags": ["109A0", "66A12C0", "11T37A8", "17A20"],
+      "normal_alt_md_tag": "11C27A5",
+      "tumor_alt_mapq_median": 44.5,
+      "tumor_alt_mapq_min": 18,
+      "tumor_alt_min_bq": 11,
+      "tumor_alt_softclip_max": 15,
+      "strand_bias_fisher_p_tumor": 0.6205,
+      "tumor_alt_distinct_fragment_starts": 4
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor against tumor and normal BAMs (evidence.json). Tumor: depth 45, 8 reads support alt T at chr4:3410974 (VAF 0.178), 37 ref, 0 other. Normal: depth 48, 0 alt reads.\nStep 2: Standard artifact checks from the extractor all looked clean: strand balance of alt reads 4 forward / 4 reverse (Fisher strand-bias p = 0.41, no bias), alt base quality median 42 (one read at 11, rest 37-42), alt mapping quality uniformly 60 with 0 reads below 20, no alt reads within 5 bp of a read end (mean end distance 21.5 bp), zero soft-clipped alt reads, zero duplicate/secondary/supplementary alt reads, and 7 distinct fragment starts among the 8 alt reads (no duplicate stack or single-fragment origin). Normal depth is adequate (48) with ref BQ median 42 and MQ 60, so the normal is well-powered to see a germline/shared allele; 0/48 alt reads argues against germline and against recurring mapping error in the normal.\nStep 3 (custom check): I copied the shared script into my working directory (VAR0176_extractor.py) and additionally wrote custom_check.py using the bam_access helper. Changes/extra features: per-base NM distribution, per-base pileups, all fragment start positions, alt read qnames/mate multiplicity, and neighbor-base contexts at chr4:3410973-3410975, plus MD-tag inspection. Findings: all 37 tumor ref reads have NM=0 while every alt read has NM=2; the left-flank pileup at 3410973 is C in all 48 normal reads and 38 C / 8 T in tumor; alt qnames are 8 distinct fragments (one pair of reads shares a start at 3410860 but they are the two mates of the same fragment, forward and reverse, so 7 unique molecules at this site).\nStep 4: MD tags on all 8 alt reads show exactly two adjacent mismatches, e.g. '46C0C65' and '41C0C27' = two consecutive mismatched bases at 1-based chr4:3410973-3410974. So the alt reads carry a CC>TT dinucleotide change; the candidate T at 3410974 is the second base. The two altered bases are supported at the same positions on both strands, at high base quality, across 7 distinct fragments, with unique high-MQ alignments and no soft-clipping -- this is not a recurring independent sequencing error (8 same-place adjacent errors would be required, and the normal shows 0/51) and not misalignment (MQ 60, NM pattern identical and localized, no clipping/deletions; 0 indel evidence at the site).\nStep 5: Integration. The only unusual feature is that the T at 3410974 always co-occurs with an adjacent T at 3410973. A parallel CC>TT double substitution is a known real mutational pattern (e.g., UV/dinucleotide damage signatures) and explains the uniform NM=2. Even judged strictly as a call at 3410974, the allele is 8/45 in tumor, 0/48 in normal, unbiased by strand, high-quality, multi-fragment, mid-read. I judge this a real somatic variant (the single-base T at 3410974 is genuinely present in the tumor reads), with a small residual probability that the whole pattern is some unmodeled systematic error or that the event is better described as a dinucleotide variant rather than the isolated SNV of the call.",
+  "verdict_object": {
+    "variant_id": "VAR0176",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 8/45 reads (VAF 0.178) vs normal 0/48",
+      "alt strand balance 4 fwd / 4 rev (Fisher p = 0.41)",
+      "alt base quality median 42, 7 of 8 reads >= 37",
+      "all alt reads mapping quality 60, 0 soft-clipped, 0 duplicates",
+      "7 distinct fragment starts among 8 alt reads; normal alt BQ/MQ context ref-only"
+    ],
+    "justification": "IGV-style reading of the pileup: the T allele at chr4:3410974 is present in 8 of 45 tumor reads (VAF 0.178) and absent from all 48 normal reads (0/48, ref BQ median 42, MQ 60). Alt reads are strand-balanced (4 forward/4 reverse, Fisher p=0.41), uniformly MAPQ 60 with median base quality 42, none sit within 5 bp of a read end, none soft-clipped, no duplicates/secondary tags, and they come from 7 distinct fragment starts, so this is not a duplicate stack or a single-molecule error. The one atypical feature is that every alt read also differs at the adjacent base 3410973 (MD tags show two consecutive mismatches, CC>TT; all ref reads have NM=0), which I judge a genuine adjacent/dinucleotide change, not misalignment or a coincident error on 8 independent fragments. The candidate allele itself is real somatic T support.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1778,
+      "normal_depth": 48,
+      "normal_alt_count": 0,
+      "tumor_alt_strand_fwd_rev": "4/4",
+      "strand_bias_fisher_p": 0.41,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "flank_3410973_tumor": "38C/8T",
+      "flank_3410973_normal": "51C/0T",
+      "md_tag_pattern_alt_reads": "two adjacent mismatches, CC>TT at 3410973-3410974"
+    }
+  }
+}

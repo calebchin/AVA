@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as instructed at chr10:129752541 C>T. TUMOR depth=90, ref=85, alt=5 (VAF 5.6%, all 5 forward strand, Fisher strand-bias p=0.0568, alt BQ median 32 min 27, alt MQ median 60 (one read MQ=36), 5/5 distinct fragment starts, 0 duplicates, 0 soft-clipped, 0 reads within 5bp of an end but 5/5 within 30bp). NORMAL depth=60, ref=59, alt=1 (VAF 1.7%, also forward strand, BQ32, MQ60). Superficially clean -- good BQ, good MQ, many distinct fragments, no end-clustering -- which would normally argue REAL. STEP 2 -- Copied the extractor to VAR0033_extractor.py (work dir) and ADDED: (a) ref-read baselines for NM and end-distance; (b) read1/read2 split of ref vs alt reads; (c) mate/fragment detail per alt read; (d) a +/-25bp neighborhood per-position, per-strand mismatch census; (e) a per-read mismatch map across the window. No base features of the shared script were changed; output merged under evidence.json key 'custom'. STEP 3 -- Baselines: tumor ref reads have NM median 0, max 1 (n=85); the 5 tumor alt reads have NM 3,4,4,4,6. Every alt-supporting read is therefore mismatch-laden, ~40x the site's own error baseline. Every tumor alt read is read2 and forward-stranded (ref reads: 49 read1 / 36 read2, i.e. essentially all ref read2s are reverse). In the NORMAL the same holds: the 1 alt read is read2-forward with NM=3, 2x the normal ref median of 0. STEP 4 -- Neighborhood census: in the tumor, all 20 mismatches within +/-25bp of the locus occur on forward reads (rev=0), and they are almost all C>T at a fixed set of reference C positions (129752523:1, 534:4, 535:3, 544:3, 545:3, 548:2, 566:1). The summed NM of the 5 alt reads (4+3+6+4+3=20) exactly equals this window burden -- the alt reads themselves carry the damage. Per-read maps show each alt read has 2-5 additional C>T errors at those same C positions, several at HIGH base quality (Q27-Q42), so solid alt BQ does not exonerate them. STEP 5 -- The decisive cross-sample observation: the identical forward C>T signature recurs in the NORMAL at the exact same positions (129752534: 2 reads, including the normal's alt read with C534>T Q22 and C535>T Q11; 129752535: 1 read). Position-locked, strand-locked C>T errors recurring in two independently sequenced samples cannot be an independent somatic event; it is a systematic, damaged-cytosine/deamination-type (or context-dependent sequencing) artifact signature concentrated in read2-forward reads. STEP 6 -- Integration: (i) all 5 tumor alt+1 normal alt reads sit on this damage signature and on one strand/read class, with zero reverse-strand support; (ii) alt reads carry 2-5 extra C>T each vs ref baseline 0; (iii) normal shows the allele too (1/60), consistent with shared damage; (iv) the only clean features (BQ, MQ, distinct fragments, no end clustering) are equally satisfied by the known-bad neighbor C>T errors, so they cannot distinguish here. The tumor-only 5.6% VAF is the usual inflation of damage-bearing molecules in a tumor prep. Under the prompt's rule that at low alt counts absence of a signature is not proof of reality, the positive artifact signatures here are strong and mutually consistent. VERDICT: ARTIFACT. I set p_real=0.05 with high confidence: the only scenario for real is that 5.6% of tumor molecules coincidentally carry an identical, position-locked, cross-sample, strand-specific error cluster -- I judge that implausible.",
+  "verdict_object": {
+    "variant_id": "VAR0033",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads NM 3-6 vs ref-read NM median 0 max 1 (n=85)",
+      "all 20 mismatches in tumor +/-25bp window are forward-strand, nearly all C>T at fixed C positions (534:4, 535:3, 544:3, 545:3, 548:2)",
+      "same forward C>T signature at identical positions 129752534/129752535 recurs in the normal (2 and 1 reads), including the normal alt read",
+      "0/5 tumor alt reads and 0/1 normal alt reads on reverse strand vs 43/85 and 29/59 reverse ref reads",
+      "each tumor alt read carries 2-5 additional C>T errors, several at BQ 27-42"
+    ],
+    "justification": "Superficially real (5/90 tumor alt, VAF 5.6%, alt BQ median 32, MQ 60, 5 distinct fragments, no end-clustering), but the read detail is a damage/error cluster: all 5 alt reads are read2-forward and carry NM 3-6 against a ref-read baseline of median 0, max 1 (n=85). All 20 mismatches in the +/-25bp window are forward-strand, almost all C>T at fixed C positions (129752534/535/544/545/548), summing exactly to the alt reads' NM of 20; several neighbor C>T errors sit at BQ 27-42, so solid base quality does not protect them. The identical strand-locked C>T signature recurs at the same positions in the normal, on its own alt read (1/60). A position-locked, sample-recurring, one-strand C>T cluster is deamination artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0556,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_strand_bias_fisher_p": 0.0568,
+      "tumor_alt_baseq_median_min": "32/27",
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_reads_within_5bp_of_end": 0,
+      "tumor_alt_reads_within_30bp_of_end": 5,
+      "tumor_alt_nm_median_max": "4/6",
+      "tumor_ref_nm_median_max": "0/1",
+      "tumor_alt_all_read2_forward": true,
+      "tumor_window_25bp_mismatch_fwd_rev": "20/0",
+      "tumor_window_CT_by_pos": "534:4, 535:3, 544:3, 545:3, 548:2",
+      "neighbor_CT_positions_shared_tumor_normal": "129752534, 129752535",
+      "normal_depth": 60,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0167,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_nm": 3,
+      "normal_ref_nm_median_max": "0/4",
+      "normal_window_25bp_mismatch_fwd_rev": "9/0",
+      "modified_extractor_changes": "ref NM/end-dist baselines; read1/read2 split; per-alt-read mate/fragment detail; +/-25bp per-position per-strand mismatch census; per-read mismatch map (merged under evidence.json 'custom')"
+    }
+  }
+}

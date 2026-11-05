@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1) Ran the shared extract_pileup_features.py at chr2:169936373 (T>G); output saved to evidence.json. 2) Copied the extractor to VAR0221_extractor.py and added (a) a CIGAR-level scan of the alt reads for nearby indels/soft-clips (misalignment signature), (b) an exact binomial tail for observing >= the tumor alt count under a 0.4% per-base error background at n=97, and (c) a distinct-query-name count on alt reads to rule out mate-pair overlap double-counting. The remote handle cannot mix pileup() and fetch(), so I opened a second fresh tumor handle for the scan; scripts dir added to sys.path so the copy can import bam_access. 3) Read-level picture. TUMOR: depth 97 primary (100 raw), 10 alt / 87 ref, VAF 10.3%, 0 other bases, 0 del/skip. Alt supported on both strands (2 fwd / 8 rev); Fisher strand-bias p = 0.309 vs the ref split (35 fwd / 52 rev), i.e. no significant strand bias. Alt base qualities: median 42, min 32, mean 40, zero reads BQ<20 -- solid, matches ref base quality. Mapping: every alt read MQ=60, MQ0=0, MQ<20=0. Position-in-read: mean end-distance 28.7, median 30.5; 3/10 within 5bp of an end (end_dist 2, 3, 0) and 5/10 within 30bp -- a mild end-proximity flag, but the majority (5/10 at distances 42-57bp) sit mid-read and the near-end reads are on both strands with BQ 32-42 and NM 1-2. NM distribution of alt reads: median 1.5 (NM=1 means the variant is the only mismatch on those reads), max 2: no misalignment burden. Zero alt-read soft clipping, zero duplicates, zero secondary/supplementary. Fragment independence: 9 distinct fragment starts among 10 alt reads and 10 distinct query names (from my added scan) -- not a duplicate stack or pair-overlap artifact. My added CIGAR scan found 0 alt reads with an indel within 20bp of the site and 0 with any indel anywhere -- no indel-slippage/realign signature in the neighborhood. Binomial tail for >=10 alts in 97 reads under a 0.4% error background is ~0.0, so the alt count is far above what sequencing error could produce at this depth with these base qualities. NORMAL: depth 74 primary, 74 ref, 0 alt, 0 other, 0 del/skip -- the allele is completely absent. Binomial upper bound on the normal alt rate is < ~4% at 74x with 0 observations, and the 10.3% tumor VAF with 0/74 normal is the classic heterozygous-subclonal somatic pattern (VAF well below 50%, so also not germline leakage). 4) Integration. Every artifact axis is clean except one mild one: 3/10 alt reads lie within 5bp of a read end. Those three reads span both strands, carry BQ 32-42, are otherwise low-mismatch (NM<=2), and there is no local indel/clip context that would explain an edge-misalignment artifact; meanwhile 9 distinct fragments, 10 distinct query names, MQ 60, both strands, and full-absence in the normal all point real. At 10 alt reads, absence of artifact signatures carries less weight per the prompt, but here the positive evidence (two strands, mid-read support on half the reads, per-fragment independence, perfect normal) is affirmative, not merely absent-negative. 5) Verdict: real somatic SNV, p_real 0.93, high confidence; residual doubt from the small alt count, the 2-vs-8 strand split, and the 3 near-end reads.",
+  "verdict_object": {
+    "variant_id": "VAR0221",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 10/97 alt (VAF 10.3%) on both strands, Fisher SB p=0.309",
+      "normal 0 alt reads at depth 74 (VAF 0.0%)",
+      "alt base quality median 42, min 32, 0 reads BQ<20; all alt reads MQ=60, MQ0=0",
+      "9 distinct fragment starts and 10 distinct query names among 10 alt reads; 0 duplicates",
+      "0 alt reads with indels within 20bp or soft clips; NM median 1.5, max 2"
+    ],
+    "justification": "Tumor shows 10/97 alt reads (VAF 10.3%) vs 0/74 in the matched normal -- absent in normal, VAF well below 50% in tumor. Alt support is on both strands (2 fwd/8 rev, SB p=0.309, no significant bias), with high base quality (median 42, min 32, none <20) and uniform MQ 60 (no MQ0). Reads are otherwise clean: NM median 1.5 (variant is the only mismatch on half), zero soft clips, zero indels within 20bp, zero duplicates, 9 distinct fragment starts and 10 distinct query names, so not a duplicate or overlap stack. 3/10 alt reads sit within 5bp of a read end (end_dist 0-3), a mild flag, but they span both strands, carry BQ 32-42, and lack any local misalignment context; the remaining reads sit mid-read (distances 42-57bp). Binomial tail for 10 alts under a 0.4% error rate at 97x is ~0. The integrated read-level picture is a genuine heterozygous somatic SNV with residual doubt only from the modest alt count.",
+    "key_features": {
+      "tumor_primary_depth": 97,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.1031,
+      "tumor_alt_strand_fwd": 2,
+      "tumor_alt_strand_rev": 8,
+      "tumor_strand_bias_fisher_p": 0.30919,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_mean_end_distance": 28.7,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median": 1.5,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 9,
+      "tumor_alt_distinct_query_names": 10,
+      "tumor_alt_reads_with_indel_within_20bp": 0,
+      "tumor_alt_reads_with_any_indel": 0,
+      "binom_p_ge10_alt_under_0pct4_err_n97": 0.0,
+      "normal_primary_depth": 74,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "extractor_modifications": "Added CIGAR indel/clip scan around locus, distinct query-name count, and exact binomial tail; second BAM handle opened for fetch() since the remote handle cannot mix pileup() and fetch()."
+    }
+  }
+}

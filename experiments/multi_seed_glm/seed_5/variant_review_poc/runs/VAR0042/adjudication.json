@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unchanged: tumor chr8:134551401 G>A has depth 161, ref 135, alt 26 (read-level VAF 0.1615); normal depth 63 with alt 0 (VAF 0.0). Step 2 - Artifact screens on the 26 alt reads: strand balance 14 forward / 12 reverse with Fisher p=0.8309 (no strand bias); alt base-quality median 42, min 22, zero reads below BQ20; all 26 alt reads MAPQ 60 with zero MQ0 or MAPQ<20; only 1/26 (3.8%) alt reads within 5bp of a read end though 22/26 fall within 30bp - which the local pileup shows simply reflects fragment coverage on this side of the locus, not an end-effect signature; zero soft-clipped alt reads; 1 duplicate and 0 secondary/supplementary among alt reads. Step 3 - Fragment-level support: 24/26 distinct fragment start positions, and alt reads span both mates (read1: 15, read2: 11) on both strands; insert sizes 311-668bp (median 434) are unremarkable; alt start-position histogram per decade (4,2,5,3,1,5,6 across 134551260-380) tracks the ref-read distribution (5,6,16,11,23,35,36) rather than concentrating at a few starts, so this is not a duplicate/stack artifact. Step 4 - Modified-extractor checks (copy VAR0042_extractor.py: added local +/-window pileup, ref-read NM/softclip baselines, per-read two-position base pairing, mate/strand and insert-size breakdown, start-decade comparison; pysam get_reference_sequence unavailable in 0.24.1 so mismatches were inferred from pileup consensus). Key finding: all 26 alt reads also carry A at chr8:134551400, i.e. a GG>AA doublet (tumor AA/AA=26, GG/GG=133; normal GG/GG=62, AA/AA=0). The uniform alt NM=2 is exactly the two adjacent As with no other mismatch within +/-60bp, while ref reads have NM 0 in 128/135 cases - so the NM=2 is fully explained by the co-variant, not by misalignment. Step 5 - Normal comparison: matched normal has 0 A reads at both positions out of 62-63 high-quality ref reads (ref BQ median 42, MAPQ 60), i.e. no germline signal at either site; at the observed 16% tumor VAF a real variant would contribute ~10 alt reads in normal, and none are seen, whereas a germline site would show ~50% alt. Step 6 - Integration: every classic artifact signature is absent and the sample of 26 alt reads is large enough that these absences carry weight (contrast with a 2-3 read event). The neighboring co-mutated base is not evidence against 134551401 itself; a phased GG>AA doublet is a recognized real double-nucleotide substitution pattern, present in tumor and absent in normal with consistent 16% alt fraction across mates, strands, and fragment starts. Conclusion: REAL somatic variant; residual doubt reserved for the (unlikely) possibility of a systematic doublet-misalignment shared by reads, which the clean BQ/MQ/NM/end-metrics make implausible. p_real 0.93, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0042",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/63 (VAF 0.0) while tumor VAF 0.1615 (26/161)",
+      "no strand bias: alt 14 fwd / 12 rev, Fisher p=0.8309",
+      "alt quality clean: BQ median 42 (min 22), 0 reads BQ<20, all 26 alt MAPQ 60, MQ0=0",
+      "fragment support 24/26 distinct starts, 1 duplicate; alt starts per decade track ref-read distribution, not a stack",
+      "end-context clean: 1/26 alt reads within 5bp of read end, 0 soft-clipped, uniform NM=2 explained by GG>AA doublet at 134551400-134551401 (normal 0/62 carrying the doublet)"
+    ],
+    "justification": "IGV-style read of the pileup: 26/161 tumor reads (VAF 0.162) support G>A on balanced strands (14 fwd/12 rev, Fisher p=0.83) with excellent base quality (median BQ42, none <20) and MAPQ 60 across all alt reads, no soft-clipping and no MQ0. Only 1/26 alt reads sits within 5bp of a read end, and 24/26 come from distinct fragment starts spanning read1 and read2 with ordinary insert sizes (median 434bp), so no duplicate-stack or start-clustering artifact. The matched normal is 0/63 at this base with high-quality ref reads, ruling out germline. A modified-extractor check shows all 26 alt reads also carry A at 134551400 (GG>AA doublet), fully explaining the uniform NM=2; that co-variant is also tumor-only (0/62 in normal), consistent with a real phasable doublet rather than misalignment. Verdict: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 161,
+      "tumor_alt": 26,
+      "tumor_vaf": 0.1615,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 14,
+      "alt_strand_rev": 12,
+      "strand_bias_fisher_p": 0.8309,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 22,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 60,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 22,
+      "alt_softclipped_reads": 0,
+      "alt_nm_median": 2,
+      "ref_nm0_fraction": 0.948,
+      "alt_distinct_fragment_starts": 24,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp": 0,
+      "alt_insert_size_median": 434,
+      "doublet_AA_134551400_134551401_tumor": 26,
+      "doublet_AA_normal": 0,
+      "ref_end_context_134551400": "tumor 27 A (26 alt reads + 1 AG read) / 133 G; normal 0/62"
+    }
+  }
+}

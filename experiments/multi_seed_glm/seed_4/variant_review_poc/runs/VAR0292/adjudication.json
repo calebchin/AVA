@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr14:105771432 T>C. TUMOR: depth 59, ref 53, alt 6, read-VAF 0.1017, all 6 alt reads forward (SB Fisher p=0.163, not significant vs ref 34f/19r), alt BQ median 42 (min 32, none <20), alt MAPQ median 26 (min 3; 2/6 <20), NM median 2 max 4, no soft-clips, no duplicates, 6/6 distinct fragment starts, 6/6 alt reads within 30bp of a read end and 1/6 within 5bp (one read has the variant as the first base). NORMAL: depth 65, alt 1 (VAF 0.0154), same coarse shape (forward, MAPQ 21, 3bp from an end, NM 2).\n\nStep 2 - Built ref-read baselines with my modified extractor copy (VAR0292_extractor.py; additions described in derived_features.note). Ref reads at the locus: MAPQ median 60, min 40, 0/53 below 40; NM histogram {0:43, 1:9, 3:1}; ref end_dist median 22. So the alt population is a distinct low-fidelity population: 5/6 alt reads MAPQ<40 while 0/53 ref reads are; alt NM 2-4 vs ref NM mostly 0/1. MAPQ of 3 and 15 on two alt reads is a mis-mapping flag.\n\nStep 3 - Local context (single fetch, +/-20bp, BQ>=30 consensus). The alt reads carry no mismatch cluster besides the candidate itself (alt local_mism within +/-20bp: 1,1,1,1,2,3 where 1 is the candidate base; ref local_mism all 0). So this is not a local error cluster; but NM>=2 on every alt read means the extra mismatches sit outside the window, prompting the MD-string step.\n\nStep 4 - MD-string analysis (scratch_md_check.py). Every alt read's MD contains a SECOND, identical reference divergence: ref letter C at ~46 matching bases downstream, i.e. a recurrent mismatch at chr14:105771479, plus the candidate T->C at 105771432. Tumor alt MD strings: 2A3C10T46C28 / 3C10T46C42 / 8T46C28 / 7T46C19 / 6T46C50 / 0T46C17 (NM 2-4); the normal alt read: 3T46C17. The alt reads are short (65-104bp query) and carry the candidate at 5'-prime query positions 0,6,7,8,14,17 - i.e. only reads whose left edge barely crosses the site show the alt base.\n\nStep 5 - Cross-sample test of that co-mismatch site (scratch_coloc.py). At 105771479, T (not the reference C) appears in 18/72 tumor reads and 15/92 normal reads at similar rate, on both strands, partly at MAPQ 55-60: a shared signal present in the matched normal, not a tumor-specific haplotype. Critically, among reads that cover BOTH positions, no read in either sample shows 479-T without 432-C (0/23 tumor, 0/37 normal), and all 6/6 tumor candidate-C reads carry 479-T: the candidate's alt support coincides exactly with the divergent-sequence read population, whose alignments also explain the depression of MAPQ scores (divergence scoring equally against a nearby similar sequence).\n\nStep 6 - Mate check (scratch_mates.py): all 7 alt-supporting fragments are R1-forward reads whose R2 mates start ~230-480bp downstream (pnext 105771642-105771909) and do not span the locus, so mates contribute no independent support.\n\nStep 7 - Weighting. FOR real: alt BQs are solid (median 42, min 32), 6 distinct fragments (no duplicate stack), no soft-clip burden, clean local context, and the tumor:normal alt rate is 6/59 vs 1/65. AGAINST real: 6/6 alt reads forward and all within 17bp of the 5' query end (one at query index 0) while 64% of ref reads would be expected outside that edge zone (p ~ (34/59)^6 ~ 0.006); alt MAPQ median 26 with min 3 vs ref median 60 (5/6 alt <40, 0/53 ref <40); NM 2-4 vs ref {0:43,1:9}; every alt read shares the identical second divergence at 105771479, which occurs at similar rate in the normal (15/92) and never appears without the candidate's C, and the normal carries a read with the identical compound signature. The alt support therefore behaves like a divergent/paralogous sequence's reads aligning into the locus at their edges - the classic mis-mapping artifact profile - rather than sampling uniformly from a 10% VAF subclone. A true subclonal SNV would not be captured exclusively by 5'-edge, forward-strand, low-MAPQ reads that all carry the same neighbouring divergence and appear (at low rate) in the matched normal.\n\nVerdict: ARTIFACT (mis-mapping/divergent-sequence read population, present in both samples). Expressing residual doubt through p_real and confidence because counts are small (6 reads) and alt base qualities were high.",
+  "verdict_object": {
+    "variant_id": "VAR0292",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 6/6 forward-strand with the alt base at 5'-prime query positions 0,6,7,8,14,17 (one read = first base of read); ref median end_dist 22 vs alt 7.5",
+      "alt MAPQ median 26 (min 3), 5/6 <40 and 2/6 <20, while 0/53 ref reads are below 40 (ref median 60)",
+      "alt NM 2,2,2,2,3,4 vs ref NM {0:43, 1:9, 3:1}; every alt read carries the identical second divergence C>T at chr14:105771479 (MD ...46C...)",
+      "105771479 C>T present at similar rate in normal (15/92) and tumor (18/72), mixed strands, some MAPQ 55-60; 0 reads covering 432 show 479-T without 432-C in either sample",
+      "normal carries 1/65 read with the identical compound signature (C@432+T@479, MAPQ 21, 3bp from read end, NM=2)"
+    ],
+    "justification": "Tumor alt support is 6/59 reads, but all 6 are forward-strand, are short 65-104bp reads with the variant inside the first 17 query bases (one read's first base), and map far worse than the 53 ref reads (median 26, min 3, five below 40 vs none below 40 among ref). Each alt read also carries an identical C>T divergence 47bp downstream (chr14:105771479, MD ...46C...), and that downstream mismatch occurs at similar rate in the matched normal (15/92) and tumor (18/72) while never occurring without the candidate's C in locus-covering reads. The normal's single alt read has the same end-clipped, low-MQ, NM=2 compound signature. This is a divergent-sequence read population aligning into the locus at its edges (mis-mapping artifact), not a subclonal SNV sampled across read positions.",
+    "key_features": {
+      "tumor_depth": 59,
+      "tumor_alt_count": 6,
+      "tumor_read_vaf": 0.1017,
+      "tumor_alt_fwd_rev": "6/0",
+      "tumor_strand_bias_fisher_p": 0.16321,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_mapq_median": 26.0,
+      "tumor_alt_mapq_min": 3.0,
+      "tumor_alt_mapq_lt20": 2,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_mapq_min": 40.0,
+      "tumor_ref_mapq_lt20": 0,
+      "tumor_alt_5p_query_positions": [0, 6, 7, 8, 14, 17],
+      "tumor_alt_end_dist_median": 7.5,
+      "tumor_ref_end_dist_median": 22.0,
+      "tumor_alt_nm": [2, 2, 2, 2, 3, 4],
+      "tumor_ref_nm_histogram": {"0": 43, "1": 9, "3": 1},
+      "tumor_alt_distinct_fragment_starts": 6,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_query_lengths": [65, 74, 84, 93, 104, 104],
+      "normal_depth": 65,
+      "normal_alt_count": 1,
+      "normal_read_vaf": 0.0154,
+      "normal_alt_mapq": 21,
+      "normal_alt_5p_query_pos": 3,
+      "normal_alt_nm": 2,
+      "co_mismatch_site_1based": 105771479,
+      "co_mismatch_tumor_T_reads": 18,
+      "co_mismatch_normal_T_reads": 15,
+      "candidate_alt_reads_carrying_co_mismatch": "6/6 tumor, 1/1 normal",
+      "locus_covering_reads_with_co_mismatch_only": "0/23 tumor, 0/37 normal"
+    }
+  }
+}

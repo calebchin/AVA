@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor. Tumor: depth 24, ref T 20, alt C 4, VAF 0.1667; alt BQ med 39.5 (min 37), alt MQ med 40 (min 3, MQ0=0), 0/4 within 5 bp of read end (2/4 within 30 bp), NM med 1/max 4, no softclips, 3 distinct fragment starts among 4 alt reads, dup/sec/supp 0, strand 4 fwd / 0 rev (Fisher strand-bias p=0.0119); ref reads 5 fwd / 15 rev. Normal: depth 34, 0 alt reads (0/34). All the base-level features (BQ/MQ/softclip/dup) look 'clean'. STEP 2 - Wrote a modified extractor copy (VAR0200_extractor.py; changes: +/-60 bp window pileup with per-site consensus and non-ref counts, per-read aligned-segment extraction, alt-read query-cycle positions, normal scanned at every window base, plus later scripts using bam_access MD/XA tags). Window scan found a second signal at chr1:159049152, 25 bp left of the candidate: reference base A (per MD tags), majority read base G (tumor 19-20/27, normal 31-33/39), minority reads carrying A. STRIKING: every tumor read carrying C at the candidate (4/4) carries A at 159049152, while 0/20 reads carrying G there carry C - the C is perfectly confined to the minority 'A' population, which is 100% forward-strand (7/7 tumor, 6/6 normal) and 6/6 MAPQ0 in the normal with one mate mapping ~126 Mb away (chimeric pair) - itself an artifact signature. STEP 3 - Checked NM/MD/XA tags. Decisive: ALL 13 A-allele reads (tumor 7, normal 6), including all 4 alt-C reads, carry an XA alternate placement on chr1 exactly 4135 bp away (XA positions 159044888-159045125, constant offset 4135): a collinear duplicated segment. At that paralog, the alt-C reads align with NM=0 (PERFECT match) while at the primary locus their single mismatch is exactly the candidate C (MD '93T37' style, NM=1). Conversely, the 20 reads with the locally attested G allele at 159049152 align NM=1 here (the G mismatch) and NM=1-2 at the paralog (G, and T-vs-C at the homologous position); ALL 16 of them covering the candidate show T, i.e. 0 C. Normal: 33/33 G-allele reads show T at the candidate, 0/34 C overall; its 6 paralog-allele reads are all MAPQ0 multi-mappers that end 1-25 bp short of the candidate position, so the locus where the leak is observable has essentially no A-population coverage in the normal. STEP 4 - Interpretation. The locus sits inside a duplicated segment; the reference carries two near-identical copies 4135 bp apart, differing such that the paralog's reference haplotype at the homologous sites is A/C while the primary copy's is A/T. Every alt-supporting read is a PERFECT match to the paralog reference and has exactly one mismatch (the candidate C) at the primary copy - i.e. the 'alt' reads are reads of the paralog copy leaking into the primary placement (pair-score-resolved misplacement; 3/4 got MAPQ 40 via mate rescue, one MAPQ 3). The individual's true local haplotype is homozygous-ish G@159049152 + T@159049177 (the G-allele population: both strands, both samples, MAPQ 27-53), fully explaining the M25 G/A imbalance (73-84% G = local reads; 10-26% A = paralog reads). Under this mechanism the somatic-check numbers (tumor VAF 0.167, normal 0/34) are exactly what a paralog-leak artifact produces. Additional secondary artifact signals: strand bias 4/0 (p=0.012); only 3 distinct fragment starts among 4 alt reads (two unflagged reads share start 159049108); 2/4 alt reads within 30 bp of a read end (12 bp, 8 bp); 1/4 alt read is noisy (NM=4 with 3 extra C bases at BQ 11 - this read is NM=3 even at the paralog, so it matches the paralog poorly but still better than here); 1 alt read MAPQ 3. The three 'clean-looking' alt reads are not evidence of a real variant - the guidance that at very low alt counts absence of artifact signatures is not positive evidence applies, and here the artifact signature is POSITIVE, not absent: 4/4 alt reads have a perfect alternate alignment carrying the alt allele. A real local T>C haplotype (A@159049152 + C@159049177) cannot be distinguished per-read from the paralog haplotype, but it is not needed to explain any read, and a real somatic event would also have to leave 100% of an A-haplotype copy mutated in the tumor while 0/34 normal covering reads show it; every A-population read in the normal is a MAPQ0 multi-mapper with a chimeric/far mate, so the A-population is the paralog leak, not a local haplotype. VERDICT: artifact (mapping artifact from a duplicated segment 4135 bp away), not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0200",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4 alt reads have an XA alternate alignment exactly 4135bp away (chr1:159044949-159045125) with NM=0 (perfect match there); their only mismatch at the primary locus is the candidate C itself",
+      "0/20 reads with the locally attested haplotype (G at chr1:159049152) carry C, vs 4/4 of the paralog-matching population",
+      "alt strand 4 fwd / 0 rev, Fisher strand-bias p=0.0119, while ref reads are 5 fwd/15 rev",
+      "normal 0/34 alt, and all 6 normal paralog-allele reads are MAPQ0 multi-mappers (one mate 126Mb away) that end 1-25bp short of the variant",
+      "alt support is 3 distinct fragment starts (2 unflagged reads share start 159049108), 1/4 alt read noisy (NM=4, 3 extra C at BQ11), 1/4 alt read MAPQ=3"
+    ],
+    "justification": "The alt signal is not sequencing noise - the 4 C reads have BQ 37-42 - but every one of them is a PERFECT (NM=0) match to a duplicated segment exactly 4135bp away on chr1, with the candidate C as its only mismatch at the primary copy (NM=1; XA tags on 13/13 A-allele reads in both samples). The true local haplotype is G@159049152+T@159049177: 16/16 such tumor reads and 33/33 normal reads show T, 0 show C. The C exists only in the minority population that matches the paralog (7/7 forward-strand only, MAPQ0 in the normal, one chimeric mate), i.e. reads from the paralog copy leaking into the primary placement. Secondary artifact signals corroborate: strand bias 4/0 (p=0.012), only 3 distinct fragment starts, one noisy read (NM=4), one MAPQ3 read. Normal 0/34. This is a mapping artifact of a duplicated segment, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.1667,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "alt_strand_f": 4,
+      "alt_strand_r": 0,
+      "strand_bias_fisher_p": 0.0119,
+      "alt_baseq_median": 39.5,
+      "alt_mapq_median": 40,
+      "alt_mapq_values": [40, 3, 40, 40],
+      "alt_nm_values": [1, 1, 1, 4],
+      "alt_distinct_fragment_starts": 3,
+      "alt_reads_within_30bp_of_end": 2,
+      "alt_softclipped_reads": 0,
+      "nearby_site_159049152_ref_base": "A",
+      "nearby_site_G_reads_both_samples": 54,
+      "nearby_site_A_reads_both_samples": 13,
+      "A_reads_all_forward": true,
+      "A_reads_all_with_XA_hit": true,
+      "XA_offset_bp": 4135,
+      "XA_hit_NM_for_alt_reads": [0, 0, 0, 3],
+      "primary_NM_for_alt_reads": [1, 1, 1, 4],
+      "locally_haplotyped_reads_G_at_159049152": 36,
+      "locally_haplotyped_reads_showing_C": 0,
+      "paralog_reads_in_normal_mapq0": 6,
+      "paralog_reads_in_normal_reaching_variant": 0
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr7:45648588 G>A. TUMOR: depth 58, 50 ref / 8 alt (VAF 0.138), 0 other bases, 0 del/skip. NORMAL: depth 48, 48 ref / 0 alt (VAF 0.0).\n\nSTEP 2 - Artifact screening, feature by feature:\n(a) Strand bias: alt 3 forward / 5 reverse, Fisher p=1.0 - indistinguishable from the ref strand split (22/28). No strand bias.\n(b) Base quality: alt BQ median 42, min 27, mean 38.9; 0 alt bases below BQ 20. Ref BQ median 42, min 22. Alt quality is as good as ref.\n(c) Mapping quality: all 8 alt reads MQ 60, alt MQ0 = 0, alt MQ<20 = 0. Ref reads also all MQ 60. No misalignment signature.\n(d) End clustering: 2/8 alt reads within 5 bp of a read end, 6/8 within 30 bp. Before treating this as an artifact signal I computed the SAME statistic on ref reads: 9/50 (0.18) within 5 bp and 32/50 (0.64) within 30 bp. Alt rates (0.25, 0.75) track the ref base rate, because this dataset has short, variable-length reads (ref qlen range 53-151 bp). The apparent near-end clustering is a base-rate property of the data, not allele-specific clustering.\n(e) BQ-vs-cycle: the two lowest-BQ alt reads (BQ 32 at cycle 55/qlen 59, BQ 27 at cycle 49/qlen 54) are late-cycle reads - and ref reads at this same site show the same late-cycle BQ dip (ref BQ 27 and several 37s at cycle>=45 in tumor; 32/32 in normal). So the reduced BQ is a read/cycle property, not evidence the allele is a sequencing error. The remaining 6 alt reads are BQ 42, mid-read (cycles 13-59 of 54-126 bp reads).\n(f) Misalignment burden: alt NM median 1, max 2 (NM=1 = exactly the variant base; two reads carry one extra mismatch). Alt softclip 0 on all 8 reads. No re-alignment artifact.\n(g) Molecule count: 8 alt reads from 8 DISTINCT fragment start positions (45648528-45648574, all separate tiles/lanes and coordinates), 0 duplicates, 0 secondary/supplementary, 8/8 proper pairs. This is 8 independent molecules, not a duplicate stack. My custom view confirmed mates of alt fragments do not span the site (no mate confirmation possible, but no contradiction either).\n(h) Normal: 0/48 alt, and site base counts are 51 G / 0 A across all reads. If the allele were shared/germline at the tumor VAF (0.138), the probability of 0 alt reads in 48 is ~0.86^48 ~ 0.0005, so germline/shared signal is effectively excluded. Background rate for an error at this site is also very low: 0 non-G/A bases in 59 tumor reads and 0 A in 51 normal reads.\n(i) Context: local sequence AGTG[T?]... i.e. GGCCACCAG T G TCTAGAGGTG around the base - no homopolymer, no classic damage or induction motif; nothing that would drive a systematic same-site error.\n\nSTEP 3 - Synthesis: every classic artifact signature is either absent or, when superficially present (near-end fraction, low late-cycle BQ), reproduces exactly on the ref reads at the same site, so it is explained by the read-length/cycle structure of the data rather than by the variant. The evidence is 8 independent, mid-read, BQ-42, MQ-60, NM-1 fragments on both strands with no soft-clipping, supporting an allele that is entirely absent from 48 normal reads. The only genuine caveats are the modest alt count (8 reads, so per the instructions absence of artifact signatures is not by itself positive evidence) and the low VAF (0.138), which is nonetheless perfectly consistent with a subclonal/purity-limited somatic SNV. On balance the read-level picture is that of a real somatic variant: I judge it REAL. Because the supporting count is small, I carry moderate residual uncertainty in p_real rather than raising confidence to high.\n\nDerived features added to evidence.json via my own copies (custom_view.py: fragment/mate grouping, site base counts, local context; custom_view2.py: per-read cycle, qlen, NM detail and ref cycle-BQ profile). The shared extractor was not modified in place.",
+  "verdict_object": {
+    "variant_id": "VAR0285",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/48 reads (P(0|vaf 0.138) ~ 0.0005) - allele absent from matched normal",
+      "alt VAF 0.138 (8/58) with 0 other-base reads at the site in tumor and normal",
+      "alt strand split 3 fwd / 5 rev, Fisher p=1.0 - no strand bias",
+      "8/8 alt reads from distinct fragment starts, MQ 60 all, 0 dups/secondary/softclipped, NM median 1",
+      "alt near-end rates (0.25 within 5 bp) match ref-read base rate (0.18) - apparent end clustering is a read-length artifact, not allele clustering"
+    ],
+    "justification": "Tumor shows 8 alt reads (VAF 0.138) versus 0/48 in the normal, which effectively excludes a germline/shared allele. All 8 alt reads are independent fragments (8 distinct starts, 0 duplicates), proper pairs, MQ 60, BQ median 42 (min 27), NM median 1, no soft-clipping, supported on both strands (3 fwd/5 rev, Fisher p=1.0). The two near-end reads (end_dist 3 and 4) are late-cycle reads whose BQ drop matches ref reads at the same site, and the alt near-end rate (0.25/0.75) tracks the ref base rate (0.18/0.64) seen with these short variable-length reads, so it is not allele-specific clustering. No artifact signature survives scrutiny; residual doubt comes only from the small alt count, hence medium confidence.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_reads": 8,
+      "tumor_vaf": 0.138,
+      "normal_depth": 48,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "3/5",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_within_5bp_of_end": 0.25,
+      "alt_frac_within_30bp_of_end": 0.75,
+      "ref_frac_within_5bp_of_end": 0.18,
+      "ref_frac_within_30bp_of_end": 0.64,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1 -- Run the shared extractor on tumor (chr16:35201211 T>C): tumor depth 75 primary, ref 68, alt 7 (read VAF 9.3%), normal depth 24 with 0 alt reads. Normal is shallow, but 0/24 excludes a germline heterozygote (binomial P(0/24 | 50%) < 1e-6) and also argues against a constitutive artifact carried in the patient's normal, so the signal is tumor-specific at this locus.\n\nSTEP 2 -- Quality of the alt calls looks superficially excellent: alt base qualities median 42 (min 37, none below 20); alt mapping quality all 60 (0 MQ0, none <20); every alt read has NM exactly 1 (the variant base itself, no extra mismatches); 0 soft-clipped alt reads; 0 duplicate, secondary, or supplementary alt reads; 7/7 distinct fragment start positions.\n\nSTEP 3 -- I copied the shared extractor and wrote a custom view (custom_view.py, using bam_access) to ask two questions of the alignment directly. (a) Strand partition: with the position fetched in both directions I count 38 forward reads ALL showing REF T (0 alt) versus 30 reverse ref + 7 reverse alt. The 7 forward reads that overlap the site span it well away from the ends (end_dist median 20, min 2, max 66), so forward coverage is real, full-length coverage, not a truncated sliver. Under an unbiased binomial model at the observed 9.3% VAF, P(0 alt among the 38 forward-strand calls) is about 2%, and the observed forward vs reverse alt VAF split (0/38 = 0.0% vs 7/37 = 18.9%) is the classic strand-specific-error pattern; the extractor's Fisher strand-bias p = 0.0052 flags the same. (b) End proximity: from the extractor's per-alt-read table, 5/7 alt reads sit within 30 bp of a read end (71%, SOP threshold) and 1/7 sits exactly at the terminal base of its read (end_dist 0, and coincidentally the lowest alt BQ of the group, 37). End-of-read, single-strand-localized errors are a standard false-positive mode.\n\nSTEP 4 -- Integration. Pro-artifact evidence: total strand confinement (7/7 reverse, 0/38 forward, p 0.0052) plus a heavy end-clustering component (5/7 within 30 bp, 1/7 terminal). This is exactly the shape produced by a strand-specific sequencing/mapping error at a damaged read end. Pro-real evidence: high BQ and MQ on every alt read, NM=1 only, 7 independent fragment starts, no soft-clip/duplicate burden, and absence from the normal (0/24). Those real-read cleanliness features are real but weak positive evidence here: 7 reads is a small count, high base qualities are also carried by strand-local systematic errors, and the prompt warns that at low alt counts, absence of artifact signatures is not positive evidence of a real variant. The strand partition is the feature with the most statistical weight here because the forward strand contributes 38 informative reads and zero alt support.\n\nSTEP 5 -- Decision. The strand confinement across 38 informative forward reads is hard to explain by chance for a genuine 9%, uniformly represented somatic allele, and it is the first thing a human reviewer would stop on in IGV. The cleanliness features keep me from going to high confidence about calling artifact, but they do not rescue one-strand-only support. Verdict: artifact, p_real 0.25, medium confidence -- I retain ~25% probability it is real because 7 alt reads with clean BQ 42 / MQ 60 on 7 distinct fragments could be a genuine low-VAF clone that happens to have an unlucky strand draw, but the combined strand + end-clustering pattern makes a strand-local sequencing error the likelier explanation.",
+  "verdict_object": {
+    "variant_id": "VAR0215",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "strand confinement 7/7 alt reads reverse strand while 38 forward reads all show REF (0/38 alt), Fisher SB p=0.0052",
+      "forward vs reverse alt VAF split 0.0% (0/38) vs 18.9% (7/37)",
+      "5/7 alt reads within 30bp of a read end (71%), 1/7 at the terminal base itself (end_dist=0, BQ 37)",
+      "7/7 distinct alt fragment starts, all MAPQ 60, NM=1, no softclip/duplicate burden",
+      "absent in normal: 0 alt of 24 reads (germline het excluded, P<1e-6)"
+    ],
+    "justification": "Tumor depth 75 with 7 alt reads (9.3% read VAF). All 7 alt reads are on the reverse strand while the 38 forward reads spanning the site (end_dist median 20, min 2) all carry REF T, giving forward alt VAF 0/38 versus reverse 7/37 and Fisher strand-bias p 0.0052. Five of seven alt reads sit within 30bp of a read end, one exactly at the terminal base. A genuine 9.3% allele would almost never leave 0 alt among 38 informative forward calls. The alt reads are individually clean (BQ median 42, MAPQ 60, NM=1, 7 distinct fragment starts, 0 softclip/dupes), which limits confidence, and the normal shows 0/24 alt, so this is tumor-restricted -- but a strand-local, end-prone sequencing error best explains the pattern. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.0933,
+      "alt_strand_fwd_rev": "0/7",
+      "ref_strand_fwd_rev": "38/30",
+      "strand_bias_fisher_p": 0.00519,
+      "fwd_alt_over_fwd_calls": "0/38",
+      "rev_alt_over_rev_calls": "7/37",
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_mapq_min": 60,
+      "alt_nm_median": 1,
+      "alt_readend_within30bp": "5/7",
+      "alt_readend_terminal": 1,
+      "alt_distinct_fragment_starts": 7,
+      "alt_softclip": 0,
+      "alt_dup_sec_supp": 0,
+      "normal_depth": 24,
+      "normal_alt": 0
+    }
+  }
+}

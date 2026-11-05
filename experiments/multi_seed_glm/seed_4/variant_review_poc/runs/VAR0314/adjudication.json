@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1 - extractor run on chr5:99029328 C>A: TUMOR depth 74, ref=0, alt=73, 1 other base, read VAF 1.00; NORMAL depth 69, ref=69, alt=0 (read VAF 0.00). Step 2 - artifact signatures check on the 73 tumor alt reads: forward/reverse 41/32 (balanced, no strand bias; fisher p not computable because there are zero ref reads to compare, but the alt strand split itself is balanced); alt base-quality median 42, mean 39.2, only 1/73 below Q20 (a single Q11 read); mapping quality 60 for ALL 73 alt reads, 0 at MQ0, 0 below MQ20; alt-read end distance median 23 (min 0, max 73), only 7/73 (9.6%) within 5 bp of a read end, so no end clustering; NM median 1.0 max 2.0 - since the variant base itself is one mismatch, most alt reads carry essentially no EXTRA mismatches; only 2/73 alt reads soft-clipped (one 2 bp, one 26 bp); 6/73 duplicates; 56/73 distinct fragment starts (76.7%), i.e. broad fragment support, not a duplicate stack; 0 secondary/supplementary. Step 3 - normal comparison: 69/69 reads call the REF C at median BQ 42 and MQ 60, zero alt and zero other-base reads, so any germline heterozygous state (which at ~35 alt reads expected) is fully excluded; the allele is essentially absent in the normal. Step 4 - custom probe (my working-dir copy VAR0314_probe.py; differs from the shared extractor only in that it additionally walks a +/-60 bp window with correct query-sequence indexing for reverse reads): tumor vs normal consensus bases agree identically at every window position EXCEPT the candidate offset 0 (tumor A 0.986 vs normal C 1.000, both with median BQ 42). If the tumor's all-alt signal were a regional misalignment or reference-haplotype problem it would be accompanied by divergent consensus at neighboring positions and elevated NM across the window; instead the tumor window shows NM distribution {0:42, 1:72, 2:4} over 118 primary reads (reads spanning the candidate each report exactly 1 mismatch = the variant itself, 4 reads with 2, i.e. <=1 extra mismatch), soft-clip burden negligible, and normal reads mostly NM=0 ({0:128, 1:29, 2:2, 3:2}). Step 5 - the one atypical feature is VAF 1.00 (ref=0/74 in the tumor rather than the ~0.5 of a simple heterozygous clonal mutation). That asymmetry would normally raise the question of loss of the reference allele (copy-number loss/LOH making the mutation appear homozygous), which is tumor biology, not a technical artifact: every artifact mechanism I can test from the reads (strand bias, low BQ, low MQ, end clustering, high NM/soft-clip, duplicate stack, small-fragment support, presence in normal, region-wide divergence) is absent or negligible. Step 6 - integration: a strong, both-strand, high-quality, multi-fragment alt signal at VAF 1.00 in tumor with a clean 0/69 REF call in matched normal, plus an isolated single-base divergence confirmed by my own window scan, is a read pattern indistinguishable from a genuine clonal somatic SNV on an allele-lost background. I judge it REAL with high confidence; residual uncertainty (no positive control on purity/copy number from reads alone) leaves p_real slightly below certainty.",
+  "verdict_object": {
+    "variant_id": "VAR0314",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor ref=0/74 alt=73 (read VAF 1.00); normal 0/69 alt at median BQ 42 / MQ 60",
+      "alt reads on both strands 41 fwd / 32 rev, MQ=60 for all 73, MQ0=0",
+      "alt base-quality median 42, only 1/73 read below Q20",
+      "56/73 distinct fragment starts (76.7%); only 6 dups, 0 secondary/supplementary",
+      "custom +/-60bp window: tumor and normal consensus differ at offset 0 only; tumor NM median 1 (max 2), soft-clip 2/73"
+    ],
+    "justification": "The tumor calls A on 73/74 reads with ref=0, while the matched normal calls C on 69/69 (median BQ 42, MQ 60) - the allele is clearly absent from the normal, excluding germline. Artifact signatures are all absent: alt strands balanced 41 forward/32 reverse, MQ 60 on every alt read (0 MQ0), median alt BQ 42 with just 1/73 below Q20, median distance from read end 23 with only 9.6% within 5 bp of an end, NM median 1 (the variant itself; max 2), soft-clip on 2/73 reads, 6/73 duplicates, and 56/73 distinct fragment starts. My +/−60 bp window scan (custom probe) shows tumor and normal consensus differing at exactly one position of 121, the candidate itself, ruling out region-wide misalignment. VAF 1.00 implies loss of the reference allele - tumor biology, not error. Real.",
+    "key_features": {
+      "tumor_primary_depth": 74,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 73,
+      "tumor_read_vaf": 1.0,
+      "tumor_alt_strand_fwd": 41,
+      "tumor_alt_strand_rev": 32,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_bq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_enddist_median": 23.0,
+      "tumor_alt_within_5bp_of_end": 7,
+      "tumor_alt_frac_near_end5": 0.096,
+      "tumor_alt_within_30bp_of_end": 43,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_fragment_starts": 56,
+      "tumor_alt_frac_distinct_starts": 0.767,
+      "tumor_alt_duplicate_reads": 6,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_window_NM_dist": "0:42,1:72,2:4 over 118 primary reads",
+      "tumor_window_softclip": "0:116,2:1,26:1",
+      "normal_primary_depth": 69,
+      "normal_ref_count": 69,
+      "normal_alt_count": 0,
+      "normal_read_vaf": 0.0,
+      "normal_ref_bq_median": 42.0,
+      "normal_ref_mapq_median": 60.0,
+      "probe_window_diff_positions": 1,
+      "probe_window_halfwidth_bp": 60
+    }
+  }
+}

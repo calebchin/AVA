@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor on chr10:128607929 C>T (evidence.json). Tumor: depth 96, ref 94 C, alt 2 T, VAF 2.1%, no other bases. Normal: depth 67, 0 alt reads.\n2. First-pass features were ambiguous: alt reads had perfect MQ60, zero soft-clipping, zero duplicates, 2/2 distinct fragment starts, neither within 5bp of a read end, and the normal carries zero alt reads (0/67). With only 2 alt reads none of these absences is positive evidence.\n3. Red flags: all alt support on one strand (2 forward / 0 reverse against a 51/43 ref balance), and both alt bases have BQ=11 - the minimum quality at the site and far below the ref median of 42. BQ11 means ~8% per-base error, so 2 bases at this quality is unremarkable noise.\n4. I copied the extractor to VAR0131_extractor.py (kept the same locus, added per-read alignment-pair resolution, per-read quality context around the variant base, per-read low-quality fraction, full ref-BQ-at-site and BQ histogram for both samples) and reran it, merging results into evidence.json under custom_deep_check.\n5. Deep read 1 (K00139:315:...14484, 122bp): variant at qpos 39 flanked by Q42s - a single isolated Q11 base, NM=1. Consistent with a one-off base-calling error in a clean read.\n6. Deep read 2 (K00139:5:...8401, only 55bp): variant at qpos 22 sits inside a Q11/Q22 cluster (window 42,42,42,11,42,11,42,11,11,22,37); 7 of 55 bases (12.7%) in the read are Q<20, NM=2. This read is locally misqualified, the classic substrate for a miscall.\n7. Site-wide: 3 Q11 bases among 98 tumor observations (2 alt + 1 ref), and the normal also shows Q11 ref bases - Q11 is a recurring tail-quality value in this library, i.e. the alt Q11 bases are in the quality-noise band, not a distinct low-quality population unique to the allele.\n8. Integration: 2 alt reads is far below any confident threshold; those 2 reads carry a coincident artifact signature (both at the site-minimum BQ of 11, one embedded in a misqualified cluster, single-strand support). The fragment-start and normal-absence evidence cannot rescue that. Judging like an IGV reviewer, this is a low-quality sequencing error, possibly with a strand/chemistry (C->T error) flavor; not a real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0131",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt base quality = 11 on both alt reads (site minimum; ref median 42)",
+      "2nd alt read: 7/55 bases Q<20 (12.7%), variant sits in a Q11/Q22 cluster",
+      "all alt support forward-strand only (2 fwd / 0 rev)",
+      "only 2 alt reads of 96 (VAF 2.1%); normal 0 alt / 67",
+      "2/3 Q11 bases at the site are alt; Q11 recurs among ref bases in both samples"
+    ],
+    "justification": "Tumor supports the T allele with only 2 of 96 reads (VAF 2.1%), both forward-strand and both at BQ=11 - the minimum quality at the site versus a ref median of 42. Per-read inspection shows the first alt read has one isolated Q11 base amid Q42s (NM=1), while the second, a 55bp read, has 7 low-quality bases (12.7%) and Q11 clustering directly around the variant (NM=2). Q11 (~8% per-base error) also appears on ref bases in tumor and normal, so these alts fall in the ordinary quality-noise band. MQ60, distinct starts, and 0/67 normal alts cannot outweigh two misqualified bases on one strand: this is a base-calling/sequencing error, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 96,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0208,
+      "normal_alt_count": 0,
+      "normal_depth": 67,
+      "alt_strand_fwd_rev": "2/0",
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "ref_baseq_median": 42.0,
+      "q11_bases_at_site_tumor": 3,
+      "read2_frac_bases_lt20": 0.127,
+      "read2_nm": 2,
+      "read1_nm": 1,
+      "alt_mapq_median": 60.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

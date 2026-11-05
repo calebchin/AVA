@@ -1,0 +1,54 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr7:150163311 C>T. Tumor: depth 111, ref 101, alt 10, read-VAF 9.0%. Normal: depth 49, ref 48, alt 1 (MAPQ 8 read). Step 2: Examined the per-alt-read table. All 10 tumor alt reads are reverse strand (Fisher strand-bias p=0.0014), while ref reads are balanced (53 forward / 48 reverse). All alt reads have NM=1 and MD strings like '132C13', i.e. the variant base is the ONLY mismatch in each read, with BQ median 42 (min 32) and no soft clipping. Alt reads come from 10 distinct fragment start positions spread over 150163178-150163300 (1 duplicate-flagged read), so this is not a duplicate-stack artifact. Step 3: Counted red flags. Mapping quality: alt reads median 27 / mean 21.9 vs ref median 49; 2 of 10 alt reads are MQ0, 1 is MQ9, 3 of 10 are <20. Read-position: 2 of 10 alt reads sit within 5 bp of a read end (distances 1 and 3) and 7 of 10 within 30 bp. Step 4: I copied the extractor logic into my custom views (mates_check.py / mates_check2.py in my directory) to add features the shared script lacks: (a) all 10 alt reads are reverse strand AND 9 of 10 are read1 mate of the fragment; (b) their mates are forward reads starting 150162635-150163164 that do not cover the locus, so no independent confirmation or denial; (c) in the normal I found one alt read at MAPQ 8 plus one forward T read at BQ 11 with NM=5 and a 1 bp clip - both noise-grade, so no germline/shared signal. Step 5: I also checked the ref-read NM distribution in the tumor window: 30/101 ref reads carry >=2 mismatches (16 with NM=5), showing this region has systematic mismatch content, consistent with a locally difficult/repetitive or paralogous context - which explains the degraded alt-read MAPQs (27/9/0 population) as misalignment-prone fragments rather than variant-bearing sample DNA. Step 6: Weighing. Real-somatic points: 10 reads, VAF 9%, excellent alt BQ (median 42), NM=1 exactly, 10 distinct fragments, essentially absent in normal. Artifact points: perfect strand restriction (0 forward / 10 reverse, p=0.0014), plus read1 restriction (9/10) which together means the entire alt signal lives on one end of one strand of the fragments (joint probability of both by chance is roughly 2*(0.5)^19 ~ 4e-6); alt MAPQ systematically far below the ref MAPQ at the same locus (median 27 vs 49, two MQ0); 2/10 alt reads at <=3 bp from a read end and 7/10 within 30 bp; a locally mismatch-rich region. A true 9%-VAF somatic SNV sampled through 111x paired-end reads would with overwhelming probability be seen on both strands and both read mates; seeing 10/10 on one strand and 9/10 on one mate is the classic single-molecule-strand / end-damage (or strand-restricted misalignment) signature. The clean BQ and NM=1 do not rescue this: they show the reads are individually well-sequenced, but the variant is only ever observed in one orientation - exactly what the prompt flags as an artifact pattern. Verdict: ARTIFACT. Confidence medium-high; p_real 0.15.",
+  "verdict_object": {
+    "variant_id": "VAR0201",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand bias: 0 forward / 10 reverse, Fisher p=0.0014",
+      "9/10 alt reads are the read1 mate; alt signal confined to one fragment end",
+      "alt MAPQ median 27 (2 reads MQ0, 1 MQ9) vs ref median 49",
+      "2/10 alt reads within 5 bp of read end (distances 1 and 3); 7/10 within 30 bp",
+      "normal alt evidence limited to one MAPQ-8 read of 49x coverage"
+    ],
+    "justification": "Tumor shows 10 alt reads (VAF 9.0%) in 111x depth, but every alt read is on the reverse strand (0 forward/10 reverse, Fisher p=0.0014) while ref reads split 53/48, and 9/10 alt reads are the read1 mate - the signal exists on only one strand and one fragment end, with mates not covering the locus. Alt reads map far worse than the ref population (MAPQ median 27, two MQ0, one MQ9 vs ref median 49), 2/10 sit within 5 bp of a read end, and the surrounding region carries systematic mismatches (30/101 ref reads with NM>=2), a misalignment-prone context. Alt BQ is high (median 42), NM=1, 10 distinct fragments, and normal has only one MAPQ-8 alt read, so there is no germline or duplicate-stack explanation - but a true 9%-VAF SNV would appear in both orientations; single-strand/single-mate restriction plus degraded mapping is the classic strand-restricted sequencing artifact signature.",
+    "key_features": {
+      "tumor_depth": 111,
+      "tumor_alt_count": 10,
+      "tumor_vaf": 0.0901,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 10,
+      "strand_bias_fisher_p": 0.00139,
+      "alt_read1_count": 9,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 32,
+      "alt_mapq_median": 27,
+      "alt_mapq_mean": 21.9,
+      "alt_mapq0_count": 2,
+      "alt_mapq_lt20": 3,
+      "ref_mapq_median": 49,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 7,
+      "alt_nm_median": 1,
+      "alt_softclip_mean": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_duplicate_reads": 1,
+      "ref_reads_nm_ge2": 30,
+      "normal_depth": 49,
+      "normal_alt_count": 1,
+      "normal_alt_mapq": 8,
+      "normal_vaf": 0.0204
+    }
+  },
+  "custom_views": {
+    "note": "Shared extractor used verbatim for evidence.json; additionally I authored VAR0201_extractor.py, mates_check.py and mates_check2.py in my own directory to add: per-read MD/NM verification, alt-read mate-fetch (by next_reference_start) coverage of the locus, read1/read2 breakdown of alt reads, normal alt reads without the extractor's filters, and tumor ref-read NM distribution.",
+    "derived": {
+      "alt_reads_all_reverse": true,
+      "alt_reads_read1_fraction": 0.9,
+      "alt_mates_cover_locus": false,
+      "normal_alt_read_2": "forward-strand T at BQ11, MQ40, NM=5, 1bp softclip (noise-grade)",
+      "tumor_ref_nm_distribution": {"0": 65, "1": 6, "2": 3, "3": 8, "4": 3, "5": 16}
+    }
+  }
+}

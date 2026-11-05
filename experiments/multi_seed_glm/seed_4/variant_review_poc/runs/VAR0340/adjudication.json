@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor on chr2:70857554 A>T. TUMOR: depth 77, ref=0, alt=77, VAF=1.00, strands 32 fwd / 45 rev, alt baseQ median 42 (mean 40.4, only 1 read <20), alt mapQ median 60 (min=60, zero MQ0), NM median 1.0 / max 3.0, soft-clip 1 read (max 6bp), 57 distinct fragment starts (74%), duplicates 2, secondary/supplementary 0, 8/77 alt bases within 5bp of a read end (10.4%; 37/77 within 30bp, typical for this window). NORMAL: depth 92, ref=92, alt=0, VAF=0.00. STEP 2 -- The red flag to interrogate was the tumor VAF of 1.0: every tumor read carries T and not a single read carries A. A sequencing error or mapping-artifact origin would nearly always leave residual ref reads and would be concentrated in low-quality, end-of-read, or low-MQ reads; here all 77 alt reads sit at MQ=60 with BQ~42 and NM median exactly 1 (the variant itself), so the alignments are otherwise clean. STEP 3 -- I checked whether the tumor reads form a divergent haplotype (a mismapping from a homologous locus would disagree with the normal consensus at many positions). I copied the extractor and wrote a custom view (var0340_context.py, +/-60bp, nofilter pileup, primary reads only) comparing each tumor position to the normal sample's consensus base: across 364 window positions with normal depth >=5 reads, the tumor departs from the normal consensus at only 2 positions, one of which is the candidate itself (T 76/76). So this is a single-base change, not a swapped-in haplotype or a mapping pileup. STEP 4 -- I resolved the zero-ref observation by checking the neighboring germline het at chr2:70857432 (the other divergent position): the normal is heterozygous C=30 / T=31, and the tumor carries T 60/60 (no C at all). That is a classic loss-of-heterozygosity pattern (or copy-number gain of the surviving haplotype) in this region, which is exactly the mechanism that produces a clonal A>T somatic SNV at VAF ~1.0 on the surviving haplotype. It also argues the tumor is essentially uniformly represented here (purity / copy state), not a subclones or a technical dropout. STEP 5 -- Germline and shared-signal explanations are excluded by the normal: 0/92 alt reads at the candidate and clean ref BQ median 42 / MQ 60. STEP 6 -- Integration: both strands (32/45), 57 independent fragment start positions among 77 alt reads, no strand bias computable (no ref reads to compare, so I did not weight a fisher test), no duplicate stack, no end clustering beyond expectation, no soft-clip burden, no NM inflation, no window-wide haplotype divergence, alt completely absent in the paired normal, plus independent read-level corroboration of regional LOH. The single atypical feature (VAF=1.0, ref=0) is explained by the LOH context rather than by any artifact signature. I judge this a real clonal somatic SNV with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0340",
+    "verdict": "real",
+    "p_real": 0.95,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 77/77 reads carry T (VAF=1.00), 0 ref reads; normal 0/92 alt at depth 92",
+      "alt reads on both strands: 32 fwd / 45 rev, all 77 at MQ=60 (0 reads <60)",
+      "77 alt reads from 57 distinct fragment starts (74%), only 2 duplicates",
+      "alt baseQ median 42 (1 read <20) and NM median 1.0/max 3.0 with 1 soft-clipped read: clean alignments",
+      "regional LOH corroborated: germline het C/T (30/31) at chr2:70857432 in normal is T 60/60 in tumor"
+    ],
+    "justification": "IGV picture: tumor shows 77x depth with every read T on both strands (32 fwd / 45 rev), baseQ median 42, mapQ 60 on all reads, NM median 1 (the variant only), 1 soft-clipped read, 57 distinct fragment starts of 77 reads, only 2 duplicates. The paired normal is 92 ref / 0 alt. The one anomaly - no ref read at all in the tumor - is the pattern expected from a clonal SNV on a haplotype that has undergone loss of the other allele, and I confirmed that directly: the neighboring germline het at chr2:70857432 is C=30/T=31 in the normal but T=60/60 in the tumor (LOH). A custom +/-60bp view shows the tumor matches the normal consensus at 362/364 positions, i.e. a single-base change with no divergent haplotype or misalignment. Real clonal somatic SNV.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_ref": 0,
+      "tumor_alt": 77,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd": 32,
+      "tumor_alt_strand_rev": 45,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_mean": 40.429,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_within_5bp_of_end": 8,
+      "tumor_alt_frac_near_end_5bp": 0.104,
+      "tumor_alt_distinct_fragment_starts": 57,
+      "tumor_alt_frac_distinct_starts": 0.740,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 92,
+      "normal_ref": 92,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "neighbor_70857432_normal_counts": {"C": 30, "T": 31},
+      "neighbor_70857432_tumor_counts": {"T": 60},
+      "window_positions_tumor_vs_normal_consensus_gt20pct": 2,
+      "window_positions_checked": 364
+    }
+  }
+}

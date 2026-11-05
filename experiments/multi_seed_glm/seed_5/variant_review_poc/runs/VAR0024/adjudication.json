@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified to build evidence.json for chr11:132405477 A>T. Tumor: 50 primary reads, 44 ref / 6 alt / 0 other, read-level VAF 0.12. Normal: 84 primary reads, 83 ref / 0 alt / 1 other, VAF 0.00.\nStep 2: Checked the six tumor alt reads individually (shared extractor's per-read table) and then wrote a small custom script using bam_access (open_tumor) to (a) confirm the alt base call from raw query sequences, (b) count distinct read names/fragments, and (c) fetch each alt read's mate and test whether the mate also covers the locus. My script confirmed 6 alt reads at the position; all 6 have distinct read names and distinct left-start positions (132405340, 352, 388, 445, 449, 450), i.e. 6/6 distinct fragment starts, 0 duplicates. The mates were retrievable but none overlaps the locus (mate base None), so there is no mate-based corroboration or contradiction available either way; the evidence rests on the 6 primary reads alone.\nStep 3: Mapped each alt base's position within its read (pos_frac 0.24-0.94). None is within 5 bp of a read end (alt_within_5bp_of_end=0); min end distance is 7 bp on a 144 bp read (pos_frac 0.94 and 0.90 for two reads, 0.24-0.51 for the rest). Two reads sit 7-9 bp from the end, which is a mild caution but not the tight end-cluster signature of polymerase/misalignment artifacts.\nStep 4: Quality audit. All 6 alt reads have MAPQ 60 (mean=min=max=60, MQ0=0, MQ<20=0), identical to the ref reads. Alt base quality: median 42, mean 36.8; 5 of 6 reads carry BQ 42 and only one read has BQ 11, and that same read is the sole soft-clipped one (softclip=4) and has NM=3. The other 5 reads: softclip=0, NM 1-2 (median 2), BQ 42 - low mismatch/clip burden overall.\nStep 5: Strand check. Alt reads are 1 forward / 5 reverse (ref reads 21/23). Fisher strand-bias p = 0.211 - not significant, and the ref strand balance shows the library itself is strand-balanced, so the 5R/1F skew is within expectation for n=6 (a binomial draw of 6 from ~50/50 gives 5+ of one strand ~11% of the time). Not a decisive artifact signature.\nStep 6: Normal comparison. 0 alt reads in 84 normal reads (upper 95% CI on VAF ~3.6%), while tumor VAF is 12%. A germline heterozygote would be firmly excluded; the normal also shows 1 'other' base in 84 (random noise rate ~1%), consistent with a clean normal.\nStep 7: Integration. Real-variant indicators: 6 independent molecules (6/6 distinct fragments), all MAPQ 60, 5/6 alt bases BQ 42, no duplicates/secondary/supplementary, alt absent in the 84-read normal, no other-base noise at the site in the tumor (0). Artifact indicators: mild reverse-strand skew (5/6, p=0.21, non-significant), one weak read (BQ 11, softclip 4, NM 3), and two reads with the alt only 7-9 bp from the read end. Conclusion: a low-VAF (12%) somatic candidate whose support is small but technically clean and molecule-unique, with a fully silent matched normal. The weak fifth-read signatures are a minority of the support. Verdict: real somatic SNV, with honest uncertainty from low alt count and the strand skew -> p_real ~0.78, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0024",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=6 ref=44 depth=50 (VAF 0.12), normal alt=0 in 84 reads",
+      "6/6 alt reads from distinct fragment starts, dup=0, secondary/supp=0",
+      "all 6 alt reads MAPQ 60, MQ0=0; 5/6 alt BQ=42 (one BQ 11)",
+      "0/6 alt bases within 5 bp of read end (end-dist 7-31)",
+      "strand 1F/5R, Fisher SBp=0.21 (non-significant)"
+    ],
+    "justification": "Six tumor reads support A>T out of 50 (VAF 0.12) while the matched normal shows 0/84 alt reads, which effectively excludes germline. The alt support comes from 6/6 distinct fragment starts with no duplicates, secondary or supplementary reads, so it is not a duplicate stack. All 6 alt reads carry MAPQ 60 (MQ0=0) and 5 of 6 carry BQ 42; 0 alt bases flank within 5 bp of read ends (end-dist 7-31). The only artifact-like signatures are one weak read (BQ 11, softclip=4, NM=3) and a mild strand skew (1 forward / 5 reverse, Fisher p=0.21, non-significant given n=6 and a 21/23-balanced ref strand). Low alt count limits certainty, but the evidence is clean and molecule-unique: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_ref_count": 44,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.12,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 5,
+      "ref_strand_fwd": 21,
+      "ref_strand_rev": 23,
+      "strand_bias_fisher_p": 0.21087,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 7.0,
+      "alt_end_dist_median": 24.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 3.0,
+      "alt_softclipped_reads": 1,
+      "alt_softclip_max": 4.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 84,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "mate_reads_overlapping_locus": 0,
+      "custom_verified_alt_reads_by_raw_seq": 6
+    }
+  }
+}

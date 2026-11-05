@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor at chr3:168836999 A>T (GRCh38). TUMOR: primary depth 43, ref 42, alt 1 (VAF 0.0233), 0 other bases. NORMAL: primary depth 61, ref 60, alt 1 (VAF 0.0164). I ran the tool as-is (no modified copy needed -- the capped per-alt-read table showed every alt read in full, so no additional features were derivable beyond inspecting the two alt reads directly).\n\nStep 2: Normal contamination check. The normal carries the exact same alt allele at 1/61 reads (1.6%), essentially identical to the tumor's 1/43 (2.3%). With depth 61 and an A>T error rate far below that, seeing the allele at near-equal VAF in both samples means this is shared/germline-level or an independent random error, NOT a somatic event. A true somatic SNV at 2.3% VAF would be absent from a 61x normal with probability well above 50% even at this low VAF, but the observed pattern (equal single-read evidence in both) is the signature of noise, not clonal tumor signal.\n\nStep 3: Inspect the single tumor alt read (ref_start 168836964, stranded +, BQ 32, MQ 40, end_dist 25, NM 6, softclip 0). Red flags: (a) mapping quality 40 while ALL 42 ref reads are MQ 60 -- an outlier alignment; (b) NM=6, i.e. this read carries 6 mismatches genome-wide, far above a clean read, strongly suggesting a misaligned/error-prone read; (c) the alt base sits 25 bp from one end, inside the 30 bp error-prone window (alt_frac_near_end_30 = 1.0); (d) forward strand only (1/1), consistent with the normal's single forward-strand alt read -- same strand and same positional window in both samples.\n\nStep 4: Inspect the single normal alt read (ref_start 168836972, strand +, BQ 11, MQ 60, end_dist 26, NM 2). Its base quality of 11 is below the reliable threshold (alt_baseq_lt20 = 1), so even its own base call is untrustworthy. Again 1 distinct fragment start, again within 30 bp of an end.\n\nStep 5: Weigh positive signals. There are essentially none that favor realness: with alt_count = 1 in the tumor, absence of visible artifact signatures carries no weight (the prompt's own guidance), fragment-start support cannot be assessed from n=1, and BQ 32 / MQ 40 on the sole read is mediocre rather than solid (MQ below every other read at the locus).\n\nStep 6: Integrate. Single-read support in tumor, single-read support in normal at nearly identical VAF, alt read outlier in mapping quality and NM, alt base near read ends in both samples, forward-strand-only support in both, and a BQ-11 base call in the normal all converge on a sequencing error / shared-noise artifact, not a somatic SNV. Verdict: artifact, p_real ~0.04, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0025",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt_count=1/61 (VAF 0.0164) ~ tumor alt_count=1/43 (VAF 0.0233)",
+      "tumor alt read MQ=40 vs all 42 ref reads MQ=60",
+      "tumor alt read NM=6 (high mismatch burden)",
+      "normal alt read BQ=11 (alt_baseq_lt20=1)",
+      "both alt reads forward-strand only and within 30bp of read end (alt_frac_near_end_30=1.0)"
+    ],
+    "justification": "Single alt read in tumor (1/43, VAF 0.023) and a single alt read in normal (1/61, VAF 0.016) at nearly identical VAFs means the allele is shared/noise, not somatic. The sole tumor alt read is an alignment outlier: MQ 40 while all 42 ref reads are MQ 60, NM=6 mismatches, and 25 bp from the read end. The normal's alt read has BQ=11 (below 20), so its own call is unreliable. Both alt reads are forward-strand only (strand bias trivially 1/1) and both fall inside the 30 bp error-prone end window. With n=1 tumor alt reads, absence of artifact signatures is not positive evidence. This is a sequencing error/shared artifact, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 43,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0233,
+      "normal_depth": 61,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0164,
+      "tumor_alt_baseq_median": 32.0,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_ref_mapq_median": 60.0,
+      "normal_alt_mapq_median": 60.0,
+      "tumor_alt_nm_median": 6.0,
+      "normal_alt_nm_median": 2.0,
+      "tumor_alt_ref_read_end_dist": 25,
+      "normal_alt_ref_read_end_dist": 26,
+      "alt_frac_near_end_30_tumor": 1.0,
+      "alt_frac_near_end_30_normal": 1.0,
+      "tumor_alt_strand_fwd": 1,
+      "tumor_alt_strand_rev": 0,
+      "normal_alt_strand_fwd": 1,
+      "normal_alt_strand_rev": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "normal_alt_distinct_fragment_starts": 1,
+      "alt_softclip_tumor": 0,
+      "alt_duplicate_reads_tumor": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "strand_bias_fisher_p": 1.0
+    }
+  }
+}

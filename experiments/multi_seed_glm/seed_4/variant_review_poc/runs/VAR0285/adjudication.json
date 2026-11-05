@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 (extractor, unmodified): ran extract_pileup_features.py for chr7:45648588 G>A; output saved to evidence.json. Key numbers: TUMOR primary depth 58, ref 50, alt 8, VAF 0.1379; NORMAL primary depth 48, ref 48, alt 0, VAF 0.0.\n\nStep 2 (strand/mapping sanity): alt reads split 3 fwd / 5 rev, strand-bias Fisher p = 1.0 vs the ref strand split (22/28) -- no strand bias. All 8 alt reads MAPQ 60 (min=max=60, mean 60), 0 reads MQ0, 0 reads MAPQ<20. This rules out the classic MQ0/multimapping artifact picture.\n\nStep 3 (base quality): alt BQ mean 38.9, median 42, min 27, max 42; 0 alt bases with BQ<20. Ref BQ median 42, min 22. The alt allele is called from high-quality bases -- no low-quality-base artifact signature.\n\nStep 4 (read-position / end clustering): alt_readend_dist mean 23.4, median 16, min 3, max 59; 2/8 (0.25) within 5 bp of a read end, 6/8 (0.75) within 30 bp. There is mild overlap with read ends (one read 3 bp from end, one 4 bp), so 25% of alt support sits in the error-prone terminal 5 bp. However, the alt base on the 3-bp-from-end read has BQ 32 and on the 4-bp-from-end read BQ 27, both well above error range, so end proximity alone does not explain the calls.\n\nStep 5 (custom probe -- NM=2 alt reads). I copied the extractor to VAR0285_extractor.py and rewrote it as a probe that walks every aligned pair of each read, listing every mismatch position vs. the reference for the alt reads. Findings: of the 8 tumor alt reads, 6 have NM=1 (the single mismatch IS the variant -- perfectly clean), and 2 have NM=2. The extra mismatch on read 1 (fwd, start 45648539) is at 45648582 A>C with BQ 11; on read 2 (rev, start 45648548) it is at 45648605 C>A with BQ 11. The two extra mismatches are at DIFFERENT loci, opposite implied error patterns, and both at BQ 11 -- i.e. isolated random sequencing errors, NOT a shared systematic misalignment or a neighboring variant stack. No alt read is soft-clipped (0/8). I deliberately did not count these probe numbers beyond the extractors own table scope.\n\nStep 6 (fragment support): 8/8 alt reads have distinct fragment start positions (frac 1.0), all proper pairs, 0 duplicates, 0 secondary/supplementary. This is NOT a duplicate/PCR-stack artifact.\n\nStep 7 (normal): 0/48 normal reads carry A at this locus (VAF 0.0, normal ref BQ median 42, MAPQ 60) with no other-base or del/skip calls. Germline/shared signal absent.\n\nStep 8 (integration): Tumor VAF 0.138 at depth 58 (8 alt reads) -- plausible subclonal/low-purity somatic fraction. Weighing: positive evidence = both strands, MQ 60 across the board, BQ>=27 with 0 below 20, 8 distinct fragments, no soft-clip, no dups, normal VAF 0 at depth 48, and 6/8 alt reads with NM=1 (no collateral error at all). Negative evidence = 2/8 alt reads within 5 bp of a read end (25% end-proximity) and 2 reads carrying one low-BQ (11) extra mismatch each; at 8 total alt reads that is a non-trivial share of the support and would be the thing IGV eyes first. But the variant bases on those reads are BQ 27-42, the extra errors are uncorrelated singletons at BQ 11 on different coordinates, and the normal excludes a germline cause. I judge this a real somatic SNV, with residual uncertainty only from the modest alt count. p_real ~0.93, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0285",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "alt supported on both strands: 3 fwd / 5 rev, strand-bias Fisher p=1.0",
+      "normal carries 0 alt reads at depth 48 (VAF 0.0) -> not germline/shared",
+      "all 8 alt reads MAPQ 60, 0 MQ0, 0 MAPQ<20",
+      "8/8 alt reads from distinct fragment starts, 0 duplicates, 0 soft-clipped",
+      "6/8 alt reads have NM=1 (only the variant); 2 with NM=2 each carry one uncorrelated BQ=11 singleton error at different loci"
+    ],
+    "justification": "At chr7:45648588 G>A the tumor shows 8/58 alt reads (VAF 0.138) and the normal 0/48. Alt read profile is benign on every artifact axis: 3 fwd / 5 rev with Fisher p=1.0 (no strand bias), uniform MAPQ 60 with no MQ0 reads, alt BQ median 42 (min 27, none <20), 8/8 distinct fragment starts with 0 duplicates and 0 soft-clipped reads. Of the 8 alt reads, 6 have NM=1, meaning the variant is the only error on those molecules; my custom probe showed the 2 NM=2 reads carry one extra mismatch each at unrelated positions (45648582 A>C, 45648605 C>A) both at BQ 11 -- random near-end errors, not systematic misalignment. Minor caveat: 2/8 alt reads fall within 5 bp of a read end, but their alt bases have BQ 32 and 27. Clean somatic profile; p_real 0.93.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1379,
+      "tumor_ref_count": 50,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 0.25,
+      "alt_within_30bp_of_end": 6,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 48,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "probe_extra_mismatch_positions": "45648582 A>C (BQ11) and 45648605 C>A (BQ11) on the two NM=2 alt reads, at different loci"
+    }
+  }
+}

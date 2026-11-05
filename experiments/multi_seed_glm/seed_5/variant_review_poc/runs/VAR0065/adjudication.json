@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor with the exact command. Tumor: depth 54, ref 50, alt 4 (VAF 0.074); normal: depth 53, alt 0. Immediate red flags at these counts: all 4 alt reads on the forward strand (ref reads split 28F/22R; Fisher p=0.137, so strand bias alone is not significant, but the skew is one-directional), one alt read sits 1bp from the read end with BQ=11, and all 4 alt reads fall within 30bp of a read end. MAPQs are decent (60/60/55/40) and fragment starts are 4/4 distinct, which on its own would favor real.\n\nStep 2: Since features were equivocal, I wrote a custom view (VAR0065_custom.py, run from my own directory, importing the shared unmodified bam_access helper from the scripts dir via sys.path) that parses each read's MD tag to enumerate every substitution mismatch within +/-60bp of the candidate, and computes an NM baseline for ref reads.\n\nStep 3: NM baseline. Tumor ref reads at this site are essentially error-free: NM mean 0.02, median 0, max 1 across 50 reads (ref BQ mean 40.8). But the 4 alt reads have NM 1, 3, 4, 6 -- far above their neighbors.\n\nStep 4: MD enumeration is the decisive evidence. 3 of the 4 alt-supporting reads (3:2120:..., 3:1227:..., 5:1120:...) carry a contiguous burst of additional ->T conversions immediately downstream of the candidate (reads 2: 12700626 G>T BQ11, 12700627 A>T BQ11; read 3: 12700625 A>T BQ11, 12700627 A>T BQ11, 12700628 G>T BQ11; read 4: 12700626 G>T BQ11, 12700627 A>T BQ22, 12700629 A>T BQ22, 12700630 C>T BQ11, 12700632 G>T BQ11), all within 2-9bp of the site, all with base qualities 11-22, no indels. That is, every alt-supporting read that is not clean is a read that ALSO shows a run of low-quality T-conversions around the candidate T itself. The 4th read (5:2222:..., the only one with no extra mismatches) has the alt base at BQ=11, 1bp from the read end -- its only support is a low-quality end-of-read base.\n\nStep 5: Ruled out a real nearby-variant explanation: a window-wide mismatch census of all reads covering site+/-150bp (tumor and normal) shows these T-conversion bursts occur ONLY on the alt-supporting reads; no ref read carries them, and no normal read carries the G>T or the burst. If the downstream positions harbored real (germline or independent somatic) changes, ref reads with BQ~41 would show them; they do not. This is the classic signature of localized sequencing/damage error (a burst of low-quality T-conversions produced with the error) rather than a distinct haplotype.\n\nStep 6: Integration. Against: no alt in the normal (0/53), 4 distinct fragment starts, moderate-to-good MAPQ, alt BQ median 32 on the strongest read. For artifact: complete forward-strand restriction, 3/4 alt reads carrying an adjacent low-BQ ->T mismatch burst (NM 3-6 vs ref-read NM max 1), the only clean alt read being a BQ11 base 1bp from the read end, and alt support that collapses once the burst reads' errors are discounted (the G>T at the site shares the same low-quality T-conversion chemistry as the surrounding mismatches). At VAF 0.074 with only 4 alt reads, the single consistent mechanistic explanation is a localized error run in which the candidate G>T is one of several adjacent ->T misincorporations.\n\nVerdict: artifact. p_real kept low (0.06) but not zero because the counts are tiny, MAPQ and fragment-start features are individually consistent with reality, and the normal is genuinely empty at this site.",
+  "verdict_object": {
+    "variant_id": "VAR0065",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "3 of 4 alt reads carry an adjacent burst of ->T mismatches within 2-9bp downstream (NM 3-6) while tumor ref reads have NM max 1",
+      "those adjacent mismatch bases have BQ 11-22 vs ref-read BQ mean 40.8 and site alt BQ median 32",
+      "all 4 alt reads forward strand vs ref split 28F/22R (Fisher p=0.137)",
+      "only mismatch-free alt read holds the alt at BQ=11 1bp from the read end",
+      "tumor alt 4/54 (VAF 0.074) but normal alt 0/53"
+    ],
+    "justification": "IGV-style read: 4/54 alt (VAF 0.074), normal clean 0/53. All 4 alt reads are forward strand (ref 28F/22R, p=0.137). Decisive: MD-tag enumeration shows 3/4 alt reads carry a contiguous burst of low-BQ (11-22) ->T conversions 2-9bp downstream of the candidate, while the 50 ref reads are nearly error-free (NM mean 0.02, max 1). The only clean alt read is a BQ=11 base 1bp from the read end. The candidate G>T shares the same T-conversion chemistry as that local error run, so it is best explained as one misincorporation in a read-end/damage error burst, not a distinct haplotype. Fragment starts are distinct and MAPQ is fine, but with alt support otherwise absent in the normal and no ref read showing the adjacent T-run, this is a technical artifact.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.074,
+      "tumor_ref": 50,
+      "normal_depth": 53,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.137,
+      "ref_strand_fwd_rev": "28/22",
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 1,
+      "ref_baseq_mean": 40.8,
+      "alt_mapq_median": 57.5,
+      "alt_mapq_min": 40.0,
+      "alt_near_end_5bp": "1/4",
+      "alt_within_30bp_of_end": "4/4",
+      "tumor_ref_read_NM_max": 1.0,
+      "tumor_alt_read_NM_values": [1, 3, 4, 6],
+      "alt_reads_with_adjacent_T_conversion_burst": 3,
+      "adjacent_->_T_mismatch_baseq_range": "11-22",
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as instructed (unmodified) into evidence.json. TUMOR: depth 133, ref 128 / alt 5 (VAF 0.0376), all 5 alt reads on reverse strand (Fisher strand-bias p=0.0185), alt BQ median 37 (min 32), alt MQ median 39 (min 0), 1 MQ0 read, alts 4-19bp from a read end, NM median 2, no soft clips, 5 distinct fragment starts, 0 duplicates/secondary/supplementary. NORMAL: depth 47, ref 46 / alt 1 (VAF 0.0213), that alt read forward-strand at MQ 15, NM 1, BQ 42, 31bp from read end.\n\nSTEP 2 - Built a custom pileup view (custom_view.py on scripts/bam_access) to compare alt reads against the ref reads' own distributions, because absolute thresholds are meaningless without background. RESULTS: (a) ref reads: MQ min 27, median 60, 0 reads MQ<10, NM=0 in 124/128 and NM=1 in 4/128, NM>=2 in 0/128; alt reads: MQ 0,9,39,39,40 (2 of 5 <10) and NM 1,1,2,2,2 (3 of 5 carry an extra mismatch beyond the variant itself). (b) strand balance of ref reads is 72F/56R, so p(5/5 alt reads all reverse) ~ (61/133)^5 ~ 0.02. (c) end-distance: 53.4% of all tumor reads sit within 30bp of a read end, so 5/5 alt reads near an end is only mildly anomalous by that metric alone (p~0.04), but 4 of 5 alt reads approach the site within 4-19bp of the SAME (genomic-right) terminus. (d) read lengths: ref median 122, only 13.5% under 80bp; 4 of 5 alt reads are 55-66bp.\n\nSTEP 3 - Mate-fragment test (mate_check2.py): none of the 5 alt fragments has a mate read covering the site (inserts ~420-620bp), so no direct mate-consistency check is possible. However, the two bad-mapping alt reads belong to poorly placing fragments: the MQ0 read (span 150016436-150016490) has a mate at MQ 13, and the MQ9 read (150016348-150016454) has a mate at MQ 39 but itself sits on a 588bp template.\n\nSTEP 4 - Local context / misalignment-vs-haplotype test (mismatch_ctx.py, +/-60bp): the tumour pileup in this window is extremely clean: at every other position there is at most ONE read differing from the majority (positions 150016399, 439, 440, 444, 452, 474 - single-read minor alleles). Background per-site error is therefore ~1 read per ~130. Our site has 5 C reads - locally ~5x elevated, but each alt read's extra mismatch (NM=2) is at a DIFFERENT scattered position (-81, -11, -10 relative to the site; two reads have none) - they do not share a second variant or haplotype, so this is not misalignment of a coherent alternative haplotype; the extra mismatches look like terminal/per-read errors.\n\nSTEP 5 - Germline check: if germline (VAF ~0.5), the tumor would show ~66 alt reads and the normal ~23 at depth 47. Observed 5 and 1. So NOT germline/shared. The relevant question is real-somatic vs read-level artifact.\n\nSTEP 6 - Integration. Evidence FOR a real variant: 3 of the 5 alt reads map at MQ 39-40 with BQ 37-42, NM=1 in two of them (i.e., only the variant mismatch), distinct starts, on proper pairs, no soft clips or duplicates. A 3.8% VAF is plausible for a low-purity tumor, and the normal's single alt read (1/47, low MQ) is consistent with either a somatic variant leaking minimally or ordinary per-site noise (~1/130 background makes both readings defensible). Evidence AGAINST: every structurally diagnostic feature of the alt support is an artifact signature - (i) 0/5 forward-strand support (p~0.02) while 72 forward reads cover the site; (ii) 2/5 alt fragments map at MQ 0 and 9, whereas 0 of 128 ref reads maps below MQ 27 - these two C's are almost certainly misplacement in repetitive sequence; (iii) all 5 alt reads carry the variant 4-19bp from a read terminus, 4/5 from the same side; (iv) 4/5 alt reads are 55-66bp long vs 13.5% background of short reads; (v) 3/5 alt reads carry an extra mismatch while 0/128 ref reads have NM>=2; (vi) even the normal's lone alt read is the low-MQ read at the site. The consistent picture is that C at this position arises in short, end-proximal, one-strand, poorly-placed reads - a strand-limited read-end artifact - and the clean-looking 3 reverse reads are too few to outweigh the systematic bias pattern, since a true SNV should sample strands roughly 50/50 (expected ~2-3 forward reads given 72 forward spanning reads).\n\nSTEP 7 - Verdict: artifact with residual real probability ~0.15 (the 3 clean reverse reads keep a small chance), confidence medium (only 5 supporting reads; the strand signal is significant but not overwhelming on its own).",
+  "verdict_object": {
+    "variant_id": "VAR0319",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/5 on reverse strand (0 forward) with ref strand mix 72F/56R: Fisher p=0.0185",
+      "2/5 alt reads at MQ 0 and 9, while 0/128 ref reads fall below MQ 27 (min=27)",
+      "all 5 alt reads carry the site 4-19bp from a read end; 4/5 from the same genomic-right end",
+      "3/5 alt reads have an extra mismatch (NM=2) vs 0/128 ref reads with NM>=2",
+      "4/5 alt reads are 55-66bp long vs ref median 122 and only 13.5% of ref reads <80bp"
+    ],
+    "justification": "Tumor depth 133 with 5 alt reads (VAF 0.0376), normal 1/47 (VAF 0.0213) - not germline (would need ~66/~23 alt reads). But the alt support is systematically flawed: all 5 alt reads are reverse-strand (0/5 forward, Fisher p=0.0185 vs a 72F/56R ref mix); 2/5 map at MQ 0 and 9 while no ref read drops below MQ 27; all 5 sit 4-19bp from a read terminus with 4/5 approaching from the same side; 4/5 are 55-66bp reads (ref median 122, 13.5% short background); 3/5 carry an extra scattered mismatch while no ref read has NM>=2. Background per-site noise here is ~1 singleton read per position; this site shows ~5. Extra mismatches are not shared, so not a misaligned haplotype, and no alt fragment's mate covers the site. Only 3 moderate-MQ reverse reads (NM=1, BQ 37-42) argue for real, which a 4% SNV should not show strand-limited.",
+    "key_features": {
+      "tumor_depth": 133,
+      "tumor_ref_count": 128,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0376,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 5,
+      "tumor_strand_bias_fisher_p": 0.01851,
+      "tumor_alt_baseq_median": 37,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_mapq_median": 39,
+      "tumor_alt_mapq": [0, 9, 39, 39, 40],
+      "tumor_ref_reads_mapq_lt10": 0,
+      "tumor_ref_reads_mapq_min": 27,
+      "tumor_alt_readend_dist_max": 19,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_ref_frac_within_30bp_of_end": 0.516,
+      "tumor_alt_nm_2_count": 3,
+      "tumor_ref_reads_nm_ge2": 0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_read_lengths": [55, 57, 63, 66, 107],
+      "tumor_ref_read_len_median": 122,
+      "tumor_ref_read_len_lt80_frac": 0.135,
+      "tumor_mates_covering_site": 0,
+      "normal_depth": 47,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0213,
+      "normal_alt_read_mapq": 15,
+      "alt_support_on_haplotypically_shared_mismatches": false
+    }
+  }
+}

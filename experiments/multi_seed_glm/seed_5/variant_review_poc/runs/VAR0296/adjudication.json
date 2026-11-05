@@ -1,0 +1,82 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr1:89392027 T>A. TUMOR: depth 153, ref 145, alt 8 (VAF 5.2%), 0 other bases, no indels/skips; alt on both strands (3 fwd / 5 rev, Fisher strand-bias p=0.72); alt BQ median 37, min 27, zero reads with BQ<20; all alt reads MQ 60 (no MQ0); no duplicates, no secondary/supplementary; 8/8 distinct fragment starts; NM median 1, max 2; softclip 0. NORMAL: depth 80, alt 1/80 (1.25%) with BQ 11 and its base still MQ 60. STEP 2 - Copied the extractor and wrote four additional views (VAR0296_extract_extra.py, VAR0296_mates.py, VAR0296_errorspectrum.py, VAR0296_orient.py): per-read table with context, read lengths, query offsets, original-orientation 3'-end distances, mate-overlap check, and a +/-100bp per-column error spectrum. Per-read facts: all 8 tumor alt reads are proper pairs on distinct fragments with distinct template lengths (-411..613), on diverse lanes/tiles; 7/8 have NM=1 (the variant is their only mismatch), and their local context is clean TCTAC[A]CTTCA; only 1 read carries a second mismatch (C>A at offset -4, q32, same read that has the lowest alt BQ 27). None of the mates overlap the site (fragment spans 324-613bp), so no mate-contradiction exists. STEP 3 - Positional anomaly check: all 8 alt reads place the site within 30bp of a read end (ref baseline at this site: 47.7% within 30bp, 19.6% within 10bp; binom p=0.011 and 0.0012), and 4/8 within 12bp of the ORIGINAL chemistry 3' end vs ref baseline 9.2% (p=0.0036). This is a genuine tail/end-clustering signature and is the main evidence against the variant. STEP 4 - But error-magnitude check against the read data's own background: in a +/-100bp window, confident (BQ>=27) mismatches occur only as per-read SINGLETONS, spread over 10 distinct non-site columns in tumor and 6 in normal, with NO column ever reaching 2 confident calls except the candidate site itself, which has 8. The T>A substitution background at other T columns is 3/13768 (0.022%) in tumor and 3/9004 (0.033%) in normal (Fisher p=0.43), so ~0.03 T>A errors are expected at one 153x T column, not 8 (Poisson p < 1e-10). The confident singletons also do NOT sit at original 3' tails (median distance ~44bp), so the dataset's actual error mechanism does not produce tail-locked confident calls; an error mechanism explaining our 8 would need ~27% per-base error at this column in tail reads with perfectly calibrated-looking BQ, unseen anywhere else in the window. STEP 5 - Normal check: the single normal alt read is a BQ-11 (8% per-base error) singleton, consistent with the error background; the normal is effectively negative, as required for a somatic call. STEP 6 - Artifact families tested: strand bias (absent, p=0.72), duplicate stack (absent, 8 distinct fragments), misalignment/mapping (MQ 60, NM=1 in 7/8, no softclips - a mis-mapped divergent read would show many mismatches), low-BQ errors (absent, BQ 27-42), classic damage signatures (T>A is neither C>T deamination nor G>T oxidative damage; in read orientation it is T/A-substitution on both strands), germline/RNA-edit-like shared signal (absent in the matched normal at good quality). INTEGRATION - The only anomaly is the end clustering (4/8 at the original 3' tail). It is real (p~0.004) but cannot be reconciled with the data's own measured error behavior: independent errors never repeat at one column, never carry these BQs, and do not sit at tails. Eight confident, column-repeating, strand-balanced, fragment-independent T>A calls on distinct molecules with a junk-quality-only normal singleton is best explained by a real subclonal somatic SNV at ~5% VAF, with the end clustering read as chance (p~0.004, uncorrected) or a mild library preparation edge effect. I therefore call REAL at moderate confidence and moderate-high probability.",
+  "verdict_object": {
+    "variant_id": "VAR0296",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 8/153 (VAF 5.2%) on both strands 3 fwd/5 rev, Fisher strand p=0.72",
+      "8/8 alt reads on distinct fragment starts, all MQ 60, 0 duplicates/secondary/supplementary, 0 softclips, NM=1 in 7/8",
+      "alt BQ median 37 min 27 (0 reads BQ<20); site is the only +/-100bp column with >=2 confident (BQ>=27) off-ref calls: 8 vs 0 elsewhere",
+      "local T>A error background 3/13768 tumor and 3/9004 normal T-columns (~0.03 expected errors vs 8 observed, Poisson p<1e-10)",
+      "normal alt 1/80 is a single BQ=11 read (8% per-base error) = junk-quality error, normal effectively negative"
+    ],
+    "justification": "IGV read: 8 tumor alt reads (5.2% VAF) on both strands (Fisher p=0.72), all MQ 60, from 8 distinct fragments, no duplicates or softclips, 7/8 have NM=1 - not misalignment. Alt BQs 27-42. Against the reads' own background, confident (BQ>=27) window mismatches are singletons over 10 columns, never repeating at one column; here 8 reads repeat T>A at one column versus a 0.022% local T>A error rate (expected ~0.03, Poisson p<1e-10). The normal's single alt read is BQ 11: noise. Caveat: all 8 alt reads sit within 30bp of a read end, 4/8 within 12bp of the original 3' tail (ref baseline 9.2%, p~0.004), but the dataset's confident errors never occur as tail-locked column repeats. Real, medium confidence.",
+    "key_features": {
+      "tumor_depth": 153,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.0523,
+      "tumor_other_base_count": 0,
+      "normal_depth": 80,
+      "normal_alt_count": 1,
+      "normal_alt_baseq": 11,
+      "normal_vaf": 0.0125,
+      "alt_baseq_median": 37,
+      "alt_baseq_min": 27,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.7196,
+      "alt_distinct_fragment_starts": 8,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclip_mean": 0.0,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "ref_nm_median": 0,
+      "alt_frac_enddist_le5": 0.25,
+      "alt_enddist_le10_count_vs_ref_baseline_0.196": [
+        6,
+        8
+      ],
+      "alt_enddist_le30_count_vs_ref_baseline_0.477": [
+        8,
+        8
+      ],
+      "ref_enddist_frac_le10": 0.196,
+      "ref_enddist_frac_le30": 0.477,
+      "alt_d_org3_le12_count_vs_ref_baseline_0.092": [
+        4,
+        8
+      ],
+      "ref_d_org3_frac_le12": 0.092,
+      "alt_d_org3_values": [
+        4,
+        7,
+        8,
+        12,
+        23,
+        29,
+        46,
+        146
+      ],
+      "binom_p_enddist_le10": 0.0012,
+      "binom_p_enddist_le30": 0.0111,
+      "binom_p_d_org3_le12": 0.0036,
+      "window_pm100_T>A_per_base_error_rate_tumor": 0.000218,
+      "window_pm100_T>A_per_base_error_rate_normal": 0.000333,
+      "expected_T>A_errors_at_this_column": 0.033,
+      "observed_T>A_calls_at_this_column": 8,
+      "window_confident_BQ>=27_singleton_mismatches_tumor": 10,
+      "window_confident_BQ>=27_singleton_mismatches_normal": 6,
+      "window_columns_with_ge2_confident_mismatches": 0,
+      "alt_reads_with_adjacent_mismatch": 1,
+      "mate_coverage_of_site": "none",
+      "context": "TCTAC[A]CTTCA"
+    }
+  }
+}

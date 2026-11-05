@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor at chr22:23237703 G>A. Tumor: depth 110, 99 ref G / 11 alt A (VAF 0.10), no other bases. Normal: depth 73, 0 alt (VAF 0.00). A 10% alt fraction present in the tumor and completely absent from 73 normal reads is the somatic pattern; a heterozygous germline allele would show ~50% in the normal (P(0/73) ~ 4e-22), and even a 10% mosaic allele would be unlikely to read 0/73 (0.9^73 ~ 4e-4). This alone argues against germline/shared. Step 2 -- Read-quality screen of the 11 tumor alt reads: base quality median 42, min 32, zero reads below Q20 (ref reads median 42); mapping quality uniform 60 on all 11 alt reads (no MQ0 or MQ<20), identical to ref reads. Sequencing-quality and mapping-quality artifact signatures are absent. Step 3 -- Fragment independence: 11 distinct ref_start positions, and my custom check using query_name/(template_length, mate position) shows 11 distinct fragments for 11 alt reads, zero duplicates, zero secondary/supplementary, zero soft-clipped reads. No duplicate stack, no mate-overlap double counting. Step 4 -- Strand balance: 9 forward / 2 reverse alt vs 55F/44R ref reads; Fisher two-sided p = 0.116, not significant at n=11. Both strands support the alt. A mild forward skew exists but is expected noise at this count. Step 5 -- Position within read: 3/11 alt reads fall within 5bp of a read end (end-distances 5, 5, 0); the single end-dist 0 read is a weak 60bp read with BQ 32 and one private mismatch 42bp away (I flag it as the least reliable of the 11 and would drop it with no change in conclusion). The other 8 reads span 8-41bp from ends; alt read start positions are only mildly enriched near the candidate (8/11 within 50bp vs 46% for ref reads, one-sided binomial p~0.07) -- no end-clustering signature. Step 6 -- Mismatch burden: alt reads show NM median 2 vs ref NM median 1, which initially looked like misalignment. My MD-level introspection showed why: every read in BOTH samples mismatches the GRCh38 reference at chr22:23237610 (all reads G, 23/23 spanning reads with an MD mismatch letter) and chr22:23237668 (all reads C, 73/73 with an MD mismatch letter), on both strands and identically in tumor and normal -- sample-vs-reference bases, not candidate artifacts. Excluding these two shared positions, residual background mismatches are alt reads mean 0.18 / median 0 / max 1 versus ref reads mean 0.13 / median 0 / max 4: alt reads are no noisier than ref reads, so the NM elevation is fully explained by shared context. Only two singleton private mismatches exist among alt reads. Step 7 -- Neighborhood +/-50bp: the normal shows zero non-reference positions anywhere in the window; the tumor shows only the two shared positions, the candidate, and singletons. No error-prone context or mapping artifact cluster. Step 8 -- Integration: all quality features clean (BQ 32-42, MQ 60, 11/11 distinct fragments, no dups/secondary/soft-clip), both-strand support without significant strand bias, alt reads no noisier than ref reads, and complete absence in the normal despite 73x. Residual doubts are limited: only 11 alt reads (~10% VAF), and 3/11 near read ends. At low alt counts absence of artifact signatures is weak positive evidence, so I do not go to very high confidence; but there is no positive artifact evidence anywhere. I judge this a real somatic SNV with p_real = 0.85, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0273",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0/73 reads (VAF 0.00) vs tumor 11/110 (VAF 0.10)",
+      "11 alt reads = 11 distinct query names / 11 distinct fragment starts, 0 duplicates",
+      "alt base quality median 42 min 32 (0 reads < Q20) and mapping quality 60 on all 11 alt reads",
+      "alt on both strands (9 F / 2 R), Fisher strand-bias p = 0.116 (not significant)",
+      "background mismatch burden after excluding two shared sample-vs-reference positions: alt 0.18 vs ref 0.13 mean (NM med 2 vs 1 fully explained by chr22:23237610 and 23237668)"
+    ],
+    "justification": "IGV-style read: tumor 11/110 alt A at ~10% VAF with 0/73 alt in the 73x normal -- the classic somatic pattern, incompatible with germline (a het allele would be ~50% in normal). All 11 alt reads are independent fragments (11 distinct starts, 0 dup/sec/supp/softclip), mapping quality 60, base quality 32-42, supported on both strands (9F/2R, strand-bias p=0.116, n.s.). The alt NM median of 2 vs ref 1 is entirely due to two positions (chr22:23237610, 23237668) where 100% of reads in both samples mismatch the reference; excluding them, alt reads (mean 0.18) are as clean as ref reads (0.13), so no misalignment. 3/11 alt bases sit within 5bp of a read end, one being a weak 60bp read at end-dist 0 -- the only real caution flags along with the modest 11-read count. No artifact signature survives scrutiny; verdict real, p_real 0.85.",
+    "key_features": {
+      "tumor_depth": 110,
+      "tumor_alt_count": 11,
+      "tumor_vaf_from_reads": 0.10,
+      "normal_depth": 73,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.1163,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 32,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 60,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 9,
+      "alt_nm_median": 2,
+      "ref_nm_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragments": 11,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "shared_sample_vs_ref_position_23237610_reads_G_tumor": 97,
+      "shared_sample_vs_ref_position_23237668_reads_C_tumor": 100,
+      "background_mm_mean_alt_reads": 0.18,
+      "background_mm_mean_ref_reads": 0.13,
+      "alt_reads_start_within_50bp_of_candidate": "8/11",
+      "alt_start_enrichment_binomial_p_approx": 0.07
+    }
+  }
+}

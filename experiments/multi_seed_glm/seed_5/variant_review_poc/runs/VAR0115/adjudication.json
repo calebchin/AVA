@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "STEP 1 - Initial extractor run on VAR0115 chr19:55767455 T>A. TUMOR: depth 68, ref 60, alt 8 (VAF 11.76%), alt on both strands (5 fwd / 3 rev, Fisher p=1.0), alt baseq median 42 (min 32, none <20), alt MQ median 27 (min 9, 3/8 reads <20) vs ref MQ median 60, NM median 1, 8/8 distinct fragment starts, 0 duplicates, 1 soft-clipped read, 1/8 reads within 5bp of a read end. NORMAL: depth 63, alt 1 (VAF 1.59%), MAPQ 27. Nothing else supporting at the locus (0 other bases). STEP 2 - The standout anomaly: all alt reads have degraded MAPQ (9/9/15/27/27/27/27/60) while ref reads sit at 40-60. First hypothesis: misalignment artifact. STEP 3 - Custom probes (my modified extractor copies VAR0115_extractor.py, VAR0115_probe2/3/4.py, changes: MD-tag mismatch parsing per read, AS/XS/XA tag capture, MQ histogram of all reads, mate/insert diagnostics, and a second pileup at the alternative placement). Findings: (a) every alt read carries exactly 1 mismatch - the T>A itself (MD like 48T, 43T, 0T) with NM=1; the only extra mismatches in 2/8 reads are single near-read-end errors (chr19:55767531 A>T at BQ32, chr19:55767502 T>G) - no misalignment burden; (b) every A read has a second-best placement (XA) exactly 10,001bp upstream at chr19:55757405-55757453 with 1-3 mismatches, i.e. a near-identical duplicated copy; BWA score gaps AS-XS are 5,3,-3,3,5,5,0,9,5 (median 5; one read has XS>AS, a true tie) which mechanically explains MAPQ 9-27 on A reads; (c) piled up at the duplicate's homologous position chr19:55757454, all 43 tumor and 51 normal reads show G (and those reads' XA placements point back to our copy with 1-3 mismatches, carrying the duplicate's own divergences) - the duplicate does NOT carry A, and A reads do not carry the duplicate's divergence signature, so the reads are not imported from the duplicate; (d) alt-read mates all map within 1.5kb of our locus (start 55766970-55767929), insert sizes 215-572bp, consistent with fragments genuinely anchored to this copy; (e) the region is duplicated/low-mappability for a subset of reads generally: tumor T reads include MQ 0/3/27/32-59 (21/60 below 60) and normal T reads 11/62 below 39, so A reads having no MQ 40-59 members is explained by A-bearing reads taking an extra mismatch penalty against BOTH copies, which collapses the two-copy score gap - the same mechanism suppresses the single normal A read to MAPQ 27. STEP 4 - Weighing toward real: 9 independent fragments (8 tumor + 1 normal) from two different flowcells (HKKFGBBXX vs HKKGKBBXX) all show an A base at quality >=32 (median 42); random independent errors at the same T base in 9 reads would have vanishing probability; both strands represented 5F/3R with no strand bias (p=1.0); 8/8 distinct start positions, no duplicate/secondary/supplementary stack; ends not clustered (median end-dist 22bp; the one MAPQ-60 read calls A at its first base - it is the single weakest read); tumor VAF 11.8% vs normal 1/63 (1.6%) excludes germline heterozygosity (would be ~50%) and is consistent with a somatic event (plus ~1-2% leakage/background explaining the single normal read). STEP 5 - Weighing toward artifact: MAPQ 9-27 on 7/8 alt reads is unusual for a well-behaved locus, and three of the alt reads sit at near-tie alignments (MAPQ 9/15, AS-XS <=3). However the duplicate-copy mechanism accounts for the entire pattern, the alternative copy demonstrably carries G (not A) at its homologous base, the alt reads carry none of the duplicate's divergences (NM=1), and their mates anchor locally. Residual uncertainty: a third, unobserved near-identical copy carrying A cannot be fully excluded from BAM tags alone, but every XA/NM/pileup signature points to a two-copy system only. CONCLUSION: real somatic T>A, moderate confidence; the main caveat is that copy-number ambiguity will keep this locus in low-MAPQ territory for A-bearing reads.",
+ "verdict_object": {
+  "variant_id": "VAR0115",
+  "verdict": "real",
+  "p_real": 0.8,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt 8/68 (VAF 11.8%) vs normal 1/63 (1.6%) - germline excluded, somatic-like VAF",
+   "8 distinct fragment starts (8/8), 0 duplicates, alt on both strands 5F/3R, Fisher p=1.0",
+   "alt BQ median 42 (min 32, none <20) in 9 reads spanning two flowcells (HKKFGBBXX/HKKGKBBXX)",
+   "alt NM=1: only the T>A itself (MD tags 48T/43T/29T/...) - no misalignment burden; 1/8 soft-clipped",
+   "all 8 alt XA placements at chr19:557574xx (duplicate 10,001bp away, its homologous base G in 43/43 tumor reads) explain alt MAPQ median 27 as two-copy score ambiguity (AS-XS median 5)"
+  ],
+  "justification": "IGV-style read: 8 tumor alt reads are independent fragments (8/8 distinct starts, 0 dups) on both strands (5F/3R, p=1.0) with Q42-median bases and NM=1 - nothing but the T>A itself, no end/softclip/mismatch burden. Normal has 1/63 alt (1.6%), rejecting germline and fitting tumor VAF 11.8% with ~1% leakage. The red flag, alt MAPQ 27 vs ref 60, is mechanistically explained: every A read has a second-best XA placement 10,001bp upstream in a near-identical duplicate whose homologous base is G (43/43 tumor reads there), so the allele mismatch collapses the two-copy score gap (AS-XS median 5). Residual risk: an unobserved third copy.",
+  "key_features": {
+   "tumor_depth": 68,
+   "tumor_alt": 8,
+   "tumor_vaf": 0.1176,
+   "normal_depth": 63,
+   "normal_alt": 1,
+   "normal_vaf": 0.0159,
+   "alt_baseq_median": 42.0,
+   "alt_baseq_min": 32.0,
+   "alt_baseq_lt20": 0,
+   "alt_mapq_median": 27.0,
+   "alt_readend_dist_median": 22.0,
+   "alt_frac_near_end": 0.125,
+   "alt_nm_median": 1.0,
+   "alt_softclipped_reads": 1,
+   "alt_distinct_fragment_starts_frac": 1.0,
+   "alt_duplicate_reads": 0,
+   "alt_secondary_or_supp_reads": 0,
+   "alt_strand_f": 5,
+   "alt_strand_r": 3,
+   "strand_bias_fisher_p": 1.0,
+   "ref_mapq_median_tumor": 60.0,
+   "tumor_readlen_median": 107.0,
+   "alt_reads_as_minus_xs_median": 5.0,
+   "alt_reads_as_minus_xs_min": -3.0,
+   "duplicate_copy2_offset_bp": -10001,
+   "duplicate_copy2_homolog_base_tumor": "G (43/43 reads)",
+   "alt_read_mate_max_distance_bp": 485,
+   "ref_reads_mq_lt30_tumor": 3,
+   "ref_reads_mq_lt30_normal": 10
+  }
+ }
+}

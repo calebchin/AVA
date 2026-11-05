@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified: /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/venv/bin/python /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/scripts/extract_pileup_features.py --variant_id VAR0006 --chrom chr11 --pos 69521683 --ref C --alt G --out evidence.json. Saved to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/runs/VAR0006/evidence.json.\n\nSTEP 2 -- Read the pileup picture. TUMOR: primary depth 152, ref 123, alt 29 (VAF 0.1908), other bases 0, del/skip 0. NORMAL: depth 82, ref 82, alt 0 (VAF 0.0), other 0. The alt is present at ~19% in the tumor and is completely absent from 82x of normal coverage -- the single most important somatic-vs-germline discriminator, and it is clean-cut here.\n\nSTEP 3 -- Artifact signatures, one by one. (a) Strand bias: alt 15 forward / 14 reverse (SBp=0.40531); ref 51/72. No strand bias. (b) Base quality: alt BQ median 42, mean 39.93, min 27, zero reads under BQ 20. Ref BQ is essentially the same (median 42, min 22). The alt base is called with quality indistinguishable from the ref bases. (c) Mapping quality: all 29 alt reads MQ=60 (min 60), alt MQ0=0, MQ<20=0; ref reads likewise all MQ=60. No mappable-error signature. (d) End clustering: only 3/29 (10.3%) alt bases within 5 bp of a read end at depth 152. The raw alt_frac_near_end_30=0.655 is a red herring: for ~100 bp fragments placed at random, P(min distance to either end <= 30 bp) is roughly 0.6 by expectation alone; median end_dist 14 and mean 23.1 look exactly like uniform read placement, not the tight clustering a polymerase/misalignment artifact produces. (e) Mismatch burden: every one of the 29 alt reads has NM exactly 1 -- i.e. the ONLY mismatch in each alt read is the variant base itself. My addendum (see step 5) shows tumor ref reads have NM median 0 (112/123 at NM=0, mean 0.114, max 3), so the region is cleanly matched to the reference; alt reads are not riding on a locally misaligned background. (f) Soft clips: 0 on all alt reads. (g) Duplicates/secondary/supplementary: 0 of each among alt reads; 29/29 alt reads are proper pairs.\n\nSTEP 4 -- Fragment independence. The extractor reported 24 distinct fragment START positions among 29 alt reads. Five of those coincidences are just where unrelated fragments happen to start; my addendum counts distinct fragment NAMES instead: 29 alt reads come from 29 distinct fragments, with a max of 1 alt read per fragment (frag_hist {'1': 29}). There is no duplicate stack or PCR-family pileup inflating the alt count, and no paired-overlap double counting (no fragment contributes twice).\n\nSTEP 5 -- CUSTOM EXTRACTOR COPY. I copied the shared script to /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/runs/VAR0006/VAR0006_extractor.py (unmodified) and wrote a separate adapter script /Users/calebchin/Projects/AVA/current_experiment/multi_seed_glm/seed_5/variant_review_poc/runs/VAR0006/VAR0006_addendum.py that opens the same alignment files via bam_access and (1) profiles NM on REF reads in both samples as an alignment-cleanliness baseline, (2) counts the alt base G, ref bases, and total depth at each position +/-10 bp around the locus to check for a local misalignment/noise pocket, and (3) groups alt reads by fragment NAME (not reference start) to test true fragment independence. Results merged into evidence.json as 'custom_addendum'. Findings: normal window shows the reference base pattern only -- zero G at any of the 21 positions except the reference G sites (offsets -9,-8,-4,-1,+5,+6), so there is no cluster of alt-allele noise next to the locus that could bleed in; tumor window likewise. The few stray mismatches nearby (1 G at +8 in tumor, 1 C at -3 in normal, etc.) are the ~1-in-200 random base-error expected at ~150x. Normal ref NM median 0. No local artifact pocket.\n\nSTEP 6 -- Weigh it. Every real-somatic criterion is met and every artifact criterion is absent: biclonal-looking 19.1% VAF from 29 independent fragments on both strands, with per-call and per-read quality (BQ, MQ, NM, soft-clip, end position, duplication) indistinguishable from the reference pileup, and zero supporting reads in 82x of matched normal. The locus is not in a low-complexity or read-end-error context. There is no strand bias, no local alt-allele noise window, no fragment redundancy. Given 29 independent fragments all with NM=1 and MQ=60, a purely technical explanation has essentially no room left; the only residual doubt is an unknown-sample-context concern (e.g., contamination) that read-level evidence here cannot address. Verdict REAL, high confidence, p_real 0.96.",
+  "verdict_object": {
+    "variant_id": "VAR0006",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/82 reads (normal VAF 0.0)",
+      "tumor alt 29/152 (VAF 0.1908) on balanced strands 15 fwd / 14 rev, Fisher SBp=0.40531",
+      "all 29 alt reads MQ=60 (MQ0=0) with alt BQ median 42, min 27, zero below BQ20",
+      "29 alt reads from 29 distinct fragments, max 1 alt read per fragment, 0 duplicates",
+      "NM=1 exactly on all 29 alt reads (tumor ref NM median 0, 112/123 at NM=0) and softclip=0"
+    ],
+    "justification": "Tumor shows 29/152 alt reads (VAF 19.1%) at chr11:69521683 with no strand bias (15 fwd / 14 rev, p=0.405), all 29 from distinct fragments with 0 duplicates, alt BQ median 42 / min 27, all MQ=60, NM exactly 1 on every alt read (only the variant itself) and 0 soft-clips. Only 3/29 alt bases sit within 5 bp of a read end; the 65.5% within-30bp fraction matches random 100bp fragment placement. Matched normal has zero alt support in 82x, and a +/-10bp window scan shows no alt-allele noise pocket in either sample. This is the pileup of a genuine clonal/subclonal somatic SNV, not a sequencing or mapping artifact.",
+    "key_features": {
+      "tumor_depth": 152,
+      "tumor_ref_count": 123,
+      "tumor_alt_count": 29,
+      "tumor_vaf": 0.1908,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 15,
+      "alt_strand_rev": 14,
+      "strand_bias_fisher_p": 0.40531,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end": 0.103,
+      "alt_frac_near_end_30": 0.655,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_frac_zero": 0.911,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_names": 29,
+      "alt_max_reads_per_fragment": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 82,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "normal_window_alt_positions": "none besides canonical reference Gs at offsets -9,-8,-4,-1,+5,+6",
+      "tumor_window_stray_alt_bases": "1 G at offset +8 only"
+    }
+  }
+}

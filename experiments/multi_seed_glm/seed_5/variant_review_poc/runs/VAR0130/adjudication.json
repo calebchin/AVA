@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor at chr22:33944676 C>A -> /runs/VAR0130/evidence.json: TUMOR depth 66, ref 62 C, alt 4 A (VAF 6.1%); NORMAL depth 33, ref 33, alt 0. 2. Suspected small alt count, so I copied the extractor to VAR0130_extractor.py and additionally wrote extra_features.py (kept in my own dir; uses bam_access.open_tumor/open_normal) to derive: MD/SA tags per alt read, read1/read2 identity, fragment (qname) multiplicity and mate starts, read-length-relative alt position, local +-6 consensus context, a +/-30bp per-offset error background, and simple tumor-vs-normal likelihoods. Findings merged into evidence.json under custom_extras/likelihood_looks. 3. Strand support: 2 forward / 2 reverse alt (Fisher p=1.0) - no strand bias. 4. Base quality: alt BQ median 42 (one 37), 0 reads below BQ20 - better than the site's ref mean. Mapping quality: all 4 alt reads MQ60, MQ0=0 - no mapping artifact. 5. Read-end placement: no alt read within 5bp of an end; min end distance 17, median 29; relative positions 0.50/0.71/0.83/0.84 - spread across read bodies, not end-clustered. 6. Alignment cleanliness: every alt read has NM=1 and an MD tag (118C22 / 89C36 / 88C17 / 55C54) whose single mismatch IS the variant - zero other mismatches anywhere on these reads; softclip 0, no SA tags, no supplementary/duplicate/secondary reads. 7. Fragment independence: 4 distinct qnames = 4 distinct fragment start positions (33944558/33944587/33944588/33944621), 2 r1 + 2 r2, distinct distant mates (3.39441e4, 44801, 44356, 44879) - not a duplicate stack, not one fragment double-counted. 8. Context: site is GGG-C-AACAG; not a homopolymer or repeat hotspot, C>A not the FFPE C>T signature. 9. Error background: scanning all offsets within +/-30bp of the locus among MQ>=30 primary reads, NON-CONSENSUS bases occur 0-1 per position (4 scattered singletons over the whole window) while the variant position carries 4/66 alt - the only coordinated non-reference signal in the region. 10. Normal: 0/33 alt reads; normal consensus is C at the site. Likelihood look: if truly somatic at VAF 6.1%, P(0 alt in 33 normal reads) = 0.127 (comfortably consistent); if germline het at VAF 0.5, it is essentially impossible (1e-10), so this is not shared germline. 11. Integrate: 4 independent high-MQ, high-BQ fragments on both strands with the alt as their only mismatch, spread in read bodies, against an essentially error-free local background and with the allele absent from the normal - the artifact signatures are all absent, and the ones worth worrying about at n=4 (fragment stacking, one-read errors) are specifically excluded. The residual risk is chance error/low-count sampling; I weigh the clean multi-fragment, two-strand, only-mismatch evidence above that. Verdict: real somatic SNV with low-VAF depth; p_real set at 0.80 (not higher only because n=4 alt fragments is small and the normal's power is limited to 33x).",
+  "verdict_object": {
+    "variant_id": "VAR0130",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 4/66 (VAF 0.061) on both strands 2F/2R, fisher p=1.0",
+      "alt base quality median 42 (min 37), alt MAPQ 60 on all 4, MQ0=0",
+      "4 alt reads from 4 distinct fragment starts (2 r1 + 2 r2), 0 duplicates",
+      "all 4 alt MD tags show exactly one mismatch = the variant (e.g. 118C22); softclip 0, no SA",
+      "normal alt 0/33 while germline-het VAF 0.5 would give P(0/33)=1e-10"
+    ],
+    "justification": "Four independent tumor fragments (starts 33944558/4587/4588/4621; 2 r1, 2 r2) support C>A at MQ60 and BQ40-42, 2 forward and 2 reverse (no strand bias), each 17-54 bp from a read end (positions 0.50-0.84, none end-clustered). Every alt read's MD tag shows exactly one mismatch, the variant itself (e.g. 118C22, NM=1), with softclip 0 and no SA/supplementary tags; the +/-30bp window has only 0-1 scattered non-consensus bases per position, so this is the region's only coordinated non-reference signal. Normal shows 0/33 alt; germline-het VAF 0.5 would give P(0/33)=1e-10 (excludes shared germline), while 0/33 fits somatic 6% VAF (p=0.13). Context GGG-C-AACAG is not a repeat. No artifact signature present; n=4 alt limits certainty, hence medium confidence.",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 33,
+      "normal_alt": 0,
+      "alt_strand_fwd_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_min_end_distance": 17.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_frac_near_end_30": 0.5,
+      "alt_nm_median": 1.0,
+      "alt_md_single_mismatch_reads": 4,
+      "alt_softclip_mean": 0.0,
+      "alt_sa_tags": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_secondary_or_supp": 0,
+      "local_context_3bp": "GGG-C-AACAG",
+      "window_max_nonconsensus_per_offset": 1,
+      "p_zero_in_normal_if_somatic_vaf": 0.12705,
+      "germline_shared_check_p0_in_normal_at_vaf0.5": 1.16e-10
+    }
+  }
+}

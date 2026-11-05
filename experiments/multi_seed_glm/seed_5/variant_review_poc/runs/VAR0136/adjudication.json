@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as specified for chr10:1363721 G>A (tumor + normal pileup; saved to evidence.json). Step 2 - Copied the extractor and wrote an additional script (VAR0136_extra.py, plus merge_extra.py) deriving: per-fragment (QNAME-level) alt counting to detect double-counted overlapping mates, read1/read2 split, scan for duplicate-marked alt reads, mismatch maps parsed from MD tags in a +/-60bp window (excluding the variant itself), local consensus sequence context +/-8bp, and a binomial test of the normal's zero-alt observation. I did not modify the shared script. Step 3 - Tumor pileup: depth 24, ref 20, alt 4, VAF 0.1667; alt reads 2 forward / 2 reverse, Fisher strand-bias p=1.0 (no strand bias). Step 4 - Quality: alt base qualities 42/27/37/37 (median 37, min 27, none <20) and mapping quality 60 on all 4 alt reads (0 MQ0); only 1 of 4 alt reads sits near a read end (2bp), median end-distance 27bp, and none are soft-clipped or secondary/supplementary. Step 5 - Fragment support: the 4 alt reads come from 4 distinct fragment start positions (1363610, 1363629, 1363665, 1363706), each mate pair counted once (0 fragments where both mates call alt), so support is not a duplicate stack; in addition 1 duplicate-marked read (separate fragment, start 1363641) independently called alt and is excluded from primary depth, so counting it would raise support to 5/24. Step 6 - Misalignment check: MD/NM parsing shows each alt read has exactly 1 mismatch in +/-60bp, i.e. the variant itself, with no additional mismatches (mean 1.0, max 1.0), while the 20 ref reads average 0.29 mismatches in the same window (median 0, max 3) - so the alt reads are not part of a locally misaligned read cluster; local context AGCGCG[G]TTCTT has max homopolymer run 2, no indels at the site, and 0 reads show any other base. Step 7 - Normal: 36 reads, 0 alt, 0 other, 0 indel/skip; all ref BQ >=37, MQ 60. If the allele were present at the tumor's observed VAF of 0.167, the binomial probability of seeing 0/36 alt reads is (0.833)^36 ~ 0.0014 - the allele is essentially absent from the matched normal. Step 8 - Integration: every artifact signature I can measure is absent (no strand bias, solid BQ/MQ, no end clustering beyond 1/4 reads, no soft-clipping, no repeat-driven misalignment, 4 independent fragments, tumor-only). The only caution is the small number of alt reads (4 primary + 1 dup-marked), which limits statistical power, and a single read 2bp from the read end; at this depth an absence of artifact signatures is weak-but-positive evidence rather than proof. Step 9 - Verdict: real somatic SNV, p_real 0.88, confidence medium (limited alt-read count).",
+  "verdict_object": {
+    "variant_id": "VAR0136",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0 of 36 reads (binomial p=0.0014 under tumor VAF 0.167)",
+      "alt reads split 2 fwd / 2 rev, Fisher strand-bias p=1.0 (no strand bias)",
+      "alt BQ median 37, min 27, 0 reads BQ<20; all 4 alt reads MQ 60, 0 MQ0",
+      "4 alt reads from 4 distinct fragment starts; 0 fragments double-counted via overlapping mates",
+      "each alt read has exactly 1 MD mismatch in +/-60bp (the variant itself); 0 soft-clipped"
+    ],
+    "justification": "Tumor pileup: 24 reads, 4 alt G>A (VAF 0.167), normal 0/36 alt (binomial p=0.0014 at tumor VAF - allele absent in matched normal). Alt support is balanced (2 fwd / 2 rev, Fisher p=1.0), base qualities solid (median 37, min 27, none <20), mapping quality 60 on all 4 alt reads with 0 MQ0, no soft-clipping, secondary or supplementary reads, and 4 distinct fragment start positions (1363610/1363629/1363665/1363706) with no overlapping-mate double-counting. MD mismatch mapping shows each alt read carries only the variant mismatch within +/-60bp, ruling out local misalignment; ref reads average 0.29 mismatches in the same window and local context (max homopolymer 2bp) excludes repeat/indel artifacts. One alt read sits 2bp from a read end and one duplicate-marked fragment also calls alt (support 5/24 if counted) - the only weak points. No artifact signature is present; small alt count keeps confidence medium.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.1667,
+      "normal_depth": 36,
+      "normal_alt_count": 0,
+      "normal_zero_alt_binomial_p": 0.0014,
+      "alt_strand_fwd_rev": "2/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median_min": "37/27",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_min_end_distance_bp": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_fragments_double_counted": 0,
+      "dup_marked_alt_reads": 1,
+      "secondary_supplementary_alt_reads": 0,
+      "alt_nonvariant_mismatches_pm60bp_mean_max": "1/1",
+      "ref_nonvariant_mismatches_pm60bp_mean_max": "0.29/3",
+      "local_max_homopolymer_run": 2,
+      "del_or_skip_reads_at_site": 0,
+      "other_base_reads": 0
+    }
+  }
+}

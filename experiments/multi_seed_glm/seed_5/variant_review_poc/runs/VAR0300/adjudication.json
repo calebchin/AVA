@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr11:70349167 T>A. Tumor: depth 62, ref 59, alt 3 (VAF 4.8%); normal: depth 34, alt 0. So there is no shared/germline signal, and the candidate rests entirely on 3 tumor reads.\n\nStep 2 (extractor output): The 3 alt reads are all forward strand (3/0, reverse 0); Fisher p=0.545, i.e. not formally significant with n=3, but an IGV reviewer still notes 100% single-strand support. Alt base qualities are all exactly BQ=11 (median/min/max 11/11/11) while the 59 ref bases at this site average BQ 36.1 (median 42) -- the base caller itself rated every alt call as low confidence (~8% per-base error), in sharp contrast to the reference calls at the same position. 3/3 alt bases are below Q20. Mapping quality is fine (median 48, none below 20, no MQ0), and the 3 alt reads come from 3 distinct fragment starts with no duplicates/secondary/supplementary -- no duplicate-stack signature.\n\nStep 3 (custom extractor copy VAR0300_extractor.py -- modified from the shared script): I rewrote the per-read inspection to compute (a) the fragment/cycle position of the site within each read, (b) 20bp sequence context around the site, (c) per-read window mean BQ vs the alt base BQ, (d) nearby indel CIGAR operators among reads spanning the site. Findings: the alt base falls at 89%, 61%, 61% of read length -- 1 read within 5bp of its read end, 3/3 within 30bp; the local window BQ is 22.8/22.6/28.6 vs the alt base's 11, so the alt base is specifically degraded relative to its own read neighborhood. All 3 alt read sequences around the site are A-rich ('AAAAAAGGAAAAAAAAGAAAT...'), i.e. the T>A sits adjacent to a run of A's, the classic context for late-cycle base-caller errors. Two reads spanning the site carry indels (6M1D61M and 14M2I23M14S), hinting at local alignment/base ambiguity; one alt read shows NM=4 with 5bp soft-clip.\n\nStep 4 (second custom view context2.py -- added): confirmed ref reads at the site have a median cycle of 0.27 (site mostly covered early in reads), while all alt support is late-cycle (0.89/0.61/0.61). Read lengths are short in this data (~53-67bp), so 'within 5bp of end' for read 1 is a genuine terminal-tail call.\n\nStep 5 (integration): For REAL, I can only credit: 3 distinct fragment starts, decent MQ (40-60), zero normal support (0/34). For ARTIFACT: every single alt base is a minimal-quality call (BQ 11 vs ref 36.1), all support is single-strand, all 3 alt bases sit late in the read (one 5bp from the terminus) in an A-rich, error-prone context, one read misaligned enough to carry NM=4 and a 5bp soft-clip, and the whole call is only 3 reads at 4.8% VAF. At this alt-count, absence of one artifact signature is not positive evidence -- the presence of several (low BQ + same-strand + late-cycle/end proximity + soft-clip/NM burden) is decisive. Verdict: technical artifact. Confidence: medium, because n=3 gives low power and the normal is 0/34.",
+  "verdict_object": {
+    "variant_id": "VAR0300",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt base quality 11/11/11 (all 3 alt reads) vs ref mean BQ 36.1 at same site",
+      "all 3 alt reads on forward strand only (f/r 3/0)",
+      "alt base at 89%/61%/61% of read length; 1 read within 5bp of read end, 3/3 within 30bp",
+      "one alt read NM=4 with 5bp soft-clip; alt sits in A-rich run AAAAAA-GG-AAAAAAAA",
+      "total alt support 3/62 (VAF 4.8%), normal 0/34"
+    ],
+    "justification": "The whole candidate rests on 3 tumor reads at 4.8% VAF. Every alt base is a bare-minimum BQ=11 call while the 59 ref bases average 36.1 -- the base caller itself is uncertain on each alt call. Support is single-strand (f/r 3/0), all in the read's late tail (cycles 0.89/0.61/0.61; one read 5bp from its end) in an A-rich context prone to late-cycle misincorporation, and one read shows NM=4 plus a 5bp soft-clip. MQ is fine and starts are distinct, but low-BQ + same-strand + end/tail clustering is a textbook technical error pattern. Normal is 0/34; at n=3 that is weak reassurance, not proof. Artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.048,
+      "alt_baseq_min": 11,
+      "alt_baseq_median": 11,
+      "ref_baseq_mean": 36.1,
+      "alt_baseq_lt20": 3,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.545,
+      "alt_fraction_of_read_cycle": [0.89, 0.61, 0.61],
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 3,
+      "alt_nm_median": 2,
+      "alt_nm_max": 4,
+      "alt_softclipped_reads": 1,
+      "alt_softclip_max": 5,
+      "alt_mapq_median": 48,
+      "alt_mapq_lt20": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "ref_reads_spanning_with_indels_nearby": 2
+    }
+  }
+}

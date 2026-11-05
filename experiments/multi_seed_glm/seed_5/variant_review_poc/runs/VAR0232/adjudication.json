@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as specified (evidence.json). Headline: tumor depth 46, ref 40, alt 6 (VAF 13.0%); normal depth 28, ref 25, alt 3 (VAF 10.7%). Immediately flagged: the alt allele is present in the MATCHED NORMAL at essentially the same fraction as the tumor. STEP 2 -- Copied the extractor to VAR0232_extractor.py and wrote custom_view.py, a fetch-based window analysis (-25..+25bp) that adds: per-offset allele composition, per-alt-read mismatch/neighbor-haplotype view, flowcell coordinates, and read-length cohorts. (Debug note: my first pass double-swapped pysam's get_aligned_pairs query/reference tuple order and reported an empty window; fixed and re-ran -- window data below is from the corrected run.) STEP 3 -- Local context: the site sits in a G-rich tract, consensus ...GGGGGG-A-AGGGGGAGGGATAG...; A>G on the reference strand is T>C on the reverse-strand reads that carry it. STEP 4 -- Alt-cohort composition: in tumor, 0/7 site-G-bearing reads are forward-strand and 7/7 are <=60bp reads (all reverse, MAPQ 37-40, base 7-30bp from a read end; 0/6 within 5bp). In normal, 0/3 forward, 3/3 <=60bp, all reverse, base 20-30bp from read end. The alt signal is entirely confined to a short-read, reverse-strand subpopulation; the ~40 forward ref reads (21 fwd ref in tumor, 17 in normal) contribute zero forward alt support anywhere. STEP 5 -- Is the tumor enriched over normal? Fisher 2x2 (6/46 vs 3/28): p = 1.0 -- no enrichment; a true tumor-only 13% VAF would make 3+ alt reads in 28 normal bases unlikely only if the normal were clean, but the observed fraction matches the tumor fraction exactly, i.e. shared signal, not leakage of a somatic allele. STEP 6 -- Systematic-artifact fingerprint: at offset -8 (16734404, consensus T) 11/45 tumor reads (24.4%) and 4/29 normal reads (13.8%) show a minor G, 100% reverse-strand in both samples, mostly on reads REF at our site (9 of 11) -- an independent reverse-only minor allele in the same G-rich window; at offset -13 (16734399) 6/47 tumor and 3/29 normal reads show minor G, again all reverse. Two neighboring positions showing the same reverse-strand-only minor-allele pattern in BOTH samples means the local reverse-read population is systematically error-prone/misaligned on this G-dense tract, not one clean point mutation. Alt reads also carry extra mismatches/softclips: normal alt reads NM 1-4 (median 3), tumor softclips 0-19bp on 3/6. STEP 7 -- Fragment-level support: tumor alt reads come from only 3 distinct fragment starts (3/6), 1 read flagged duplicate, and 2 of 6 reads are from ADJACENT flowcell clusters (same lane/tile 3:2103, x 26973/26984, y 8911/9034, same mate-start 16734234) -- near-optical-duplicate support, so the tumor '6 reads' is really ~3-4 independent molecules, several from the problematic short-read cohort. STEP 8 -- Weighing: pro-real points (alt MAPQ 37-40, alt BQ median 27, no alt reads within 5bp of an end, no MQ0) are all generic quality features that every misaligned/reverse-error read here passes; the discriminating evidence goes the other way: identical alt fraction in matched normal, 0/10 forward-strand support (tumor p=0.028 tumor-only strand test, normal 0.050), 100% alt on <=60bp reads within 30bp of read ends, a second and third reverse-only minor allele at -8/-13 in both samples, and only 3 distinct fragments with flowcell-adjacent pairs. Whether this is a systematic reverse-strand/end artifact or a germline/shared signal, it is NOT a tumor-specific somatic SNV. VERDICT: artifact, p_real 0.05, confidence high. (Low residual: 3 normal reads could in principle be coincidental noise for an extremely low-VAF tumor event, but the matching strand, read-length, end-distance, and neighboring-allele patterns rule that out.)",
+  "verdict_object": {
+    "variant_id": "VAR0232",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt also in matched normal: 3/28 (10.7%) vs tumor 6/46 (13.0%), Fisher tumor-vs-normal enrichment p=1.0",
+      "0/10 alt reads on forward strand in EITHER sample (tumor SBp=0.028, normal 0.050)",
+      "100% of alt reads (7/7 tumor, 3/3 normal) are <=60bp short reads, alt base 7-30bp from a read end in 9/9",
+      "systematic reverse-only minor G at offset -8 (11/45 tumor, 24.4%; 4/29 normal) and offset -13 (6/47; 3/29) in the same G-rich tract, mostly REF at the site",
+      "tumor alt reads from only 3 distinct fragment starts; 2 of 6 from adjacent flowcell clusters (same tile, x/y within ~100px) and 1 flagged duplicate"
+    ],
+    "justification": "The alt allele is present in the matched normal at essentially the tumor fraction (3/28 = 10.7% vs 6/46 = 13.0%, Fisher enrichment p=1.0) -- nothing tumor-specific. All 10 alt reads across both samples are reverse-strand (0 forward despite 38 forward ref reads), all <=60bp, base 7-30bp from a read end in 9/9. The locus sits in a G-rich tract (...GGGGGG-A-GGGGGAGGG...), and neighboring offsets -8 and -13 show independent reverse-strand-only minor G alleles at 10-24% in both samples, mostly on reads REF at the site -- a systematic reverse-read error/misalignment signature. Tumor support is 3 distinct fragments, two from adjacent flowcell clusters with 1 flagged duplicate. MAPQ 37-40 and BQ median 27 cannot rescue this pileup shape.",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1304,
+      "normal_depth": 28,
+      "normal_alt": 3,
+      "normal_vaf": 0.1071,
+      "fisher_tumor_vs_normal_enrichment_p": 1.0,
+      "tumor_alt_fwd_reads": 0,
+      "tumor_alt_rev_reads": 6,
+      "normal_alt_fwd_reads": 0,
+      "normal_alt_rev_reads": 3,
+      "tumor_strand_bias_p": 0.0281,
+      "normal_strand_bias_p": 0.0504,
+      "tumor_alt_median_bq": 27.0,
+      "tumor_alt_min_bq": 7.0,
+      "tumor_alt_mapq_min": 37,
+      "tumor_alt_readend_dist_min": 7,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "alt_reads_all_le_60bp_both_samples": "10/10",
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_flowcell_adjacent_pairs": 2,
+      "tumor_alt_flagged_duplicates": 1,
+      "site_alt_reads_in_G_rich_tract": "consensus ...GGGGGG A GGGGGAGGGATAG...",
+      "offset_minus8_minor_G_tumor": "11/45 (0.244), all reverse, 9 REF at site",
+      "offset_minus8_minor_G_normal": "4/29 (0.138), all reverse",
+      "offset_minus13_minor_G_tumor": "6/47 (0.128), all reverse",
+      "offset_minus13_minor_G_normal": "3/29 (0.103), all reverse",
+      "tumor_alt_nm_median": 1.0,
+      "normal_alt_nm_median": 3.0,
+      "tumor_alt_softclip_max_bp": 19
+    }
+  }
+}

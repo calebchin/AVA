@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared feature extractor on chr7:137907092 G>A. Tumor depth 98 with 7 ALT reads (VAF 7.1%, 0 other bases); normal depth 55 with 0 ALT reads. So the allele is tumor-exclusive: a germline het would be ~50% VAF in the normal (0/55 is decisive against germline, p < 1e-15), so the question is real somatic vs tumor-side technical artifact. Step 2: Checked the classic artifact signatures. Mapping quality: all 7 ALT reads MQ60, identical to the 91 REF reads (MQ0=0, none <20) - not a misalignment artifact. Base quality: 6/7 ALT reads BQ42 (same as REF median 42); 1 reverse-strand read at BQ11. Mismatch burden: my custom re-parsing of the BAMs (custom_check.py, using bam_access) shows every one of the 7 ALT reads has EXACTLY one mismatch across its full aligned length, and it is always the variant base itself (other_mism=0 for all); zero soft-clips. High-NM/soft-clip misalignment artifacts are ruled out. Step 3: Fragment independence. All 7 ALT reads come from 7 distinct fragment start positions and 7 distinct query names, spread over at least 3 flowcell tiles/lanes (1, 3, 5), split 3 read1 / 4 read2 and 5 forward / 2 reverse, Fisher strand-bias p=0.699. This is not a duplicate stack or a single broken fragment echo; a PCR/sequering/oxidation burst would share strand/fragment structure it does not have. Step 4: End placement. Alt end distances are 1, 7, 8, 10, 44, 56, 70 bp: 4/7 within 30bp of an end (57%) and 1 read with the ALT as the last base (dist 1). That is the one mild yellow flag - reads 4 and 5 (dist 7, 8) and the terminal-base read touch end zones. However, only 1/7 is within 5bp, the end-adjacent reads still carry BQ42, and the end_dist distribution is not collapsed to the terminal few bases (max 70, mean 28): a read-end error signature (which also shows BQ decay) is weakly present at most. Step 5: Local context. No ALT-supporting read anywhere within +/-30bp in the normal (0/55), and the tumor's other 91 REF reads are uniformly MQ60/BQ~40 with no other-alt counts at the site. Step 6: Weighting. Two weak negatives (one BQ11 reverse read, 57% within 30bp of an end, one terminal-base read) against uniformly strong positives (MQ60 all, BQ42 in 6/7, single-mismatch reads, 7 independent fragments across tiles and both strands, normal 0/55). Given the prompt's warning that low alt counts make absence-of-signature only weakly reassuring, I do not rate this near-certain, but the evidence base - 7 clean, independent, high-quality alt reads on both strands with zero in the 55x normal - is the profile of a genuine subclonal (7%) somatic SNV, not of any common technical artifact class. Verdict: real, p_real about 0.8, medium confidence (limited by the single weak-quality read and partial end clustering).",
+  "verdict_object": {
+    "variant_id": "VAR0182",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=7/98 (VAF 0.071) vs normal alt=0/55",
+      "all 7 alt reads MQ60 and 6/7 BQ42 (1 read BQ11)",
+      "7 distinct fragment starts over 3+ tiles, 5 fwd / 2 rev (Fisher p=0.699)",
+      "every alt read has 0 other mismatches besides the variant; softclip=0, dup=0",
+      "alt end distances 1-70bp (4/7 within 30bp, 1/7 within 5bp)"
+    ],
+    "justification": "Tumor shows 7 ALT reads of 98 (VAF 7.1%) while the matched normal shows 0 of 55, ruling out germline. All alt reads are MQ60, and 6/7 carry BQ42; the single BQ11 reverse read is the weakest vote. Re-parsing the reads directly, each alt read carries exactly one mismatch - the variant itself - with zero soft-clips, zero duplicates, 7 distinct fragment starts across 3+ tiles, and balanced orientation (5 fwd/2 rev, Fisher p=0.70): no barcode/strand/fragment artifact structure. Alt bases sit 1-70bp from read ends (4/7 within 30bp, 1 terminal) - a mild end-clustering caveat, but not terminal-collapsed and mostly at BQ42. This is the profile of a genuine low-VAF somatic SNV rather than misalignment, damage, or duplicate stacking.",
+    "key_features": {
+      "tumor_primary_depth": 98,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0714,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 11,
+      "alt_reads_bq42": 6,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.69934,
+      "alt_distinct_fragment_starts": 7,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_nm_median": 1,
+      "alt_reads_with_zero_other_mismatches": 7,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_end_dist_range_bp": [1, 70],
+      "alt_reads_read1_read2": "3/4",
+      "normal_alt_reads_pm30bp": 0
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - Base pileup (shared extractor): tumor depth 79, 9 C supports (11.4% VAF), normal depth 60 with 2 C (3.3%). At first glance this looks like a low-VAF somatic SNV that only weakly leaks into the normal.\n\nStep 2 - Superficially favorable features: alt supported on both strands (6/3), Fisher strand-bias p=0.147 (not significant), alt base quality healthy (median 42, min 22, zero BQ<20), zero MQ0, no duplicates, no secondary/supplementary alignments, 8/9 distinct fragment starts. Taken alone you would call this real.\n\nStep 3 - But the mapping-quality structure is wrong. Alt MQ median 27 vs ref median 60; 4/9 alt reads have MQ<20 (19/12/3/3) versus 9/70 (12.9%) among ref reads. Two alt reads carry 15 and 18 bp of soft-clip. An 11% real variant should be sampled indistinguishably from the background; this alt population is enriched in junk alignments almost 4x.\n\nStep 4 - Custom decomposition (my run of my extractor copy, VAR0205_extra.py/extra2.py; added MD-tag per-read mismatch census, strand/end-distance stratification of ref reads - noted in evidence.json custom_extras). Every primary read was split by MD tag: 0/70 tumor ref reads and 0/58 normal ref reads mismatch at ref 226015 (2bp downstream), but 5/9 tumor alt reads and 1/2 normal alt reads do. So the alt reads split into two unrelated families: (A) a family sharing a fixed extra mismatch 2bp away - mapqs [27,19,12,3,3], soft-clips [0,18,15,0,3] - and present in BOTH tumor and normal (normal read: MQ22, NM=3, extra mismatches at 3 and 11bp): a classic shared-context misalignment/technical population, not a tumor-specific subclone.\n\nStep 5 - The residual 'clean' family is only 4 tumor reads (MQ 60/60/60/52, NM=1, no other mismatch, BQ 37/42/42/22) ALL on the forward strand with end_distance 2/2/2/10 - and 0/26 forward ref reads have end_dist<=2 (fwd minimum is 3). So even the clean support is single-stranded and end-clustered precisely where end misincorporation concentrates. Critically, the normal shows 1/58 forward-strand clean reads with the identical signature (MQ54, BQ32, end_dist=2, MD=51T2).\n\nStep 6 - Synthesis: after removing the misaligned family, no tumor-specific evidence remains. Whatever clean alt support exists has the same forward-strand, 2bp-from-end fingerprint in the matched normal (1/58) as in the tumor (3/79), consistent with a position/context-dependent sequencing error at this chr7 sub-telomeric locus rather than a somatic mutation. Conversely, a real 5-11% clonal/subclonal variant would not put 100% of its clean support on one strand, 100% inside the last 3bp of the read, and leak an identical read configuration into the normal. I therefore judge this an artifact; the small clean-read count keeps confidence at medium rather than high.",
+  "verdict_object": {
+    "variant_id": "VAR0205",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/9 tumor alt reads (and 1/2 normal alt reads) share a fixed extra mismatch at ref 226015 that 0/70 tumor ref reads show - a second, artifact population",
+      "4/9 alt reads MQ<20 (3,3,12,19) vs 12.9% (9/70) among ref reads; 2 alt reads carry 15-18bp soft clip",
+      "after removing the mismatched family, only 3 clean-strategy forward-strand reads survive, all exactly 2bp from read end (0/26 forward ref reads are within 2bp of end)",
+      "identical clean fingerprint (forward, end_dist=2, NM=1) also present in the normal at 1/58, i.e. not tumor-specific",
+      "8/9 alt distinct fragment starts with 0 duplicates, and strand split 6/3 (SBp=0.147) are the only features favoring real"
+    ],
+    "justification": "Tumor 9/79 (11.4%) on both strands, no strand bias (Fisher p=0.147), high alt BQ (median 42), 8/9 distinct fragments all look real at first pass - but the alt population is not drawn from the background: 4/9 alt MQ<20 (3,3,12,19) vs 9/70 ref MD-mismatching at 226015, 2bp downstream. Those 5 reads (plus 1/2 normal reads, MQ22, NM=3) are a misalignment family present in both tissues. The clean residual is just 3-4 forward reads, 3 sitting exactly 2bp from read end where 0/26 forward ref reads sit - 0 alt reads, with the same forward/end_dist=2/NM=1 signature also occurring in the normal (1/58). There is no tumor-specific support to call; this is technical, not somatic.",
+    "key_features": {
+      "tumor_primary_depth": 79,
+      "tumor_alt_reads": 9,
+      "tumor_vaf_from_reads": 0.1139,
+      "normal_primary_depth": 60,
+      "normal_alt_reads": 2,
+      "normal_vaf_from_reads": 0.0333,
+      "tumor_alt_strand_fwd_rev": "6/3",
+      "tumor_strand_bias_fisher_p": 0.14713,
+      "tumor_alt_baseq_median_min": "42/22",
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 27.0,
+      "tumor_alt_mapq_lt20_fraction": "4/9",
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_softclipped_reads": 3,
+      "tumor_alt_distinct_fragment_starts": "8/9",
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_within_5bp_of_end": "3/9",
+      "tumor_alt_nm_median": 2.0,
+      "normal_alt_within_5bp_of_end": "1/2",
+      "shared_neighbor_mismatch_reads_tumor": "5/9 alt vs 0/70 ref",
+      "shared_neighbor_mismatch_reads_normal": "1/2 alt vs 0/58 ref",
+      "clean_family_strand": "4 forward / 0 reverse",
+      "clean_family_end_dists": "2,2,2,10",
+      "ref_forward_reads_enddist_le2_tumor": "0/26"
+    }
+  }
+}

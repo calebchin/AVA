@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified. Tumor: depth 134, alt T count 6, VAF 4.5%; normal: depth 47, alt T count 0. Low-VAF, low-count call. Immediately suspicious: all 6 alt reads on the + strand (0 reverse; Fisher strand-bias p=0.0073) and alt base quality median 11 (5/6 BQ<20) vs ref median 42.\n\nStep 2 - Wrote a custom view (custom_view.py) that profiles every base in offsets -10..+10 around the locus for tumor and normal, recording non-consensus bases with their base qualities and per-read identities. Consensus in both samples: CCCTTTTTGGATCTCTTTCAC (offset 0 = A).\n\nStep 3 - Tumor window shows a cluster of non-consensus T bases at MANY offsets, not just 0: -9:1, -2:6, -1:5, 0:9, +2:5, +4:3, +8:1. Every non-consensus base is T. The normal shows essentially nothing anywhere in the window (one A at +10 in ~50x).\n\nStep 4 - Per-read analysis (custom_view2.py) shows these are the SAME overlapping + strand reads: e.g. read starting 147250287 carries T at -2 (BQ32), -1 (27), 0 (22), +2 (11), +4 (11); read 147250288 likewise; several reads carry T at -2/-1 plus 0. That converts consensus GGAA into read TTTT - a clustered multi-base block mismatch spanning ~7 bp, not an isolated SNV. A true somatic A>T SNV would show mismatches at offset 0 only, not at -2, -1, +2, +4 in the same reads.\n\nStep 5 - A naive recount finds 9-10 reads with T at offset 0; the extractor's table (6 spanning, non-soft-clipped reads) misses 3 more alt reads that are soft-clipped and end-clipped near the variant (cigars 50M4S, 46M12S, 45M10S, with the variant 1-9 bp from the clip boundary) - a further misalignment signature. All alt reads are + strand, MQ~60, no duplicates, 6+ distinct fragment starts, so the artifact is not a duplicate stack but a strand-specific alignment/read artifact: a set of + strand reads whose sequence at this locus differs from the reference across a T-rich block, with most mismatches at BQ 11.\n\nStep 6 - Weigh-up: alt only on one strand (p=0.0073), alt BQ 11 vs ref 42, the same reads misbehave on a 7-bp block with clustered T errors, extra soft-clipped alt reads excluded by the span filter, negligible VAF 4.5%. The sole positives - MAPQ 60, 6 distinct fragment starts, 0/47 alt in normal - are consistent with a low-level per-strand artifact present in one library, not evidence of a real SNV. Conclusion: TECHNICAL ARTIFACT (strand-specific misalignment/sequence-error block), p_real ~0.02.",
+  "verdict_object": {
+    "variant_id": "VAR0214",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "all 6 alt reads on + strand, 0 reverse; strand-bias Fisher p=0.0073",
+      "alt base quality median 11 (5/6 BQ<20) vs ref median 42",
+      "same reads carry T mismatches at offsets -2,-1,0,+2,+4 (GGAA->TTTT block), not offset 0 alone",
+      "3 additional alt reads are soft-clipped near the variant (1-9 bp from clip)",
+      "normal 0 alt / 47 reads, but no positive artifact exclusion in low-count tumor"
+    ],
+    "justification": "This fails as a somatic SNV like a bad pileup band in IGV. Tumor alt T count 6 (VAF 4.5%), ALL on the + strand with Fisher SB p=0.0073; alt base quality median 11 (5/6 below 20) against ref median 42. Decisively, a custom -10..+10 per-read profile shows the same overlapping forward reads carrying non-consensus T at offsets -2, -1, 0, +2 and +4 simultaneously (consensus GGAA read as TTTT) - a clustered multi-base block mismatch, plus 3 more alt reads soft-clipped 1-9 bp from the variant, i.e. misalignment, not a single SNV. MAPQ 60 and 6 distinct fragment starts do not rescue it; normal is 0/47 alt. Artifact.",
+    "key_features": {
+      "tumor_depth": 134,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0451,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.0073,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_count": 5,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_near_read_end_30bp_frac": 0.833,
+      "alt_softclipped_reads_extractor": 0,
+      "alt_reads_naive_recount_incl_softclipped": 9,
+      "window_nonconsensus_T_counts": "-9:1,-2:6,-1:5,0:9,+2:5,+4:3,+8:1",
+      "reads_with_multi_offset_T_block": 4,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "alt_distinct_fragment_starts": 6
+    }
+  }
+}

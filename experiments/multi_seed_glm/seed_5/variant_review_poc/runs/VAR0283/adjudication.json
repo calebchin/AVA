@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor on chr19:42482665 C>T. Tumor: depth 30, 28 ref C / 2 alt T (VAF 0.067), both alt reads reverse strand, Fisher SB p=0.2092, alt BQ median 32 (min 27), alt MQ median 37, 1/2 alt reads within 5bp of a read end, NM median 1, no soft clips, 2 distinct fragment starts, 1 duplicate. Normal: depth 29, 29 C / 0 T.\n\nStep 2: built a modified copy (VAR0283_extractor.py -> inspect_VAR0283.py) to widen the fetch window (found a third T read at the site the capped extractor missed: raw counts 28 C / 3 T, VAF ~9.7%), and to add per-read qname/flag/mate analysis, the read-position and physical-fragment-end distance of the variant base, a mate-overlap check, and a +/-.30bp per-base context window.\n\nStep 3: per-alt-read facts (unduplicated): all 3 are reverse-strand read2 (rev-read2 is only 8/28 among ref reads); the variant base sits 5-6 bp from the physical read end in every alt read (qpos 5-6 of a 49-55bp alignment starting at 42482658/42482659); two of the three share reference_start 42482658 AND mate_start 42482190 and one is flagged duplicate, i.e. only ~2 unique DNA molecules support the alt; BQ at the site is 32/37/27 vs 42 median for ref; MQ 34-40 (no MQ0); NM=1 in all three, so the alt base is the ONLY mismatch in each read; zero soft-clipping; no other non-reference base appears anywhere in a 30bp window on either side for any read.\n\nStep 4: normal has 0 T in 30 reads - excludes a germline/shared het (which would be ~15/30), but a 30x normal easily misses a true 7-10% VAF somatic, so this mostly rules out 'germline' rather than 'artifact'. Neither mate of the alt read2 pairs overlaps the site, so there is no independent opposite-mate confirmation.\n\nStep 5: integrate. Real-somatic positives: alt absent in normal, decent BQ/MQ, NM=1, no soft clips, 2 distinct fragments. Artifact positives dominate: (a) 100% of alt reads (3/3) place the site within 6bp of the physical read end versus ~26% of covering reads in that zone - if the alt reads were a random sample of a real heterozygous-like subclone, P(all 3 land in the <=6bp edge band) ~ (8/31)^3 ~ 1.7%; (b) all support from one strand type (3/3 reverse, 3/3 read2) with 0 forward-ref-inconsistent evidence, an edge-dependent strand pattern; (c) C>T change located exactly at the fragment-end overhang zone, the classic position for end-deamination/edge-misalignment error; (d) 1 of 3 alt reads is a duplicate and only 2 independent molecules exist, one with MQ 34; (e) BQ at the alt bases (min 27) is below every ref read at equivalent offsets except two edge reads. Given the read-position clustering plus single-strand/single-molecule structure, I judge this an edge artifact, not a real somatic SNV.\n\nStep 6: verdict artifact, p_real 0.15, confidence medium (only 3 reads - the small n is exactly why I weight the positional/strand clustering, both of which are maximally degenerate here).",
+  "verdict_object": {
+    "variant_id": "VAR0283",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3/3 alt reads carry the base 5-6 bp from the physical read end (vs ~8/31 covering reads in that edge band; P~1.7% if real)",
+      "alt strand skew: 3/3 reverse and 3/3 read2, 0 forward (ref reads only 12-13/28-30 reverse)",
+      "only ~2 unique alt molecules: 2 of 3 reads share reference_start 42482658 and mate_start 42482190, 1 read flagged duplicate",
+      "tumor 28 C / 3 T (VAF 9.7% raw) vs normal 0 T in 30 reads",
+      "alt BQ min 27 vs ref median 42; alt MQ 34-40 with 0 MQ0; NM=1 on every alt read"
+    ],
+    "justification": "Tumor 28C/3T (raw 9.7% VAF; 2/30 after extractor dedup) and normal 0/30 excludes germline. But all three alt reads are reverse-strand read2 with the variant base only 5-6 bp from the physical fragment end - a position where only 8/31 covering reads lie - plus 2/3 are the same fragment start/mate start with one duplicate, leaving ~2 unique molecules. That is the classic read-edge artifact shape (end-deamination/misalignment): position- and strand-clustered, duplicate-enriched, low-molecule support, alt BQ min 27 vs ref 42. NM=1 and absent normal point the other way, but at n=3 the positional clustering dominates. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth_extractor": 30,
+      "tumor_alt_extractor": 2,
+      "tumor_alt_raw": 3,
+      "tumor_vaf_raw": 0.097,
+      "normal_depth": 30,
+      "normal_alt": 0,
+      "alt_vaf_normal": 0.0,
+      "alt_max_dist_from_read_end_bp": 6,
+      "alt_frac_near_end_30": 1.0,
+      "alt_frac_within_6bp_of_end": 1.0,
+      "reads_with_end_dist_lte6_among_covering": 8,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "alt_read2_frac": 1.0,
+      "ref_strand_rev_frac": 0.43,
+      "strand_bias_fisher_p": 0.2092,
+      "alt_unique_fragments": 2,
+      "alt_duplicate_reads": 1,
+      "alt_bq_median": 32.0,
+      "alt_bq_min": 27.0,
+      "alt_mapq_min": 34.0,
+      "alt_mapq0": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0.0
+    }
+  }
+}

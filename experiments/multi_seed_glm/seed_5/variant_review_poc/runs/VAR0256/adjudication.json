@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1: Ran the stock extractor unmodified (no custom copy needed; all features I wanted were in the report) and read the full evidence.json pileup table.\n\nSTEP 2: Depth and overall signal. Tumor primary depth 121, alt 9 reads, read-VAF 0.075, one 'other' base. Normal depth 30, alt 3 reads, read-VAF 0.10. A real subclonal somatic SNV at ~7.5% tumor VAF should be effectively absent from a 30x matched normal; here the normal actually carries 3 alt reads at HIGHER VAF (0.10 vs 0.075). This is the single most damning observation: it is the signature of a shared technical error, not tumor-restricted signal.\n\nSTEP 3: Normal alt-read quality. Of the 3 normal alt reads, base qualities are 11, 7 and 32 (median 11, 2/3 below 20) versus normal ref median BQ 37. One of them is frankly misaligned: MQ 24, NM=4, 9bp soft-clip. Low-quality random errors and a misaligned end read are exactly what you expect in 30 reads at an error-prone site; the 'normal VAF 0.10' collapses once you look at base quality.\n\nSTEP 4: Strand bias in the tumor. Alt is 1 forward / 8 reverse (Fisher p=0.0158) while the 111 ref reads are balanced 60 fwd / 51 rev. Strong strand asymmetry at only 9 alt reads is a classic artifact signature, especially for a context-dependent substitution error that one read direction accumulates.\n\nSTEP 5: Read-position and alignment quality of tumor alt reads. All 9 tumor alt reads fall within 30bp of a read end (frac 1.0; mean end-dist 10.1, median 8) and 3 of 9 within 5bp of the end versus ref reads centered. Two reads (start 157746347) sit 2bp from the end and one sits 1bp away. End-dist-based errors are the classic FFPE/edge-decay/context-error pattern. Additionally one alt read has MQ 6 with a 10bp soft-clip (misalignment) and 1/9 has MQ<20, while ref reads are uniformly MQ 60 median.\n\nSTEP 6: Base quality. Tumor alt BQ median 22 vs ref median 37 (min 7); 4/9 alt reads have BQ<20. Real alleles supported by the aligner at a well-covered A>C site should carry BQ comparable to the ref background; a 15-point median drop plus single-digit BQs on 3 reads shows the calls are concentrated in the error-prone tail of the basecaller.\n\nSTEP 7: Counter-evidence considered. NM is exactly 1 for all 9 tumor alt reads (the alt is the sole mismatch, not inside a misaligned patch, except the MQ6/soft-clip read), 7/9 alt reads come from distinct fragment starts (not a duplicate/PCR stack), duplicates and secondary/supplementary counts are zero, and 5 of 9 alt reads have BQ>=22 and MQ 60. So it is not a trivially bad pileup. But per the brief: low alt counts without artifact signatures are not positive evidence, and here the positive artifact signatures are all present simultaneously - strand bias (p=0.0158), 100% end-dist clustering within 30bp (1/3 within 5bp), low alt BQ (median 22 vs 37), one MQ6+softclip read - plus the alt allele recurring in the normal at the same or higher rate from independently low-quality reads (BQ 7 and 11).\n\nSTEP 8: Integration. Shared recurrence in normal + strand bias + end clustering + low alt base quality + one misaligned MQ6 alt read, against 9 reads of a nominal 7.5% VAF: the weight of evidence is firmly on the technical-artifact side (sequencing/context error or recurrent misalignment, not germline - ref is still 90% in both). I call ARTIFACT with p_real = 0.13, confidence medium (the modest counter-evidence of NM=1 and 7 distinct fragments keeps this from being 'high').",
+  "verdict_object": {
+    "variant_id": "VAR0256",
+    "verdict": "artifact",
+    "p_real": 0.13,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal: 3/30 alt reads (VAF 0.10) >= tumor 0.075, with normal alt BQ median 11 vs ref 37",
+      "tumor strand bias: alt 1 fwd / 8 rev, Fisher p=0.0158 (ref balanced 60/51)",
+      "all 9 tumor alt reads within 30bp of read end; 3/9 within 5bp",
+      "tumor alt BQ median 22 vs ref 37; 4/9 alt reads BQ<20, min 7",
+      "1/9 tumor alt reads is misaligned: MQ=6 with 10bp soft-clip"
+    ],
+    "justification": "IGV read: 9 alt reads (VAF 0.075) at 121x, but 8/9 alt reads are reverse-strand (Fisher p=0.0158) while ref is balanced, and every alt read carries the base within 30bp of a read end (3/9 within 5bp). Alt BQ median 22 vs ref 37, four reads at BQ<20 (min 7), and one alt read is MQ6 with a 10bp soft-clip. Critically, the matched normal also shows 3/30 alt reads (VAF 0.10, above the tumor's) built from low-quality reads (BQ 11 and 7) plus one NM=4/soft-clip 9/MQ24 misaligned read. A somatic clone should be absent in normal; a shared, strand- and end-concentrated sequencing error recurring in both samples is exactly what these reads show. Counter-evidence (NM=1, 7 distinct fragment starts, no duplicates) is insufficient to overcome the consistent artifact signatures. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.075,
+      "tumor_alt_strand_fwd_rev": "1/8",
+      "tumor_strand_bias_p": 0.0158,
+      "tumor_alt_bq_median": 22.0,
+      "tumor_alt_bq_min": 7.0,
+      "tumor_alt_bq_lt20": 4,
+      "tumor_ref_bq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 6.0,
+      "tumor_alt_near_end_5bp": 3,
+      "tumor_alt_near_end_30bp": 9,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 30,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.1,
+      "normal_alt_bq_median": 11.0,
+      "normal_alt_bq_min": 7.0,
+      "normal_alt_max_nm": 4,
+      "normal_alt_max_softclip": 9,
+      "normal_alt_mapq_median": 31.0
+    }
+  }
+}

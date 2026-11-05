@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified. Tumor: depth 66, ref 62, alt 4, VAF 0.0606, alt strand 4+/0-, SB Fisher p=0.11976, alt BQ median 29.5 / min 11 (1 of 4 reads BQ<20) vs ref BQ median 42, alt MQ all 60, MQ0=0, alt end_dist 14-28 (0 reads within 5bp of end, but 4/4 within the 30bp SOP end-zone), alt NM median 3.5 / max 5, softclip 0, 4/4 distinct fragment starts, 0 dup/secondary/supp, 4/4 proper pairs. Normal: depth 37, alt 0, VAF 0.0. Surface features alone are ambiguous: MQ and duplicates are clean, fragments are independent, and the normal is empty; but strand, BQ, NM and end-position all tilt artifact, with only 4 alt reads (prompt warns: absence of visible artifact signatures at low alt counts is weak evidence, while presence of several is strong).\n\nStep 2 - Built a modified copy (VAR0247_extractor.py) in my directory to (a) profile the REF reads at the locus as a local background, (b) extract CIGAR/MD mismatch positions for every alt read, (c) resolve mates of alt reads for overlap concordance, and (d) scan a +/-30bp window per position for T counts in both samples.\n\nStep 3 - Background check: tumor ref reads at this locus are near-clean (NM=0 in 45/62, NM=1 in 14/62, NM>=2 in only 3), normal ref reads NM median 0. So an alt-read NM of 3-5 is far outside the local background.\n\nStep 4 - Per-read MD inspection (the decisive feature): the variant G>T sits inside a run of reference G's (99883203-99883208 0-based span) and every alt read carries a tight mismatch cluster around it rather than a single isolated mismatch: read 99883165 MD '30C0C6G19' (mismatches at -8bp, -7bp and the variant, ref C C G); read 99883166 '37G1G1C24' (variant + G at +2bp + C at +4bp); read 99883182 '21G1G0G7T0T27' (variant + G +2/+3bp + TT at +11/+12bp); read 99883189 '14G1G0G21A21' (variant + G +2/+3bp + A at +25bp). This is the classic signature of a localized alignment artifact (slippage/oxidative-damage G>T patch or a homologous-region misplacement), not a clean heterozygous-haplotype SNV.\n\nStep 5 - Window corroboration: outside the variant site the window shows only 1-2 stray T calls (99883196 T=1 of depth 76, 99883206 T=2 of 67, 99883207 T=1, 99883208 T=1), consistent with the alt reads' private mismatch cluster and NOT with kataegis-like true clustered mutation; there is no population of reads carrying a shared alternate haplotype, and the normal window has zero non-reference T at the variant (0/37).\n\nStep 6 - Mate check: all four alt reads are forward-strand with mates at 99883383/99883531 that do not cover the locus, so no independent reverse-strand overlap concordance exists; the variant is supported only by forward-strand reads out of a balanced 32 fwd/30 rev ref pileup (4/0, Fisher p=0.12 - weak alone, coherent with the rest).\n\nStep 7 - Synthesis. For real: independent fragments, MQ 60, proper pairs, no softclips/dups, normal 0/37. For artifact: 4/0 strand confinement; variant G>T inside a reference G-run with slippage-style scatter of T's across 99883204-99883208; NM 3-5 on every alt read against a NM~0 background; mismatches clustered at +2/+3bp on 3 of 4 reads and -8/-7bp on the other; one alt base BQ=11 (of 4); 4/4 alt bases in the outer 30bp of the read; VAF 6% could also fit a germline-low or error signal. The clustered-mismatch signature is the kind of thing an IGV viewer immediately flags as 'variant embedded in a mismatch patch' = artifact. Verdict: ARTIFACT, p_real 0.12, medium confidence (only 4 alt reads, but the artifact signatures are multiple and mutually consistent).",
+  "verdict_object": {
+    "variant_id": "VAR0247",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt-read NM median 3.5 / max 5 vs tumor ref-read background NM=0 in 45/62 and NM=1 in 14/62",
+      "every alt read has extra mismatches clustered at +2/+3 bp (3 reads) or -8/-7 bp around the variant; variant sits in a reference G-run (stray T calls of 2,1,1 at 99883206-99883208)",
+      "alt strand 4 fwd / 0 rev (Fisher p=0.12) in a 32/30 balanced ref pileup; mates do not overlap the locus",
+      "4/4 alt bases within 30bp of a read end (end_dist 14-28), 1 of 4 alt BQ = 11",
+      "tumor 4/66 VAF 0.0606 with normal 0 alt / 37 depth"
+    ],
+    "justification": "Tumor shows 4 alt reads (VAF 6%, 4/66) against normal 0/37. Surface features look reassuring (MQ 60, 4/4 distinct fragments, no dups/softclips). But each alt read carries a mismatch cluster: NM 3-5 where the local ref-read background is NM 0 (45/62). MD tags show the variant inside a run of reference G's with extra mismatches at +2/+3bp on three reads, -8/-7bp on the fourth, plus stray T's across 99883204-99883208. All 4 alt reads are forward-strand (0 reverse, mates off-locus), all 4 bases in the outer 30bp of read, one BQ 11. Overall this is a localized alignment/slippage G>T artifact, not a clean somatic haplotype. (Modified copy VAR0247_extractor.py added ref-read NM background, MD mismatch positions, mate checks, +/-30bp window T scan.)",
+    "key_features": {
+      "tumor_depth": 66,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0606,
+      "normal_depth": 37,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.11976,
+      "ref_strand_fwd_rev": "32/30",
+      "alt_baseq_median_min": "29.5/11",
+      "alt_baseq_lt20_count": 1,
+      "ref_baseq_median": 42,
+      "alt_mapq_median_min": "60/60",
+      "alt_mapq0_count": 0,
+      "alt_enddist_min_mean": "14/20.5",
+      "alt_within_30bp_of_end": 4,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median_max": "3.5/5.0",
+      "tumor_ref_nm_hist": "0:45,1:14,2:1,4:2",
+      "normal_ref_nm_hist": "0:25,1:11,4:1",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_mismatch_cluster_offsets": "-8,-7 / +2,+4 / +2,+3,+11,+12 / +2,+3,+25",
+      "window_T_calls_99883206_07_08": "2,1,1",
+      "window_T_call_99883196": 1,
+      "mates_overlap_locus": false
+    }
+  }
+}

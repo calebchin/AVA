@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor exactly as instructed into evidence.json. Tumor: depth 76, ref 71, alt 5 (VAF 0.0658), alt BQ median 37 / min 32, alt MQ median 60 with one read at MQ13, 0 MQ0, 0 softclips, 5/5 distinct fragment starts, 0 duplicates, strand 4 fwd / 1 rev (Fisher SBp 0.358), near-end (<=5bp) 2/5 and within 30bp 5/5. Normal: depth 43, alt 1 (VAF 0.0233), single read, reverse strand, BQ 32, MQ 39, end_dist 0, NM 2.\n\nStep 2 - read-level doubt: the alt-read stats are individually OK, but every alt read has the variant base within 8 bp of its own read end (end_dist 0, 1, 6, 6, 8), and the read lengths are heterogeneous so 'near end' is informative. I checked the reference reads for the same distribution with a custom inspection script (VAR0249_custom.py, using bam_access and MD tags): 19/71 (27%) of tumor ref reads fall within 8 bp of an end. Observed 5/5 alt vs expected 19/71*5 ~ 1.3: hypergeometric P ~ 0.0012. That is a significant end-of-read clustering signature, not background.\n\nStep 3 - strand anatomy. The 4 supporting forward reads are high quality in isolation (MQ60, BQ 32-42, NM=1, no softclip, terminal BQ 37/37/42/32), but all 4 call the alt in the terminal 0-6 bp of the read and all 4 fragment ends land in the 131328481-131328489 micro-window. The only reverse-strand alt read is degraded (MQ13, NM=2 with an extra mismatch C>A at 131328487, BQ32), so effectively 100% of usable alt support is on one strand. Fisher p 0.358 does not flag it because counts are tiny, but the anatomy is one-sided.\n\nStep 4 - mate-fragment test. I fetched the mate of each alt-carrying fragment. None of the 4 forward fragments' mates cover the locus (no within-fragment confirmation), but BOTH mate-verifiable alt calls are contradicted: the tumor reverse alt read's mate covers the locus and calls REF A (BQ37, MQ13), and the normal alt read's mate covers the locus and calls REF A (BQ42, MQ39). The normal alt read is additionally the very last base of its read (end_dist 0) with NM=2 (extra mismatch T>C at 131328446) - a textbook terminal-base sequencing error, i.e. the alt allele is essentially absent from the normal and the one normal observation is demonstrably an error at the same read-end context.\n\nStep 5 - alternative artifact-motif checks. In a +/-15 bp neighborhood, the alt-carrying reads show no shared secondary mismatch pattern: the 4 clean forward reads have NM=1 (only the variant itself) and the 'other' reads carry only scattered single-read errors (1 read with G at 131328491, 1 with A at 131328487). So this is not a locally misaligned block; it is specifically a terminal-base/fragment-end G call in an NGCA-ish context that recurs in both samples.\n\nStep 6 - integration. Pro-real features (all 5 alt reads on distinct fragments from different flowcell tiles, BQ 32-42, no softclips, no duplicates, alt mostly absent in normal) argue against a pure PCR/optical duplicate stack or gross misalignment, but they are 'absence of other artifact types' rather than positive evidence, and the prompt explicitly warns against weighting that at n=5. Pro-artifact features are positive and specific: (a) 5/5 alt reads within 8 bp of read end vs a 27% ref baseline (P ~0.001); (b) both mate-checkable alt calls contradicted by ref in the same fragment; (c) 1-sided strand support with the reverse read's only support being degraded; (d) the normal shows the same terminal-base G error. Verdict: technical artifact (terminal read-end/base miscall at this locus), with residual doubt because the 4 forward reads are individually high quality. p_real 0.15, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0249",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt end_dist = 0,1,6,6,8: 5/5 alt reads within 8 bp of read end vs 19/71 (26.8%) of ref reads (hypergeometric P ~ 0.0012)",
+      "both mate-verifiable alt calls contradicted inside their own fragment: tumor reverse alt read's mate and normal alt read's mate both call REF A (BQ 37 / BQ 42)",
+      "usable alt support is 1-sided: 4 fwd vs 1 rev, and the only reverse alt read is MQ13 / NM2 with extra mismatch C>A at 131328487",
+      "normal alt = 1/43 (VAF 0.0233) whose alt base is the very last base of the read (end_dist 0), NM 2 - terminal-base error, allele effectively absent in normal",
+      "5/5 distinct fragment starts, dup 0, MQ60 median, alt BQ 32-42: excludes a pure duplicate stack, but only leaves 5 single-end observations"
+    ],
+    "justification": "Tumor VAF 0.0658 (5/76) with individually plausible reads: alt BQ 32-42, MQ60 on 4/5, NM=1, 0 softclips, 5/5 distinct fragments from different tiles, 0 duplicates, Fisher strand p 0.358. But every alt read carries the variant within 8 bp of its read end (0,1,6,6,8) while only 19/71 (26.8%) of ref reads do - P ~0.0012, a true end-clustering signal above the short-read background. The only reverse-strand alt read is MQ13 with NM2 and an extra mismatch, and both mate-checkable alt calls are refuted by their own fragment mates (REF A, BQ 37 tumor, BQ 42 normal). The normal's single alt read is the terminal base of its read with NM2 - the same read-end G error at this locus. Terminal/fragment-end artifact; residual doubt from the clean forward reads: p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt": 5,
+      "tumor_ref": 71,
+      "tumor_vaf_from_reads": 0.0658,
+      "tumor_alt_strand_fwd_rev": [4, 1],
+      "tumor_alt_strand_fisher_p": 0.35799,
+      "tumor_alt_baseq_median": 37.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dists": [0, 1, 6, 6, 8],
+      "tumor_alt_within_5bp_of_end": 2,
+      "tumor_alt_within_8bp_of_end": 5,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_ref_frac_enddist_le8": 0.268,
+      "tumor_alt_endclustering_hypergeometric_p": 0.0012,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "tumor_reverse_alt_read_mapq": 13,
+      "tumor_reverse_alt_read_extra_mismatch": "131328487 C>A BQ32",
+      "tumor_reverse_alt_read_mate_base": "A (BQ37, MQ13)",
+      "tumor_fwd_alt_mates_cover_locus": 0,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 43,
+      "normal_alt": 1,
+      "normal_alt_vaf": 0.0233,
+      "normal_alt_read_end_dist": 0,
+      "normal_alt_read_nm": 2,
+      "normal_alt_read_mate_base": "A (BQ42, MQ39)",
+      "neighbor_15bp_shared_mismatch_motif": "none (alt reads NM=1 apart from variant; scattered single-read errors only)"
+    }
+  }
+}

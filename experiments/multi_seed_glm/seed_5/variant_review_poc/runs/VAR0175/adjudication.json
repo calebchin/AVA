@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr8:132115985 G>A. Tumor: primary depth 145, ref 126, alt 19 (VAF 0.131). Normal: depth 47, ref 47, alt 0 (VAF 0.0) -> alt allele essentially absent in the matched normal.\nStep 2: Strand check. Alt reads 9 forward / 10 reverse, ref 58/68, Fisher strand-bias p = 1.0. No strand bias at all, which argues against a single-strand sequencing/oxidation artifact (a C>A on one strand type would show G>As concentrated on one strand).\nStep 3: Quality check. Alt base quality median 42, mean 37.5, min 11; 16/19 alt reads carry BQ 42, only 1 read is BQ<20 and 2 at 22. Alt mapping quality is uniformly 60 (min = max = 60), zero MQ0, zero alt reads with MQ<20. The low-BQ minima are scattered reads, not a systematic low-quality block.\nStep 4: Position-in-read check. Alt base end-distance mean 32.8, median 41, min 3. 3/19 alt reads (15.8%) are within 5 bp of a read end; 8/19 (42%) within 30 bp. For roughly 148 bp reads, ~40% of positions fall within 30 bp of an end by chance, so the 30 bp fraction matches expectation; only 3 reads have the variant hard at the end. No end-clustering signature typical of a damaged/end-misincorporation artifact.\nStep 5: Alignment integrity of alt reads. NM median 1.0 max 2.0 (mean 1.105) - nearly all alt reads carry exactly one mismatch, i.e. the variant itself; no excess mismatches. Soft-clip burden 0 on all 19 alt reads; 0 duplicates, 0 secondary/supplementary; 19/19 proper pairs.\nStep 6: Fragment support. 19 distinct fragment start positions among 19 alt reads (frac_distinct_starts = 1.0). This is not an optical/PCR duplicate stack of a single fragment.\nStep 7: Local context (custom check, copy VAR0175_context_check.py). I wrote an extra script that fetches +/-60 bp in tumor and normal and counts per-position mismatches against the normal consensus: no position in the window with depth >=50 has mismatch fraction >=0.05, so the site sits in a locally clean pileup (no neighboring variant cloud or global misalignment region). Consensus context +/-10 bp is CAGTGCTTCTGTTTCTCTATC with G at the variant position - not inside a homopolymer run, so no slippage-indel type mechanism.\nStep 8: Normal contamination check. Normal depth 47 with 0 alt reads; upper 95% binomial bound for alt in normal given 0/47 is ~6%, below tumor VAF 13.1%. Tumor VAF 13.1% is compatible with a subclonal heterozygous somatic event.\nStep 9: Weigh up. Every classic artifact signature is absent (strand bias p=1.0, all MQ60, BQ ~42, no end clustering beyond chance, zero soft-clip, zero duplicates, 19 unique fragment starts, NM=1) and the allele is completely absent from 47 normal reads. The only mild caveats: 3 alt reads near read ends and 2-3 low-BQ alt reads, at 19 total alt reads. Per the guidance, low alt counts lack power, but here both strands and 19 independent fragments are present, so I call it real with p_real 0.93, high confidence.\nChanges vs shared extractor: none to the shared script; I added my own script VAR0175_context_check.py (reads bam_access open_tumor/open_normal) that computes per-position mismatch fractions +/-60 bp around the site against the normal consensus and the local sequence context.",
+  "verdict_object": {
+    "variant_id": "VAR0175",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/47 at depth 47 while tumor is 19/145 (VAF 0.131)",
+      "alt strand split 9 fwd / 10 rev, Fisher strand-bias p = 1.0",
+      "19/19 alt reads from distinct fragment starts, 0 duplicates, 0 soft-clipped",
+      "alt MAPQ uniform 60 (0 reads MQ0) and median alt BQ 42 (only 1 read BQ<20)",
+      "alt NM median 1.0 max 2.0 with zero high-mismatch neighbor positions in +/-60bp"
+    ],
+    "justification": "Reads at chr8:132115985 show 19 alt of 145 tumor reads (VAF 0.131) with clean balance: 9 forward vs 10 reverse alt reads (strand-bias p=1.0), uniform MAPQ 60 (0 MQ0), median alt BQ 42 (1 read BQ<20), NM median 1.0, zero soft-clips, zero duplicates, and 19 distinct fragment starts among 19 alt reads. End distance median 41 with only 3/19 reads within 5 bp of an end - close to chance. The matched normal shows 0 alt at depth 47, so the allele is absent there. No neighboring pileup abnormalities within +/-60 bp. This is the profile of a genuine somatic SNV, not a duplicate stack, strand artifact, or mapping error.",
+    "key_features": {
+      "tumor_depth": 145,
+      "tumor_alt_count": 19,
+      "tumor_vaf": 0.131,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 10,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 8,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 19,
+      "alt_frac_distinct_starts": 1.0,
+      "neighbor_high_mismatch_positions_within_60bp": 0
+    }
+  }
+}

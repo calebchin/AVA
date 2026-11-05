@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth 30, ref 28, alt 2 (VAF 0.067), strand 0/2 (both reverse), Fisher p 0.209; alt BQ med 32 / min 27 vs ref med 42; alt MAPQ 34-40 vs ref med 46.5; alt reads sit 5-6 bp from the read end (1/2 within 5 bp, 2/2 within 30 bp); NM=1.0 on both; normal 0/29 alt.\nStep 2: Wrote a modified extractor copy (VAR0283_extractor.py; changed output to per-read deep-dive: base, BQ, CIGAR, NM, duplicate flag, mate start, template length and read-adjacency, after correcting a swapped get_aligned_pairs unpacking bug in my first attempt). It found a THIRD T-read (flag 1171, dup-flagged, BQ 32) that the shared tool's alt table excluded.\nStep 3: Per-read anatomy of the 3 T-reads: all reverse strand (flags 1171/147/147), all short truncated reads (49/49/55M), and the T base falls at stored query index 5-6, i.e. within the terminal ~6 bp of each read; for reverse-strand reads this is the original read's 3' terminal end -- the highest-error, BQ-degraded end of the molecule. Flank BQs confirm a degraded terminal zone (neighbor A:22 and A:37; genome-wide this sample's terminal-10bp BQ averages 38.2 with 5/31 reads below BQ 25 at reads' ends).\nStep 4: Fragment independence: reads 1-2 (names ...5:2216:2928:24610 and ...5:2216:2867:25103) share the same alignment start (42482658), mate start (42482190) and template length (-517) with adjacent flowcell coordinates = the same original molecule (one optical/PCR duplicate, dup flag set). Read 3 starts one base away (42482659, mate 42482191) -- effectively one, at most two, independent molecules; only ~1 independent read is dup-free. Not independent support.\nStep 5: Quality context: alt BQ 32/37/27 vs ref median 42, alt MAPQ 34/40/40 vs ref median 46.5 -- the alt calls are systematically lower-confidence than the local reference pileup. NM=1 on all alt reads (no extra mismatches), 0 soft clipping, so no gross misalignment beyond the terminal base.\nStep 6: Strand/position pattern: 3/3 alt reads reverse strand while ref reads are only 12/28 (43%) reverse, and 3/3 carry the mismatch at the identical 5-6 bp terminal offset -- a signature of a strand- and position-specific sequencing error at the read end, not of molecule-independent variant support. The Fisher P (0.209) is meaningless at n=2-3 underpowered.\nStep 7: Normal: 0 alt reads of 29 with median ref BQ 42 -- argues against germline, but at this alt count the tumor signal itself is only 1-2 error-prone terminal bases on essentially one fragment.\nStep 8: Integration: every artifact signature fires here -- end clustering (5-6 bp from end on 3/3), single-strand (3/3 reverse), duplicate/optical collapse to 1-2 fragments, below-reference BQ and MAPQ, VAF 0.067. The only real-variant plausibility is a tiny subclonal mutation whose entire evidence base happens to be two terminal bases from one-and-a-half duplicates. Verdict: technical artifact, p_real 0.07, confidence medium (small alt count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0283",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/3 alt reads carry the T at 5-6 bp from the read end (alt_frac_near_end_30=1.0, 50% within 5 bp)",
+      "3/3 alt reads reverse strand vs 12/28 (43%) ref reverse; tumor VAF only 0.067 (2-3/30)",
+      "2 of 3 T-reads are the same molecule: identical start 42482658, mate start 42482190, tlen -517, one dup-flagged (adjacent coords 5:2216:2928 vs 5:2216:2867)",
+      "alt BQ 27-37 vs ref median 42; alt MAPQ 34-40 vs ref median 46.5",
+      "normal shows 0 alt of 29 reads"
+    ],
+    "justification": "All the alt evidence is 2-3 T bases sitting 5-6 bp inside the ends of three reverse-strand reads -- the original read 3' terminal zone, where base quality is degraded (alt BQ 27/32/37 vs ref median 42). Two of those reads are the same original fragment (identical alignment start 42482658, mate start 42482190, tlen -517, adjacent flowcell coordinates, one dup-flagged), so independence collapses to 1-2 molecules. All alt is one-strand (3/3 reverse vs 43% of ref), MAPQ 34-40 vs ref median 46.5, VAF 0.067. This is the canonical single-strand end-of-read error signature, not molecule-consistent variant support; the 29x normal's 0 alt reads exclude germline but do not rescue a one-fragment tumor signal.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_alt_reads": 2,
+      "tumor_alt_reads_incl_duplicate": 3,
+      "tumor_vaf": 0.0667,
+      "alt_strand_fwd_rev": "0/2 (custom: 0/3)",
+      "ref_strand_fwd_rev": "16/12",
+      "strand_bias_fisher_p": 0.2092,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 27.0,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 37.0,
+      "ref_mapq_median": 46.5,
+      "alt_dist_to_end_bp": "5,6 (4 of 4 T-calls within 6 bp)",
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 2,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 1,
+      "same_fragment_pair_detected": 2,
+      "normal_depth": 29,
+      "normal_alt_reads": 0
+    }
+  }
+}

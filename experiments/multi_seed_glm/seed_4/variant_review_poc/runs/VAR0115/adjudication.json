@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP-BY-STEP REASONING\n\n1. Ran the shared extractor on chr19:55767455 T>A (evidence.json). Headline tumor numbers:\ndepth 68, ref 60, alt 8, VAF 0.118; normal: depth 63, ref 62, alt 1. Superficially\nsomatic-looking (12% tumor vs ~2% normal noise), so I dug below the headline.\n\n2. Custom inspection (VAR0115_extra.py): per-read detail. The 8 tumor ALT reads have\nmapping qualities 9,9,15,27,27,27,27,60 while the 61 REF reads are overwhelmingly MQ 60\n(40 at 60; only 3 reads at MQ<=27: 0, 3, 27). The NORMAL sample shows the same low-MQ read\nclass exists there as background (10 of 63 normal ref reads at MQ<=27, 7 of them at 27).\n\n3. Composition test (VAR0115_extra4.py): Fisher one-tail test of lowMQ(<=27) membership\nbetween ALT and REF reads in the tumor gives p = 8.5e-07. If the 8 ALT reads were a random\nsubsample of the reads at a REAL variant on this reference locus, seeing this MQ skew is\nessentially impossible (P ~ 1e-7). A true SNV does not systematically demote the MAPQ of\nthe reads that carry it while the reference-matching reads stay at MQ 60. This is the\nclassic signature of reads misaligned onto this paralogous/repetitive locus (chr19 KZF\ncluster): the ALT signal lives entirely inside the misalignable read class.\n\n4. Secondary support for mismapping (VAR0115_extra.py/-3.py):\n   - One ALT read carries the A as the very first query base (end_dist 0, BQ 32); one is\n     84M5S soft-clipped with end_dist 7. Both are classic short-read artifact geometries.\n   - ALT read spans are shorter (59-123 bp) than ref reads (~80-151 bp).\n   - ALT read start positions all fall in 55767406-55767454 (8/8) vs ref reads 32/61 -\n     non-random composition again.\n   - The single NORMAL ALT read is in the same MQ-27 class, i.e. the ALT allele appears at\n     ~2% only inside the low-confidence read population in the normal too.\n\n5. What argues the other way ( weighed honestly): strand is balanced 5/3 (no SB), ALT base\nqualities are high (median 42, min 32), all 8 ALT reads come from 8 distinct fragments (no\nduplicate stack), and MD-tag analysis shows 6/8 ALT reads carry NM=1, i.e. their ONLY\nmismatch is the variant itself - so the reads are not obviously carrying a divergent\nparalog haplotype block. These are the features that keep p_real from going near 0.\n\n6. Integration: in an IGV review the deciding feature at 8 reads this shallow is the MAPQ\ncomposition: 7/8 ALT reads at MQ<=27 (2 even at MQ 9, one soft-clipped, one at the read\nterminus) versus 3/61 REF reads at MQ<=27. The ALT support is concentrated exclusively among\nreads that the aligner itself distrusts. A real somatic SNV sits on reads that align the\nsame way the ref reads do. Additional mismatches on 2 ALT reads (55767501, 55767531)\nreinforce local misalignment. Verdict: TECHNICAL ARTIFACT (mismapping at a paralogous/\nrepetitive region), tumor VAF 0.118 driven almost entirely by low-MQ reads.\n\nNote on changes: I ran the shared extractor unmodified via my copy VAR0115_extractor.py and\nadded VAR0115_extra*.py (per-read detail, MD-tag mismatch census per MQ class, and MQ /\nstart-position composition Fisher tests) inside my working directory only.",
+  "verdict_object": {
+    "variant_id": "VAR0115",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor ALT reads: 7/8 at MQ<=27 vs REF 3/61 at MQ<=27 (Fisher one-tail p=8.5e-07)",
+      "tumor ALT MQ distribution 9,9,15,27,27,27,27,60 vs tumor REF median MQ 60",
+      "1 ALT read with A at the very first read base (end_dist=0, BQ 32); 1 ALT read 84M5S soft-clipped (end_dist 7)",
+      "ALT present in NORMAL inside the same low-MQ class: 1/63 reads (vaf 0.0159)",
+      "8/8 ALT reads start within 55767406-55767454 while REF reads span back to 55767305 (32/61)"
+    ],
+    "justification": "Superficially somatic: tumor 8/68 (vaf 0.118) vs normal 1/63, both strands 5/3, alt BQ median 42, 8 distinct fragment starts. But the ALT support is entirely non-random: 7/8 alt reads map at MQ<=27 (two at MQ 9) while 58/61 ref reads map at MQ 48-60 (only 3/61 at MQ<=27; Fisher p=8.5e-07). One alt read has the A as its first base (BQ 32), one is 84M5S soft-clipped, alt spans are short (59-123bp), and 2/8 alt reads carry extra mismatches (55767501/55767531) consistent with local misalignment. The lone normal alt read sits in the same MQ-27 class. This is the classic mismapping-at-paralog signature on chr19: a real SNV's reads would not be systematically MAPQ-demotioned. Artifact.",
+    "key_features": {
+      "tumor_depth": 68,
+      "tumor_alt_count": 8,
+      "tumor_vaf_from_reads": 0.1176,
+      "normal_depth": 63,
+      "normal_alt_count": 1,
+      "normal_vaf_from_reads": 0.0159,
+      "tumor_alt_strand_fwd_rev": "5/3",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_mq_median": 27.0,
+      "tumor_alt_mq_values": "9,9,15,27,27,27,27,60",
+      "tumor_ref_mq_median": 60.0,
+      "tumor_alt_mq_lt_eq_27_count": 7,
+      "tumor_ref_mq_lt_eq_27_count": 3,
+      "fisher_one_tail_alt_lowmq_vs_ref_lowmq": 8.52e-07,
+      "tumor_alt_distinct_fragment_starts": 8,
+      "tumor_alt_reads_at_read_terminus": 1,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 2.0,
+      "alt_reads_starting_ge_55767406": "8/8",
+      "ref_reads_starting_ge_55767406": "32/61"
+    }
+  }
+}

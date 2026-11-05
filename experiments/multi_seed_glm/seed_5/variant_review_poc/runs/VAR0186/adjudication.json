@@ -1,0 +1,67 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor at chr5:156283619 T>A. TUMOR: depth=89 primary, ref=73, alt=16, VAF=0.1798, other bases=0, del/skip=0. NORMAL: depth=68, ref=68, alt=0, VAF=0.0.\n\nSTEP 2 - Artifact signatures in the initial report: NONE. Alt strand fwd/rev=9/7 (Fisher p=1.0, same balance as ref 39/34) so no strand bias. Alt base quality median 42, min 27, zero reads BQ<20. All 16 alt reads MQ=60, MQ0=0, no MQ<20. Only 1/16 alt bases within 5bp of a read end (frac 0.062), 6/16 within the 30bp SOP window - no end clustering. Soft-clip burden 0 on all alt reads. NM median/max=1.0/1.0. 16/16 distinct fragment start positions, 1 duplicate-flagged read, 0 secondary/supplementary.\n\nSTEP 3 - Copied the extractor to VAR0186_extractor.py and extended it (noted changes below) to resolve remaining doubts: (a) mate-overlap double counting: query-name grouping shows 16 DISTINCT query names among the 16 alt reads with 0 qnames carrying both mates (read1=10, read2=6), so the 16 alt calls are 16 independent molecules, not 8 fragments seen twice; (b) NM baseline: ref reads have NM median 0.0 (histogram 69x0, 4x1) while all 16 alt reads have NM=1, and a +/-50bp local-consensus mismatch scan gives alt reads mean 1.0 (max 1.0) vs ref reads mean 0.055 - i.e. the single mismatch on alt reads IS the variant base, with zero extra misalignment in the surrounding 50bp; (c) alt read starts span 156283501-156283618 across lanes 1/3/5/7 and many tiles with varied mates/tlen, all proper pairs - inconsistent with a single-flowcell index-jump/lane artifact; (d) the end_dist=0 read is simply the 134M read whose first aligned base is the variant (qpos_index 0, BQ 32).\n\nSTEP 4 - Germline/shared check: normal has 0/68 alt reads with no del/skip column; a germline het would give ~34 alt reads, so shared signal is excluded beyond any doubt. With normal depth 68 even a 1% normal VAF would be missed, but 0 events is what a somatic call needs.\n\nSTEP 5 - Damage/artifact pattern check: T>A is not a C>T/G>A deamination or FFPE signature; the alt evidence sits at uniformly high quality on both strands from 16 independent fragments.\n\nSTEP 6 - Integration: every artifact axis (strand, BQ, MQ, end position, NM/softclip, duplicates, lane/fragment diversity, normal presence) is clean, and the tumor VAF 0.18 is a plausible somatic fraction. The only mild caveats - 1 duplicate-flagged alt read, 1 alt base at a read-start edge, and 1 read at BQ 27 - are isolated and do not form any coherent artifact pattern.\n\nVERDICT: real somatic SNV, p_real=0.93, high confidence.\n\nChanges made in my extractor copy (VAR0186_extractor.py): sys.path insert for the shared scripts dir; collected query_name/is_read1/qlen/qpos/mate_start/tlen/cigar per read; added distinct-alt-query-name and both-mate counting; added ref-read NM histogram and alt NM histogram; added a +/-50bp local-consensus per-read mismatch scan for alt and ref reads; extended the per-alt-read detail table (qname, cigar, mate, tlen, qpos_index); added alt start-position spread. Shared script and evidence semantics unchanged.",
+  "verdict_object": {
+    "variant_id": "VAR0186",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads = 0/68 (VAF 0.0) - germline/shared signal excluded",
+      "alt strand fwd/rev = 9/7, Fisher p=1.0 (no strand bias; ref 39/34)",
+      "16/16 distinct alt query names, 0 fragments with both mates (16 independent molecules)",
+      "alt BQ median 42 (min 27, BQ<20=0), MQ=60 on all 16, MQ0=0, softclip=0",
+      "+/-50bp mismatch scan: alt reads mean 1.0 (the variant base) vs ref 0.055; end-clustering 1/16<=5bp"
+    ],
+    "justification": "Tumor: 16/89 alt reads (VAF 0.18). Artifact axes all clean: strand 9/7 (Fisher p=1.0), BQ median 42 min 27 (none <20), MQ 60 on every alt read, only 1/16 near a read end, zero soft-clips, NM=1.0 against a ref-read NM baseline of 0, and a +/-50bp mismatch scan showing alt reads carry only the variant base (1.0 vs 0.055 on ref). Query-name grouping proves 16 distinct fragments (0 with both mates) spread over 117bp of starts and 4 lanes: no duplicate stack or lane artifact. Matched normal has 0/68 alt reads, excluding a germline het (~34 expected). T>A is not a deamination/FFPE damage signature. One duplicate-flagged read and one read-start edge base are isolated. Real somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 89,
+      "tumor_alt_count": 16,
+      "tumor_ref_count": 73,
+      "tumor_vaf": 0.1798,
+      "tumor_other_base_count": 0,
+      "tumor_del_or_skip_count": 0,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 7,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 1,
+      "alt_frac_near_end": 0.062,
+      "alt_within_30bp_of_end": 6,
+      "alt_frac_near_end_30": 0.375,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_nm_median": 0.0,
+      "ref_nm_hist_0_1": [
+        69,
+        4
+      ],
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 16,
+      "alt_frac_distinct_starts": 1.0,
+      "deep_distinct_alt_qnames": 16,
+      "deep_alt_qnames_with_both_mates": 0,
+      "deep_alt_read1_read2": [
+        10,
+        6
+      ],
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "deep_alt_start_spread": [
+        156283501,
+        156283618
+      ],
+      "deep_alt_local_mismatch_50bp_mean": 1.0,
+      "deep_ref_local_mismatch_50bp_mean": 0.055,
+      "normal_primary_depth": 68,
+      "normal_alt_count": 0,
+      "normal_ref_count": 68,
+      "normal_vaf": 0.0,
+      "alt_reads_count": 16
+    }
+  }
+}

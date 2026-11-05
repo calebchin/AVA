@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor as instructed; full record is in evidence.json. HEADLINE NUMBERS: tumor depth 52, REF 50 / ALT 2 / other 0, read-level VAF 0.0385; normal depth 77, REF 77 / ALT 0 / other 0. 2. Normal evidence: at 77x depth there is zero alt support, so there is no germline/shared signal and no FFPE-style leakage into the normal - the tumor-only aspect is the one thing that argues for 'somatic' rather than 'germline artifact'. 3. But the tumor alt support is only 2 reads, and the prompt explicitly warns that at very low alt counts absence of artifact signatures is NOT positive evidence. So the question is whether the 2 alt reads look clean. 4. Strand: both alt reads are on the FORWARD strand (2F/0R) while ref reads split 19F/31R. Fisher strand-bias p is only 0.158 (n=2 is too small for significance), but complete mono-directionality in the presence of a balanced reference background is a classic artifact pattern - especially read-through/OFF-target-type errors that only occur on one read orientation. 5. Read position: alt read 1 has the alt base at qpos 90 of a 92-base read (1 bp from the end, inside the END_NEAR=5 window); alt read 2 has it at qpos 47 of 59 (11 bp from end). Both reads fall in the 30 bp end-proximity SOP window (frac_near_end_30 = 1.0), and 1/2 (0.5) are within 5 bp of the read end. End-of-read bases are where per-base quality falls off and where tail-specific errors concentrate. 6. Base quality: both alt calls carry BQ 32, which is respectable in absolute terms but well below the tumor ref median of 42 and below the per-read quality plateau of these two reads themselves (their bodies read 42; the 32s cluster in the low-quality tail region of both reads - read 2's tail reads 32,11,37,37,42,22,42,42,32). 7. Mapping quality: all reads, ref and alt, MAPQ 60; zero MQ0. No mappability red flag, but also no discriminating power. 8. Mismatch burden: I extracted per-read NM for ALL reads (my derived feature). Tumor ref reads are extremely clean: NM 0 for 48/54, NM 1 for 4, NM 2 for 2 (mean 0.11). The two alt reads have NM 2 and NM 3 - roughly 20x the reference mean mismatch count, and they sit at the very top of the observed reference distribution. This is the signature of reads that are misaligned or otherwise error-laden elsewhere in their length; the alt base is plausibly just one more error in noisy reads. Normal ref reads are same profile (75/77 NM 0). 9. Soft-clip: zero on both alt reads - no local misalignment evidence via clipping. 10. Fragment support: 2 distinct start positions (127384896 and 127384939), 0 duplicates, 0 secondary/supplementary - this is NOT a duplicate/amplified stack, but 2 fragments is also the minimum possible independent support. Both reads are also the second read of their fragment, weakly consistent with an orientation-specific (read-2-specific) error mode. 11. Integration: the locus itself is clean (MAPQ 60, no clipping, no local indel/skips in the pileup), so this is not an alignability artifact. What is left is two independent fragments in the tumor that (a) only exist on one strand, (b) both place the variant base in the last 30 bp of the read, one within 5 bp of the end, (c) carry the call at BQ 32 while their read bodies are BQ 42, and (d) accumulate 2-3 mismatches per read in a locus where 96% of reads carry zero mismatches. The germline possibility is ruled out by the 0/77 normal, so a genuine tumor-only call at ~4% VAF is technically possible, but the two reads that support it are uniformly low-quality and error-laden, and every artifact axis leans the same way with no clean counterbalancing signature. Verdict: ARTIFACT, with p_real kept above zero only for the unquantified chance that two noisy fragments coincidentally carry the same base near the read ends. I would place p_real around 0.10 and confidence medium given the tiny n.",
+  "verdict_object": {
+    "variant_id": "VAR0203",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "only 2/52 alt reads in tumor, 0/77 in normal",
+      "alt strand split 2 fwd / 0 rev vs ref 19F/31R (fisher p=0.158)",
+      "1 of 2 alt bases within 1 bp of read end; both within 30 bp (frac=1.0)",
+      "alt NM 2 and 3 vs ref NM median 0 (48/54 ref reads NM=0)",
+      "alt BQ 32 vs ref median 42"
+    ],
+    "justification": "Tumor shows 2 alt reads out of depth 52 (VAF 0.038); the normal has 0/77, ruling out germline sharing. Both alt reads are forward-strand only (2F/0R against a 19F/31R ref background), both place the alt base within 30 bp of the read end (one at qpos 90 of a 92M read, 1 bp from the end, at BQ 32 vs the read body's BQ 42 and ref median 42), and their NM tags are 2 and 3 in a locus where 48/54 ref reads carry NM 0 (mean 0.11). MAPQ is uniformly 60 and nothing is soft-clipped, so misalignment per se is not the mechanism, but the reads are error-laden and orientation-restricted with end-proximal low-quality calls - a coherent low-count artifact profile with no clean counter-evidence. Two fragments is also minimal independent support.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0385,
+      "normal_depth": 77,
+      "normal_alt": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 31,
+      "ref_strand_rev": 19,
+      "strand_bias_fisher_p": 0.15837,
+      "alt_baseq_median": 32,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_frac_within_5bp_end": 0.5,
+      "alt_frac_within_30bp_end": 1.0,
+      "alt_nm_values": [2, 3],
+      "ref_nm_median": 0,
+      "ref_nm_mean": 0.111,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_softclip_reads": 0,
+      "alt_secondary_or_supp": 0
+    }
+  }
+}

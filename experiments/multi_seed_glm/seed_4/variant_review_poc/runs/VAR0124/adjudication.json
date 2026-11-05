@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor. Tumor: depth 41, 4 A vs 37 T (VAF 9.8%), normal: 0/55 A. Alt absent in normal is consistent with either a real low-VAF somatic SNV or a tumor-only artifact, so I dug further. STEP 2 - Extractor flags that stood out: ALL 4 alt reads on reverse strand (0 fwd / 4 rev), alt NM median 3 (max 5) while ref NM is ~0 (my check: 37 ref reads, mean 0.08, max 1), 2/4 alt reads BQ=11, 2/4 alt reads MQ=40 (every ref read is MQ 60), and all 4 alt reads sit 15-16 bp from a read end. SB Fisher p=0.28, so the all-reverse pattern alone is not decisive given small counts. STEP 3 - Modified/copied extractor usage: extra_features.py compared alt-vs-ref NM and showed the four alt reads have 4 distinct qnames with distinct mate starts (independent fragments, no duplicate stack). probe2.py + probe3.py (my copies; probe3 aligns per-read bases to a read-derived majority consensus over chr8:73953108-73953187 since no MD/reference sequence is available) revealed the decisive structure: the tumor depth at this site is 34 long reads (70-141 bp spans, all T, NM median 0, MQ 60) plus 5 short reverse reads (52-55 bp) starting at 73953110-73953112 and ending at 73953163-73953164. FOUR of those five short reads carry A - all 4 supporting alt reads are short reads from this one tiny read family. STEP 4 - Per-read mismatch scan against consensus shows the alt reads are not carrying an independent single-base error: they share a linked block - A at the variant offset 0 in 4/4, A at offset +2 in 4/4 (a second, perfectly linked difference 2 bp away that nobody called), A at offsets -7 and -6 in 2/4, and A at -31 in 1/4. All ref-long reads show zero mismatches in the window. A real SNV at this site would have alt reads matching the reference everywhere except this one base; a real SNV + separate SNV at +2 would not co-occur in the exact same 4 reads with zero recombinant reads. STEP 5 - The normal has 7 short reads covering the site (all T, including 2 reverse short reads) and its long reads (48 T) show the same clean profile: the mismatch-pattern read family is tumor-restricted, but so would a true somatic variant be, so this alone does not help real. STEP 6 - Integrate: the signature is a mis-mapped/divergent read family (52 bp reverse reads whose sequence differs from this region by a block of linked A-mismatches, consistent with paralogous-sequence mis-mapping or a shared systematic error family): all-reverse strand, read-length-family segregation (a real 10%-VAF variant cannot reside only in 12% of reads that happen to be 52 bp long, probability that all 4 alt reads land in that family by chance ~2e-4), NM 2-5 on every alt read vs NM 0-1 on every ref read, half with BQ=11 and half with MQ=40, variant base 15-16 bp from the read 3' end in all four, and perfect linkage with an uncalled mismatch at +2. No feature supports real; absence in the normal at 55x is the only real-compatible observation and is equally compatible with a tumor-restricted artifact. VERDICT: artifact, high confidence that it is not a real independent somatic SNV (residual p_real ~0.03 left for the small chance the whole family carries a genuine somatic haplotype).",
+  "verdict_object": {
+    "variant_id": "VAR0124",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "4/4 alt reads also show A 2 bp away (offset +2) vs consensus; 2/4 show C>A at offsets -7/-6 - a linked mismatch block, not an isolated SNV",
+      "all 4 alt reads are 52-54 bp reverse reads from starts 73953110-3112; the other 34 reads (70-141 bp) are all T with NM 0 and MQ 60",
+      "alt NM 2-5 while all 37 ref reads have NM max 1 (median 0)",
+      "2/4 alt reads BQ=11 and 2/4 MAPQ=40 vs site median BQ=42 / MAPQ=60; variant 15-16 bp from the read 3' end in all 4",
+      "normal: 0/55 reads carry A (only real-compatible observation)"
+    ],
+    "justification": "Tumor 4/41 A (VAF 9.8%), normal 0/55. All four alt reads belong to a single 5-read family of short (52-54 bp) reverse reads (starts 73953110-3112, ends 73953163-64); the 34 long reads are all T with NM 0 and MQ 60. Against a read-derived consensus the alt reads share a linked block of A-mismatches: offset 0 in 4/4, offset +2 in 4/4, offsets -7/-6 in 2/4 (alt NM 2-5 vs ref max 1). A real SNV would show alt reads differing at only this base; instead there is a second perfectly linked uncalled difference and no recombinant reads. All-reverse strand, BQ=11 in 2/4, MQ=40 in 2/4, variant 15 bp from read 3' end. That is a mis-mapped/divergent read-family artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth_primary": 41,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0976,
+      "normal_depth": 55,
+      "normal_alt": 0,
+      "alt_nm_median": 3.0,
+      "ref_nm_mean_max": "0.08/1",
+      "alt_baseq_median": 26.5,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 50.0,
+      "alt_mapq_40_reads": 2,
+      "alt_end_dist_15_16bp_all": true,
+      "alt_distinct_starts": 3,
+      "alt_short_read_span_range_bp": "52-54",
+      "long_reads_all_ref": 34,
+      "linked_mismatch_offset_plus2_all_alt_reads": 4,
+      "linked_mismatch_offsets_minus7_minus6": 2,
+      "strand_bias_fisher_p": 0.28023,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4
+    }
+  }
+}

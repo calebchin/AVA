@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr4:66898924 G>A. Tumor: primary depth 52, 50 REF (25F/25R) vs 2 ALT (1F/1R), VAF 0.0385, no other bases, no del/skip. Normal: depth 43, 43 REF, 0 ALT (VAF 0.0).\n\nStep 2 - Screened for artifact signatures in the extractor output. Alt base qualities 42 and 37 (no BQ<20). Alt MAPQ 60 and 52, zero MQ<20 reads. Alt reads 16bp and 17bp from the nearest read end (0 reads within 5bp of an end). NM=1 for both alt reads (a single mismatch - the variant itself - and nothing else), zero soft-clipping, zero duplicates, zero secondary/supplementary, proper pairs. Strand balance is perfect: 1 forward vs 1 reverse alt read (Fisher p=1.0). Fragment starts are distinct (2/2).\n\nStep 3 - Custom checks (my copy VAR0103_extractor.py plus VAR0103_extra.py using bam_access, run with python -I): I pulled the raw reads at the site to test the one artifact mode the first-pass features cannot rule out: the two alt reads being overlapping mates of ONE fragment rather than two independent molecules. Their record IDs are ...7:2120:13220:33928 (flag 147, reverse, read2, mate at 66898820, tlen -121, fragment 66898820-66898940) and ...1:1114:17270:31203 (flag 99, forward, read1, mate at 66899254, tlen +427, fragment 66898886-66899313). Different lanes, tiles and fragments; each variant base was sequenced from one molecule only, so the support is 2 independent molecules, not 1.\n\nStep 4 - MD-tag verification. Both alt reads' MD strings (68G16 and 38G17) place their single mismatch exactly at chr4:66898924 with reference base G, i.e. the extracted alt calls are genuine mismatches at this site, not a pileup or offset error. Full reads are aligned (85M and 56M, no clipping), so the variant is not being seen only in a misaligned fringe.\n\nStep 5 - Local context in a +/-25bp window: no read in either tumor or normal carries any mismatch at the variant site except the two alt reads. Three unrelated background mismatch reads exist in the tumor window (positions 66898910, 66898902, 66898956) and none in the normal window, showing the site is not part of a locally collapsed/misaligned block; the variant G sits in a GG dinucleotide (TGCTGATTGGTG -> TGCTGATTAGTG), a context with no obvious homopolymer or repeat-driven error mechanism.\n\nStep 6 - Statistics. With BQ 37-42 the per-base error rate is <=2e-4; two independent G>A base errors at the same site among 52 reads (each read from a different lane/tile) is essentially impossible by chance, and neither read shows any of the classic artifact flags. The normal shows zero alt support in 43 well-mapped reads (mean MAPQ 57.95), excluding germline and shared signal. At VAF 3.85% this reads as a low-burden subclonal (or low-purity) somatic SNV.\n\nStep 7 - Weighing the caution about very low alt counts: only 2 alt reads are on the table, so absence of artifact signatures is not itself proof. What carries the weight here is that both molecules are high-BQ (42/37), strand-complementary, from independent fragments, fully aligned with NM=1, at a site where 50 other reads and 43 normal reads are confidently REF. I judge this real, but with only 2 supporting molecules I keep confidence at medium and p_real at 0.85 rather than higher.",
+  "verdict_object": {
+    "variant_id": "VAR0103",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=2/52 (VAF 0.0385) with 1 forward + 1 reverse alt read (strand-bias Fisher p=1.0)",
+      "2 alt reads from 2 independent fragments (qnames ...7:2120:13220:33928 and ...1:1114:17270:31203; different mate spans), not overlapping mates",
+      "alt BQ 42/37 and MAPQ 60/52, zero MQ<20, zero soft-clip, zero duplicates; NM=1 on both alt reads",
+      "MD 68G16 and 38G17 put the single mismatch exactly at chr4:66898924 on ref base G, 16/17bp from read ends",
+      "normal: 0 alt reads in 43 (tumor ref BQ mean 40.4, MAPQ median 60; no other-base calls at site)"
+    ],
+    "justification": "IGV view: 52 tumor reads over a clean, uniquely mapped region; exactly 2 carry G>A - one forward, one reverse (p=1.0), both fully aligned (85M/56M, no soft clip), MQ 60/52, BQ 42/37, NM=1 with MD placing the missense exactly at this site 16/17bp from read ends. qname/mate inspection shows the two alt reads are separate molecules (lanes 7 vs 1, mates at 66898820 vs 66899254), not overlapping mates or a duplicate stack, so support is truly 2 independent fragments. Normal is 0/43 alt, excluding germline. No artifact signature exists, and 2 independent high-quality same-site errors are chance-incompatible; VAF 3.85% fits a subclonal somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 52,
+      "tumor_ref_count": 50,
+      "tumor_alt_count": 2,
+      "tumor_vaf_from_reads": 0.0385,
+      "tumor_alt_strand_fwd_rev": "1/1",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq_median": 39.5,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_mapq_median": 56.0,
+      "tumor_alt_mapq_min": 52.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_readend_dist_min_bp": 16.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_independent_molecules_custom_check": 2,
+      "tumor_alt_reads_are_overlapping_mates": 0,
+      "md_ref_base_at_site": "G",
+      "tumor_other_base_count": 0,
+      "normal_primary_depth": 43,
+      "normal_ref_count": 43,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_alt_mapq0_count": 0,
+      "tumor_window_other_mismatches_at_site": 0,
+      "normal_window_other_mismatches_at_site": 0
+    }
+  }
+}

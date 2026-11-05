@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Candidate: chr12:13849848 C>G, judged purely from read-level pileup evidence in the tumor and matched-normal alignments.\n\nSTEP 1 -- Load the shared extractor report. TUMOR: depth 79, ref 67, alt 12 (VAF 0.1519), no other bases, no del/skip. NORMAL: depth 47, ref 47, alt 0 (VAF 0.0), no other bases. The alt allele is completely absent from the matched normal; at 47x, a heterozygous germline variant would show roughly 20+ alt reads, and even a low-level shared/clonal-hematopoiesis signal would be expected to show at least a few reads. Zero of 47 is the single strongest somatic discriminator here.\n\nSTEP 2 -- Artifact-class screen (alignment/mapping artifact). All 12 alt reads carry MAPQ 60 (min 60, MQ0 = 0, none < 20), identical to the ref-read MAPQ distribution. Soft-clipped alt reads: 0. Secondary/supplementary alt reads: 0. No indels within 30 bp of the locus in either sample (CIGAR scan), and the +/-5 bp context columns in both samples are single-base consensuses (T/C/T/T/T, C, T/C/T/A/G), with no local mismatch cluster that would indicate misalignment of a repetitive or paralogous segment. These rule out a mapping/segmention-artifact explanation.\n\nSTEP 3 -- Per-read mismatch anatomy (my modified extractor copy VAR0043_extractor.py added an MD-tag mismatch map). Every one of the 12 alt reads has NM = 1 and its mismatch-offset set is exactly [0] -- the sole mismatch in each read is the variant base itself, with zero additional mismatches anywhere in the read (alt extra-mismatch mean 0.0). The ref-read baseline is NM mean 0.03 (67 reads, 2 reads with a single distant mismatch), i.e. essentially a clean background. Reads mis-segmented or mis-mapped from elsewhere would almost always show multi-mismatch, low-BQ, soft-clipped signatures; none of that exists here.\n\nSTEP 4 -- Strand and molecule independence. Alt-strand split 7 forward / 5 reverse, Fisher exact p = 0.546 -- no strand bias (ref split 32/35 is balanced too). The 12 alt reads occupy 12 distinct fragment start positions (frac 1.0), from at least 13 different flowcell tiles (1:1124, 1:2108, 3:1219, 5:2105, 7:1111, ...), so no duplicate stack or single-fragment optical artifact is supporting the call. Mate-pair check (my mate_check.py with direct mate fetch): only 1 of 81 tumor fragments has both mates in the pileup (a ref-ref agreement), so there is no overlapping-mate double counting and no mate disagreement; alt support equals 12 distinct molecules. Two alt reads are an optical duplicate pair (same tile 7:2119, same start 13849845, same strand, both flagged dup); removing them leaves 11 truly independent molecules -- still ample.\n\nSTEP 5 -- Base quality and read position. Alt BQ: ten reads at 42, two at 37 (median 42, min 37, none < 20); ref BQ median 42 with a couple of low-BQ ref reads (min 22), so the alt bases are at least as well-determined as the background. Read position: 2/12 alt reads fall within 5 bp of a read end (end-dist 1 and 2); one of those is a member of the optical-duplicate pair, so effectively 1 clean independent molecule is end-clustered. The remaining 10 sit at end-dist 8-56 with median ~24, and the alt qpos fraction (median 0.31) is modestly start-shifted versus ref (0.44) -- a mild positional skew worth noting but far from end-only support. Even if one discounted the 2 near-end/low-ish-BQ reads entirely, 10 high-BQ, mid-read, both-strand, distinct-fragment alt reads remain with zero normal support.\n\nSTEP 6 -- Neighbor/noise sanity. Neighboring columns show only background-level single-read errors (1/78 A at chr12:13849849 in tumor, 1/45 G at chr12:13849849 in normal), i.e. a raw error floor of ~1-2%, an order of magnitude below the 15% tumor VAF, so the alt signal cannot be a run-of-the-mill sequencing error, and the tumor-only VAF (0.15) fits a subclonal somatic SNV rather than germline.\n\nSTEP 7 -- Integration. Every classic artifact signature is absent: no strand bias, no low BQ, no low MAPQ, no end-clustering beyond 2/12, no soft-clips, no mismatch burden, no duplicate stack, no normal support. The main residual caveats, given only 12 alt reads: 2 near-end reads, 1 optical duplicate pair, and an unknown unmodeled artifact; absence of visible artifact signatures at low alt counts is not itself positive proof. I therefore call REAL with p_real 0.93 and high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0043",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/47 reads vs tumor 12/79 (VAF 0.152) -- allele restricted to tumor",
+      "all 12 alt reads have NM=1 with the mismatch exactly at the variant offset (offset set [0]); extra mismatches 0 vs ref-read NM baseline mean 0.03",
+      "alt strand split 7 forward / 5 reverse, Fisher p=0.546",
+      "12/12 alt reads from distinct fragments (~11 independent molecules after removing one optical-duplicate pair), across many tiles",
+      "alt BQ median 42 / min 37 (none <20) and MAPQ 60 on all 12 alt reads (MQ0=0)"
+    ],
+    "justification": "IGV-style judgement: 12 alt reads (VAF 0.152) versus 0/47 in the matched normal is the decisive somatic signal. Alt evidence is clean on every artifact axis: both strands 7/5 (p=0.546), BQ median 42 min 37, MAPQ 60 on all 12, 12 distinct fragment starts across many tiles, zero soft-clips, no indels within 30 bp, and every alt read carries exactly one mismatch -- the variant itself -- versus a ref NM baseline of 0.03. No overlapping-mate disagreement. Blemishes: 2/12 alt reads within 5 bp of a read end, one belonging to an optical-duplicate pair; removing it still leaves ~11 independent, mid-read, both-strand, high-BQ molecules. Not the profile of a mapping or sequencing artifact, and germline is excluded by the normal.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_ref_count": 67,
+      "tumor_alt_count": 12,
+      "tumor_vaf": 0.1519,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "7/5",
+      "strand_bias_fisher_p": 0.546,
+      "alt_baseq_median_min": "42/37",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 7,
+      "alt_nm_median_max": "1/1",
+      "alt_extra_mismatch_mean": 0.0,
+      "ref_nm_mean": 0.03,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": "12/12",
+      "alt_independent_molecules_after_optical_dup": 11,
+      "alt_optical_duplicate_reads": 2,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_indels_within_30bp": 0,
+      "mate_overlap_disagreement_fragments": 0,
+      "neighbor_column_errors": "tumor 1/78 (A@13849849), normal 1/45 (G@13849849)"
+    }
+  }
+}

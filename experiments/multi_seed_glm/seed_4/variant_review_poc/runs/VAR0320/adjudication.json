@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as instructed; results saved verbatim to evidence.json. Tumor: depth 155, ref 154, alt 1 (VAF 0.0065); normal: depth 72, ref 72, alt 0. Striking immediately: the entire alt burden is exactly one read.\n\nSTEP 2 - I copied the shared extractor to VAR0320_extractor.py and additionally wrote extra_features.py and pass2.py in my working directory. Changes/additions vs the shared script: (a) NM distribution of REF reads (not just alt reads) in both samples; (b) full read table for the single alt read (CIGAR, sequence, per-base qualities, exact position of the variant within the read); (c) a mate-coverage check - does the paired read of the same fragment cover the locus, and if so which base; (d) per-base tumor consensus over 19289700-19289730 from ~155 reads so every read's disagreement can be localized; (e) corrected low-frequency noise counts around the locus (the first pass had a wrong-position bug; pass2.py fixed it). All outputs merged into evidence.json under custom_extra.\n\nSTEP 3 - Read quality of the alt call itself looks superficially fine: base-quality 42, MAPQ 60, not within 5bp of a read end (16bp from the end), no soft-clipping, not duplicate/secondary, proper pair, single distinct fragment start (which for 1 read is trivially true).\n\nSTEP 4 - Deep dive into the one supporting read (K00139:315:HKKFGBBXX:1:2217:10206:48607, 53M starting at 19289678). Its NM is 4, versus tumor ref-read NM mean 0.08 / median 0 / P95 1 / max 3 over 154 reads - it is an extreme outlier. Localizing all 4 mismatches against the per-base consensus: ref 19289714 C>T (bq 42, the candidate itself), ref 19289716 G>T (bq 11), ref 19289718 G>T (bq 27), ref 19289722 C>T (bq 11). So the candidate's single supporting read carries three additional G/C-to-T errors in the same 9bp window (positions 714-722), two of them at base-quality 11. The reference there is TTTTTTCTGTGTTTC (19289708-19289722); this read renders the whole 15bp span as an uninterrupted T15 homopolymer, i.e. the read turns every non-T base in the window into T. This is a classic clustered technical error / degraded-tail read, not an independent measurement of the locus.\n\nSTEP 5 - Fragment-level check: the read's mate does not overlap the locus (covers_site false), so the fragment cannot internally contradict the call - no confirming read exists anywhere. One alt base call = one DNA molecule, one strand (forward only of 154 ref reads split 86F/68R), one fragment start.\n\nSTEP 6 - Normal at depth 72 has zero T at 19289714 (only one position, 19289713 0-based = 19289714 1-based, is off-consensus in tumor; normal is fully clean across the window). Absence in normal is compatible both with a very subclonal true variant (~0.6% VAF would miss at 72x) and with a tumor-only error, so this feature alone does not discriminate - but the prompt's caution applies: at 1 alt read, absence of SOME artifact signatures is not positive evidence.\n\nSTEP 7 - Expected background: at depth 155, even a well-behaved sequencer at Q42 (nominal e ~ 6e-5 per base) plus residual aligner/mapping noise makes a single spurious base call somewhere in ~155x72x40bp quite routine; here the spurious call comes from a read that is demonstrably error-laden in the same window. Nothing supports an independent second molecule carrying the T.\n\nCONCLUSION - artifact. The variant rests entirely on one read whose own local sequence discredits it (NM 4 with three further G/C>T substitutions at bq 11/27/11 inside an anomalous T-homopolymer 16bp from the read end). p_real 0.02, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0320",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "single alt read in tumor: 1/155, VAF 0.0065, one strand, one fragment start",
+      "alt read NM=4 vs tumor ref-read NM median 0 / P95 1 over 154 reads",
+      "same read has 3 more G/C>T errors in ref window 19289714-19289722 at bq 11, 27, 11",
+      "read converts ref TTTTTTCTGTGTTTC (19289708-19289722) to an all-T 15bp homopolymer; variant base 16bp from read end",
+      "normal alt = 0/72; alt read's mate does not overlap the locus, so no molecule-level confirmation"
+    ],
+    "justification": "The entire alt support is one read (1/155, forward strand, one fragment start). That read is an outlier: NM 4 against 154 ref reads with NM median 0/P95 1, and it carries three additional G/C-to-T mismatches inside the same 9bp window (19289716 bq11, 19289718 bq27, 19289722 bq11) alongside the candidate C>T at bq42. Compared with consensus TTTTTTCTGTGTTTC spanning 19289708-19289722, the read renders the whole 15bp span as pure T - a clustered technical error typical of degraded/overrun tail reads, with the variant base 16bp from the read end. The mate does not cover the locus, so no second molecule confirms it; the normal is 0/72. One misbehaving read explains the entire observation.",
+    "key_features": {
+      "tumor_depth": 155,
+      "tumor_alt_reads": 1,
+      "tumor_vaf": 0.0065,
+      "tumor_alt_strand_f/r": "1/0",
+      "tumor_alt_ref_strand_f/r": "86/68",
+      "alt_baseq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_nm_median": 4,
+      "tumor_ref_read_nm_mean": 0.08,
+      "tumor_ref_read_nm_p95": 1,
+      "alt_distinct_fragment_starts": 1,
+      "alt_readend_dist_bp": 16,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_softclip": 0,
+      "mate_overlaps_locus": 0,
+      "normal_depth": 72,
+      "normal_alt_reads": 0,
+      "extra_mismatches_same_read": 3,
+      "extra_mismatch_baseqs": "11/27/11",
+      "local_noisefloor_positions_with_1_nonconsensus_read_tumor": 6
+    }
+  }
+}

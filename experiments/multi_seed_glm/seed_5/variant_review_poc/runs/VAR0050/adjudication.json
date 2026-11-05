@@ -1,0 +1,39 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr16:7587588 A>T. Tumor: depth 83, 2 alt (T) reads, VAF 2.4%; normal: 0/73 alt. So at most a VAF~2% doubleton. Step 2: Copied the extractor to VAR0050_extractor.py and wrote probe.py (my own scratch script) to pull per-read detail via bam_access. It confirmed 83 primary deduplicated reads spanning the site: 81 A, 2 T, matching the extractor. Step 3: Per-alt-read detail. Both alt reads: strand '+', MQ 60, BQ 11 at the site (min/median/max all 11), one with the site only 5 bp from the read end (leftEnd 51/rightEnd 5), the other 30 bp from the end. Both have exactly 2 mismatches, and both carry the SAME adjacent mismatch one base upstream: C>T at chr16:7587587 with BQ 27, immediately next to the low-quality A>T. Both alt reads are proper pairs, no soft clips, no duplicates, 2 distinct fragment starts. Step 4: Context scan +/-15 bp at BQ >= 20: the only other non-ref bases are the same C>T at 7587587 seen in exactly these two reads, and one isolated T at 7587598 in a single read (background error). No ref read supports the adjacent C>T, so the two adjacent mismatches co-occur only in the two alt reads. Step 5: Ref-read NM distribution in tumor: 72/78 have NM=0, 5 have NM=1 (one outlier NM=6); both alt reads have NM=2, putting them in the small mismatch-bearing tail. Step 6: Normal: 0/73 alt, 1 other base (C) — no corroboration, but with only 2 tumor reads the absence of normal signal adds little. Interpretation: the strongest signals are (a) both alt bases are Q11 versus median ref BQ 42 (~8% per-base error, i.e. these sit in the low-quality tail), (b) complete strand skew 2/0 (p=0.229 for a fisher test is not extreme, but with the ref split 38F/43R two same-strand reads are unremarkable-yet-unhelpful), (c) one read's variant 5 bp from the end, (d) both alt reads share an adjacent clustered mismatch (C>T plus A>T two bases apart), a classic localized-lesion/error-cluster signature rather than a clean single-base change, and (e) only 2 distinct fragments overall, consistent with random low-quality error expected in ~83 reads. Nothing rules out a low-VAF real variant except normal absence, but at n=2 with Q11 bases, end/strand skew and clustered adjacent mismatches the evidence reads as a technical artifact / sequencing error cluster. Verdict: artifact, p_real 0.15, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0050",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt count 2/83 (VAF 2.4%), both reads strand '+' (2 fwd/0 rev)",
+      "alt base quality 11.0 on both alt reads vs ref median BQ 42 (2/2 alt bases BQ<20)",
+      "one alt read has variant 5 bp from read end; both within 30 bp (alt_frac_near_end_30 = 1.0)",
+      "both alt reads share an adjacent clustered mismatch C>T at chr16:7587587 (BQ 27), a two-base lesion/error cluster; ref reads: 72/78 NM=0, both alt reads NM=2",
+      "only 2 distinct fragment starts; normal has 0/73 alt (non-corroborative at n=2)"
+    ],
+    "justification": "IGV-style read: only 2 of 83 tumor reads support T (VAF 2.4%), both on the forward strand with base quality 11 versus a ref median of 42, and both carry NM=2 in a background where 72/78 ref reads are NM=0. One alt read places the variant 5 bp from the read end and both sit within 30 bp. Decisively, both alt reads show the same adjacent mismatch, C>T one base upstream at 7587587 (BQ 27), so the signal is a clustered two-base mismatch confined to two low-quality, same-strand fragments - the signature of localized sequencing error/damage, not a clean SNV. Mapping quality is fine (MQ 60, no soft clips, no duplicates, 2 distinct starts), but with 0/73 alt in the normal and n=2 low-quality read support, the balance favors artifact. p_real 0.15, medium confidence.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0241,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "strand_bias_fisher_p": 0.22921,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20": 2,
+      "alt_mapq_median": 60.0,
+      "alt_readend_dist_min": 5.0,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_median": 2.0,
+      "ref_reads_nm0_fraction": 0.923,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "adjacent_clustered_mismatch_reads": 2,
+      "normal_depth": 73,
+      "normal_alt_count": 0
+    }
+  }
+}

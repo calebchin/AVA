@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor (no modifications) into evidence.json. Tumor: depth 175, ref 165, alt 10 (VAF 5.7%); normal: depth 84, ref 76, alt 8 (VAF 9.5%). The alt allele is not only present in the matched normal, its read VAF is ~1.7x HIGHER there than in the tumor. A real somatic candidate should be enriched (or exclusive) in tumor; this pattern is the opposite.\n\nSTEP 2: Considered germline as an alternative to somatic. A germline het would give ~50% VAF in normal at depth 84; observed is 9.5%, far from het -- so it is neither somatic nor cleanly germline; it is a shared technical error signal.\n\nSTEP 3: Inspected per-alt-read tables. TUMOR alt reads: 5/10 within 5bp of a read end (end_dist 0,0,1,3,4 among them), max end_dist only 22, all 10 within 30bp of an end (frac_near_end_30 = 1.0); one read has MAPQ 6 with 33bp softclip, median NM 2 but max 7, strand 2 fwd / 8 rev (Fisher p=0.20, weak individually but one-sided in raw counts). NORMAL alt reads: 5/8 within 5bp of end, median end_dist 2.5, ALL 8 within 30bp of end (1.0); median NM 5.5 with three reads at NM=7 sitting at end_dist 0-3 and ref_starts 138692116-138692119 (four alt reads from starts within a 4bp window, all reverse strand) -- a textbook read-end misalignment/error cluster.\n\nSTEP 4: Wrote and ran a modified view (VAR0142_extra.py; changes vs shared extractor: iterate ALL reads overlapping the locus via fetch + get_reference_positions, tabulate base identity vs read-end distance, unfiltered by alt/ref flags). Result: TUMOR 177 overlapping reads -> G=17 (9.6%), C=0, T=7; NORMAL 80 overlapping reads -> G=15 (18.8%), C=0, T=5. Near-end (<=5bp) reads support G in 4/23 (tumor) and 5/14 (normal) cases. The ~19% G at read ends in normal confirms a systematic end-of-read sequencing/mapping error at this locus that both libraries share. The G-supporting reads in normal also have lower MAPQ spread (28-60, median 57) and three NM=7 reads.\n\nSTEP 5: Weighing: presence of alt in normal at 8/84 (and 15/80 all-overlap count), higher alt fraction in normal than tumor, 50-63% of alt reads sitting within 5bp of a read end, all alt reads within 30bp of an end in BOTH samples, median NM 5.5 in normal, and a MAPQ=6/33bp-softclip alt read in tumor decisively favor technical artifact. Counterpoints (alt base-quality mostly 22-42, MQ mostly 60, 10/10 distinct fragment starts in tumor, no strand-bias significance) are weaker and do not overcome the normal-sample presence plus end-clustering. Per the low-alt-count caveat: tumor alt=10, normal alt=8 -- the absence of some artifact signatures at this count would not rescue it anyway. VERDICT: artifact, p_real ~0.03, medium-high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0142",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "alt present in normal at 8/84 (VAF 9.5%) vs tumor 10/175 (5.7%) -- normal fraction HIGHER than tumor",
+      "alt within 30bp of a read end in 10/10 tumor and 8/8 normal alt reads (nearEnd<=5: 5/10 tumor, 5/8 normal)",
+      "normal alt reads median NM 5.5, three reads NM=7 all at end_dist 0-3 with starts 138692116-138692119",
+      "custom all-read survey: G at locus in 15/80 (18.8%) normal vs 17/177 (9.6%) tumor; 18 of 32 G reads within 5bp of an end",
+      "tumor alt read with MAPQ 6 and 33bp softclip; one extra tumor alt read MAPQ<20"
+    ],
+    "justification": "The alt allele is present in the matched normal at 8/84 (9.5%), a HIGHER read VAF than the tumor's 5.7% (10/175) -- incompatible with a somatic candidate. Custom survey of all overlapping reads shows G at 18.8% in normal vs 9.6% in tumor, and reads supporting G cluster at read ends in both samples: 10/10 tumor and 8/8 normal alt reads have the base within 30bp of an end (5/10 and 5/8 within 5bp), with normal alt reads showing median NM 5.5 and three NM=7 reads at end_dist 0-3. Tumor also contributes one MAPQ=6, 33bp-softclip alt read. This is a shared read-end/mapping error, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 175,
+      "tumor_alt": 10,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 84,
+      "normal_alt": 8,
+      "normal_vaf": 0.0952,
+      "tumor_alt_strand_f_rev": "2/8",
+      "tumor_strand_bias_fisher_p": 0.20037,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 1,
+      "tumor_alt_near_end_5bp": 5,
+      "tumor_alt_near_end_30bp": 10,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 7.0,
+      "tumor_alt_softclip_max": 33.0,
+      "tumor_alt_distinct_start_frac": 1.0,
+      "normal_alt_strand_f_rev": "2/6",
+      "normal_alt_baseq_median": 39.5,
+      "normal_alt_mapq_median": 57.0,
+      "normal_alt_near_end_5bp": 5,
+      "normal_alt_near_end_30bp": 8,
+      "normal_alt_nm_median": 5.5,
+      "normal_alt_nm_max": 7.0,
+      "custom_all_reads_tumor_G_frac": 0.096,
+      "custom_all_reads_normal_G_frac": 0.1875,
+      "custom_G_reads_near_end_combined": "18/32"
+    }
+  }
+}

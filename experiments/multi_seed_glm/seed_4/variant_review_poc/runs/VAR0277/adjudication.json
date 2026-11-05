@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor as specified and saved the structured report to evidence.json. TUMOR: depth 78, ref 54 / alt 24 / other 0, read-VAF 0.308, alt on both strands (10 fwd / 14 rev, Fisher p=0.807, no strand bias), alt base quality median 42 with 0 reads below 20, no soft-clipped alt reads, 19/24 distinct fragment starts, only 1 duplicate, alt-read end distance median 23.5 (only 2/24 within 5bp of an end). On these surface features alone the tumor pileup looks like a textbook clean SNV.\n\nStep 2 -- But two features already deviate from that picture. (a) Alt-map quality is strongly depressed relative to ref: tumor alt MQ median 31 vs ref MQ median 60, with 7/24 alt reads under MQ20 and 3 at MQ0, i.e. the aligner itself is telling me these reads map ambiguously. (b) The NORMAL is not alt-free: normal depth 56, alt 8 (read-VAF 0.143), 7 of 8 distinct fragment starts, alt base quality median 42 (min 32), 0 MQ0, and the same depressed alt-MQ profile (median 26 vs ref 60), plus a reverse-strand skew (7/8 rev vs 22/26 ref).\n\nStep 3 -- Custom probe (my copy VAR0277_extractor.py context_probe.py added): I built a high-confidence (MQ>=40) consensus per column over a +/-40bp window, then for every ref-allele and alt-allele read counted non-agreement to that consensus within +/-10bp and +/-40bp, plus indel CIGAR ops nearby. Result in BOTH samples: each alt read carries exactly 1 extra non-agreement base (median 1, mean 1.0; frac with >=2 extra = 0; zero nearby indels); ref reads carry median 0. So alt reads differ from the reference haplotype at exactly this one base across the whole +/-40bp context. They are not sequencing-error A-templates mis-called as G (single-base errors are random per read, would not recur as the same substitution on 15 fragment-level templates across 2 libraries with BQ42), and not locally misaligned reads (no neighborhood mismatch cluster, no indels, no soft clip). These are genuine G-bearing templates.\n\nStep 4 -- Interpretation. Genuine G templates exist in the tumor at ~31% AND in the matched normal at ~14% with 7 distinct molecules. For a true somatic SNV the matched normal must be essentially alt-free (a 14% alt fraction is orders of magnitude above the WGS noise floor). A germline heterozygote would give ~50% in both, but combined with the observed systematic alt-allele mapping penalty (alt MQ 26-31 vs ref 60 in both samples, plus MQ0 alt reads) a heavily biased germline het fits; alternatively a shared artifact template. Either way the allele is present in the matched normal, so the candidate is not somatic. The prompt's own rule applies directly: 'alt allele also present in the normal' -> artifact (germline/shared signal).\n\nStep 5 -- Verdict: artifact, driven by the normal alt signal (8/56) whose alt reads are genuine templates (clean context, BQ42), corroborated by the shared, systematic alt-read mapping-quality depression in both libraries. Confidence medium: the tumor-side pileup is individually unremarkable, so doubt about the exact artifact mechanism is expressed via p_real rather than the binary verdict.",
+  "verdict_object": {
+    "variant_id": "VAR0277",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 8/56 reads, read-VAF 0.143, far above noise floor",
+      "normal alt reads from 7 distinct fragment starts (genuine molecules, median BQ 42)",
+      "tumor alt-vs-ref MQ depression: alt median 31 / ref median 60, 3 alt reads at MQ0",
+      "same MQ depression in normal alt (median 26), shared across sample",
+      "alt reads differ from consensus by only the variant base within +/-40bp (median 1, frac with >=2 mismatches 0)"
+    ],
+    "justification": "The tumor pileup alone looks real: 24/78 alt (VAF 0.308), balanced strands (10/14, Fisher p=0.807), alt BQ median 42 with 0 below 20, no soft clips, alt spread over read positions (median end-distance 23.5, only 2/24 within 5bp), 19 distinct fragment starts, 1 duplicate. But the matched normal carries 8/56 alt reads (VAF 0.143) from 7 distinct molecules with BQ median 42 and no indels or soft clips nearby - a custom +/-40bp consensus probe shows each alt read differs from reference only at this one base in both samples. These are genuine G templates present in both tumor and normal, not per-read sequencing errors, so this is germline/shared signal (with a systematic alt-read mapping penalty: alt MQ 26-31 vs ref 60, 3 tumor alt reads at MQ0), not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_alt_count": 24,
+      "tumor_vaf": 0.3077,
+      "tumor_alt_fwd_rev": "10/14",
+      "tumor_strand_bias_fisher_p": 0.80699,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_mapq_median": 31.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 3,
+      "tumor_alt_mapq_lt20": 7,
+      "tumor_alt_frac_within_5bp_of_end": 0.083,
+      "tumor_alt_within_30bp_of_end": 16,
+      "tumor_alt_frac_within_30bp_of_end": 0.667,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_starts": "19/24",
+      "tumor_alt_duplicates": 1,
+      "tumor_alt_nm_median": 2.0,
+      "normal_depth": 56,
+      "normal_alt_count": 8,
+      "normal_vaf": 0.1429,
+      "normal_alt_fwd_rev": "1/7",
+      "normal_strand_bias_fisher_p": 0.12251,
+      "normal_alt_bq_median": 42.0,
+      "normal_alt_bq_min": 32.0,
+      "normal_alt_mapq_median": 26.0,
+      "normal_ref_mapq_median": 60.0,
+      "normal_alt_distinct_starts": "7/8",
+      "normal_alt_nm_median": 3.0,
+      "custom_alt_extra_mismatch_within_40bp_median_tumor": 1.0,
+      "custom_alt_extra_mismatch_within_40bp_median_normal": 1.0,
+      "custom_frac_alt_reads_with_ge2_extra_mismatches": 0.0,
+      "custom_nearby_indel_events": 0
+    }
+  }
+}

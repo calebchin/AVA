@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Variant: chr7:157746350 A>C, tumor/normal WGS short reads. STEP 1: ran the shared extractor as specified; evidence.json written. Headline: tumor depth 121, alt 9 (read VAF 0.075), ref 111; normal depth 30, alt 3 (read VAF 0.10).\n\nSTEP 2: strand. Tumor alt reads run 1 forward / 8 reverse (Fisher SBp=0.0158) while ref reads are balanced 60 fwd / 51 rev. A real clonal-to-subclonal SNV should appear on both strands roughly in proportion to coverage; 8 of 9 alt counts on one strand is the classic reverse-strand-only artifact signature. With ~53 expected forward reads if real at 7.5% VAF, seeing 1 forward strand is improbable under a real-variant model and fully expected under a reverse-strand-specific error model.\n\nSTEP 3: base quality. Alt BQ median 22 vs ref median 37; 4 of 9 alt bases BQ<20 with three at BQ=7 (Q7 ~ 20% error rate) and none above 42. Reads that carry the allele are precisely the reads whose base call is least trustworthy.\n\nSTEP 4: read-end context. I copied the extractor into VAR0256_extractor.py / custom_view.py and added a REF-read control: at this locus median read length is only ~64 bp (tumor), and being within 30 bp of an end is common overall (88% of ref A reads), so the extractor's 30bp metric (alt 9/9) is not discriminating. Within 10 bp of an end, however, 56% of alt-C reads sit nearest the end vs 20% of ref reads, and median end-distance is 8 bp (alt) vs 17 bp (ref); 3 of 9 alt reads are within 5 bp. The alt fragment starts are 157746297, 316, 320, 341, 341, 342, 347, 347, 348: six of nine start at 157746341-348, so the variant falls in the first 2-9 aligned bases of those reads, which are all reverse-strand, i.e. in the final 2-9 cycles / 3' tail of a ~65 bp read. That is where sequencing context errors accumulate. No duplicate-stack explanation (7 of 9 distinct fragment starts, 0 duplicates), so the end-clustering is positional, not PCR redundancy.\n\nSTEP 5: misalignment. Alt NM median/max = 1.0/1.0 (the allele is the only mismatch on each alt read, which weakly favors real), but one alt tumor read has MQ=6 with a 10 bp softclip at BQ=42/0? (per-read table: mapq 6, softclip 10) - an apparent end-of-read misalignment still counted in the alt pileup. The tumor site also shows a third base (1x G, BQ 11, NM 4), i.e. some junk background.\n\nSTEP 6: normal. Normal depth 30, 3 alt reads (0.10). These are junk-like: BQ 11/7/32, one with MQ 24 and NM=4 plus a 9 bp softclip. Normal ref BQ median 37, alt MQ median 31 vs 60. A germline heterozygote would show ~50% read VAF at Q30-40; instead the same A>C error appears only inside low-quality/misaligned normal reads, exactly like the tumor's low-quality alt reads. So the allele is not absent in the normal, and the normal evidence argues it is a recurrent sequencing error rather than shared germline. Caveat: at normal depth 30 the error background is thin overall, and the prompt warns that low alt-read counts limit both directions of inference.\n\nSTEP 7: integration. For a REAL call I would want two-strand support (1/8 - no), solid alt BQ (median 22, 4 below Q20 - no), no end/position clustering (variant sits in the 3' tail of 6/9 alt reads - no), no misaligned junk (MQ6 + 10bp softclip + NM4 softclipped read in normal - present), and absence in the normal (present at 3 low-quality reads - no). Every real-variant criterion fails; several independent artifact signatures (strand skew, Q7 bases, 3'-end positioning, misaligned/softclipped alt reads, error present in normal) all point the same way. Low-alt-count caution noted, but the signatures are consistent with a reverse-strand 3'-end sequencing error, so I call ARTIFACT with moderate-high confidence; residual p_real 0.08 reflects that all 9 alt reads do have NM=1 and 7 distinct fragments, and I cannot rule out a genuine error-prone subclonal mutation completely from reads alone.",
+  "verdict_object": {
+    "variant_id": "VAR0256",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "high",
+    "decisive_features": [
+      "alt strand 1 fwd / 8 rev (SB Fisher p=0.0158) vs ref 60/51 balanced",
+      "4 of 9 tumor alt bases BQ<20 (three at BQ=7); alt median BQ 22 vs ref 37",
+      "6 of 9 alt fragment starts at 157746341-348: variant lies in the 3'-tail of short ~65bp reverse reads; alt within 10bp of read end 56% vs ref 20%",
+      "one alt tumor read MQ=6 with 10bp softclip; normal alt reads low-quality (BQ 11/7, one NM=4 with 9bp softclip)",
+      "alt present in normal at 3/30 reads (BQ<=32, MQ 24-60) - not absent, and far below germline-het signal"
+    ],
+    "justification": "Tumor alt = 9/121 (7.5%). Nearly all alt support is reverse-strand (1 fwd / 8 rev, SBp=0.0158) with ref 60/51. Half the alt bases are Q<20 (3 at Q7, median 22 vs ref 37). My modified-extractor control shows the locus is covered by ~64bp reads, and 6/9 alt fragments start at 157746341-348, placing the variant in the final 2-9 cycles of reverse reads; 56% of alt vs 20% of ref bases sit within 10bp of an end. One alt read has MQ=6 with a 10bp softclip; the normal carries the same A>C error only in junk reads (3/30, BQ 11/7, one NM=4/9bp softclip), ruling out clean germline and matching a recurrent reverse-strand 3'-end sequencing error. Not a duplicate stack (7/9 distinct starts). Artifact.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_count": 9,
+      "tumor_vaf_from_reads": 0.075,
+      "tumor_strand_fwd_rev_alt": "1/8",
+      "tumor_strand_bias_fisher_p": 0.0158,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_alt_baseq_min": 7.0,
+      "tumor_alt_baseq_lt20_count": 4,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_min": 6.0,
+      "tumor_alt_mapq_lt20_count": 1,
+      "tumor_alt_within5bp_of_end": 3,
+      "tumor_alt_within10bp_of_end_frac": 0.556,
+      "tumor_ref_within10bp_of_end_frac": 0.202,
+      "tumor_alt_end_dist_median": 8.0,
+      "tumor_ref_end_dist_median": 17.0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_other_base_count": 1,
+      "read_len_median_locus_bp": 64.0,
+      "tumor_alt_frag_starts_in_341_348_of_9": 6,
+      "normal_depth": 30,
+      "normal_alt_count": 3,
+      "normal_vaf_from_reads": 0.1,
+      "normal_alt_baseq_median": 11.0,
+      "normal_alt_nm_max": 4.0,
+      "normal_alt_softclip_max": 9.0
+    }
+  }
+}

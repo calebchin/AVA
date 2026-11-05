@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor at chr20:40726689 C>T. Tumor depth 99, alt 4 (VAF 4.04%); normal depth 57, alt 1 (VAF 1.75%). Step 2: strand check -- all 4 tumor alt reads are forward-strand, 0 reverse (ref reads split 54F/41R); Fisher p only 0.14 because n is tiny, but zero reverse support for a C>T at 4% VAF is the pattern of a strand-specific error, not a true heterozygous somatic allele. Step 3: position-in-read check -- extractor says 3/4 alt reads within 5bp of an end and 4/4 within 30bp. Step 4: built a modified extractor copy (VAR0243_ext.py) that walks aligned_pairs to get each read's query index, inferred align length, exact end-distance and NM. Result: the three clean-look tumor alt reads carry the T at the PENULTIMATE base (qidx 99/101, 66/68, 52/54) across read lengths 101, 68 and 54 -- i.e. reads ending in a shared window around the locus, a classic end-of-read C>T context error. The fourth read (start 40726678) has the alt 11bp from its 5' end with NM=4 and BQ 22 -- a noisy, likely misaligned read. Step 5: the normal's single alt read (start 40726637, len 54, qidx 52, BQ 11, forward, NM=2) has the same start, length, query index and low quality as a tumor alt read from a different flowcell -- the same 54bp read-end error signature in both samples; this is a recurrent sequencing artifact, not a shared germline allele, so it does not count as genuine germline evidence for the variant. Step 6: quality/mitigation checks -- alt MQ all 60, no MQ0, no soft-clips, no duplicates/secondary, 4 distinct fragment starts; so there is no duplicate-stack or mapping explanation, but also nothing that rescues the error pattern. Step 7: integrate -- 4% VAF, single-strand support, alt base clustered at the penultimate position of short read-ends, one BQ-11 read, NM=4 on another, and the identical signature in the normal. The absence of artifact signatures like low MQ or soft-clips is not affirmative evidence at n=4. Conclusion: technical artifact (recurrent C>T read-end sequencing error), p_real ~0.04.",
+  "verdict_object": {
+    "variant_id": "VAR0243",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=4/99 (VAF 4.04%), all on forward strand, 0 reverse (ref 54F/41R)",
+      "3/4 tumor alt bases at the penultimate read position (qidx 99/101, 66/68, 52/54)",
+      "normal's only alt read is the same 54bp end-signature read (start 40726637, qidx 52, BQ 11, NM=2)",
+      "tumor alt BQ min 11 (1 read BQ<20); fourth alt read NM=4 at 11bp from 5' end",
+      "Fisher strand-bias p=0.14 with zero reverse-strand alt support"
+    ],
+    "justification": "IGV view: four tumor T reads out of 99, every one forward-strand, and in three of them the T is the second-to-last base of the read (qidx 99/101, 66/68, 52/54) across read lengths 101/68/54 -- reads ending together at the locus, the classic end-of-read C>T context error. The fourth read carries NM=4 and BQ 22. The matched normal shows one T read with the identical signature -- same 54bp start 40726637, same query index 52, BQ 11, NM=2 -- i.e. a recurrent error across flowcells, not a real allele or genuine germline signal. MQ is fine (all 60) and there are no duplicates or soft-clips, so it is not a mapping/duplicate artifact, but nothing rescues it: 4.04% VAF, no reverse-strand support, alt clustered at read ends, BQ 11 on one read.",
+    "key_features": {
+      "tumor_depth": 99,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0404,
+      "normal_depth": 57,
+      "normal_alt": 1,
+      "normal_vaf": 0.0175,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 0,
+      "tumor_strand_bias_fisher_p": 0.13961,
+      "tumor_alt_frac_within_5bp_of_end": 0.75,
+      "tumor_alt_frac_within_30bp_of_end": 1.0,
+      "tumor_alt_baseq_median": 27.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20_count": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "derived_tumor_alt_at_penultimate_read_base": 3,
+      "derived_normal_alt_read_same_54bp_end_signature": true,
+      "normal_alt_baseq": 11.0,
+      "normal_alt_nm": 2.0
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "reasoning_trace": "Step 1: Ran the shared extractor. Tumor chr15:50509430 C>G: depth 45, ref 42, alt 3, VAF 6.7%. Normal: depth 46, alt 0 (0/46). Strand(f/r) of alt = 0/3 (all reverse); ref reads 15f/27r, so alt-on-all-reverse is not even rare given the background (Fisher p=0.54). Alt BQ 27/42/42 (min 27), no BQ<20; alt MAPQ 40 vs ref median 60; softclip 0; all 3 alt reads NM=1 (clean reads, the alt base is the only mismatch); no secondary/supplementary/duplicate flags. Two of the three alt reads share start=50509422.\n\nStep 2: Custom probe (my copy VAR0157_extractor.py plus context_probe.py and end_dist_probe.py using bam_access.open_tumor/open_normal). Per-read detail: all 3 alt reads are flag 147 (read2, reverse-strand, forward mate at ~50508909/50508916). MD tags 7C60, 7C62, 0C43 show the mismatch sits at reference offset 7, 7 and 0 respectively. Because these are reverse-strand reads, reference offset 0/7 corresponds to the LAST base / last ~8 bases of the original (sequenced) read. So in original read orientation the alt call is at distance 7, 7 and 0 from the read end: ALL THREE alt reads call the G from a terminal base.\n\nStep 3: Denominator for the end-clustering. Scanning all 42 ref reads in the tumor that overlap the locus, only 3/42 (7.1%) have the locus within 8 bp of their read end. Under a null where an alt base's read-position is independent of read-end distance, seeing 3/3 alt reads terminal is p ~ 0.071^3 ~ 3.6e-4. This is a strong end-clustering signature, exactly what terminal tail damage/basecaller overhang errors produce. It is not explained by strand bias (reverse reads are the majority of ref reads too) and not by a nearby variant (window +-40bp shows only scattered 1-read singleton errors in both samples, at 50509395/50509407/50509422/50509434 in tumor; no recurring neighbor; normal has the usual scattered singletons but 0 G at the locus).\n\nStep 4: Fragment independence. Two of the three alt reads have identical breakpoints (start 50509422 AND mate_start 50508909) despite different qnames/lanes and unflagged duplicates; the third starts at 50509429 and calls the alt from its very last base (dist 0, the least trustworthy position). Effective independent ALT molecules ~2, not 3, and both come from the same mate class (read2 of an FR pair), removing any read-pair corroboration.\n\nStep 5: Weighing. FOR real: absent in normal at 0/46, decent alt BQ (>=27), NM=1 clean reads, MAPQ 40 not 0, no soft-clips, strand-bias p not significant. FOR artifact: all three alt calls come from terminal bases (ref-read base rate 7.1%, p~4e-4), all from one read class, only ~2 independent fragments and two of them share identical fragment breakpoints, MAPQ 40 vs the ref 60. At this depth and 3-read support, the prompt's warning applies: absence of ONE artifact signature is not reassuring when the one that is present is the defining signature and it is quantitatively extreme.\n\nStep 6: Decision. The evidence is convergent on terminal-position misreads rather than a coherent molecule cluster: I judge this an artifact. Residual probability for a real low-VAF event is small because a real 6.7% clone would place its supporting fragments' start positions independently of read-end distance (7% end rate would make 3/3 terminal a ~4e-4 coincidence) and both samples are otherwise clean at the locus.", "verdict_object": {
+  "variant_id": "VAR0157",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+    "3/3 alt reads call the G from a terminal base (dist 7,7,0 in original read orientation) vs only 3/42 (7.1%) ref reads within 8bp of end -> p~3.6e-4",
+    "2 of 3 alt reads share identical breakpoints (start 50509422, mate_start 50508909) -> only ~2 independent fragments, unflagged duplicate-like support",
+    "all 3 alt reads are flag-147 read2, reverse strand, no read1/mate corroboration",
+    "alt MAPQ 40 vs ref MAPQ median 60 (MQ0=0 but all three alt reads map weakly)",
+    "tumor-only: normal alt 0/46 at depth 46 (consistent with somatic, but not protective given 3 terminal calls)"
+  ],
+  "justification": "Tumor depth 45 with 3 G-supporting reads (VAF 6.7%), normal 0/46. The three alt reads (all flag 147 read2/reverse, MAPQ 40 vs ref 60, NM=1, BQ 27/42/42) place the alt base at distance 7, 7 and 0 from the end of the original read - MD tags 7C60/7C62/0C43. Only 3/42 (7.1%) of ref reads have the locus within 8bp of their read end, so 3/3 alt-terminal is a ~4e-4 clustering event: the signature of terminal tail misreads, not a molecule-clustered clone. Two of three reads also share identical fragment breakpoints (start 50509422, mate 50508909), leaving ~2 independent molecules, and none is corroborated by its mate. Absence in normal and high alt BQ keep the door slightly open, but the convergent end-clustering plus duplicate-like fragment structure make artifact the better call.",
+  "key_features": {
+    "tumor_depth": 45,
+    "tumor_alt_reads": 3,
+    "tumor_vaf": 0.0667,
+    "normal_depth": 46,
+    "normal_alt_reads": 0,
+    "alt_strand_all_reverse": true,
+    "strand_bias_fisher_p": 0.54017,
+    "alt_bq_median": 42.0,
+    "alt_bq_min": 27.0,
+    "alt_bq_lt20": 0,
+    "alt_mapq_all": 40,
+    "ref_mapq_median": 60.0,
+    "alt_NM_all": 1,
+    "alt_softclip_total": 0,
+    "alt_dist_from_original_read_end": [7, 7, 0],
+    "frac_ref_reads_within_8bp_of_end_tumor": 0.071,
+    "frac_ref_reads_within_8bp_of_end_normal": 0.261,
+    "prob_3of3_alt_terminal_under_null": 0.00036,
+    "alt_distinct_fragment_starts": 2,
+    "same_breakpoint_pairs": 1,
+    "alt_secondary_or_supp": 0,
+    "alt_duplicate_flagged": 0
+  }
+ }
+}

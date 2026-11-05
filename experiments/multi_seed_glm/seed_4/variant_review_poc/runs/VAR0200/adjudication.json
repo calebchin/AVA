@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor for chr1:159049177 T>C. Tumor: 24 reads, 20 ref / 4 alt, VAF 0.167, alt on forward strand only (4 fwd / 0 rev), strand-bias Fisher p=0.0119; alt BQ median 39.5 (min 37), no BQ<20; alt MQ median 40 but min 3, 1 read MQ<20; no alts within 5bp of read end but 2/4 within 30bp; alt NM median 1, max 4; zero soft-clips; 3 distinct fragment starts among 4 alt reads; 0 duplicates/secondaries/supplementary. Normal: 34 reads, 34 ref, 0 alt (0/34), both strands covered (14 fwd / 20 rev).\n\nSTEP 2 - Opened the BAMs directly with a modified copy of the extractor plus two custom scripts (custom_view.py, scan2.py) in my working directory. I did not modify the shared scripts. Per-read dump of the 4 tumor alt reads: (a) 1:2118:6339:4006 flag99 MQ40 BQ42 MD=93T37 NM=1, variant at offset 93/131 (mid-read) - immaculate, single mismatch = the variant itself; (b) 7:1111:10500:29568 flag99 MQ40 BQ37 MD=68T34 NM=1, offset 68/103 - immaculate; (c) 5:2226:11495:49047 flag99 MQ3 BQ42 - mapping quality 3, unreliably placed read; (d) 3:2224:22568:47517 flag163 MQ40 BQ37 NM=4 MD=23A8A11T3A4 - three additional mismatches, variant only 9bp from the 3' end, and its local consensus (tcccgttttacagga...gtgcagac) diverges from the site consensus (tccagttttacagga...gtgaagactgag) - a damaged/misaligned read. So effective clean support is 2 reads.\n\nSTEP 3 - Fragment/flowcell structure. The 4 alt reads come from 4 independent fragments (0 flagged duplicates) on 4 different lanes/tiles (1:2118, 5:2226, 7:1111, 3:2224); the two reads sharing start 159049109 are from different tiles, i.e. different molecules, not a duplicate stack. Both read1 (flag99, n=3) and read2 (flag163, n=1) carry the alt, so this is not a read1-only synthesis artifact. Mates do not overlap the locus (inserts 583-601bp, mates at ~159049573-628), so no fragment-level corroboration is possible at this position.\n\nSTEP 4 - Regional artifact-background scan (read-consensus per position, minority bases split by strand, +/-300bp both samples; widened to +/-2000bp in tumor). Within +/-300bp the variant is the ONLY site with a multi-read strand-skewed minority base (4 fwd / 0 rev at T>C); every other error site in the tumor is a 1-2 read discrepancy seen on both strands (A>C, A>G). There is no local forward-read T>C error background. In the wider 2000bp window, tumor T>C minority sites are 1f/1r at 159047270 and a far cluster at ~159050284-159050346 with 2-6 read minority piles that ALSO appear in the normal with the same density - i.e. a shared misalignment/low-mappability region ~1.1kb away that does not overlap our locus. Notably the normal does show one artifact-class strand-skewed pile nearby (159049152 G>A: 6/15 fwd, 0/22 rev), proving this dataset can produce single-strand minority piles - but that mechanism, if locus-intrinsic, should also hit the normal's 14 forward reads at our locus, where it shows 0/34; a tumor-only variant of that mechanism would have to be sample damage, and T>C is not a deamination-direction artifact.\n\nSTEP 5 - Tumor vs normal. Normal: 0 alt in 34 reads at BQ 37-42, both strands well covered, against a tumor VAF of 0.167. Germline het is excluded (would be ~0.5 in both); a shared low-level error is excluded by the normal's cleanliness. The somatic-vs-artifact question reduces to the 4 tumor reads.\n\nSTEP 6 - Integration. Against real: complete strand bias (4/0 all-forward; alt fraction 4/9=0.44 on forward, 0/15 on reverse; Fisher p=0.0119, a ~1-2% event if the allele distributes independently over strands), small count (4 reads, only 2 clean), and one compromised read each with MQ=3 and NM=4-near-end. For real: those 2 clean reads carry NM=1 with MD showing the variant as the only mismatch, MQ 40, BQ 42/37, mid-read positions (93/131, 68/103), come from two different lanes, and no soft-clips, no end-clustering (0/4 within 5bp), context between A and G (no homopolymer slippage); 4 independent fragments across 4 lanes argues against a duplicate/cluster artifact; the normal is 0/34 at high depth on both strands; and the local region shows no strand-restricted T>C error background at all, weakening the systematic-error explanation. Weighing: the strand bias is the strongest single counter-feature, but the two impeccable independent reads, multi-lane support, mid-read placement, and a deep, both-strand-negative normal are the classic low-VAF somatic fingerprint, whereas a systematic artifact would need a tumor-specific, sample-restricted, strand-restricted T>C mechanism with no trace in the local background - also unusual. I come down on the side of REAL but with genuine residual doubt, expressed as p_real=0.62 and confidence low (4-read, single-strand evidence is inherently thin, and the prompt itself warns not to over-read absence of artifact signatures at such low alt counts).",
+  "verdict_object": {
+    "variant_id": "VAR0200",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "1 of 4 alt reads has mapping_quality=3 and 1 of 4 has NM=4 with 3 extra mismatches 9bp from its 3' end",
+      "2 of 4 alt reads are clean: NM=1, MD=93T37/68T34 (variant is the sole mismatch), MQ=40, BQ 42 and 37, offsets 93/131 and 68/103",
+      "4 alt reads sit on 4 independent fragments from 4 different lanes/tiles (starts 159049083, 159049109x2, 159049132); zero duplicates",
+      "complete strand bias: alt 4 forward / 0 reverse against ref 5 fwd / 15 rev (Fisher p=0.0119)",
+      "normal: 0 alt reads in 34 at 34x, 14 fwd / 20 rev all ref"
+    ],
+    "justification": "4/24 tumor reads support T>C (VAF 0.167); normal is 0/34 on both strands, excluding germline and shared error. Two alt reads are impeccable (NM=1 with MD showing the variant as the only mismatch, MQ 40, BQ 42/37, mid-read at offsets 93/131 and 68/103) and come from different lanes; the other two are compromised (MQ=3; NM=4 with 3 extra mismatches 9bp from read end). No soft-clips, no 5bp end-clustering, non-homopolymeric A-T context, 4 distinct fragments across 4 lanes. The decisive weakness is complete strand bias (4/0, Fisher p=0.0119; alt = 4/9 forward, 0/15 reverse). A +/-300bp scan finds no other strand-skewed minority site, so the error would need to be tumor-specific single-strand damage - possible but with no local precedent. Real somatic with low confidence.",
+    "key_features": {
+      "tumor_depth": 24,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.1667,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "strand_bias_alt_fwd_rev": "4/0",
+      "strand_bias_ref_fwd_rev": "5/15",
+      "strand_bias_fisher_p": 0.01186,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 3.0,
+      "alt_mapq_lt20": 1,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_distinct_lanes_tiles": 4,
+      "alt_duplicate_reads": 0,
+      "clean_alt_reads_nm1_mq40": 2,
+      "tumor_fwd_reads_at_locus": 9,
+      "tumor_rev_reads_at_locus": 15,
+      "alt_frac_on_fwd_reads": 0.444,
+      "alt_frac_on_rev_reads": 0.0,
+      "context": "tccagttttacagga[T]gtgaagactgag"
+    }
+  }
+}

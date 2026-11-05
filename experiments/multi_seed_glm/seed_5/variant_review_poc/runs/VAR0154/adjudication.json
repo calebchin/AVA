@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Candidate: chr7:53260314 C>T, tumor 5 alt/92 depth (VAF 5.5%), normal 0/73.\n\nStep 1 - Ran the shared extractor as-is. Summary statistics look superficially real: alt BQ median 32, alt MQ median 60 (min 40), 0 MQ0, no alt reads within 5bp of an end, 0 softclipped, 0 duplicates/secondary, 4/5 distinct fragment starts, normal 0/73. Red flags: 5/5 alt reads on forward-facing alignments (ref split 43/43, Fisher p=0.058) and 5/5 alt bases within 30bp of a read end (mean end-distance 22bp).\n\nStep 2 - Built a modified extractor copy (dig1-dig4 scripts in this dir) with bam_access to inspect MD/NM tags, per-mismatch positions/BQs, mates, and a consensus over 53260250-53260380 in both samples.\n\nStep 3 - Tumor background at the site: of 95 reads, 89 C, 5 T, 1 A; NM distribution 0:82, 1:6, 2:2, 3:1, 4:2, 5:1, 7:1 (normal 0:72, 1:2). The A at the site belongs to a read2 with BQ11 - error-class noise.\n\nStep 4 - Per-read mismatch map of the 5 T-supporting reads. Only ONE is clean: read1 '48:20514' (151bp, spans 53260178-53260328, NM=1 - its only mismatch is the site itself, BQ42, MQ60). The other four are short read2s (54-66bp) whose molecules carry a consistent run of T bases where the local reference (53260304-53260325 = TTCTTTTTGTCTGGCTTGCTTC) has G/G/C: T at 53260312 (G), 53260316 (G), 53260317 (G), 53260318 (C), with additional low-BQ (q11-q27) errors at 321/328; their NM values are 7, 5, 3, 4 at MQ 60/60/40/60. That is a locally divergent/misaligned short-read population, not independent variant evidence.\n\nStep 5 - Cross-check that this divergence is site-independent: two further short read2s ('52:44353' 94bp, '19:28953' 54bp) show T at 53260316 (q11) while being reference C at the site; position 53260316 overall shows 6/93 T reads. So the G>T co-mismatch noise arises without the site event, proving the messy reads read T at the site as part of the same divergent pattern. The window scan (53260250-53260380) shows 30 minor-allele events, and ALL of the strand-skewed G>T/C>T-forward enrichment comes from this same 4-5 read cluster; outside it the background is strand-symmetric, low-BQ (q11-q32) singleton noise in both samples. No single-strand damage signature exists beyond that cluster.\n\nStep 6 - Mates: the clean read's mate starts at 53260487 and does not span the site; mates of the messy read2s start at 53260496-53260627, so nothing corroborates the site from overlapping fragments. All 5 alt reads align forward while 43 reverse-aligned reference reads overlap the site and none carries T (p=0.058) - directionally consistent with a one-strand artifact, though not individually significant at n=5.\n\nStep 7 - Integration. Effective independent, artifact-free support is a single molecule (~1% VAF, one Q42 read) whose T cannot be distinguished from a single-molecule damage/deamination event or rare error. The remaining 4 supports are explained by a documented local divergent short-read population. With 1 clean read, no reverse-strand support, and a demonstrable misalignment/error process at this exact base in the same window, this fails the bar for a real somatic SNV.\n\nModifications made: copied the shared extractor to VAR0154_extractor.py for reference and wrote dig1-153.py, dig2-153.py, dig3-153.py, dig4-153.py in this directory (consensus reference, per-read MD/NM mismatch maps, mate spans, neighbor-position alt censuses, minor-allele strand scan). Derived features merged into evidence.json under 'custom_dig'.",
+  "verdict_object": {
+    "variant_id": "VAR0154",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "4 of 5 alt reads are 54-66bp read2s with NM 3-7 carrying a consistent divergent T-run (ref G/G/C at 53260312/316/317/318, extra errors q11-q27 at 321/328)",
+      "Two other short read2s show T at 53260316 (6/93 reads) while reference C at the site - co-mismatch noise independent of the candidate",
+      "Only 1 of 5 alt reads is clean (read1 48:20514, 151bp, NM=1, BQ42) - single-molecule support ~1% VAF",
+      "5/5 alt reads align forward vs 43 fwd/43 rev reference split (Fisher p=0.058); 0/43 reverse-aligned reads carry T",
+      "1 additional read carries C>A at the site at BQ11; normal 0/73 with NM 0 for 72/74 reads; no alt read's mate overlaps the site"
+    ],
+    "justification": "Surface stats (altBQ median 32, altMQ 60, 0 near-end, 4/5 distinct starts, normal 0/73) look real, but read-level inspection breaks it. Of 5 T-supporting reads only one is clean (151bp read1, NM=1, BQ42); the other four are short read2s (54-66bp, NM 3-7) carrying T where reference has G/G/C at 53260312/316/317/318 with q11-q27 errors - a divergent, misaligned population. Two other read2s show T at 53260316 while ref at the site, one read carries C>A (BQ11), proving a site-independent error process. All 5 alt reads align forward vs 43/43 ref split; no mate overlaps the site; one uncorroborated molecule (~1%) remains - best explained as damage/error. Verdict artifact; residual chance of a rare subclonal SNV keeps p_real 0.2.",
+    "key_features": {
+      "tumor_depth": 92,
+      "tumor_alt_reads": 5,
+      "tumor_vaf_from_reads": 0.0549,
+      "clean_artifact_free_alt_reads": 1,
+      "alt_reads_in_divergent_shortread_cluster": 4,
+      "alt_read_nm_median": 4,
+      "alt_read_nm_max": 7,
+      "tumor_all_read_nm_median": 0,
+      "neighbor_G_T_positions_312_316_317_318_reads": 6,
+      "reads_T_at_316_ref_at_site": 2,
+      "site_C_A_reads_BQ11": 1,
+      "alt_fwd_orientation_reads": 5,
+      "alt_rev_orientation_reads": 0,
+      "ref_fwd_rev_split": "43/43",
+      "strand_bias_fisher_p": 0.05752,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_mapq_median": 60.0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end_fraction": 1.0,
+      "alt_mates_overlapping_site": 0,
+      "normal_depth": 73,
+      "normal_alt_reads": 0,
+      "normal_reads_nm_gt2": 0
+    }
+  }
+}

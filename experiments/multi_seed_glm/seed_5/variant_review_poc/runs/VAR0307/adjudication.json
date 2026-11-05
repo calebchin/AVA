@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor verbatim. TUMOR: depth 45, ref=0, alt=45, read-VAF=1.0; NORMAL: depth 66, ref=66, alt=0. This is not germline (normal is homozygous ref) and cannot be a sequencing-error/contamination artifact (errors never reach 100% VAF with zero ref reads at 45x); it reads as a tumor-specific clonal event (het + LOH/copy-loss of the A allele).\nStep 2: Quality of the alt evidence is uniformly good: all 45 alt reads MQ=60 (MQ0=0, none <20), alt BQ median 42 (mean 38.8, only 2/45 below 20). Strand counts are balanced 26 fwd / 19 rev, so no strand bias. 41/45 distinct fragment starts (0.911), only 4 duplicates, 0 secondary/supplementary, so no duplicate-stack amplifying a single error.\nStep 3: I copied the shared script to VAR0307_extractor.py and added: (a) per-position base composition +/-20bp in tumor and normal, (b) indel/gap scan (CIGAR D/I/N) within +/-10bp, (c) localization of off-locus mismatches on tumor reads within +/-25bp, (d) low-stringency alt scan of the normal, (e) clipping context. Findings: every flanking position is 100% reference-matching in BOTH samples (e.g. pos 128 ... 127405577-127405617 identical A/G/C/T composition), i.e. no haplotype of systematic mismatches, so the site is not a misalignment/mapping artifact; zero indel or skip ops within +/-10bp in either sample, so not an indel-adjacency artifact; off-locus mismatches are isolated singletons at most 1 read per position (e.g. 1x C at 127405590, 1x G at 127405613), i.e. ordinary random error;\nnormal at the locus is 67/67 A with no alt base, no gaps. Clipping context: 44/45 tumor reads zero soft-clip.\nStep 4: The high alt_frac_near_end_30 (0.778, 35/45) initially looked alarming, but it is fully explained by the read-start distribution (starts span 127405468-127405596 with a tail close to the locus, so the variant sits within 30bp of one read end for most span reads as an arithmetic consequence); strict end-clustering is only 4/45 (8.9%) within 5bp, and 2 reads have the base at distance 0-1. Two of those low-quality cases are covered by the 2 BQ<20 reads. NM median 1 = the variant itself; max 4 belongs to 1 soft-clipped read (BQ 11).\nStep 5: Integration: positive signals (present in 45/45 tumor reads on both strands, MQ60, BQ42 median, many fragments, absent in 66x normal) far outweigh negatives (2 mid-low BQ reads, 4 near-end reads, 4 dups, VAF of 1.0 which implies LOH rather than the heterozygous VAF typical of a somatic SNV). No artifact signature (strand bias, low MQ/BQ, end clustering, mismatch clustering, indel adjacency, duplicate stack) is present. Verdict: REAL somatic SNV, p_real 0.93, confident but not certain because 100% VAF is unusual and I must assume it could reflect an unmodeled tumor-batch artifact; the read-level evidence itself shows none.",
+  "verdict_object": {
+    "variant_id": "VAR0307",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 45/45 reads (VAF 1.0, 0 ref reads), normal alt 0/66",
+      "all 45 alt reads MQ=60, MQ0=0",
+      "alt BQ median 42, only 2/45 reads BQ<20",
+      "strand-balanced alt support 26 fwd / 19 rev",
+      "41/45 distinct fragment starts, 4 dups, 0 secondary/supplementary, no indel or clustered mismatch within +/-10-25bp"
+    ],
+    "justification": "IGV-style read: all 45 tumor reads at chr3:127405597 carry C (zero ref retained, read-VAF 1.0) while the matched normal is 66/66 A, so the signal is tumor-specific and cannot be germline. Alt support is high-quality on both strands (26/19), all MQ60, BQ median 42, 41 distinct fragment starts, no secondary/supplementary. My modified extractor found no artifact mechanism: every flanking position +/-20bp is 100% reference-matched in both samples, zero indels +/-10bp, off-locus mismatches are isolated singletons only, 44/45 reads unclipped. The 0.778 within-30bp-of-end fraction is a read-start skew, not end clustering (only 4/45 within 5bp). Verdict: real somatic SNV (likely with LOH); p_real 0.93.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_ref_reads": 0,
+      "tumor_alt_reads": 45,
+      "tumor_read_vaf": 1.0,
+      "normal_depth": 66,
+      "normal_alt_reads": 0,
+      "normal_read_vaf": 0.0,
+      "alt_strand_fwd": 26,
+      "alt_strand_rev": 19,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_lt20_reads": 2,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_within_5bp_of_end": 4,
+      "alt_frac_near_end_5bp": 0.089,
+      "alt_frac_near_end_30bp": 0.778,
+      "read_start_span_5prime": "127405468-127405596 (explains 30bp metric)",
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 4.0,
+      "alt_softclipped_reads": 1,
+      "alt_distinct_fragment_starts": 41,
+      "alt_duplicate_reads": 4,
+      "alt_secondary_or_supp_reads": 0,
+      "indel_or_skip_ops_within_10bp_tumor": 0,
+      "indel_or_skip_ops_within_10bp_normal": 0,
+      "max_single_read_offlocus_mismatch_any_position_pm25bp": 1,
+      "flanking_positions_100pct_ref_in_both_samples": true
+    }
+  }
+}

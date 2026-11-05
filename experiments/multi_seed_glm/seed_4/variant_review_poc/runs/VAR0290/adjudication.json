@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor: tumor 79x, 6/81 G reads (read VAF 7.6%, fisher strand p=0.079); normal 56x, 1/56 G read. Wrote evidence.json from --out.\n2) Copied the extractor (VAR0290_extractor.py) and added custom views (custom_check.py, window_scan.py, end_scan.py, mate_check.py) using only the shared bam_access helper: per-read NM vs ref NM, ref/alt read-end and start distributions, mate bases at the site, and an A->G error background across the flanking window (no labels, no callers, no annotations, only the two alignment files).\n3) NM comparison (decisive): ref reads NM median 0, mean 0.12, 2.7% with NM>=2. All 6 alt reads have NM>=1 (1,1,2,1,3,2, median 1.5); since the variant itself accounts for only 1 mismatch, 3/6 alt reads carry 1-2 ADDITIONAL mismatches. With alt BQ median 27 vs ref 42 (one alt BQ 11) and two alt reads at MQ 3 and 29, the alt support sits entirely in the noisy read tail.\n4) Strand structure: ref 29F/44R, but alt is 5F:1R with the ONLY reverse-supporting read at MQ 3. Excluding it, effective support is 5 forward vs 0 reverse (reverse VAF 0/44). For a true 7.6% VAF variant, P(0 of ~44 reverse reads) is ~3%; combined with 14.7% forward VAF this is the classic single-strand error pattern (formal Fisher p=0.079 understates it because the bad reverse read is included).\n5) End-clustering test, which I nearly over-weighted: ref reads themselves have a 14.7% tail (11/75) ending at 713-719 and those end-proximal reads call A correctly at BQ 22-42, so the position is reliably called at read ends; alt reads ending 715/715/719 (3/6) are only mildly over-represented (~p 0.06 vs the 14.7% tail). This weakens 'clipped-end artifact' as a mechanism but does not rescue the alt reads' quality profile.\n6) Fragment checks: all 6 alt reads are proper pairs from 6 distinct fragment starts, no duplicates, no soft-clips, no secondary/supplementary, MQ 54-60 on 4/6. So a duplicate/stack or misalignment mechanism is unlikely.\n7) Background: across the flanking window, isolated single-read A->G errors occur at ~1-2% per deep A-column (sites 721, 732, 759, 766 in tumor; similar in normal), so 1.1 G reads are expected at this site from chance errors versus 6 observed - a real site-specific excess. 6 distinct starts rule out a PCR stack. The normal shows only 1/56 G at BQ 11 near a read end (background-type error), so no germline signal.\n8) Mate check: no alt read's mate covers the site (mates start 240185904+), so intra-fragment corroboration is impossible.\n9) Integration: the site-specific excess (6 vs ~1 expected) and distinct fragments are genuinely pro-real, but the alt support is confined to degraded reads - single quality strand (5F vs 0 quality R), extra mismatches on all reads, BQ median 27 vs 42 - with no reverse corroboration and no normal support. At only 6 alt reads this is not a callable real variant; it reads as a cluster of context-type errors on noisy forward reads. Verdict: artifact, p_real 0.20, medium confidence; the local excess keeps honest doubt.",
+  "verdict_object": {
+    "variant_id": "VAR0290",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand 5F:1R with the only reverse read at MQ3 (effective reverse VAF 0/44 vs forward 5/34)",
+      "alt NM median 1.5 (1,1,2,1,3,2) vs ref NM median 0, mean 0.12, 2.7% NM>=2",
+      "alt BQ median 27 vs ref BQ median 42; one alt BQ 11; one alt MQ 29 and one MQ 3",
+      "6/6 alt reads from distinct fragments, no dups/softclips, 4/6 at MQ 54-60 (pro-real counterweight)",
+      "normal 1/56 G at BQ 11 near read end only; no quality germline support"
+    ],
+    "justification": "Tumor 79x with 6 G reads (VAF 7.6%); normal 1/56 at BQ 11 only. The alt support is single-strand: 5 forward vs 1 reverse read that sits at MQ 3, so quality reverse VAF is 0/44 against ref 29F/44R - for a true 7.6% variant, zero reverse support is ~3% likely. All 6 alt reads carry extra mismatches (NM 1,1,2,1,3,2 vs ref median 0) and lower base quality (median 27 vs 42), i.e. the noisy read tail. End clustering is NOT decisive here: 11/75 ref reads also end at 713-719 and call A correctly. Distinct fragments, no dups and 4 reads at MQ 54-60/BQ 27-32 are real counterweights, and the window shows 6 G vs ~1 background-expected, but at 6 reads this pattern reads as clustered context errors on degraded forward reads, not an attributable somatic SNV.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_alt_reads": 6,
+      "tumor_read_vaf": 0.0759,
+      "normal_depth": 56,
+      "normal_alt_reads": 1,
+      "normal_alt_bq": 11,
+      "alt_strand_fwd": 5,
+      "alt_strand_rev_with_MQ": 1,
+      "alt_reverse_read_MQ": 3,
+      "ref_strand_fwd": 29,
+      "ref_strand_rev": 44,
+      "strand_bias_fisher_p": 0.079,
+      "alt_BQ_median": 27,
+      "ref_BQ_median": 42,
+      "alt_MQ_median": 57,
+      "alt_MQ_min": 3,
+      "alt_NM_values": [1, 1, 2, 1, 3, 2],
+      "ref_NM_median": 0,
+      "ref_NM_mean": 0.12,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicates": 0,
+      "alt_softclipped_reads": 0,
+      "alt_reads_within_5bp_of_end": 2,
+      "alt_reads_within_30bp_of_end": 6,
+      "ref_reads_ending_713_719": 11,
+      "ref_reads_total": 75,
+      "window_A_to_G_background_pct_per_column": 1.4,
+      "expected_background_G_reads_at_site": 1.1,
+      "observed_G_reads": 6
+    }
+  }
+}

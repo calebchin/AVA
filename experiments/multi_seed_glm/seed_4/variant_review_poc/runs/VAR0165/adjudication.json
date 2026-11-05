@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the standard extractor (evidence.json). Tumor: depth 71, ref 61, alt 9, read-derived VAF 0.129, alt MQ median 40 (min 40), 0 MQ0, 9/9 distinct fragment starts, 0 dups. Striking: alt strand fwd/rev = 9/0 (Fisher p=0) while ref is 10 fwd / 51 rev, so every alt read is forward-strand. Normal: depth 27, ref 24, alt 3, VAF 0.111, again all 3 alt reads forward-strand (p=0.019) and all three alt bases BQ=7 (vs normal ref median BQ 32).Step 2: Examined alt base quality and end position. Tumor altBQ median 22 vs ref median 37; 3/9 alt reads BQ=7. All 9 alt reads sit 7-26 bp from a read end; 9/9 within the 30 bp SOP end window (0/9 within 5 bp). Alt NM median 5 (max 7) vs the C-rich context; 4/9 tumor alt reads (and 1/3 in normal) carry soft clips (up to 14 bp).Step 3: Wrote a local modified copy of the extractor (VAR0165_extractor.py) and a custom context probe (ctx_probe.py) using bam_access to record each read's CIGAR, read length, right-end coordinate, and the reference-mapped base context spanning pos-15..pos+15. This revealed the decisive structure: the reference haplotype at this locus reads CTCCCCTCCCCACCC[A]CCCAAAAAA... (a C-tract interrupted by A's), but all 12 alt reads (9 tumor + 3 normal, different run/lane ids) show a single non-reference haplotype CTCCCCCCCCCCCCC[C]CCCCAAAA... i.e. a homopolymer C-run expanded across the variant position and at least one flanking position. Every alt read is a short 52-57 bp read whose 3' end terminates together (tumor right ends cluster at 31087601 (5 reads) and 31087613 (3 reads); normal at 31087601/31087613/31087616), consistent with read ends failing to traverse the C-tract. 1/9 tumor and 2/3 normal alt reads carry explicit C insertions/deletions in their CIGARs (e.g. 17M1I24M12S, 33M2I10M1D10M) versus 2/62 and 0/24 ref reads - the C>ref call coincides with a slipped/incorrectly placed C insertion inside a poly-C tract.Step 4: Integration. Against a real somatic SNV: the normal sample shows the identical alt haplotype (3/27 = 11% on the same mis-expanded C-run context) with all three normal supports at BQ=7, so the allele is not tumor-specific; all alt support is on one strand (9/0 and 3/0); alt support is entirely from short, read-end-proximal reads that share one consensus non-reference haplotype and several carry C insertions/deletions and soft clips. This is the canonical homopolymer/low-complexity misalignment (or end-proximal mis-mapping) signature, not a point mutation. A germline explanation is also excluded (normal VAF 11%, not ~50%, and BQ=7 reads).Step 5: Decision - artifact, high confidence, p_real=0.03. Mitigating features (9 distinct fragment starts, MQ>=40, no MQ0) do show the alt reads are not a simple duplicate stack, but they all trace to the same single low-complexity C-tract with strand-locked, end-locked, BQ-degraded, indel-bearing supports shared by the matched normal.",
+  "verdict_object": {
+    "variant_id": "VAR0165",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "identical alt haplotype present in matched normal: 3/27 (11%) with all 3 alt bases BQ=7",
+      "alt strand fwd/rev = 9/0 in tumor (Fisher p=0) and 3/0 in normal",
+      "all 12 alt reads carry one non-reference haplotype CTCCCCCCCCCCCCC[C]CCCCAAAA... = C homopolymer expansion vs ref CTCCCCTCCCCACCC[A]CCCAAAAAA",
+      "9/9 tumor alt reads end 7-26 bp from read end and cluster at right-ends 31087601/31087613; alt read lengths 52-57 bp",
+      "indel/softclip burden on alt reads: 1/9 tumor and 2/3 normal alt CIGARs have C insertions/deletions (e.g. 33M2I10M1D10M), 4/9 tumor and 1/3 normal alt reads soft-clipped"
+    ],
+    "justification": "Tumor alt 9/71 (VAF 12.9%) looks somatic at face value, but every alt read is forward-strand (9/0, Fisher p=0; normal also 3/0) and the matched normal carries the same allele 3/27 at BQ=7, so this is not tumor-specific. My context probe shows the reference haplotype here is a C-tract with A interruptions (CTCCCCTCCCCACCC[A]CCCAAAAAA) while all 12 alt reads share a homopolymer-expanded haplotype (CTCCCCCCCCCCCCC[C]CCCCAAAA) - i.e. slipped/mis-aligned reads inside a poly-C tract, not a point mutation. Alt reads are short (52-57bp), end 7-26bp from the read 3' end clustering at 31087601/31087613, and bear C insertions/deletions and soft clips (4/9 tumor) versus 2/62 ref reads. This is a homopolymer/misalignment artifact.",
+    "key_features": {
+      "tumor_depth": 71,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.129,
+      "tumor_alt_strand_fwd_rev": "9/0",
+      "tumor_strand_bias_fisher_p": 0.0,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_ref_baseq_median": 37.0,
+      "tumor_alt_baseq_lt20": 3,
+      "tumor_alt_mapq_median": 40.0,
+      "tumor_alt_reads_within_30bp_of_end": 9,
+      "tumor_alt_reads_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_alt_distinct_fragment_starts": 9,
+      "tumor_alt_reads_with_indel_cigar": 1,
+      "tumor_ref_reads_with_indel_cigar": 2,
+      "tumor_alt_softclipped_reads": 4,
+      "normal_depth": 27,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.111,
+      "normal_alt_strand_fwd_rev": "3/0",
+      "normal_alt_baseq_median": 7.0,
+      "normal_ref_baseq_median": 32.0,
+      "normal_alt_reads_with_indel_cigar": 2,
+      "normal_ref_reads_with_indel_cigar": 0,
+      "normal_alt_softclipped_reads": 1,
+      "alt_consensus_context_haplotype": "CTCCCCCCCCCCCCC[C]CCCCAAAAAAA----",
+      "ref_consensus_context_haplotype": "CTCCCCTCCCCACCC[A]CCCAAAAAA------",
+      "tumor_alt_read_right_ends": {"31087601": 5, "31087613": 3, "31087615": 1},
+      "alt_read_lengths_bp": [52, 53, 54, 55, 57]
+    }
+  }
+}

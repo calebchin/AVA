@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1 - Run the shared extractor at chr6:67381711 (A>G) to get tumor and normal pileup features; saved to evidence.json.\n\nStep 2 - Tumor pileup: primary depth 49, 44 A (ref) / 5 G (alt) / 0 other, VAF 0.102. No indel/skip clutter. Read-level VAF ~10% is in the low-VAF somatic range, not germline (would be ~50%).\n\nStep 3 - Artifact signature screen on the 5 alt reads, one feature at a time: (a) strand: 4 fwd / 1 rev, Fisher strand-bias p = 0.349 - not significant; ref reads are balanced 21/23, so the skew is expected for n=5. (b) base quality: alt BQ median 42, min 37, zero reads with BQ<20 - indistinguishable from ref BQ (median 42). (c) mapping quality: all 5 alt reads MQ 60, zero MQ0, zero MQ<20; identical to ref MQ. (d) position in read: end-dist median 34 (min 9, max 51); 0/5 within 5bp of a read end; 2/5 within 30bp, which on ~100bp short reads is unremarkable clustering. (e) misalignment: NM on every alt read is exactly 1 (the variant base itself) - no extra mismatches; soft-clip 0 on all 5. (f) fragment support: 4 distinct fragment starts among 5 alt reads (frac 0.8), no duplicates (0), no secondary/supplementary (0/0). One pair of alt reads shares start 67381575/67381629 but with different positions/mates, so not a duplicate stack.\n\nStep 4 - Normal comparison: depth 66, 65 ref, 0 alt (VAF 0.0); the single 'other' base is consistent with random sequencing error. With 0/66, the 95% upper bound on normal VAF is about 4.5%, which is discordant with a germline/shared origin.\n\nStep 5 - Local neighborhood check (custom feature, my modified extractor copy VAR0212_extractor.py): added a ±100bp window profile computing per-position non-ref fractions (requires >=8 reads, >=10% non-ref), read-level NM distribution, low-MQ read count, and distinct fragment tuples for both bam files. Result: no position within ±100bp of the candidate shows >=10% non-ref support in either tumor or normal (no nearby variant cluster / hotspot), 0 reads with MQ<20 in both samples (tumor 138 window reads, normal 204), and NM distributions are flat background (tumor: 80 reads NM=0, 49 NM=1, 7 NM=2, 1 each NM=3/5; normal similar) - no focal misalignment clutter or indel-driven artifact zone around the locus.\n\nStep 6 - Integration (IGV-style): the alt reads look exactly like the ref reads except at the variant base itself - same MQ60, same BQ ~42, NM=1, no soft-clipping, supported by 4 distinct fragments, mild non-significant strand skew, absent from 66 normal reads. No artifact signature is present. The honest caveat is depth of support: n=5 alt reads is small, and per the instructions an absence of artifact signatures at this count is not strong positive evidence; also 2 of 5 alt reads sit within 30bp of a read end and the 4/1 strand split leans forward. These temper confidence but do not produce a coherent artifact mechanism (no end-clustering beyond chance, no MQ/BQ degradation, no duplicate stack, no normal support, no local hotspot). Weighing everything, this reads as a genuine low-VAF somatic SNV. Verdict: real, p_real ~0.8, medium confidence given the 5-read support.",
+  "verdict_object": {
+    "variant_id": "VAR0212",
+    "verdict": "real",
+    "p_real": 0.8,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/66 reads (VAF 0.0)",
+      "tumor alt=5 reads at VAF 0.102 from 4 distinct fragment starts, 0 duplicates",
+      "alt MAPQ all 60 and alt BQ median 42 (min 37), 0 reads BQ<20 or MQ<20",
+      "5/5 alt reads have NM=1 and 0 soft-clip; 0/5 within 5bp of read end",
+      "strand bias not significant (4 fwd / 1 rev, Fisher p=0.349)"
+    ],
+    "justification": "Tumor depth 49 with 5 G-supporting reads (VAF 0.102), normal 0/66. All 5 alt reads are clean: MQ 60 (0 MQ0), BQ median 42 min 37, NM=1 each (variant base only), no soft-clipping, 0/5 within 5bp of read end, 4 distinct fragment starts, no duplicates or secondary/supplementary. Strand split 4/1 is not significant (p=0.35). Custom +/-100bp neighborhood profile in my modified extractor copy shows no position with >=10% non-ref support and no low-MQ or high-NM clutter in either sample, ruling out a local misalignment hotspot. The only reservations are the small alt count (5) and 2/5 reads within 30bp of a read end. Weighing the integrated picture, this behaves like a true low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 49,
+      "tumor_alt_reads": 5,
+      "tumor_ref_reads": 44,
+      "tumor_vaf": 0.102,
+      "tumor_alt_strand_fwd_rev": "4/1",
+      "strand_bias_fisher_p": 0.34868,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 37.0,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclip_mean": 0.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 2,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_tumor_end_dist_median": 34.0,
+      "normal_primary_depth": 66,
+      "normal_alt_reads": 0,
+      "normal_other_base_reads": 1,
+      "normal_vaf": 0.0,
+      "local_100bp_positions_with_alt_frac_ge_10pct": 0,
+      "local_100bp_reads_mapq_lt20_tumor_normal": "0/0",
+      "local_100bp_tumor_nm_distribution": "0:80,1:49,2:7,3:1,5:1",
+      "local_100bp_normal_nm_distribution": "0:133,1:60,2:9,3:1,4:1"
+    }
+  }
+}

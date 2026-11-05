@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: extractor run as instructed on chr7:61025278 G>A. TUMOR depth=302, ref=265, alt=37, read-VAF 0.1225; NORMAL depth=113, ref=104, alt=9, read-VAF 0.0796.\n\nStep 2: superficially 'real-looking' features checked first — strand balance and base quality. Tumor alt reads are 16 fwd / 21 rev (Fisher SBp=0.726, no strand bias), median alt BQ 42 with 0 reads BQ<20; normal alt reads 2/7 (SBp=0.078). These are the usual positive signals, and taken alone they would look encouraging.\n\nStep 3: mapping-quality comparison between the alt and ref populations WITHIN each sample. Tumor: alt median MQ 20, 6/37 MQ0, 18/37 MQ<20, only 16/37 MQ>=30 — while ref reads have median MQ 60, 34/265 (12.8%) MQ<20. Normal: alt median MQ 21, 4/9 MQ<20, 2/9 MQ>=30, vs ref median 60. The A-supporting subset is systematically the LOWEST-mapping fraction of the pileup.\n\nStep 4: misalignment burden. Tumor alt reads carry NM median 5.0 (min 3, max 7) and 24/37 (65%) are soft-clipped (mean 16.6bp, max 49bp), vs ref NM median 1.0 (mean 2.05) and 39/265 (14.7%) soft-clipped (mean 1.9bp). Same fingerprint in the normal: alt NM median 5, 6/9 soft-clipped (mean 20.9bp), 0/9 proper pairs. Alt reads are ~5 mismatches deep — they map poorly because they come from a divergent/repetitive source, and the G>A base is just one of many mismatches per read.\n\nStep 5: fragment-start clustering. Tumor alt reads come from only 14 distinct starts (0.378 of 37), and a single start, 61025187, accounts for 23/37 (62.2%) of all alt evidence; 22/23 of those reads are soft-clipped with median MQ 17 and NM 5. Normal: 4 distinct starts among 9 reads, 5/9 at the same 61025187, all 5 soft-clipped. Proper pairs: 2/37 (5.4%) in tumor alt vs 235/265 (88.7%) in tumor ref; 0/9 in normal alt vs 95/104 in normal ref. The alt population is a small stack of discordant, clipped reads, not a set of independent molecules supporting an A.\n\nStep 6: somatic-vs-germline check. The alt allele is not tumor-specific: 9 alt reads of 113 (7.96% read-VAF) in the matched normal, on both strands, median BQ 42, same low-MQ/high-NM/soft-clip signature and the same dominant fragment start as the tumor. Under matched-normal WGS an 8% alt fraction at ~113x is far above what tumor-in-normal contamination with tumor VAF 12.25% would explain (expected contamination-level alt fraction would be roughly 1-2% at typical 25-30% tumor purity), and here the normal evidence is qualitatively identical to the tumor's artifact-like population.\n\nStep 7: integration. High BQ (42) on alt bases means nothing here — read-level base quality is not mapping quality, and these reads are wrong placements, so the base 'A' plus its neighbors' NM~5 mismatches travel together as a misaligned unit. No strand bias and multiple distinct starts do not rescue the call: the 10 non-61025187 tumor alt reads also show NM 3-7 and low MQ, and the locus itself is a repeat/low-complexity context (many ref reads also show occasional soft clips). Both the mapping-artifact axis (low MQ, high NM, clipping, broken pairs, few start positions, one dominant start) and the germline/shared-signal axis (8% in matched normal with the same signature) point the same way, and every axis pointing 'real' (BQ, strand balance) is explicable by misalignment. Verdict: technical artifact (misalignment/repetitive-context error with shared/germline-like signal), not a somatic SNV. p_real = 0.04, confidence high. Extension note: evidence.json was produced by my copy VAR0336_extractor.py, which adds ref-population comparators (ref NM/softclip/MQ<20/proper-pair/starts), an alt-start histogram and a top-start cluster profile, and points sys.path at the shared scripts dir for bam_access; no thresholds or core feature definitions were changed.",
+  "verdict_object": {
+    "variant_id": "VAR0336",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "alt present in matched normal: 9/113 reads (VAF 0.0796) on both strands, with the same artifact signature",
+      "tumor alt NM median 5.0 vs ref NM median 1.0 (alt reads carry ~5 mismatches each)",
+      "tumor alt proper pairs 2/37 (5.4%) vs ref proper pairs 235/265 (88.7%)",
+      "23/37 (62.2%) tumor alt reads come from one fragment start (61025187), 22/23 soft-clipped, median MQ 17",
+      "tumor alt median MQ 20 with 18/37 MQ<20 and 24/37 soft-clipped, vs ref median MQ 60"
+    ],
+    "justification": "The alt population is qualitatively unlike the ref population: tumor alt NM median 5.0 vs ref 1.0, alt proper pairs 2/37 vs ref 235/265 (88.7%), alt median MQ 20 (18/37 MQ<20, 6 MQ0) vs ref median MQ 60, and 24/37 alt reads soft-clipped (mean 16.6 bp) vs 39/265 ref reads (mean 1.9 bp). A single fragment start, 61025187, supplies 23/37 (62.2%) of tumor alt evidence, 22 of them clipped at MQ-median 17. The matched normal shows the same A at 9/113 (7.96%) on both strands with the identical low-MQ/high-NM/clipped fingerprint. High alt BQ (42) and balanced strands (16/21, SBp 0.726) are explicable by misaligned reads from a divergent source and are not positive evidence. This is a misalignment/repetitive-context artifact with shared normal signal, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 302,
+      "tumor_alt_reads": 37,
+      "tumor_read_vaf": 0.1225,
+      "normal_depth": 113,
+      "normal_alt_reads": 9,
+      "normal_read_vaf": 0.0796,
+      "tumor_alt_strand_fwd_rev": "16/21",
+      "tumor_strand_bias_fisher_p": 0.72642,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 20.0,
+      "tumor_alt_mapq_lt20": 18,
+      "tumor_alt_mapq0": 6,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 5.0,
+      "tumor_ref_nm_median": 1.0,
+      "tumor_alt_softclipped_reads": 24,
+      "tumor_ref_softclipped_reads": 39,
+      "tumor_alt_proper_pairs": 2,
+      "tumor_ref_proper_pairs": 235,
+      "tumor_alt_distinct_fragment_starts": 14,
+      "tumor_alt_reads_at_top_start_61025187": 23,
+      "tumor_top_start_cluster_mapq_median": 17,
+      "tumor_top_start_cluster_softclipped": "22/23",
+      "normal_alt_mapq_median": 21.0,
+      "normal_alt_nm_median": 5.0,
+      "normal_alt_softclipped_reads": 6,
+      "normal_alt_proper_pairs": 0,
+      "normal_alt_reads_at_start_61025187": 5
+    }
+  }
+}

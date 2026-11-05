@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor on chr22:24192915 G>T. Tumor: depth 55, ref 51, alt 4 (raw VAF 7.3%), 0 other bases. Normal: depth 17, alt 0. STEP 2: Strand composition. All 4 alt reads are forward-strand (4 fwd / 0 rev) while tumor ref reads split 23 fwd / 28 rev; Fisher strand-bias p = 0.051. A fully one-stranded G>T is also the classic 8-oxoG/forward-strand-deamination artifact signature. STEP 3: Base quality. Alt base quality is markedly poorer than the local background: median 22 (one read at 11) vs ref median 37; 1 of 4 alt bases is Q<20, and the ref-read baseline itself is clean (only 5/51 below Q20). STEP 4: Position in read. All 4 alt reads carry the site within the last ~30 bp of the read (end-dist 13-19 bp; 4/4 within the 30 bp SOP end limit, 0 within 5 bp). However, the ref-read baseline at this site also sits near read ends (mean end-dist 9.1 bp), so end-position alone is not decisive; what matters more is the combined tail-region + error burden. STEP 5: Alignment/mismatch burden (custom check). Alt reads have NM 1,3,3,4 (mean 2.75) vs the tumor ref-read baseline NM mean 0.31 (std 0.64; no ref read reaches NM>=4). I fetched MD/cigar for each alt read: read1 is clean apart from the site (MD '41G13', NM=1); read2 '30C7G1G13' has a mismatch 8 bp upstream AND an immediately adjacent mismatch 1 bp away; read3 '38G2A9C2' has an A mismatch 2 bp away; read4 '28C7G1G7C9' has mismatches 8 bp upstream and 7 bp downstream in the same read. So 3 of 4 alt-supporting molecules carry extra mismatches concentrated within ~10 bp of the site - a local error/misalignment cluster, not clean independent variant molecules. STEP 6: Sequence context (custom check). A clean ref read shows the 15 bp immediately upstream of the site on the forward strand is 'TTTTTTTCTTTTTTT' - the variant G abuts a long T homopolymer run, an error-prone low-complexity context, and the alt reads' supplementary mismatches land inside that T-run. STEP 7: Fragment independence (custom check). The 4 alt reads come from 3 distinct left-clipped starts; the two sharing start 24192876 are genuinely different molecules (different tiles 3:1124 vs 7:1119, insert sizes 487 vs 389, mates at 24193263 vs 24193212). No duplicates, secondaries, supplements, or softclips; all mates are FR proper pairs (flag 99) with concordant mate positions. Mapping qualities are decent (40-60; two at 60) but below the ref median 60. STEP 8: Normal comparison. Normal has 0/17 alt. Under a true 7.3% allele fraction the probability of seeing 0/17 is 0.30, and matched-normal depth (17 vs tumor 55) is itself conspicuously shallow, so the normal neither excludes a germline/shared signal nor adds much positive weight for somatic status. STEP 9: Integration. The negative for a real variant: 100% one-stranded alt support, site in the read tail for all alt molecules, alt base qualities (22/22/22/11) far below the site's own ref background (median 37), a >8-fold NM excess on alt reads vs baseline with mismatches clustered within 1-10 bp of the site, and a T-homopolymer immediately upstream. The positives: 4 molecules from 3 independent fragments, two reads at MQ 60 with a proper FR mate, one read clean apart from the site, no softclips or flagged reads. At an alt count of only 4, the prompt warns that absent artifact signatures is not positive evidence; here visible artifact signatures are present. Verdict: technical artifact (strand-deamination/homopolymer-adjacent sequencing-error cluster), p_real = 0.18, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0294",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand fwd/rev = 4/0 (Fisher p=0.051) vs ref 23/28 - fully one-stranded G>T support",
+      "alt base quality 22/22/22/11 (median 22) vs ref median 37; 1/4 alt bases Q<20",
+      "alt-read NM 1,3,3,4 (mean 2.75) vs ref-read NM mean 0.31 on the same pileup; 3/4 alt reads have another mismatch within 10 bp of the site",
+      "4/4 alt reads carry the site in the last 13-19 bp of the read (0 with end-dist <13)",
+      "reference context upstream of the site is a T-homopolymer run ('TTTTTTTCTTTTTTT'), with the alt reads' extra mismatches falling inside it"
+    ],
+    "justification": "All 4 alt reads (tumor VAF 7.3%, 3 distinct fragments, no dups/softclips, MQ 40-60) are forward-strand only while ref reads split 23F/28R (Fisher p=0.051), the signature of an oxoG/read-end error. Their base qualities are 22/22/22/11 against a ref median of 37, and 4/4 place the site 13-19 bp from a read end. Alt reads carry NM 1-4 versus an 0.31-NM ref-read baseline, with MD tags showing extra mismatches 1-10 bp away from the site in 3/4 reads; the variant G abuts a T-homopolymer ('TTTTTTTCTTTTTTT'). One clean read and two MQ60/FR-proper molecules are the only arguments for real, and the normal (0/17, p=0.30 under a 7.3% allele) is too shallow to weigh in. Net: sequencing-error cluster, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 55,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0727,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 23,
+      "ref_strand_rev": 28,
+      "strand_bias_fisher_p": 0.05146,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 37.0,
+      "alt_mapq_median": 50.5,
+      "alt_mapq_max": 60.0,
+      "alt_frac_near_end_30bp": 1.0,
+      "alt_end_dist_min": 13.0,
+      "alt_nm_mean": 2.75,
+      "ref_nm_mean": 0.314,
+      "alt_reads_with_mismatch_within_10bp_of_site": 3,
+      "alt_reads_clean_apart_from_site": 1,
+      "alt_distinct_fragment_starts": 3,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "ref_ctx_15bp_upstream_fwd": "TTTTTTTCTTTTTTT",
+      "normal_depth": 17,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "normal_absence_binom_p_under_7pct": 0.303
+    }
+  }
+}

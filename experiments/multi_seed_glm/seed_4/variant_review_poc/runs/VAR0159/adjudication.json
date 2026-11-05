@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr3:188956628 G>T. TUMOR: depth 76, ref 72 (42 fwd / 30 rev), alt 4 (ALL 4 forward, 0 reverse), VAF 0.0526, Fisher strand-bias p=0.14855 (non-significant only because n_alt=4). Alt BQ median 32, min 22, no BQ<20; all alt MQ=60, no MQ0/low-MQ; no duplicates, secondary or supplementary reads; no soft-clips. Alt end-distances 35,35,32,8 -> 0 reads within 5bp of a read end, 1/4 within the 30bp SOP threshold. NM median 1.5, max 3. 3 distinct alt fragment starts out of 4 reads. NORMAL: depth 52, 52 ref, 0 alt -> germline/homopolymer-sequence artifact clearly excluded.\n\nSTEP 2 (custom copy #1: custom_analysis.py, run over my modified extractor copy VAR0159_extractor.py base) - Fragment/molecule dissection. All 4 alt reads have distinct qnames, different flowcell tiles (3:2101, 5:1226, 1:1120, 1:2227) and mates starting 146-400bp downstream, so no mate-overlap pseudo-replication; however two reads share the identical fragment start 188956593 (reads ending 188956667 vs 188956672), so independent molecules = 3. +/-15bp consensus of tumor and normal is identical (AACCTTATTTTTCTTGCTTATTTATTGAACT), site ref G in a CT|G|CT context - no homopolymer or repeat context. NO flanking position in either sample has >5% non-reference bases: there is no localized noise cluster, and the site's 5.3% T fraction stands out against a sub-1-per-position background error rate.\n\nSTEP 3 (custom copy #2: custom_analysis2.py) - Orientation x mate x allele cross-tabulation. In this library forward orientation is NOT confounded with mate number (ref reads: 24 fwd-r1, 18 fwd-r2, 9 rev-r1, 21 rev-r2; normal shows the same balance). Every one of the 4 alt reads is the SAME single class: forward-read2 (4/4 vs the 18/76 = 0.237 class fraction). Alt support is 0/24 fwd-r1, 0/9 rev-r1, 0/21 rev-r2.\n\nSTEP 4 (custom copy #3: custom_analysis3.py) - CIGAR-walk of every read against the 76x pileup consensus to split each NM into the alt mismatch itself vs 'extra' damage. Ref reads: 66/72 have zero non-site diffs, 6/72 have exactly one low-BQ (Q11-Q22) single-base error at scattered positions 613/616/643/647/663/670 - a normal error background of 0.08 diffs/read. Alt reads: 0,0,1,2 extra diffs. The two extra-diff alt reads are precisely the two that share fragment start 188956593, and both carry a Q11 T error at the SAME position 188956629 (one bp from the variant; one also at 188956632): a shared adjacent low-quality error in what is likely one underlying molecule, i.e. an adjacent deamination-type (C>T) damage signature, further collapsing independent support.\n\nSTEP 5 - Synthesis. FOR REAL: high MQ (60) on all reads, solid alt BQ (32/32/32/22), mid-read positions, proper pairs, no soft-clips, no other-base calls, 0/52 alt in the normal, alt base far above background error. AGAINST: only 4 alt reads (VAF 5.3%) with 3 independent molecules; and - decisive - perfect strand coherence: all 4 alt-supporting reads are forward reads. A real ~5% allele should appear on both orientations; P(all 4 alt reads forward under a real-allele model) = C(46,4)/C(76,4) = 0.127, and P(all 4 in the single fwd-r2 class) = C(18,4)/C(76,4) = 0.0024. A forward read's template is the Crick strand, so a forward-only G>T is exactly the signature of a single-strand oxidative G>T/C>A (8-oxoG-class) damage artifact: it can never show reverse-strand support, is strand-coherent, usually at low VAF, and needs no MQ/BQ impairment at all. The tumor-only presence (0/52 in normal at this same depth) is consistent with tumor-derived DNA damage (necrosis/hypoxia) rather than a germline or shared signal.\n\nSTEP 6 - Verdict. The absence of classic MQ/BQ/soft-clip fault signatures is NOT positive evidence at n=4, and the only orientation-coherent pattern - 4/4 forward at a G site - is the defining signature of single-strand oxidative damage and is 0.24% likely under the real-variant model. Adjacent shared low-Q damage errors in the duplicate-ish start-188956593 pair reinforce a damage origin. Weighing the whole picture I call this an ARTIFACT: strand-coherent G>T damage artifact, p_real 0.20, medium confidence (n=4 keeps genuine residual uncertainty, and the read-level features are superficially clean).",
+  "verdict_object": {
+    "variant_id": "VAR0159",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 4/4 forward-strand (0 reverse); fisher strand-bias p=0.14855",
+      "all 4 alt reads in the single fwd-read2 class (18/76 of pileup); P under real-allele model = 0.0024",
+      "tumor VAF only 0.0526 (4/76) with 3 independent alt fragment starts (2 reads share start 188956593)",
+      "normal: 0/52 alt reads at depth 52",
+      "the two shared-start alt reads carry the same Q11 T error at adjacent position 188956629 (damage signature)"
+    ],
+    "justification": "Tumor depth 76 with only 4 T-supporting reads (VAF 0.0526), 3 distinct fragment starts, and ZERO reverse-strand support: every alt read is forward (fisher p=0.14855, non-significant only from n=4). Ref reads are balanced (42 fwd/30 rev) so orientation and mate are not confounded, and all 4 alt reads fall in the single fwd-read2 class (18/76 of pileup; P=0.0024 under a real allele). Alt BQ (32/32/32/22), MQ (60) and mid-read positions are clean, so artifact signatures must come from the reads themselves. A forward read's template is the Crick strand, so a strand-coherent forward-only G>T is the textbook pattern of single-strand oxidation damage (C>A/G>T). The two alt reads sharing start 188956593 also share a Q11 T error at 188956629, one bp away, an adjacent deamination-like damage signal. Normal is clean at 0/52. Weighing all features: strand-coherent low-VAF G>T = oxidative damage artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_ref": 72,
+      "tumor_alt_fwd": 4,
+      "tumor_alt_rev": 0,
+      "tumor_vaf": 0.0526,
+      "fisher_strand_p": 0.14855,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0": 0,
+      "alt_end_dist_min": 8.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_nm_median": 1.5,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "unique_independent_alt_molecules": 3,
+      "alt_reads_in_fwd_r2_class_frac_of_pileup": 0.237,
+      "p_all4_alt_forward_real_model": 0.127,
+      "p_all4_alt_fwd_r2_real_model": 0.0024,
+      "ref_read_NM_background_mean": 0.08,
+      "ref_nonsite_diff_rate_reads_with_error": "6/72",
+      "shared_q11_error_adjacent_position": "188956629 (T, ref C) in 2/4 alt reads",
+      "normal_depth": 52,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "homopolymer_or_repeat_context": false
+    }
+  }
+}

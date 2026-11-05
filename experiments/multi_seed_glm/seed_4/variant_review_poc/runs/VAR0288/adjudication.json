@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor on chr2:7329172 C>T (evidence.json): tumor depth 77, ref 73, alt 4 (VAF 5.2%); normal depth 58, alt 0. 2) First-pass flags: all 4 alt reads on the forward strand (0 reverse), strand-bias Fisher p=0.144 (n=4, weakly powered), 2/4 alt bases within 5bp of a read end and 4/4 within 30bp, one alt BQ=11, one alt MQ=40, alt NM median 2.5 / max 6, no soft clipping, no duplicates, 4/4 distinct fragment starts. 3) Because the story was marginal (clean MQ/BQ on two reads vs strong positional pattern), I copied the extractor (VAR0288_extractor.py) and added a per-read probe: the variant base's absolute distance to the 5' and 3' read ends, fraction along the read, mate mapping quality, and per-strand base counts at the site. My probe (duplicate-flagged reads excluded) recovered 3 of the 4 forward T reads; the omitted one is the BQ=11/NM=4 read at start 7329154 in the extractor table. 4) Probe results: forward-strand base counts C=42 T=3, reverse-strand C=31 T=0 - the T is seen exclusively on forward reads. Two reads (names K00139...4621 and ...21692) carry the T as the penultimate-call base: distance to read 3' end = 1, fraction along read 0.968, i.e. the very last sequenced cycle where base-calling error peaks; both end alignment at reference 7329174. 5) The remaining alt evidence is poor: one read with BQ 11 and NM 4 near a read end, and one read MQ 40 with NM 6 in a 53bp read (about one mismatch per 9 bases - a mismapped/noisy fragment), whose mate is fine but whose own alignment is not. 6) Mitigating observations: 4 distinct fragment starts (not a duplicate stack), mate MQs 60, no soft clips, normal has 0 alt in 58 reads. 7) Integration: for a real 5% clone, alt reads should appear on both strands roughly per the reference strand balance (42 fwd / 31 rev); seeing 4/4 forward, with 2/4 as the literal terminal base of the read and the other 2 low-quality or heavily mismatched, is the standard artifact profile (end error / stray damage C>T on one strand). The normal's absence is expected for a 5% event at depth 58 and is therefore weak exculpatory evidence. Verdict: artifact, p_real 0.15, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0288",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 4 tumor alt reads forward strand, 0/31 reverse reads carry T",
+      "2 of 4 alt reads have the T as the last base of the read (dist_to_right_end=1)",
+      "1 alt read BQ=11 and 1 alt read MQ=40 with NM=6 in 53bp",
+      "all 4 alt reads within 30bp of a read end (frac 1.0); 2 within 5bp",
+      "0/58 alt in matched normal"
+    ],
+    "justification": "4 tumor alt reads (VAF 5.2%). All 4 are forward-strand while 31 reverse reads show pure C - the T appears on one strand only. Custom probe: 2 of the forward T reads carry the variant as the final base of the read (distance to right end = 1, frac along read 0.968); the other forward T reads carry either BQ 11 / NM 4 (end_dist 17) or MQ 40 with NM 6 in a 53bp read. This is the classic signature of end-of-read base-calling / damage error plus one mismapped noisy fragment, not an independent clone. Four distinct fragment starts argues against a duplicate stack, and the normal is clean (0/58), but low-count one-strand C-to-T at read termini outweighs that. p_real 0.15.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0519,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_rev_reads_with_T": 0,
+      "fisher_strand_p": 0.14384,
+      "alt_bq_median": 32,
+      "alt_bq_min": 11,
+      "alt_bq_lt20": 1,
+      "alt_mq_median": 60,
+      "alt_mq_min": 40,
+      "alt_mq0": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 2.5,
+      "alt_nm_max": 6,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicates": 0,
+      "alt_softclip_any": 0,
+      "normal_depth": 58,
+      "normal_alt": 0,
+      "alt_reads_at_3_prime_terminal_base": 2,
+      "mate_mq_all": 60
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr3:131680246 A>T. Tumor depth 67, 6 alt reads, VAF 0.0896. Normal depth 46, alt 0 (VAF 0.0) - no germline support. Step 2: Single-strand check. All 6 tumor alt reads are on the reverse strand (fwd/rev = 0/6), Fisher strand-bias p = 0.00476, while ref reads are 38F/23R. In a ~46x-deep normal and a 38-forward-read tumor background, a true 9%-VAF clonal/stochastic SNV appearing exclusively on one strand has very low likelihood. Step 3: Base quality. Alt base BQ median 24.5 (min 11, mean 24.3) vs ref base BQ median 42.0 with 0/56 ref bases <=20; 1 alt base has BQ<20. The sequencer itself is least confident exactly at the alt base. Step 4: End clustering. I built a custom pysam pass (bam_access, pileup stepper='nofilter') to compare against the ref baseline. 3/6 alt reads carry the variant only 5 bp from the alignment-start edge; the alt reads are reverse strand, so that edge is the read's 3' sequencing tail - a classic tail/edge error zone. Ref reads: 0/56 within 5 bp of that edge (8.9% within 5 bp of either end). Step 5: Mismatch burden. Alt reads NM median 2.5, mean ~2.6 (min 2, max 3) vs ref NM median 1.0, mean 0.54 (98.2% with NM<=1). The alt reads carry about twice the mismatch load - consistent with degraded reads/misalignment rather than clean haplotype support. One alt read has 8bp soft-clip and MAPQ 40. Step 6: Fragment independence. Alt reads come from only 3 distinct fragment starts (~131680218/237/240); mate starts differ so they are not flagged duplicates nor overlapping mates, but the effective independent molecule support is ~3, not 6, so the true alt support is roughly 3/67 (~4-5%), not 9%. Step 7: What argues against artifact: normal alt count 0/46, alt MAPQ 40-60 with 0 MQ0, no flagged duplicates, no forward-strand alt read at all to double-check - but forward coverage is broad (38 forward ref reads), so a real variant should not be strand-exclusive. Step 8: Integration. The prompt warns that absence of artifact signatures at low alt counts is not evidence of realness; here there is positive evidence FOR artifact: perfect strand bias, 3'-tail clustering, depressed alt BQ vs ref BQ, elevated NM on alt reads, and only ~3 independent fragments. This is the signature of a reverse-strand 3'-tail sequencing error repeated in a few highly similar molecules. Verdict: artifact with medium-high confidence; p_real ~0.12 leaves a small chance that a genuine low-VAF SNV sits under the noise, but nothing requires that hypothesis. Note: my custom pass observed 5 alt reads vs the extractor's 6 (one BQ-11 read only in the extractor pass); conclusions are unchanged.",
+  "verdict_object": {
+    "variant_id": "VAR0211",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 6 tumor alt reads on reverse strand (fwd/rev 0/6), strand-bias Fisher p=0.00476 vs ref 38F/23R",
+      "alt base BQ median 24.5 vs ref BQ median 42.0 with 0/56 ref bases <=20 (one alt BQ=11)",
+      "3/6 alt reads have the variant 5bp from the reverse-read 3' alignment edge; ref reads 0/56 at that edge",
+      "alt NM median 2.5 (mean 2.6) vs ref NM median 1.0 / mean 0.54 (98.2% ref NM<=1)",
+      "alt reads from only 3 distinct fragment starts; normal alt 0/46 but MAPQ 40-60 offers no rescue"
+    ],
+    "justification": "Tumor: depth 67, 6 alt reads, VAF 0.0896; normal 0/46. Every alt read is reverse strand (0 fwd vs 38 fwd ref reads; Fisher p=0.00476), alt base quality is depressed (median 24.5 vs ref 42; min 11), and 3 of 6 alt reads place the variant 5bp from the alignment start - the read's 3' sequencing tail - a position ref reads never occupy (0/56). Alt reads carry double the mismatch burden (NM median 2.5 vs ref 1.0). Only 3 distinct fragment starts support the alt, so independent molecule support is about 3 reads. A real ~9% VAF SNV should appear on both strands given balanced 38F/23R ref coverage; this pattern is a reverse-strand 3'-edge sequencing error. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 67,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0896,
+      "normal_depth": 46,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd_rev": "0/6",
+      "ref_strand_fwd_rev": "38/23",
+      "strand_bias_fisher_p": 0.00476,
+      "alt_baseq_median": 24.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "ref_baseq_le20_frac": 0.0,
+      "alt_within_5bp_of_end": 3,
+      "alt_frac_near_end": 0.5,
+      "ref_edistL_le5_count": 0,
+      "ref_edist_anyend_le5_frac": 0.089,
+      "alt_nm_median": 2.5,
+      "ref_nm_median": 1.0,
+      "ref_nm_mean": 0.54,
+      "ref_nm_le1_frac": 0.982,
+      "alt_softclip_mean": 1.33,
+      "alt_softclipped_reads": 1,
+      "alt_mapq_min_median": "40/50",
+      "alt_mapq0_count": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0
+    }
+  }
+}

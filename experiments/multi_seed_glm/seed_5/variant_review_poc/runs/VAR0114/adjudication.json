@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Baseline: ran the shared extractor on chr13:80705452 C>T. Tumor depth 30, ref 27, alt 3 (VAF 0.10); normal depth 30, alt 0 (VAF 0.0). Alt strand 2 fwd/1 rev with Fisher p=0.586 (no strand bias). Alt MQ 60 across the board, MQ0=0, no duplicates, no secondary/supplementary, no soft-clipping. Alt BQ median 42 but one read at 11. Alt sits 11-12 bp from a read end on all 3 alt reads (0 within 5 bp, 3/3 within 30 bp). REF NM median 1; alt NM 3-4.\n\nSTEP 2 - Custom extractor (copy VAR0114_extractor.py): the shared script's distinctStarts=3 looked reassuring, but walking read names shows the 3 alt reads are only TWO distinct fragments: fragment '...:21604:43421' contributes BOTH overlapping mates (forward 132 bp from 80705332, reverse 56 bp from 80705408, both proper-pair of the same insert), each carrying T@5452 at BQ 42; fragment '...:22264:22538:10300' is a single 62 bp read carrying T@5452 at BQ 11. True molecular support = 2 fragments, molecular VAF ~2/30 = 0.067 rather than the nominal 0.10. The two mates independently sequencing the same molecule both showing T at BQ42 is real within-molecule corroboration (a random per-base error is very unlikely to recur in both mates of one fragment at BQ42).\n\nSTEP 3 - Mismatch mapping: all 3 alt reads also carry A>G at 80705454 (+2 bp) in 3/3 (BQ 42/32/42) while 0/27 ref reads do; the reverse mate adds a low-BQ C>G@80705449. Superficially an artifact-like near-end mismatch cluster (everything within 9-14 bp of the shared right read end at ~80705463/64).\n\nSTEP 4 - End-misalignment test (the decisive check): I enumerated every tumor read ending in 80705460-80705475. Many structurally identical reads (e.g. ends exactly 80705461/80705462/80705463) cover the same two bases cleanly with C42/A42. If the terminal segment of reads ending there misaligned onto divergent sequence, those reads would reproduce T@5452/G@5454 too; they do not. Reference-level background noise exists (C11/T11 etc. on 2-3 ref reads at BQ<=32) but never T@42+G@42 in combination, and never in the normal.\n\nSTEP 5 - Normal and locus state: normal has 0/30 alt reads, no soft-clip/indel events within 30 bp, consensus C at position. No homopolymer issue (neighbors: CCCC-C-CAGCA).\n\nSTEP 6 - Integration: for ARTIFACT end here: alt effectively 2 fragments only, one of them a single BQ11 read; alt 3/3 within 30 bp of read end with a second tightly-linked near-end mismatch exclusive to alt reads; slightly elevated NM (3-4 vs ref median 1). For REAL: matched-normal allele absent (0/30); two independent molecules carry the allele; the strongest fragment has it confirmed by both mates at BQ42; MQ60, no strand bias, no dups, no clipping/indels; the end-proximity concern is defused because other reads ending at the very same coordinate are clean C42/A42; and the co-occurring A>G at +2 in the same two molecules reads as a phased haplotype rather than a recurrent sequencing-chemistry error (G is not a deamination/oxidation product, and the same pattern recurs across mates and molecules). Weighing: 2-molecule support is thin and one fragment is weak (BQ11), so confidence stays low, but the positive, mutually corroborating, normal-absent, strand-balanced, high-MQ evidence outweighs the artifact signatures, which each have concrete alternative explanations from the read-end census.\n\nFINAL: verdict real, p_real 0.62, confidence low (limited molecular support: 2 fragments).",
+  "verdict_object": {
+    "variant_id": "VAR0114",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "alt allele absent in matched normal: 0/30 reads, normal VAF 0.0",
+      "3 alt reads resolve to 2 distinct fragments; one fragment's two overlapping mates both carry T@5452 at BQ42",
+      "no strand bias: 2 forward / 1 reverse, Fisher p=0.586; all alt reads MQ60, 0 duplicates/secondary",
+      "co-occurring A>G at 80705454 (+2 bp) in 3/3 alt reads (BQ 42/32/42) vs 0/27 ref reads - phased haplotype, not chemistry error",
+      "read-end census: 4+ other reads ending at the same 80705461-63 coordinate are clean C42/A42, defusing the end-misalignment concern"
+    ],
+    "justification": "Tumor 3/30 alt (nominal VAF 0.10), but the 3 reads are 2 fragments, molecular VAF ~0.067; one fragment is confirmed by both overlapping mates at BQ42, the other is a lone BQ11 read. Normal shows 0/30. Strand balance (2F/1R, p=0.586), MQ60 everywhere, no dups or soft-clips. All alt bases sit 11-12 bp from the shared ~80705463 read end with a linked A>G at +2 bp in 3/3 alt reads, which looks artifact-like, but a census of same-endpoint reads shows clean C42/A42 there, so terminal misalignment is excluded; the A>G co-occurrence across both molecules reads as a phased haplotype. Thin two-molecule support keeps confidence low, but the corroborated, normal-absent, strand-balanced allele is real.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_alt_count": 3,
+      "tumor_ref_count": 27,
+      "tumor_nominal_vaf": 0.1,
+      "normal_depth": 30,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "molecular_alt_fragments": 2,
+      "molecular_vaf": 0.0667,
+      "alt_MQ_median": 60,
+      "alt_MQ0": 0,
+      "alt_BQ_median": 42,
+      "alt_BQ_min": 11,
+      "strand_fisher_p": 0.58621,
+      "alt_reads_within_30bp_of_end": 3,
+      "alt_base_offset_from_read_end": [11, 12, 11],
+      "alt_NM": [3, 3, 4],
+      "ref_NM_median": 1,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_supplementary": 0,
+      "co_mismatch_A_G_80705454_alt_reads": 3,
+      "co_mismatch_A_G_80705454_ref_reads": 0,
+      "same_endpoint_clean_ref_read_examples": 9,
+      "mates_overlap_single_fragment_double_support": 1
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unchanged and saved its structured output to evidence.json. TUMOR depth=100 (105 raw, 5 secondary/dup filtered), ref C=85, alt T=15, VAF 0.15; NORMAL depth=72, alt=0 (0/72).\nStep 2: Strand balance. Alt supported 8 forward / 7 reverse, Fisher strand-bias p=0.5659 -> no strand artifact. Ref strand split 54/31, typical.\nStep 3: Base quality. Alt BQ median 42 (mean 41, min 37), zero alt bases with BQ<20; ref min 11 so alt bases are at least as good as the best ref bases.\nStep 4: Mapping quality. All 15 alt reads at MAPQ 60 (min=max=60), zero MAPQ0, zero MAPQ<20; ref median 60. No weakly-mapped alt support.\nStep 5: Read position. Alt end-distance range 3-67, median 26; only 1/15 within 5bp of a read end, but 8/15 within 30bp. The 30bp count is largely driven by the short alt reads (alt read lengths 53-151bp in my custom scan), where mid-mates sit within 30bp of an end even when well covered; there is no clustering at a single offset (end dists 3,8,9,11,12,20,20,26,32,52,52,53,58,59,67 -- spread). The single read with end_dist=3 (BQ 37) contributes little to the 15-read count.\nStep 6: Alignment quality. NM median 1.0 (min 1, max 2), i.e. alt reads carry essentially only the variant itself; soft-clip 0 on all 15; 0 secondary/supplementary; 1 duplicate. 13/15 alt reads from distinct fragment starts -> not a duplicate/PCR stack.\nStep 7: Custom context scan (my copy custom_check.py, v2 consensus method because get_aligned_pairs(with_seq=True) returned None -- reads lack MD tags; v1 of my script was discarded for silently finding zero mismatches). Within +/-30bp of the site, 149/154 tumor reads carry ZERO mismatches vs read-consensus (only one read with >3), and 111/116 normal reads likewise; the alt reads' only systematic deviation is the C>T itself. So this is not a misalignment/missegmented cluster around a nearby indel or repeat event.\nStep 8: Normal. 0/72 alt reads, normal ref BQ median 42, MAPQ all 60. No germline/shared signal; at 0 observed alts in 72 normal reads the 95% upper bound on normal VAF is ~4%, well below the tumor's 15%.\nStep 9: Integration. Positive on every artifact axis the extractor measures: both strands, BQ>=37, MAPQ 60, no soft-clip, NM~1, many fragments, absent in normal, clean local context. Residual doubt comes only from low-alt-count caution (15 reads) and the 8/15-within-30bp-end observation, which I judged benign after seeing the spread of distances and read lengths. Verdict: real somatic SNV, p_real 0.93, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0049",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt 0/72 (normal VAF 0.0) vs tumor alt 15/100 (VAF 0.15)",
+      "alt strand support 8 fwd / 7 rev, Fisher strand-bias p=0.5659",
+      "alt base quality median 42, min 37, zero alt BQ<20",
+      "all 15 alt reads MAPQ 60 with NM median 1 and 0 soft-clipped",
+      "13/15 alt reads from distinct fragment starts; 1 duplicate only"
+    ],
+    "justification": "IGV-style read: 15/100 tumor reads show C>T on both strands (8+/7-, Fisher p=0.566), at BQ>=37 (median 42) and MAPQ 60, spread across read positions (end-dist median 26, range 3-67; only 1/15 within 5bp of an end). NM median 1 and zero soft-clip mean alt reads are otherwise clean alignments; 13/15 distinct fragment starts rule out a duplicate stack. My +/-30bp consensus scan found 149/154 tumor reads with no other mismatches, excluding misalignment context. Normal shows 0/72 alt at MAPQ-60 depth. Classic low-VAF somatic SNV; mild 30bp-end proximity (8/15) reflects short mate reads, not clipping.",
+    "key_features": {
+      "tumor_depth": 100,
+      "tumor_ref": 85,
+      "tumor_alt": 15,
+      "tumor_vaf": 0.15,
+      "normal_depth": 72,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 8,
+      "alt_strand_rev": 7,
+      "strand_bias_fisher_p": 0.5659,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 26.0,
+      "alt_end_dist_min": 3.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 8,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclip_max": 0.0,
+      "alt_distinct_fragment_starts": 13,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_reads_zero_extra_mismatches_30bp_window": 149,
+      "tumor_reads_in_window": 154,
+      "custom_feature_source": "VAR0049 custom_check.py v2 (consensus mismatch scan); extractor copy VAR0049_extractor.py run unchanged"
+    }
+  }
+}

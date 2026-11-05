@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr8:137228505 (C>T). TUMOR: primary depth 132, ref 128, alt 3 (VAF 0.023), 1 non-alt 'other' read; NORMAL: depth 61, ref 61, alt 0. Step 2: Flagged concerns from the extractor: all 3 alt reads on the forward strand (3/0, Fisher p=0.257), alt frac within 30bp of a read end = 1.0, alt median BQ 22, and alt NM median 3/max 4. Each of these could indicate artifact, so I dug deeper rather than judging on aggregates. Step 3: Copied the extractor to VAR0328_extractor.py for reference and wrote probe.py in my own directory: it pulls raw records (filtering secondary/supplementary/duplicates/unmapped), builds a local pileup consensus reference for the full spanning window (no FASTA available), and audits per-read: actual BQ at the site, real read length/CIGAR, end-distance baseline, mismatch burden vs consensus restricted to BQ>=20, fragment identity (full read name, start, mate position), and the surrounding 31bp sequence context. NOTE: an intermediate version of probe.py printed inflated mm_win counts due to a window-lookup bug; the corrected run resolves mismatch counts over each read's full alignable span. Step 4: Per-alt-read audit findings: three distinct read names on different instrument tiles (1, 5, 7), three distinct alignment starts (137228452/466/494), three distinct mate positions (137228762/812/841), all proper pairs with consistent FR orientation and insert sizes 402-447bp -> three INDEPENDENT molecules, not a duplicate stack. All MQ60 (no mapq drop, no MQ0). CIGARs 54/55/56M - no soft clips, no indels. Read lengths 54-56nt look short but match the local ref length distribution (ref reads range 53-151nt). Step 5: Mismatch burden: NM tags are 1-4, which initially looked elevated vs ref (median 0), but every mismatch besides the variant base itself is BQ<20 (quality dropout at read extremities); high-quality mismatch burden beyond the variant site is 0/3 alt reads vs ref-read background median 0, max 1. So the alt read NM signature is the tail of normal read-end noise, not misalignment. Step 6: End distance: alt end_dist = 3, 10, 16 (median 10). The 'frac_near_end_30 = 1.0' alarm is explained by short reads: among ref reads, 31/132 have end_dist<=10 and 15/132 (11%) have end_dist<=3, so 1 of 3 alt reads at 3bp sits exactly at baseline; no clustering beyond expectation. Step 7: The 'other' read at the site is a single A error on a reverse-strand read at end_dist 2, BQ 27 - ordinary random noise, not corroboration of misalignment. Step 8: Context: the site is C within a T-rich stretch (AACTTTTT[C]TTTGACAC) - not a homopolymer C/T run that would create systematic dropout, though the T-rich neighborhood is a mild caution for substitution errors. Step 9: Strand: 3/0 forward looks like single-strand bias, but with ref strand 74/58 and only n=3 alt reads the Fisher p=0.257 is non-significant; there is no strand-dependent end-pattern explanation either (ref short-end reads are strand-balanced 10/10 at <=5bp). Step 10: The normal has 0 alt in 61 reads; at a true 2.3% VAF the expected count is ~1.4 reads and P(0) ~ 0.24, so the normal is consistent with, not strongly power to refute or confirm, a low-VAF somatic call - it rules out the germline/shared artifact scenario where alt is clearly present in normal. Step 11: Integration: every direct artifact signature (mapping quality, duplicates, soft clipping, end clustering, elevated high-quality mismatch burden, alt in normal) is cleanly negative; the positives for realness (independent fragments, MQ60, spread across positions/fragments, absence in the normal) are present but the count is only 3 reads with a moderate BQ (22 on two reads), which limits confidence either way. No alternative exon of damage stands out (the C>T-at-low-VAF all-forward pattern is compatible with genuine subclonal tumor signal; FFPE-style C>T damage would typically recur on both strands and near read ends, which is not seen here beyond baseline). Verdict: real low-VAF somatic SNV, with moderate-to-low confidence because only 3 molecules support it and all are on one strand.",
+  "verdict_object": {
+    "variant_id": "VAR0328",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor alt=3/132 reads (VAF 2.3%), present as 3 distinct molecules (starts 137228452/466/494, distinct mates), 0 duplicates",
+      "all 3 alt reads MQ60 (no MQ0) with CIGAR 54/55/56M and 0 soft-clipped bases",
+      "high-quality mismatch burden beyond the variant site = 0/3 alt reads vs ref-read background median 0, max 1",
+      "alt end_dist 3/10/16 matches ref baseline (15/132 ref reads within 3bp) - no end clustering",
+      "normal alt=0/61: expected ~1.4 reads at 2.3% VAF, consistent with somatic and excludes clear shared/germline signal"
+    ],
+    "justification": "Tumor shows 3/132 T-supporting reads (VAF 2.3%); normal 0/61. Every direct artifact signature is clean: all alt reads are MQ60, no duplicates, no secondary/supplementary, no soft clips, high-quality mismatch burden beyond the site is 0/3 (NM 1-4 is entirely read-end BQ<20 dropout), and end distances (3/10/16) sit at baseline (11% of ref reads within 3bp). The three alt reads are genuinely independent molecules (distinct starts, mates, tiles), not a duplicate stack. Strand 3/0 forward is the one caution, but Fisher p=0.257 at n=3 is non-significant and ref is balanced 74/58. I judge real with low confidence: only 3 molecules, two at BQ22, one within 3bp of read end, no strand concordance.",
+    "key_features": {
+      "tumor_primary_depth": 132,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0227,
+      "tumor_ref_strand_fwd_rev": "74/58",
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_strand_bias_fisher_p": 0.257,
+      "tumor_alt_bq_median": 22,
+      "tumor_alt_bq_values": "37/22/22",
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_end_dist_median_bp": 10,
+      "tumor_alt_within_3bp_of_end": 1,
+      "tumor_ref_reads_end_dist_le3bp": "15/132",
+      "tumor_alt_nm_median": 3,
+      "tumor_alt_nm_max": 4,
+      "tumor_alt_extra_hq_mismatches_beyond_site": 0,
+      "tumor_ref_extra_hq_mismatches_bq20_max": 1,
+      "tumor_alt_softclip_max": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supplementary": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_distinct_mate_positions": 3,
+      "tumor_alt_read_lengths_nt": "54/55/56",
+      "tumor_local_context": "AACTTTTT[C]TTTGACAC",
+      "tumor_other_base_reads": 1,
+      "normal_primary_depth": 61,
+      "normal_alt_reads": 0,
+      "expected_normal_alt_reads_if_vaf_2p3percent": 1.4
+    }
+  }
+}

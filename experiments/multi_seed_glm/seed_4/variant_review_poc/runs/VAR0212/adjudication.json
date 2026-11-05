@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor as instructed. TUMOR at chr6:67381711 A>G: primary depth 49, 44 ref / 5 alt / 0 other, tumor VAF 0.102. NORMAL: depth 66, 65 ref / 0 alt (1 unrelated C), normal VAF 0.00.\n2. Checked the five tumor alt reads individually. All have mapq 60, no MQ0, no MQ<20. Alt base qualities 42,42,42,42,37 (min 37, none <20) -- high, same as ref base quality (median 42). All NM=1, meaning the variant base is the ONLY mismatch on each alt read; if this were part of a misaligned segment, NM would be elevated. Softclips = 0 on all five. One read lies only 9bp from a read end (end_dist 13, 34, 51, 43, 9); two of five fall within 30bp of an end (0.4), so there is mild end-proximity but nothing near the strict 5bp clustering threshold and no end-clustering pattern (distances are spread 9-51).\n3. Strand: 4 forward / 1 reverse among alt reads; ref reads 21F/23R. Fisher strand-bias p = 0.349, not significant. Mild skew (only one reverse-strand alt read) is what you expect by chance at n=5 (4F/1R has substantial probability even under a 50/50 generating distribution).\n4. Fragment support: 5 alt reads have 4 distinct reference-start positions and 4 distinct fragment starts (frac 0.8); the two reads sharing start 67381626/67381630-ish come from different lanes/tiles and different mate positions, i.e. genuinely distinct molecules. 0 duplicate, 0 secondary/supplementary flags on alt reads. All 5 mates are also on chr6 (no 'mate maps elsewhere' signature).\n5. Local-context check (my modification of the extractor, run via bam_access): a +/-15bp window pileup across chr6:67381691-67381741 in the TUMOR is essentially pristine -- the only non-ref calls are the 5 alt G reads at 67381711 itself plus a single 1/45 G at 67381691. In the NORMAL window the only non-ref calls are ~8 scattered singletons (~1 read each, different bases and positions) and zero G at 67381711 in 66 reads. There is no error cluster, no recurrent single-base error pattern at or near this position, no indel or splice signal nearby that would create a misalignment pocket.\n6. All five alt reads share the identical flanking sequence context 'GTTGAGCACC[G]TTTCGTGAG' with no clipping and consistent alignment, so the alt G is a genuine base-call at that coordinate, not a shifted-base artifact.\n7. Tumor VAF 0.102 (5/49) at healthy depth ~49 reads with background quality ~42/60 everywhere. Normal is 0/66. Given an isolated per-read error background of roughly 1-in-~60-70 reads (the observed singleton rate in the normal windows), the probability that this exact base accumulates 5 independent high-quality, high-mapq, multi-start, two-molecule-family-supporting errors in the tumor while showing 0 in the normal is very low.\n8. Caveats: only 5 alt reads (small evidence volume per the prompt's instruction that absence of artifact signatures at low counts is weak positive evidence); one alt read 9bp from a read end; 4:1 strand skew. These are minor at this support level and every positive check passed.\n9. Verdict: real somatic SNV. Every artifact axis I can measure (strand bias, base quality, map quality, end clustering, mismatch/softclip burden, duplicate/fragment stacking, local error context, presence in normal) is negative, and the positive signature (multi-fragment, both strands, clean context, absent in normal) is coherent.",
+  "verdict_object": {
+    "variant_id": "VAR0212",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt 5/49 (VAF 0.102), normal 0/66 alt reads",
+      "alt base quality min 37 / median 42, 0 alt reads with BQ<20",
+      "all 5 alt reads mapq 60, MQ0=0, NM=1, softclip=0",
+      "strand 4 fwd/1 rev, Fisher p=0.349 (no significant strand bias)",
+      "4 distinct fragment starts among 5 alt reads; 0 duplicates; mate pairs all on chr6"
+    ],
+    "justification": "IGV-style read: an A>G at chr6:67381711 supported by 5/49 tumor reads (VAF 0.102) while completely absent from 66 matched-normal reads. The five alt reads are individually unremarkable in the way that indicates genuine base calls: mapq 60 all, base qualities 42/42/42/42/37, NM=1 (the variant is the only mismatch on the read), no softclips, mates all on chr6. Strand split is an unremarkable 4 forward / 1 reverse (Fisher p=0.349). Fragment support is 4 distinct starts among 5 reads with zero duplicate/secondary/supplementary flags, so this is not a duplicate stack. Extending the extractor with a +/-15bp window pileup and per-read +/-10bp local context, I find no surrounding error cluster, no indel/splice misalignment pocket, and all five alt reads show the same clean flanking sequence, so the alt G is not a shifted-base or local-alignment artifact. The only mild blemishes are one alt read 9bp from a read end and the 4:1 forward skew -- both expected by chance at this small alt count. Verdict: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt": 5,
+      "tumor_ref": 44,
+      "tumor_other": 0,
+      "tumor_vaf": 0.102,
+      "normal_depth": 66,
+      "normal_alt": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.349,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 2,
+      "alt_min_end_dist": 9,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts_frac": 0.8,
+      "tumor_local_window_other_mut_reads_bp15": 1,
+      "normal_local_window_other_mut_reads_bp15": 8,
+      "alt_reads_mates_all_on_chr6": 5
+    }
+  }
+}

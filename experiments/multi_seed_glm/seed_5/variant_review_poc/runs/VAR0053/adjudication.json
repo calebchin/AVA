@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor verbatim on chr19:31034174 C>T. Tumor: depth 89, ref 84, alt 5, VAF 5.6%. Normal: depth 75, ref 73, alt 1 (VAF 1.3%), plus 1 other-base read. Already two red flags: only 5 alt reads and 1 alt read in the normal.\n\nSTEP 2 -- Extractor-level features. Tumor alt strand 5/0 (Fisher p=0.00908) vs ref strand 31/53: complete forward-strand bias. Alt BQ median/min/max all 11.0 -- every alt base is Q11 while ref BQ median is 42; 5/5 alt bases are BQ<20. altMQ 60, MQ0 0, no soft clips, no dups/secondary, 5/5 distinct fragment starts, none within 5bp of a read end. So the alt reads look technically clean at the level of mapping/flags, but the base call itself is uniformly very low quality.\n\nSTEP 3 -- Copied the extractor to VAR0053_extractor.py and extended it (full per-read dump: query offsets, CIGAR, mate coordinates, per-read mismatch lists via get_aligned_pairs(with_seq=True), BQ profiles +/-10 cycles, strand/R1-R2/read-length stratification at the site, and a +-200bp window scan for shared mismatches on alt vs ref reads). Key findings from my copy (context_check.py for the stratification):\n  (a) All 5 tumor alt reads are READ2 (is_read1=0) on the forward strand with short query lengths 55-61bp (57M/55M/61M), while the reference population spans lengths 53-151 with a median cycle of ~47.5 at the site; the variant sits at cycle 24-35 in these short R2 reads, i.e. 21-24bp from the 3' end, exactly where R2 base quality collapses. At the site there are 14 forward-strand R2 reads total: 9 call C and 5 call T (36% of that read configuration misreads C as T).\n  (b) The alt reads carry a cluster of ADDITIONAL T misincorporations in the immediate vicinity: C>T at 31034173 (2 reads, one at BQ32), C>T at 31034176 (3 of 5 alt reads, 0 ref reads), A>T at 31034180 (2), G>T at 31034182 (1). Four of the five alt reads have 1-3 extra T errors within 8bp of the candidate. That is a localized error burst, not a clean point substitution.\n  (c) Fragment starts of alt reads span only 31034138-31034149 (11bp), heavily clustered even though each is a distinct fragment; mates start far away, so this is not mate-overlap consensus driving it.\n  (d) The single NORMAL alt read is the same configuration: forward-strand R2, 55bp, and it is itself riddled with T errors (A>T at 31034161 and C>T at 31034173 and A>T at 31034180, at BQ11). The same locus misreads as T in the same read configuration in the normal, so the signal recurs across both samples as an error pattern rather than a somatic event.\n\nSTEP 4 -- Integration. A real somatic SNV at 5.6% VAF should be distributed across strands, across the site's read length/space (R1/R2), and should not co-occur with a halo of nearby T mismatches in the same reads. Here every alt observation is (i) forward strand only, (ii) R2-only, (iii) uniformly BQ11 (Q11 -> ~P(error)~8% per base, five such bases is not independent confirmation), (iv) surrounded by multiple additional T calls in the same reads, and (v) recapitulated in the normal. MQ60, no dups and 5 distinct starts are the only clean features, and those are equally consistent with five separate low-quality-error fragments.\n\nSTEP 5 -- Verdict: technical sequencing error in late-cycle R2 reads (C>T error-context burst), not a real somatic SNV. Per the guidance that a low alt count with no artifact signature is weak evidence, here we actively have artifact signatures, so p_real is low, not 50/50.",
+  "verdict_object": {
+    "variant_id": "VAR0053",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt strand 5/0 forward-only, Fisher p=0.00908 vs ref 31/53",
+      "all 5 tumor alt bases BQ=11 (ref median BQ 42; 5/5 BQ<20)",
+      "alt reads co-carry other T mismatches at 31034173/31034176/31034180 (3 of 5 reads, 0 in ref reads)",
+      "all 5 alt reads are forward-strand R2 short reads (55-61bp), variant at cycle 24-35 = 21-24bp from 3' end; 5/9 fwd-R2 at the site are T",
+      "normal carries the same T in one fwd-R2 read with 3 additional T mismatches (31034161/31034173/31034180)"
+    ],
+    "justification": "IGV-style read: the 5 tumor alt reads are a tight cohort of forward-strand R2 short reads (55-61bp), variant 21-24bp from the 3' end in late-cycle quality-collapse territory, every alt base uniformly Q11 against a Q42 ref median, with 4/5 reads carrying additional nearby T misincorporations (31034173 C>T, 31034176 C>T in 3/5 reads with zero ref support, 31034180 A>T). Mapping-wise they are clean (MQ60, no dups/soft-clips, 5 distinct starts), but that does not rescue a read-configuration-specific error. The normal shows the same T in a single fwd-R2 read that itself carries three other T errors. This is a localized C>T sequencing-error burst in R2, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 89,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0562,
+      "tumor_alt_strand_fwd_rev": "5/0",
+      "tumor_strand_bias_fisher_p": 0.00908,
+      "tumor_ref_strand_fwd_rev": "31/53",
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_min_max": "11/11",
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 5,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_readend_dist_median": 22.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_nm_median_max": "2.0/4.0",
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "tumor_alt_reads_all_R2": 5,
+      "tumor_alt_qlen_range": "55-61",
+      "tumor_alt_cycle_pos_range": "24-35 of read",
+      "tumor_fwd_R2_reads_C_vs_T": "9/5",
+      "tumor_alt_reads_with_extra_nearby_T_mismatches": 4,
+      "alt_reads_extra_T_at_31034176": 3,
+      "tumor_alt_ref_start_span_bp": 11,
+      "normal_depth": 75,
+      "normal_alt_count": 1,
+      "normal_alt_strand_fwd_rev": "1/0",
+      "normal_alt_baseq": 22.0,
+      "normal_alt_nm": 4,
+      "normal_alt_read_extra_T_mismatches": 3,
+      "neighbor_pos_31034176_ref_reads_with_T": 0
+    }
+  }
+}

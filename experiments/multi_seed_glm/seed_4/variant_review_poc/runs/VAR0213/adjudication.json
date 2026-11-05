@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "STEP 1 - Shared extractor run as-is at chr14:31824554 C>T. TUMOR: depth 90, ref 87, alt 3 (VAF 3.33%), other bases 0, indel/skip 0. NORMAL: depth 74, ref 73, alt 1 (VAF 1.35%). Signal is only 3 tumor reads; per the prompt, absence of artifact signatures at n=3 is not positive evidence.\n\nSTEP 2 - Per-read table (tumor, all 3 alts). Read A: BQ 32 but end_dist=1 (base is qpos 52/54, one base from the read end) - terminal-base support is the weakest class. Read B: BQ 11, qpos 29/103, NM=7. Read C: BQ 11, qpos 9/55, NM=3. So only one read carries >Q20 and that read is terminal. NM on 2 of 3 alts is elevated vs the ref-read pool; median ref BQ is 42 with min 27, so BQ11 alt calls are 2-of-3 low-quality.\n\nSTEP 3 - Strand/orientation. All 3 alt reads are forward-strand (3/0) while ref reads split 46F/41R. Fisher p=0.248 is uninformative at n=3, but a genuine 3% variant at 90x would sample both orientations ~randomly; P(all 3 forward | variant real) ~= 0.125, and orientation bias is exactly the pattern damage/misalignment artifacts show. No duplicates, secondary, supplementary, or soft-clipped alt reads; MQ 60 on all alts; distinct fragment starts 3/3, so no duplicate stack or read-level overcounting.\n\nSTEP 4 - Local baseline (custom copy VAR0213_extractor.py: I reduced the shared script to a +/-60bp read-level substitution census using bam_access, computing per-strand reference->observed substitution rates at BQ>=20 from read consensus, plus fragment/mate pair detail at the locus; no labels, callsets, or annotations were consulted). Tumor window: ~171,000 base observations across 121 positions (per-position coverage ~700x, C-strand F/R 733/682); only 6 non-consensus reads at BQ>=20, i.e. background error rate ~3.5e-5 per base, or ~0.3-0.7 expected C>T-on-forward-strand reads per position at 90x. The most common local substitution class is C>T|strand+ (4 events), which includes our locus's 3 alt reads plus 1 elsewhere - the same damage-type error class the site's signal belongs to. The normal shows the same class (C>T|strand+) as its top error. Our locus is the only position in the tumor window with >=2 non-consensus reads, but that is exactly where the flagged candidate sits; the rest of the window has at most 1 per position.\n\nSTEP 5 - Normal evidence. One normal read carries T (BQ 27, mid-read qpos 23/82, NM 6, forward strand, distinct fragment start). At 74x a germline heterozygote would show ~30-37 alt reads; 1 read is within noise of the local C>T+ error background, not germline signal. However its presence (and the shared C>T-plus-strand error class in both samples) reinforces that this position sits in an error-prone, damage/strand-biased context rather than proving somatic signal.\n\nSTEP 6 - Integration. Weighing: alt count 3 with 2/3 at BQ11, the sole BQ32 read terminal (end_dist 1bp), all-forward-strand support, elevated NM (7) on the strongest mid-read supporter, and a local background where the identical C>T-forward error class is the top substitution in both samples in both the tumor and the normal. No feature positively argues for a real SNV beyond 'alt exists': strand balance fails, base quality fails, end clustering fails at the strict threshold (1/3 within 5bp, 3/3 within 30bp), and only single-mate observation per fragment means no mate-confirmation reads. Nothing rule-breaking at the mapping level (MQ 60, no dups/supplementary), so confidence is not high, but the read-level character is that of an error/damage artifact, not a well-supported somatic call. I estimate p_real ~0.22 and call it artifact with medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0213",
+    "verdict": "artifact",
+    "p_real": 0.22,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt_count=3 at 90x (VAF 0.0333), only 3 observations total",
+      "2 of 3 alt base qualities are Q11, and the sole BQ32 read is 1bp from the read end (end_dist=1)",
+      "all 3 alt reads on forward strand, 0 reverse (ref splits 46F/41R)",
+      "local window background: 6 non-consensus BQ>=20 reads in ~171k bases; the top local substitution class is C>T|strand+ in BOTH tumor and normal",
+      "elevated NM on alt reads (median 3, max 7) vs clean ref pool; no mate confirms any alt fragment (1 mate observed per fragment)"
+    ],
+    "justification": "Three tumor reads carry T at 90x (VAF 0.0333). Two are Q11 with NM 7 and 3; the one BQ32 read calls the variant at its terminal base (qpos 52/54, end_dist=1, 3/3 alts within 30bp of an end, 1/3 within 5bp). All three are forward-strand (0 reverse) against a 46F/41R ref split, with no mate-observing fragment confirming any call. A ±60bp census I derived (local copy VAR0213_extractor.py: per-strand substitution profile from reads at BQ>=20) shows background mismatch of ~3.5e-5 with C>T|strand+ as the top local error class in both tumor (4 events) and normal (2 events, incl. 1 alt read in 74x). The candidate matches the local damage/strand-biased error profile and has no high-quality mid-read independent support: artifact, p_real ~0.22.",
+    "key_features": {
+      "tumor_depth": 90,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0333,
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_ref_strand_fwd_rev": "46/41",
+      "tumor_strand_bias_fisher_p": 0.24757,
+      "tumor_alt_bq_median": 11.0,
+      "tumor_alt_bq_min": 11.0,
+      "tumor_alt_bq_lt20_count": 2,
+      "tumor_alt_end_dist_within_5bp": 1,
+      "tumor_alt_end_dist_within_30bp": 3,
+      "tumor_alt_NM_median": 3.0,
+      "tumor_alt_NM_max": 7.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "tumor_alt_mates_observing_locus": 3,
+      "tumor_fragments_with_both_mates_at_locus": 1,
+      "normal_depth": 74,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0135,
+      "normal_alt_bq": 27.0,
+      "normal_alt_NM": 6,
+      "local_window_base_observations_tumor": 171275,
+      "local_background_nonconsensus_bq20_tumor": 6,
+      "local_top_substitution_tumor": "C>T|strandPlus",
+      "local_background_nonconsensus_bq20_normal": 5,
+      "local_top_substitution_normal": "C>T|strandPlus",
+      "secondary_or_supplementary_alt_reads": 0
+    }
+  }
+}

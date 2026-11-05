@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor (extract_pileup_features.py) for chr10:66126573 A>C into evidence.json. Headline: TUMOR depth=46, ref=0, alt=46, vaf=1.0; NORMAL depth=67, ref=67, alt=0, vaf=0.0. STEP 2 - The striking anomaly is tumor VAF=1.0 with zero reference reads, which is not the het ~0.5 VAF of a typical somatic SNV; this forced scrutiny of every artifact signature before trusting it. STEP 3 - Alt-read quality in tumor: alt BQ median 42 / min 32 (0 reads with BQ<20); alt MQ 60 on all 46 reads (0 MQ0, 0 MQ<20); NM median=max=1 on all 46 reads - exactly one mismatch per read, i.e. the alt base itself and nothing else, which argues against mis-mapping from a divergent homolog (that would give NM>1). Soft-clipped reads: 0. Secondary/supplementary: 0. STEP 4 - Strand and fragment support: alt on both strands (21 fwd / 25 rev, no strand bias); 39 distinct fragment starts among 46 alt reads (frac 0.848), only 2 duplicates, all proper pairs. Not a duplicate stack or PCR stutter. STEP 5 - Position-in-read: end-dist mean 31.2, median 26; only 3/46 (6.5%) within 5bp of a read end (those two BQ32 reads at end_dist=1 are a trivial minority). 58.7% within 30bp reflects the read-length distribution, not end-clustering of an event. STEP 6 - Normal: 0/67 alt reads on balanced strands (35 fwd / 32 rev ref) at MQ 60 - the allele is completely absent from the germline at 67x, so not germline/shared signal. STEP 7 - Custom checks. I copied the extractor as VAR0337_extractor.py and wrote three probe scripts (window_probe.py, het_scan.py, context_probe.py) using bam_access: (a) re-counted the center column independently (tumor C=46, normal A=67) and scanned +/-200bp: zero indel/del-or-skip columns near the site, zero mixed-allele (<95%) columns within 10bp, zero het-like columns across the whole 400bp window in either sample, mean window depth tumor 44.4 / normal 48.7 - no coverage drop that would indicate allele-specific mapping behind a deletion; (b) consensus context from normal reads: CTCCTTAGAGAA [A] TGCTAATTCTAC - not homopolymer or low-complexity, so no slippage-driven false SNV mechanism. STEP 8 - Integration. Every technical artifact signature is absent and every real-variant signature is present: both strands (21/25), BQ median 42 min 32, MQ 60 across all 46 alt reads, alt spread across read positions, NM uniformly 1, no soft-clips, no indels in a 400bp window, 39 distinct fragments, and 0/67 alt in the normal. The only atypical feature is VAF=1.0, which reads as a homozygous-ALT tumor locus (e.g. copy-neutral LOH of the ref allele, or an event at hom-ALT VAF) - odd for standard het somatic calls but not an error signature. Given reads at this locus unambiguously carry C while the normal is unambiguously A, the allele difference itself is real sequencing of a somatic event, not a technical artifact. STEP 9 - Verdict: real; p_real 0.78 (discounted from ~0.9 because the hom-ALT VAF pattern is atypical and at low diversity could theoretically arise from a paralogous source too similar to detect, but NM=1/uniform-MQ/balanced-strand evidence weighs strongly against that).",
+  "verdict_object": {
+    "variant_id": "VAR0337",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads 0/67 at MQ60 (no germline/shared signal)",
+      "tumor alt on both strands 21 fwd / 25 rev with no strand bias",
+      "alt BQ median 42 min 32 and MQ 60 on all 46 alt reads, 0 reads BQ<20 or MQ<20",
+      "NM median=max=1 on all 46 alt reads, 0 soft-clipped, 0 secondary/supplementary",
+      "39 distinct fragment starts of 46 alt reads (frac 0.848), only 2 duplicates"
+    ],
+    "justification": "The tumor locus reads as a clean homozygous-C site (46/46 alt, ref=0) while the normal is clean A (67/67). All artifact signatures are absent: alt supported on both strands (21/25), BQ median 42 min 32, MQ 60 on every alt read, no soft-clips or secondary/supplementary reads, NM=1 uniformly - the alt base is the only mismatch, ruling out mis-mapped homologous reads. Alt spreads across read positions (only 3/46 within 5bp of an end) and comes from 39 distinct fragment starts with 2 dups. My custom +/-200bp pileup probe found no indels, mixed-allele columns, or coverage drop, and the context (CTCCTTAGAGAA-A-TGCTAATTCTAC) is not low-complexity. The VAF=1.0 pattern (copy-neutral LOH-like) is atypical for a het somatic SNV, hence p_real 0.78 rather than higher; the allele change itself is unambiguously real and absent from the normal (0/67).",
+    "key_features": {
+      "tumor_depth": 46,
+      "tumor_ref_count": 0,
+      "tumor_alt_count": 46,
+      "tumor_vaf": 1.0,
+      "tumor_alt_strand_fwd_rev": "21/25",
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_end_dist_median": 26.0,
+      "tumor_alt_end_dist_mean": 31.217,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_near_end_5bp": 0.065,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 1.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 2,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 39,
+      "tumor_alt_frac_distinct_starts": 0.848,
+      "tumor_del_or_skip_count": 0,
+      "normal_depth": 67,
+      "normal_ref_count": 67,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "window_het_like_columns_pm200bp_tumor": 0,
+      "window_het_like_columns_pm200bp_normal": 0,
+      "window_mean_depth_pm200bp_tumor": 44.4,
+      "window_mean_depth_pm200bp_normal": 48.7,
+      "window_indels_or_mixed_cols_within_10bp": 0,
+      "normal_consensus_context": "CTCCTTAGAGAA_A_TGCTAATTCTAC"
+    }
+  }
+}

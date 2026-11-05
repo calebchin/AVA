@@ -1,0 +1,51 @@
+{
+ "reasoning_trace": "Ran the shared extractor for chr15:29529272 T>G: tumor depth 35, ref 33, alt 2 (VAF 5.7%), normal depth 42, alt 0. Only two tumor reads carry the G, so I went beyond the standard features with a custom copy of the extractor (custom_view.py in this directory): added per-alt-read alignment/mismatch profiles, a strand-resolved neighborhood scan, and targeted probes asking whether read 1's other mismatches are shared with other reads and with the normal.\n1. Alt read 1 (minus strand, K00139...13095): 52bp, cigar 28M4D24M, MAPQ 40 (ref reads median 60), NM=8, alt base at offset 49/52 (2bp from read end). It additionally carries a 4bp deletion chr15:29529247-29529250 and two high-BQ SNV mismatches (29529254 A>G BQ42, 29529258 T>C BQ42). Probes show the deletion is present in 2 tumor reads and 0 normal reads, and each SNV mismatch is present in exactly the same 2 flaky tumor minus-strand reads and 0 normal reads. This is a single poorly-placed read from this G-rich region carrying several private defects; the alt G rides on it and sits 2bp from the read end.\n2. Alt read 2 (plus strand, K00139...21200): clean alignment (57M, NM=1, MAPQ 60) but the alt base has BQ 11, i.e. a declared ~8% error probability; classic random sequencing error signature. Ref reads' BQ median is 42 / mean 38.3.\n3. Both strands are represented (1 forward / 1 reverse) with 2 distinct fragment starts, no duplicates or secondary/supplementary reads, and strand-bias Fisher p=1.0 -- so no single dominant strand/stack flag, but each alt read individually flags by a different route.\n4. Normal has 0/42 alt reads, which supports non-germline but does not rescue the tumor-side quality; at 2 alt reads absence of normal support carries little weight.\n5. Context: the locus is ref T in a G-T-G context (1bp T flanked by G on both sides, 36 and 35 reads respectively); the alt T>G creates a GGG homopolymer, in a region that demonstrably misaligns (read 1), favoring misincorporation/misalignment over a genuine SNV.\nIntegration: a real somatic SNV at 5.7% VAF would be expected to show ~2 reads, but the support consists of exactly one misaligned, end-clipped, high-NM read and one clean read whose only defect is a BQ11 base. With no third read, no clean high-quality concordant pair, and a G-rich error-prone context, the read-level evidence reads as two independent artifacts rather than one true variant. Verdict: artifact, p_real 0.15, medium confidence given only two reads of evidence either way.",
+ "verdict_object": {
+  "variant_id": "VAR0298",
+  "verdict": "artifact",
+  "p_real": 0.15,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt support is only 2/35 reads (VAF 5.7%), each with an independent artifact flag",
+   "alt read 1: NM=8, 4bp del at 29529247-29529250 (2 tumor/0 normal reads), MAPQ 40 vs ref median 60, alt base 2bp from read end",
+   "alt read 2: clean 57M NM=1 read but alt base BQ=11 (~8% error), vs ref BQ median 42",
+   "normal: 0/42 alt reads (depth 42)",
+   "G-rich context: ref T flanked by G (36 and 35 reads G each side); alt creates GGG homopolymer"
+  ],
+  "justification": "Only 2/35 tumor reads (VAF 5.7%) carry G, normal 0/42. Read 1 is demonstrably misaligned: 28M4D24M with a 4bp deletion seen in 2 tumor/0 normal reads, two extra high-BQ mismatches (29529254 A>G, 29529258 T>C) present in only the same 2 flaky tumor reads, NM=8, MAPQ 40, and the G sits 2bp from the read end. Read 2 aligns cleanly but its G has BQ 11 (~8% error). Both strands show one alt read each, but each read flags independently. The T sits between Gs (G-T-G) in a G-rich, misalignment-prone region; alt creates GGG. This reads as two independent technical errors, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 35,
+   "tumor_alt": 2,
+   "tumor_vaf": 0.0571,
+   "normal_depth": 42,
+   "normal_alt": 0,
+   "normal_vaf": 0.0,
+   "alt_strand_fwd_rev": "1/1",
+   "strand_bias_fisher_p": 1.0,
+   "alt_baseq_median": 24,
+   "alt_baseq_min": 11,
+   "alt_baseq_lt20": 1,
+   "ref_baseq_median": 42,
+   "alt_mapq_median": 50,
+   "ref_mapq_median": 60,
+   "alt_read1_nm": 8,
+   "alt_read1_cigar": "28M4D24M",
+   "alt_read1_mapq": 40,
+   "alt_read1_end_dist": 2,
+   "alt_read1_alt_bq": 37,
+   "alt_read2_nm": 1,
+   "alt_read2_cigar": "57M",
+   "alt_read2_mapq": 60,
+   "alt_read2_alt_bq": 11,
+   "del_29529247_29529250_tumor_reads": 2,
+   "del_29529247_29529250_normal_reads": 0,
+   "read1_snv_mismatch_support": "2 tumor / 0 normal reads each",
+   "alt_distinct_fragment_starts": 2,
+   "alt_duplicates": 0,
+   "alt_softclip": 0,
+   "context_flank_G_reads_fwd_rev_29529271": "16/20",
+   "context_flank_G_reads_fwd_rev_29529273": "15/20",
+   "alt_frac_within_30bp_of_end": 1.0
+  }
+ }
+}

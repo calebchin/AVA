@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr15:24163947 G>T. Tumor: depth 52, ref 50, alt 2 (VAF 3.85%); normal: depth 55, alt 0 (VAF 0). 2) Alt evidence is quantitatively tiny (n=2), so I copied the extractor into VAR0093_extractor.py and wrote a separate deep-dive (deep_dives.py) that (a) pulled full per-read identity/mate data for the 2 alt reads, (b) built a window consensus (majority base per position, +/-60 bp) as a reference proxy and counted per-read mismatches/indels in the window, (c) enumerated the exact mapping-quality distribution over all 53 site reads, and (d) compared alt-read NM against the ref-read NM distribution. No truth/annotation sources were touched; only the alignment files via bam_access. 3) Fragment identity: the 2 alt reads are distinct templates from different lanes/tiles (5:1201 and 7:1102), both read1, both forward strand, fragment starts 1 bp apart (24163932/24163933), mates map ~440-500 bp away (not overlapping the site), so this is not a single-fragment duplicate stack. 4) Mapping quality: both alt reads are MQ=27 while 50/53 site reads are MQ>=40 (median 60); the only reads with MQ<40 at the site are the two alt reads plus one MQ0 read. The alt support therefore sits entirely in the low-MQ tail. 5) Read-position placement: the variant base is 15 and 14 bp from the START of the two reads (alt_frac_near_end_30 = 1.0 per the 30 bp SOP convention), and both fragments start immediately upstream of the variant, i.e., the alt signal comes only from reads that begin at this exact spot. 6) Alignment quality per-read: NM=4 on both alt reads vs ref-read median NM=2 (tumor), yet ZERO mismatches and zero indels within the +/-60 bp window for both alt reads, no soft-clipping (0 all), no del/skip (0), alt BQ=42 (same as ref median 42). 7) Strand: 2/0 forward/reverse vs ref 26F/24R; a true heterozygous-like allele would put ~half the alt reads on the reverse strand. Fisher p=0.49 only because n=2; P(0/2 reverse) = 0.25, which is not proof, but combined with the other signatures it converges on artifact. 8) Normal: 0/55 alt reads, so no germline/shared signal - this rules out germline, not sequencing/mapping error. 9) Integration: high BQ and no soft-clips/indels are the only pro-real points, and at 2 reads the prompt's own guidance applies - absence of visible artifact signatures is not positive evidence. Decisive: complete strand concordance failure (2/0), alt support confined to the lowest-MQ reads at the site (exactly MQ27, the only MQ<40 alt-bearing subset), variant within 30 bp of the read start for both reads with near-identical fragment starts (start-context artifact), and elevated NM. Verdict: technical artifact; p_real 0.20; confidence low because n=2 keeps all feature-level evidence weak.",
+  "verdict_object": {
+    "variant_id": "VAR0093",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "low",
+    "decisive_features": [
+      "alt strand split 2/0 forward/reverse while ref splits 26F/24R",
+      "both alt reads MQ=27; 50/53 site reads are MQ>=40 (median 60); the only MQ<40 reads are the 2 alt reads + 1 MQ0",
+      "variant base is 14-15 bp from the read start on both alt reads (alt_frac_near_end_30=1.0) with near-identical fragment starts 24163932/24163933",
+      "tumor alt 2/52 (VAF 3.85%); normal 0/55",
+      "alt NM=4 vs ref-read median NM=2"
+    ],
+    "justification": "Only 2 tumor reads support G>T (2/52, 3.85% VAF; normal 0/55), so the evidence is thin, but it all leans artifact. Both alt reads are forward strand (2/0 vs 26F/24R ref). Both sit at MQ27 while 50/53 site reads are MQ>=40, median 60 - the alt support is exactly the low-MQ fringe of the pileup. The variant base lies 15/14 bp from the read start on both reads and both fragments start immediately upstream (24163932/24163933), a start-context clustering pattern. Alt NM=4 exceeds the ref-read median of 2. High BQ (42), no soft-clips, no indels, and 2 distinct lanes/fragments argue against a trivial duplicate stack, but with n=2 these are weak. Absence of artifact signatures at this alt count is not positive evidence.",
+    "key_features": {
+      "tumor_depth": 52,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0385,
+      "normal_depth": 55,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 26,
+      "ref_strand_rev": 24,
+      "strand_bias_fisher_p": 0.49321,
+      "alt_baseq_median": 42.0,
+      "alt_mapq_median": 27.0,
+      "site_ref_mapq_median": 60.0,
+      "site_reads_mq_lt40": 3,
+      "alt_reads_at_lowest_two_mq_levels": "2 of 2",
+      "alt_end_dist_median_bp": 14.5,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 4.0,
+      "ref_nm_median": 2.0,
+      "alt_window_mismatches_per_read": 0,
+      "alt_softclip_median": 0.0,
+      "alt_del_or_skip_count": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

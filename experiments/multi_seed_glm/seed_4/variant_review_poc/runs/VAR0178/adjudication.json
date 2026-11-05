@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor. Tumor: depth 76, ref 72, alt C>A 4 reads, read-VAF 0.0526. Normal: depth 57, alt 0. Low-count tumor signal (4 alt reads).\nSTEP 2: Strand evidence. All 4 alt reads are reverse strand (0 fwd / 4 rev) vs ref 35/37; Fisher p=0.120. With only 4 alt reads this is suggestive but not itself decisive (chance of 4/4 one-sided ~0.06). However my modified extractor showed something stronger: all 4 alt reads are also read2 (read2_frac=1.0) while ref reads are 48.6% read2. So the alt signal is confined to one strand AND one mate of the pair -- a directional sequencing-error signature, not random sampling of a 5% subclone (a 5% clonal variant would appear in both mates proportionally).\nSTEP 3: Base quality. Alt BQ median 16.5, two of 4 alt bases at Q11 and one at Q22; ref BQ median 42 (min 11). The variant nucleotide itself is systematically low-quality on the supporting reads.\nSTEP 4: Alignment quality. All 4 alt reads have NM 2-5 (median 3.5), while tumor ref reads have NM median 0 (64/72 have NM=0; only 2/72 have NM>=3). Alt reads are also the most mismatched reads at the locus -- they carry unrelated miscalls elsewhere.\nSTEP 5: Position within read. end_dist 10-27 bp, none within 5 bp of an end (strict rule clean), though all 4 fall within 30 bp of an end (SOP flag 4/4, frac 1.0). Mapping quality is high (MQ 40-60, no MQ0), soft-clip 0, 4 distinct fragment starts, no duplicates -- so not a duplicate stack or mapping artifact.\nSTEP 6 (decisive, custom check): I pulled per-read identities at this locus and at neighboring positions (+/-5 bp). Position 18745247 (ref G) shows 3 A's in 75 tumor reads and 0 A's in 57 normal reads -- background noise, not a variant. 3 of the 4 alt reads at 18745244 are the SAME reads carrying the spurious A at 18745247 (read1 2114:26050:32099, read3 2214:18782:41663, read5 1120:28435:8735). The same damaged reads produce multiple spurious non-reference calls in an A-rich local sequence (context GAA[C]AAA; positions 18745239-18745248 are nearly all A, and the fourth read's context is GAA[A]AAG -- an all-A flank). This is the classic pattern of systematic C>A miscall noise on a small set of damaged reads, not an independent allele-supported variant.\nSTEP 7: Normal has 0/57 alt reads; absence of the allele in normal gives no germline support either way given tumor VAF 5%, and a true 5% clonal event would still expect ~2-4 alt reads in 57x normal at roughly 20-30% VAF if germline-in-mosaic; seeing 0 there combined with the noisy-read signature points to technical noise.\nSTEP 8: Integration. Positive signals for real: independent fragment starts, no duplication, decent MAPQ, internal position in read, absent in normal. Negative signals: 4/4 same-mate same-strand bias, degraded alt BQ (2/4 at Q11), elevated NM on every alt read (2-5 vs ref median 0), and the same reads demonstrably miscalling a second nearby locus. The prompt warns that at very low alt counts absence of artifact signatures is not proof of realness -- here artifact signatures are not just present, they are correlated (same reads carry >=2 spurious alleles). Verdict: artifact. p_real=0.04, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0178",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "3 of 4 tumor alt reads are the SAME reads that carry a spurious A at neighboring chr3:18745247 (ref G, 72G/3A tumor, 57G/0A normal) -- shared damaged-read source",
+      "alt reads NM 2-5 (median 3.5) vs tumor ref reads NM median 0 (64/72 with NM=0, none between 1 and 3)",
+      "all 4 alt reads are read2 (read2_frac=1.0) AND reverse strand (0 fwd/4 rev, Fisher p=0.12) vs ref 48.6% read2 -- strand+mate-biased error",
+      "alt base-quality degraded: median 16.5 with 2/4 at Q11 vs ref BQ median 42",
+      "all 4 alt bases within 30bp of a read end (alt_frac_near_end_30=1.0) in an A-rich flank (context GAA[C]AAA)"
+    ],
+    "justification": "Tumor shows 4/76 A reads (VAF 0.053), normal 0/57. The four alt reads all sit on one strand and one mate (4/4 reverse, 4/4 read2), have degraded base quality (median 16.5, 2/4 at Q11), and elevated NM (2-5 vs ref median 0). Decisively, per-read identities show 3 of the 4 alt reads also miscall a spurious A at chr3:18745247 where ref G is called in 72/75 tumor and 57/57 normal reads; the local sequence is an A-rich run (GAA[C]AAA). The variant signal is a correlated set of damaged reads generating multiple spurious alleles, not independent fragments supporting one allele. Read-end clustering under the 30bp SOP (4/4) reinforces misalignment-driven error. Not a duplicate stack (4 distinct starts, MQ 40-60), but the correlated-error pattern is dispositive: artifact.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_ref": 72,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 57,
+      "normal_alt": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.11975,
+      "alt_read2_frac": 1.0,
+      "ref_read2_frac": 0.486,
+      "alt_bq_median": 16.5,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20": 2,
+      "ref_bq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 3.5,
+      "alt_nm_hist": {"2": 1, "3": 1, "4": 1, "5": 1},
+      "ref_nm_median": 0.0,
+      "ref_nm_hist": {"0": 64, "1": 6, "3": 1, "4": 1},
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "neighbor_18745247_refG_in_tumor": 72,
+      "neighbor_18745247_A_in_tumor": 3,
+      "neighbor_18745247_A_in_normal": 0,
+      "alt_reads_shared_with_neighbor_noise": 3,
+      "alt_contexts": ["GAA[A]AAG", "GAA[A]AAA", "GAA[A]AAA", "GAA[A]AAA"]
+    }
+  }
+}

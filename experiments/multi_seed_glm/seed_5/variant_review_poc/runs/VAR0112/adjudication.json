@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified for chr7:154536114 A>G, saving evidence.json. Tumor: depth 234, ref 202 / alt G 32 / other 0, VAF 13.7%. Normal: depth 74, ref 74 / alt 0, VAF 0. Step 2: Strand check. Alt reads split 16 forward / 16 reverse, identical to the ref-read strand ratio (102/100; Fisher SBp=1.0) -- no strand bias whatsoever, which is the single most common failure mode of a false SNV. Step 3: Base quality. Alt base-quality median 42, min 22, and 0 alt bases below Q20, statistically indistinguishable from ref bases (median 42). Not a random sequencing error, which would sit near Q10-Q25. Step 4: Mapping quality. Every alt read maps at MAPQ 60 (min 60, mean 60, median 60), identical to ref reads; 0 alt reads at MAPQ 0 or <20. Not a mis-mapping/mappability artifact. Step 5: Position within the read. Mean alt end-distance 33 bp, median 31.5; only 4/32 (12.5%) alt bases fall within 5 bp of a read end and 16/32 within 30 bp, consistent with a position roughly mid-read plus a normal short-fragment population (my supplementary check measured alt-read lengths from 58 to 150 bp, which explains the 30bp-window count). No end-clustering signature. Step 6: Per-read and fragment structure. NM is 1 for 32/34 alt reads (the single mismatch IS the variant base) and 2 for 2 reads -- no correlated nearby mismatches. Soft-clip mean 0.0 with 0 softclipped reads, 0 secondary/supplementary reads, only 2 duplicate reads among 34, and 29/32 alt reads from distinct fragment starts (91%) -- not a duplicate stack or a local misalignment cluster. Step 7: Local context. I copied my own supplementary script (context_check.py, a modified/piggybacked view using the same bam_access helper; the shared extractor was run unmodified) and tallied base composition across +/-30 bp flanking the locus: in BOTH tumor and normal, position 154536114 is the only nonconsensus position in the window (tumor locus: 233 reads, 201 A vs 32 G; no other position has a second allele with n>=5). The pileup is otherwise perfectly clean locally, arguing against a region-wide misalignment artifact. Step 8: Normal comparison. 0/74 normal reads carry G at any quality threshold, versus 32/234 in the tumor. This excludes germline heterozygosity by an enormous margin and, via a binomial check, essentially excludes any shared/germline VAF above ~4% at this depth; a somatic subclonal fraction around 13.7% with clean, two-stranded support is exactly the expected profile of a real somatic SNV. Step 9: Integration. Every artifact dimension (strand balance, alt BQ, MAPQ, end-distance, NM/softclip burden, distinct fragments, normal absence) is favorable, and no artifact signature is present. The one caution -- at 32 alt reads the absence of artifact signatures is weakly positive evidence -- barely applies here because the counts support all checks strongly; I cannot fully exclude a shared low-VAF mosaic below normal detection, hence p_real just short of 1. Verdict: REAL somatic SNV, p_real 0.97, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0112",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt depth 0/74 (exclude germline) vs tumor 32/234",
+      "alt strand balance 16 fwd / 16 rev, Fisher p=1.0",
+      "alt MAPQ 60 on all 32 reads, MAPQ<20 = 0",
+      "alt base-quality median 42, min 22, Q<20 count 0",
+      "29/32 alt reads from distinct fragment starts; 0 secondary/supplementary, 0 softclipped, NM median 1"
+    ],
+    "justification": "Tumor shows 32/234 G (VAF 13.7%) with balanced strands (16/16, Fisher p=1.0), alt BQ median 42 (min 22, none <Q20), MAPQ 60 on every alt read, alt bases spread mid-read (median end-distance 31.5 bp; only 4/32 within 5 bp of an end, consistent with a 58-150 bp fragment mix), NM 1 on 32/34 alt reads (only mismatch IS the variant), no soft-clips, 0 secondary/supplementary, 2 duplicates, and 29/32 distinct fragment starts. My +/-30 bp window check finds this locus is the sole nonconsensus position in either sample. Normal has 0/74 alt, decisively excluding germline. All IGV artifact checks are clean: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 234,
+      "tumor_alt_count": 32,
+      "tumor_other_bases": 0,
+      "tumor_vaf": 0.1368,
+      "alt_strand_fwd_rev": "16/16",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0": 0,
+      "alt_mean_end_dist_bp": 33.25,
+      "alt_frac_within_5bp_of_end": 0.125,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts_of_32": 29,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supp": 0,
+      "flanking_30bp_other_nonconsensus_positions": 0,
+      "normal_depth": 74,
+      "normal_alt_count": 0
+    }
+  }
+}

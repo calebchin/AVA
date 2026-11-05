@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr4:57138110 G>T. Tumor: depth 63, ref 56, alt 7 (VAF 11.1%), other bases 0. Normal: depth 56 primary, alt 0 (VAF 0%). Step 2: Examined strand balance. Tumor alt reads split 3 forward / 4 reverse (Fisher strand-bias p = 1.0); ref reads 26/30. No strand bias. Step 3: Base quality. All 7 alt bases are Q42; zero alt bases below Q20. Ref base quality median 42 (min 11), so alt bases are not quality-degraded relative to ref. Step 4: Mapping quality. All alt reads MQ60; zero MQ0, zero MQ<20. Ref reads median 60 (min 14). No MQ signature of a mis-mapped stack. Step 5: Position within read. The variant base sits 15-42 bp from the nearest read end (median 21). Zero of 7 alt reads are within 5 bp of an end; 5/7 are within 30 bp, but the closest is 15 bp away, far outside the typical 5-10 bp end-error window, so the 30 bp flag is not end-clustering. Local context is GC-rich but not homopolymeric (ref -10..+10: TCAGATTCTGGAGAAATCA), so slippage/context artifacts are unlikely. Step 6: Custom copy checks (VAR0133_extractor.py / extra_checks.py via bam_access; no shared script modified). Per-read inspection of all reads overlapping the site: exactly 7 non-G reads in tumor, all T, each with BQ42, MQ60, NM tag = 1; the single mismatch in each alt read is the variant itself, with zero additional mismatches within +/-10 bp and no insertion/deletion/soft-clip within 10 bp. Tumor ref reads have NM distribution {0:30, 1:26, 2:5, 3:1}, so alt reads (NM=1) sit at the background mismatch level rather than the error tail. The reconstructed local reference from tumor reads, minus the T at the site, is identical to the normal-read reconstruction, showing the alt reads are concordant with the reference everywhere else. Step 7: Fragment independence. The 7 alt reads have 7 distinct query names and 7 distinct left-start positions (57138061, 57138062, 57138068, 57138078, 57138089, 57138091, 57138094), 100% distinct fragment starts; 7/7 proper pairs; 0 duplicates, 0 secondary/supplementary. This is not a duplicate or optical stack. Step 8: Normal. 0 of 56 primary normal reads carry T at this position (base counts G:56, T:0). If this were germline/heterozygous with ~50% VAF, the binomial probability of 0/56 is ~1.4e-17 -- germline is effectively excluded. Even under a low-level shared-signal scenario of 5% VAF, P(0/56) = 0.95^56 ~ 0.057. Step 9: Integration. The limiting factor is the modest alt count (7 reads, VAF 11%), which is consistent with a subclonal/deposit-poor tumor clone. At n=7, absence of artifact signatures is not by itself strong positive proof, but here there are positive signals: support on both strands at balanced 3/4, uniformly maximal base and mapping quality, seven independent fragments, and complete absence in a 56x-deep matched normal. Every artifact axis (strand bias, low BQ, low MQ, end clustering, soft-clips/indels nearby, duplicate stacking, normal contamination) is negative. Verdict: real somatic SNV. I set p_real = 0.94 rather than higher only because n=7 leaves some residual statistical uncertainty about a low-level normal signal (up to ~1 alt read in 56 would not have been impossible) and the possibility of an unobserved technical bias.",
+  "verdict_object": {
+    "variant_id": "VAR0133",
+    "verdict": "real",
+    "p_real": 0.94,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/56 reads (VAF 0%) at depth 56",
+      "tumor alt VAF 11.1% (7/63), strand 3 fwd / 4 rev, SB p=1.0",
+      "all 7 alt bases BQ=42 and all 7 alt reads MQ=60, MQ0=0",
+      "7/7 alt reads from distinct fragment starts, 0 duplicates, 0 secondary/supplementary",
+      "each alt read NM=1 with 0 extra mismatches or indels/soft-clips within 10 bp; min end distance 15 bp"
+    ],
+    "justification": "Like an IGV review: the alt pileup shows 7 T reads at chr4:57138110, VAF 11.1%, evenly split 3/4 across strands (SB p=1.0), every base Q42 and every read MQ60, none within 15 bp of a read end, no soft-clips or nearby indels, and each alt read carries exactly one mismatch (the variant) matching the reference elsewhere. The 7 alt reads come from 7 distinct fragments (no duplicate stack). The matched normal shows 0/56 alt reads; germline VAF 50% would make that probability ~1e-17. The only hesitation is the modest n=7, but all artifact axes are negative and all positive axes are clean, so this is a real low-VAF somatic SNV.",
+    "key_features": {
+      "tumor_depth": 63,
+      "tumor_alt": 7,
+      "tumor_ref": 56,
+      "tumor_vaf": 0.1111,
+      "tumor_alt_fwd_rev": "3/4",
+      "tumor_strand_bias_p": 1.0,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 42.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_min_end_dist_bp": 15,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nonvariant_mismatches_within_10bp": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_supplementary": 0,
+      "normal_depth": 56,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "p_binom_0_of_56_if_vaf_0.5": 1.4e-17,
+      "p_binom_0_of_56_if_vaf_0.05": 0.057
+    }
+  }
+}

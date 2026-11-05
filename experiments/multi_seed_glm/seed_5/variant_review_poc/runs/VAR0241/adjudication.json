@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor on chr17:31963626 A>G; saved to evidence.json. Tumor: depth 37, ref 32, alt 5 (VAF 0.135, no other bases, no del/skip). Normal: depth 35, alt 0.\n2. Read the per-alt-read table: 5 alt reads split 1 forward / 4 reverse. Fisher strand-bias p=0.18 - skewed but not formally significant at n=5, and the ref side (18F/14R) shows both strands are well covered at the site.\n3. Alt base qualities are mixed: median 22, two reads at BQ11 (2/5 below 20), one read at BQ37 (MQ60) and one at BQ42 (MQ45). No MQ0; alt MQ median 40 (min 21) vs ref median 60 - alt reads map slightly worse but are not mismapped as a set.\n4. End position: nearEnd(<=5bp)=1/5. All 5 alt reads fall within 30bp of an end, but I modified the extractor to pull qpos/qlen: with read lengths 53-78bp the maximum possible end distance is only 26-39bp, and ref reads at the same site show a similar spread (ref_enddist_hist 0-60, 9/32 ref reads >30bp). Only one alt read truly sits at a terminus (qpos=0 of a 78bp read). So 'all near ends' is a read-geometry artifact of short alt reads, not a classic end-clustering signature.\n5. Misalignment check: I added a +/-10bp window scan using aligned pairs. All 5 alt reads carry ZERO mismatches besides the variant itself in the window; alt NM is 1 for 4/5 reads (that one mismatch IS the variant) and 2 for one read. Ref reads at the same site are NM=0 (31/32). No indel-adjacent misalignment pattern.\n6. Fragment independence: 5 distinct fragment starts out of 5 alt reads, distinct (ref_start, mate_start) fragments = 5, dup=0, secondary/supplementary=0, all proper pairs. Not a duplicate stack or PCR re-observation.\n7. Softclip burden is mild: 2/5 alt reads have a 3bp softclip; those two are also the low-MQ (21, 25) low-BQ (11, 22) reads with adjacent starts (31963617, 31963618) - the most artifact-flavored pair in the pileup, but the other 3 reads have no softclip and include the highest-quality support (BQ37/MQ60, mid-read qpos29/63, forward strand; and BQ42/MQ45).\n8. Normal comparison: 0/35 alt reads (normal pileup around the site shows only scattered single-read mismatches at other positions, as does the tumor window - background error level). A het germline allele at 35x is excluded essentially perfectly, so the signal is somatic-only.\n9. Integration: with only 5 alt reads the evidence is thin, and the strand skew (4R/1F), two BQ11 reads and two adjacent softclipped starts are cautionary. But the decisive artifact signatures - MQ0 mapping, duplicate stacks, alt reads all at true read termini, extra local mismatches, shared fragment starts, alt presence in the normal - are all absent, and support comes from 5 independent fragments including two strong reads on both strand directions. I judge this more likely a real low-VAF somatic SNV whose alt reads happen to be shorter/lower-quality molecules than a coherent technical artifact, but at n=5 I keep confidence at medium and p_real below certainty.",
+  "verdict_object": {
+    "variant_id": "VAR0241",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0 of 35 reads (VAF 0.0)",
+      "5 distinct fragment starts out of 5 alt reads; dup=0, secondary/supp=0",
+      "4/5 alt reads have NM=1 with 0 extra mismatches within +/-10bp (the variant is the only mismatch)",
+      "only 1/5 alt bases within 5bp of a read end; site reads are short (53-78bp) so end-dist is geometry, ref reads spread 0-60bp",
+      "strand 1F/4R with Fisher p=0.18 (skewed, not significant); 2/5 alt reads BQ11 + 3bp softclip with adjacent starts 31963617/318"
+    ],
+    "justification": "Tumor shows 5/37 alt reads (VAF 0.135) supported by 5 independent fragment starts (dup=0, sec/supp=0), while the matched normal has 0/35 - effectively excluding germline. Per-read detail (my modified extractor): 4/5 alt reads carry NM=1 with no other mismatch within +/-10bp, only 1/5 alt base sits within 5bp of a read end (alt reads are 53-78bp, so the 30bp-end framing reflects read length, not clustering), and no MQ0. The best supports are BQ37/MQ60 on a forward-strand mid-read position and BQ42/MQ45, so both strand directions contribute. Caution: strand skew 1F/4R (Fisher p=0.18), two BQ11 reads with 3bp softclips and adjacent starts 31963617/318. Those are the classic artifact flags, but the defining artifact signatures (duplicate stack, MQ0, true end clustering, extra local mismatches, alt in normal) are absent, so at n=5 I call this a real low-VAF somatic SNV with medium confidence (~0.72).",
+    "key_features": {
+      "tumor_depth": 37,
+      "tumor_ref": 32,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.1351,
+      "normal_depth": 35,
+      "normal_alt": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.17971,
+      "alt_baseq_median": 22.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 2,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 21.0,
+      "alt_mapq0_count": 0,
+      "ref_mapq_median": 60.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_read_qlens_53_59_63_78": "see evidence.json custom_features",
+      "alt_nm_median": 1.0,
+      "alt_nm_equals_1_count": 4,
+      "alt_window_extra_mismatches_count": 0,
+      "alt_softclipped_reads": 2,
+      "alt_softclip_bp_each": 3,
+      "alt_softclipped_reads_starts": "31963617, 31963618 (adjacent; MQ 21 and 25)",
+      "alt_distinct_fragment_starts": 5,
+      "alt_unique_start_mate_fragments": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary": 0
+    }
+  }
+}

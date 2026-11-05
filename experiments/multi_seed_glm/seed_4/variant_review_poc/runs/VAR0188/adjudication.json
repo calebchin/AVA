@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor verbatim at chr19:21756072 G>A; output saved to evidence.json (no modifications to the shared script were needed, so no modified extractor copy was created).\n\nStep 2 - tumor pileup. Depth 97 primary reads, 91 REF, 6 ALT, no other bases, no del/skip. VAF is only 6.2%.\n\nStep 3 - strand check. All 6 alt reads are on the reverse strand (fwd=0, rev=6), while the 91 ref reads are split 45 fwd / 46 rev. Fisher strand-bias p = 0.029. A true ~6% clonal/subclonal SNV would show its alt allele on both strands at these depths; complete one-strand restriction of the alt while the ref is balanced is a classic error/misalignment signature.\n\nStep 4 - base quality. Alt base-quality median 11, mean 17.2 (BQ 11 implies ~8% per-base error), with 4 of 6 alt reads at BQ 11-<20; only one read reaches BQ 32. Ref base-quality is median 42, mean 38.8. The alt allele is being called from explicitly low-confidence bases, and 4/6 low-BQ alt observations is exactly what random/low-quality error looks like.\n\nStep 5 - read position. Alt base sits 9-29 bp from the read end on every alt read (mean 19.7, all 6 within 30 bp of the read end, end_dist frac_near_end_30 = 1.0), though none within 5 bp. End-proximal clustering is the region where sequencing errors concentrate; here 100% of alt support falls in that zone.\n\nStep 6 - mismatch burden. Alt reads carry NM median 3.0, mean 3.5, max 6 on ~100 bp reads - 2-6 extra mismatches per alt read, whereas clean true-allele reads in a properly aligned locus typically show few mismatches. Combined with the low BQ, this points to noisy/edge-localized reads rather than a clean allele.\n\nStep 7 - mapping/duplication. Alt MAPQ is not the problem: median 60 (one read at 40), 0 MQ0, 0 secondary/supplementary, 0 duplicates, all proper pairs, 0 soft-clipped bases. Distinct alt fragment starts = 4 of 6, so it is not a pure duplicate stack. But this only rules out the worst mismapping scenario; the strand, BQ, end-position, and NM signals above remain.\n\nStep 8 - normal. Normal depth 50, 0/50 alt reads, ref evenly balanced on both strands. The alt is absent in the normal, which is consistent with a somatic variant, but at 50x depth this cannot distinguish a true 6% somatic variant from a tumor-only sequencing artifact, and the tumor alt is so weakly supported that absence in the normal adds little positive weight.\n\nStep 9 - integration. Favorable features: good MAPQ, no soft-clips/duplicates/secondary, 4 distinct fragment starts, alt absent from normal. Unfavorable features: all 6 alt reads on one strand (SB p=0.029) against a balanced ref, alt BQ median 11 with 4/6 reads below BQ 20, every alt read within 30 bp of the read end, and an elevated NM burden (median 3, max 6) on alt reads. Only 6 alt reads total - small support where artifact signatures are fully expressed. The artifact indicators (strand, BQ, end-localization, NM) all converge, while the ref-quality reads at this same locus are high-quality and balanced, confirming the site itself is well-coverable. Per the guidance that low alt counts plus visible artifact signatures should be judged as artifact, this is a sequencing/mapping artifact, not a real somatic SNV.\n\nStep 10 - verdict: artifact, p_real = 0.07, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0188",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "high",
+    "decisive_features": [
+      "all 6 tumor alt reads on reverse strand (0 fwd / 6 rev), Fisher SB p=0.029 vs 45/46 balanced ref",
+      "alt base-quality median 11 with 4 of 6 alt reads below BQ 20 (ref median 42)",
+      "100% of alt reads carry the variant within 30 bp of the read end (end_dist 9-29 bp, mean 19.7)",
+      "alt read mismatch burden NM median 3.0, mean 3.5, max 6",
+      "only 6 alt reads at 6.2% VAF in tumor (0/50 in normal, n informative)"
+    ],
+    "justification": "At chr19:21756072 G>A the tumor shows only 6 alt reads out of 97 (VAF 6.2%), all on the reverse strand (0 fwd / 6 rev; Fisher SB p=0.029) while ref reads are balanced 45/46. Alt base quality is poor (median 11, 4/6 reads BQ<20) against ref median 42. Every alt read has the variant base 9-29 bp from the read end (all within the last 30 bp), and alt reads carry an elevated mismatch burden (NM median 3, max 6). MAPQ is fine (median 60) with no soft-clips or duplicates and 4 distinct fragment starts, and the allele is absent in the normal (0/50), but the convergent strand bias, low BQ, end-localization, and NM load on tiny support mark a sequencing/mapping artifact rather than a true somatic SNV.",
+    "key_features": {
+      "tumor_depth": 97,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0619,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 6,
+      "strand_bias_fisher_p": 0.02884,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_mean": 17.167,
+      "alt_baseq_lt20": 4,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_min_end_dist": 9,
+      "alt_max_end_dist": 29,
+      "alt_within_30bp_of_end": 6,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 6.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 50,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

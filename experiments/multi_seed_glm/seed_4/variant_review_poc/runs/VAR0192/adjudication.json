@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor exactly as specified; it wrote evidence.json. TUMOR depth=75, ref=63, alt=12, read-derived VAF=0.16; NORMAL depth=59, ref=59, alt=0 (VAF=0.0).\nStep 2: Checked artifact signatures in the tumor alt reads. Base quality: median 42, min 22, none <20. Mapping quality: all 12 at MQ=60, zero MQ0/low-MQ. Mismatches: NM median=1, max=1, i.e. every alt read carries exactly one mismatch (the variant base itself) -- no background misalignment burden. Soft-clips: 0 on all 12. Duplicates/secondary/supplementary: 0.\nStep 3: Checked clumping/stranding. Strand split 9 fwd / 3 rev, Fisher strand-bias p=0.124 (not significant); ref reads split 31/32, so the site itself is strand-balanced. 11 distinct fragment starts among 12 alt reads (0.917) -- not a duplicate or single-fragment stack. Read-position spread: distances from nearest end 0,0,3,10,12,19,22,25,34,36,55,64 -- mostly interior; 3/12 within 5bp of an end, two of which are the very first base of reads starting at 115833228, one fwd and one rev from different fragments, and both MQ=60/BQ>=32. Weak residual edge concern only.\nStep 4: Normal evidence. 0 A-supporting reads out of 59 high-quality normal reads (all MQ=60, BQ>=32). If this were germline at tumor-VAF-like fraction 0.16 the chance of 0/59 is ~0.84^59 ~ 3e-5; if heterozygous germline, 0/59 is ~0.5^59 ~ 1.7e-18. Germline/shared signal effectively excluded at read level.\nStep 5: Supplementary check with my modified copy (context_check.py, a from-scratch mini extractor using bam_access directly; changes vs shared script: +/-7bp window pileup per position, per-read NM of REF reads, alt query-position/strand list). Result: every flanking position 115833222-115833228 and 115833230-115833236 is monomorphic to the reference in both tumor (63-79 reads) and normal (55-61 reads) -- no neighboring mismatch cluster or local error hotspot; REF reads have NM=0 in both samples (63 tumor, 59 normal) while alt reads have NM=1, confirming the alt reads differ from ref reads only at this one base.\nStep 6: Integration. All classic artifact signatures are absent (no strand bias, no low BQ/MQ, no end clustering beyond 2 first-base reads on opposite strands, no mismatch/softclip burden, no duplicate stack of few fragments) and the allele is completely absent from 59 normal reads. The main residual uncertainty is the modest alt count (12 reads, VAF 0.16), where absence of visible artifact signatures is weaker positive evidence; but with NM=1 exactly on all 12 alt reads and NM=0 on all ref reads plus a clean flanking window, a sequencing/mapping artifact origin is very unlikely. Verdict: real somatic SNV, p_real=0.9, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0192",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/59 reads (VAF 0.0) while tumor alt=12/75 (VAF 0.16)",
+      "all 12 alt reads MQ=60 and alt BQ median 42 (min 22, none <20)",
+      "alt NM=1 exactly on all 12 reads (only the variant base); ref reads NM=0 on all 63",
+      "strand split 9 fwd/3 rev, Fisher p=0.124; 11/12 distinct fragment starts",
+      "flanking +/-7bp window monomorphic in both samples; only 3/12 alt reads within 5bp of a read end"
+    ],
+    "justification": "IGV-style read of the pileup: 12 of 75 tumor reads show T>A (VAF 0.16) with clean support -- all alt reads MQ=60, alt BQ median 42 (min 22) with none below 20, NM=1 on every alt read (so no extra mismatch/misalignment burden), zero soft-clips, no duplicates or secondary alignments, and 11 distinct fragment starts. Strand support is 9 forward / 3 reverse, Fisher p=0.124 (not significant), and the alt base sits mostly interior (only 3/12 within 5bp of an end; two are first-base reads on opposite strands from different fragments). The matched normal shows 0 A-supporting reads in 59 (all MQ=60), excluding germline/shared signal. A +/-7bp window is monomorphic in both samples, so no local error hotspot. No artifact signature present; judged a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_reads": 12,
+      "tumor_ref_reads": 63,
+      "tumor_vaf_from_reads": 0.16,
+      "alt_strand_fwd_rev": "9/3",
+      "strand_bias_fisher_p": 0.12398,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 22.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 3,
+      "alt_within_30bp_of_end": 8,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "ref_reads_nm_all_zero": true,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 11,
+      "alt_frac_distinct_starts": 0.917,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "normal_vaf_from_reads": 0.0,
+      "window_flanking_positions_monomorphic_both_samples": true,
+      "tumor_alt_qpos_list": [125,102,92,77,64,58,55,34,25,22,0,0]
+    }
+  }
+}

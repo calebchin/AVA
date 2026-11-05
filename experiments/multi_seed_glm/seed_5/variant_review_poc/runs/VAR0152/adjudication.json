@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "STEP 1 (tumor pileup, chr17:17903638 T>G): depth 48, 42 T, 4 G, 2 other (1 A, 1 C); VAF 8.7%. Normal: depth 39, 38 T, 0 G, 1 A. Alt allele completely absent in normal (0/39) - consistent with somatic, but a tumor-only artifact equally fits; absence in normal is expected for a technical error too. STEP 2 (strand): alt 4 fwd / 0 rev while ref is balanced (27 fwd / 18 rev). With n=4 the Fisher p is only 0.281, but 4/0 with an expectation of ~2/2 is the artifact direction; all evidence is strand-restricted forward. STEP 3 (base quality): alt BQ median 11 vs ref median 37; 3 of 4 alt bases carry BQ 11 (alt BQ<20 count 3/4); only read 3 has BQ 37. A variant supported mainly by Q11 bases sits near the error floor. STEP 4 (position in read): per the shared extractor end_dist 12-17 (0/4 within 5bp, 4/4 within 30bp). I recomputed from primary CIGARs (55M1S, 55M, 1S45M8S, 1S52M): nearest aligned-end distances are 6, 16, 13, 10 bp - all four G's fall in the final ~16bp of the aligned stretch, the classic end-of-read error zone; extractor metric is inflated by softclips, so the true clustering is worse than nominal. STEP 5 (mapping): alt MQ 40-60 (median 45.5), no MQ0 - superficially fine, but 2 of 4 alt reads carry XA alternate alignments with softclips, and read 38815 has XS alignment score 40 > AS primary 35, i.e. its reported alignment is WORSE than an alternative - a direct misalignment signature on 1 of 4 support reads. STEP 6 (mismatch context via MD/NM; my added features): all 4 alt reads show a mismatch at 0-based 17903630 (ref T), but check of 47 ref reads shows 41/47 carry it too (read consensus C/C at 1-based 17903631-32 region; sample homozygous vs reference) - so it is locus-wide, not read-specific, and I do NOT penalize alt NM for it. After removing it: read 44916 (BQ 37) carries exactly 1 extra mismatch (the variant) - clean; read 4850 (BQ 11) likewise clean; read 11988 (BQ 11) has 1 extra (A at 17903647, seen in 3/53 reads); read 38815 (BQ 11) has 2 extra plus the XS>AS ambiguity - scrappiest read. STEP 7 (fragment identity): TLENs 403/387/410/649 and distinct mate starts - 4 genuinely distinct templates, not a duplicate stack; but 3 converge on leftmost start 17903600 and all 4 are forward-strand end-of-read G's. STEP 8 (integration): support = 1 half-good read (BQ37, MQ40, 6bp from aligned end) + 3 Q11 end-of-read forward-strand reads over 2 start positions. Expected pattern for a true 8.7% VAF SNV: strand-balanced, higher BQ, spread along read. Observed pattern matches a strand- and position-restricted sequencing error (e.g., context/end error) with coincidental absence in normal. The single informative read sits 6bp from the read end. No artifact signature is absent; several co-occur. At 4 reads, absence of artifact signatures would itself carry little weight, but here they are present. DECISION: artifact, p_real 0.12, confidence medium (a real subclonal event cannot be fully excluded, but the read-level evidence overwhelmingly favors a technical error).",
+  "verdict_object": {
+    "variant_id": "VAR0152",
+    "verdict": "artifact",
+    "p_real": 0.12,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt BQ median 11 vs ref median 37; 3 of 4 alt bases BQ<20",
+      "alt strand 4 fwd / 0 rev vs ref 27 fwd / 18 rev (Fisher p=0.281)",
+      "all 4 G bases 6-16 bp from the ALIGNED read end (primary CIGARs); 0 in mid-read",
+      "2 of 4 alt reads carry XA alternates; read 38815 has XS=40 > AS=35 (primary worse than alternate)",
+      "tumor VAF 8.7% (4/48) vs normal 0/39; only 2 distinct left starts (3 reads at 17903600)"
+    ],
+    "justification": "Tumor 4/48 G (VAF 8.7%), normal 0/39. The 4 alt reads are strand-restricted (4 fwd/0 rev vs ref 27/18), 3 of 4 carry BQ 11 (median 11 vs ref 37), and by primary CIGAR all four G's sit within 6-16 bp of the aligned read end - the end-of-read error zone. Two of four have XA alternate alignments, one with XS=40 > AS=35 (reported alignment worse than an alternative - misalignment). TLENs 403/387/410/649 confirm 4 distinct templates, but 3 share left start 17903600. The locus-wide T-vs-C mismatch at 17903631 (41/47 ref reads) is not alt-specific. Only one supporting read (BQ 37) is half-decent and it lies 6 bp from the read end; the rest are Q11 end-of-read forward-strand bases. Pattern is a strand- and position-restricted sequencing error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 48,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.087,
+      "normal_alt_count": 0,
+      "normal_depth": 39,
+      "alt_strand_fwd_rev": "4/0",
+      "ref_strand_fwd_rev": "27/18",
+      "strand_bias_fisher_p": 0.281,
+      "alt_baseq_median": 11.0,
+      "ref_baseq_median": 37.0,
+      "alt_baseq_lt20_count": 3,
+      "alt_mapq_median": 45.5,
+      "alt_mapq0": 0,
+      "alt_nearest_aligned_end_dist_bp": [6, 16, 13, 10],
+      "alt_with_XA_alternate": 2,
+      "alt_XS_gt_AS_reads": 1,
+      "alt_nm_after_locuswide_correction": [1, 1, 1, 2],
+      "alt_distinct_templates": 4,
+      "alt_tlen": [403, 387, 410, 649],
+      "alt_distinct_left_starts": 2,
+      "alt_softclipped_reads": 3,
+      "alt_duplicate_reads": 0,
+      "locuswide_mismatch_17903631_ref_reads": "41/47"
+    }
+  }
+}

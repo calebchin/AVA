@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 -- Extractor run on shared script. TUMOR: depth 47, ref 44, alt 3 (VAF 6.4%, raw counts 3/47); alt strand 0 fwd / 3 rev; Fisher SB p=0.234; alt BQ median 42 (min 37); alt MQ median 39 (27-40), MQ0=0, MQ<20=0; end_dist median 44 (20-48), 0 within 5bp, 1 within 30bp; NM median 1 (max 3); softclip 1/3 reads; 3/3 distinct fragment starts; 0 duplicate, 0 secondary/supplementary. NORMAL: depth 64, ref 62, alt 1 (1.6%); that read is reverse strand, BQ 42, MQ 25, NM 2, end_dist 22; ref strand balance 32f/30r.\n\nSTEP 2 -- Noted a convention hazard and wrote my own read-level checks (bam_access via my own scripts, not the shared extractor): a first pass that complemented reverse-strand base calls misclassified reads, so I inspected raw aligned base calls and found this BAM already stores reverse-mapped reads' sequences in reference orientation (reverse reads over the T reference show T). All conclusions below use corrected base attribution, verified against the shared extractor's counts (tumor 44 T / 3 C; normal 62 T / 1 C). I ran two custom scripts: custom_check2.py (mate-pair corroboration + alt-read local sequence) and context_check.py (per-strand MQ/NM strata). Modifications vs shared script: base convention fix, mate interrogation, per-strand MQ/NM stratification; extractor's other features confirmed unchanged.\n\nSTEP 3 -- Per-alt-read detail: all 3 tumor alt reads carry the identical local context CCACCACGCC[C]GGCTAATTTT; two are otherwise clean (NM=1, i.e. their only mismatch is the alt; BQ 42 and 37; MQ 39 and 40; 44 and 48 bp from read end). The third is weak: MQ 27, NM 3, 1 soft-clipped base, 20 bp from the end. No tumor mate covers the locus (fragment spans ~500 bp; mates at 17037487-17037878), so mate corroboration is unavailable.\n\nSTEP 4 -- Strand composition. Ref reads are balanced in both samples (tumor 23f/21r, normal 32f/30r), yet every alt-supporting read in both samples is reverse strand: 0/3 tumor forward and 0/1 normal forward, i.e. 4/4 overall. The Fisher p of 0.234 is uninformative here -- with only 3 alt reads, the minimum attainable p for a 0/3 split against balanced ref is ~0.23, so no non-significance should not be read as reassurance. Under a strand-unbiased model, 4/4 is ~6% likely.\n\nSTEP 5 -- Mapping-quality stratum. Confident reads at the locus are MQ 60 (tumor ref median 60). The per-strand context check shows reverse reads at this locus are mildly lower-MQ as a class (tumor rev median 54, normal rev median 51 vs 60 forward), and low-MQ (<45) ref-supporting reads occur on both strands. But the key point: ALL alt support (and the normal's alt read) sits in the low-MQ reverse stratum (MQ 27/39/40 tumor; 25 normal), while zero alt support comes from the MQ-60 majority. Under a real-variant hypothesis the alt reads should sample the locus's read population; P(all 3 from the ~10-11% low-MQ stratum) is ~0.1%, and combined with 4/4 reverse-strand the joint observation is strongly weighted against 'real'.\n\nSTEP 6 -- Normal. Germline is excluded (normal VAF 1.6%, not ~50%; tumor VAF only 6.4%, so not a shared heterozygous variant). The normal's single alt read is itself the noisiest read in the sample's coverage of the locus: MQ 25, NM 2 -- its local sequence CCACCACGCC[C]AGCTAATTTT shows an extra mismatch immediately adjacent (GGCT -> AGCT) -- and 22 bp from its end. It therefore looks like an independent random error in the same low-MQ reverse-read stratum, not residue of a true clone (1/64 is also within background error expectation).\n\nSTEP 7 -- Integration. In favor of REAL: 3 distinct fragment starts, no duplicates, no soft-clipping on 2/3 reads, high base quality (37-42), variant base mid-read, and 2 of 3 alt reads are otherwise perfect (NM=1) which is not the classic noisy-error look; VAF 6.4% is compatible with a subclonal/mosaic clone at 47x. Against REAL: complete reverse-strand confinement in BOTH samples; every alt read maps at MQ 27-40 in a locus where 60 is the median; one of three alt reads carries NM=3 + softclip at 20 bp from the end; the single normal alt read shows an adjacent extra mismatch at MQ 25. A real 6.4%-VAF clone would, with 3 supporting reads, be expected to include at least one forward-strand and one MQ-60 read; seeing neither is improbable. The two NM=1 reads are consistent with a systematic-context or misalignment-driven error mode in the low-MQ reverse stratum rather than Illumina random error, and error modes tied to mis-mapped reverse reads are exactly what this profile looks like.\n\nSTEP 8 -- Verdict. ARTIFACT, most likely misalignment/context-driven error accruing exclusively in the reverse-strand low-MQ stratum, with no fragment-level or strand corroboration and near-background signal in the normal. Because two alt reads are individually clean and 3 fragments support it, residual doubt: p_real 0.2, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0228",
+    "verdict": "artifact",
+    "p_real": 0.2,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads 3/3 on reverse strand (0 forward) vs balanced ref 23F/21R; 4/4 reverse across both samples",
+      "all 3 tumor alt reads MAPQ 27-40 vs locus median MAPQ 60",
+      "tumor VAF 0.064 (3/47 reads, 3 distinct fragment starts)",
+      "only normal alt read is 1/64 at MAPQ 25, NM=2, extra mismatch adjacent to the alt base",
+      "2/3 alt reads clean (NM=1, BQ 42/37, 44-48 bp from end) but 1 alt read MQ 27, NM=3, softclip, 20 bp from end"
+    ],
+    "justification": "Tumor shows 3 alt reads of 47 (VAF 6.4%), all on the reverse strand while ref splits 23F/21R, and all at MAPQ 27-40 in a locus whose confident reads are MAPQ 60; the third alt read adds NM=3, softclip and sits 20bp from the read end. The normal's single alt read (1/64) is the noisiest read there (MQ 25, NM 2 with a second mismatch directly adjacent), matching the same low-MQ reverse-stratum error mode, and excludes germline (VAF 1.6%, not ~50%). Two alt reads are individually unremarkable (NM=1, BQ 42, mid-read, 3 distinct fragment starts, no duplicates), which keeps some doubt, but a true clone sampling 3 fragments would almost certainly include a forward-strand MQ-60 read; seeing neither across both samples fits misalignment/context-driven error in the reverse low-MQ stratum, not a somatic SNV. Fisher SB p=0.234 is uninformative at n=3 and not reassurance.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_reads": 3,
+      "tumor_vaf": 0.0638,
+      "tumor_alt_strand_fwd_rev": "0/3",
+      "tumor_ref_strand_fwd_rev": "23/21",
+      "tumor_strand_bias_fisher_p": 0.23404,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 39.0,
+      "tumor_alt_mapq_min": 27.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3,
+      "tumor_alt_distinct_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_end_dist_min": 20,
+      "normal_depth": 64,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.0159,
+      "normal_alt_read_mapq": 25,
+      "normal_alt_read_nm": 2,
+      "rev_reads_mildly_lower_mq_as_class": "tumor rev med 54 / fwd 60; normal rev 51 / fwd 60",
+      "alt_reads_all_in_lowMQ_stratum": true
+    }
+  }
+}

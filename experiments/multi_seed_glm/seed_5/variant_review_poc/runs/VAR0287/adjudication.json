@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor exactly as instructed (features below from evidence.json). TUMOR chr4:46701463 C>T: depth 58, ref 54, alt 4 (VAF 0.069), strand fwd/rev 2/2 (Fisher SB p=1.0, i.e. no strand bias), alt BQ median/min 42/42 (0 reads under BQ20), alt MQ median 60 (0 reads MQ0 or under MQ20), alt end-distance mean/min/max 39.25/24/55, 0 of 4 within 5bp of an end (1 of 4 within 30bp, but spread 24-55 so no end clustering), NM median 1.5 / max 3, soft-clip 0 on all 4 alt reads, 4 distinct fragment starts out of 4 alt reads (frac 1.0), 0 duplicates, 0 secondary/supplementary, 4/4 proper pairs. NORMAL: depth 69, ref 69, alt 0 (VAF 0.0), nothing else non-ref at the site.\n\nSTEP 2 - Wrote custom_checks.py in my dir (added features beyond the extractor): (a) +/-15bp neighborhood pileup with min BQ/MQ 0 in both samples to look for nearby variant context or artifact columns; (b) per-alt-read detail: qname, strand, read start/end, read length, query offset of the alt base, mate start and mate strand, duplicate flag. Result: the 4 alt reads are 4 different qnames -> 4 independent DNA molecules, not an overlapping mate pair or duplicate/OCR stack. Fragment layout is also heterogeneous: two left-anchored reverse reads whose mates lie at 46701100/46701171 and two right-anchored forward reads whose mates lie at 46701577/46701666; an artifact (e.g. an error repeated on one strand of one lane/flowcell tile) would not usually be spread over independent fragments anchored on both sides of the locus. Neighborhood check: no OTHER position within 15bp has a non-reference signal in either sample besides the variant site itself (tumor 4x T vs 54 C; normal 0x T vs 69 C at 1-based 46701463). The wide column dump also showed that all apparent T/G/A 'non-C' columns nearby are simply reference bases where every covering read agrees - not a misalignment region.\n\nSTEP 3 - Wrote md_check.py to ask whether the elevated NM on 2 of the 4 alt reads (NM 3 and 2, vs ref-supporting tumor reads NM mean 0.17) means misalignment. MD tags: read 1 '9G12T82C24' (variant at read base 106; extra mismatches at read bases 10 and 23, ref bases 1-based 46701367 G and 46701380 T), read 2 '11T82C55' (variant at read base 95; one extra mismatch at read base 12, ref 46701380 T), reads 3 and 4 '46C86' and '32C101' - their ONLY mismatch is the variant itself. So the two NM=1 reads are clean. Where do the 3 extra mismatches sit? In a stretch where the reference alternates T and G (a TG-repeat-like region), and I checked the pileup at exactly those ref positions in BOTH samples: the same scattered substitutions are present at similar low counts in the matched normal (at ref 1-based 46701380 the read shows G where ref is T - tumor ~4-5 reads and normal ~5-6 reads show G; at ref 46701367, A in 2 tumor reads and 3 normal reads). That is shared repeat-related base noise / systematic error affecting many reads in both samples, NOT a misalignment signature specific to the alt reads; and both extra-mismatch positions are far from the variant (>=80bp downstream in read coordinates) and not near read ends.\n\nSTEP 4 - Context sanity checks (derived, from read consensus): trinucleotide around the site is T-C-T (1-based 46701462 T, 46701463 C, 46701464 T) - no CpG/deamination hotspot context; strand-balanced support also argues against an FFPE single-strand cytosine deamination pattern. No homopolymer at the site (single C flanked by T/T), so no polymerase slippage mechanism. Depth is similar in tumor (58) and normal (69), so the 4/58 vs 0/69 contrast is not a depth artifact.\n\nSTEP 5 - Weighing. Artifact explanations considered: (a) strand bias - absent (2/2, p=1.0); (b) end effects - absent (min 24bp from an end, distances 24/32/46/55 not clustered); (c) low BQ/MQ - absent (all 4 alt bases BQ42, all MQ60, matching the best-quality ref reads); (d) duplicate/secondary stack - absent (4 independent qnames, 0 dup, 0 secondary/supplementary, 1.0 distinct-start fraction); (e) mapping error from a nearby repeat - the repeat noise exists but is shared by normal reads and does not concentrate in the alt reads; the two NM=1 alt reads carry only the variant; (f) germline/shared signal - 0/69 in the normal at depth 69, which at the 4/58 tumor VAF makes a germline call statistically untenable (a true het would appear ~34 reads in the normal; even a 1% error rate would need ~1 normal read, and there are 0); (g) random sequencing error - 4 independent molecules at max BQ42 converging on the same T on both strands is a low-probability coincidence, and an FFPE/deamination mechanism is not supported. Counterweight: with only 4 alt reads, absence of artifact signatures is not strong positive evidence by itself; a 4-read pileup can never be as convincing as 30. But every discriminator that CAN separate artifact from real is in the 'real' direction, the normal is completely empty, and the tumor VAF (6.9%) is in the classic low-VAF somatic range. No artifact mechanism I can test survives the evidence.\n\nDECISION: real somatic SNV. p_real 0.82, confidence medium (limited alt count is the only reason it is not high).",
+  "verdict_object": {
+    "variant_id": "VAR0287",
+    "verdict": "real",
+    "p_real": 0.82,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal: 0/69 alt reads (tumor 4/58, VAF 0.069)",
+      "alt strand fwd/rev = 2/2, Fisher strand-bias p = 1.0",
+      "all 4 alt reads: BQ 42, MAPQ 60, MQ0 count = 0",
+      "4 distinct fragment starts / 4 alt reads (frac 1.0), 0 duplicates, 0 secondary/supplementary",
+      "alt end-distance 24/32/46/55 bp (0 of 4 within 5bp of an end); no soft-clipping"
+    ],
+    "justification": "Reading this like IGV: 4 of 58 tumor reads show T at chr4:46701463 with BQ42 and MAPQ60, supported 2 forward / 2 reverse (strand-bias p=1.0), from 4 different qnames/fragment starts with 0 duplicates or secondary alignments, at 24-55bp from read ends with no soft clipping. The matched normal has 0/69 T (0.0%), which excludes germline/shared signal. Two alt reads have extra mismatches (NM 2-3), but the MD tags place them 80-100bp away inside a T/G reference repeat, and the same scattered bases appear at similar counts in the normal - shared repeat noise, not misalignment; the other two alt reads carry only the variant. No artifact mechanism (strand bias, end effects, duplicate stack, mapping error, deamination context T-C-T) survives. Only caveat: 4 alt reads is thin evidence, so p_real is not higher.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_reads": 4,
+      "tumor_vaf_from_reads": 0.069,
+      "tumor_ref_reads": 54,
+      "normal_depth": 69,
+      "normal_alt_reads": 0,
+      "normal_vaf_from_reads": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_bp": 24,
+      "alt_end_dist_max_bp": 55,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.5,
+      "alt_nm_max": 3.0,
+      "alt_reads_with_only_variant_mismatch": 2,
+      "alt_softclippedreads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_ref_read_NM_mean": 0.173,
+      "trinucleotide_context": "TCT",
+      "nonref_columns_within_15bp_either_sample": 0
+    }
+  }
+}

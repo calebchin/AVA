@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr16:4764292 A>G. Tumor: 62 primary reads, 4 G (VAF 6.45%), strand 4 fwd / 0 rev, alt BQ median 34.5 (min 7), alt MAPQ median 40 (no MQ0), alt end_dist = 7 for all 4 reads, NM median 1, no soft clips, 4 distinct fragment starts, 0 dup/secondary; Normal: 70 reads, 0 alt.\n\nStep 2: Built a custom extractor copy (VAR0100_extra.py) adding: exact 3'-end offset of the variant base per read (via cigartuple walk), read lengths, mate positions, per-read +/-10bp sequence context, and pileup composition across a +/-10bp window in both samples. Key finding: all 4 alt reads carry the G exactly 7bp from the read 3' end; read lengths 86/63/59/53, all forward-strand read2s, mates proper on chr16 (4764511/4764520/4764570/4764640); each alt read differs from the reference by exactly 1 base (NM=1); window shows a clean single-base spike (A60/G4) with no other nearby alt concentration and normal showing only singleton noise.\n\nStep 3: Quantified read-end geometry. Of the 33 plus-strand reads covering the site, 22 extend >=11bp past it and 0 of them carry G; all 4 alt reads sit in the 3'-dist<=8 substack, all at the identical offset of 7bp from the 3' end. Under exchangeability of reads covering the site, P(4/4 alt reads fall in the 6-read offset-7 group of 62) = C(6,4)/C(62,4) ~ 2.7e-5. Also 4/4 alt on + strand while coverage is 33+/31-.\n\nStep 4: Tested whether a shared end coordinate is family-wide. All 4 alt reads end at exactly the same genomic coordinate 4764299 together with 2 ref reads (starts 4764214-4764247). End-coordinate stacks of 3-6 reads are common in both BAMs, but their tail bases are internally homogeneous: 11 other regional stacks are uniform across tail offsets -9..-1, except one 1/5 singleton elsewhere. The 4764299 stack is discordant only at offset -7 (G4/A2), i.e. exactly the variant position. This means the 4 alt reads constitute one read-end family (functionally a near-duplicate stack, ~1 independent molecular observation) whose members were modified at one position, rather than 4 independent fragments supporting a variant.\n\nStep 5: Checked counter-hypotheses for 'real': alt MAPQ 40-60, NM=1, no soft clips, 2/4 alt bases at BQ 42, normal 0/70 (not germline). These exclude gross misalignment and germline, but the prompt's warning applies: with only 4 alt reads, absence of further artifact signature is not strong positive evidence. The positive artifact signatures present are: uniform 3'-end displacement of the alt base (all 4 reads at the same 7bp offset), confinement of the alt to 11 narrow-end reads (0 of 51 wide-overhang reads), complete single-strand concentration, and one alt base at BQ 7. No mechanism that produces a true subclonal SNV can restrict it to reads sharing an identical 3'-end offset and strand while 56 well-covering reads show 0 alt.\n\nStep 6: Integrated verdict. The geometry is decisive for a technical artifact: variant evidence = one modified read-end family at 4764299, not independent clonal support. Verdict: artifact. p_real = 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0100",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt reads at EXACTLY 7bp from the 3' read end in 4/4 reads (ref end_dist median 7, alt_within_30bp_of_end = 4/4)",
+      "0 of 51 tumor reads with >8bp of 3' overhang carry G; alt confined to the 11 narrow-end reads (4/11)",
+      "all 4 alt reads on + strand (4 f / 0 r) at a site covered 33+/31-",
+      "all 4 alt reads end at the same coordinate 4764299: one 6-read end-family with 4 G, tail discordant only at the variant offset (other 11 regional end-stacks are internally homogeneous)",
+      "alt BQ min 7 (1 read BQ<20), alt MAPQ median 40 vs ref 60; normal 0/70"
+    ],
+    "justification": "Tumor shows 4/62 G (VAF 6.4%), normal 0/70, so this is not germline. But the alt evidence is a read-end artifact stack: all 4 alt reads are + strand and carry the G exactly 7bp from the 3' end, and all 4 end at the same coordinate (4764299), forming one 6-read end-family in which 4 reads are discordant only at the variant offset while every other read-end stack in the region (3-6 reads each) is internally homogeneous. Coverage geometry makes a real SNV essentially impossible: 0/51 reads with >=11bp of 3' overhang show G (hypergeometric p ~ 2.7e-5 for 4/4 in the offset-7 group), and with staggered-but-identical ends the 4 reads are one molecular family, not independent fragments. One alt base has BQ 7 and 3/4 have MAPQ 40. NM=1, no soft clips and solid BQ on 2 reads rule out gross misalignment, not this clustering. Artifact.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0645,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "4/0",
+      "site_strand_coverage_plus_minus": "33/31",
+      "alt_baseq_median": 34.5,
+      "alt_baseq_min": 7.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median_bp": 7.0,
+      "alt_end_dist_values_bp": [7, 7, 7, 7],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_read_count": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "reads_with_3p_overhang_gt8bp": 51,
+      "alt_reads_in_overhang_gt8bp_group": 0,
+      "reads_at_offset7_from_3p_end": 6,
+      "alt_reads_in_offset7_group": 4,
+      "end_stack_reads_at_coord_4764299": 6,
+      "end_stack_alt_reads": 4,
+      "hypergeometric_p_all4_alt_in_offset7_group": 2.7e-05,
+      "other_regional_end_stacks_tested": 11,
+      "other_stacks_internally_homogeneous": true
+    }
+  }
+}

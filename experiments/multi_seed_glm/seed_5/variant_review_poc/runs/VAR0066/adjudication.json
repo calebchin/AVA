@@ -1,0 +1,37 @@
+{
+  "reasoning_trace": "1. Ran the shared feature extractor on chr9:5817180 G>A. TUMOR: primary_depth=45, ref=45, alt=0, other=0, vaf=0.0. NORMAL: primary_depth=38, ref=38, alt=0, other=0, vaf=0.0. The alt allele A is supported by ZERO reads in both samples; del/skip count is 0, so no read skips the base either (an indel is not masking an alt call).\n2. Read-quality sanity check on the site: ref base quality median 42 (tumor mean 38.1, normal mean 36.5), ref mapping quality median 60 (tumor mean 52.2; only minima 6-9 on a couple of reads), strand balance 26f/19r (tumor) and 21f/17r (normal). The locus is cleanly and confidently sequenced as G in both samples - this is not a low-quality or poorly mappable base where an alt could hide.\n3. I copied the extractor to VAR0066_extractor.py and additionally wrote window_check.py (modified extractor logic, noted in evidence-adjacent files) to pileup a +/-20bp window with stepper='nofilter', min_base_quality=0, including low-quality (BQ<20) non-ref counts and pysam pileup-column indel flags. Result: at 5817180 the column is monomorphic G in tumor (45/45) and normal (38/38), zero BQ<20 non-ref bases, zero indel reads. Scanning the whole window, the only non-ref counts are isolated 1-3 read, mostly BQ<20 mismatches scattered at random positions in both samples - classic random sequencing error noise, not a coherent allele anywhere near the candidate. No indel within +/-5bp of the site that could have shifted a G>A call.\n4. IGV-review verdict logic: a real somatic SNV at ~standard tumor purity/VAF would almost certainly show at least a few alt-containing reads out of 45x tumor depth; even a sub-1% subclonal call cannot be adjudicated REAL from reads when the observed count is exactly 0/45 in tumor and 0/38 in normal with high BQ/MQ. There is no artifact signature to dissect either - there is simply no alt evidence at all. An absence of alt alleles with 45x depth cannot be an undetected real variant caused by 'not enough reads': a real caller candidate at this depth with zero supporting reads indicates the candidate came from somewhere other than this pileup, and read-level evidence says artifact/germline-absent... specifically, it is not supported at all, so it must be judged not real.\n5. Conclusion: verdict=artifact (no alt evidence; effectively a false-positive candidate). p_real=0.01, confidence=high. The one caveat: with alt_count=0, many classic artifact features are null by construction, but the decisive fact is 0/45 tumor and 0/38 normal non-G bases at the site (counting all base qualities), which alone suffices.",
+  "verdict_object": {
+    "variant_id": "VAR0066",
+    "verdict": "artifact",
+    "p_real": 0.01,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt_count=0 of primary_depth=45 (vaf=0.0)",
+      "normal alt_count=0 of primary_depth=38 (vaf=0.0)",
+      "tumor ref base quality median=42, ref mapping quality median=60 (site cleanly sequenced)",
+      "window_check: 5817180 column monomorphic G in tumor (45/45) and normal (38/38), 0 indel reads +/-20bp",
+      "del_or_skip_count=0 in both samples (no indel masking an alt call at this base)"
+    ],
+    "justification": "Alt allele A is supported by zero reads: tumor 0/45 (vaf=0.0), normal 0/38 (vaf=0.0), with del_or_skip_count=0 in both. The site itself is cleanly sequenced - ref base quality median 42 and ref mapping quality median 60 in tumor, balanced strand coverage 26f/19r - so a real A allele could not be hiding in low-quality or unmappable reads. A modified +/-20bp window pileup (my window_check.py, min_base_quality=0, nofilter stepper) shows the position monomorphic G in both samples and no indel within +/-5bp that could mis-anchor the call. With 0 alt reads at 45x tumor depth there is no evidence to support calling this real; it fails the most basic IGV check of seeing the variant in the reads.",
+    "key_features": {
+      "tumor_primary_depth": 45,
+      "tumor_ref_count": 45,
+      "tumor_alt_count": 0,
+      "tumor_other_base_count": 0,
+      "tumor_vaf_from_reads": 0.0,
+      "tumor_del_or_skip_count": 0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_ref_strand_fwd": 26,
+      "tumor_ref_strand_rev": 19,
+      "normal_primary_depth": 38,
+      "normal_ref_count": 38,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0,
+      "normal_ref_baseq_median": 42.0,
+      "normal_ref_mapq_median": 60.0,
+      "window_nonref_at_locus_bq_lt20_tumor": 0,
+      "window_indel_reads_within_20bp_tumor": 0
+    }
+  }
+}

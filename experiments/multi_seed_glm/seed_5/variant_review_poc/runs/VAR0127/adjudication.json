@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor verbatim on chr20:9768034 C>A; report saved to evidence.json. Tumor depth 72 (9 A-supporting, 63 C, 0 other; VAF 0.125). Normal depth 59 (0 A). Step 2: Ran my own supplementary probe (pysam fetch through bam_access) to enumerate every non-reference base call in both samples and to confirm the tumor alt reads' NM/identity. Tumor non-ref calls = exactly 9 A bases, nothing else. Step 3: Per-read audit of the 9 alt reads. All 9 have base-quality 42 (one 32), mapping-quality 60, NM=1 (the C>A is the ONLY mismatch in each read -> no co-misalignment), softclip 0, duplicate/secondary/supplementary 0, proper-pair 9/9. Step 4: Fragment analysis. ref_start values 9767930..9768021 -> 9 distinct fragments out of 9 alt reads (frac 1.0), so no duplicate stack or PCR-family inflation. Step 5: Position within read. Zero alt reads within 5 bp of a read end; 4/9 within 30 bp (median end-dist 44 bp) - ordinary spread, not end-clustered. Step 6: Strand balance. 2 fwd / 7 rev alt; Fisher p=0.153, not significant (ref reads are 33/30, so sampling noise of 9 reads explains the imbalance). Step 7: Normal review. 58/59 C; the single disagreeing base is a T (BQ 22, NM=3), a different allele with a poor base quality and a 3-mismatch read - a routine sequencing error, NOT the alt. Alt allele 0/59 in normal, excluding germline/shareage; the one normal artifact also shows why the tumor's error profile (BQ median 42, NM median 1) is qualitatively different from noise. Step 8: Integration. Every artifact axis (strand bias, BQ, MQ, end-clipping, fragment diversity, mismatch burden) is favorable or neutral, and the alt count (9 independent fragments) is high enough that signatures would plausibly be visible if a technical issue existed. The 12.5% tumor VAF is consistent with a heterozygous somatic SNV in an impure sample or a subclonal clone. Verdict: real somatic SNV, p_real 0.93, medium-high confidence held at high because alt support is one-sided (7/9 reverse) though not significant. No extractor modification was needed; only an added read-level probe (non-ref base enumeration with BQ/MQ/NM/strand/start per read) run from a temp script inside this working directory; evidence.json contains the unmodified extractor output.",
+  "verdict_object": {
+    "variant_id": "VAR0127",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt support 0/59 reads (VAF 0.0)",
+      "tumor alt BQ median 42, min 32, none <20; alt MQ 60 for all 9",
+      "9/9 alt reads from distinct fragment starts, 0 duplicates, NM=1 in all 9",
+      "0/9 alt reads within 5bp of read end; softclip 0",
+      "strand 2F/7R, Fisher p=0.153 (not significant)"
+    ],
+    "justification": "9/72 tumor reads (VAF 0.125) carry the A with baseQ median 42 and MAPQ 60 on all 9; NM is exactly 1 on every alt read, meaning the C>A is the sole mismatch with no surrounding misalignment, no soft-clip, no duplicates. All 9 alt reads are independent fragments with starts spanning 9767930-9768021, and none sits within 5 bp of a read end. Strand split 2F/7R is mild and non-significant (Fisher p=0.153). The normal has 0/59 A-support; its only discrepant base is a T (BQ 22, NM=3), a distinct low-quality error allele, not the A. Clean quality, position spread, fragment independence and complete normal absence favor a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_alt_count": 9,
+      "tumor_vaf": 0.125,
+      "normal_depth": 59,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "strand_fwd_rev": "2/7",
+      "strand_bias_fisher_p": 0.15299,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 9,
+      "normal_nonref_bases": "1x T (BQ22, NM=3) - not alt"
+    }
+  }
+}

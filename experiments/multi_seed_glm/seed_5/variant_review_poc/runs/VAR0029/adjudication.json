@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr14:85576692 T>A; output saved to evidence.json. Tumor: primary depth 177, 150 ref / 27 alt / 0 other, VAF 15.25%. Normal: depth 42, 42 ref / 0 alt, VAF 0%.\nStep 2: Strand support. Alt reads 10 forward / 17 reverse; ref reads 76F/74R. Fisher strand-bias p = 0.215, i.e. no significant strand bias (normal would expect ~50/50; 10/17 is well within it). Rules out the classic single-strand C>A/G>T artifact pattern.\nStep 3: Base and mapping quality on alt reads are clean: median alt BQ 42, min 32, zero alt bases with BQ<20 (ref min BQ is 11, so some ref bases are worse than any alt base). Alt MQ uniformly 60 (min=max=60), 0 MQ0, 0 alt reads with MQ<20; ref MQ min 45. Not a mapping-error call.\nStep 4: Read-position spread. Alt base distance from nearest read end: mean 30.1, median 31, min 1, max 73. Only 2/27 (7.4%) within 5 bp of an end; 13/27 (48%) within 30 bp, which for 100+ bp reads with these start offsets is roughly the expectation rather than end-clustering (no pile-up at a single edge value). The two nearest-end reads (end_dist 4 and 1, the 85576557 and 85576690 starters) each carry BQ 37-42 and NM 1-2, and each is only one read, not a cluster.\nStep 5: Misalignment burden. Alt NM: median 1.0, max 2 (n=27); the variant base itself accounts for 1 mismatch, so most alt reads carry no additional mismatches and none carry more than one extra. Soft-clip = 0 on all 27 alt reads; 0 secondary/supplementary; all 27 proper pairs. No signature of mismapping onto a paralog.\nStep 6: Fragment support. 26 distinct fragment start positions among 27 alt reads (96.3%); starts spread continuously from 85576557 to 85576690 across both strands. The one repeated start (85576680, a + and a - read) is best explained as the two mates of one fragment. Only 3 duplicates. Not a duplicate/PCR-stack artifact.\nStep 7: Normal. 0/42 alt reads at this position; a 15% VAF allele with 42 normal reads would give ~6 expected alts (P(0 | n=42, p=0.15) ~ 0.001 if truly present at that VAF). Normal is clean and the variant is tumor-specific.\nStep 8: Derived check (custom). I wrote a small independent pysam pileup via the bam_access helper (kept as a one-off script, recorded in evidence.json under derived_custom_check; I did NOT modify the shared extractor): tumor T=144/A=26, normal T=41/0 A. Independently confirms the extractor's counts and the complete absence of A in the normal. No extra custom windows were needed - the single decision-driving question was normal presence, and it is absent.\nWeighing: every artifact signature is absent and every real-variant signature is present (both-strand support 10/17, BQ median 42, MQ 60, NM median 1, zero soft-clip, 26/27 distinct fragments, 0/42 in normal). 27 alt reads is far above the regime where absence of artifact signatures is uninformative. Residual doubt: modest normal depth (42x) leaves it possible to miss a very low-grade germline/shared allele (a 2% germline mosaic would yield 0-1 normal reads ~often), and 3 dup-flagged alt reads. Hence p_real below 0.99 but firmly real, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0029",
+    "verdict": "real",
+    "p_real": 0.91,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 27/177 alt (VAF 0.1525) vs normal 0/42 alt reads",
+      "alt strand split 10 fwd / 17 rev, strand-bias Fisher p=0.215",
+      "alt base quality median 42 min 32, zero alt bases BQ<20",
+      "all 27 alt reads MQ 60, MQ0 count 0, soft-clip 0",
+      "26 distinct fragment starts among 27 alt reads; alt NM median 1 max 2"
+    ],
+    "justification": "Classic clean somatic SNV profile. Tumor 27/177 (15.25% VAF), normal 0/42. Alt supported on both strands (10F/17R, Fisher p=0.215, no strand bias). Alt base qualities are excellent (median 42, min 32, none <20) and better than the worst ref bases (min 11). All 27 alt reads MQ 60 with no MQ0, no soft-clipping, NM median 1 (just the variant itself, max 2), all proper pairs, so no misalignment signature. Alt bases sit mid-read (median 31 bp from an end; only 2/27 within 5 bp) and come from 26 distinct fragment starts spread 85576557-85576690, so this is not a duplicate or end-effect stack. My independent pysam pileup confirmed tumor T144/A26, normal T41/A0. Only residual concern is modest 42x normal depth limiting power against a very-low-grade shared allele.",
+    "key_features": {
+      "tumor_depth": 177,
+      "tumor_alt": 27,
+      "tumor_vaf": 0.1525,
+      "tumor_other_base_count": 0,
+      "alt_strand_fwd": 10,
+      "alt_strand_rev": 17,
+      "strand_bias_fisher_p": 0.21495,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_median": 31.0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 13,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 26,
+      "alt_frac_distinct_starts": 0.963,
+      "alt_duplicate_reads": 3,
+      "alt_secondary_or_supp_reads": 0,
+      "normal_depth": 42,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "derived_tumor_pileup": "T=144,A=26",
+      "derived_normal_pileup": "T=41,A=0"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as specified. Tumor depth 35, ref 33, alt 2 (VAF 5.7%), normal depth 42 with 0 alt reads. Both alt reads fall within 30bp of read ends (1 within 5bp), one with NM=8 and one with BQ=11 -> immediately suspicious for a 2-read variant.\n\nStep 2: Copied the extractor to VAR0298_extractor.py in my working dir and wrote an additional scratch view (extra_view.py) that walks each read's CIGAR/MD/aligned-pairs to get exact mismatch and indel positions, plus a 120bp consensus of the surrounding locus. (The shared script was never modified.)\n\nStep 3: Consensus of the tumor pileup confirms the reference base at chr15:29529272 is T and shows the locus sits inside a dense tandem-repeat block with recurring GTGG/TGTG AGGG units (e.g. ...GTGGAGGGGTGTGT GAGGGTGTGG AGGGGTGTGT GAGGG...). No other ref read carries any mismatch or low-BQ base within 6bp of the site, so the pileup itself is clean at this base.\n\nStep 4: Per-read dissection of the two alt reads:\n  - Alt read 1 (K00139...13095, forward-aligned CIGAR 28M4D24M, MAPQ 40, NM 8, BQ37, variant 2bp from read end): MD tag 4A23^GTGT3A3T13T2 shows 4 mismatches (29529223, 29529254, 29529258, 29529272) plus a 4bp deletion at 29529247-29529250. This is a read misaligned within the (TGTGTG)AGGG repeat: 8 NM events in a 52bp read, mapper already downgraded MAPQ to 40, and the candidate base itself is one of those mismatched positions 2bp from the aligner read end. This read's alt allele is not trustworthy.\n  - Alt read 2 (K00139...21200, 57M, MAPQ 60, NM 1): MD tag 15T41 -- a single T>G at 29529272, well anchored by 41 unique downstream matches (TAGCTAATCCAGTAAAGGCA...). But the alt base quality is only 11 (Q11 ~ 8% error), versus tumor ref reads with median BQ 42. The strand/fragment picture looks clean (opposite strands of the two reads, 2 distinct fragment starts, no dups/secondary), yet once read 1 is discounted as misalignment, the entire alt evidence is one Q11 base call.\n\nStep 5: The normal shows 0/42 alt reads, so there is no germline share signal to refute, and no artifact hotspot in the normal at this base. However, per the low-count caveat, the absence of visible artifact signatures in a 2-read variant is not positive evidence; and one of the only two alt reads here does carry a clear misalignment signature inside the repeat.\n\nStep 6: Integration. A real somatic SNV at 5.7% VAF would typically show all its few supporting reads clean, well-scattered across read interior positions with solid BQ. Here the burden is exactly the opposite for 1 of 2 reads and marginal (Q11) for the other, in a repeat context known to induce shifted alignments and indel-associated miscalls. Weighing everything, the probability that the T>G is a real somatic variant rather than a repeat-straddling misalignment plus a coincidental low-quality error is low. Verdict: artifact, p_real ~0.07, confidence medium (limited by just 2 alt reads).",
+  "verdict_object": {
+    "variant_id": "VAR0298",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=2/35 (VAF 0.057), normal 0/42",
+      "alt read 1 has NM=8 (MD 4A23^GTGT3A3T13T2: 4 mismatches + 4bp deletion) inside the repeat, MAPQ 40, alt base 2bp from read end",
+      "alt read 2 alt-base BQ=11 vs ref-read median BQ 42",
+      "both alt reads within 30bp of a read end (1 within 5bp); locus in (TGTGTG)AGGG tandem-repeat block",
+      "2/2 alt reads distinct fragments but only 1 survives quality/misalignment review"
+    ],
+    "justification": "Tumor shows 2/35 alt reads (VAF 5.7%); normal 0/42. One alt read (28M4D24M, NM=8, MAPQ 40) is misaligned within the (TGTGTG)AGGG tandem repeat -- MD 4A23^GTGT3A3T13T2, four mismatches plus a 4bp deletion, with the candidate base 2bp from the read end. The only clean alt read carries BQ 11 (ref median BQ 42) 15bp from the end of a 57bp read. Thus the full alt evidence reduces to a single low-quality base call plus one repeat-misalignment read in an STR context, a classic F-P/MC pattern. Artifact is favored; p_real 0.07.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0571,
+      "normal_depth": 42,
+      "normal_alt": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_min": 11,
+      "alt_baseq_median_of_trustworthy_read": 37,
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 50,
+      "alt_mapq_min": 40,
+      "alt_read1_nm": 8,
+      "alt_read1_indel": "4bp del 29529247-29529250",
+      "alt_read1_end_dist": 2,
+      "alt_read2_nm": 1,
+      "alt_read2_end_dist": 15,
+      "alt_reads_within_5bp_of_end": 1,
+      "alt_reads_within_30bp_of_end": 2,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "repeat_context": "dense (TGTGTG)AGGG tandem repeat"
+    }
+  }
+}

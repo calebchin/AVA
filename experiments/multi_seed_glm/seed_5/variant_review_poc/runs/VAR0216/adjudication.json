@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared feature extractor exactly as specified on chr7:48508362 G>A (GRCh38) against tumor and matched normal. Output saved to evidence.json; no modification of the shared script was needed because it already reported every read-level feature I would check in IGV (strand split, base quality, mapping quality, read-position, NM, soft-clip, duplicate/fragment-start, and normal contamination). No custom extractor copy was created.\n\nSTEP 2: Tumor depth check. Primary depth 79 (84 reads at site, 5 flagged non-primary: 2 duplicates noted among alt rows), ref=65, alt=14, other=0, del/skip=0. VAF from reads = 0.1772. A ~18% VAF with no competing base and no indel/skip noise is a clean pileup, not a noisy one.\n\nSTEP 3: Strand balance. The 14 alt reads split 9 forward / 5 reverse; Fisher strand-bias p = 0.56168, i.e. entirely consistent with the 35F/30R ref split. This rules out the classic single-strand/oxBS-style artifact signature.\n\nSTEP 4: Base quality. Alt base quality: n=14, mean 38.4, median 42, min 27, max 42; zero alt reads with BQ<20. Ref BQ stats are essentially identical (median 42, min 27). The alt allele is called with the same confidence profile as the reference alleles at the site; a sequencing-error artifact would show depressed alt BQ. The single BQ=27 read sits mid-read at distance 27 from the end, not at a degrade-prone tail.\n\nSTEP 5: Mapping quality. All 14 alt reads MAPQ 60 (min=max=60), 0 reads with MQ0 or MQ<20; ref reads are also MAPQ 60 (min 46). There is no low-mappability/repeat-driven signature. chr7:48508362 falls in the EGFR region where sub-optimal mappability can cause false positives; uniform MQ60 alt support argues against that.\n\nSTEP 6: Mismatch/soft-clip burden. NM is exactly 1 for every alt read (median=min=max=1.0): the variant base is the ONLY mismatch inside each alt read across its whole length. Soft-clipped bases = 0 on all 14. A misaligned-read or paralog-bleed artifact typically shows NM>1 plus clipping; here the alt reads otherwise match the reference perfectly, so the A cannot be explained as a by-product of a poorly aligned read.\n\nSTEP 7: Fragment diversity / duplicates. 13 distinct fragment start positions among 14 alt reads (frac 0.929); only 2 duplicates, 0 secondary/supplementary reads, 14/14 proper pairs. The alt support is not a PCR duplicate stack from one starting molecule — it derives from ~13 independent molecules spanning ~133 bp of start positions (48508230-48508360). Read table confirms independent starts.\n\nSTEP 8: Read position. Alt read end-distance: mean 21.5, median 19, min 0, max 53. 5/14 (35.7%) within 5bp of a read end and 9/14 (64.3%) within 30bp. This is the only feature with a mild caution flag: two reads have the alt at end_dist 0 and two at end_dist 2. However, those terminal-position reads carry BQ 37-42, MAPQ 60, and NM=1, and come from distinct fragments, so the near-end clustering looks like ordinary random placement over a short read length rather than fragment-end damage (an end-damage artifact usually comes with low BQ and/or a single strand and/or low fragment diversity — all absent).\n\nSTEP 9: Matched normal. Normal depth 55, ref=55, alt=0, other=0, VAF=0.0. The alt allele is completely absent in the normal — no germline or shared-signal explanation. A germline variant or low-level contamination would typically show some alt reads in a 55x normal.\n\nSTEP 10: Integration. Every artifact route fails: no strand bias (p 0.56), high BQ (median 42), MAPQ 60 across the board, NM=1 with zero soft-clips (pure alignment), 13/14 distinct fragments, and zero alt reads in the normal at 55x. The single minority observation (~36% of alt reads near a read end) is not corroborated by any companion artifact signature. Weighing all features, this is a real somatic SNV; the moderate VAF (~18%) and the near-end minority keep me from absolute certainty, hence p_real 0.93 with medium-high confidence recorded as medium-high -> I record confidence 'high' on the real side with p_real 0.93 (docked from ~0.97 for the end-position minority and the 2 duplicate reads).",
+  "verdict_object": {
+    "variant_id": "VAR0216",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/55 (VAF 0.0) at depth 55",
+      "alt MAPQ 60 on all 14 tumor alt reads, MQ0=0",
+      "alt base quality median 42, min 27, 0 reads BQ<20",
+      "strand balance 9F/5R, Fisher SBp=0.56168",
+      "NM=1.0 on every alt read plus 0 soft-clipped bases; 13/14 distinct fragment starts"
+    ],
+    "justification": "Pileup reads like a clean somatic call: 14/79 alt reads (VAF 0.177) with no other-base or indel noise, supported 9F/5R (SBp 0.56, no strand bias), all MAPQ 60, alt BQ median 42 min 27 with none below 20. Every alt read has NM exactly 1 (variant is the only mismatch) and zero soft-clip, ruling out misalignment. 13/14 distinct fragment starts and only 2 duplicates exclude a duplicate stack. The matched normal shows 0/55 alt reads. The one mild flag is 9/14 alt reads within 30bp of a read end (5 within 5bp, two at end_dist 0), but those read with BQ 37-42, MAPQ 60, NM=1 and distinct starts, so it is positioning coincidence, not end damage. Real somatic SNV; p_real docked slightly for the near-end minority and two duplicate alt reads.",
+    "key_features": {
+      "tumor_depth": 79,
+      "tumor_ref_count": 65,
+      "tumor_alt_count": 14,
+      "tumor_vaf": 0.1772,
+      "alt_strand_fwd": 9,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 0.56168,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 5,
+      "alt_frac_near_end": 0.357,
+      "alt_within_30bp_of_end": 9,
+      "alt_frac_near_end_30": 0.643,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 13,
+      "alt_frac_distinct_starts": 0.929,
+      "alt_duplicate_reads": 2,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_proper_pair": 14,
+      "normal_depth": 55,
+      "normal_ref_count": 55,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

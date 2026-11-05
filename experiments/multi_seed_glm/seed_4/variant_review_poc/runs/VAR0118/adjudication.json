@@ -1,0 +1,51 @@
+{
+  "reasoning_trace": "STEP 0. Ran the shared extractor on chr7:77064413 G>A. TUMOR: depth 105, ref 98, alt 7 (VAF 0.0667), alt strand 0 fwd / 7 rev, alt BQ 42/37 (median/min), no BQ<20, alt MQ median 27 (2 of 7 MQ0), no alt read within 5bp of read end (min end_dist 8), NM median 2, no soft-clips, 7/7 distinct fragment starts, 0 duplicates. NORMAL: depth 70, ref 69, alt 1 (VAF 0.0143), that read strand reverse, BQ 42, MQ 40, NM 3. On this alone the variant is ambiguous: solid BQs and independent fragments argue real, but one-orientation alt support, low alt MQ, and 1 alt read in the normal argue artifact.\n\nSTEP 1 (orientation sanity check). I wrote a modified copy (VAR0118_extractor.py) of the shared extractor. I first confirmed my per-read base extraction by replicating the shared pileup exactly: stored query bases at the site are G:105 / A:7 matching the shared report. My first pass had wrongly strand-complemented bases; the verified replication shows the shared tool counts bases without complement, so the flank consensus and strand comparisons below use stored bases consistently for all reads.\n\nSTEP 2 (shared secondary mismatch). Per-read mismatch maps vs a +-15bp stored consensus show that EVERY ONE of the 7 tumor alt reads and the single normal alt read carries an identical second mismatch: C (stored) at offset -7 bp (chr7:77064406) where the consensus is T. The alt reads' mismatch signatures are exactly {[(-7,C),(0,A)] x6, [(-14,G bq11),(-7,C),(0,A)] x1} in tumor and {[(-7,C),(0,A)]} in the normal: 7/7 tumor alt reads and 1/1 normal alt read are haplotype-locked. The (-7,C) event also occurs on its own: 7 additional tumor reads (G,C) and 10-11 normal reads (G,C) carry C at -7 without A at 0.\n\nSTEP 3 (is -7C a real background variant?). A germline het would sit near 50% VAF. Here C at -7 is 14/107 = 13% in tumor and 14/66 = 21% in normal. Far from 50% in BOTH independent libraries -> not a germline allele as represented by these reads.\n\nSTEP 4 (wide-window artifact census). I extended the window to +-100bp and censused minority (non-consensus) bases per offset, both samples, both strand flags. The SAME offsets produce minority alleles at sub-germline rates in BOTH samples: offset -69 (G>C): tumor 16/104 = 15% (15/16 reverse-flag), normal 30/89 = 34% (28/30 reverse-flag); offset -7 (T>C): tumor 14/107 = 13% (all reverse), normal 14/66 = 21% (13/14 reverse); offset 0 (G>A, the candidate): tumor 7/105 = 7% (all reverse), normal 1/70 = 1.4% (reverse); offset +52 (C>A): tumor 10/80 = 12% (8/10 reverse), normal 4/52 = 8% (all reverse). No position hits ~50%. At -69 and -7 the NORMAL minority rate is >= the tumor rate (34% vs 15%; 21% vs 13%), which rules out a tumor-derived (somatic or contaminating-tumor) origin for the shared minority reads. Minority-read sets partially overlap within a sample (4 tumor reads carry both -69C and -7C), MQs span 0-40, and events recur at identical offsets in two independent libraries -> a reproducible local misalignment/processing artifact zone, not independent real alleles.\n\nSTEP 5 (CIGAR/indel scan). Scanned all CIGARs of reads overlapping the site in both samples: the only indels are a 4bp insertion at +47bp (12/105 tumor reads, 2/70 normal) far from the site — no insertion/deletion within +-15bp that could mechanically explain the -7C/A pairing, but the region is clearly alignment-unstable (recurring minority alignments in both libraries).\n\nSTEP 6 (random-error baseline). Counted stored A at flank positions where consensus is G, excluding the site: 0 errors in 591 tumor slots and 364 normal slots. So a one-off random polymerase G>A error at high BQ is unlikely -- but the site's A is NOT a random error: it is systematic, locked to the -7C context, and recurs in the normal at 1/70.\n\nSTEP 7 (hypothesis comparison). REAL SOMATIC model: predicts tumor-specific low-VAF A reads with alt MQ matching the ref distribution (median 40) and ~zero normal support. Observed: alt MQ median 27 with 2/7 MQ0 (skewed low vs 98 ref reads at median 40), 0/27 forward reads carry A, and the haplotype-locked A+C read reproduces in the NORMAL (1/70, BQ42/MQ40). A somatic tumor variant never reproduces with matched haplotype context and comparable low rate in the matched normal, and the normal EXCEEDS the tumor at two neighboring offset events (-69: 34% vs 15%; -7: 21% vs 13%), contradicting the contamination variant of this model. SYSTEMATIC ARTIFACT model: predicts the same minority events in both samples at fixed offsets, reverse-read predominance, MQ skew, ~50%-free rates — exactly what is observed at -69, -7, 0, +52. The artifact model explains all observations; the somatic model explains essentially none of the normal-side and neighbor-offset evidence.\n\nSTEP 8 (verdict). The candidate G>A sits inside a proven locally misaligning zone: it (i) never appears without its -7C partner, (ii) appears in the matched normal at 1.4% with identical haplotype context, (iii) has a one-orientation alt population with low-MQ skew, and (iv) is one of four same-shaped sub-germline minority events at neighboring offsets recurring in BOTH samples. VERDICT: technical/mapping artifact (alignment-context artifact with sample-shared signal), not a real somatic SNV. p_real = 0.03, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0118",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "Alt allele reproduced in matched NORMAL at 1/70 reads (VAF 0.0143) with same BQ42/MQ40 quality as tumor alt reads",
+      "7/7 tumor alt reads and 1/1 normal alt reads share an identical secondary mismatch C@chr7:77064406 (-7bp); that T>C event is only 13% (14/107) in tumor and 21% (14/66) in normal — far from germline 50%",
+      "Same sub-germline minority events recur in BOTH samples at fixed offsets -69/-7/0/+52 (e.g. -69: 16/104 tumor vs 30/89 normal; +52: 10/80 tumor vs 4/52 normal), normal rate >= tumor rate at -69 and -7",
+      "All 7 tumor alt reads are reverse-flag (0/27 forward reads carry A); alt MQ median 27 with 2/7 MQ0 vs ref MQ median 40",
+      "G>A random-error baseline elsewhere in flank: 0/591 tumor and 0/364 normal slots — the site A is systematic/context-locked, not a one-off error"
+    ],
+    "justification": "The 7 tumor alt reads look superficially clean (BQ 37-42, 7 distinct fragment starts, no duplicates, no soft-clips), but the read-level picture is artifact-shaped. Every alt read — tumor and the single normal alt read alike — carries an identical partner mismatch, stored C at 77064406 (7bp upstream), which occurs at only 13-21% in both samples (not a ~50% germline het). A +-100bp census shows the same class of sub-germline, reverse-read-majority minority events at -69, -7, 0 and +52 in BOTH libraries, with the normal rate exceeding the tumor rate at -69 (34% vs 15%) and -7 (21% vs 13%), excluding a tumor-derived origin. Alt reads skew low-MQ (median 27, 2/7 MQ0; ref median 40), are entirely reverse-flag (0/27 forward), and the allele reproduces in the matched normal (1/70). This is a reproducible local misalignment/context artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 105,
+      "tumor_ref": 98,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.0667,
+      "tumor_alt_fwd_vs_rev": "0/7",
+      "tumor_ref_fwd_vs_rev": "27/71",
+      "tumor_strand_bias_fisher_p": 0.18644,
+      "tumor_alt_bq_median": 42,
+      "tumor_alt_bq_min": 37,
+      "tumor_alt_bq_lt20": 0,
+      "tumor_alt_mapq_median": 27,
+      "tumor_alt_mapq0_count": 2,
+      "tumor_ref_mapq_median": 40,
+      "tumor_alt_min_end_dist_bp": 8,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_distinct_fragment_starts": "7/7",
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_nm_median": 2,
+      "normal_depth": 70,
+      "normal_alt": 1,
+      "normal_vaf": 0.0143,
+      "normal_alt_read": "strand rev, BQ42, MQ40, NM3",
+      "flank_G_to_A_error_baseline": "tumor 0/591 slots, normal 0/364 slots",
+      "min_C_at_offset_-7_tumor": "14/107 (all reverse)",
+      "min_C_at_offset_-7_normal": "14/66 (13 rev, 1 fwd)",
+      "min_C_at_offset_-69_tumor": "16/104 (15 rev)",
+      "min_C_at_offset_-69_normal": "30/89 (28 rev, 2 fwd)",
+      "min_A_at_offset_+52_tumor": "10/80 (8 rev)",
+      "min_A_at_offset_+52_normal": "4/52 (4 rev)",
+      "alt_reads_haplotype_locked_to_-7C": "7/7 tumor + 1/1 normal",
+      "nearest_cigar_indel": "4bp insertion at +47bp downstream (12/105 tumor, 2/70 normal); none within +-15bp"
+    }
+  }
+}

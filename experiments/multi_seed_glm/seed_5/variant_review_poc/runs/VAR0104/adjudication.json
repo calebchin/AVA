@@ -1,0 +1,48 @@
+{
+ "reasoning_trace": "Step 1. Ran the shared extractor at chr16:24926611 G>C and saved evidence.json. Tumor: depth 103, ref 91, alt 12 (VAF 0.1165), other bases 0, del/skip 0. Normal: depth 71, 71 ref, 0 alt. Step 2. Artifact checks on the 12 tumor alt reads: all 12 have BQ=42 (median/min/max identical, no BQ<20) and MQ=60 (no MQ0, no MQ<20 -> no mapping-error signature). Strand: 8 forward / 4 reverse, Fisher strand-bias p=0.7573 -> no strand bias (ref is 53/38, consistent). Read position: distance-to-nearest-read-end mean 37.5, min 18; 0 of 12 within 5 bp of an end; 4/12 within 30 bp of an end on ~150 bp reads, which is normal coverage spread, not end-clustering. Step 3. Fragment-level check: 12 of 12 alt reads come from distinct reference start positions, 0 duplicates, 0 secondary/supplementary, all proper pairs -> not a duplicate stack or mate-overlap double-count. Step 4. Custom extractor copy (VAR0104_extractor.py): I added a per-read reference-relative mismatch composition using the NM tag plus an aligned-pair scan. The paired-position scan had a bug (it listed all covered positions), so I discarded it and used NM, which is exact: NM counts mismatches vs the reference, and 10/12 alt reads have NM=1, i.e. the variant base is their ONLY mismatch; the 2 remaining reads have NM=2 (one extra mismatch each), spread across reads. There is therefore no cluster of secondary mismatches on alt reads that would indicate a locally misaligned segment or repetitive-context mapping error. Normal ref reads show the same clean MQ/BQ profile (median MQ 60, BQ 42), so alt reads are not a distinct degraded population. Step 5. Germline/shared check: the matched normal has 0 alt reads out of 71 at this locus (VAF 0.0, upper ~4% at 95% binomial), so the allele is absent in the normal. Step 6. Integration: every artifact signature in the checklist is negative (strand bias, low BQ, low MQ, end clustering, soft-clips, NM bursts, duplicate/fragment stacking) and the allele appears only in the tumor at a believable subclonal VAF with both-strand, mid-read, high-quality support from 12 independent fragments. Per the brief, absence of artifact signatures alone is not proof, but with 12 reads these signatures had real power and none fired. Verdict: real somatic SNV, p_real=0.93, confidence high; residual uncertainty reserved for unobserved global artifacts (e.g. PCR-hybrid artifacts) that read-level pileup can show only weakly.",
+ "verdict_object": {
+  "variant_id": "VAR0104",
+  "verdict": "real",
+  "p_real": 0.93,
+  "confidence": "high",
+  "decisive_features": [
+   "normal alt=0/71 (VAF 0.0 vs tumor 0.1165)",
+   "alt strand fwd/rev 8/4, Fisher p=0.7573 (no strand bias)",
+   "all 12 alt reads BQ=42 and MQ=60 (MQ0=0)",
+   "12/12 alt reads from distinct fragment starts, dup=0",
+   "NM=1 on 10/12 alt reads: variant is the only mismatch"
+  ],
+  "justification": "IGV-style read: tumor VAF 11.7% (12/103) with normal 0/71 rules out germline. All 12 alt reads show BQ=42, MQ=60, zero MQ0, no soft-clipping, no duplicates, and 12 distinct fragment starts (not a duplicate stack or pair-overlap double count). Support is on both strands (8 fwd/4 rev, p=0.757). The alt base sits mid-read (min distance from end 18 bp; 0 reads within 5 bp). Reference-relative NM: 10/12 alt reads carry exactly one mismatch - the variant itself - and the other two carry one extra mismatch, so there is no local misalignment/context-error cluster driving the signal. Ref reads match the same clean profile (median BQ 42, MQ 60). Nothing in the pileup matches an artifact signature; the minor 4/12 reads lying >=30 bp from a read end is not concerning. Real somatic SNV.",
+  "key_features": {
+   "tumor_depth": 103,
+   "tumor_ref": 91,
+   "tumor_alt": 12,
+   "tumor_vaf": 0.1165,
+   "normal_depth": 71,
+   "normal_alt": 0,
+   "normal_vaf": 0.0,
+   "alt_BQ_median": 42.0,
+   "alt_BQ_min": 42.0,
+   "alt_BQ_lt20": 0,
+   "alt_MQ_median": 60.0,
+   "alt_MQ0": 0,
+   "alt_MQ_lt20": 0,
+   "alt_strand_fwd": 8,
+   "alt_strand_rev": 4,
+   "strand_fisher_p": 0.7573,
+   "alt_min_end_dist": 18,
+   "alt_within_5bp_of_end": 0,
+   "alt_within_30bp_of_end": 4,
+   "alt_NM_median": 1.0,
+   "alt_NM_max": 2.0,
+   "alt_NM1_count": 10,
+   "alt_softclip_mean": 0.0,
+   "alt_distinct_fragment_starts": 12,
+   "alt_dup": 0,
+   "alt_secondary_supplementary": 0,
+   "ref_BQ_median": 42.0,
+   "ref_MQ_median": 60.0,
+   "other_base_count": 0
+  }
+ }
+}

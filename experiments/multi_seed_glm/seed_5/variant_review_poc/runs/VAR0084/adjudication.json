@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: ran the shared extractor; evidence saved to evidence.json. Tumor: 160 primary reads at chr8:118641804, 147 G / 13 T, no other base, read-level VAF 0.081. Normal (depth 70): 70 G, 0 T. Step 2: strand balance. Tumor alt strand fwd/rev = 6/7, Fisher p=0.776 -- no strand bias; ref strands 61/86 are consistent with the alt ratio. Rule out an asymmetric-chemistry (e.g. end-of-read strand-specific) error. Step 3: base qualities. Alt BQ median 42, min 32, none below 20 (mean 40.1); ref BQ median 42. The alt is called from high-quality positions. Step 4: mapping. All 13 alt reads MAPQ 60 (mean/median/min = 60), zero MQ0, zero MAPQ<20, matching the ref reads -- no mappability ambiguity. Step 5: end proximity. Mean end distance 23.6, median 23; 3/13 (0.231) within 5 bp of a read end and 7/13 within 30 bp. One alt read sits exactly at end_dist=0 (BQ 32) and one at dist 1 -- a mild end-clustering signal worth discounting, but the majority (10/13) are >=7 bp from an end and 6/13 are >=23 bp in, so the support is not concentrated at read ends; this costs some confidence but is not decisive alone. Step 6: misalignment burden. Alt NM median 1, max 3 (one read with NM=3 and end_dist 9); zero soft-clipped bases on any alt read. The typical alt read carries only the variant itself as a mismatch. Step 7: fragment independence. 13 alt reads from 13 distinct fragment starts, all proper pairs, template lengths varied (224-538 bp), mates mapping far away (not overlapping/stacked). My custom check (custom_context_check.py, run with the bam_access helper) found 14 raw alt reads, one duplicate-flagged; two reads (K00139:315:HKKFGBBXX:3:2207:12835:18563 and :3:2207:12875:18563) share one fragment family (same mate 118641324, tlen -538) despite distinct starts, so ~12 truly distinct fragments rather than 13 -- a small deduction, still far from a duplicate stack. Step 8: local context. Using a +/-10 bp pileup window (my extension to the extractor), tumor shows only scattered 1-read minority bases at neighboring columns (one column, 118641813, has 2 T reads); no column in the window besides the candidate itself shows more than 2 non-consensus reads, and there are no indels near the site. The candidate's 14 T reads stand well above the ~1-read per-column noise floor, so the T support is not a regional misalignment/context error. Step 9: normal comparison. Normal at this site: 75 G reads across the window including 0 T; normal depth 70 with alt count 0 and VAF 0.0. Background singleton mismatches elsewhere in the normal window (7 scattered columns, 1 read each) calibrate random error at ~1/N; seeing 14 in tumor at this exact site and 0/70 in normal is far above that rate. Step 10: integration. Positive: both strands (6/7), high BQ, MAPQ 60 across the board, clean NM, no soft clipping, ~12 independent fragments, alt absent in normal. Negative: mild end-proximity of 3/13 reads, one NM=3 read, and one shared fragment family reducing true fragment count to ~12. None of the negatives is the kind of coordinated artifact signature (strand skew, low MQ/BQ, read-end pileup, few fragments, normal presence) that flips a call. Verdict: real somatic SNV, p_real ~0.9, medium-high confidence given a 13-read / 8% VAF call where low-count caution limits certainty.",
+  "verdict_object": {
+    "variant_id": "VAR0084",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt count 0 of depth 70 (VAF 0.0) vs tumor VAF 0.0813",
+      "alt strand balance 6 fwd / 7 rev, Fisher p=0.776",
+      "alt MAPQ median/min 60 with 0 MQ0 reads; alt BQ median 42, min 32, 0 reads BQ<20",
+      "13 alt reads from 13 distinct fragment starts (custom check: ~12 truly distinct), all proper pairs",
+      "alt NM median 1 (only the variant), softclip 0 on all reads; no context-error cluster within +/-10bp (max 2 minority reads per neighboring column)"
+    ],
+    "justification": "Tumor chr8:118641804: 13 of 160 reads carry T (VAF 0.081); normal has 0 T in 70 reads. Support is on both strands (6/7, Fisher p=0.776), every alt read is MAPQ 60 with no MQ0, alt BQ median 42 (min 32, none <20), NM median 1 and zero soft clipping. My custom check trims one shared fragment family and a duplicate-flagged read to ~12 truly distinct fragments, all proper pairs with varied 224-538bp template lengths. A +/-10bp window shows no neighboring context-error cluster (max 2 minority reads per column). Mild caveats: 3/13 alt reads within 5bp of a read end, one end_dist=0. No artifact signature is coordinated enough to explain 14 T reads, and the allele is absent from matched normal: real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 160,
+      "tumor_alt_count": 13,
+      "tumor_vaf": 0.0813,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 7,
+      "strand_bias_fisher_p": 0.77563,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 32.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0_count": 0,
+      "tumor_alt_readend_dist_median": 23.0,
+      "tumor_alt_within_5bp_of_end": 3,
+      "tumor_alt_frac_near_end_30bp": 0.538,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 3.0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 13,
+      "tumor_alt_duplicate_reads": 1,
+      "approx_true_distinct_fragments_custom": 12,
+      "neighbor_columns_max_minority_reads_within_10bp": 2,
+      "neighbor_indels": 0,
+      "normal_depth": 70,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

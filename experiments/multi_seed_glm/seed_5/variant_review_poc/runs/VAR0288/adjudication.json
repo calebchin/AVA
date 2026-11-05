@@ -1,0 +1,52 @@
+{
+  "reasoning_trace": "Step 1. Ran the shared extractor at chr2:7329172 C>T (tumor depth 77: 73 C / 4 T, VAF 0.0519; normal depth 58: 0 T). Normal carries no alt at all, so no germline signal.\nStep 2. The 4 tumor alt reads are strikingly homogeneous in an unnatural way: all 4 are forward-strand (0/4 reverse; ref is 42F/31R, Fisher p=0.144) AND all 4 are read-2 of F1R2 pairs (flag 163), AND all 4 carry the T in the outer 17 bp of the read (end_dist 1, 1, 16, 16; 2/4 within 5 bp of an end, 4/4 within the 30 bp SOP end zone).\nStep 3. I copied the extractor to VAR0288_extractor.py and added per-read cycle position, full CIGAR/read/mate coordinates, flag parsing, mate-overlap check, and a +/-10 bp context pileup. Findings: the two end-clipped alt reads are 63M/62M reads ending EXACTLY at 7329173 with the T at the penultimate base, from two different fragments (names, tlen 328/409, mates at 7329288/7329397; 4/4 distinct fragment starts), so it is not a duplicate stack. Among ALL reads whose alignment ends at 7329173, 2 ref vs 2 alt carry the base -- i.e. a 50% 'T' at that specific read-end coordinate, an alignment-edge/deamination pattern, not a base-level 5% signal.\nStep 4. The two other alt reads start at 7329154/7329155 with the T at cycles 16-17: read 3 (112M, NM=4) has BQ=11 and read 4 (53M, NM=6) has MAPQ=40. Reference reads have NM=0 in 74/77 cases (3 reads NM=1, median 0), so alt-read NM of 1,1,4,6 (median 2.5, mean 3.0) is massively above local background -- classic misalignment burden. No soft-clips, 0 duplicates, 0 secondary/supplementary, so nothing was filtered out to hide this.\nStep 5. The +/-10 bp context shows a T-rich local sequence (7329169-7329171 = TTT, 7329173 = T) flanking the C>T change, the canonical single-direction (FFPE/damage-style) C>T context; the normal context is perfectly clean (63 C at 7329172).\nStep 6. Weighing: points for real = absent in normal, 4 distinct fragments, decent MAPQ/BQ on 3 reads, no strand-bias significance (p=0.144). Points against = 100% one strand AND one mate orientation, 4/4 alt at read edges (2 at the literal penultimate base, both aligned to end at the identical coordinate), alt NM 6-50x the ref background, one BQ=11, one MAPQ=40, C>T in T-rich context, and a 50% T rate at the single read-end coordinate 7329173. Per the brief, at 4 alt reads absence of artifact signatures would be weak evidence anyway -- but here positive artifact signatures are present and coherent. With 0/4 reverse reads out of a 4-read set (p~0.11 under ref strand ratios) plus uniform end-clustering and misalignment burden, the artifact explanation is far more parsimonious than a true 5% clonally-uniform allele. Verdict: technical artifact, p_real=0.10, medium confidence (tiny alt count limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0288",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=4 (VAF 0.052), all 4 forward-strand and all read-2 (flag 163): 0/4 reverse",
+      "4/4 alt reads within 30 bp of a read end; 2/4 at 1 bp from the end, both 63M/62M reads aligned to end at exactly 7329173 (2 ref vs 2 alt among reads ending there)",
+      "alt-read NM = 1,1,4,6 (median 2.5) vs ref NM=0 in 74/77 reads (median 0): ~50x mismatch burden",
+      "alt base qualities 32,32,11,42 with one BQ=11 (<20) and one alt read at MAPQ=40 vs ref med 60",
+      "normal: 0/58 alt reads (clean), but tumor artifact signatures outweigh this"
+    ],
+    "justification": "Tumor depth 77, 4 T reads (VAF 0.052); normal 0/58. All 4 alt reads are forward-strand read-2 (flag 163, 0/4 reverse) with the T in the outer 17 bp of the read: end_dist 1,1,16,16, and the two 63M/62M reads align to end at exactly 7329173 with the alt at the penultimate cycle. Alt-read NM is 1,1,4,6 (median 2.5) versus NM=0 in 74/77 ref reads -- a ~6-50x misalignment burden, with one alt at BQ=11 and one at MAPQ=40. C>T change in T-rich context (TTT at 7329169-7329171). Four distinct fragments and no duplicates exclude a duplicate stack, but uniform single-strand, single-mate, read-edge support plus heavy mismatch burden is a classic alignment-edge/damage C>T artifact, not a 5% somatic allele.",
+    "key_features": {
+      "tumor_depth": 77,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0519,
+      "normal_depth": 58,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd_rev": "42/31",
+      "strand_bias_fisher_p": 0.14384,
+      "alt_baseq_median": 32.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 40.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_mean": 8.75,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end": 0.5,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 1.0,
+      "alt_nm_mean": 3.0,
+      "alt_nm_max": 6.0,
+      "ref_nm0_reads": 74,
+      "ref_reads_with_nm_gt0": 3,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_all_flag_163_read2_forward": 4,
+      "ref_reads_ending_at_7329173": 2,
+      "alt_reads_ending_at_7329173": 2,
+      "alt_cycles": "61,60,17,16"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor verbatim on chr1:147757950 G>C. TUMOR: depth 54, ref 18, alt 36 (VAF 0.667), other bases 0. NORMAL: depth 52, ref 52, alt 0. Step 2 -- Strand balance: alt 17 fwd / 19 rev (Fisher SB p=0.249), so not a strand-specific artifact; ref strand split 12/6 does not drive the call. Step 3 -- Alignment quality: every alt and ref read in both samples is MAPQ 60 (alt MQ0=0, MQ<20=0); soft-clipped alt reads 0/36; duplicates 0; secondary/supplementary 0. Step 4 -- Base quality: alt BQ median 42, mean 37.9, min 11; only 2/36 alt bases have BQ<20 (11, 11) -- comparable to ref BQ (median 37-42), so the alt signal is not BQ-degraded noise. Step 5 -- Positional pattern: alt end-dist median 18 bp, spread 0-69; 8/36 within 5 bp of an end (22%) and 21/36 within 30 bp (58%), which includes 2 reads literally at the read end (end_dist 0 and 2). Mild end-skew, but the majority of alt reads sit mid-read across many positions -- not the tight end-cluster of a sequencing artifact. Step 6 -- Misalignment check (custom view, my own CIGAR-walk copy of the extractor): alt-read NM is 1 in 35/36 reads and 2 in 1 -- i.e. exactly the variant base itself; versus the +/-30 bp majority consensus alt reads carry median 0 extra mismatches (max 0). Ref reads in the tumor have NM=0 in 17/19, so NM>=1 on alt reads is just the G>C mismatch. No I/D CIGAR ops within +/-10 bp in any read of either sample; ref base at the column is confirmed G. This rules out a paralog/repeat misalignment signature, which would show clustered extra mismatches and indel churn. Step 7 -- Fragment independence: custom count of distinct (fragment_start, mate_start) pairs among alt reads = 36/36 (extractor's start-only count 30/36); no two alt reads are stack copies. Step 8 -- Normal comparison: 0/52 alt reads in the normal; custom check confirms 0/54 reads carry C, 0 other-base reads, normal ref BQ median 42 (so the absence is not a quality artifact). If this were germline het, 0 alt in 52 reads has probability ~2.7e-16; it excludes germline and sets a ~95% upper bound around a 5% mosaic VAF. Step 9 -- Integration: the only features that give pause are the mild read-end skew (8/36 within 5 bp) and the unusually high tumor VAF of 0.667 (suggests allele loss/LOH in the tumor or high purity rather than a simple het clone), but with both strands, 36 fully distinct fragments, uniform MAPQ 60, BQ 42, zero extra mismatches, zero nearby indels, zero soft clips, and complete absence in the matched normal, every artifact axis is clean. I judge this a real somatic SNV; the end-skew and high VAF are why I keep p_real just short of certainty rather than any positive artifact signal.",
+  "verdict_object": {
+    "variant_id": "VAR0308",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/52 (VAF 0.0) at depth 52 -- germline excluded",
+      "tumor alt on both strands 17 fwd / 19 rev, Fisher SB p=0.249",
+      "all 36 alt reads MAPQ 60, 0 soft-clipped, 0 duplicates, 0 supplementary",
+      "35/36 alt reads NM=1 and 0 extra mismatches vs +/-30bp consensus -- no misalignment",
+      "36/36 distinct (fragment_start, mate_start) pairs among alt reads"
+    ],
+    "justification": "IGV-style read-through: 36/54 tumor reads carry C on balanced strands (17/19, SB p=0.25), all MAPQ 60, alt BQ median 42 with only 2/36 below BQ 20, and 36/36 distinct fragment start-mate pairs -- no duplicate or strand artifact. My custom CIGAR walk shows alt-read NM=1 in 35/36 (just the variant) with zero extra mismatches over +/-30 bp and no indels within 10 bp in either sample, excluding paralog/repeat misalignment. Matched normal is 0/52 alt with clean ref bases, excluding germline. The 0.667 VAF (likely LOH/purity) and 8/36 reads within 5 bp of read ends are the only reservations; they are weak, non-clustered and strand-balanced. Call real.",
+    "key_features": {
+      "tumor_depth": 54,
+      "tumor_alt_count": 36,
+      "tumor_vaf": 0.6667,
+      "normal_depth": 52,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 17,
+      "alt_strand_rev": 19,
+      "strand_bias_fisher_p": 0.24907,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 37.0,
+      "alt_within_5bp_of_end": 8,
+      "alt_frac_near_end": 0.222,
+      "alt_nm_median": 1.0,
+      "alt_nm_counts": {"1": 35, "2": 1},
+      "ref_nm_counts": {"0": 17, "1": 1, "2": 1},
+      "alt_reads_extra_window_mismatches_median": 0.0,
+      "indel_reads_within_10bp_either_sample": 0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supplementary_reads": 0,
+      "alt_distinct_fragment_starts": 30,
+      "alt_distinct_start_mate_pairs": 36,
+      "tumor_other_base_count": 0
+    }
+  }
+}

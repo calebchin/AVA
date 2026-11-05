@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor. Tumor depth=53, ref=52, alt=1, VAF=0.0189. Normal depth=36, alt=0 (VAF 0.0). So support for the alt allele in the tumor is exactly ONE read.\n\nStep 2: Because a single read carries all the signal, I copied the extractor to VAR0209_extractor.py and built a per-read view (bam_access.open_tumor/open_normal) reporting the alt base's exact offset within the read, full CIGAR, NM, BQ of the last 10 bases, and the mate position. My modifications: (a) computed the variant base's offset and distance from BOTH read ends directly from the CIGAR instead of relying on the capped table; (b) dumped the terminal 10 bp sequence + quality string of the alt read; (c) reported mate coordinates/template size; (d) counted reads ending exactly at the locus in each sample.\n\nStep 3: Custom per-read facts. The single alt read is K00139:315:HKKFGBBXX:5:2210:7800:9913: 85M clean alignment, MAPQ 60, NM=1 (its only mismatch is the variant itself, so no general misalignment), no soft clip, proper pair (mate at chr22:31052045, template ~465bp). CRITICAL: the G is the terminal base of the read -- offset 84 of 85 (end_dist=0). Terminal-base substitutions are the classic sequencer error mode (polymerase/flow-cycle errors at read ends), and a lone read carrying a variant only at its very last base cannot be distinguished from such an error. Its BQ (37) looks fine, but base qualities routinely underestimate terminal errors; per the guidance, at alt count=1 a clean BQ/MQ is not positive evidence.\n\nStep 4: Context checks. Normal has 0 alt reads of 36 (consistent with somatic, but equally consistent with a one-off random error in the tumor lane). Alt reads come from 1 distinct fragment start, 0 duplicates -- no duplicate stack, but also no independent-fragment corroboration: exactly one molecule out of the 53 covering the site. Only 3 reads end exactly at this base in the tumor and 3 in the normal, so no pileup edge-context anomaly beyond the alt read itself. Strand: alt is on the forward strand only (1/1); with n=1 the Fisher SB p=0.368 is uninformative rather than reassuring.\n\nStep 5: Integration. Every feature that indicates realness here (BQ 37, MQ 60, NM=1, no soft-clip, no dup, proper pair, alt absent in normal) is evaluated on a SINGLE read molecule and therefore has essentially no discriminatory power; the one feature with real information is the variant base sitting at the read's terminal position, a known error hotspot. Expected random-error probability for one specific base across ~53 reads x 85bp with per-base error ~0.5-1% at read ends comfortably explains a single terminal G. I judge this an artifact (single-molecule terminal-base sequencing error), not a real somatic SNV. p_real=0.10, confidence=medium.",
+  "verdict_object": {
+    "variant_id": "VAR0209",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt support = 1 read of 53 (VAF 0.0189); single distinct fragment start",
+      "alt base is the terminal base of the read: offset 84/85, end_dist=0",
+      "normal alt = 0 of 36 reads, but one normal-missing single-read call is not somatic evidence",
+      "one informative molecule: BQ 37 / MQ 60 / NM=1 carry no real-somatic weight at n=1",
+      "alt forward-strand only (1/1); Fisher SB p=0.358 is uninformative at n=1"
+    ],
+    "justification": "The entire alt signal is one read out of 53 (VAF 1.9%). That read is clean on the surface (85M, MAPQ 60, NM=1, BQ 37, no soft-clip, no duplicate, proper pair from 1 fragment start), but at n=1 those features cannot support realness. Decisively, my custom per-read view shows the G is the terminal base of the 85bp read (offset 84/84, end_dist=0) -- a classic sequencer end-error position, exactly the pattern an IGV reviewer would dismiss as a one-off error. Normal is 0/36 alt, which fits both somatic and random-error explanations; the prior for a single-read, terminal-base call is overwhelmingly error. Judged artifact.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_reads": 1,
+      "tumor_ref_reads": 52,
+      "tumor_vaf": 0.0189,
+      "normal_depth": 36,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_base_quality_median": 37,
+      "alt_mapq_median": 60,
+      "alt_nm_median": 1,
+      "alt_softclip_count": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_strand_fwd_rev": "1/0",
+      "strand_bias_fisher_p": 0.35849,
+      "alt_end_distance_bp": 0,
+      "alt_read_length_bp": 85,
+      "alt_offset_in_read": 84,
+      "alt_frac_within_5bp_of_end": 1.0,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_reads_ending_at_locus_tumor": 1,
+      "reads_ending_at_locus_tumor_all": 3,
+      "reads_ending_at_locus_normal_all": 3,
+      "custom_view_added": "per-read CIGAR/offset/terminal-10bp/mate from bam_access.open_tumor/open_normal"
+    }
+  }
+}

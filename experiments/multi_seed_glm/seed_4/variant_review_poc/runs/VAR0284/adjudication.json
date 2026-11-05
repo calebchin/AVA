@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor: tumor chr2:42934941 depth=44, ref C=38, alt A=6 (VAF 13.6%, one read excluded from primary depth); normal depth=66 with alt A=0 and a single non-ref T. 2) Alt-support quality in tumor: alt base qualities are high and uniform (median 42, min 37, none <20) and all 6 alt reads carry MQ=60, identical to the ref reads' MQ (median 60, MQ0=0). This is indistinguishable from the ref-read quality profile, arguing against a misalignment/local-reference artifact. 3) Misalignment burden: every alt read has NM=1 and softclip=0. I wrote a modified copy (VAR0284_extractor.py) plus a second pass (pass2_context.py) to scan +/-35bp against a two-sample majority consensus (min window depth 10): all 6 alt reads have ZERO mismatches outside the variant position, tumor ref reads average 0.13 mismatches, and there are NO positions in the window with >=2 non-consensus reads in either sample. So the alt reads are not part of a cluster of nearby errors, no overlapping/competing variant, no FFPE/damage hotspot. 4) Fragment independence: 6/6 distinct read starts (42934803..42934921, spanning ~120bp) and 6/6 distinct (start, mate-start, strand) pairs; 0 duplicates, 0 secondary/supplementary. Not a duplicate or optical-PCR stack. Query names come from distinct tiles/lane positions, arguing against index-cluster bleed. 5) Read-position spread: variant offsets along 144bp reads are 0.126, 0.353, 0.46, 0.684, 0.951, 0.983; only 1/6 within 5bp of a read end (min end-dist 1), median end-dist 18. Mildly end-tilted (4/6 within 30bp) but far from the tight end-clustering typical of artifacts. 6) Strand: all 6 alt reads on the reference-forward strand (Fisher p=0.022) while ref reads are balanced (17F/21R). This is the one artifact-flavored feature. At n=6 alt reads, a 6:0 imbalance alone occurs by chance with about the same probability (2*(1/2)^6 ~= 0.031), so p=0.022 is weak evidence at this depth, and it is not paired with any other signature of the same mechanism: same high BQ/MQ, no mismatch excess, ends not clustered, and the alt reads' mates map as proper pairs. For a low-VAF (~14%) subclonal SNV, one-strand coverage at this depth plus chance is the simplest explanation. 7) Normal: 0 A-supporting reads out of 66; the single other base is a T (BQ >= 22 background, min 22), i.e. random sequencing noise not the alt allele. No germline/shared evidence at all. 8) I do NOT weight 'absence of artifact signatures' as strong positive evidence given only 6 alt reads; but here the positive evidence is independent of that caveat: high-quality alleles on 6 independent fragments in tumor and zero alt reads in 66x normal. Integrating: real somatic SNV, with the strand imbalance as the main residual doubt. p_real=0.78, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0284",
+    "verdict": "real",
+    "p_real": 0.78,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=6/44 (VAF 13.6%) vs normal alt=0/66",
+      "alt base quality high and uniform: median 42, min 37, 0 reads BQ<20",
+      "all 6 alt reads MQ=60 with MQ0=0, identical to ref reads",
+      "6/6 distinct fragment (start, mate-start) pairs, dup=0, sec/supp=0",
+      "all 6 alt reads have NM=1 (variant only) and 0 soft-clips; 0 other mismatches in +/-35bp vs two-sample consensus"
+    ],
+    "justification": "Tumor shows 6 A-supporting reads out of 44 (13.6% VAF) with base quality 37-42 (median 42), map quality 60 on every read, NM=1 on every alt read (variant only), 0 soft-clips, and 6/6 distinct (start, mate-start) fragment pairs with no duplicates. A +/-35bp consensus scan (my modified extractor copy) finds zero additional mismatches on alt reads and no error hotspots in either sample. The normal has 0/66 A reads; its only non-ref base is a single T (noise). The single concern is 6/6 alt reads on one strand (Fisher p=0.022) with 2/6 near read ends, but with only 6 alt reads that imbalance is near chance, and it is unaccompanied by any misalignment or duplicate signature. Best explanation: real low-VAF subclonal SNV; residual strand doubt keeps p_real at 0.78.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1364,
+      "normal_depth": 66,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 17,
+      "ref_strand_rev": 21,
+      "strand_bias_fisher_p": 0.02199,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 4,
+      "alt_nm_median": 1,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_ref_read_mean_mismatches_vs_consensus": 0.13,
+      "tumor_alt_read_other_mismatches_vs_consensus": 0,
+      "consensus_hotspots_in_35bp_window": 0,
+      "normal_other_base_identity": "T",
+      "normal_other_base_count": 1
+    }
+  }
+}

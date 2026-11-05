@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor unmodified on chr3:10018523 T>C. TUMOR: depth 84, alt 3 (VAF 3.6%), all 3 alt reads reverse strand (0 fwd), SBp 0.245, alt BQ median 22 (ref median 42), alt MQ 28-40 vs ref median 60, all 3 alt reads within 30 bp of a read end (mean end_dist 5.7; 1/3 within 5 bp), NM=1 on every alt read, 0 softclip, 0 dups, 3/3 distinct fragment starts. NORMAL: depth 56, alt 1 (1.8%), BQ 32, MQ 40, end_dist 4, NM=1 -- i.e. the exact alt allele also appears in the matched normal.\nSTEP 2 -- First-pass read: the alt is technically clean per-read (NM=1, no softclip, no dup stack, 3 distinct tumor fragments), but every classical artifact signature is present at once: single-strand support, end-clustering, sub-reference base/MAP qualities, tiny counts, and normal contamination. With only 3 alt reads, absence of artifact signatures would prove little -- but here the signatures are not absent.\nSTEP 3 -- Extended analysis: copied the shared script to VAR0094_extractor.py and added (a) a +/-10 bp per-position consensus/minor-allele window scan, (b) an all-reads end-distance histogram, (c) per-alt-read detail (qname, R1/R2 flag, query position, mate start, CIGAR, MD tag, exact mismatch list), (d) local sequence context from a high-MQ read. No shared file was modified.\nSTEP 4 -- Findings from the extension. All 4 alt observations (3 tumor + 1 normal) are R2 (second-mate) reverse-strand reads carrying the C at query position 4, 6, 6 and 7 -- 4-7 bases from the end of the sequenced read molecule (tumor MD tags 7T52/6T53/4T74 confirm the C is the only mismatch). Alignment starts cluster in a 3 bp band (10018515/16/18 tumor; 10018518 normal), and mates start upstream (10018121-10018164), so these are 3 independent tumor fragments -- yet each fragment's error sits at the same read-tail position. The site context is CAG|T|GAG (no homopolymer), but a large fraction of reads genuinely end near here (25/84 tumor and 14/56 normal reads end within 10 bp of the site), so this is a read-tail region where late-cycle errors concentrate. The window scan shows the same low-level tail noise elsewhere: 1 A>T minor read at 10018530 in tumor, 1 A>C minor read at 10018525 in normal.\nSTEP 5 -- Interpretation. A real 3.6% VAF somatic SNV would need to explain why the identical allele (T>C) appears once in the matched normal at BQ32/MQ40 with the identical R2/reverse/end_dist-4/MD 'T' signature. Germline is excluded equally (55/56 ref with MQ60 ref consensus, alt nowhere near heterozygous levels). The parsimonious read-level explanation is a systematic R2 late-cycle error at this locus that fires in both samples independently; sequencing errors at the read tail in both tumor and normal, and never in mid-read or on R1, is the classic misalignment/error tail, not variant evidence. The pro-real points (3 distinct tumor fragments, NM=1, no softclip) are outweighed by the systematic tail/R2/strand pattern and normal presence.\nSTEP 6 -- Verdict: ARTIFACT. Probability it is a real somatic SNV set at 0.10 (not 0: 3 independent tumor fragments with NM=1 leaves a small residual chance of a genuine very-low-VAF clone), confidence medium given the tiny alt counts.",
+  "verdict_object": {
+    "variant_id": "VAR0094",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt allele also present in matched normal: 1/56 reads (BQ 32, MQ 40)",
+      "all 4 alt observations (3 tumor + 1 normal) on R2 reverse-strand reads at query pos 4-7, 4-7 bp from the sequenced read end",
+      "tumor alt support 3/84 reads (VAF 3.6%), all reverse strand (0 fwd), SBp 0.245",
+      "tumor alt BQ median 22 vs ref 42; one alt read MQ 28 vs ref median 60",
+      "25/84 tumor reads end within 10 bp of the site: read-tail error-rich region"
+    ],
+    "justification": "Every alt observation is read-tail systematic: 3/84 tumor reads (3.6% VAF), all reverse strand, and every alt observation in both samples is an R2 read carrying the C only 4-7 bp from the read's end at query positions 4-7, with MD tags showing the T is the sole mismatch. The normal shows the identical allele once (1/56, BQ 32, MQ 40, same R2/reverse/end_dist-4 signature), which a somatic event cannot explain but a shared systematic R2 tail error can. Alt BQ 22-27 vs ref median 42 and one alt read at MQ 28 vs ref 60 add doubt. The pro-real points (3 distinct tumor fragment starts, NM=1, no softclip/dups) do not overcome end-clustering, single-strand, R2-only pattern plus normal contamination.",
+    "key_features": {
+      "tumor_depth": 84,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0357,
+      "tumor_alt_fwd_rev": "0/3",
+      "tumor_strand_bias_fisher_p": 0.24484,
+      "tumor_alt_BQ_median": 22.0,
+      "tumor_ref_BQ_median": 42.0,
+      "tumor_alt_MQ_median": 40.0,
+      "tumor_alt_MQ_min": 28.0,
+      "tumor_ref_MQ_median": 60.0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_mean_end_dist": 5.667,
+      "tumor_alt_NM": 1.0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 56,
+      "normal_alt_count": 1,
+      "normal_alt_BQ": 32.0,
+      "normal_alt_MQ": 40.0,
+      "normal_alt_end_dist": 4.0,
+      "alt_reads_that_are_R2_reverse_all_samples": 4,
+      "alt_query_positions_in_read": [7, 6, 4, 4],
+      "tumor_reads_ending_within_10bp_of_site": 25,
+      "normal_reads_ending_within_10bp_of_site": 14,
+      "custom_extractor_modifications": "context scan, window minor-allele scan, end-dist histogram, per-alt-read R1/R2/qpos/mate/CIGAR/MD detail"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor as given for chr14:25862917 T>A. Tumor: depth 81 (83 total), ref T 76, alt A 5, VAF 0.0617, 0 other bases. Normal: depth 59, alt A 0, VAF 0.0. STEP 2 - Copied the extractor to VAR0099_extractor.py and wrote three additional read-level views (custom_view.py, window_context.py, ref_calib.py) using bam_access: (a) per-alt-read detail incl. CIGAR, pair membership, mate positions, non-variant mismatches from the NM/MD tags; (b) surrounding read sequence context; (c) a +/-300bp pileup window scan for background non-ref signal; (d) a ref-read strand x base matrix and ref-read end-distance baseline for calibration. STEP 3 - Alt-read quality. All 5 counted alt reads (6 raw incl. 1 duplicate-flagged) are MQ 60 (mean=median=min=max=60, 0 at MQ<20), base quality median 42 / min 32 (0 below Q20), pure-M CIGARs (141M/104M/150M/97M/117M/151M), zero soft clips, NM median 1 with MD confirming the ONLY mismatch in each read is the A itself (no co-misalignment). STEP 4 - Template independence. alt_distinct_fragment_starts = 5/5; mate positions differ (25862644, 25862369, 25862494, 25862617, 25862601; two share mate start 25862494 but are on different flowcell tile x,y), all proper pairs, so this is not a duplicate stack amplifying one molecule. STEP 5 - Positional distribution. Alt read end distances: 20, 1, 74, 27, 7 (mean 25.8, median 20). Calibration: ref reads at this site have median end distance 32, 45.5% within 30bp, 10.4% within 5bp. The alt's 4/5 within 30bp (0.8) and 1/5 within 5bp are elevated (p~0.14 and ~2x baseline for the 5bp read) but the single end_dist=1 read has Q32, i.e. the engine marks it quality 32, not a garbage end. Mild end tilt, not a clustered end artifact. STEP 6 - Strand. All 5 counted alt reads are reverse strand; forward reads at the locus are abundant (33 T-supporting fwd reads) yet 0 support A. Fisher p = 0.076 - with only 5 alt reads, P(5/5 on one strand by chance) ~ 0.5^5 ~ 0.06, so this is suggestive but not improbable under a true variant (about 1-in-16). This is the single strongest artifact-leaning feature and it caps confidence. STEP 7 - Normal. 0/59 reads carry A; both strands represented (29 fwd, 33 rev T). No germline/shared signal. STEP 8 - Local context. The A sits in the same clean sequence context (GTTTGAC-A-TAAATTT) in every supporting read; a +/-300bp window scan shows the variant column is the ONLY multi-read non-ref signal in tumor (5 reads Q>=30); every other non-ref column in both tumor and normal is single-read background noise, so this is not one spot in a local error hotspot. STEP 9 - Weighing. Against: complete reverse-strand confinement (0/33 fwd), all-in-one-strand at n=5, mild end tilt, VAF only 6%, one duplicate flag. For: high MQ/BQ, NM=1 with no other mismatches, no soft clips, 5/5 distinct fragments with mapped mates, a recurrent A across 6 of 81 tumor molecules would require a ~6% position-specific error while neighboring error rate is ~1 read/column at Q>=30, absence in normal on both strands, no chemistry-hallmark context. A 5-6 read, template-independent, high-quality, normal-negative signal is far more consistent with a true low-VAF subclonal SNV than with any artifact class I can read off this pileup; the strand confinement is the kind of imbalance small real clusters frequently show by chance. VERDICT: real, with p_real tempered by the strand pattern and small n, confidence low.",
+  "verdict_object": {
+    "variant_id": "VAR0099",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "normal support 0/59 reads, 0 on each strand (29 fwd T / 33 rev T)",
+      "alt reads 5/5 distinct fragment starts, MQ 60 (0 below 20), all proper pairs",
+      "alt base quality median 42 min 32, 0 reads below Q20; zero soft clip",
+      "alt NM median 1 on every read - the only mismatch is the variant itself; variant column is the only multi-read non-ref signal within +/-300bp",
+      "strand confinement: 5/5 alt reads reverse, 0/33 forward tumor reads support A, Fisher p=0.076"
+    ],
+    "justification": "Tumor 81x, 5 nonduplicate A reads (VAF 6.2%) vs 0/59 in normal (both strands covered). The alt reads look like real molecules: MQ60 across the board, BQ 32-42, pure-M CIGARs, NM=1 with MD confirming no other mismatch, no soft clips, and 5/5 distinct fragment starts with properly mapped distant mates - not a duplicate stack. Calibration says end positions (20/1/74/27/7, 4/5 within 30bp) only mildly exceed the ref baseline (45.5% of ref reads within 30bp), and the +/-300bp scan shows no local error hotspot, just single-read background elsewhere. The one real worry is that all 5 alt reads are reverse strand while 33 forward reads cover the site (Fisher p=0.076 - a 1-in-16 pattern); at n=5 that is suggestive but not improbable for a true variant, so it lowers my confidence without flipping the call.",
+    "key_features": {
+      "tumor_depth": 81,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0617,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "alt_all_reverse_strand": true,
+      "tumor_forward_reads_supporting_ref": 33,
+      "strand_bias_fisher_p": 0.076,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 32.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip": 0.0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_within_30bp_of_end": 4,
+      "alt_frac_near_end_30": 0.8,
+      "ref_frac_within_30bp_of_end": 0.455,
+      "alt_duplicate_reads": 1,
+      "window_300bp_other_multiread_nonref_columns": 0
+    }
+  }
+}

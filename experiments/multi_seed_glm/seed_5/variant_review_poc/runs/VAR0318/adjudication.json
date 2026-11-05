@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor exactly as specified; evidence.json written to my run directory. I did not modify the extractor -- no copy was needed, because the default report already resolved all the questions an IGV review would pose at this locus, and the pileup is tiny relative to depth.\n\nSTEP 2: Read the full JSON. Tumor: primary depth 129, ref 128, alt exactly 1, VAF 0.0078, no other bases, no del/skip. Normal: depth 73, ref 73, alt 0.\n\nSTEP 3: Characterized the single alt read using the capped per-read table (1 row): strand '+', base quality 11, mapq 60, end_dist 6, NM 1, softclip 0, fragment start 83401522.\n\nSTEP 4: Weighed evidence toward ARTIFACT: (a) total alt support is a single read out of 129 -- far below any confident somatic call; (b) alt BQ = 11, i.e. the sequencer itself had almost no confidence in that base call (tumor ref baseq median 42, min 11 -- the alt read carries the worst base quality in the file); (c) the single supporting read is flagged as a duplicate (alt_duplicate_reads = 1), so distinct independent fragments supporting the alt = 1 of 1 (alt_frac_distinct_starts 1.0 collapses to a single molecule); (d) the alt base sits 6 bp from the read end (within the 30 bp end-proximity window; alt_within_30bp_of_end = 1, frac 1.0) -- end-of-read error zone, although it escapes the strict 5 bp window; (e) alt is on one strand only (1 fwd / 0 rev; SB fisher p = 1.0 only because n=1, so the p-value is uninformative, not reassuring); (f) NM = 1 on the alt read -- its only mismatch is the candidate itself, consistent with either a genuine variant or a single random base error; with BQ 11 the former is not favored.\n\nSTEP 5: Weighed evidence toward REAL: mapq 60 on the alt read, no soft-clipping, no MQ0 reads, alt allele completely absent in the normal (0/73). But the prompt's own guidance applies squarely: 'at very low alt-read counts, an absence of visible artifact signatures is NOT positive evidence of a real variant.' Normal absence at depth 73 also cannot distinguish a 0.8% VAF somatic call from a random error -- expected normal ref reads with this error would be <1 anyway.\n\nSTEP 6: Integration. The one molecule supporting G>T is a low-quality (BQ 11), duplicate-marked, read-end-proximal (6 bp) base error on one strand; every quality feature that could rescue it fails, and nothing independently corroborates it. The only 'clean' features (MQ 60, no softclip) are properties of the read, not of the base call. This is a classic single-read sequencing error that a low-VAF caller surfaced. Verdict: artifact. I did not need custom features; the default report plus its per-read table were sufficient, so I ran the shared script as-is.",
+  "verdict_object": {
+    "variant_id": "VAR0318",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt count = 1 of 129 reads (VAF 0.0078)",
+      "alt base quality = 11 (tumor ref median BQ 42)",
+      "single alt read is a duplicate: 1/1 duplicate-marked, distinct fragments = 1",
+      "alt base 6 bp from read end (alt_within_30bp_of_end = 1/1)",
+      "alt on one strand only (1 fwd / 0 rev)"
+    ],
+    "justification": "IGV view: 129x tumor pileup with a single T against 128 G reads, and that lone T is on a duplicate-marked read, 6 bp from the read end, on one strand only, with base quality 11 versus a 42 median for the surrounding G calls. NM=1 shows no other misalignment on the read, so this is a lone erroneous base, not a mapping artifact. MQ 60 and absent soft-clipping rescue nothing: they describe the molecule, not the base call, and the only molecule is a duplicate, so independent fragment support is 1. Normal is 0/73 but at this alt depth that carries no weight. A single low-quality end-proximal read is the canonical sequencing-error signature; artifact.",
+    "key_features": {
+      "tumor_primary_depth": 129,
+      "tumor_alt_count": 1,
+      "tumor_vaf_from_reads": 0.0078,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 1,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_end_dist": 6,
+      "tumor_alt_within_30bp_of_end_frac": 1.0,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_softclip": 0.0,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_primary_depth": 73,
+      "normal_alt_count": 0,
+      "normal_vaf_from_reads": 0.0
+    }
+  }
+}

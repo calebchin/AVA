@@ -1,0 +1,50 @@
+{
+ "reasoning_trace": "STEP 1 - Ran the shared extractor at chr17:72568376 C>T. Tumor: depth 131, ref 127, alt 4 (VAF 3.05%), alt BQ median 42, alt MAPQ median 60, strand 4 fwd/0 rev (ref 65/62), Fisher SB p=0.121, 4/4 distinct fragment starts, no dup/softclip; alt within 5 bp of read end 2/4; within 30 bp 4/4; alt NM median 2. Normal: depth 53, alt 1 (VAF 1.89%), fwd only, BQ 37, MAPQ 60, NM 2.\n\nSTEP 2 - Custom pass (my copy VAR0332_extractor.py + deep_check2.py): I found a 5th alt-supporting tumor read the extractor skipped/merged away: reverse strand, MAPQ 0, softclipped 15S38M, NM 0, whose mate maps to chr17:77664731 (discordant) - junk support. Credible set is effectively 3 reads at MAPQ 60/BQ 42, plus 1 weak read at MAPQ 18/BQ 32. All 4 credible reads are forward strand.\n\nSTEP 3 - End clustering: the 3 MAPQ-60 alt reads carry the T at 2, 4 and 8 bp from the 3' read end (extractor: 2/4 within 5 bp, 4/4 within 30 bp). Every tumor alt read, and the single normal alt read (3' end distance 8, NM 2), shows the same 3'-terminal C>T signature. Alt reads carry NM 1-2 while mean ref-read NM is only 0.19 (~0.17 normal), i.e. alt reads are ~10x more mismatch-laden than background.\n\nSTEP 4 - Mates/molecule check (mate_check.py): none of the alt fragments' mates covers the locus (their far reads show heavy soft clipping: 19S36M MAPQ 40, 13S33M7S MAPQ 11, 14S40M MAPQ 40), so no fragment has independent two-read corroboration; the local region also hosts one MAPQ-0 discordant read, indicating marginal mappability here.\n\nSTEP 5 - Local error context (error_context.py, +/-50 bp): minority (non-consensus) reads per position are typically ~2 reads (~1.5%) anywhere in the window - ordinary read/background error level. At this locus T reaches 5/131 (3.8%). Critically, the neighbouring site chr17:72568381 (5 bp downstream) shows the same C>T minority pattern at 3/126 (2.4%) in the tumor - a local C>T error hotspot, not an isolated allele.\n\nSTEP 6 - Normal comparison: the alt allele is not absent from the normal - 1/53 forward-strand read with BQ 37, MAPQ 60, NM 2 sits 8 bp from the 3' end, structurally identical to the tumor's error reads. Tumor VAF 3.8% vs normal 1.9% is not a somatic-style separation at these depths.\n\nINTEGRATION: A genuine ~3% clonal SNV would appear on both strands and at all read offsets and be absent from the matched normal. Instead the support is 3-4 forward-strand reads, all within 8 bp of the 3' read end, on molecules with excess NM, augmented by a MAPQ-0 softclipped discordant read, mirrored 1:1 by an identical 3'-end error read in the normal, and duplicated at the adjacent C as a second minority-T hotspot. Every artifact axis (strand bias, end clustering, alignment quality, error-context neighbour, shared normal signal) points the same way; only the high per-read BQ (42) and 4 distinct starts argue otherwise, and end-of-read errors commonly carry high base quality. VERDICT: technical artifact (3'-end C>T sequencing/mapping error hotspot). p_real 0.10, confidence medium (few supporting molecules; low-count caveat respected - absence of worse signatures is not positive evidence).",
+ "verdict_object": {
+  "variant_id": "VAR0332",
+  "verdict": "artifact",
+  "p_real": 0.1,
+  "confidence": "medium",
+  "decisive_features": [
+   "tumor alt MAPQ60/BQ42 reads carry T at 2/4/8 bp from the 3' read end (4/4 alt reads within 30 bp of an end; extractor: 2/4 within 5 bp)",
+   "strand lock: 4/0 forward vs ref 65/62 balanced; plus 1 MAPQ0 softclipped (15S38M) alt read with mate on chr17:77664731",
+   "alt allele also in normal: 1/53 (1.9%) fwd read, BQ37 MAPQ60 NM2 8 bp from 3' end; tumor T=5/131 (3.8%)",
+   "alt reads NM 1-2 vs mean ref NM 0.19 (~10x mismatch burden)",
+   "neighbour chr17:72568381 shows the same C>T minority at 3/126 (2.4%) in tumor - local C>T error hotspot"
+  ],
+  "justification": "Tumor shows T in 5/131 reads (3.8%): 3 MAPQ60/BQ42 reads, all forward-strand, with the T 2, 4 and 8 bp from the 3' read end; 1 MAPQ18/BQ32 read; plus 1 MAPQ0 softclipped (15S38M) read with a discordant mate on chr17:77664731 that my custom pass recovered. No mate read covers the locus, so no fragment-level corroboration. The single normal alt read (1/53) is structurally identical (fwd, MAPQ60, BQ37, NM2, 8 bp from 3' end), i.e. shared signal rather than tumor-specific. Alt reads carry NM 1-2 against mean ref NM 0.19, and the adjacent site chr17:72568381 repeats the C>T minority pattern (3/126, 2.4%) - a local 3'-end C>T error hotspot. End-error/alignment artifact, not a somatic SNV.",
+  "key_features": {
+   "tumor_depth": 131,
+   "tumor_alt": 4,
+   "tumor_vaf": 0.0305,
+   "tumor_alt_custom_incl_mapq0": 5,
+   "normal_depth": 53,
+   "normal_alt": 1,
+   "normal_vaf": 0.0189,
+   "alt_strand_fwd": 4,
+   "alt_strand_rev": 0,
+   "strand_bias_fisher_p": 0.1214,
+   "alt_baseq_median": 42.0,
+   "alt_baseq_min": 32.0,
+   "alt_mapq_median": 60.0,
+   "alt_mapq_lt20": 1,
+   "extra_alt_mapq0_softclipped": 1,
+   "alt_dist_r_bp_mapq60": [
+    2,
+    4,
+    8
+   ],
+   "alt_within_5bp_of_end": 2,
+   "alt_frac_near_end_30": 1.0,
+   "alt_nm_median": 2.0,
+   "mean_ref_nm_tumor": 0.19,
+   "mean_ref_nm_normal": 0.173,
+   "alt_distinct_fragment_starts": 4,
+   "alt_duplicate_reads": 0,
+   "mate_reads_cover_site": 0,
+   "neighbor_72568381_CtoT_tumor_count": 3,
+   "neighbor_72568381_depth": 126,
+   "local_minority_background_reads_per_position": 2
+  }
+ }
+}

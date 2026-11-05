@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "SUMMARY: artifact (p_real=0.02, high confidence).\n\nSTEP 1 - Ran the shared extractor unmodified: TUMOR depth=134, ref=127, alt=6, VAF=0.0451; NORMAL depth=47, alt=0. Normal is clean but shallow, so its silence is weak evidence either way for a ~4.5% VAF clone.\n\nSTEP 2 - Red-flag scan of the 6 tumor alt reads: (a) ALL 6 alt reads are on the FORWARD strand while ref reads split 54 fwd / 73 rev (Fisher SB p=0.0073) - classic strand-limiting artifact; (b) alt base qualities: median 11, 5/6 reads BQ<20 (mean 12.8), against ref BQ median 42 - the alt allele is called on barely-trusted bases while every ref base is high quality; (c) alt position clusters near read ends: 0/6 within 5bp but 5/6 within 30bp of a read end (mean end-dist 22bp, min 7bp); (d) alt reads carry abnormally many mismatches: NM median 3.5 / max 5, vs ref reads NM median 0 (105/127 ref reads NM=0, mean 0.24).\n\nSTEP 3 - Point features that argue AGAINST artifact were checked and are non-exculpatory: mapping quality is clean (alt MQ median 60, no MQ<20), no soft-clips, no duplicates or secondary/supplementary reads, and 6/6 distinct fragment starts. But those alone cannot rescue the evidence below, and low NM at the locus level hides where the errors are.\n\nSTEP 4 - Decisive custom analysis (my copy of the extractor plus a custom MD-tag walk, VAR0214_custom_view.py): I parsed the MD cigar string of each of the 6 alt reads and mapped every mismatch to reference coordinates and query base-quality. The alt reads are NOT carrying the single A>T change in isolation. Every one of the 6 alt reads carries T substitutions at MULTIPLE adjacent reference positions spanning 1-based 147250334-147250340, i.e. a contiguous run of low-quality T's sitting against a reference GGAC motif (0-based 147250333=G, 147250334=G, 147250335=A [the variant position], 147250337=C). Examples: one read shows T at 334,335,336 and 338; another T at 334,335,336,340,344; all extra mismatches except that one are at BQ 11 (occasionally Q22/Q32), the same Q11 BQ seen on the variant base itself in 5/6 reads.\n\nSTEP 5 - Interpretation: a real clonal A>T SNV produces reads that differ from reference at exactly one position (plus the background NM rate), supported on both strands. What I see instead is a single-strand set of low-Q11 reads that all flip a whole block of reference bases to T - a systematic sequencing/misalignment (T-run or local misalignment) error signature consistent with the strong strand bias, end-clustering, and NM excess, and consistent with the alt evidence disappearing entirely in the normal.\n\nSTEP 6 - Weighing all features: 5 of 6 artifact criteria met (strand bias SBp=0.0073 with 6/6 fwd; BQ median 11 vs ref 42; 5/6 end-clustering within 30bp; NM 3.5 vs ref 0; multi-position mismatch-run per read), plus the decisive MD-level finding of a contiguous T error run. The only mitigating features (MQ60, distinct starts, no soft-clip/dups) are all expected even for clustered false-read groups and do not shift the verdict. Normal 0/47 is directionally supportive but weak given tumor VAF 4.5% and normal depth 47.\n\nVERDICT: artifact, p_real=0.02, confidence=high.",
+  "verdict_object": {
+    "variant_id": "VAR0214",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "6/6 alt reads on forward strand only vs ref 54f/73r (Fisher StrandBias p=0.0073)",
+      "ALL 6 alt reads carry T mismatches at multiple adjacent positions 147250334-147250340 (contiguous T-run against GGAC reference motif) from MD-tag walk",
+      "alt BQ median 11 with 5/6 reads BQ<20, vs ref BQ median 42",
+      "NM median 3.5 on alt reads (max 5) vs ref NM median 0 (105/127 ref reads NM=0)",
+      "5/6 alt reads within 30bp of a read end (end-dist min 7, mean 22)"
+    ],
+    "justification": "Six tumor alt reads, all forward strand (ref splits 54f/73r, SBp=0.0073), base-quality median 11 vs ref 42, 5/6 clustered within 30bp of read end, and NM median 3.5 vs ref 0. Decisively, an MD-tag walk shows every alt read carries T substitutions at several adjacent reference positions (147250334-147250340) - a contiguous low-Q11 T-error run against a GGAC reference motif - not a clean single A>T change. Mapping quality (all 60), distinct starts (6/6) and absence of soft-clips do not rescue this. Normal 0/47 is weak support only given VAF 4.5% and depth 47. Systematic single-strand sequencing/misalignment error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 134,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0451,
+      "normal_depth": 47,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 73,
+      "ref_strand_rev": 54,
+      "strand_bias_fisher_p": 0.0073,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_lt20_count": 5,
+      "ref_baseq_median": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 3.5,
+      "ref_nm_median": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_with_multi_adjacent_T_mismatches": 6,
+      "mismatch_run_1bp_window": "147250334-147250340"
+    }
+  }
+}

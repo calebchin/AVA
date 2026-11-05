@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor at chr5:72430046 T>A. Tumor: depth 42, alt 6 (VAF 0.1429), normal: depth 64, alt 0. Candidate is low-VAF but at 6/42 vs 0/64 a germline origin is unlikely (a heterozygous germline allele would be near 0.5 in both samples; even mosaic germline would be expected in 64 normal reads at much less than 0/64; P(no alt read in normal | 14% VAF) = 0.857^64 ~ 5e-5, so the normal absence is the strongest single feature).\n\n2. Per-read quality of the 6 tumor alt reads is clean across every read-level artifact axis: base quality median 39.5, min 27, mean 37.0 (0 reads below BQ20); mapping quality 60/60 for all 6 (0 MQ0, 0 MQ<20) and identical to the ref reads' MQ (all 60); NM=1 for all 6 alt reads, i.e. their ONLY mismatch in the whole read is the variant base itself; softclip 0 on all 6; 0 duplicates; 0 secondary/supplementary; all 6 proper pairs.\n\n3. Fragment support: 6 distinct fragment start positions out of 6 (frac 1.0), starts spread 72429903-72430025 (~120bp apart) - not a duplicate stack or PCR-index artifact. Distances of the variant base from the read end: 8, 20, 23, 24, 30, 36 - spread, 0 of 6 within 5bp of an end; 5/6 within 30bp, which is expected given fragment sizes of ~100-150bp and not end-clustering (min 8 is only one read).\n\n4. Strand balance is the one adverse feature: alt reads 0 reverse / 6 forward while ref reads split 15 fwd / 21 rev; Fisher strand-bias p = 0.0207. Under the ref split (~42% forward) only ~2.5 of 6 alt reads would be expected forward; all-forward occurs with p ~2%. With only 6 alt reads this is a real but modest flag - the sort of imbalance seen in genuine events at very low VAF as often as in FFPE/OxG-type artifacts, and the artifact-type mismatch (T>A does not fit the classic FFPE C>T/G>A or oxidative G>T/C>A signatures) plus the perfect per-read quality makes a technical chemistry artifact unlikely.\n\n5. Custom view I derived (custom_view.py, copying the shared extractor approach with bam_access; I edited only my copy): across a +/-30bp window in the NORMAL (64 reads), only 2 scattered single-read non-majority bases, both on one strand - local sequence context is clean, no adjacent noise. In the TUMOR window, scattered non-majority bases occur 5 times, all isolated single reads and all on forward strands at offsets -27, +7, +8, +15, +18; none on reverse reads. Isolated one-off base errors at roughly expected background rate, not a hotspot pattern, and the alt reads (NM=1) are not these reads.\n\n6. Integration: solid per-read quality (BQ>=27, MQ60, NM=1), spread across read positions and 6 distinct fragments, normal 0/64 - all point REAL; the single flag is 6/0 forward-strand bias at Fisher p=0.021 on only 6 reads. Verdict: real at moderate confidence; uncertainty expressed via p_real.",
+  "verdict_object": {
+    "variant_id": "VAR0185",
+    "verdict": "real",
+    "p_real": 0.68,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt 0/64 (tumor 6/42, VAF 0.1429)",
+      "all 6 alt reads MAPQ 60, 0 MQ0/MQ<20",
+      "alt read NM=1 for all 6 reads, softclip 0, 0 duplicates",
+      "6 distinct fragment starts among 6 alt reads",
+      "alt strand 0 reverse / 6 forward, Fisher strand-bias p=0.0207"
+    ],
+    "justification": "Tumor 6/42 alt (VAF 14.3%) vs normal 0/64 - a germline/shared signal would appear in the normal, so it is essentially certain absent. The 6 alt reads pass every read-level artifact check: BQ median 39.5 (min 27, none <20), MAPQ 60 all, NM=1 (only the variant mismatches), softclips 0, duplicates 0, variant 8-36bp from read ends (none within 5bp), 6 distinct fragment starts. The one adverse feature is strand bias: 6 forward / 0 reverse vs ref split 15/21, Fisher p=0.021 - a genuine flag but on only 6 alt reads (all-forward happens ~2% by chance) and with a change type (T>A) not matching classic FFPE or oxidative artifacts. A custom +/-30bp window scan showed only isolated single-read background errors. Balance favors real, with uncertainty from the strand imbalance. p_real 0.68.",
+    "key_features": {
+      "tumor_depth": 42,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.1429,
+      "normal_depth": 64,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 15,
+      "ref_strand_rev": 21,
+      "strand_bias_fisher_p": 0.02069,
+      "alt_baseq_median": 39.5,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_end_dist_min": 8.0,
+      "alt_proper_pair": 6,
+      "custom_window_scattered_nonmajority_tumor": 5,
+      "custom_window_scattered_nonmajority_normal": 2
+    }
+  }
+}

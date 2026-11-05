@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr6:64138235 G>A. Tumor: depth 49, ref 44, alt 5 (VAF 0.102), 0 other bases; no del/skip. Normal: depth 63, ref 63, alt 0. So the candidate is tumor-only at ~10% VAF and unseen in the matched normal at 63x.\n\nStep 2 (extractor defaults): Alt reads are 0 forward / 5 reverse while ref reads are balanced 22f/22r; Fisher strand-bias p=0.056. That is complete single-strand support at a site where the background is balanced - if a true 10%-VAF variant existed with 49x depth and a balanced strand mix, roughly 2-3 of the ~5 alt reads should land on each read (forward-mate) strand by chance; 5/5 one-way is improbable (exact binomial p of 5/5 given ~50% strand chance = ~0.03) and matches the observed marginal Fisher p. Alt base quality: median 11, min 11, 3/5 below Q20, versus ref median 42 (mean 38.6) with only 3/44 ref reads at BQ<=11 - the alt calls sit almost entirely on low-quality base calls. Positives in the extractor: all 5 alt reads MQ60 (0 below Q20), no duplicates, no secondary/supplementary, no soft clipping, 4/5 distinct fragment starts, 0/5 within 5bp of a read end. NM median 1 (all reads >=1 as expected since the variant itself counts), max 3.\n\nStep 3 (custom probes; modifications to my extractor copy noted in evidence.json 'derived'): I dumped the +/-6bp per-read context and base qualities for every alt read, fetched each alt read's mate, tabulated consensus and alt calls at offsets -4..+4, and computed ref-read NM/BQ baselines. Findings: (a) The locus sits in a short A-homopolymer: consensus ...C T A G[A]A A A A... - the G at 64138235 is immediately preceded by A (64138234) and followed by AAAA; G>A miscalls in poly-A context are a common error mode that collapses the variant into the surrounding run. (b) Two of the five alt reads carry ADDITional adjacent A miscalls on the same read: read ...27603:31097 (NM=3) calls A at both 64138232 (ref C, BQ11) and 64138233 (ref T, BQ11) besides the variant; read ...20000:12304 (NM=2) calls A at 64138233 (BQ11). These are clustered same-read A errors against the reference within a few bp of the variant - direct evidence of local miscalling/misalignment on these fragments, not on reads that are ref at the center (ref NM is 0 in 42/44). (c) Three alt reads have BQ11 at the variant base itself (cycle fracs 0.754, 0.705, 0.404), i.e. positions where the basecaller was already unsure; the two BQ32 reads are the ones with/without adjacent errors as noted (12304 clean-but-flanked, 13464 fully clean: BQ32, NM=1, end_dist 19). (d) None of the 5 mates covers the locus (mate starts 64137652-64137893, ~340-580bp insert), so there is no fragment-level corroboration anywhere - every piece of alt evidence is a single reverse read2 call. Background noise at neighbors: stray A calls exist at 64138232/64138233 (1-2 reads) even among reads that call G at the center, indicating an overall noisy patch.\n\nStep 4 (integration): For real: alt MQ60 clean, no dups/softclip, 4 distinct fragment starts (not a duplicate stack), 0/5 at read ends, 3/5 NM=1, and complete absence in 63x normal. For artifact: 5/5 alt on one strand against a 22/22 balanced background; alt BQ median 11 vs ref 42 (3/5 <Q20 vs 3/44 ref reads <=11); the run is A-homopolymeric at the variant; 2/5 alt reads show additional adjacent A miscalls that are error signatures; mates never cover the locus. The read-level evidence coheres around one mechanism - reverse-read2 G>A miscalls in a poly-A context at low-confidence bases plus a couple of locally mismatched reads. At only 5 alt reads, absence of worse signatures cannot rescue the strand and quality evidence. Judgement: technical artifact; residual probability the call is a true low-VAF somatic variant kept small but nonzero (essentially the clean NM=1 reads and 4 distinct fragments). p_real ~0.18, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0291",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 alt reads reverse strand vs ref balanced 22f/22r (Fisher SB p=0.056)",
+      "alt BQ median/min 11 vs ref median 42; 3/5 alt BQ<20 vs 3/44 ref reads BQ<=11",
+      "2/5 alt reads carry extra adjacent A miscalls (C>A 64138232, T>A 64138233, BQ=11)",
+      "variant G sits in A-homopolymer context (A-G-A-A-A-A) on reverse reads",
+      "0/5 alt mates cover locus; no fragment corroboration"
+    ],
+    "justification": "IGV-style read: 5 alt reads of 49x tumor depth (VAF 0.102), all on the reverse strand while ref reads are 22f/22r, and their base qualities are far below background (median BQ11 vs ref BQ42; 3/5 under Q20). The site sits in an A-homopolymer (ref ...CTAG AAAAA...), and two alt reads additionally miscall A at neighboring ref C/T positions (64138232, 64138233) on the same read with BQ11 - a direct clustered-error signature. None of the alt reads' mates covers the locus, so support is 5 independent single-end read2 calls. Mitigating: MQ60 all, 4/5 distinct fragment starts, no duplicates/softclips, 0/5 at read ends, and normal is 0/63. But at 5 alt reads, single-strand pileup + low BQ + poly-A context + adjacent same-read errors outweigh those; this looks like a reverse-read G>A error stack, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.102,
+      "normal_depth": 63,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 5,
+      "ref_strand_fwd": 22,
+      "ref_strand_rev": 22,
+      "strand_bias_fisher_p": 0.05615,
+      "alt_baseq_median": 11.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 3,
+      "ref_baseq_median": 42.0,
+      "ref_bq_le11_count_of_44": 3,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 4,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_nm_median": 1.0,
+      "alt_nm_count_ge2": 2,
+      "ref_nm_count_ge2_of_44": 2,
+      "alt_reads_with_extra_adjacent_A_miscalls": 2,
+      "alt_mates_spanning_locus": 0,
+      "homopolymer_A_context": 1
+    }
+  }
+}

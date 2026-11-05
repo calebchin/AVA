@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor: tumor depth=50, ref=47, alt=2 (VAF 0.0408), 1 other-base (A); normal depth=59, ref=59, alt=0. Candidate rests on only 2 tumor reads.\nSTEP 2: Alt-support quality. Both alt reads are 58bp forward reads (near_end_dist 21-22bp of a 58bp read -> both fall in the 30bp end-of-read SOP zone). Alt BQ median 19, one read BQ=11 and the other 27, vs ref median 42. Alt NM: 2 and 5, against a tumor NM distribution of {0:44, 1:3, 2:2, 5:1} and a normal distribution of {0:54, 1:5} -> alt reads are mismatch outliers. MQ is fine (60, 58) and there are no dups/softclips/secondary reads, so mapping flags alone give no artifact signal.\nSTEP 3: Extended copy (VAR0161_extractor.py) parsed the MD tags of every read spanning the locus, checked mate spans, and profiled the +/-40bp window. Read 1 (start 67605840, BQ 11): MD 21G0C35 -> a G>T at 67605862 (one base upstream) immediately adjacent to the C>T at 67605863, i.e. a 2-base mismatch pair. Read 2 (start 67605841, BQ 27, NM 5): MD 9C10G0C4A0A30 -> C>G at 67605851, G>T at 67605862, C>T at 67605863, plus A>T at BOTH 67605868 and 67605869 (another adjacent 2-base T pair). Clustered, repeated, adjacent mismatch bursts inside two short, nearly-identical forward reads are the classic signature of sequencing error / local misalignment in a low-complexity stretch, not of a true SNV. The window confirms the region is error-prone: at 67605862 (ref G) three reads show T among 53; at 67605868/67605869 the T singletons ARE read 2; site-level singletons appear at 67605840 (C41/G1), 67605851 (C49/G1), 67605902 (T49/G1) in the tumor vs only 3 singleton sites in the normal.\nSTEP 4: The third non-ref read at the locus shows A instead of C, also with BQ 11 and the SAME adjacent -1bp mismatch (G>A), mirroring the alt reads' G>T at -1: the locus is producing recurring adjacent-burst single-read errors in several bases.\nSTEP 5: Independent-molecule check: the two alt reads are distinct fragments (different mates, no dup flags) but both are 58bp reads starting 1bp apart (67605840/67605841) and ending within 1bp of each other; their reverse mates (starts 67606227, 67606013) do not span the locus, so there is no read-pair confirmation and both copies sit in the error-prone end-of-short-read zone.\nSTEP 6: Integration. Real-somatic positives are thin: 2 distinct fragments, decent MQ, no dups. Against it: 2/50 alt reads with both on the forward strand (0 reverse, and the reverse mates never cover the site), alt BQ badly depressed (11/27 vs ref median 42), NM 2 and 5 vs 44/50 clean reads, both reads inside the 30bp end zone of 58bp reads (no reverse or mate corroboration), and a matching clustered mismatch burst (G>T at -1 in both; A>T pairs at +5/+6 in one) plus the same burst pattern in an alternate-base read. The prompt's caution applies: absent artifact signatures at n=2 would not be positive evidence of reality, and here artifact signatures are PRESENT and strong. Zero normal support is uninformative for a 4% VAF candidate. Conclusion: technical artifact with high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0161",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=2 of depth=50 (VAF 0.0408), both forward strand, 0 reverse; reverse mates (starts 67606013/67606227) never span the locus",
+      "alt BQ 11 and 27 (median 19) vs ref median 42; alt NM 2 and 5 vs 44/50 tumor reads NM=0",
+      "both alt reads are 58bp reads 21-22bp from their read end (0 within 5bp, 2/2 within 30bp SOP zone)",
+      "MD tags show adjacent mismatch bursts: read1 G>T at 67605862 + C>T at 67605863; read2 G>T, C>T, C>G at 67605851 and A>T at BOTH 67605868/67605869",
+      "window shows a recurring error pattern in other bases too: the A-allele read has the same -1bp burst (G>A) plus BQ 11; 1bp-upstream T count 3/53 at 67605862"
+    ],
+    "justification": "Only 2 of 50 tumor reads (VAF 0.0408) support C>T, both on the forward strand of 58bp reads sitting 21-22bp from their ends, with reverse mates that never cover the site. Alt base qualities are depressed (11, 27 vs ref median 42) and the alt reads carry 2 and 5 mismatches against 44/50 clean neighbors. MD parsing shows the alt allele always arrives inside an adjacent mismatch burst: G>T at 67605862 plus C>T at 67605863 in read 1, and C>G, G>T, C>T plus A>T at both 67605868/67605869 in read 2. The single A-allele read repeats the same -1bp burst. Clustered, base-mixed error bursts in a low-complexity G/T stretch with no strand, mate, or normal (0/59) corroboration: sequencing artifact.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_reads": 2,
+      "tumor_vaf": 0.0408,
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "25/22",
+      "alt_baseq_median_min": "19/11",
+      "ref_baseq_median": 42,
+      "alt_mapq_median": 59,
+      "alt_nm_values": [2, 5],
+      "tumor_nm_distribution": "0:44, 1:3, 2:2, 5:1",
+      "alt_read_len_bp": [58, 58],
+      "alt_dist_from_read_end_bp": [22, 21],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "adjacent_mismatch_bursts_rel_to_locus": "read1: -1,+0; read2: -12,-1,+0,+5,+6",
+      "mate_spans_locus": false,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_or_secondary": 0,
+      "normal_depth": 59,
+      "normal_alt_reads": 0,
+      "tumor_window_singleton_sites_pm40bp": 7,
+      "normal_window_singleton_sites_pm40bp": 3
+    }
+  }
+}

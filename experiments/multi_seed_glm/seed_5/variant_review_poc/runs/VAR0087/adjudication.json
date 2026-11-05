@@ -1,0 +1,48 @@
+{
+  "reasoning_trace": "Shared extractor first pass: TUMOR depth 60, ref 53, alt 7 (VAF 0.1167); NORMAL depth 67, ref 66, alt 1 (VAF 0.0149). The normal alt read is a single MAPQ=0 read, so 'alt absent in normal' was initially the only pro-real signal. Red flags in the shared output: strand 0 fwd/7 rev (Fisher p=0.037), alt MAPQ median 25 (min 11, 3/7 <20) vs ref median 49, alt NM median 5.0/max 7.0, and 3/7 alt reads within 30bp of the read end.\n\nTo resolve whether the NM burden is real diversity or misalignment, I copied the shared extractor to my own VAR0087_extractor.py and modified it: (1) compute NM/MAPQ for REF reads from the same pileup for a like-for-like comparison; (2) parse the MD tag of every alt read to get mismatch reference positions; (3) count CIGAR indel ops within 45bp; (4) use a single windowed pileup pass (+/-45bp) because repeated pileup seeks on the remote BAM abort with BGZF errors; (5) dropped mate-pair fetching (same reason).\n\nCustom findings (custom_features.json, merged into evidence.json):\n- REF reads are clean: NM median 0.0, mean 0.41, max 3 (n=54 tumor; n=69 normal, mean 0.26). The locus itself is homogeneous reference.\n- ALT reads are dirty: NM median 5.0, mean 5.14, range 4-7 (all 7 reads >2 mismatches; alt-vs-ref NM disjoint).\n- MD signatures show the same reference positions mismatched in every alt read regardless of the read's fragment start (75808271/273/298/319/323/331): chr3:75808274-75808285 (A/C), 75808288 (T), 75808305-75808306 (C), the variant site, and downstream 75808403 (C), 75808410/11 (C), 75808427/28 (T), 75808433/35. That is ~8 shared divergence sites over ~160bp - a paralog/alternate-haplotype misalignment signature, not independent random error.\n- The single NORMAL alt read (MAPQ 0) carries the SAME signature: MD 2T16C30G66C places mismatches at 75808288 (T), 75808305 (C), the variant site, and 75808403 (C). A true somatic allele cannot be accompanied in both samples by an identical multi-site divergent haplotype on an unmappable read; both samples' alt support is the same contaminating misaligned sequence.\n- No indels within 45bp on any alt or ref read; no soft-clipping; 6/7 distinct fragment starts (so it is not a duplicate stack, but the reads are independently misaligned, which distinct starts do not rescue); alt BQ all exactly 42 (uniform). All 7 alt reads on the reverse strand only.\n\nIntegration: the 'absent in normal' pro-real signal was manufactured by ONE MQ0 read, while the real signal - a conserved multi-mismatch haplotype present in 7/7 tumor alt reads and 1/1 normal alt reads, MAPQ 11-40 vs locus ref MAPQ median 49 - says the G>A call is the misprojection of a homologous sequence onto this locus. Verdict: technical artifact (misalignment), high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0087",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "All 7 tumor alt reads + the 1 normal alt read share an identical MD mismatch signature at chr3:75808274/75808285/75808288/75808305-06/75808403/75808410-11/75808427-29 vs the variant at 75808337 (misaligned paralog haplotype)",
+      "Alt NM median 5.0, mean 5.14, range 4-7 (7/7 reads) vs ref NM median 0.0, mean 0.41, max 3 - alt-vs-ref mismatch burdens are disjoint",
+      "Normal alt support is a single MAPQ=0 read carrying the same mismatch signature (tumor VAF 0.1167 rests on 7 reads, normal on 1 unmappable read)",
+      "Severe strand skew: alt 0 forward / 7 reverse (Fisher p=0.037) while ref is balanced 23 fwd / 30 rev",
+      "Alt MAPQ median 25, min 11, 3/7 reads <20 vs locus ref MAPQ median 49"
+    ],
+    "justification": "IGV view would look clean at a glance until per-read detail: all 7 alt-bearing reads (0 forward/7 reverse, Fisher p=0.037; MAPQ 11-40, median 25 vs ref median 49) carry 4-7 mismatches each (NM median 5.0 vs 0.0/mean 0.41 on 54 ref reads), and their MD tags mismatch the SAME reference sites (75808274, 75808285, 75808288, 75808305-06, 75808403, 75808410-11, 75808427-29) across six different fragment starts. The one normal 'alt' read is MAPQ 0 and carries the same signature. This is a conserved divergent sequence mis-projected onto chr3:75808337, not a somatic G>A. 6/7 distinct starts and BQ 42 do not rescue reads that are internally inconsistent with the locus. Artifact.",
+    "key_features": {
+      "tumor_depth": 60,
+      "tumor_alt": 7,
+      "tumor_vaf": 0.1167,
+      "normal_depth": 67,
+      "normal_alt": 1,
+      "normal_vaf": 0.0149,
+      "alt_strand_fwd_rev": "0/7",
+      "strand_bias_fisher_p": 0.03696,
+      "ref_strand_fwd_rev": "23/30",
+      "alt_bq_min": 42.0,
+      "alt_mapq_median": 25.0,
+      "alt_mapq_min": 11.0,
+      "alt_mapq_lt20": 3,
+      "ref_mapq_median": 49.0,
+      "alt_nm_median": 5.0,
+      "alt_nm_mean": 5.143,
+      "alt_nm_min_max": "4.0/7.0",
+      "ref_nm_median": 0.0,
+      "ref_nm_mean": 0.407,
+      "ref_nm_max": 3.0,
+      "shared_mismatch_positions": [75808274, 75808285, 75808288, 75808305, 75808306, 75808403, 75808410, 75808411, 75808427, 75808428],
+      "alt_within_5bp_of_end": "1/7",
+      "alt_within_30bp_of_end": "3/7",
+      "alt_distinct_fragment_starts": "6/7",
+      "alt_duplicates_secondary_supplementary": 0,
+      "alt_softclipped_reads": 0,
+      "indels_within_45bp_alt": 0,
+      "normal_alt_read_mapq": 0,
+      "normal_alt_read_nm": 4
+    }
+  }
+}

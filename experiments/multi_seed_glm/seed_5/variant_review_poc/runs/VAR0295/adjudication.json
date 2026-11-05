@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor for chr11:58886270 T>C into evidence.json: TUMOR depth=122, ref=106, alt=16 (VAF 0.131); NORMAL depth=71, alt=0. 2) Read the per-alt-read table: 16 tumor alt reads, median BQ 42 (only 1 read below BQ20: BQ=11), median MQ 60 with MQ0=0, end_dist spread 6-54 (nearEnd=0/16, no end clustering), NM median 1 / max 5, softclip=0, dup=1, sec/supp=0, 14/16 distinct fragment starts. 3) Strand check: 6 forward / 10 reverse, SBp=0.79 -> no significant strand bias. 4) Copied the extractor to VAR0295_extractor.py and wrote custom_context.py (my modification: direct pysam scan via bam_access) to compute what the base extractor lacks: (a) local mismatch context +/-30bp window per alt read -> 15/16 reads carry exactly ONE mismatch (the focal T>C); the only offset histogram besides offset 0 is singletons (-17, +3, +15, +22), i.e. no neighboring variant or repeated context artifact; (b) alt-read mate positions -> 16 distinct mate coordinates, no duplicate-stack or overlapping-pair inflation; (c) full pileup +/-10bp in tumor and normal -> clean monomorphic context, exactly 17 C vs 109 T at position 0 in tumor, 0 C in normal (0/71). 5) Integrated: the single suspect read (BQ=11, NM=5, fragment start 58886245 strand +) contributes at most 1/16 and is outweighed by 15 high-quality independent fragments on both strands with normal zero alt support. 6) No artifact signature (strand bias, end clustering, low BQ/MQ, misalignment, fragment stacking) is present anywhere; the normal excludes germline/shared origin (0/71). Verdict: real somatic SNV.",
+  "verdict_object": {
+    "variant_id": "VAR0295",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt=0/71 reads (absent in matched normal)",
+      "tumor alt reads 6 forward / 10 reverse, strand bias p=0.79 (no bias)",
+      "alt median BQ=42 and median MQ=60, MQ0=0",
+      "end_dist spread 6-54: nearEnd=0/16 (no end clustering)",
+      "15/16 alt reads carry exactly 1 mismatch in +/-30bp window; mate positions at 16 distinct loci (14/16 distinct starts, dup=1)"
+    ],
+    "justification": "Tumor VAF 13.1% (16/122) with the alt entirely absent from the matched normal (0/71), excluding germline/shared signal. Alt support is balanced across strands (6f/10r, SBp=0.79), from 14 distinct fragment starts (dup=1), with high-quality bases (median BQ 42, ONE read <20) and clean mapping (MQ 60 median, MQ0=0). The alt base is spread across read positions (end_dist 6-54, nearEnd=0/16) with no soft-clipping. Custom pysam scan shows 15/16 alt reads have their only local mismatch at the focal site, ruling out a neighboring-variant/context artifact, and mate coordinates confirm independent fragments. The single weak read (BQ=11, NM=5) is 1/16. No artifact signature observed -> real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 122,
+      "tumor_alt_count": 16,
+      "tumor_vaf": 0.1311,
+      "normal_depth": 71,
+      "normal_alt_count": 0,
+      "alt_strand_forward": 6,
+      "alt_strand_reverse": 10,
+      "strand_bias_p": 0.79059,
+      "alt_basequal_median": 42.0,
+      "alt_basequal_min": 11.0,
+      "alt_reads_bq_below_20": 1,
+      "alt_mapq_median": 60.0,
+      "alt_reads_mq0": 0,
+      "alt_reads_near_read_end": 0,
+      "alt_end_dist_range": "6-54",
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 5.0,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": "14/16",
+      "alt_duplicates": 1,
+      "alt_secondary_supplementary": 0,
+      "alt_reads_with_single_local_mismatch": "15/16",
+      "neighbor_mismatch_offsets_within_plus_minus_30bp": "singleton-only",
+      "reads_with_bq_lt_20_and_high_nm": 1
+    }
+  }
+}

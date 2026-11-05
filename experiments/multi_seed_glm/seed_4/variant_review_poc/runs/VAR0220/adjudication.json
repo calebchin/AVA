@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr12:106452675 C>G. TUMOR: depth 56, ref 47, alt 9 (VAF 0.1607); alt reads 7 forward / 2 reverse (strand-bias Fisher p=0.2737, not significant); alt base quality uniformly 42 (min 42), alt mapping quality uniformly 60, MQ0=0, 0 alt reads within 5bp of a read end (mean end-distance 34.1, min 12); NM=1 for all 9 alt reads (the single mismatch is the variant itself); softclip=0 on every alt read; 0 duplicates, 0 secondary/supplementary; all 9 alt reads come from 9 DISTINCT fragment starts. NORMAL: depth 88, 88 ref, 0 alt -> VAF 0.0.\nStep 2: Sanity check on the low-count caveat: 9 alt reads is modest, but every artifact signature is checked and clean. At this count a strand/coincidence artifact would usually show end-clustering, low BQ/MQ, soft clips, NM>1, or fragment-start concentration; none are present. The 3 alt reads within 30bp of an read end (12, 19, 21 bp) are at typical internal positions for a 151bp read, and 0 are within 5bp.\nStep 3: Custom window check (my copy VAR0220_extra.py; note: get_aligned_pairs yields (query_idx, ref_pos), so the first draft mis-indexed and was fixed) walked +/-12bp of pileup: in TUMOR every flanking position is a single-base consensus except one stray read each at 106452676 (G:1) and 106452678 (C:1) on ~56x depth; in NORMAL all flanking positions are single-base consensus including 106452675 {C:88}. The variant is an isolated single-base event, not part of a misalignment pocket or local error cluster. The stray bases are consistent with ordinary random errors (~1 in ~2000 bases expected at Q42-ish rates), not a systematic artifact.\nStep 4: Germline/shared check: normal is 0/88 at the locus (upper 95% CI ~3.4% VAF given 0 alt reads at 88x). A germline het would be ~50/50 in the normal; even low-level contamination would appear. So this is tumor-specific, not shared.\nStep 5: VAF interpretation: 0.1607 across 56x with 9 independent fragments on both strands is a coherent subclonal/heterozygous somatic signal. Binomial P(9/56 vs 0/88 in normal) strongly distinguishes tumor-only.\nConclusion: every read-level artifact signature is absent and the normal is clean; verdict REAL, p_real 0.93, confidence high (slight discount for the modest 9-read alt count, which limits but does not weaken, the visible evidence).",
+  "verdict_object": {
+    "variant_id": "VAR0220",
+    "verdict": "real",
+    "p_real": 0.93,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor 9/56 alt reads (VAF 0.1607) vs normal 0/88 at depth 88",
+      "9 alt reads from 9 distinct fragment starts, 0 duplicates",
+      "alt BQ 42 and MQ 60 uniformly, 0 MQ0, 0 BQ<20",
+      "0 alt reads within 5bp of read end; NM=1 and softclip=0 on all 9 alt reads",
+      "both strands 7 fwd / 2 rev, strand-bias Fisher p=0.2737"
+    ],
+    "justification": "IGV-style read: 9/56 tumor reads support C>G (VAF 0.161) on both strands (7 fwd / 2 rev, Fisher p=0.27, not biased), all 9 with base quality 42, mapping quality 60, NM=1 (variant is the only mismatch), zero soft clips, zero duplicates, and 9 distinct fragment starts. Alt bases sit 12-66bp from read ends, none within 5bp. The normal shows 0/88 alt reads. My +/-12bp pileup walk shows the event is isolated: all flanking positions are single-base consensus in both samples, with only one stray read at each of two flanking positions (random-error rate). No misalignment pocket, no duplicate stack, no germline signal. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 56,
+      "tumor_alt_reads": 9,
+      "tumor_vaf": 0.1607,
+      "normal_depth": 88,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "7/2",
+      "strand_bias_fisher_p": 0.2737,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 9,
+      "alt_duplicate_reads": 0,
+      "ref_alt_baseq_gap": "ref min 22 vs alt min 42",
+      "neighbor_alt_signal_in_12bp_window": "1 stray read at 106452676 and 1 at 106452678 in tumor; none in normal"
+    }
+  }
+}

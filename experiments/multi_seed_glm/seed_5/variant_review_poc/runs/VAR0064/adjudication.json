@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1 - ran the shared extractor unchanged: tumor depth 57, ref 50 / alt 7 (VAF 0.1228), alt on both strands (4 fwd / 3 rev), Fisher strand-bias p=0.7057, alt BQ median 42 with none <20. At first glance this looks like well-supported, VAF-appropriate somatic signal, and no strand bias. Step 2 - the anomaly list from the same report: tumor alt mapping quality median 21 versus ref median 60, 3/7 alt reads MQ<20 plus one MQ0; ALL 7 tumor alt reads have the variant base within 30 bp of a read end (alt_frac_near_end_30 = 1.0, median end distance 12 bp, i.e. the base sits in the last ~quarter of the read); alt NM median 4 (max 5) and 2 alt reads carry soft clips (0-9 bp). Step 3 - wrote a modified extractor copy (VAR0064_extractor.py) to test whether the region is globally messy or whether only the alt reads are: added (a) ref-read baselines, (b) absolute position-in-read (qpos/rlen), (c) per-read extra-mismatch count versus a local high-quality consensus within +/-15 bp of the locus. Results: tumor ref reads have NM median 0 (mean 0.06, max 2) and zero soft clips, while the 7 alt reads have NM median 4 and each carries 1-2 ADDITIONAL mismatches against the local consensus inside the +/-15 bp window (ref extra-mm median 0). The alt base sits at qpos_frac median 0.889 (6/7 reads at 0.76-0.94, i.e. near the sequencing end where the aligner has less context) versus qpos_frac median 0.504 for ref reads whose coverage of the site is uniformly distributed. Two alt reads start at the same fragment (13372055), one of them a duplicate with MQ 0 and a 9 bp soft clip. Step 4 - the normal: 2/38 reads show the alt, but both are junk-quality placements: MQ 7 and 9 (ref median 53.5), NM 4-5, 1-2 extra local mismatches, one base is literally the last base of its read (qpos_frac 0.991, end_dist 0), and one is a duplicate. This is exactly the misalignment noise profile you expect in a locus where poorly-anchored reads from a paralog/repetitive copy pile onto read ends. Step 5 - integration. Every signature-based 'real' feature (bilateral strands, BQ 42, 6/7 distinct fragment starts, no strand bias) is exactly the pattern that misalignment-induced errors also produce when a recurring wrong placement carries the same wrong base; the discriminative features all point the other way. The normal 2-alt signal cannot be explained away as pure tumor-only clonal hematopoiesis either - it has the same low-MQ misalignment fingerprint rather than clean germline heterozygosity. No mismatch-free alt read exists anywhere: every alt read in both samples has NM>=2 with 1-2 extra local mismatches, while every ref read is locally clean. Decision: technical/mapping artifact, p_real 0.04, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0064",
+    "verdict": "artifact",
+    "p_real": 0.04,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt NM median 4 (2-5) vs ref NM median 0 (mean 0.06); every alt read also has 1-2 extra mismatches within +/-15 bp vs ref extra-mm median 0",
+      "variant base sits at qpos/rlen median 0.889 on tumor alt reads (6/7 in 0.76-0.94) vs ref coverage median 0.504; all 7 alt reads within 30 bp of a read end",
+      "tumor alt MQ median 21 vs ref MQ median 60; 3/7 alt reads MQ<20 including one MQ0 and a 9 bp softclip",
+      "normal alt reads are low-MQ misplacements: MQ 7 and 9 (ref median 53.5), NM 4-5, base at last base of one read (qpos_frac 0.991)",
+      "tumor ref reads locally clean: 0 soft clips, 0 indel-reads, extra_mm median 0, window consensus clean on both tumor and normal"
+    ],
+    "justification": "Tumor shows 7/57 T-supporting reads (VAF 0.123) on both strands with BQ 42 and no strand bias, but every alt read is misaligned: NM median 4 vs ref NM median 0, 1-2 additional mismatches against the clean +/-15 bp consensus per alt read, MQ median 21 vs ref 60 (one MQ0, softclips up to 9 bp), and the variant base falls in the last quarter of the read on 6/7 reads (qpos_frac median 0.889 vs ref 0.504; 100% within 30 bp of end). The normal's 2 alt reads have the same fingerprint (MQ 7/9, NM 4-5, one at the literal read end) rather than clean germline VAF, so the 'normal presence' is the same mapping noise, not germline shared signal. IGV-style judgement: a recurring end-of-read misalignment from a homologous/repetitive copy, not a somatic SNV. Artifact.",
+    "key_features": {
+      "tumor_depth": 57,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1228,
+      "tumor_alt_strand_fwd_rev": "4/3",
+      "tumor_strand_bias_p": 0.7057,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_mapq_median": 21.0,
+      "tumor_ref_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20_reads": 3,
+      "tumor_alt_qpos_frac_median": 0.889,
+      "tumor_ref_qpos_frac_median": 0.504,
+      "tumor_alt_within_30bp_of_end": 7,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_alt_nm_median": 4.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_extra_mm_win31_median": 1.0,
+      "tumor_ref_extra_mm_win31_median": 0.0,
+      "tumor_alt_softclipped_reads": 2,
+      "tumor_alt_distinct_starts": 6,
+      "normal_depth": 38,
+      "normal_alt_count": 2,
+      "normal_alt_mapq_median": 8.0,
+      "normal_ref_mapq_median": 53.5,
+      "normal_alt_nm_median": 4.5,
+      "normal_alt_qpos_frac_range": "0.614-0.991"
+    }
+  }
+}

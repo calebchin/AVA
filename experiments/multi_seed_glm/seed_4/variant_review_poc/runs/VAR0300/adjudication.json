@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor onto evidence.json. Tumor primary depth 62, ref 59, alt A 3, read-VAF 0.0484. Normal: depth 34, alt 0 (VAF 0.0), ref reads balanced 17 fwd / 17 rev with median BQ 42 and MAPQ 60.\nStep 2: Strand composition of the 3 alt reads: 3 forward / 0 reverse. Fisher SBp=0.545 is not significant because of the tiny count, but every alt read is same-strand while ref reads split 38/21; with only 3 reads, absence of significance is non-informative, not exculpatory.\nStep 3: Alt base quality is the standout red flag: all 3 alt BQs are exactly 11 (median/min/max 11/11/11), all below 20, versus tumor ref median BQ 42. No clonally real allele presents at BQ 11 on every supporting read while the locus otherwise sequences at BQ ~40.\nStep 4: Custom per-read view (my modified script custom_check.py, using bam_access.open_tumor): for each of the 3 alt reads I pulled the read-level quality profile and CIGAR. Every variant base sits at BQ 11 inside a window whose mean BQ is 22-29 and median 22-32, and each read carries many ADDITIONAL isolated BQ=11 bases elsewhere (read1: 9 low-BQ bases; read2: 11; read3: 7). That is the per-cycle tail-error pattern of this read length (~54bp, i.e. run tails), not a specific allele call. One read had NM=4 and is 3S49M2S soft-clipped at both ends; the other two carry NM=2. All 3 alt reads lie within 30bp of a read end (frac 1.0; one within 5bp).\nStep 5: Fragment support is not collapsed (3 distinct starts / 3 reads, 0 duplicates, 0 secondary/supplementary, 0 MQ0), so it is not a duplicate stack; MQs 40-60 are acceptable. But the prompt itself warns that at very low alt counts the absence of artifact signatures is not positive evidence -- and here artifact signatures are actively present (uniform BQ 11, all-forward strand, end clustering, scattered low-BQ positions).\nStep 6: Normal has zero alt reads at depth 34, so it is not germline/shared; the question reduces to tumor somatic vs sequencing error, and the error-tail evidence dominates.\nConclusion: sequencing-error artifact (low-quality-cycle/misalignment tail), p_real 0.07, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0300",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "all 3 alt reads at BQ=11 exactly, vs tumor ref median BQ 42 (alt_baseq min=max=11.0, BQ<20=3/3)",
+      "3/3 alt reads forward strand, 0 reverse (ref splits 38 fwd / 21 rev)",
+      "3/3 alt reads within 30bp of a read end; 1 within 5bp",
+      "alt reads littered with extra isolated BQ=11 bases (7-11 per read) = low-quality-cycle tail pattern",
+      "1 alt read 3S49M2S softclipped with NM=4; median NM 2.0"
+    ],
+    "justification": "IGV-style read of the tumor pileup: only 3/62 reads (VAF 0.048) support the A, every one on the forward strand, and every alt base is BQ 11 while the locus otherwise calls at ref median BQ 42. My per-read check shows those same reads carry 7-11 additional isolated BQ-11 positions apiece, i.e. these are run-tail/low-quality cycles, and one read is 3S49M2S with NM=4. All 3 alt reads sit within 30bp of a read end. Normal shows 0/34 alt. Fragment starts are distinct (3/3) so it is not a duplicate stack, but the uniform BQ 11 and end/strand clustering mark this as sequencing error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 62,
+      "tumor_ref_count": 59,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0484,
+      "tumor_alt_strand_f_r": "3/0",
+      "tumor_strand_bias_fisher_p": 0.54469,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_alt_baseq_min": 11.0,
+      "tumor_alt_baseq_lt20": 3,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_mapq_median": 48.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_within_30bp_of_end": 3,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_softclipped_reads": 1,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_depth": 34,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "custom_alt_reads_extra_BQ11_positions": "read1:9, read2:11, read3:7",
+      "custom_alt_window_bq_means": "22.8, 22.6, 28.6"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor on chr1:183067824 G>T. Tumor: depth 79 primary (80 incl. the 1 dup-marked alt read), 4 primary alt reads, VAF 0.0506; normal: 63x, 0 alt. First-pass features mixed: strand 4/0 all-forward, alt BQ low (median 16.5, min 11) vs ref median 42, but MQ fine (median 60, no MQ0), no soft-clips, 4 distinct fragment starts, no alt within 5bp of read end. At only 4-5 alt reads, absence of a single artifact signature is not evidence of a real variant, so I dug deeper. STEP 2: Copied the extractor (VAR0222_extractor.py in my directory) and added cigar-aware per-read sequence/quality dumps (I fixed two bugs in my copy: pysam `qualities` -> query_qualities, and array serialization), then wrote two follow-up scripts (VAR0222_indel_check.py, VAR0222_final_check.py) to build a ref-read consensus of the +-30bp window and count neighbor-base states. STEP 3: The reference context is a T-homopolymer (183067819-823 = TTTTT in both samples, e.g. 78/80 tumor, 61/63 normal) immediately 5' of a GG doublet at 183067824-825. STEP 4: Per-read inspection of all 5 T-carrying tumor reads (4 primary + 1 duplicate-marked) shows the decisive signature: every one of them ALSO calls a non-reference base at the adjacent 183067825 (T in 4/5, BQ 11/11/11/27, one G at BQ 11) where all 72 high-BQ ref reads and 62/63 normal reads call G. I.e. the calls are GG->TT double mismatches, not a clean single G>T; only 1/5 alt reads shows the lone-824 pattern you would expect from a true SNV. Three of the five reads show an identical BQ collapse (22,11,11) spanning 824-826, and the MQ42 read is additionally corrupted downstream (183067829-831TTT vs ref TTT...; NM=5). All alt reads are short (53-59bp) with the alt 16-31bp from the end and all on the forward strand. STEP 5: Interpretation. A real somatic G>T SNV at 5% VAF would be supported by reads carrying exactly one high-quality G>T mismatch; here every supporting read carries a coordinated multi-base distortion of a T-homopolymer/GG junction (classic Illumina basecalling/alignment slip), with low alt BQ (11-22 vs ref 42) and 5/0 strand restriction. The genuinely favorable features - MQ 60, distinct fragments, no soft-clips, and 0/63 alt in the normal - are all non-specific: normal absence at a 5%-VAF allele is expected for a technical error too. Verdict: technical artifact (homopolymer double-mismatch misalignment/basecalling), not a somatic SNV. p_real 0.02, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0222",
+    "verdict": "artifact",
+    "p_real": 0.02,
+    "confidence": "high",
+    "decisive_features": [
+      "4/5 alt reads also call T at chr1:183067825 (BQ 11,11,11,27) vs 72/72 ref reads G there: GG->TT double mismatch, not a single G>T SNV",
+      "alt BQ median 16.5, min 11, vs ref median 42; identical 22/11/11 BQ collapse across 824-826 in 3 of 5 alt reads",
+      "strand 4/0 (5/0 incl duplicate-marked read), all alt on forward strand",
+      "VAF 0.0506 from short reads (53-59bp), alt 16-31bp from read end in 5/5; one alt read NM=5 with extra mismatches at 183067829-831, MQ 42",
+      "context is a T-homopolymer (183067819-823 TTTTT in 78/80 tumor reads) directly 5' of the GG doublet - classic homopolymer slippage artifact context"
+    ],
+    "justification": "Tumor VAF 0.0506 (4 primary alt reads of 79; a 5th supporting read is duplicate-marked) with 0/63 alt in normal. Favorable-looking features (alt MQ median 60, no MQ0, no soft-clips, 4 distinct fragment starts) are outweighed by the decisive read-level signature: every supporting read shows the alteration as part of a GG->TT double mismatch across 183067824-825 (4/5 also call T at 825 vs 72/72 ref reads G), inside an immediately-5' T-homopolymer (819-823 TTTTT), with alt BQ 11-22 vs ref median 42, a repeated 22/11/11 quality collapse, one MQ42 read with NM=5 and further downstream mismatches, all-forward strand, and the alt near the end of 53-59bp reads. That is a sequencing/misalignment artifact, not a somatic SNV.",
+    "key_features": {
+      "tumor_primary_depth": 79,
+      "tumor_alt_primary": 4,
+      "tumor_alt_incl_duplicate_marked": 5,
+      "tumor_vaf": 0.0506,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "4/0 (5/0 incl dup)",
+      "strand_bias_fisher_p": 0.5716,
+      "alt_baseq_median": 16.5,
+      "alt_baseq_min": 11.0,
+      "ref_baseq_median": 42.0,
+      "alt_baseq_lt20_fraction_of_primary_alt": 0.5,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 42.0,
+      "alt_mapq0": 0,
+      "alt_nm_median_max": "2.5 / 5.0",
+      "alt_softclipped_reads": 0,
+      "alt_reads_within_5bp_of_end": 0,
+      "alt_reads_within_30bp_of_end_fraction": 1.0,
+      "alt_read_lengths": [53, 54, 56, 58, 59],
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 1,
+      "alt_reads_also_nonref_at_825": 4,
+      "ref_reads_ref_at_825_bq_ge15": "72/72",
+      "alt_reads_also_nonref_at_825_incl_dup": "4/5",
+      "downstream_mismatch_read_NM": 5,
+      "homopolymer_5p_context": "183067819-823 = TTTTT (78/80 tumor, 61/63 normal)"
+    }
+  }
+}

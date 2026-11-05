@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor. Tumor: depth 124, ref 121, alt 3 (VAF 2.4%), normal depth 49 alt 0. Alt BQs high (42/37/27), so not a base-calling-quality artifact. But alt MAPQs are 22/29/0 vs ref median 60 (ref MAPQ min 27), one alt read is MAPQ0, all 3 alt reads are forward-strand (3F/0R, Fisher p=0.247), all 3 alt bases sit 10-27 bp from a read end (3/3 within 30 bp), and alt NM is elevated (2/3/4) vs ref reads' mismatch-vs-consensus median 0.\n\nStep 2 - Since the BAM has no embedded reference, I copied the extractor ideas into custom passes (VAR0338_extractor.py plus pass2-pass4 scripts in my working directory) and computed a pileup consensus at each reference position from the tumor reads themselves, then profiled every read against it. All three alt reads carry the site C>T as one of SEVERAL mismatches versus the consensus, at shared, non-random positions: offset +1 from the site (97951036 T>A) in all three alt reads, offset +49 (97951084 C>T) in two, offset +57 (97951092 A>G) in one. Read-level NM 2-4 versus 0 for the 121 ref reads. Random sequencing errors do not reproduce the same alternative base at the same reference position across independent reads from different tiles; a co-inherited divergent sequence does.\n\nStep 3 - I checked the mates of the three alt fragments (all map ~500 bp downstream, inserts 504-607). They carry the same signature at their own positions: shared mismatches at offsets +453, +470, +491 (two mates from different tiles), +497 (two), plus more in individual mates (up to 7 mismatches in one), with MAPQ 0/22/29 and soft clips 5-10 bp. The entire fragment (read + mate) is thus a divergent sequence misaligning to this locus, and the site C is simply the divergent sequence's base at its orthologous position.\n\nStep 4 - I checked who carries the alternative bases at +49 and +57. Besides the alt reads, OTHER poorly-mapped tumor reads (MAPQ 40 read '7:2113:5212:45162' starting at 97951037, and a MAPQ 7 read) carry those same alternatives without covering the site - i.e. a small family of related divergent fragments scatters mismatches across this ~600 bp window. Site-adjacent divergence + strand bias + low MAPQ is the classic mis-mapping/paralog-or-contaminant family signature, not a point mutation.\n\nStep 5 - Normal check: 0/49 alt at the site, and 0 non-consensus reads at every one of the divergent positions (site, +1, +49, +57) at 49-59x depth, so the divergent sequence is tumor-library-specific, appearing at ~2.4% - consistent with low-level mis-mapped reads or minor contamination, and definitely not a germline haplotype shared with the normal.\n\nStep 6 - Weighing: for each feature, the real-SNV points (decent BQ, 3 distinct fragment starts, no duplicates, absent in normal) are outnumbered by artifact points: every alt read carries extra shared mismatches on both mates of its fragment, MAPQ 0/22/29 vs 60, one MAPQ0 read, all-forward-strand support, all alt bases near read ends, NM elevated. A real subclone carrying 4-8 SNVs across a 600 bp window at exactly the same 2.4% VAF is implausible versus a mis-mapped divergent sequence family. I could not find positive misalignment-free support for the alt. Verdict: artifact (mis-mapped divergent-sequence/contaminant reads), with the tiny residual chance that one of these bases is a genuine subclonal SNV riding on the family.",
+  "verdict_object": {
+    "variant_id": "VAR0338",
+    "verdict": "artifact",
+    "p_real": 0.07,
+    "confidence": "medium",
+    "decisive_features": [
+      "All 3 alt reads carry extra shared mismatches vs pileup consensus (offsets +1 all 3 reads; +49 and +57 in 2) while all 121 ref reads have median 0 mismatches",
+      "Alt MAPQ 22/29/0 (1 of 3 MAPQ0) vs ref median MAPQ 60",
+      "Mates ~500bp downstream share the family mismatch pattern (+453/+470/+491/+497) with MAPQ 0/22/29, NM up to 6, 5-10bp soft clips",
+      "All 3 alt reads forward-strand only (3F/0R) and 3/3 alt bases 10-27bp from a read end",
+      "Normal: 0/49 alt and 0 non-consensus reads at all divergent positions (site, +1, +49, +57)"
+    ],
+    "justification": "Tumor depth 124 with 3 alt reads (VAF 2.4%), normal 0/49. The alt is not a clean point mutation: every alt read differs from the pileup consensus at several positions beyond the site (2-4 extra mismatches each), including site+1 (T>A) in all three and shared changes at +49/+57, while ref reads average 0.05 mismatches. The fragments' mates ~500 bp downstream repeat the same mismatch pattern, with MAPQ 0/22/29 and soft clips, and other poorly mapped tumor reads (MAPQ 40 and 7) carry the same alternative bases at +49/+57 without covering the site. This is a coherent divergent-sequence family mis-mapping onto this locus (paralog or contaminant), strand-biased (3F/0R) and near read ends, MAPQ far below the ref median 60, fully absent from the 49x normal. A real 2.4% subclone would need 4-8 coincident SNVs in 600 bp on exactly these fragments - far less plausible than misalignment. Artifact.",
+    "key_features": {
+      "tumor_depth": 124,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0242,
+      "normal_depth": 49,
+      "normal_alt_count": 0,
+      "alt_mapq_values": [22, 29, 0],
+      "ref_mapq_median": 60,
+      "alt_mapq0_count": 1,
+      "alt_strand_fwd_rev": "3/0",
+      "strand_bias_fisher_p": 0.24705,
+      "alt_baseq_median": 37,
+      "alt_readend_dist_bp": [27, 21, 10],
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_NM_values": [2, 4, 3],
+      "ref_mismatch_vs_consensus_median": 0,
+      "ref_mismatch_vs_consensus_mean": 0.05,
+      "alt_reads_with_extra_shared_mismatch_at_site_plus1": 3,
+      "alt_reads_with_extra_mismatch_at_plus49": 2,
+      "alt_reads_with_extra_mismatch_at_plus57": 1,
+      "mate_fragments_sharing_family_mismatches": 3,
+      "other_tumor_reads_carrying_family_bases_at_plus49_plus57": 2,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0
+    }
+  }
+}

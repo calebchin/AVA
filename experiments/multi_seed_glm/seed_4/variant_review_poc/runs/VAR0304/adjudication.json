@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Candidate chr18:54239111 C>T, tumor primary depth 204, 4 alt primary reads (+1 duplicate-flagged = 5 total T reads), VAF from reads 1.97%; normal depth 85 with 1 T read (1.18%). STEP 1 -- pileup quality of the alt support: all alt reads are MQ60, no soft-clipping, no secondary/supplementary, 4 distinct fragment starts across 4 different tiles of one flowcell, alt BQ median 27 (min 22) vs ref median 42. Nothing is catastrophically wrong per-read, and I checked that this is NOT a single-fragment duplicate stack. STEP 2 -- orientation structure: I classed every read at the site by read1/read2 and forward/reverse. Among 210 ref reads: read1F 72, read1R 53, read2F 39, read2R 46. Among the 5 T reads: read2F 5, everything else 0. The alt is 5/5 inside a class that holds 18.6% of ref reads and 0/5 on the reverse strand while ref is 111F/99R -- the alt lives entirely in one read orientation. Fisher p on raw strand (4F/0R) is only 0.128 because n is small, but the read-index axis makes the picture far more extreme, and the SAME class bias appears in the normal (its 1 T read is also read2F). STEP 3 -- within-read position: enddist to nearest read end is 3, 9, 22, 15(dup), 5 bp; 4/5 alt reads keep the C>T within 30 bp of an end, 2/5 within 5 bp, and the one at 3 bp is 3 bases from its 3' end. Real 2% subclonal alleles position themselves on the read in proportion to the ref reads; clustering at the ends plus one orientation is an error signature. STEP 4 -- sequence context and mechanism: consensus of the surrounding reads (no genome file used, ref inferred from 210 MQ60 reads) is TTTT-C-TTT-A across 54239107..54239115 -- a lone C embedded in a T-run, not a CpG. Two of the five alt reads (starts 54239072 and 54239105, nm=2) carry a second MD-tagged mismatch: a T standing in for reference A at 54239115, i.e. an extended T-run one base longer than the reference. Those are distinct molecules from distinct fragments, so the T-run indel/error mode is directly observed on the same read population that supplies the C>T calls. A 1-bp extension of the T-run is score-neutral in this tract and the aligner can resolve it either as a C>T mismatch at the boundary C or as a T-over-A mismatch at 54239115, exactly the two calls seen. STEP 5 -- normal: 1 T read at BQ 11 (the minimum baseq seen at the locus) in the same read2F class; at 85x depth this is noise-level and matches the recurring systematic error rather than a low-level germline allele. VERDICT: every positive marker a real variant would show (both strands, both read indices, mid-read placement, clean baseq, mate confirmation from overlapping pairs) is absent, while the artifact signature is not just present but mechanistically explained by observed T-run extensions on 2/5 of the same molecules. Verdict: artifact. p_real 0.05, high confidence. The one caveat: 4 distinct fragment starts means I cannot blame a single cluster or family, so the error must be systematic (read2/chemistry-in-T-tract) rather than a molecular accident; that still is artifact, not evidence of a real allele.",
+  "verdict_object": {
+    "variant_id": "VAR0304",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "5/5 tumor alt reads in the read2-forward class (holds 39/210=18.6% of ref reads); 0 reverse-strand alt vs ref 111F/99R",
+      "2/5 alt reads carry a second MD mismatch: T replacing reference A at 54239115 = extended T-run, on distinct fragments",
+      "reference context is a lone C inside a T-run (TTTT-C-TTT at 54239107..54239115), not a CpG",
+      "alt base within 30bp of a read end on 5/5 (3bp and 5bp on two reads) at the T-run boundary",
+      "normal has 1 T read at BQ 11 (ref median 42) also read2-forward; tumor alt BQ median 27 vs ref 42"
+    ],
+    "justification": "All 5 T reads are MQ60 across distinct fragments, yet 5/5 sit in the read2-forward orientation (holding only 39/210=18.6% of ref reads), 0/5 reverse-strand (ref 111F/99R). The alt base sits 3-22bp from a read end on every alt read (3bp and 5bp on two). The locus is a lone C inside a T-run (TTTT-C-TTT-A, 54239107-54239115; no CpG), and two alt reads independently carry T replacing reference A at 54239115 -- extended T-runs on distinct molecules, directly demonstrating the T-tract error that resolves as C>T at the boundary. Alt BQ median 27 vs ref 42. The normal's single T read (BQ 11) is also read2-forward: the same systematic error in both samples. Mechanistically explained artifact, not a 2% somatic allele.",
+    "key_features": {
+      "tumor_primary_depth": 204,
+      "tumor_ref": 199,
+      "tumor_alt_primary": 4,
+      "tumor_alt_incl_duplicate": 5,
+      "tumor_vaf_from_reads": 0.0197,
+      "tumor_alt_fwd_strand": 5,
+      "tumor_alt_rev_strand": 0,
+      "tumor_ref_fwd_rev": "111/99",
+      "tumor_alt_read2F_count": 5,
+      "tumor_alt_read2F_ref_class_fraction": 0.186,
+      "tumor_alt_baseq_median": 27,
+      "tumor_alt_baseq_min": 22,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_enddist_bp": [
+        3,
+        9,
+        22,
+        15,
+        5
+      ],
+      "tumor_alt_within_30bp_of_end": 5,
+      "tumor_alt_within_5bp_of_end_primary": 2,
+      "tumor_alt_distinct_fragment_starts": 4,
+      "tumor_alt_reads_with_extra_Trun_mismatch": 2,
+      "tumor_ref_reads_with_any_MD_mismatch_in_window": "6/210",
+      "normal_primary_depth": 85,
+      "normal_alt": 1,
+      "normal_alt_baseq": 11,
+      "normal_alt_read2F": true,
+      "normal_vaf_from_reads": 0.0118
+    }
+  }
+}

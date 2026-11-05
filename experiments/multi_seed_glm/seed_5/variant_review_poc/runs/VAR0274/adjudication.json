@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor: TUMOR depth 106, 100 G ref, 6 T alt (VAF 5.7%), all 6 alt on forward strand (6F/0R, Fisher p=0.011), alt BQ median 27 (min 22) vs ref median 42, alt MQ median 53.5 with three reads at 40-47 vs ref uniformly 60, all 6 alt bases 12-24 bp from a read end (frac within 30bp = 1.0), normal 0/66 alt. 6 distinct fragment starts, 0 duplicates/secondary.\n\n2. Built a modified extractor (VAR0274_extractor.py; copies of the shared extractor + bam_access.py with the .bai path retargeted to the scripts dir) to pull read1/read2 flags, mate strands and a +/-30bp query window per alt read. Finding: all 6 ALT reads are read2 AND forward-mapped (mate read1 is reverse) = F2R1 pairs, 6/6. Among the 100 ref-supporting reads at this site the orientation classes are read1F=28, read1R=26, read2F=17, read2R=29. If the variant were real and independent of orientation, all 6 alt reads landing in the 17% read2F class has probability ~0.17^6 = 2.4e-5.\n\n3. Mechanistic check from the local sequence context (no external lookup): ref context is TTT[G]CTT (581-587). The canonical 8-oxoG oxidative-damage artifact is a G>T transversion whose alt support is restricted to F2R1-oriented evidence: oxidation of the cluster-bound reference-G strand yields a T call only in the read2-forward (resynthesis) reads of that cluster, while F1R2 clusters of the same fragment show only ref. The observed 6/6 F2R1 restriction matches this mechanism exactly.\n\n4. Probed neighboring mismatches (VAR0274_probe2.py): consensus from 100 ref reads is ...TTT-G-C-TT... 5 of the 6 alt reads ALSO carry a C>T mismatch at 61397585 (one bp downstream; BQs 32,32,27,11,11), and the two NM=4 reads carry further mismatches at 589-590 (T,T vs consensus A,C). ALT reads have NM median 2.5 (1-4) vs REF NM median 0.0 (94/100 ref reads NM=0) even though both are 150bp-protocol short reads at the same locus - the alt reads are a small, mismatch-laden, orientation-restricted population, not independent clean evidence.\n\n5. Weighing for real: alt absent from normal (0/66), 6 distinct fragment starts, no duplicates/secondary/supplementary, no MQ0, alt BQ min 22. These only show the reads are not PCR/depth artifacts - they say nothing against an orientation-biased chemical artifact, which is precisely what an oxidation artifact is (it also explains why the normal can be clean: the lesion is sample/prep specific, and tumor-prep DNA is more oxidized).\n\n6. Weighing for artifact: (a) 6/6 alt reads in read2F (F2R1), the exact canonical oxoG orientation class, p~2e-5 under the real model; (b) G>T transversion, the oxoG class; (c) all 6 alt bases within 12-24bp of a read end vs ref median 25 bp; (d) alt NM median 2.5 vs ref 0.0, with a shared downstream C>T haplotype in 5/6 reads; (e) 3/6 alt reads at MQ 40-47 vs ref all MQ 60; (f) alt BQ median 27 vs ref 42; (g) tumor-only 6/106 at low count where absence of other artifact signatures is not positive evidence.\n\nVerdict: ARTIFACT (oxidative-damage/oxoG-type orientation artifact with secondary local mismatching), p_real ~0.03, high confidence. The single most decisive number is the 6/6 vs 17% read2F orientation enrichment.",
+  "verdict_object": {
+    "variant_id": "VAR0274",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "6/6 ALT reads are read2-forward (F2R1) vs 17/100 ref reads in that class (p~2.4e-5 if real) - canonical 8-oxoG signature for a G>T",
+      "ALT NM median 2.5 (1-4) vs REF NM median 0.0 (94/100 ref reads NM=0)",
+      "5/6 ALT reads share an extra C>T mismatch at 61397585 (BQ 11-32) vs consensus C x100",
+      "all 6 ALT bases sit 12-24bp from a read end (frac<=30bp=1.0); ref median end_dist 25",
+      "3/6 ALT reads MQ 40-47 vs 100/100 ref reads MQ 60; alt BQ median 27 vs ref 42"
+    ],
+    "justification": "This looks like an oxidative-damage (8-oxoG) artifact, not a somatic SNV. All 6 alt reads (6/106, VAF 5.7%; normal 0/66) are read2-forward pairs (F2R1), while ref reads split read1F=28/read1R=26/read2F=17/read2R=29 - the probability all six alt reads land in the 17% class is ~2.4e-5 if the allele were real. A G>T transversion with F2R1-restricted support is the textbook oxoG mechanism. The alt reads also behave like a damaged/read-position artifact: variant base 12-24bp from read ends in 6/6, NM 1-4 (median 2.5) vs ref NM 0 (94/100), a shared downstream C>T at 61397585 in 5/6 reads, MQ 40-47 in 3/6 vs uniform 60, BQ median 27 vs 42. Six distinct fragments and a clean normal exclude a duplicate/germline story but not a prep-staged chemical lesion.",
+    "key_features": {
+      "tumor_depth": 106,
+      "tumor_alt": 6,
+      "tumor_vaf": 0.0566,
+      "normal_depth": 66,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "6/0",
+      "alt_reads_read2_forward": "6/6",
+      "ref_reads_read2_forward": 17,
+      "ref_reads_total_orientation": 100,
+      "prob_6of6_read2F_if_real": 2.4e-05,
+      "alt_nm_median": 2.5,
+      "ref_nm_median": 0.0,
+      "ref_nm0_fraction": 0.94,
+      "alt_reads_with_downstream_CtoT_585": 5,
+      "alt_end_dist_range_bp": "12-24",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "ref_median_end_dist": 25,
+      "alt_mapq_median": 53.5,
+      "alt_reads_MQ_lt60": 3,
+      "ref_reads_MQ60": 100,
+      "alt_bq_median": 27.0,
+      "ref_bq_median": 42.0,
+      "alt_distinct_fragment_starts": 6,
+      "alt_duplicate_reads": 0,
+      "strand_bias_fisher_p": 0.01056
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the provided extractor at chr8:112935314 G>A. Tumor: depth 109, 18 alt reads (VAF 0.1651), normal: 67 reads, 0 alt (0/67). A germline het would show ~33 normal alt reads, so this is tumor-specific signal, not germline. Step 2: Checked classic artifact signatures in the tumor. Strand: 7 fwd / 11 rev alt, Fisher p=0.78811 -> no strand bias. Alt base quality: median 42, min 37, none <20 (ref min is 11, so alt bases are as clean as the rest of the pileup). Mapping: all 18 alt reads and all 91 ref reads MQ 60, zero MQ<20 or MQ0 -> no misalignment-prone placements. Position within read: end-distance median 30, min 14, zero alt reads within 5 bp of a read end -> no end clustering. Fragment starts: 18 distinct among 18 alt reads (18/18), 1 duplicate, 0 secondary/supplementary, 18 proper pairs -> not a duplicate stack, not overlapping-mate inflation. Soft-clip: 0 on all alt reads. Step 3: One oddity needed chasing - alt-read NM histogram was {2:17, 4:1} while ref reads are mostly NM=0 ({0:85,1:4,2:1,3:1}), i.e. every alt read carries a second reference mismatch. I copied the extractor logic into cigar-walking helper scripts and located the extra mismatches: 17/18 alt reads have exactly one extra mismatch at chr8:112935313 (T where the tumor consensus is T on 92 of 110 reads), BQ 42 (15 reads) or 37 (3 reads); the single NM=4 read has two further diffs at BQ 7 and BQ 11 - ordinary sequencing noise, exactly the class seen on the 6 ref reads with NM>=1 (all BQ<=11). No indels within +/-15 bp; all alt reads are clean M cigars. Step 4: Interpretation. The 18 alt reads form one coherent haplotype: C-G-A at chr8:112935312-314 vs consensus/reference C-T-G, i.e. a linked adjacent doublet T>G + G>A, with the 313/314 bases changing together on every independent fragment, both strands, high BQ and MQ. Random polymerase/damage error cannot produce a perfectly coordinated adjacent dinucleotide substitution on 18 distinct fragments while 0/67 normal reads show either base. A para-/mis-mapped read set would carry many scattered mismatches and depressed/zero MAPQ, not exactly NM=2 at the same two positions on MQ-60, properly paired, un-softclipped reads from 18 distinct starts; and the normal sample, sequenced identically, is 67/67 C-T-G. Conclusion: real somatic SNV, almost certainly the second base of a tumor-specific TG>GA doublet at 112935313-314. Residual uncertainty: the co-occurring 313 change is unusual, so I stop just short of certainty.",
+  "verdict_object": {
+    "variant_id": "VAR0038",
+    "verdict": "real",
+    "p_real": 0.97,
+    "confidence": "high",
+    "decisive_features": [
+      "alt 18/109 tumor reads (VAF 0.165) vs 0/67 in normal",
+      "no strand bias: alt 7 fwd / 11 rev, Fisher p=0.78811",
+      "alt BQ median 42 (min 37), all 18 alt reads MQ 60",
+      "18/18 distinct fragment starts, 1 dup, 0 secondary/supp, 0 soft-clipped, min end-distance 14",
+      "all 18 alt reads carry linked T>G at chr8:112935313 (BQ 42/37): NM=2 exactly = coordinated TG>GA doublet absent in normal"
+    ],
+    "justification": "Tumor shows 18 alt reads of 109 (VAF 0.165) supported on both strands (7/11, Fisher p=0.788), with alt BQ median 42/min 37, MQ 60 throughout, spread across read positions (min end-distance 14, none within 5 bp of an end) and 18/18 distinct fragment starts (1 dup, 0 secondary/supplementary, 0 soft-clip) - no artifact signature. The normal is 0/67, so not germline. Chasing the alt reads' NM=2, I found a linked reference mismatch at chr8:112935313 (T>G, BQ 42/37) on every alt read: a coordinated tumor-specific TG>GA doublet at 313-314. Such coherent adjacent substitutions on independent fragments at MQ 60 cannot arise from misalignment or damage, and ref-only NM>=1 reads are all BQ<=11 noise. Real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 109,
+      "tumor_alt_count": 18,
+      "tumor_vaf": 0.1651,
+      "tumor_alt_strand_fwd_rev": "7/11",
+      "tumor_strand_bias_fisher_p": 0.78811,
+      "tumor_alt_baseq_median": 42.0,
+      "tumor_alt_baseq_min": 37.0,
+      "tumor_alt_baseq_lt20": 0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq_lt20": 0,
+      "tumor_alt_end_dist_median": 30.0,
+      "tumor_alt_end_dist_min": 14.0,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_distinct_fragment_starts": 18,
+      "tumor_alt_duplicate_reads": 1,
+      "tumor_alt_secondary_or_supp_reads": 0,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_nm_hist": "2:17, 4:1",
+      "tumor_ref_nm_hist": "0:85, 1:4, 2:1, 3:1",
+      "alt_reads_with_linked_second_mismatch_at_112935313": 18,
+      "second_mismatch_base_quality": "42 (15 reads) / 37 (3 reads)",
+      "column_112935313_tumor": "T 92 / G 18",
+      "column_112935313_normal": "T 68 / G 0",
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "indels_within_15bp": 0
+    }
+  }
+}

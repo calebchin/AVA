@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unchanged at chr9:131328480 A>G. Tumor: depth 76 primary, ref 71, alt 5 (VAF 6.6%); normal: depth 43, ref 42, alt 1 (VAF 2.3%). STEP 2 - Tumor alt-read level pass (extractor alt table): 5 alt reads, BQ 32-42 (min 32, no BQ<20), MQ 60 for 4/5 (one at 13), NM 1-2, no soft-clip, no duplicates/secondary, 5 distinct fragment starts -> no duplicate stack, alt absent from normal at any solid read except one marginal read. Two concerns from the aggregate report: 4/5 alt reads on the forward strand, and all 5 alt reads within 8 bp of a read end (end_dist 0,1,6,6,8; extractor reports 2/5 within 5 bp and 5/5 within 30 bp). STEP 3 - Wrote my own extractor copy (VAR0249_extractor.py, unmodified) plus an additional custom deep-dive script (deepdive.py) using bam_access.open_tumor/open_normal to audit every alt read with MD-tag mismatch resolution, CIGAR, alignment start/end, and mate inspection. Findings: (a) the fifth alt read (K00139:315:HKKFGBBXX:3:1105:3162:5360) is an overlapping pair with BOTH mates at MQ13; its forward mate reads REF A at the site (BQ37, NM0) while its reverse mate reads G (BQ42, NM2, extra C>A error at 131328487) - a self-contradictory, poorly aligned fragment, discarded as evidence. (b) The remaining 4 alt reads are uniformly clean: MQ60, NM=1 on every read, i.e. the A>G is the ONLY mismatch in the whole read - no neighboring error cluster, no indel, no soft-clip - and they come from 4 distinct fragments spanning alignment starts 131328374-131328395 on 4 different tiles (7:1222, 1:2126, 1:1107, 1:1210), so this is not one molecule or one tile erroring repeatedly. STEP 4 - Baseline comparison: among the 71 tumor REF reads, median end_dist is 16 and 26.8% are also within 8 bp of an end, so end proximity is common in this library; the alt reads' distances (0,1,6,6) are enriched toward ends but two are 6 bp out, not end-degraded positions, and their BQ (37/37/42/32) is normal-body quality. (c) Mate check: clean alts' mates align 131328693-131328841, far from the locus, so no reverse-strand molecule confirms the site - the only strand balance comes from the junk MQ13 read. STEP 5 - Normal: the single alt read (K00139:316:HKKGKBBXX:3:2211:22071:25560) is 55 bp, MQ39, BQ32, NM=2 with an extra C>T mismatch, and the variant sits on its final base (end_dist 0). Normal ref reads are overwhelmingly NM=0 (40/42). This is the textbook shape of an end-of-read sequencing error, so the normal carries effectively no real alt allele (1/43, and that read low quality) - the somatic/germline discriminator passes. STEP 6 - Judgment. Pro-artifact features: 4/4 clean alt reads forward-only (no strand-independent confirmation), all alt evidence within 6 bp of read ends, VAF is low (~5.4% excluding the junk fragment), and one alt fragment is demonstrably misaligned. Pro-real features: 4 independent molecules from 4 different tiles, each a clean alignment (MQ60, NM=1, no soft-clip, no indel) whose only mismatch is the variant, all with solid BQ (32-42) and no base below BQ20, no duplicates, alt allele effectively absent in the normal, and the end-distance pattern is only a weak enrichment versus the REF baseline (26.8% of ref reads also within 8 bp). For independent random base-call errors to produce the identical substitution on 4 molecules from 4 different tiles at BQ>=32 with NM=1 is implausible; the strand and end-position concerns lower confidence but do not overturn the fragment-level evidence. Weighing all of it, I call this a real low-VAF somatic candidate with low confidence: verdict real, p_real 0.6.",
+  "verdict_object": {
+    "variant_id": "VAR0249",
+    "verdict": "real",
+    "p_real": 0.6,
+    "confidence": "low",
+    "decisive_features": [
+      "tumor 4 clean alt reads, all MQ60 and NM=1 (A>G is each read's only mismatch), BQ 32-42",
+      "4 distinct fragments on 4 different tiles (starts 131328374/383/385/395), dup=0, softclip=0",
+      "tumor VAF 6.6% (5/76; 5.4% excluding one MQ13 misaligned fragment whose mate reads REF A)",
+      "normal alt effectively absent: 1/43 and that read is an end-of-read error (end_dist 0, BQ32, NM=2)",
+      "strand and end caveats: 4/4 clean alts forward-only, all end_dist <=6 (ref median 16, 26.8% of ref reads <=8)"
+    ],
+    "justification": "Five tumor alt reads at 6.6% VAF, but one is a misaligned fragment (MQ13, NM=2, overlapping mate reads REF A), so the real evidence is 4 clean reads: MQ60, BQ 32-42, NM=1 with the A>G as the read's only mismatch, no soft-clip or indel, from 4 distinct fragments on 4 different tiles. Independent high-quality same-substitution base calls across 4 tiles are unlikely to be sequencing error. The normal's single alt read is an end-of-read error (BQ32, NM=2, end_dist 0) among 42 NM=0 refs, so the allele is absent in normal. Caveats: all 4 clean alts are forward-strand only and all within 6 bp of read ends (ref-read baseline: 26.8% within 8 bp), plus low VAF - real but low-confidence.",
+    "key_features": {
+      "tumor_depth": 76,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0658,
+      "tumor_vaf_excluding_junk_fragment": 0.0541,
+      "tumor_clean_alt_reads_MQ60_NM1": 4,
+      "tumor_clean_alt_only_mismatch_is_variant": 1,
+      "tumor_alt_baseq_median": 37,
+      "tumor_alt_baseq_min": 32,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_clean_alt_distinct_fragments": 4,
+      "tumor_alt_strand_fwd": 4,
+      "tumor_alt_strand_rev": 1,
+      "tumor_alt_frac_near_end_30": 1.0,
+      "tumor_ref_end_dist_median": 16,
+      "tumor_ref_frac_end_dist_le_8": 0.268,
+      "tumor_alt_softclip": 0,
+      "tumor_alt_duplicates": 0,
+      "tumor_alt_secondary_or_supp": 0,
+      "normal_depth": 43,
+      "normal_alt_count": 1,
+      "normal_alt_vaf": 0.0233,
+      "normal_alt_read_quality": "end-of-read error (BQ32, MQ39, NM2, end_dist 0)",
+      "normal_ref_NM0_fraction": 0.952,
+      "strand_bias_fisher_p_tumor": 0.35799
+    }
+  }
+}

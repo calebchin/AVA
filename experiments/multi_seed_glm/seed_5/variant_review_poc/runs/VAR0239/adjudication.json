@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extract_pileup_features.py for VAR0239 chr6:168587809 G>A; tumor primary depth 72 with 5 supporting REF>ALT A reads (VAF 0.0694), normal depth 64 with 0 alt reads. Step 2 -- Wrote my own modified extractor (VAR0239_extractor.py, run with python -I) to add three views the shared script lacks: (a) an unfiltered pileup over a +/-25bp window in both samples to scan for local mismatch/indel clustering; (b) full per-read detail for every read covering the position (CIGAR, strand, exact query offset of the A, mate position, NM, duplicate flag, read mean BQ); (c) the NM distribution of ref reads in a 250bp window so the alt reads' NM could be interpreted against a baseline. Merged these as derived_features into evidence.json. Step 3 -- Interpreted the alt reads. The tumor pileup contains 6 unfiltered 'A' bases; 1 is a marked duplicate, leaving 5 primary alt reads. Those 5: 3 forward / 2 reverse (Fisher strand p=0.37 -- no strand bias), MAPQ 60 on all of them, alt BQ 42/42/42/37/32 with none below 20, and NM=1 on each, i.e. the only mismatch in the read is the variant itself; tumor ref reads in the window show NM 0 (70) vs 1 (8), so NM=1 is unremarkable. Read-position spread: query offsets place the A 34, 41, 59, 12 and 1 bp from the nearest read end -- 4 of 5 reads are well into the read body; a single read (start 168587807, forward, 144bp-ish pair) carries the A at 1 bp from its 5' end, the only end-artifact-shaped read, and it is the lowest-BQ of the set. Step 4 -- Fragment support: 5 distinct fragment start positions among the 5 primary alt reads (fraction 1.0), all proper pairs, only 1 alt read flagged duplicate and it is excluded from primary depth. No soft clipping on any read. Step 5 -- Local context: in a 51bp window the ONLY position with >2 non-major bases in either sample is the variant position itself (tumor: G 71 / A 6; normal window has zero such positions); there are zero indel events in the window in tumor and normal. This rules out a misalignment/mapping-artifact neighborhood (no mismatch cluster, no indels, no low-MQ or soft-clipped reads anywhere near). Step 6 -- Normal: 0/64 alt alleles, ref BQ comparable, all MAPQ 60, so no shared/germline signal, consistent with a low-VAF somatic variant. Step 7 -- Weighing per the guidance: at 5 alt reads, absence of artifact signatures alone is weak evidence, and one read is a genuine end-of-read base; but here there are positive signals -- 4/5 alt reads mid-read at BQ 42/37, all MAPQ 60, both strands, 5/5 distinct fragments, NM=1, no local noise -- which a PCR-end or mapping artifact would not show. The normal's clean 0/64 removes the shared-signal explanation. Net: call REAL, but hold confidence at medium because support is 5 reads at ~7% VAF and one alt read sits 1bp from a read end. p_real ~0.72.",
+  "verdict_object": {
+    "variant_id": "VAR0239",
+    "verdict": "real",
+    "p_real": 0.72,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt = 5/72 primary reads (VAF 0.069), normal alt = 0/64",
+      "alt strand split 3 fwd / 2 rev, Fisher p=0.37 (no strand bias)",
+      "alt BQ median 42, min 32; alt MAPQ 60 on all 5 (0 reads <20, 0 MQ0)",
+      "A sits 34/41/59/12/1 bp from nearest read end: 4 of 5 reads mid-read, only one within 5bp of an end",
+      "5/5 distinct fragment starts, all proper pairs, NM=1 (variant only), 0 softclip; no mismatch hotspot or indel within +/-25bp in either sample"
+    ],
+    "justification": "IGV-style read: 5 A-supporting reads in the tumor out of 72 primary (6.9% VAF), 0/64 in the matched normal. Support is on both strands (3+/2-, p=0.37), all five alt reads MAPQ 60 with alt BQ 42/42/42/37/32, and four of the five place the variant 12-59bp inside the read; NM is 1 on every alt read, i.e. the variant alone, and the 250bp-window ref-read NM baseline confirms that is unremarkable. The 5 alt reads come from 5 distinct fragment start positions with no duplicate/secondary/soft-clipped burden. A +/-25bp scan of both alignment files shows the variant position is the only hotspot for mismatches and there are no indels nearby, arguing against a misalignment artifact. The only negative is a single alt read carrying the A 1bp from its read end, and at 5 reads that read is not alone in driving the call. Normal is clean, so germline/shared signal is excluded. Verdict: real somatic SNV, moderate confidence given the small alt count.",
+    "key_features": {
+      "tumor_depth": 72,
+      "tumor_ref": 67,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.0694,
+      "normal_depth": 64,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.37053,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 32.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_values_bp": [34, 41, 59, 12, 1],
+      "alt_within_5bp_of_end": 1,
+      "alt_distinct_fragment_starts": 5,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_proper_pair": 5,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_nm_median": 1.0,
+      "alt_softclip_mean": 0.0,
+      "ref_read_NM_0_reads_250bp_window": 70,
+      "ref_read_NM_1_reads_250bp_window": 8,
+      "window_hotspots_tumor": 1,
+      "window_hotspots_normal": 0,
+      "window_indels_tumor": 0,
+      "window_indels_normal": 0,
+      "unfiltered_A_bases_at_site_tumor": 6
+    }
+  }
+}

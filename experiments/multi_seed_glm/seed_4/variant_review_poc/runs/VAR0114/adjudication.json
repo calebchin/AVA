@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "STEP 0 - Ran the shared extractor at chr13:80705452 C>T. TUMOR: depth 30, ref 27 / alt 3, VAF 0.10; NORMAL: depth 30, ref 30 / alt 0. Saved as evidence.json. STEP 1 - Standard artifact screens on the 3 tumor alt aligns: no strand bias (alt 2 fwd / 1 rev, Fisher p=0.586 vs ref 12/15); all alt MQ=60, zero MQ<20 or MQ0; alt BQ 42/42/11 (one weak); end-distance 11-12 bp of each read end, so 0/3 within 5bp of an end (only within the looser 30bp SOP); no soft clipping; NM 3,3,4 -> median 3, no indels within +/-15bp, 0 duplicates, 0 secondary/supplementary, all proper pairs, 3 distinct fragment-start positions. STEP 2 - Modified-extractor deep dive (my copy VAR0114_extractor.py, changes noted in evidence.json): (a) ref-read NM baseline: tumor ref reads NM median 1 (mean 1.0, max 5) - the 3 alt reads at NM 3-4 are moderately mismatch-heavier than the ref baseline but within the ref range; (b) MATE analysis: two of the three alt aligns share the same qname (K00139:315:HKKFGBBXX:7:2203:21604:43421) - it is a fully overlapping 132bp-insert mate pair; BOTH mates independently cover the locus and both report T with BQ 42; so the true PCR-molecule count is 2, not 3. The remaining molecule (...:10300, 62bp read) gives T with BQ 11 - the weakest single observation; (c) pysam orientation frame verified empirically on 3 fwd + 3 rev unanimous-ref normal reads at the locus (all C == ref), then recomputed the per-read neighborhood haplotype of the alt aligns: all 3 carry A>G at 80705454 (+2bp, BQ 42/42/32), 2 carry A>G at 80705441 (-11bp, BQ 42; that site is G in ALL 29 tumor MQ60 reads but split G:10/A:8 in the normal, so it is a sample-level site, not alt-specific), the 62bp read carries a private C>G at 80705449. STEP 3 - Interpretation. For real: the alt allele is absent in the matched normal (0/30), supported on both strands with no strand bias (p=0.586), alt MQ all 60 with proper concordant mates (mate MQ 60), majority alt bases BQ 42, and one molecule has two independent sequencing observations (both mates) of the same T - a single-source base-calling error would have to recur in both mates independently plus in a second molecule; that is very unlikely as random error. Against/uncertainty: support is only 2 PCR molecules (weak by absolute count); one align has BQ 11; alt_NM 3.3 is elevated vs ref median 1; and all 3 alt aligns share a non-ref A>G at +2bp (3/30 tumor, 0/26 normal), which either marks a co-occurring somatic change or the footprint of aligns originating from another, slightly different sequence copy. Mis-mapping is the weaker model here: mates map concordantly at MQ 60, no indels or clipping, and the BWA MQ remains 60 (implies no close competing placement). FFPE/oxidation damage models fail to explain the identical 2bp haplotype in both molecules, and the normal is clean. STEP 4 - Verdict: real somatic SNV, but low-confidence because the call rests on 2 molecules, one observation at BQ 11, and an unexplained +2bp companion change. p_real = 0.66.",
+  "verdict_object": {
+    "variant_id": "VAR0114",
+    "verdict": "real",
+    "p_real": 0.66,
+    "confidence": "low",
+    "decisive_features": [
+      "normal alt support 0/30 at depth 30",
+      "3 alt aligns are only 2 PCR molecules; full-overlap pair K00139:...:43421 gives T from BOTH mates at BQ 42 (insert 132)",
+      "alt strand 2 fwd / 1 rev, Fisher p=0.586; alt MQ 60 for all 3 aligns, alt BQ 42/42/11",
+      "co-supporting non-ref A>G at +2bp (80705454): 3/30 tumor (exactly the alt aligns), 0/26 normal",
+      "alt NM 3-4 vs ref-read baseline NM median 1 (max 5); no indels within +/-15bp, no softclips, 0 dups"
+    ],
+    "justification": "Tumor C>T at VAF 0.10 (3/30); normal 0/30. No strand bias (2 fwd/1 rev, Fisher p=0.586); all alt aligns MQ 60 with concordant proper mates; majority alt bases BQ 42. Reading the aligns: 3 collapse to 2 molecules - a fully overlapping, insert-132 mate pair whose each mate independently calls T at BQ 42 - so one random base-calling error cannot explain it; both strands covered; 0 dups/clips/indels. Doubt: only 2 molecules, one alt base at BQ 11, alt NM 3-4 vs ref median 1, and a shared non-ref A>G 2bp away (3/30 tumor, 0/26 normal) - co-somatic change or mis-mapping haplotype; concordant MQ60 mates make misalignment the weaker model. Real somatic SNV, low confidence.",
+    "key_features": {
+      "tumor_depth": 30,
+      "tumor_ref": 27,
+      "tumor_alt_aligns": 3,
+      "tumor_vaf": 0.1,
+      "normal_depth": 30,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 2,
+      "alt_strand_rev": 1,
+      "strand_bias_fisher_p": 0.58621,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20_count": 0,
+      "alt_end_dist_median_bp": 11.0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 3.0,
+      "alt_nm_max": 4.0,
+      "ref_read_nm_median": 1.0,
+      "ref_read_nm_max": 5.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_distinct_pcr_molecules": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_proper_pair": 3,
+      "full_overlap_pair_mates_supporting_alt": 2,
+      "full_overlap_pair_insert_bp": 132,
+      "nonref_A_to_G_at_80705454_tumor": "3/30 (alt aligns only)",
+      "nonref_A_to_G_at_80705454_normal": 0,
+      "nonref_reads_at_80705441_tumor": "29/29 G (all MQ60 reads)",
+      "nonref_reads_at_80705441_normal": "G:10/A:8 het-like",
+      "indels_near_locus_15bp": 0
+    }
+  }
+}

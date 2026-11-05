@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor on VAR0218 chr1:17845756 A>G: TUMOR 5 alt / 50 depth (VAF 0.10), NORMAL 0 alt / 44 depth. Alt BQ median 32 (min 22), MQ median 60 (min 40), MQ0=0, no soft-clip, NM median 3 / max 7, 4 distinct starts / 5 reads, 1 duplicate, 0 secondary/supplementary. Superficially a plausible low-VAF somatic call.\n2) Copied the extractor to VAR0218_extractor.py and extended it (all edits are mine: duplicate-flag handling kept separate from primary counts; read name / read1-vs-read2 / read length / query position / mate start captured; CIGAR/MD mismatch positions decoded; reference-base consensus estimated from the pileup itself for a +/-500bp error scan). Ran three follow-up scripts (VAR0218_ext2/3/4.py).\n3) Orientation clustering: all 6 alt-bearing reads (5 primary + 1 duplicate-flagged) are forward-strand AND read2. Ref reads in the tumor split evenly across the four orientation quadrants (13 f/r1, 14 f/r2, 9 rev/r1, 14 rev/r2), so the alt occupying exactly one quadrant is not a coverage artifact: under a real evenly-stranded allele the probability of 6/6 landing in the 14/50 read2-forward quadrant is ~3e-4, far below the plain strand Fisher p=0.054.\n4) MD-tag decoding of the 5 primary alt reads shows the A>G never travels alone: read A carries C>x at 17845749 and T>x at 17845750 besides the A>G; read C shares T>x@17845750, plus T>x@17845760 and T>x@17845770; read E shares C>x@17845749 and T>x@17845760; read B shares T>x@17845770. Four separate non-allelic mismatch positions are each shared by two independent molecules (distinct starts AND distinct mate positions, so not PCR duplicates). A genuine subclonal allele is a one-position divergence in independent molecules; shared secondary mismatches mean a correlated, systematic process (damage-type or mis-mapped/read-cluster error family), not a true allele.\n5) Mismatch/quality burden on alt reads is elevated exactly as an error family predicts: NM values 3,2,4,3,7 (+dup 6) vs mean 1.44 for ref reads of the same orientation quadrant and 1.0 overall, with zero ref reads at NM>=4; 2 of 5 alt reads have NM>=6; the two BQ=22 alt reads are the NM>=3 worst ones; one alt read has MQ 40 and contains a 2bp deletion 39bp away.\n6) Context scan: requiring BQ>=20 and a >=70% consensus, the +/-500bp window holds only three n>=2 mismatch clusters in the tumor, and our locus (5 reads, all forward) is one of them, alongside a 2-read forward-locked C>A at 17845749 driven by the same alt fragments. The NORMAL also shows one-strand low-VAF clusters in the same window (A>G 0f/4r at 17845773, C>G 3f/0r at 17845797) and zero alt at our locus in 44x, so this library has a background of one-strand error clusters and the candidate's A>G-on-forward morphology matches it.\n7) What favors real: absent in normal (0/44 at ~44x), decent alt BQ (median 32), high MQ (median 60), 5 independent fragments spread over 4 lanes and 5 tiles, no soft-clipping, VAF 0.10 is plausible for a subclone. But none of these separates a true allele from a tumor-sample-specific damage artifact, while the quadrant lock (~3e-4), the four shared non-allelic mismatches, and the co-localized forward-locked C>A event are specific anti-real signatures. Integrating, the read-level morphology is that of a correlated one-strand artifact family. Verdict: artifact, residual p_real 0.15 kept for the small chance that the shared mismatches are an unrelated overlap of an otherwise true low-VAF allele.",
+  "verdict_object": {
+    "variant_id": "VAR0218",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "6/6 alt reads forward-strand AND read2 (1 of 4 orientation quadrants, ~3e-4 under a random real allele vs ref spread 13/14/9/14)",
+      "4 non-allelic mismatch positions (17845749, 17845750, 17845760, 17845770) each shared by 2 of 5 independent alt molecules per MD tags",
+      "alt NM 3,2,4,3,7 vs ref mean 1.44 in same quadrant with 0 ref reads at NM>=4; 2 alt reads BQ=22",
+      "normal 0/44 alt at 44x while the same window shows one-strand low-VAF artifacts in the normal (A>G 0f/4r @17845773; C>G 3f/0r @17845797)"
+    ],
+    "justification": "Tumor 5/50 (10% VAF), normal 0/44, with solid alt BQ (median 32) and MQ (median 60), which is why an initial read looks real. But every alt-bearing read (5 primary + 1 dup) is forward/read2 while ref reads spread evenly (13/14/9/14 across orientation quadrants) - a ~3e-4 lock for a true allele. MD tags show the four independent alt molecules share four secondary mismatch positions (17845749, 17845750, 17845760, 17845770) between each other, which a real one-base allele cannot produce, and alt reads carry elevated NM (2-7) vs ref reads never above 3. The same 500bp window already contains one-strand low-VAF artifacts in both tumor and normal. Morphology = correlated one-strand error/damage family, not a somatic SNV. Kept p_real 0.15 for residual doubt: alt absent in the normal and high-quality bases at the locus could still underwrite a true 10% subclone.",
+    "key_features": {
+      "tumor_depth": 50,
+      "tumor_alt_reads": 5,
+      "tumor_alt_incl_dup": 6,
+      "tumor_vaf": 0.1,
+      "normal_depth": 44,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "5/0 (6/6 incl dup)",
+      "alt_read2_fraction": 1.0,
+      "ref_quadrant_counts": "f_r1=13 f_r2=14 rev_r1=9 rev_r2=14",
+      "p_all_alt_in_one_quadrant_if_real": 0.0003,
+      "alt_baseq_median_min": "32/22",
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median_min": "60/40",
+      "alt_NM_median_max": "3/7",
+      "ref_NM_mean_same_quadrant": 1.44,
+      "ref_reads_NM_ge4": 0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_starts": 4,
+      "alt_distinct_fragments_by_mate": 5,
+      "alt_duplicate_reads": 1,
+      "shared_non_allelic_mismatch_positions_among_alt_reads": 4,
+      "window_500bp_tumor_strand_locked_events": 3,
+      "window_500bp_normal_strand_locked_events": 2,
+      "alt_tiles": "5 lanes/tiles, 4 lanes"
+    }
+  }
+}

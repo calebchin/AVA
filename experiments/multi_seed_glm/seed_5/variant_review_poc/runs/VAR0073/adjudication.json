@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "1. Ran the shared extractor on chr15:70449440 T>G for tumor and normal; output saved to evidence.json.\n2. Re-validated the base counts with my own pileup (stepper=nofilter, min_base_quality=0) to rule out counting artifacts: tumor 38 reads = 36 T + 2 G, normal 28 reads = 27 T + 1 G; identical to the extractor. No C/A/other bases and no deletions/skips at the site in either sample.\n3. Inspected the single normal alt read (qname K00139:316:HKKGKBBXX:7:2201:30526:38833): flag 147 = ordinary primary, properly-paired, reverse read -- not a duplicate/secondary/supplementary/QC-fail, so the alt call in the normal is genuine, but its base quality is only 11 and the ref-read BQ median there is 37. This is the signature of a random low-quality sequencing error, i.e. the allele behaves as noise in the normal.\n4. Read-by-read look at the 2 tumor alt reads: both MQ 60, BQ 22 and 27, both on the reverse strand, end distances 10 bp and 3 bp (one is within 5 bp of the read end, both are within 30 bp), NM=3 on both, zero soft-clips, two distinct fragment starts (70449430, 70449437), no duplicates, proper pairs. Fragment-level support is therefore technically clean but extremely thin (2 reads, 1 distinct-quality stack on one strand only).\n5. Context checks: NM=3 is not an outlier for this locus -- tumor ref reads carry NM 0 (15x), 1 (4x), 2 (3x), 3 (2x), 12 (6x), 13 (1x) -- so the alt reads are not uniquely misaligned. Alt MQ 60 matches the site's ref MQ distribution (27/36 at 60). However 1 of the 2 tumor alt reads has its variant base 3 bp from the read end, where per-base error rates are elevated.\n6. The decisive somatic-vs-noise test is tumor vs normal differential support: tumor 2/38 (VAF 0.053) vs normal 1/28 (VAF 0.036). A Fisher test on 2/38 vs 1/28 gives a two-sided p of essentially 1.0 -- there is zero tumor enrichment over the matched normal. A real somatic SNV, even subclonal, should be over-represented in tumor relative to normal; a recurring low-BQ error at this base in both libraries is the parsimonious explanation.\n7. Strand: tumor alt is 0 fwd / 2 rev while ref is 23 fwd / 13 rev; with n=2 that is a Fisher p of 0.149 -- not conclusive, but consistent with a strand-tethered error rather than random genomic DNA carrying a true heterozygous-ish allele.\n8. Integrated judgement: positives (MQ 60, BQ 22/27, distinct fragments, no soft clips, NM within local background, no duplicate stack) simply reflect what the reads look like; per the brief, at 2 alt reads the absence of artifact signatures is not positive evidence of reality. The artifacts of the specific evidence are: (a) no tumor-over-normal enrichment at all (2/38 vs 1/28, p~1.0), (b) the only normal alt read is a BQ=11 low-quality read, (c) all tumor alt support is on one strand, (d) one tumor alt base is at the very read end (3 bp). Verdict: sequencing-noise artifact, not a real somatic SNV. p_real kept above 0 partly because two well-mapped, decently-qualityed reads from distinct fragments on one strand could in principle be a low-VAF subclone, but with matched-normal noise at the same VAF, real somatic origin is disfavored.",
+  "verdict_object": {
+    "variant_id": "VAR0073",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 2/38 (VAF 0.053) vs normal 1/28 (VAF 0.036): Fisher p~1.0, no somatic enrichment",
+      "sole normal alt read has BQ=11 (ref-read BQ median 37) -- low-quality error read",
+      "tumor alt reads all reverse strand 0 fwd / 2 rev vs ref 23 fwd / 13 rev (SB Fisher p=0.149)",
+      "1 of 2 tumor alt bases only 3 bp from read end (2/2 within 30 bp)",
+      "only 2 alt reads total despite 38x tumor depth; NM=3 within local ref-read NM background (0-13) so not misalignment"
+    ],
+    "justification": "IGV-style read-through: tumor shows only 2 of 38 reads (5.3%) with G, both MAPQ 60, BQ 22/27, from 2 distinct fragments, no soft-clips, and NM=3 that sits inside the local ref-read NM spread -- the reads themselves look clean. But the somatic test fails: the matched normal carries the same allele at a comparable VAF (1/28 = 3.6%, Fisher 2/38 vs 1/28 p~1.0), and that sole normal alt read has BQ=11, a classic quality-noise error in an otherwise 37-BQ pileup. Tumor alt support is confined to the reverse strand (0/2, ref 23/13) and one alt base sits 3 bp from the read end. At 2 alt reads, clean-looking reads are not positive evidence; with no tumor-over-normal enrichment, this is sequencing noise in both libraries, not a real somatic SNV.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt": 2,
+      "tumor_vaf": 0.0526,
+      "normal_depth": 28,
+      "normal_alt": 1,
+      "normal_vaf": 0.0357,
+      "fisher_alt_tumor_vs_normal_p_approx": 1.0,
+      "tumor_alt_baseq_min": 22,
+      "tumor_alt_baseq_median": 24.5,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_strand_fwd": 0,
+      "tumor_alt_strand_rev": 2,
+      "tumor_alt_strand_bias_fisher_p": 0.14936,
+      "tumor_alt_end_dist_vals": [10, 3],
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_distinct_fragment_starts": 2,
+      "tumor_alt_nm": 3,
+      "tumor_ref_nm_values": {"0": 15, "1": 4, "2": 3, "3": 2, "12": 6, "13": 1},
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_duplicate_reads": 0,
+      "normal_alt_baseq": 11,
+      "normal_alt_mapq": 60,
+      "normal_alt_is_primary_read": true
+    }
+  }
+}

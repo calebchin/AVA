@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr22:23941275 G>T. Tumor: depth 45, ref 38, alt T 7 (VAF 0.156), alt BQ 37-42, alt MQ median 27 with 3/7 reads at MQ0, NM median 1 max 2, no soft clips, 0 duplicates, 7/7 distinct fragment starts. Normal: 32 reads, 0 alt. Clean first glance apart from the MQ0 reads.\nSTEP 2 - Wrote my own scripts (deep_view.py, mismatch_profile.py, wide_view.py) with a copy of bam_access to get per-read detail: aligned position of the alt base, distances to alignment edges, mate starts, and a full mismatch list per read against a consensus built from MQ>=55/NM==0 ref reads.\nSTEP 3 - Edge/positioning check. The alt base sits 3, 8, 9, 11 bp from the alignment left edge for 4 of the 7 T reads (6/7 within 30 bp). Extractor nearEnd(5bp) was 1/7, but the 30-bp window shows 6/7. Strand 1 fwd / 6 rev vs ref 15F/23R (Fisher p=0.39) - mild, not decisive.\nSTEP 4 - Haplotype check, the decisive test. Three of the seven T reads (...35897 MQ33, ...30939 MQ27, ...41997 MQ33) carry a SECOND consensus mismatch, 23941263A at BQ42, and it is carried by exactly these reads: tumor-wide only 3 reads have A at 23941263 and all 3 are T-reads; 0 normal reads have it. A linked two-base divergent haplotype in a 12 bp window exclusive to alt reads reads as reads sampled from a divergent sequence copy, not as two independent somatic SNVs (under a single 16% clone both SNVs should appear on all 7 alt reads, not 3/7).\nSTEP 5 - Mapping context. The locus sits in a low-mappability pocket: within +/-150 bp the tumor has 42 MQ0 reads and the normal 19 (vs 0 MQ0 among the 38 ref reads at the position itself); there are at least two further low-MQ shared mismatch-haplotype clusters nearby (23941225C x 7 tumor reads; 23941164T/171T/173T x 4). The normal's own pileup shows scattered single T calls (23941262/66/68/74) from a NM=7 low-MQ read, demonstrating this region generates mapping/edge T-errors in both samples.\nSTEP 6 - The artifact frame explains the MQ0 fraction (43% of alt reads fail to map while every ref read maps at MQ21-60): reads from a near-identical divergent copy partially map (MQ27-33) with linked mismatches or drop to MQ0. Under a real SNV the 3/7 MQ0 fraction and the shared second mismatch are anomalies to explain away.\nSTEP 7 - What favors real: BQ 37-42, 7 distinct fragment starts, no dups/softclips, 0/32 in normal (binomial p~0.005 at VAF 0.156). But at 7 alt reads in a demonstrated mis-mapping pocket with a linked divergent haplotype, those positives are also all compatible with a tumor-side mapping artifact; per instructions, absence of artifact signature at low alt counts is not positive evidence.\nVERDICT - Artifact (mis-mapping of reads from a locally divergent/repetitive sequence), p_real 0.18, medium confidence. If forced to test: a caller with an MQ0/edge/haplotype filter would drop this.",
+  "verdict_object": {
+    "variant_id": "VAR0019",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "3/7 alt reads are MQ0 while 0/38 ref reads are MQ0",
+      "3/7 alt reads share an exclusive second mismatch 23941263A (BQ42) - linked divergent haplotype",
+      "alt median mapq 27-33 vs ref median 60",
+      "4/7 alt bases sit 3-11 bp from the alignment left edge",
+      "42 tumor / 19 normal MQ0 reads within 150 bp = low-mappability pocket; 0/32 normal alt"
+    ],
+    "justification": "The 7 tumor T reads are not homogeneous: 3/7 are MQ0 (every one of the 38 ref reads is MQ21-60), and those three MQ27-33 T reads carry a second mismatch, 23941263A at BQ42, shared by no other read in +/-150bp. That linked two-base haplotype exclusive to alt reads indicates reads sampled from a divergent sequence copy, not a clean somatic SNV (a 16% clone would put both changes on all 7 alt reads). The locus is in a low-mappability pocket (42 tumor and 19 normal MQ0 reads within 150bp, plus two more low-MQ mismatch-haplotype clusters), and 4/7 alt bases lie 3-11bp from alignment edges with 6/7 reverse strand. High BQ (37-42), 7 distinct fragments and 0/32 in normal are positives, but at this alt count they do not outweigh the mapping signature.",
+    "key_features": {
+      "tumor_depth": 45,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.1556,
+      "normal_depth": 32,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_median": 27.0,
+      "alt_mapq0_reads": 3,
+      "ref_mapq0_reads": 0,
+      "ref_mapq_median": 60.0,
+      "alt_strand_fwd_rev": "1/6",
+      "ref_strand_fwd_rev": "15/23",
+      "strand_bias_fisher_p": 0.39287,
+      "alt_reads_within_11bp_of_left_alignment_edge": 4,
+      "alt_reads_within_30bp_of_end": 6,
+      "alt_nm_median_max": "1/2",
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_reads_with_23941263A_second_mismatch": 3,
+      "tumor_reads_A_at_23941263": 3,
+      "normal_reads_A_at_23941263": 0,
+      "tumor_MQ0_reads_within_150bp": 42,
+      "normal_MQ0_reads_within_150bp": 19
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr4:69221313 C>G; output saved to evidence.json. Tumor depth 65 (57 ref, 8 alt, VAF 0.123); normal depth 61 with 0/61 alt reads. Step 2: Weighed artifact signatures in the tumor alt reads. Base quality: median BQ 42, min 27, zero reads under BQ 20 -- as strong as the ref bases (median 42). Mapping quality: median 60, min 49, zero MQ0 and zero MQ<20, matching ref (median 60). Mismatch burden: NM = 1.0 for every alt read, i.e. the only mismatch on each alt read is the variant base itself; soft-clip mean 0.0; 0 duplicates, 0 secondary/supplementary, all 8 proper pairs. Fragment support: 7 distinct start positions among 8 reads (0.875). Step 3: Custom verification. I copied bam_access usage into an ad-hoc script (in my run directory) and walked each covering read's CIGAR manually to call the base at the locus independent of the extractor. It confirmed tumor 8/68 covering reads as G, and that all 8 G reads are 8 DISTINCT query_names (distinct fragments from different tiles/lanes) -- the two reads sharing start 69221307 are separate molecules (one r1 forward, one r2 reverse), not an overlapping-mate double-count. Normal: 64/64 covering reads are C, 0 supporting G. Step 4: Weaker signals considered. Strand split 6 fwd / 2 rev gives Fisher p = 0.1299 -- not significant, and both strands contribute in-direction support, so no FFPE-style C>T/strand-confined artifact. 2/8 alt reads are within 5 bp of a read end (both with start 69221307); the other 6 sit 21-65 bp in from the ends, so end-clustering is minor, not dominant. Step 5: Normal absence. With 61x normal depth and 0 alt reads, germline het (expected ~30 alt reads) and shared-artifact explanations are essentially excluded (binomial P ~ 2^-61 for het germline going undetected). The 12.3% tumor VAF is typical of a clonal/subclonal heterozygous somatic SNV. Step 6: Integration. Every canonical artifact axis (BQ, MQ, NM, soft-clip, duplication, fragment diversity, normal presence) is clean; the two mild caveats (modest strand imbalance, 2 end-proximal reads) are outnumbered by 6 well-centred, distinct-fragment, both-strand reads. I also considered the rule that a lack of artifact signatures in low alt counts is weak positive evidence -- but here alt count is 8 from 7 distinct start positions across both strands in an independent check, which is more than the 2-3 read floor that warning targets. Conclusion: real somatic SNV, p_real 0.90, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0153",
+    "verdict": "real",
+    "p_real": 0.9,
+    "confidence": "high",
+    "decisive_features": [
+      "normal alt reads 0/61 at depth 61; tumor 8/65 alt reads (VAF 0.123)",
+      "tumor alt supported on both strands (6 fwd / 2 rev, Fisher SB p=0.13)",
+      "7 distinct fragment starts among 8 alt reads; 0 duplicate, 0 secondary/supp; custom CIGAR walk confirms 8 distinct query_names",
+      "alt BQ median 42 / min 27, alt MQ median 60 / min 49, 0 alt reads with BQ<20 or MQ<20 or MQ0",
+      "alt reads NM=1.0 (variant base only), softclip mean 0.0; 6/8 reads sit 21-65 bp from read ends"
+    ],
+    "justification": "Tumor shows 8/65 reads (12.3%) supporting C>G vs 0/61 in the matched normal, excluding germline/shared signal. Alt reads look like genuine sequence: median BQ 42 (min 27, none <20), median MQ 60 (min 49, no MQ0), NM exactly 1 on every alt read (only the variant mismatch), zero soft-clipping, zero duplicates or secondary/supplementary, and 7 distinct fragment starts. Support comes from both strands (6 fwd / 2 rev, Fisher p=0.13, not significant). A custom CIGAR-level recount confirmed all 8 G-reads are distinct fragments from different tiles, and the two reads 5 bp from an end are one r1 and one r2 from separate molecules -- only mild end proximity, offset by 6 reads 21-65 bp internal. No artifact axis fires; verdict real.",
+    "key_features": {
+      "tumor_depth": 65,
+      "tumor_alt_count": 8,
+      "tumor_vaf": 0.1231,
+      "normal_depth": 61,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 2,
+      "strand_bias_fisher_p": 0.1299,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 49.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_mean": 0.0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "custom_distinct_query_names_with_G": 8,
+      "custom_normal_covering_reads_C": 64,
+      "custom_normal_covering_reads_G": 0
+    }
+  }
+}

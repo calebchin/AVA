@@ -1,0 +1,53 @@
+{
+  "reasoning_trace": "I acted as a blinded IGV reviewer for chr2:227732226 G>T using only read-level pileup evidence.\n\n1) Ran the shared extractor into evidence.json. Tumor: primary depth 121, 115 ref / 6 alt, VAF 0.0496, no other-base calls, no deletions/skips at the site. Normal: depth 79, 79 ref / 0 alt, VAF 0.0.\n\n2) Strand composition. Alt reads split 4 forward / 2 reverse; two-sided Fisher SBp = 1.0, i.e. no strand bias, while the site's ref reads are 78F/37R. A sequencing-error artifact almost always piles onto one strand; seeing genuine support on both strands is a strong real-variant signature.\n\n3) Base and mapping quality of alt reads. Median BQ 42, min 37, zero alt bases below Q20; all 6 alt reads have MAPQ 60, with zero reads at MQ<20 or MQ0. There is no low-quality or ambiguous-mapping component. Random base errors at Q37-42 would be ~1e-4 per base per read, so 6 independent high-quality G>T calls cannot plausibly be coincidence errors.\n\n4) Position within reads. Alt base end-distances: min 3, median 13.5, max 35 bp; only 1 of 6 alt reads sits within 5 bp of a read end (0.167), so the variant is not clumped at fragment termini. The 30-bp window catches 5/6, but that metric is inflated because typical short reads (start positions spanning just 91 bp, 227732123-227732214) rarely leave the base much deeper than ~35 bp from an end; the read-by-read distribution is broad, not clustered at the terminus. Only the single 3-bp-from-end read is mildly concerning and I discount it as 1 of 6.\n\n5) Misalignment checks. Every alt read has NM = 1 (exactly the variant base, nothing else) and 0 soft-clipped bases for all 6. A custom scan of the tumor window (239 primary reads within +/-60 bp) shows the local NM background is 209 NM=0 / 17 NM=1 / 11 NM=2 / 2 NM=3, so NM=1 on alt reads is ordinary background, not a misalignment hotspot. The normal window is equally clean (148/7/2 with two NM=5 outliers). Custom pileup of bases actually aligned at the site shows the ONLY non-G base in the tumor is T (6 reads) and there are no other non-G bases at all, so this is not a noisy/error-prone position - it cleanly rules out a locus prone to miscalls.\n\n6) Fragment independence. 5 distinct fragment starts out of 6 alt reads; 0 duplicates, 0 secondary/supplementary reads, all 6 proper pairs. No duplicate stack or index-error cluster.\n\n7) Normal sample. 0/79 reads carry the T allele. A germline or shared source would show ~40-80 supporting reads at 5-100% VAF in the normal (a heterozygote would be ~1 of the 79 reads at minimum, easily detectable); observing exactly 0 makes germline/shared origin very unlikely, leaving a low-VAF tumor-specific event.\n\n8) Overall integration. The only negative-looking signal is the low absolute count (6/121, ~5% VAF) and one read 3 bp from a fragment end. But the prompt's caution about sparse alt counts cuts the other way here: even with only 6 reads, every artifact signature - strand bias, bad BQ, bad MQ, end-clustering, soft-clips, high NM, duplicate stacking - is absent, the 6 reads come from 5 independent fragments on both strands with the allele completely absent in the normal. The profile matches a genuine subclonal/late-stage somatic G>T mutation. I considered calling this an artifact due to the small count, but the positive evidence (both strands, distinct starts, absent in a 79x normal) is far more decisive than the single near-end read is against it.\n\nConclusion: real somatic SNV, p_real = 0.86, confidence medium (limited by the low absolute alt count, where a small sample could hide an artifact mode not visible with this signature).",
+  "verdict_object": {
+    "variant_id": "VAR0184",
+    "verdict": "real",
+    "p_real": 0.86,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt support 0/79 reads (VAF 0.0) - allele absent in matched normal",
+      "alt reads on both strands: 4 forward / 2 reverse, strand-bias Fisher p = 1.0",
+      "alt base quality median 42 / min 37, zero alt bases below Q20",
+      "all 6 alt reads MAPQ 60, 0 reads at MQ0 or MQ<20",
+      "5 distinct fragment starts among 6 alt reads, 0 duplicates, 0 secondary/supplementary"
+    ],
+    "justification": "Tumor shows 6/121 alt reads (~5% VAF) with support on both strands (4F/2R, SBp=1.0), alt BQ median 42 min 37, and uniform MAPQ 60. Alt reads fall at varied read positions (end-dist min 3, median 13.5, max 35; only 1/6 within 5 bp of an end), carry NM=1 with 0 soft-clips (against a clean local NM background of 209/17/11), and derive from 5 independent fragments with no duplicates or secondary/supplementary alignments. The only non-G base seen at this site in the tumor is T. The allele is entirely absent in the normal (0/79), excluding germline or shared origin. This is a low-VAF but cleanly supported somatic G>T substitution.",
+    "key_features": {
+      "tumor_primary_depth": 121,
+      "tumor_alt_count": 6,
+      "tumor_ref_count": 115,
+      "tumor_other_base_count": 0,
+      "tumor_vaf": 0.0496,
+      "normal_primary_depth": 79,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 2,
+      "alt_strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 37.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_min": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_base_end_dist_min": 3.0,
+      "alt_base_end_dist_median": 13.5,
+      "alt_base_end_dist_max": 35.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 1.0,
+      "alt_softclip_count": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_NM0_reads_in_window": 209,
+      "tumor_NM1_reads_in_window": 17,
+      "tumor_NM2_reads_in_window": 11,
+      "tumor_NM3_reads_in_window": 2,
+      "tumor_non_G_only_T": 6
+    }
+  }
+}

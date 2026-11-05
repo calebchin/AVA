@@ -1,0 +1,47 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor at chr6:155025114 C>T. Tumor: depth 58, ref 53 / alt 5 (VAF 8.6%), normal: depth 51, alt 0 (0%). Strand split of alt reads 1 fwd / 4 rev with Fisher p=0.1545 (not significant at n=5, and ref reads are themselves 32/21 fwd-biased).\nStep 2 -- Checked per-read quality. All 5 alt reads: BQ 42 (same as ref median 42), MAPQ 60 (no MAPQ<20 or MAPQ0), zero soft-clipping, zero duplicates/secondary/supplementary, all proper pairs, end distance min 22bp / median 57bp (0 reads within 5bp of an end; 1 within 30bp). Alt support comes from 4 distinct fragment starts across 5 reads -- not a duplicate stack from one fragment.\nStep 3 -- I copied the extractor locally and added checks using bam_access: (a) NM-tag distribution of REF reads at the site as a local background; (b) exact mismatch positions on each alt read; (c) pileups at the neighboring bases in BOTH samples; (d) per-read phasing of alt reads across the linked sites (files VAR0125_adjunct.py, VAR0125_mismatch_map.py, VAR0125_linked.py, VAR0125_phase.py; no changes to the shared script).\nStep 4 -- Alt-read NM (2,3,4,4,4; median 4) is above the tumor ref background (median 1, max 2), which initially looked like a misalignment signature. Mapping every mismatch resolved it: NM counts (i) the variant base itself, (ii) a G>T change at the immediately adjacent base 155025113 present on all 5 alt reads (tumor 5/58, normal 0/52 -- a second somatic SNV), and (iii) the alt reads' alleles at two germline heterozygous SNPs at 155025138 (ref C; normal T18/C21) and 155025167 (ref T; normal T20/C18). The tumor shows LOH at both of these: it retains haplotype H2 = T@155025138 + C@155025167 (tumor 53/58 T at 138, 50/50 C at 167), and every spanning alt read carries exactly T@138 and C@167. The alt reads are therefore phased perfectly onto the retained parental haplotype -- the anti-pattern for a paralog/misalignment artifact, whose alleles would not match a single coherent parental haplotype.\nStep 5 -- Synthesis: a matched-normal-negative, well-supported, multi-fragment, both-strand, high-BQ/MQ cluster of two adjacent somatic SNVs (GC>TT) on the retained haplotype, consistent with a kataegis-style local mutational cluster. Residual doubts are only the small alt count (5 reads), the mild strand skew (4/5 rev), and the fact that the adjacent double change could in principle be a single anomalous event -- worth a modest p_real discount, not artifact evidence.\nStep 6 -- Verdict: real somatic SNV, p_real 0.85, medium confidence (low alt-read count).",
+  "verdict_object": {
+    "variant_id": "VAR0125",
+    "verdict": "real",
+    "p_real": 0.85,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt 5/58 (VAF 0.086) vs normal alt 0/51 at depth 51",
+      "alt BQ median 42 and MAPQ 60 on all 5 reads; 0 softclipped, 0 duplicates/secondary",
+      "4 distinct fragment starts among 5 alt reads; min end distance 22bp (0 within 5bp of end)",
+      "strand 1 fwd/4 rev, Fisher p=0.1545 (n.s.; ref reads 32/21 fwd-biased)",
+      "alt reads perfectly phased onto retained haplotype T@155025138 + C@155025167 (tumor LOH; normal het T18/C21 and T20/C18)"
+    ],
+    "justification": "Tumor shows 5/58 reads (VAF 8.6%) carrying C>T at BQ 42 and MAPQ 60 on all reads, with 4 distinct fragment starts, no duplicates, no soft-clipping, and no end clustering (nearest 22bp). The matched normal is 0/51. Strand split 1/4 is n.s. (p=0.1545) against ref reads that are themselves 32/21. Elevated alt NM (median 4 vs ref 1) decomposes into the variant, an adjacent somatic G>T at 155025113 on the same 5 reads, and germline LOH alleles T@155025138/C@155025167 that the alt reads correctly phase onto the retained parental haplotype -- excluding a paralog/misalignment artifact. Reads support a kataegis-like adjacent somatic pair absent in normal: real.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.0862,
+      "normal_depth": 51,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 42,
+      "alt_mapq_median": 60,
+      "alt_mapq_lt20": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 4,
+      "strand_bias_fisher_p": 0.1545,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 0.8,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_softclipped_reads": 0,
+      "alt_min_end_distance_bp": 22,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 4,
+      "tumor_ref_nm_median": 1,
+      "tumor_ref_nm_max": 2,
+      "adjacent_somatic_gT_155025113": "tumor 5/58, normal 0/52",
+      "germline_het_155025138_normal": "T18/C21",
+      "tumor_LOH_155025138": "T 53/58",
+      "germline_het_155025167_normal": "T20/C18",
+      "tumor_LOH_155025167": "C 50/50",
+      "alt_reads_match_retained_haplotype": "T@155025138 and C@155025167 on all spanning reads"
+    }
+  }
+}

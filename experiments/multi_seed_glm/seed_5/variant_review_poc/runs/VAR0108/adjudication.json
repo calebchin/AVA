@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr2:99761202 A>T. Tumor: depth 32, 28 ref / 4 alt (VAF 0.125); Normal: depth 22, 21 ref / 0 alt / 1 non-ref (a C, not the T). At face value a low-VAF tumor-only candidate.\nStep 2 - Base quality. The 4 tumor alt bases all carry BQ=11 (min=median=max=11), while the 28 ref bases average 33.1 (median 37). BQ=11 is tail-of-read quality floor territory; nothing about the variant base itself looks confident.\nStep 3 - Strand bias. 4 alt on forward, 0 on reverse, Fisher p=0.0035 against symmetric distribution. Ref reads are 5/23 fwd/rev, so the library strand balance is fine - the asymmetry is specific to the alt reads.\nStep 4 - Read position. All 4 alt bases lie within 30bp of a read end (frac_near_end_30 = 1.0); one is only 1bp from the end (read ends exactly at 99761203). Classic local-error-at-read-end pattern.\nStep 5 - Local misalignment/context (custom script with bam_access). Tumor ref reads: NM median 0 (mean 0.63) and only 1/30 have any mismatch within +/-10bp of the site. Alt reads: NM 1/4/2/6 and 4/4 carry mismatches inside the +/-10bp window, three of them with extra neighbor mismatches at 99761200, 99761204, 99761205 or 99761210. The alt reads are not clean reads with one variant base - they are noisy reads whose site base sits inside a local error cluster.\nStep 6 - Mapping/fragmentation check. Alt MAPQ 40-60 with median 53.5 (no MQ0), no duplicates, no soft-clip, 3 distinct fragment starts for 4 reads (two share start 99761172). Mapping itself is not the failure mode, but molecular support is thin.\nStep 7 - Molecular independence (custom mate query). The reverse mates of all 4 alt fragments start at 99761216, 99761482, 99761492 and 99761500 - none covers the site. So the T allele rests solely on 4 forward read1 reads, all at BQ 11 in their low-quality tail. No independent molecular observation supports it.\nStep 8 - Normal. 0/22 alt in the normal, which argues against germline, but with normal depth 22 the expected germline misses at ~50% heterozygosity are tiny, so exclusion of germline is weak; more relevantly the normal shows the same failure mode (one read with a lone C at the site inside an otherwise clean window).\nStep 9 - Integration. Strand bias (p=0.0035), uniform BQ=11, all 4 within 30bp of read end with one at 1bp, 4/4 alt reads noisy vs 1/30 ref reads, no mate coverage of the site, and only 3-4 underlying fragments. Every artifact signature is present and none of the real-variant signals is genuinely clean. The 12.5% VAF and absent normal allele are what keep p_real above zero, but they are explained equally well by a recurring low-bq tail error. Verdict: artifact, p_real 0.03, high confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0108",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "4/4 alt bases at BQ=11 (ref median BQ 37)",
+      "strand bias 4 fwd / 0 rev, Fisher p=0.0035",
+      "all 4 alt reads within 30bp of a read end, one 1bp from end",
+      "4/4 alt reads have mismatches in +/-10bp window (ref: 1/30), alt NM median 4 vs ref 0",
+      "rev mates of all 4 alt fragments start past the site (99761216-99761500)"
+    ],
+    "justification": "Tumor 4/32 alt (VAF 0.125), normal 0/22. Every alt read is a forward flag-99 read1 with site BQ exactly 11, lying within 30bp of the read end (one is 1bp from it), all on one strand (Fisher p=0.0035) while ref reads are balanced. Custom view: alt reads carry NM 1-6 vs ref median 0, and 4/4 have neighboring mismatches within +/-10bp of the site versus 1/30 for ref reads - the site base sits inside a local error cluster. The reverse mates of all four fragments begin at 99761216-99761500 and never cover the site, so there is no independent molecular support, only 3 distinct fragment starts. Mapping quality is fine (median 53.5, no MQ0/soft-clip/dup). This is the profile of a low-base-quality read-tail error seen in a few fragments, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 32,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.125,
+      "normal_depth": 22,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11,
+      "alt_baseq_uniform_11_count": "4/4",
+      "ref_baseq_median": 37,
+      "alt_strand_fwd_rev": "4/0",
+      "strand_bias_fisher_p": 0.0035,
+      "alt_reads_within_30bp_of_end": "4/4",
+      "alt_min_bp_to_read_end": 1,
+      "alt_nm_median": 4.0,
+      "tumor_ref_nm_median": 0.0,
+      "alt_reads_with_neighbor_mm_10bp": "4/4",
+      "ref_reads_with_neighbor_mm_10bp": "1/30",
+      "alt_mapq_median": 53.5,
+      "alt_mapq0": 0,
+      "alt_softclip": 0,
+      "alt_duplicates": 0,
+      "alt_distinct_fragment_starts": 3,
+      "mate_reads_covering_site": "0/4",
+      "normal_nonref_base": "C (x1), not T"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor unmodified to evidence.json. Tumor: depth 61, ref 58, alt T 3 (VAF 4.9%), other 0; normal: depth 75, ref 75, alt 0.\nStep 2 (custom view, pysam via bam_access, script inspect.py in my dir): enumerated all reads covering the site with qname/flag/mate to test fragment independence. The 3 alt reads have three DIFFERENT qnames (so >=3 molecules), but all are flag=163 (second-in-pair, forward strand), and two share the exact alignment start 115405482 with the same strand (different tiles, ends differ, so not flagged duplicates). Mates start at 115405880/115405685/115405747 and do not cover the site, so no mate corroboration and all alt evidence is single-strand (R2) evidence.\nStep 3: mismatch/soft-clip context (inspect2.py): NM distribution in a 120bp tumor window is 118 reads NM=0, 6 NM=1, 1 NM=4 — region maps cleanly; normal window noisier, so local mappability is fine and misalignment-driven artifacts are unlikely.\nStep 4: local noise scan +/-15bp with min BQ 0 (inspect3.py): at the site the tumor shows exactly G=58, T=3 and nothing else; neighboring positions show only sporadic single-read mismatches (a genuine C/A polymorphic-looking site at 115405516 in normal, unrelated). The site is not inside a noisy patch.\nStep 5 (artifact signatures among the 3 alt reads): strand 3F/0R while ref strands are 22F/36R — all-forward has Fisher p=0.064 and is strand-restricted; base qualities 32/32/11 (mean 25, one BQ<20) vs ref median 42; all three bases fall within 30bp of a read end (dist 23/14/14, 100% near-end at 30bp, though 0 within 5bp); NM median 1 but one read NM=4; only 2 distinct fragment starts among 3 reads; alt BQ median 32 is 10 below the 42 ref background.\nStep 6 (integration): favorable features — perfect MQ60 on all alt reads, zero MQ0, no soft-clips, no duplicates/secondary/supplementary, absent in normal at 75x, clean local pileup, NM mostly 1.\nUnfavorable features — only 3 alt reads at 4.9% VAF; complete strand restriction (3F/0R); a G>T transversion seen exclusively on the strand that reads the reference G strand, i.e. the canonical 8-oxoG/oxidative-damage signature (strand-biased low-VAF G>T); 3/3 alts within 30bp of read end with 2/3 at 14bp; one alt base at BQ11; one alt read NM=4; and 2 of 3 alts share an identical fragment start, reducing effective independent support to ~2 molecules with weak corroboration.\nStep 7: per the instruction that absence of artifact signatures at very low counts is not positive evidence, I note the clean MQ/normal-absence features are weak positives, while the strand-restricted G>T with end clustering and marginal base quality are concrete negative evidence. On balance this reads like oxidative/PCR damage in the tumor prep rather than a somatic mutation. Weighted estimate of real: ~0.15. Verdict: artifact, medium confidence (n=3 limits certainty).",
+  "verdict_object": {
+    "variant_id": "VAR0128",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=3/61 reads, VAF 4.9%; normal alt=0/75",
+      "all 3 alt reads forward strand (3F/0R), strand-bias Fisher p=0.064, ref strands 22F/36R",
+      "G>T seen only on the strand reading reference G — oxidative-damage signature",
+      "3/3 alt bases within 30bp of read end (dist 23/14/14); one alt BQ=11, one alt read NM=4",
+      "only 2 distinct fragment starts among 3 alt reads; all alt evidence is R2-only (flag 163)"
+    ],
+    "justification": "Tumor: 3/61 reads (VAF 4.9%) support T at chr10:115405496; normal 0/75. The three alt reads are all R2 (flag 163) and all forward-strand while ref reads split 22F/36R — a strand-restricted G>T transversion, the hallmark 8-oxoG/oxidative damage artifact at low VAF. All 3 alt bases sit 14-23bp from a read end (100% within 30bp), one base has BQ 11 (vs ref median 42) and one read has NM=4. Two of three alts share an identical fragment start (115405482), leaving ~2 independent observations with no mate corroboration (mates do not cover the site). Positives — MQ60 across the board, no soft-clips/dups, clean local pileup, NM~1 — are weak at n=3. Damage artifact outweighs somatic support.",
+    "key_features": {
+      "tumor_depth": 61,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0492,
+      "normal_depth": 75,
+      "normal_alt_count": 0,
+      "alt_strand_fwd_rev": "3/0",
+      "ref_strand_fwd_rev": "22/36",
+      "strand_bias_fisher_p": 0.06391,
+      "alt_baseq_median_min": "32/11",
+      "ref_baseq_median": 42,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_end_dist_min_median": "14/14",
+      "alt_frac_within_30bp_of_end": 1.0,
+      "alt_nm_median_max": "1/4",
+      "alt_softclip_total": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_reads_all_second_in_pair": 3,
+      "tumor_window_NM_dist_120bp": "0:118,1:6,4:1"
+    },
+    "method_notes": "Shared extractor ran unmodified to evidence.json. Added custom read-level views with pysam scripts kept in my working dir (inspect.py: qname/flag/mate/fragment reconstruction of all site-covering reads; inspect2.py: NM/soft-clip burden in a 120bp window; inspect3.py: min-BQ0 pileup scan +/-15bp for co-occurring noise). No external database, annotation, or caller output consulted."
+  }
+}

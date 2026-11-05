@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1 -- Ran the shared extractor (evidence.json): tumor depth 35, ref 32, alt 3 (VAF 8.6%); normal depth 19, alt 0.\nStep 2 -- Immediate red flag: strand. All 3 alt reads are on the forward strand, 0 reverse, while the site itself is reverse-dominant (ref reads 7 fwd / 25 rev). Fisher strand-bias p = 0.018. A genuine 8.6%-VAF heterozygous tumor event should appear on both strands; all three alt reads on one strand is a classic artifact signal.\nStep 3 -- Position-in-read. I ran a custom pysam view (custom_view.py) and a mismatch-profile view (mismatch_view.py, copies in this run dir). The three alt reads end 3 bp, 5 bp and 20 bp from the read end (2 of 3 within 5 bp; 3 of 3 within 30 bp). The two 'clean' alt reads (MQ 60, BQ 42, NM 2; MQ 40, BQ 37, NM 2) both terminate almost immediately after the variant -- reads that end right at a candidate site are the textbook misalignment/edge false-positive pattern; a real variant would be captured across the full span of covering reads.\nStep 4 -- Read quality stratification. The third alt read is junk: MQ 24, NM 3, BQ at site only 22, plus two additional mismatches at BQ 11 (26144691 G, 26144694 T) well above the tumor background of mostly NM 0-1. So really only 2 credible alt reads (VAF ~5.7%).\nStep 5 -- Local error field. The tumor shows a cluster of background mismatches immediately around the site: 26144682 A>C in 2 reads, 26144693 A>C in 3 reads, plus singles at 26144671/74/90/94/98/704/707; the normal shows zero non-major alleles in the whole +/-40 bp window. The site sits in an A-rich, error-prone stretch (context ...GTGTGGTGGCACGTGCCA(A>G)TCCCAGCTACT...). This is a noisy base context, not a clean island.\nStep 6 -- Fragment support check. The 3 alt reads do come from 3 distinct fragment starts (26144594/26144624/26144643) with proper mates on chr2, MQ>=24, no soft clipping, no duplicates -- so it is not a simple duplicate stack or clip artifact. But that is the only feature that favors realness, and with n=3 reads it is weak positive evidence; the guidance that absence/paucity of artifact signatures at very low alt counts is not evidence FOR a realness applies, and here the artifact signatures are present, not absent.\nStep 7 -- Normal. 0/19 G-supporting reads in the normal (checked directly), so germline heterozygote is excluded, but normal depth is only 19, so it weakly constrains a low-level shared artifact.\nStep 8 -- Integration. Verdict drivers: complete strand concordance against a reverse-dominant site (3/0, p=0.018), end-clustering of all alt reads (end distances 3/5/20 bp, 3/3 within 30 bp, both solid reads within 5 bp), only 3 alt reads of which 1 is low-quality (MQ 24, BQ 22, extra BQ-11 mismatches), and a local background error cluster at 26144682/26144693. Against: 2 of 3 reads individually look high-quality, distinct fragments, zero normal support (shallow). On balance this is an sequencing/misalignment edge artifact, not a somatic SNV. Chance that all 3 real alt reads land forward-only AND all end within 30 bp of the read end is small; the two clean reads ending 3 and 5 bp past the site is the decisive IGV observation.",
+  "verdict_object": {
+    "variant_id": "VAR0106",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand 3 fwd / 0 rev vs ref 7 fwd / 25 rev; Fisher p=0.018",
+      "alt read end-distances 3, 5, 20 bp; 3/3 within 30 bp of read end",
+      "only 3 alt reads at VAF 0.086; third read has MQ 24 and BQ 22",
+      "tumor background mismatch cluster at 26144682 (A>C, 2 reads) and 26144693 (A>C, 3 reads)",
+      "normal alt 0/19 (Germline excluded, but shallow)"
+    ],
+    "justification": "Tumor: 3/35 alt reads all forward-strand (ref 7 fwd / 25 rev, Fisher p=0.018) -- complete strand bias against a reverse-dominant site. All 3 alt reads end 3, 5 and 20 bp from the read end (2/3 within 5 bp); the two clean reads (MQ 60/40, BQ 42/37) terminate just past the variant, the classic edge/misalignment false-positive pattern. The third alt read is poor: MQ 24, BQ 22, NM 3 plus two extra BQ-11 mismatches. Tumor background error cluster touches the site (26144682 A>C 2 reads; 26144693 A>C 3 reads), absent in the normal's +/-40 bp window. Normal has 0/19 alt reads. Distinct fragment starts (3/3) is the only real-supporting feature and is weak at n=3. Artifact.",
+    "key_features": {
+      "tumor_depth": 35,
+      "tumor_alt_count": 3,
+      "tumor_vaf": 0.0857,
+      "tumor_alt_strand_fwd_rev": "3/0",
+      "tumor_ref_strand_fwd_rev": "7/25",
+      "strand_bias_fisher_p": 0.01833,
+      "alt_read_end_distances_bp": [3, 5, 20],
+      "alt_within_5bp_of_end": 2,
+      "alt_within_30bp_of_end": 3,
+      "alt_mapq_median": 40.0,
+      "alt_mapq_min": 24.0,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 22.0,
+      "alt_nm_median": 2.0,
+      "alt_nm_max": 3.0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 0,
+      "alt_softclipped_reads": 0,
+      "lowq_alt_read_extra_mismatches_BQ11": 2,
+      "tumor_bg_mismatch_26144682": 2,
+      "tumor_bg_mismatch_26144693": 3,
+      "normal_depth": 19,
+      "normal_alt_count": 0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr1:30369937 (G>T) on tumor and matched normal. Tumor: depth 75, 64 G / 11 T, 0 other bases; VAF 14.7%. Normal: depth 62, 0 T supports (0%).\n\nStep 2: Artifact signature sweep in the tumor alt reads (n=11). (a) Strand: 6 forward / 5 reverse, Fisher strand-bias p=1.0 -- balanced, no strand bias. (b) Base quality: median/min 42/37, no BQ<20 -- not an end-error base call. (c) Mapping quality: all 11 alt reads MAPQ 60, zero MQ0 -- not a mappability/mis-mapping artifact. (d) Read-position: 9/11 alt bases are >11 bp from a read end; only 2/11 within 5 bp of an end and 4/11 within 30 bp; median end-distance 36 bp -- mildly clustered at ends for 2 reads but not end-driven overall. (e) Alignment integrity: no soft-clipping on any alt read, no duplicates, no secondary/supplementary reads, alt NM uniformly 1.\n\nStep 3: Custom extractor (--out evidence.json section custom_extra_features). I copied the shared script to VAR0120_extractor.py and replaced its pileup-window scan with a per-read scan using r.get_aligned_pairs so I could (i) tally observed bases across a +/-7 bp window, (ii) count extra non-T bases within the window on each read, and (iii) collect per-alt-read mate positions; it retries failed network reads. Findings: at the variant position the tumor pileup contains ONLY G (64) and T (11) -- no competing noise base; every tumor REF read has NM=0 while every ALT read has NM=1, i.e. the sole mismatch on each alt read IS the variant itself, so it is not riding a misaligned stretch; all 11 alt reads are distinct query names from 10 distinct fragment start positions with widely spread mate positions (30369451..30370301), so ~11 independent DNA fragments, not a duplicate/PCR stack (the single shared start 30369853 has a + and a - read, i.e. one fragment sequenced from both ends); neighboring positions in the window are homogeneous (no non-ref pileup, no nearby variant context).\n\nStep 4: Normal comparison. 62/62 normal reads are G at MAPQ 60 with the same depth distribution as tumor ref reads; normal window shows only G at this position. No germline or cross-sample signal. Normal reads do carry NM 0-3 elsewhere in the window, so the tumor's NM=0/1 contrast is not an assay artifact.\n\nStep 5: Integration. Every artifact route is closed: no strand bias, high BQ, MAPQ 60, alt base not end-concentrated in aggregate, zero soft-clips/duplicates, NM=1 (exactly the variant), 11 independent fragments, 14.7% VAF in tumor vs 0% in matched normal with equal depth. At 11 alt reads the bar is 'no artifact signatures + independent fragment support'; both are met. Residual uncertainty: a 15% VAF single-clone or subclonal variant is plausible; nothing suggests otherwise. Verdict: REAL somatic SNV, p_real ~0.96, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0120",
+    "verdict": "real",
+    "p_real": 0.96,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=11 on both strands (6 fwd / 5 rev), strand-bias p=1.0",
+      "normal alt=0 of 62 reads (tumor VAF 14.7%)",
+      "all 11 alt reads MAPQ 60, BQ median/min 42/37, 0 MQ0, 0 soft-clipped",
+      "tumor ref reads NM=0 vs alt reads NM=1 (variant is the only mismatch on alt reads)",
+      "11 alt reads from 11 distinct query names / ~11 distinct fragments (10 starts, dup=0)"
+    ],
+    "justification": "Tumor shows 11 T-supporting reads of 75 (VAF 14.7%), balanced across strands (6/5, p=1.0), with strong base quality (median BQ 42, min 37) and uniform MAPQ 60; none soft-clipped, duplicated, or secondary. Alt bases mostly central (9/11 >11bp from read ends; median 36bp). My custom per-read scan shows the variant is the only mismatch on every alt read (ref NM=0, alt NM=1) and the pileup here contains only G/T with homogeneous neighbors. The matched normal has 0/62 alt at equal depth. 11 independent fragments, no artifact signatures: this reads as a genuine subclonal somatic G>T.",
+    "key_features": {
+      "tumor_depth": 75,
+      "tumor_alt_count": 11,
+      "tumor_vaf": 0.1467,
+      "tumor_other_bases": 0,
+      "alt_strand_fwd": 6,
+      "alt_strand_rev": 5,
+      "strand_bias_fisher_p": 1.0,
+      "alt_bq_median": 42.0,
+      "alt_bq_min": 37.0,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_frac_near_end_5bp": 0.182,
+      "alt_frac_near_end_30bp": 0.364,
+      "alt_nm_median": 1.0,
+      "tumor_ref_nm_median": 0.0,
+      "alt_softclip_total": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "alt_distinct_fragment_starts": 10,
+      "alt_distinct_qnames": 11,
+      "alt_mate_positions_span": "30369451-30370301",
+      "normal_depth": 62,
+      "normal_alt_count": 0,
+      "normal_vaf": 0.0,
+      "window_nonref_other_bases": 0
+    }
+  }
+}

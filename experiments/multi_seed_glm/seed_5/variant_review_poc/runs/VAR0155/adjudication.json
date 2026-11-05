@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed; stored raw record in evidence.json. Tumor: depth 110, ref 104, alt 6 (VAF 5.45%), all 6 alt reads on the reverse strand (Fisher strand-bias p=0.028), alt BQ median 22 / min 11 (two reads BQ<20) vs ref BQ median 42, alt MQ 60 all, NM median 2.5 (1-3), no soft-clipping, 5/6 distinct fragment starts, 1/6 within 5 bp of a read end, 6/6 within 30 bp. Normal: depth 86, 1 alt read at BQ 11 with NM 3.\n\nStep 2: Derived extra features (my copies VAR0155_extra.py / _extra2.py / _extra3.py in my directory; shared script untouched): (a) ref-read NM baseline - 97/104 tumor ref reads have NM 0 (and 82/85 in normal), so the alt reads' NM 1-3 is a flagrant excess of extra mismatches; (b) MD tags of the 6 tumor alt reads show, besides the candidate C>A at 30647180, an additional C>A at 30647185 in 5/6 reads and a G>A at 30647176 in 3/6 reads - multi-error reads; (c) all 6 alt reads are read2-of-pair, while the site is covered by 60 R1 / 50 R2 (P(all 6 = R2) ~ 0.04); (d) the reference context 30647172-30647192 is G AAA G AAA | C | AAAA C | AAAAA - the candidate sits in a low-complexity poly-A tract; (e) pileups at the other two non-A bases in the tract show the SAME error class: G>A at 30647176 in 3 tumor and 1 normal read, C>A at 30647185 in 5 tumor and 1 normal read, and every one of these non-consensus calls in the whole window is a read2.\n\nStep 3: Weighing. Pro-variant features: MQ 60 across the board, no soft-clipping, 5/6 distinct fragment starts, one read at BQ 42. Anti-variant features are stronger and coherent: 6/6 alt reads are read2 (systematic pair-end clustering); 5/6 carry co-occurring A-conversions at 30647185 and 3/6 at 30647176 in an A-rich tract (an error motif, not an independent SNV); alt BQ median 22 with two BQ-11 calls vs ref 42; zero forward-strand support; the normal shows the identical single-read signature (read2, BQ 11, NM 3, same 30647176/30647185 co-mismatches), i.e. the error mechanism is present in the matched normal too; the neighboring non-A bases show the same class of apparent C/G>A calls at comparable per-base rates in both tissues.\n\nStep 4: IGV-style read: this looks like a read2-specific error cluster in a poly-A region at ~3-6% per non-A base, where the candidate is the most frequent instance (6/110), not a molecule population. A genuine 5.5% somatic SNV would not appear exclusively on one pair-end, would not co-occur with secondary A-conversions in 5/6 supporting reads, and would not have a same-signature read in the normal. Per the instruction that low alt counts with no artifact signature are uninformative, I do not credit the absence of soft-clips/MQ0; the artifact signatures that ARE present (R2 clustering, co-mismatch motif, low BQ, A-tract context, normal recurrence) are decisive. The 5/6 distinct fragment starts and MQ 60 only rule out a duplicate stack and misalignment, which is not enough to overcome the rest. Verdict: artifact, high confidence; residual p_real 0.03 allows for a true sub-clonal variant buried under the error process.",
+  "verdict_object": {
+    "variant_id": "VAR0155",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "all 6 tumor alt reads are read2-of-pair while site coverage is 60 R1 / 50 R2 (R2-clustering ~P=0.04)",
+      "5/6 alt reads carry an extra C>A at 30647185 and 3/6 a G>A at 30647176 (alt NM median 2.5 vs ref-read NM median 0, 97/104 ref reads NM=0)",
+      "candidate sits in a poly-A tract; same apparent C/G>A errors at the tract's other non-A bases: 30647176 A=3 and 30647185 A=5 reads in tumor, 1 and 1 in normal",
+      "alt BQ median 22, min 11, 2/6 reads BQ<20, vs ref BQ median 42",
+      "0/6 alt reads on the forward strand (Fisher SB p=0.028); normal has 1 read at BQ 11 with the identical R2/co-mismatch signature"
+    ],
+    "justification": "Tumor 6/110 alt (5.5%). All 6 alt reads are read2 (coverage 60 R1/50 R2) and 5/6 also carry C>A at 30647185, 3/6 G>A at 30647176 - the site sits in a poly-A tract. The same tract-breaking A errors recur at both neighbor bases (3 and 5 tumor reads; 1 and 1 normal), so this is the strongest instance of an R2-specific error motif, not a molecule population. Alt BQ median 22 (two calls at 11) vs ref 42, alt NM median 2.5 vs 97/104 ref reads NM=0, and 0 forward-strand support (p=0.028) agree. MQ 60, no softclips, 5/6 distinct starts rule out misalignment and duplicate stacks only. Normal carries the identical signature at BQ 11. Artifact, high confidence.",
+    "key_features": {
+      "tumor_depth": 110,
+      "tumor_alt_count": 6,
+      "tumor_vaf": 0.0545,
+      "normal_depth": 86,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0116,
+      "alt_reads_all_read2": 6,
+      "site_R1_R2": "60/50",
+      "alt_strand_fwd": 0,
+      "alt_strand_reverse": 6,
+      "strand_fisher_p": 0.0284,
+      "alt_bq_median": 22.0,
+      "alt_bq_min": 11.0,
+      "alt_bq_lt20_count": 2,
+      "ref_bq_median": 42.0,
+      "alt_mq_median": 60.0,
+      "alt_mq0": 0,
+      "alt_nm_median": 2.5,
+      "tumor_ref_read_nm_median": 0.0,
+      "tumor_ref_reads_nm0": 97,
+      "alt_readend_dist_median": 11.0,
+      "alt_within_5bp_of_end": 1,
+      "alt_distinct_starts": 5,
+      "alt_softclipped_reads": 0,
+      "co_mismatch_30647185_in_alt_reads": 5,
+      "co_mismatch_30647176_in_alt_reads": 3,
+      "neighbor_error_30647176_tumor": 3,
+      "neighbor_error_30647185_tumor": 5,
+      "neighbor_error_30647176_normal": 1,
+      "neighbor_error_30647185_normal": 1,
+      "context": "poly-A tract: ...AAA G AAA | C | AAAA C | AAAAA..."
+    }
+  }
+}

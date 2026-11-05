@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Base extractor run (tumor/normal): tumor depth 51, ref 46, alt(A) 5, read-VAF 0.098; normal depth 50, ref 49, alt 1 (plus 1 duplicate-flagged A read), 0.02. Strand split of tumor alt reads 3F/2R (Fisher p=1.0), alt BQ median 27 vs ref 37 (min 11), alt MQ median 60 (min 33), no MQ0, no soft-clipping, 5 distinct fragment starts, NM median 1 (max 4). On headline features alone this looks passable-real, so I dug deeper. Step 2 - Custom extractor copy (VAR0299_extractor.py, modifications: strand-aware variant offset within each read (d5/d3), REF-read end-distance background, per-read mismatch positions vs a +/-60bp pileup consensus, per-alt-read CIGAR/flags/mate, and a +/-10bp flanking per-base window; no labels or annotations touched). Step 3 - Read-geometry test, the decisive one. All 5 tumor A reads carry the variant 6-12 bp from a read end (d3 = 6, 8, 9, 12 on the forward reads; 10 bp from the original 3' end on the messy reverse read 24M2I34M; the MQ33 read is 9 bp from an end), while among the 46 tumor T reads exactly ZERO have d3 in 6-12 (median d3 = 62; only 1/46 ends within 12 bp of the locus). Under the ref-read positional background (~6-7% of reads occupy that band, as the normal's 3/49 ref reads do), the probability that all 5 supporting reads land in that ~7 bp band by chance is vanishingly small (~1e-6 or lower). A true somatic SNV has no mechanism that confines its supporting reads to read ends while the reference allele occupies all read positions. The single normal A read (start 44184920, d3=12) shows the identical end-proximal pattern, and the duplicate-flagged normal A read (d3=8) reinforces that this is a recurring, shared technical signal rather than tumor-specific somatic evidence. Step 4 - Misalignment signs on 2/5 alt reads: read at 44184955 (MQ 33, BQ 11, NM 3) has two extra mismatches clustered at its tail (a few bp from the variant); read at 44184991 (NM 4) carries a 2-bp insertion (24M2I34M) plus another tail mismatch. Step 5 - Flanking window: the local sequence runs ...G-A-G-T-G-A-G-A-A-A-A-A-C (44185000-44185012) with a 5-bp A homopolymer at 44185006-44185010; the A-bearing reads' ends all stop inside or immediately past this homopolymer (ref end 44185008-44185014), a classic end-of-read, low-complexity edge context. No other nearby position carries an alt burden (single C at 44184996 in both samples at ~1/65). Step 6 - Counterweight: 3 of the 5 alt reads are individually clean (single mismatch vs consensus, MQ 60, BQ 27/32/37), and there is no strand or duplicate stack (5 distinct starts). But per the low-count caveat, absence of artifact signatures on a few reads is not positive evidence, and the positional non-uniformity of the A allele versus the T background plus the same signal in the normal is not explainable for a real SNV. Decision: TECHNICAL ARTIFACT (local, read-end-associated misalignment/base error, present at low rate in both samples). p_real set low but nonzero for the residual possibility that 5 clean-ish reads at 9.8% reflect a real subclonal variant.",
+  "verdict_object": {
+    "variant_id": "VAR0299",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "Tumor alt reads 5/5 have variant 6-12 bp from a read end; ref reads 0/46 fall in that band (ref d3 median 62)",
+      "2/5 alt reads carry extra tail mismatches (NM 3 and NM 4, incl. a 2I insertion; one read MQ33/BQ11)",
+      "Alt signal also present in the normal: 1/50 alt read with the same end-proximal pattern (d3=12) plus a duplicate-flagged A read",
+      "Alt BQ median 27 vs ref BQ median 37; one alt read BQ 11",
+      "Mitigating but insufficient: both strands (3F/2R, Fisher p=1.0) and 5 distinct fragment starts"
+    ],
+    "justification": "Tumor: 5 alt A reads of 51 (VAF 9.8%); normal 1/50 plus a duplicate A read. Decisive: all 5 alt reads carry A within 6-12 bp of a read end (d3=6,8,9,12; reverse read 10 bp from its 3' end), while none of the 46 T reads ends 6-12 bp past the locus (ref d3 median 62; 1/46 within 12 bp): real SNV support spreads across read positions, this cannot. Two alt reads are misaligned (NM 3, tail mismatches; NM 4, 2-bp insertion), one MQ 33/BQ 11; alt BQ median 27 vs ref 37. Normal shows the identical end-proximal A: shared artifact, ending at the 44185006-44185010 A-homopolymer. Both strands and 5 distinct starts do not outweigh uniform end-clustering plus normal recurrence.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.098,
+      "normal_depth": 50,
+      "normal_alt_reads": 1,
+      "normal_vaf": 0.02,
+      "alt_strand_fwd_rev": "3/2",
+      "strand_bias_fisher_p": 1.0,
+      "alt_frac_near_read_end_6to12bp": 1.0,
+      "tumor_ref_reads_with_d3_6to12bp": 0,
+      "tumor_ref_reads_with_d3_le12": 1,
+      "tumor_ref_d3_median": 62,
+      "alt_baseq_median": 27,
+      "ref_baseq_median": 37,
+      "alt_baseq_min": 11,
+      "alt_mapq_median": 60,
+      "alt_mapq_min": 33,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1,
+      "alt_nm_max": 4,
+      "alt_reads_with_2i_insertion": 1,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "normal_alt_read_end_dist_bp": 12,
+      "normal_alt_duplicate_reads": 1,
+      "flanking_homopolymer": "A x5 at chr7:44185006-44185010; alt-read alignment ends at 44185008-44185014"
+    }
+  }
+}

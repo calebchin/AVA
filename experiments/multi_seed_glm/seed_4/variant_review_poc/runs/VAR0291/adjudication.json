@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Ran the shared extractor on chr6:64138235 G>A, then copied it to VAR0291_extractor.py and wrote three read-only companion scripts (context_view.py, mismatch_view.py, mate_view.py) that use bam_access to dump per-read sequence/quality context, exact mismatch lists via get_aligned_pairs(with_seq=True), and mate spans. No label, caller, VAF or annotation data was consulted.\n\n1) Pileup: TUMOR depth 49, ref 44, alt 5 (VAF 10.2%). NORMAL depth 63, ref 63, alt 0. MQ is 60 for all alt and ref reads; no duplicates, secondary/supplementary reads, or soft clips on alt reads; 4 distinct fragment starts among 5 alt reads. On these crude features the candidate is not obviously bad.\n\n2) Strand: all 5 alt-supporting reads are reverse-strand read2s (0 forward), vs 22f/22r balanced for ref reads (Fisher p=0.056). Combined with mate spans (mates start at 64137653-64137893 and end before the locus), there is no forward-strand confirmation of any molecule.\n\n3) Position-in-read: the alt base sits 13-31 bp from the read end (median 19; 4/5 within the 30 bp end-of-read convention; 0 within 5 bp). All 5 are on the same late-read arm of reverse read2s.\n\n4) Base quality: alt BQ median 11, min 11, only 2/5 at Q32 (3/5 below Q20), while ref bases at this position have median BQ 42. The quality context around the site in alt reads is a trough: neighboring bases in the same window are also Q11.\n\n5) Mismatch clustering (decisive via my modified per-read view): 2 of 5 alt reads carry ADDITIONAL mismatches immediately adjacent to the candidate - read ...7:2125:27603:31097 has C>A@64138232 (Q11), T>A@64138233 (Q11) and G>A@64138235 (Q11) (NM=3), read ...1:2216:20000:12304 has T>A@64138233 (Q11) plus the alt (NM=2). All errors convert local bases to A within an A-rich low-complexity tract (...TAAAAG AAAAA GAAAAAG...). Clustered, same-direction, low-quality, end-proximal substitutions in a low-complexity tract are a classic read-tail error signature, not an independent somatic allele.\n\n6) Neighborhood sweep (+/-25 bp) shows sporadic 1-2 read non-ref counts at several adjacent tract positions (64138217, 64138232-33, 64138241, 64138247-48, 64138255), consistent with local noise.\n\n7) Normal absence (0/63) and solid MQ/starts are positive but weak: at 5 alt reads, absence of artifact signatures elsewhere would be weak evidence anyway, and the signatures above are present.\n\nIntegration: strand-complete, read2-only, end-proximal, Q11-dominated alt support inside an A-rich tract with adjacent clustered A-mismatches in 2/5 supporters outweighs the clean-crude-features picture. Judged ARTIFACT, p_real 0.10, medium confidence (small n, normal truly clean).",
+  "verdict_object": {
+    "variant_id": "VAR0291",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "5/5 alt reads reverse-strand read2s, 0 forward (SB Fisher p=0.056); mates end before the locus so no molecule-level confirmation",
+      "2/5 alt reads carry adjacent clustered mismatches (C>A@64138232, T>A@64138233) converting local bases to A inside an A-rich tract",
+      "alt base BQ median 11 (3/5 < Q20) vs ref BQ median 42",
+      "alt base 13-31 bp from the read 3' end (median 19; 4/5 within 30 bp; 0/5 within 5 bp)",
+      "normal alt 0/63 but tumor support is end/clustering-degraded, so VAF 5/49=0.102 is not credible"
+    ],
+    "justification": "tumor alt=5/49 (10.2%), normal alt=0/63, all alt MQ60, 4/5 distinct fragment starts, no dups/softclips - superficially plausible. But all 5 alt reads are reverse-strand read2s with the alt base in the terminal 13-31 bp (median 19), at BQ median 11 (ref median 42), inside an A-rich low-complexity tract. Two of five supporters carry additional adjacent A-converting mismatches (C>A@64138232 Q11 and T>A@64138233 Q11 alongside the alt; T>A@64138233 Q11 in another). That clustered-substitution, read-tail pattern is a sequencing-error signature, and mates never reach the locus to confirm any molecule. Normal-clean and MQ60 do not rescue it. Artifact.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.102,
+      "normal_depth": 63,
+      "normal_alt": 0,
+      "alt_strand_fwd_rev": "0/5",
+      "alt_reads_all_read2_reverse": 5,
+      "alt_end_dist_median": 19,
+      "alt_end_dist_range": "13-31",
+      "alt_within_30bp_of_end": 4,
+      "alt_bq_median": 11,
+      "alt_bq_min": 11,
+      "alt_bq_lt20": 3,
+      "ref_bq_median": 42,
+      "alt_mapq_median": 60,
+      "alt_nm_median": 1,
+      "alt_nm_max": 3,
+      "alt_reads_with_adjacent_clustered_mismatches": 2,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "mate_coverage_confirmation": 0,
+      "strand_bias_fisher_p": 0.05615
+    }
+  }
+}

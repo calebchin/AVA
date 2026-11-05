@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as instructed; saved the structured record to evidence.json. TUMOR depth=78, ref T=70, alt C=7 (VAF 0.091), other=1 (G, BQ11); NORMAL depth=44, ref=43, alt=1 (VAF 0.023).\n\nStep 2 (custom extractor copy + extra_features.py + cycles.py in my working dir): I copied the shared script to VAR0167_extractor.py and wrote supplemental scripts that (a) build a +/-60bp local consensus and a full per-read site table with cycle position, strand, start, NM and read name, (b) compute the BQ-weighted expected number of spurious alt bascalls among the alt reads, and (c) compare the cycle-position (distance from read end / from fragment start) distributions of ref vs alt reads. No labels, callers, VAFs or annotations were consulted; only the two alignment files via bam_access.\n\nStep 3 - artifact checks in the alt reads (tumor):\n  - Duplicate/fragment support: 7/7 alt reads have distinct fragment starts (names on different lanes/tiles), 0 duplicates, 0 secondary/supplementary. Not a duplicate stack. REF start distribution: alt starts 132378811-132378869, comparable to ref spread.\n  - Mapping support: alt MQ median 54, 5/7 at MQ>=51 (60,60,56,54,51); 1 read at MQ0 and 1 at MQ31 - the MQ0 read (BQ11, NM2) is untrustable on its own.\n  - Misalignment signature: NM median 1.0; 5/7 alt reads carry NM=1, meaning the T>C is the ONLY difference from the reference in that read - no mismatch-cloud / soft-clip signature (softclip=0/0 for all 7). The NM=4 read (BQ11, 3bp from read end) and the MQ0/NM2 read are the two low-BAQ/low-quality reads.\n  - Base-calling noise: alt BQ median 22 vs ref 39.5 (2 reads BQ<20). BQ-weighted expected spurious alt calls among the 7 alt reads = 0.17 (from per-base error probs 10^(-BQ/10)), i.e. seeing 7 alt calls by pure base noise at these qualities is extremely unlikely - but locally miscalibrated (end/strand-dependent) error is not fully captured by BQ, so I weight this only moderately.\n  - Strand: alt 6 forward / 1 reverse (Fisher p=0.113, n.s.) vs ref balanced 35/35; the alt's cycle positions skew toward read ends (5/7 within 30bp of an end vs 37% of ref reads). This is the one coherent artifact-leaning signature - likely strand- or end-associated local error - yet it does not reach significance at n=7.\n\nStep 4 - normal: 1/44 reads shows C, and that read is CLEAN: BQ42, MQ36, mid-read (36bp from end), NM=1, distinct fragment, tumor+normal runs on different flowcells (K00139:315 vs 316). A germline het would present ~50% in normal; 1/44 is not germline. Under a low-purity-tumor contamination model, VAF normal/tumor = 0.023/0.091 is a plausible ratio (~25%), or it is a low-level recurrence of a systematic site error. Either way it weakens but does not kill the somatic claim.\n\nStep 5 - integration: the hard artifact discriminators are all negative (no dup stack, no MQ0-dominant support, no softclip/mismatch cloud, no read-end hard clustering, alt essentially absent-ish in normal), while 4 reads (BQ 37/32/27/22, MQ 60/56/60/54, NM1, distinct starts, 3f/1r) form clean independent support at ~5% VAF. The remaining concern is the 6:1 forward-strand skew with lower alt BQs and near-end cycles - a possible strand-specific error - and the single clean alt read in the normal. Net: a borderline low-VAF call that leans real; p_real 0.62, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0167",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt=7/78 (VAF 0.091) from 7/7 distinct fragment starts, 0 dups/secondary/supplementary",
+      "5/7 alt reads have NM=1 (T>C is their only mismatch vs reference), softclip 0 for all 7",
+      "alt on both strands 6f/1r (Fisher p=0.113, n.s.) with 4 reads BQ 37/32/27/22 and MQ 60/56/60/54",
+      "alt essentially absent in normal: 1/44 (VAF 0.023), not germline-het level (would be ~50%)",
+      "mitigating artifact signatures: alt BQ median 22 vs ref 39.5, 5/7 alt reads within 30bp of read end, 1 MQ0 alt read"
+    ],
+    "justification": "Tumor shows 7 C-supporting reads at chr10:132378892 with 7 distinct fragment starts, no duplicates or secondary alignments, and softclip=0; 5 of 7 carry NM=1, so the T>C is the sole mismatch in those reads - not a mismapping signature. Alt MQ median 54 (5 reads >=51) and support on both strands (6f/1r, Fisher p=0.113, not significant at n=7). BQ-weighted expected spurious alt calls among the 7 is only 0.17, making pure base-call noise untenable. Normal shows just 1/44 (VAF 0.023), far below germline-het level, compatible with low tumor contamination. Caveats: alt BQ median 22 vs ref 39.5, 5/7 alt cycles within 30bp of a read end, one MQ0 and one NM4 read, and one clean alt read on the opposite flowcell in the normal - a possible strand/end-associated local error. The independent multi-fragment, NM=1 support outweighs these; low-VAF real, medium confidence (p_real 0.62).",
+    "key_features": {
+      "tumor_depth": 78,
+      "tumor_alt_count": 7,
+      "tumor_vaf": 0.0909,
+      "tumor_ref_count": 70,
+      "tumor_other_count": 1,
+      "tumor_alt_strand_fwd": 6,
+      "tumor_alt_strand_rev": 1,
+      "tumor_strand_bias_fisher_p": 0.11334,
+      "tumor_alt_baseq_median": 22.0,
+      "tumor_ref_baseq_median": 39.5,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 54.0,
+      "tumor_alt_mapq0_count": 1,
+      "tumor_alt_reads_within_5bp_of_end": 1,
+      "tumor_alt_reads_within_30bp_of_end": 5,
+      "tumor_ref_reads_within_30bp_of_end_frac": 0.37,
+      "tumor_alt_nm_median": 1.0,
+      "tumor_alt_nm_max": 4.0,
+      "tumor_alt_nm_eq1_count": 5,
+      "tumor_alt_softclipped_reads": 0,
+      "tumor_alt_distinct_fragment_starts": 7,
+      "tumor_alt_duplicates": 0,
+      "tumor_expected_spurious_alt_from_bq": 0.17,
+      "normal_depth": 44,
+      "normal_alt_count": 1,
+      "normal_vaf": 0.0227,
+      "normal_alt_read_bq": 42.0,
+      "normal_alt_read_mapq": 36.0,
+      "normal_alt_read_nm": 1.0,
+      "normal_alt_dist_from_read_end": 36
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr20:63405816 (G>A). Tumor: 58 primary reads, 51 REF(G)/7 ALT(A), read-derived VAF 0.121; normal: 45 primary reads, 45 REF/0 ALT. Step 2: Copied the extractor to VAR0015_extractor.py and wrote VAR0015_extra.py to derive extra features: REF-read NM distribution (comparison baseline), a +/-5bp window base-count map (to look for a misalignment cluster or nearby cofired variant), and fragment-start diversity. Nothing else was changed; both scripts only read the alignment files via the shared bam_access helper.\nStep 3: Artifact signatures checked and absent. (a) Mapping: all 7 alt reads and all 51 ref reads sit at MQ 60, zero MQ0, zero MAPQ<20. (b) Base quality: alt BQ median 42, min 27, zero alt bases with BQ<20, statistically indistinguishable from ref BQ (median 42). (c) End-clipping: zero alt reads within 5bp of a read end; the closest alt base sits 9bp from an end; median end distance 26bp. 5/7 alt reads fall within 30bp of an end (frac 0.714), which is unremarkable for 100-150bp reads and I do not treat the 30bp bin as clustering given no signal at the 5bp bin. (d) Misalignment: 6 of 7 alt reads have NM=1, i.e. the ALT base is their ONLY mismatch against the reference - the same distribution as ref reads (49/51 at NM=0; the 2 ref NM>=1 reads each carry a single mismatch elsewhere, one visible as a T at offset -3 in the window map). One alt read has NM=2. No soft clips on any alt read. The +/-5bp window shows a clean column: all other offsets agree in 57/58 tumor and 41-44/44 normal reads, so there is no local miscoding/misalignment cluster around the site. (e) Duplicate/fragment collapse: 7 alt reads from 7 distinct fragment start positions (frac 1.0), only 1 flagged duplicate, 7/7 proper pairs; tumor column overall has 58 distinct starts for 58 reads, so no PCR-stack inflation. (f) Strand balance: 3 forward / 4 reverse alt reads, Fisher strand-bias p=1.0.\nStep 4: Germline/shared signal: normal has 0/45 ALT reads (two of which read as 44-45 covering with NM=0), so the allele is absent in the matched normal at a depth comparable to the tumor; germline is excluded at this depth. Step 5: Frequency sanity: 7/58 = 12.1% VAF, plausible for a heterozygous subclonal tumor event given a mostly diploid locus; every alt base is supported by an independent fragment on both strands. Step 6: Low-count caveat: with only 7 alt reads, absence of artifact signatures is not strong positive proof, but here the signatures are not merely absent - alt reads actively look like the best-quality ref reads (MQ 60, BQ 42, NM=1 only for the variant itself, unique fragment starts, both strands), and the normal is cleanly negative at 45x. On balance this reads like a genuine low-VAF somatic SNV. Verdict: REAL, p_real 0.88, confidence medium (limited by alt count of 7, mitigated by the clean profile).",
+  "verdict_object": {
+    "variant_id": "VAR0015",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt reads 0/45 (VAF 0.0) vs tumor 7/58 (VAF 0.121)",
+      "alt strand split 3 fwd / 4 rev, Fisher strand-bias p = 1.0",
+      "6/7 alt reads have NM=1 (the alt base is their only mismatch); 49/51 ref reads NM=0",
+      "all 7 alt reads at MAPQ 60, alt BQ median 42 / min 27, 0 reads with BQ<20",
+      "7 alt reads from 7 distinct fragment starts, 0 soft clips, 0 reads within 5bp of a read end"
+    ],
+    "justification": "Tumor pileup shows 7 A-supporting reads against 51 G at depth 58 (VAF 0.121), on both strands (3F/4R, p=1.0), every one MAPQ 60 with BQ median 42 (min 27) and none within 5bp of a read end. Six of seven alt reads carry NM=1 - the variant is their only mismatch - matching the ref baseline (49/51 NM=0); no soft clips, no local miscoding cluster in a +/-5bp window, no indel noise. Support comes from 7 distinct fragment starts (1 duplicate only, 7/7 proper pairs), so no PCR stack. Matched normal shows 0/45 alt reads. This is the profile of a genuine 12%-VAF somatic SNV, not a mapping, quality, or duplicate artifact; the main limit is the small alt count.",
+    "key_features": {
+      "tumor_depth": 58,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.1207,
+      "tumor_other_base_reads": 0,
+      "normal_depth": 45,
+      "normal_alt_reads": 0,
+      "normal_vaf": 0.0,
+      "alt_strand_fwd": 3,
+      "alt_strand_rev": 4,
+      "alt_strand_bias_p": 1.0,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 27.0,
+      "alt_baseq_lt20_count": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 5,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 2.0,
+      "alt_reads_nm1_only_variant": 6,
+      "ref_reads_nm0": 49,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 7,
+      "alt_duplicate_reads": 1,
+      "alt_secondary_or_supp_reads": 0,
+      "tumor_window_offsets_consistent": "offsets -5..-1 and +1..+5 agree in 57/58 reads",
+      "normal_window_offsets_consistent": "offsets -5..+5 agree in 41-44/44 reads"
+    }
+  }
+}

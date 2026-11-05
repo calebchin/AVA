@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "1) Ran the shared feature extractor as specified; output saved to evidence.json. TUMOR: depth 53, ref 49, alt 4, VAF 0.0755; alt strand 4 forward / 0 reverse, Fisher SBp=0.113; alt BQ median/min 42/42, BQ<20 = 0; alt MQ median 60, MQ0 = 0; end distances 3/8/14/20 (1 of 4 within 5 bp of a read end, 4 of 4 within 30 bp); alt NM median/max = 1.0/1.0; softclipped = 0; distinct fragment starts 4/4; dup among alt = 1; secondary/supplementary = 0. NORMAL: depth 57, alt 0, VAF 0.0.\n2) Copied the extractor to VAR0067_extractor.py and modified it (changes noted): (a) added the shared scripts dir to sys.path so bam_access resolves from my copy; (b) added ref-read NM baseline; (c) added alt-read identity-level detail (qname, strand, dup flag, ref_start, mate_start, CIGAR, 21bp query context); (d) added a +/-60bp per-column context scan whose first draft wrongly compared every base to the variant ref 'G' -- I fixed it to use the per-column consensus (majority base at depth >=10) as the reference proxy, and I also now skip duplicate-marked reads in the context scan.\n3) Ref-read NM baseline: tumor ref NM mean 0.061 (max 2, 1 read with NM>=2), normal ref NM mean 0.105. So alt reads with NM=1 carry exactly one mismatch -- the variant itself -- with no excess misalignment; ref NM levels are identical in both samples.\n4) Per-alt-read detail: 4 unflagged reads PLUS 1 duplicate-marked read carry the alt. All four primary reads are distinct qnames (K00139:315...) with distinct reference starts 18276394/18276411/18276445/18276451 and distinct distant mates -- so the 4 'distinct starts' are 4 distinct molecules, not a mate-overlap double-count. CIGARs are pure matches (75M/63M/113M/115M), all BQ 42 (the dup reverse-strand read: BQ 37), all MQ 60, NM=1 each. Read query context around the site is 'TGGGGACAAGCGCTTTGTTTG' -- the site G sits in a G-rich stretch (GGGG run ~5-11 bp upstream, GGG spanning the site).\n5) Context scan (+/-60bp, consensus-based): tumor has 6 mismatch columns each with exactly 1-2 mismatches (11 total mismatches across ~120bp of ~50x pileup) spread over both strands; normal has 12 columns each with 1 mismatch. That is pure background sequencing-error rate with no local cluster of alt-like mismatches and no strand-concentrated artifact signature (e.g., no enrichment of G>C or G>T on one read orientation). Variant-site column: tumor consensus G with exactly 4 C forward-strand mismatches; normal consensus G with 0 mismatches at depth 57.\n6) Integration, IGV-style: FOR real -- normal is clean (0/57 vs tumor 4/53); every alt read has BQ 42 and MQ 60 with NM exactly 1 and no soft-clips, i.e., the alt is not riding on junk alignments; support comes from 5 distinct molecules (4 primary + 1 dup, so 4) whose read-starts spread over 57bp and whose within-read positions vary (end-dist 3, 8, 14, 20) -- a systematic-context or misalignment artifact typically stacks reads at the same read position or shows local error clustering, which is absent (background ~1 mismatch/50bp in BOTH samples); VAF 7.5% is a plausible subclonal somatic fraction. AGAINST real -- 4/4 alt reads are forward-strand while ref reads are balanced 24/25 (Fisher p=0.113, one-sided binomial 0.0625): a real starburst would usually sprinkle the opposite strand. Mitigation: one duplicate-marked REVERSE-strand read does carry the alt, giving trace strand corroboration; with n=4 the strand test is underpowered and the concentration alone (p~0.06-0.11) is weak evidence. 1 of 4 reads sits 3bp from its read end, but its BQ is still 42 and NM still 1.\n7) Per the brief, absence of artifact signatures at n=4 is not positive evidence by itself -- but here the evidence is not merely absence: positive clean-alignment signatures (BQ 42, MQ 60, NM=1, 4 distinct fragments over 57bp, 0/57 normal) coexist with the single, weakly-powered strand flag.\n8) Verdict: real somatic SNV, subclonal (~7.5% VAF), with the strand concentration as the main residual doubt carried in p_real and confidence. I considered calling artifact on the 4/0 strand split and the G-rich context, but the alt reads are individually impeccable and context-wide error rates are background-level in both samples, so an artifact mechanism has no footing beyond the strand count.",
+  "verdict_object": {
+    "variant_id": "VAR0067",
+    "verdict": "real",
+    "p_real": 0.62,
+    "confidence": "low",
+    "decisive_features": [
+      "Normal alt 0/57 reads (depth 57) vs tumor alt 4/53, VAF 0.0755",
+      "Alt reads: BQ 42 all, MQ 60 all, MQ0=0, softclip=0, NM=1 on all 4",
+      "4/4 distinct fragment starts (18276394/18276411/18276445/18276451), distinct qnames and distant mates",
+      "Strand 4 fwd/0 rev vs ref 24/25 (Fisher p=0.113); 1 dup-read is reverse-strand and carries the alt",
+      "+/-60bp context: only background 1-2-mismatch columns (tumor 11, normal 12 total), no error cluster"
+    ],
+    "justification": "Tumor: 4/53 reads support C (VAF 0.0755); normal: 0/57. All 4 primary alt reads have BQ 42, MQ 60, NM exactly 1 (ref-read NM baseline mean 0.061/0.105), pure-M CIGARs, no soft-clips, and come from 4 distinct qnames/fragment starts with mates far away -- not a duplicate or mate-overlap stack. Read-starts spread over 57bp and the alt base sits at varied within-read positions (end-dist 3/8/14/20). A consensus-based +/-60bp context scan shows only background error (~1 mismatch per ~50bp in both samples), no local artifact cluster. The one flag is 4/4 forward-strand alt reads vs ref 24/25 (Fisher p=0.113, binomial ~0.0625), but one duplicate-marked reverse-strand read also carries the alt, and the test is underpowered at n=4. Net: clean, multi-molecule, normal-negative, subclonal-support pattern -> real somatic; residual doubt is the strand concentration.",
+    "key_features": {
+      "tumor_depth": 53,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0755,
+      "normal_depth": 57,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 4,
+      "alt_strand_rev": 0,
+      "ref_strand_fwd": 24,
+      "ref_strand_rev": 25,
+      "strand_bias_fisher_p": 0.11312,
+      "strand_bias_binomial_one_sided_all_fwd_n4": 0.0625,
+      "alt_baseq_median": 42.0,
+      "alt_baseq_min": 42.0,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq0_count": 0,
+      "alt_nm_median": 1.0,
+      "ref_nm_mean_tumor": 0.061,
+      "ref_nm_mean_normal": 0.105,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_frac_distinct_starts": 1.0,
+      "alt_readend_dists": [3, 8, 20, 14],
+      "alt_within_5bp_of_end": 1,
+      "alt_duplicate_reads_excluded_from_alt_count": 1,
+      "dup_marked_reverse_read_carries_alt": 1,
+      "context_mismatch_total_tumor_pm60bp": 11,
+      "context_mismatch_total_normal_pm60bp": 12,
+      "context_mismatch_columns_tumor": 6,
+      "context_mismatch_columns_normal": 12,
+      "alt_reads_distinct_qnames": 4
+    }
+  }
+}

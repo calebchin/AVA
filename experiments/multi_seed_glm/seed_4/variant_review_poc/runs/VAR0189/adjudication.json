@@ -1,0 +1,49 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor unmodified: tumor depth 97, ref 83 / alt 14 (VAF 0.144), normal depth 67 alt 0. Naive read: real somatic (normal-negative).\nSTEP 2 - Copied the extractor to VAR0189_extractor.py and added ref-read background profiling (NM, end-dist, BQ, MAPQ, strand), per-read tables, MD-tag-based true-reference mismatch calling over each read's full span, and fragment-level (query-name, both-mates-merged) haplotype analysis. Custom changes: ref-read comparator + MD truth + fragment phasing + mate layout; nothing else altered.\nSTEP 3 - Ref-read background: tumor ref reads NM median 0 (66/83 with NM=0, max 2); all 14 alt reads NM>=2 (11 at NM=2, 3 at NM=3). Alt reads are systematically more divergent from the local reference than ref reads - not what a single clean SNV produces.\nSTEP 4 - Located the extra mismatches via MD tags: 13/14 alt reads carry a SECOND mismatch, C>T at target+24 (chr12:10259793), BQ 42, mid-read (end_dist mostly 21-61), not end-clipping; 2/14 also A>T at target+103 (chr12:10259872); 2/14 also the site chr12:10259681 where 100% of reads in BOTH samples read C while GRCh38 has G (a shared Alu/reference divergence, present at ~100% in both samples, so not a variant signal here).\nSTEP 5 - Fragment-level haplotypes at (target, +24, +103): tumor fragments (C,C,-)53, (C,-,-)24, (C,C,A)8, (T,T,-)11, (T,T,T)2, (T,-,-)1 - every alt fragment that covers +24 has T@+24 (13/13) and no tumor (C,T) fragment exists (0/77 covering). Normal: (C,C)32, (C,T)21, (C,C,A)5, (C,T,T)4 (+~22 no-target fragments carrying T@+24 and/or T@+103) - the same divergent haplotype pattern WITHOUT the target change.\nSTEP 6 - The +24 C>T column reads like a true germline heterozygote in the normal: 36/85 reads (~42%), and 14 of the target-covering (C,T) reads have NM=1 whose ONLY mismatch is +24 (reads from a true het allele or a near-identical paralog; a real germline het explains the single-mismatch signature). T allele fraction at +103 is ~50% in the normal as well.\nSTEP 7 - Test the real-variant ('somatic C>T on the T@+24 haplotype') story: it predicts the tumor keeps the germline het at +24 (~40% of target-covering ref reads). Observed: 0/61 tumor ref reads with T@+24 (and 8/8 A@+103). A germline heterozygous allele cannot vanish from the tumor's ref-read population while being present in the normal at 21/53 - only cross-mapping read populations can produce this.\nSTEP 8 - Context: reconstructing the reference from MD tags gives TAATCCCAGCACTTTGGGAGGTTGAGGCAGACGGATCACGTGAAGTTGGGAGTTTGAGATCAGCCTGGCCAAC - the Alu left-arm consensus motif, plus the ~100%-shared reference/read discrepancy at -88. The locus is an Alu-family repeat where each of several near-identical copies contributes reads; the divergent copy that generated the normal's 40% (C,T, +/-T@+103) read population is the same population whose tumor-side reads now show T@target as well (NM 2-3 = the divergent-copy mismatch set + the candidate base).\nSTEP 9 - Conclusion: the 14 alt reads are cross-mapped reads from a divergent homologous Alu copy (their shared extra mismatches at +24/+103/-88 are the copy's sequence, not noise; the 0/67 normal at the target is explained by placement changes of that copy family between the two samples, not by a somatic allele). What they are NOT is an independent single-base event at chr12:10259769 - the correlated extra-mismatch haplotype and the vanishing germline het at +24 in the tumor ref reads are impossible for a real SNV read population. Verdict: ARTIFACT, p_real 0.10, confidence medium.",
+  "verdict_object": {
+    "variant_id": "VAR0189",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt reads NM median 2 (14/14 with NM>=2, min 2) vs ref reads NM median 0 (66/83 at NM=0)",
+      "13/14 alt reads share a 2nd C>T at +24 (chr12:10259793, BQ 42, end_dist 21-61) while 0/61 tumor ref reads do",
+      "normal carries the same +24 haplotype without the target change (21/53 target reads T@+24, 14 with NM=1 sole mismatch) vs tumor 0/61",
+      "2/14 alt reads also A>T@+103 (chr12:10259872); normal +103 T-allele fraction 37/74 = 50%",
+      "locus is an Alu repeat (ref reconstruction 'TAATCCCAGCACTTTGGGAGG...'; ~100% shared G>C ref discrepancy at -88 chr12:10259681 in both samples)"
+    ],
+    "justification": "Naively this looks real: 14/97 alt reads (VAF 0.144), BQ median 42 min 32, MAPQ 60 on all alt reads, 5/9 fwd/rev strands, 13/14 distinct fragment starts, 0 soft-clips, 0 duplicates, normal 0/67. But MD-tag truth shows every alt read carries an extra reference mismatch (NM>=2 on 14/14 vs NM=0 in 66/83 ref reads), always a fixed C>T at +24 (chr12:10259793), sometimes A>T@+103 - a divergent-copy haplotype. The normal shows that copy's reads (21/53 target reads T@+24, 14 with NM=1 only), and the germline het there is ABSENT from the tumor's 61 ref reads - impossible for true haplotype reads. Reference reconstruction matches Alu consensus with a 100% shared G>C discrepancy at -88 - a repeat cross-mapping context. The candidate is mis-mapped divergent-copy evidence, not an independent somatic SNV.",
+    "key_features": {
+      "tumor_depth": 97,
+      "tumor_ref": 83,
+      "tumor_alt": 14,
+      "tumor_vaf": 0.1443,
+      "tumor_alt_strand_fwd_rev": [5, 9],
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_bq_median": 42.0,
+      "tumor_alt_bq_min": 32.0,
+      "tumor_alt_mapq_median": 60.0,
+      "tumor_alt_mapq0": 0,
+      "tumor_alt_within_5bp_of_end": 1,
+      "tumor_alt_nm_median": 2.0,
+      "tumor_alt_nm_min": 2.0,
+      "tumor_ref_nm_median": 0.0,
+      "tumor_alt_softclipped": 0,
+      "tumor_alt_distinct_frag_starts": 13,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 67,
+      "normal_alt": 0,
+      "normal_vaf": 0.0,
+      "neighbor_plus24_tumor_T_frac": 0.184,
+      "neighbor_plus24_normal_T_frac": 0.424,
+      "neighbor_plus24_tumor_targetC_reads_with_T": 0,
+      "neighbor_plus24_normal_targetC_reads_with_T": 21,
+      "neighbor_plus103_normal_T_frac": 0.5,
+      "neighbor_plus103_tumor_T_frac": 0.229,
+      "alt_reads_with_extra_C>T_at_plus24": 13,
+      "ref_reads_with_extra_C>T_at_plus24_tumor": 0,
+      "ref_discrepancy_at_minus88_reads_both_samples": 155,
+      "region": "Alu repeat element"
+    }
+  }
+}

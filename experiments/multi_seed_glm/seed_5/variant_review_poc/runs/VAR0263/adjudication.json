@@ -1,0 +1,50 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor at chr14:90695175 T>G. Tumor: depth 49, ref 44, alt 5, VAF 0.102. Normal: depth 25, alt 0. Per-alt-read table: 5 reads, all reverse strand, BQ all 42, MAPQ median 39 (one read 18), end distances 9/25/12/5/16, NM 1-2, softclip 0, 5 distinct fragment starts, dup 0, Fisher strand-bias p=0.00105.\n\nStep 2 (custom checks, my copies of the extractor in my run directory): (a) Strand-resolved pileup -> forward reads: 35 T, 0 G; reverse reads: 9 T, 5 G. So the alt exists ONLY on the reverse strand: forward-strand VAF 0/35 = 0.0, reverse-strand VAF 5/14 = 0.357. (b) Are forward reads even capable of calling this base? Yes: their BQ at the locus is median 42 (min 11) and their end distances are spread (3-64bp, 49% within 30bp), so the absence of a single forward alt is informative, not a coverage/quality hole. Reverse-strand ref reads are end-proximate as a class (86% within 30bp), and all 5 alt reads fall in that end zone (dist 5-25bp).\n\nStep 3: Mate cross-check. The mates of all 5 alt reads are forward reads starting 736-961 bp away (ref_start 90694214-90694436); none overlap the locus, so no independent forward-strand molecule confirms the alt. All alt evidence is single-stranded single-base observations.\n\nStep 4: Alignability of alt reads themselves is clean: NM=1 in three reads (the variant mismatch is the only mismatch), NM=2 in two, no softclips, 5 distinct fragment starts (not a duplicate stack), MQ0=0. So the artifact signature here is NOT read misalignment; it is strand confinement plus end clustering.\n\nStep 5: Weigh against somatic hypothesis. Positives for real: BQ 42 on all 5 alt bases, decent MAPQ, distinct fragments, no normal support (0/25). Negatives: with 35 well-covered, high-BQ forward reads, a real ~10% VAF alt should appear on both strands in proportion; seeing 0/35 forward vs 5/14 reverse implies a strand-restricted base-change process (damage/misorientation-type error), Fisher p=0.00105, and the reverse-strand-only VAF (36%) is itself far above the nominal 10%. All 5 alt bases sit within 30bp of a read end. Normal has 0 alt in only 25 reads, so that alone carries little power.\n\nConclusion: the evidence pattern is dominated by complete single-strand restriction on a minority strand with end clustering - the classic IGV 'alt only on one strand' artifact call. I judge ARTIFACT, with residual uncertainty for the small chance that fragment orientation/selection conspired on a genuine low-VAF variant.",
+  "verdict_object": {
+    "variant_id": "VAR0263",
+    "verdict": "artifact",
+    "p_real": 0.1,
+    "confidence": "medium",
+    "decisive_features": [
+      "alt strand split 0 fwd / 5 rev (Fisher SB p=0.00105)",
+      "forward-strand alt VAF 0/35 vs reverse-strand VAF 5/14 (0.357)",
+      "all 5 alt bases within 25bp of a read end (5/5 within 30bp; vs 49% of fwd ref reads)",
+      "mates of all 5 alt reads lie 736-961bp from the locus - no molecule-level confirmation",
+      "alt reads otherwise clean: NM 1-2 (3 reads NM=1), 0 softclip, 5 distinct starts, 0 dup"
+    ],
+    "justification": "IGV view: 5 alt G calls, every one on a reverse read, while 35 forward reads at good quality (median BQ 42, end distances spread 3-64bp) are unanimously REF - Fisher p=0.00105. Reverse-strand VAF (5/14=0.36) triples the nominal 0.10, meaning the alt is a strand-confined event, not a sample-wide somatic change. All 5 alt bases cluster within 25bp of read ends (median 12) on the strand class where 86% of reads are end-proximate. Mates do not overlap the locus (736-961bp away), so no paired confirmation exists. Alt reads themselves are clean (NM=1 often, no softclips, 5 distinct starts, MQ0=0), which argues against gross misalignment but not against strand-restricted error. Normal 0/25 adds little power. Judged ARTIFACT, p_real 0.10, medium confidence.",
+    "key_features": {
+      "tumor_depth": 49,
+      "tumor_alt": 5,
+      "tumor_vaf": 0.102,
+      "alt_fwd_reads": 0,
+      "alt_rev_reads": 5,
+      "fwd_ref_reads": 35,
+      "rev_ref_reads": 9,
+      "forward_strand_vaf": 0.0,
+      "reverse_strand_vaf": 0.357,
+      "strand_bias_fisher_p": 0.00105,
+      "alt_bq_median": 42,
+      "alt_bq_lt20": 0,
+      "alt_mapq_median": 39,
+      "alt_mapq_lt20": 1,
+      "alt_mapq0": 0,
+      "alt_end_dist_min": 5,
+      "alt_end_dist_median": 12,
+      "alt_end_dist_max": 25,
+      "alt_frac_within_30bp_of_end": 1.0,
+      "fwd_ref_frac_within_30bp_of_end": 0.486,
+      "rev_ref_frac_within_30bp_of_end": 0.857,
+      "alt_nm_median": 1,
+      "alt_nm_max": 2,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 5,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "mates_overlapping_locus": 0,
+      "normal_depth": 25,
+      "normal_alt": 0,
+      "normal_vaf": 0.0
+    }
+  }
+}

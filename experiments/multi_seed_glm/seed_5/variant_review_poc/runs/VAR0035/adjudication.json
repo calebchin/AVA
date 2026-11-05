@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor at chr9:88422638 C>A. Tumor: depth 83, ref 79 / alt 4 (VAF 4.8%); normal: depth 48, ref 48 / alt 0. So germline/shared origin is excluded (0/48 in normal would be ~50% for germline), and the only question is real subclonal SNV vs tumor-only sequencing error.\n\nStep 2 - Per-read inspection of the 4 alt reads (base extractor + my copy VAR0035_extractor.py). All 4 are reverse strand. End distances: 36, 5, 21, 0 - one alt base sits at the exact read extremity (query position 0 of an 89bp read, ref_start 88422637), and 2/4 are within 5bp of an end, 3/4 within 30bp (SOP threshold). Base qualities are bimodal: 37, 32, 22, 11; median alt BQ 27 vs ref BQ 42; 2 of 4 reads are weak (BQ 11, and BQ 22 on a read with NM=5, the noisiest read at the site). NM median 1 but max 5. MAPQ is uniformly 60 with 0 MQ0, no softclips, no duplicates, no secondary/supplementary, 4 distinct fragment starts, and mates do not overlap the site (each fragment contributes exactly 1 read).\n\nStep 3 - Strand-bias check. At first glance 0 fwd / 4 rev looks like classic artifact strand bias, but the site itself is reverse-heavy (ref 27 fwd / 52 rev = 66% reverse), so P(all 4 alt reads reverse by chance) is about 0.66^4 = 0.19 and the Fisher p on the 2x2 table is 0.30 - strand bias alone is not decisive here.\n\nStep 4 - Neighborhood error scan (my window_scan.py, +/-30bp). At the 7 other C-reference positions in the window, tumor A-counts are 0,0,1,1,0,0 (background C>A error roughly 0-1 per 80 reads, ~1%). The candidate site shows 4 A's - nominally above background, but 88422637 (ref T, adjacent) shows 2 A's and 88422643/618 show 1-2 non-plurality A's, so a low-level generic miscall rate exists in this region in the tumor. The excess (4 vs ~0-1) is the only quantitative point in favor of a real event, and with 4 reads it is weak (Poisson: 4 vs background ~1-2 is well within noise; roughly p~0.1-0.3).\n\nStep 5 - Integration. For REAL: absent from normal (0/48), 4 distinct fragments, all MQ60, no indel/skip or softclip burden, Fisher strand p 0.30 (site strand-composition corrected). For ARTIFACT: one alt base at the exact read end (dist 0), 50% within 5bp of an end (p~0.09 under mid-read uniform), 2/4 alt reads with weak base quality (11, 22) one on a high-mismatch read (NM=5), and a single-strand (all-reverse) pileup that is hard to reconcile with a balanced double-stranded subclonal event at 5% VAF. Given the prompt's caution that at low alt counts the absence of artifact signatures is already not positive evidence, the POSITIVE artifact signatures here (end-clustering, low-BQ/noisy reads, one-strand support) carry the weight. Verdict: technical artifact, with residual uncertainty because the normal is clean and the alt reads are on 4 distinct fragments at fixed MAPQ 60.\n\nFiles: evidence.json (extractor + merged derived_features from custom_pileup.json and window_scan.json), custom extractor copy VAR0035_extractor.py, window_scan.py, custom_pileup.json, window_scan.json - all inside runs/VAR0035.",
+  "verdict_object": {
+    "variant_id": "VAR0035",
+    "verdict": "artifact",
+    "p_real": 0.25,
+    "confidence": "medium",
+    "decisive_features": [
+      "1 of 4 alt reads has end_dist=0 (alt base at exact read extremity, qpos=0, ref_start 88422637)",
+      "2/4 alt reads within 5bp of read end and 3/4 within 30bp (alt_frac_near_end_30=0.75)",
+      "all 4 alt reads reverse strand (fwd/rev = 0/4), tumor alt fraction 4/83 = 0.048",
+      "2 of 4 alt reads weak: BQ=11 and BQ=22+N=5; alt BQ median 27 vs ref 42",
+      "clean normal is the only pro-real signal: 48 reads, 0 alt; 4 distinct fragment starts, all MQ60, 0 MQ0/softclip/dup"
+    ],
+    "justification": "Tumor shows 4/83 reverse-strand A reads at chr9:88422638 (VAF 4.8%), normal 0/48. Fragment-level and MAPQ evidence look clean (4 distinct fragments, all MQ60, no dup/softclip/MQ0), but the per-read error anatomy is artifact-typical: one alt base sits at the exact read end (end_dist=0), 2/4 are within 5bp of an end, and half the alt reads are unreliable (BQ 11; BQ 22 on an NM=5 read); alt BQ median 27 vs ref 42. Site strand skew (66% reverse) weakens the all-reverse alarm (Fisher p=0.30), but a +/-30bp error scan shows ~1 A at neighboring C positions, i.e. only marginal excess over local background. Single-strand, end-clipped, partly low-quality support at 5% VAF reads best as sequencing noise.",
+    "key_features": {
+      "tumor_depth": 83,
+      "tumor_alt_count": 4,
+      "tumor_vaf": 0.0482,
+      "normal_depth": 48,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 4,
+      "site_ref_fwd_rev": "27/52",
+      "strand_bias_fisher_p": 0.29856,
+      "alt_baseq_median": 27.0,
+      "alt_baseq_min": 11.0,
+      "alt_baseq_lt20_count": 1,
+      "alt_mapq_all": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 2,
+      "alt_frac_near_end_5bp": 0.5,
+      "alt_within_30bp_of_end": 3,
+      "alt_frac_near_end_30bp": 0.75,
+      "min_alt_end_dist": 0,
+      "alt_nm_median": 1.0,
+      "alt_nm_max": 5.0,
+      "alt_softclip_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0,
+      "neighbor_C_position_A_counts_30bp_tumor": "0,0,1,1,0,0",
+      "neighbor_adjacent_T_position_A_mismatches_tumor_88422637": 2
+    }
+  }
+}

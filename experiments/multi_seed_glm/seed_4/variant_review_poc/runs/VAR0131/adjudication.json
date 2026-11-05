@@ -1,0 +1,45 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor as instructed: tumor depth 96, alt 2 (VAF 2.1%), normal depth 67, alt 0 (VAF 0%). Red flags immediately visible: alt count = 2, both alt reads forward strand (2F/0R vs ref 51F/43R), and both alt calls at base quality 11 while ref median BQ = 42.\n\nStep 2 - Modified a copy of the extractor (VAR0131_extractor.py kept; custom_analysis.py + mate_check.py added) to compute: (a) full BQ histograms at the site per sample, (b) per-alt-read quality/mismatch anatomy, (c) mate-read coverage and calls at the locus, (d) a +/-30bp window mismatch (error-hotspot) scan.\n\nStep 3 - BQ histogram: tumor BQ 42x75, 37x10, 32x5, 27x1, 22x2, 11x3. Exactly 3 tumor reads carry BQ<=20 at this site: one REF C (BQ11) and the two ALT T calls (both BQ11). Normal likewise has 2 REF C reads at BQ11 and zero T calls. So the BQ=11 grade is a shared low-quality stratum at this locus covering both alleles - the alt evidence is drawn exclusively from the worst-quality calls in the pileup, with ~8% per-base error claimed at Q11 versus 1e-3 among the well-behaved Q37-42 calls (window mismatch rates ~0.1% in both samples).\n\nStep 4 - Molecule anatomy. Alt read A (1:2115:24243:14484, 122bp, read2, fwd, MAPQ60): NM=1, its only mismatch is the variant C>T at BQ11, mid-read (end distance 39), otherwise Q37-42 throughout. Alt read B (5:1120:12875:8401, 55bp read from a different lane group and different fragment start, read2, fwd, MAPQ60): NM=2 - it carries a SECOND independent mismatch G>T at chr10:128607931 only 2bp from the variant, also at BQ11. Read B is demonstrably error-prone, so all non-duplicate alt support reduces to ONE clean read (read A), itself at Q11.\n\nStep 5 - Mate/molecule check: both alt reads are read2 of distinct fragments, and neither fragment's mate (read1) spans the locus, so there is no molecule-level corroboration, and the alt signal is confined to one sequencing orientation. Fragment starts are distinct (128607889 vs 128607906, different tiles/lane groups), so it is not a duplicate stack - but independence of lanes cannot rescue base-level quality: two calls at Q11 each still carry only ~0.92 combined weight under their own claimed error rates.\n\nStep 6 - Context and error scan. The variant C sits in a T-rich run: ...128607923-926 TTTT, 927 C, 928 T, 929 C(variant), 930 T, 931 G - a TCT motif inside a T-cluster, the classic setting for C/T overcall confusion. Read B's adjacent G>T error at 931 falls in the same T-cluster zone. The +/-30bp scan found only singleton mismatches elsewhere (tumor: T>G@906, T>A@926, G>T@931, A>T@939/940, T>G@954; normal: all distinct positions), i.e. no recurrent hotspot, but also no independent positional support for the variant.\n\nStep 7 - Normal sample: 0/67 alt at depth 67. This is consistent with a true ~2% VAF somatic allele, but at n=67 an absence of alt is also expected for a ~2% error process and provides near-zero discrimination; per the review guidance it cannot count as positive evidence at such low alt counts.\n\nStep 8 - Integration. For REAL: two fragments from independent lanes, MAPQ60, no soft-clip, no end clustering (within-5bp = 0), mid-read positions, clean read A, normal negative. For ARTIFACT: both alt calls at BQ11 (2/2 below Q20) while ref median BQ is 42; 2/0 single-strand support; one of the two reads carries a second, equally low-quality mismatch 2bp away in the same T-rich motif; both alt reads read2-only with no mate corroboration; the variant C lies within a T-cluster (TTTTCTCG) prone to T overcall; and the effective alt evidence is one Q11 call plus one error-prone Q11 read. Weighing the whole picture, the artifact case is materially stronger: the burden at very low alt counts is to show artifact signatures are ABSENT, and here the two most reliable discriminators (base quality and molecular concordance) both fail. Verdict: artifact, with residual probability that one low-VAF true variant could produce exactly this thin, low-quality signal.",
+  "verdict_object": {
+    "variant_id": "VAR0131",
+    "verdict": "artifact",
+    "p_real": 0.18,
+    "confidence": "medium",
+    "decisive_features": [
+      "both alt calls at BQ=11 (2/2 alt BQ<20) vs ref median BQ=42",
+      "alt stranded 2 forward / 0 reverse while ref is 51F/43R",
+      "alt read B (5:1120:12875:8401) has a 2nd mismatch G>T@128607931, BQ=11, 2bp from the variant (NM=2)",
+      "no mate corroboration: both alt reads are read2, neither fragment's mate spans chr10:128607929",
+      "variant C sits in a T-rich TCT motif ( ...128607925-931 TTTCCTG ) adjacent to a TTTT run, with normal alt 0/67 at only depth 67"
+    ],
+    "justification": "Tumor 2/96 alt (VAF 2.1%), normal 0/67. Both alt calls are BQ=11 versus ref median 42 - the entire alt signal comes from the pileup's lowest-quality calls (Q11 ~8% per-base error). Both alt reads are forward-strand read2 with no mate overlap to confirm the variant molecule. One alt read carries a second independent mismatch (G>T@128607931, BQ11) 2bp away, showing an error-prone read; only one clean Q11 read supports the variant. The variant C sits in a T-rich TCT motif within a TTTT run, a classic T-overcall zone. MAPQ 60, no soft-clips, distinct fragment starts and absence in normal are weak positives, but at 2 alt reads quality and molecular concordance dominate: artifact.",
+    "key_features": {
+      "tumor_depth": 96,
+      "tumor_alt_count": 2,
+      "tumor_vaf": 0.0208,
+      "normal_depth": 67,
+      "normal_alt_count": 0,
+      "alt_baseq_median": 11,
+      "alt_baseq_lt20": 2,
+      "ref_baseq_median": 42,
+      "alt_strand_fwd_rev": "2/0",
+      "ref_strand_fwd_rev": "51/43",
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_nm_median_max": "1.5/2.0",
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 2,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_reads_read2_only_forward": 2,
+      "mate_reads_covering_locus": 0,
+      "read_B_second_mismatch": "G>T@128607931 BQ11 (2bp from variant)",
+      "site_context": "TTTCCTG (variant C at 128607929 within T-rich run 128607923-930)",
+      "window_error_rate_tumor": "~1e-3/bp",
+      "window_error_rate_normal": "~1.2e-3/bp",
+      "ref_reads_at_BQ11_at_site": 3
+    }
+  }
+}

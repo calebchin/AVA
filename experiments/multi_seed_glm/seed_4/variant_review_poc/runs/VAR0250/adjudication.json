@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "STEP 1 - Ran the shared extractor on chr14:22192342 A>C: tumor depth 44, ref 40 / alt 4 (VAF 9.1%); normal depth 33, alt 0. Alt reads: BQ median 42 (min 32), MAPQ 33-40 (below ref median 43), NM=2 x4, no softclips/dupe/secondary, 4/4 distinct fragment starts, 0/4 forward vs 4/4 reverse (Fisher p=0.0357), 1 of 4 with the variant at the aligned extreme (end_dist 0).\n\nSTEP 2 - Built a modified extractor copy (VAR0250_extractor.py + custom_view.py): parsed MD/NM, added an XS-vs-AS decoy-preference test and mate-tag inspection. KEY FINDING: every alt read shows XS>AS with an XA to the unplaced decoy contig chrUn_JTFH01000565v1_decoy at 0,0,1,0 edits, versus NM=2 on chr14 - the alt reads' full sequences match the decoy homolog better than chr14. No ref read at the locus (0/41) shows XS>AS. This is the classic duplicated-region/mis-mapping signature, so I had to decide whether the C belongs to chr14 or to a decoy-homologous copy.\n\nSTEP 3 - Decomposed the mismatches. MD letters are reference bases. Every read in BOTH samples carries G at 22192314 where chr14 ref says T (sample-wide ref-difference); alt reads' NM=2 = that shared G-site plus the candidate C, so the C is the ONLY tumor-specific difference on these reads. Mates of the alt reads map chr14 with MAPQ 60 and their mismatch positions are common sample haplotypes: 22191884 is a ~50/50 het A/C in both samples, 22191891 is another sample-wide ref-difference (ref G, reads A). The fragments are ordinary sample molecules, not foreign haplotype DNA.\n\nSTEP 4 - Characterized the region's decoy population. At 22192178 (A vs ref G) and 22192220 (T vs ref C) a minority population exists with identical fractions in TUMOR and NORMAL (6/57 vs 6/49; 12/62 vs 7/49), all decoy-preferring: a shared alternate/paralog haplotype whose sequence matches the decoy contig. Reconstructing it, the decoy haplotype = main sequence + A@22192178-ish + T@22192220 + G@22192314 + C@22192342 - i.e. the decoy happens to carry C at the candidate's homologous base.\n\nSTEP 5 - Tested whether the 4 C-reads belong to that shared paralog population. If the shared paralog (10-15% in both samples) carried C at 22192342, the normal at ~33x would show ~4-5 supporting C reads: it shows ZERO (all 34 A; its 3 decoy-preferring reads there carry A with 1-edit decoy alignments, i.e. marginal flips of main-A reads, and they confirm decoy=C at the homolog). So the C-haplotype DNA is tumor-only, NOT the shared paralog.\n\nSTEP 6 - Tested tumor-only contamination. Contaminant DNA carrying the decoy haplotype would also elevate the tumor's decoy fractions at the other marker sites (22192178, 22192220): observed fractions are equal to or slightly below the normal's (6/57 vs 6/49; 12/62 vs 7/49), with no second tumor-only haplotype minority anywhere in the +/-60bp window. No corroboration for contamination.\n\nSTEP 7 - Remaining explanations for the 4 C-reads: sequencing error x4 (rejected: BQ 32-42, 4 independent fragments from 4 tiles) or a real, tumor-specific C on chr14 (a 9.1% VAF subclonal event). Under the real-variant hypothesis the decoy preference is expected, not diagnostic of mis-mapping: the decoy homolog coincidentally carries the same alt base, so any read carrying C aligns to the decoy with 0-1 edits (beats chr14's 2 edits) while all A-reads prefer chr14 - exactly the observed 4/4 vs 0/41 pattern, reproduced at weaker, marginal scale by the normal's 3 A-flips.\n\nSTEP 8 - Weighing: positive: 0/34 normal, 4 distinct fragments/tiles, proper-pair mates anchored on chr14 with sample haplotypes, solid BQ, no dup/softclip, no tumor-elevation of the decoy population at its marker sites. Negative: 4/4 reads on one strand (p=0.0357), MAPQ dip, all 4 reads prefer the decoy homolog (coincidence required under real, but the decoy demonstrably shares several sample-haplotype bases already), one read has the variant at the aligned end with an insertion. Net: the only artifact mechanisms with a demonstrable source (shared parolog, contamination) are contradicted by the normal and by the marker-site fractions. REAL somatic SNV, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0250",
+    "verdict": "real",
+    "p_real": 0.75,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor 4/44 alt (VAF 9.1%), normal 0/34 alt",
+      "all 4 alt reads XS>AS with XA to chrUn_JTFH01000565v1_decoy at 0-1 edits vs NM=2 on chr14; 0/41 ref reads prefer the decoy",
+      "decoy-haplotype marker fractions equal in both samples (A@22192178: 6/57 vs 6/49; T@22192220: 12/62 vs 7/49) -> no tumor-only decoy/contamination population",
+      "alt reads: BQ 32-42, MAPQ 33-40, 4/4 distinct fragment starts/tiles, 0 dups/softclips, mates on chr14 MAPQ 60 with common sample haplotypes (het A/C@22191884)",
+      "strand bias 0F/4R among 24F/16R ref reads (Fisher p=0.0357); one alt read has variant at aligned end (end_dist 0) with a 1I insertion"
+    ],
+    "justification": "The 4 alt reads match the unplaced decoy contig better than chr14 (0-1 edits vs NM=2), a mis-mapping red flag, because the decoy homolog shares the alt base. But the shared alternate haplotype of this region (6/57 A@22192178, 12/62 T@22192220 in tumor) shows identical fractions in normal (6/49, 7/49), proving a shared paralog - and the normal shows zero C at 33x. So the C-haplotype DNA is neither the shared paralog nor tumor-specific contamination (no elevation at marker sites). The C-reads' mates anchor chr14 (MAPQ 60) carrying common sample haplotypes; NM=2 collapses to one unique tumor-specific base. With 4 independent fragments, good BQ/MAPQ, and 0/34 normal, this is a low-VAF real somatic SNV; residual doubt from all-reverse-strand support and one end-of-read alt read.",
+    "key_features": {
+      "tumor_depth": 44,
+      "tumor_alt": 4,
+      "tumor_vaf": 0.0909,
+      "normal_depth": 33,
+      "normal_alt": 0,
+      "alt_baseq_med_min": "42/32",
+      "alt_mapq_med": 36,
+      "alt_mapq_min": 33,
+      "ref_mapq_median": 43,
+      "alt_strand_fwd_rev": "0/4",
+      "fisher_strand_p": 0.0357,
+      "alt_nm_all": 2,
+      "shared_NM1_site_22192314_G_vs_refT": "all reads both samples",
+      "alt_xs_gt_as": "4/4",
+      "ref_xs_gt_as_locus": "0/41",
+      "alt_xa_decoy_edits": [0, 0, 1, 0],
+      "decoy_contig": "chrUn_JTFH01000565v1_decoy",
+      "marker_22192178A_tumor": "6/57",
+      "marker_22192178A_normal": "6/49",
+      "marker_22192220T_tumor": "12/62",
+      "marker_22192220T_normal": "7/49",
+      "normal_decoy_pref_reads_at_locus": "3 (all A)",
+      "alt_distinct_fragment_starts": "4/4",
+      "alt_end_dist": [10, 30, 28, 0],
+      "read4_cigar": "55M1I5M"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "STEP 1 -- Ran the shared extractor as instructed. Tumor: depth 47, ref 44 / alt A 3 / no other base, VAF 0.064. Normal: depth 34, alt 0, one unrelated C mismatch. Immediate red flags at first glance: only 3 alt reads, all on the forward strand (Fisher strand-bias p=0.082), alt BQ median 11 (ref median 42; 2/3 alt bases BQ<20), and all 3 alt bases within 30 bp of a read end (0 within 5 bp). Alt MQ is clean (60, MQ0=0), no duplicates (0), no soft-clips, 3 distinct fragment starts out of 3, so the support is not a duplicate stack -- but 3 reads is very little evidence and the guidance says absence of visible artifact signatures at such counts proves nothing.\n\nSTEP 2 -- Built a custom extractor copy (VAR0021_extractor.py) plus a follow-up script (VAR0021_followup.py) to dig deeper. I built a +/-15 bp window pileup from a single fetch over the window (more robust over the remote BAM than bam.pileup), captured per-read identity of every base call at the locus, fragment geometry (read1/read2, tlen, distance to both read ends and the fragment end), NM tags, and per-read mismatch positions within the window; then compared the alt reads against the 44 ref reads (NM distribution, read1/read2 class counts, whether any ref read carried the same adjacent mismatch).\n\nSTEP 3 -- The decisive finding: the three alt reads do not carry a clean singleton T>A. Every one of the 3 alt reads ALSO mismatches at chr12:3563111, one base upstream (reference A, read T, same or adjacent read), so each alt read reads T-A at 3563111-3563112 where the reference is A-T -- a coordinated 2-bp displacement. Exactly 0 of the 44 ref reads carry that upstream T. The third alt read adds yet another mismatch (chr12:3563122, ref T -> read G). A true somatic SNV does not arrive with the same obligatory companion mismatch in 100% of supporting reads; a genuine but rare allele would appear in only some reads of a 3-read support set, not all of them. This pattern instead indicates a local misalignment / systematic end-of-read sequencing error cluster.\n\nSTEP 4 -- Corroborating features: all 3 alt reads are read2 of their fragment and map to the forward strand (ref set: 26 read1 + 18 read2, all T); the alt base sits 8, 8 and 11 bp from the 3' end of the aligned read (100% within 30 bp of a read end, classic 3'-end error zone). Two of the three alt reads are short 53 bp read2s with BQ 11 at both the alt base and the companion mismatch (BQ median 11 vs 42 for ref). Alt NM is 2, 2 and 3 (median 2), while the 44 ref reads have NM mean 0.11 and 41 of 44 NM=0 -- the alt reads are misaligning/erroneous at ~20x the ref rate. No duplicate burden and 3 distinct fragment starts prevent the duplicate-stack explanation, but that is irrelevant once the reads themselves are shown to be internally inconsistent with a single-nucleotide change. The normal (0/34, no A calls anywhere in the window) excludes germline, so what remains is a technical read2-end artifact.\n\nSTEP 5 -- Integration. Every IGV-style artifact signature is present or borderline (all-alt on one strand, BQ median 11, 3'-end clustering, elevated NM, low VAF, absent in normal), plus a feature stronger than the checklist: a coordinated adjacent-base swap present in all alt reads and absent in 44 ref reads, which a single-nucleotide variant cannot produce. Verdict: ARTIFACT. p_real low but not absolute-zero only because a genuinely real complex event (e.g. an AT>TA tandem displacement present in a tiny fraction of the sample) could in principle masquerade here; that would not be the T>A SNV candidate being adjudicated, and its read-level signature (3 read2s, NM>=2, BQ 11) is exactly the artifact profile.",
+  "verdict_object": {
+    "variant_id": "VAR0021",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "3/3 alt reads also mismatch at chr12:3563111 (ref A -> read T), forming a coordinated TA/AT 2-bp displacement; 0/44 ref reads carry that adjacent T, so the alt call is not a singleton SNV",
+      "alt-read NM 2/2/3 (median 2) vs tumor ref-read NM mean 0.11 across 44 ref reads -- ~20x mismatch burden on alt reads",
+      "3/3 alt reads are read2 mapping forward with the alt base 8/8/11 bp from the read 3' end (100% within 30 bp of a read end)",
+      "alt BQ median 11.0 vs ref BQ median 42.0; 2/3 alt bases (and their companion mismatches) have BQ 11",
+      "normal has 0 alt reads at depth 34 (0/34) while tumor VAF is only 0.064 (3/47) with 3/3 alt reads on the forward strand (Fisher p=0.082)"
+    ],
+    "justification": "The 3 tumor alt reads do not support a clean T>A. Every one of them also mismatches one base upstream -- they read T-A at chr12:3563111-3563112 where the reference is A-T -- a coordinated 2-bp displacement seen in 3/3 alt reads and 0/44 ref reads, impossible for a genuine singleton SNV. All 3 alt reads are forward-strand read2s with the alt base 8/8/11 bp from the read 3' end; alt NM 2/2/3 vs ref NM mean 0.11; alt BQ median 11 vs ref 42; third read carries an extra mismatch at 3563122. This is a read2 3'-end misalignment/error cluster in the tumor, absent from the normal (0/34). Artifact.",
+    "key_features": {
+      "tumor_depth": 47,
+      "tumor_alt_reads": 3,
+      "tumor_alt_vaf": 0.0638,
+      "tumor_alt_strand_fwd": 3,
+      "tumor_alt_strand_rev": 0,
+      "tumor_alt_strand_bias_fisher_p": 0.08202,
+      "tumor_alt_baseq_median": 11.0,
+      "tumor_ref_baseq_median": 42.0,
+      "tumor_alt_baseq_lt20": 2,
+      "tumor_alt_mapq_median": 60,
+      "tumor_alt_NM_median": 2.0,
+      "tumor_ref_NM_mean": 0.11,
+      "tumor_ref_NM_median": 0,
+      "tumor_alt_base_dist_from_read_3p_end": "8, 8, 11 bp",
+      "tumor_alt_frac_within_30bp_of_read_end": 1.0,
+      "tumor_alt_all_read2": true,
+      "tumor_ref_read_class_counts": {"T_read1": 26, "T_read2": 18},
+      "tumor_alt_reads_with_companion_mismatch_at_3563111": 3,
+      "tumor_ref_reads_with_T_at_3563111": 0,
+      "tumor_alt_distinct_fragment_starts": 3,
+      "tumor_alt_duplicates": 0,
+      "normal_depth": 34,
+      "normal_alt_reads": 0,
+      "tumor_window_alt_or_refswap_reads": "only the 3 alt read2s carry both A@3563112 and T@3563111"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor unmodified to build evidence.json: TUMOR depth 121, ref 114, alt 7 (VAF 5.8%); NORMAL depth 80, alt 0. Step 2 - Pileup-level artifact scan. Strand: 3 forward / 4 reverse alt reads, Fisher strand-bias p=1.0 - no strand bias (ref reads 50/64). Base quality: alt BQ median 42, min 37; zero alt bases below BQ20; ref BQ essentially identical (median 42). Mapping: all 121 primary tumor reads and all 7 alt reads at MQ 60, zero MQ0, no duplicates, no secondary/supplementary reads. Position in read: alt end-distances min(L,R) = 17,19,21,23,31,36,74 - no alt base within 5 bp of a read end (frac_near_end=0); 4/7 within 30 bp but that is normal for a uniform fragment-position distribution and none abut an end. Soft clips: zero on all alt reads. Fragment support: 7 distinct fragment starts among 7 alt reads (frac 1.0) - no duplicate stack or PCR-stutter; all proper pairs. Step 3 - Mismatch audit (custom scripts via bam_access). Alt reads NM: 1 read NM=1, 6 reads NM=2. I parsed MD tags to locate the 'extra' mismatch: it maps to chr12:11468414 (POS+100) on 6 of 7 alt reads, where the reference is A but the TUMOR pileup itself is 91G/21A and the NORMAL pileup is 31G/27A - the same mixed signal exists on ref reads (19/113 ref reads also NM>=1). So the NM=2 is shared regional/reference background, NOT an alt-read-specific misalignment signature. Alt-specific errors are modest: one C>A at POS-14 with BQ=11 (degenerate-quality sequencing error) and one T>C at POS-40 with BQ42. The one soft-clipped read near the site (3S59M) is REF (C, NM=0) and correctly omitted; my first pass mis-indexed it and I corrected that. Step 4 - Artifact-mode check. Random per-base error at BQ 37-42 is ~2e-4; 7 such errors at one exact position in 121x is implausible (expected ~0.01 reads). No MQ0, no end clustering, no soft-clip, no duplicate stack, balanced strands - none of the canonical artifact signatures is present. Remaining artifact-type risks at this alt count are low-BQ FFPE C>T damage (usually strand/context biased, and it would need to hit 7 reads of BQ>=37 on both strands) - nothing in the reads supports it. Step 5 - Germline/shared check. Normal: 0/80 alt reads at this position. A heterozygous germline C>T would give ~40/80; even the tumor's own VAF of 5.8% predicts ~4.6 alt reads in an equally contaminated normal - P(0/80) ~ 0.8%. The alt allele is essentially absent from the matched normal, so the signal is tumor-exclusive. Step 6 - Integration. Every discriminator an IGV reviewer checks (strand balance, BQ, MQ, end position, fragment diversity, normal absence, mismatch burden) passes or is neutral, and the apparent extra-mismatch burden on alt reads was traced via MD tags to a sample-shared quirk 100 bp away. The only real limitations are the modest 7-read support and 5.8% VAF, which cap confidence rather than argue artifact. Verdict: real somatic SNV, p_real ~0.88, medium confidence.",
+  "verdict_object": {
+    "variant_id": "VAR0235",
+    "verdict": "real",
+    "p_real": 0.88,
+    "confidence": "medium",
+    "decisive_features": [
+      "normal alt=0/80 (P(0/80)~0.008 even at tumor VAF 5.8%) - allele is tumor-exclusive, not germline",
+      "alt strand 3F/4R, Fisher strand-bias p=1.0 - no strand bias",
+      "all 7 alt reads MQ=60, MQ0=0, dup=0, softclip=0, secondary/supp=0",
+      "alt BQ median 42 / min 37 (0 reads BQ<20); 7/7 distinct fragment starts",
+      "no alt base within 5bp of read end (min end-dist 17bp); alt NM=2 traced via MD to shared POS+100 background, not misalignment"
+    ],
+    "justification": "Tumor shows 7/121 T reads (VAF 5.8%) on both strands (3F/4R, strand-bias p=1.0), each with BQ>=37 and MQ=60, no MQ0, no soft clips, no duplicates, and 7 distinct fragment starts (no duplicate stack). No alt base sits within 5bp of a read end (min 17bp). The matched normal has 0/80 alt reads: a het germline allele would show ~40/80, so the allele is tumor-exclusive. Alt-read NM=2 was chased by MD tags to a second mismatch at chr12:11468414 that both tumor (91G/21A) and normal (31G/27A) pileups share, i.e. regional/reference background, not an alt-specific misalignment signature; the only alt-specific errors are one BQ=11 and one BQ=42 mismatch. No canonical artifact signature is present; the modest alt count and low VAF limit confidence, not direction.",
+    "key_features": {
+      "tumor_depth": 121,
+      "tumor_alt_reads": 7,
+      "tumor_vaf": 0.0579,
+      "normal_depth": 80,
+      "normal_alt_reads": 0,
+      "alt_strand_fwd_rev": "3/4",
+      "strand_bias_fisher_p": 1.0,
+      "alt_baseq_median": 42,
+      "alt_baseq_min": 37,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 60,
+      "alt_mapq0_count": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_min_end_distance_bp": 17,
+      "alt_distinct_fragment_starts": 7,
+      "alt_softclipped_reads": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_nm_median": 2,
+      "alt_nm_explained_by": "MD-tag second mismatch at chr12:11468414 (POS+100), shared by tumor (91G/21A) and normal (31G/27A) pileups",
+      "alt_specific_extra_mm": "1 read C>A BQ11 at POS-14; 1 read T>C BQ42 at POS-40",
+      "prob_zero_normal_alt_if_true_vaf": 0.008
+    }
+  }
+}

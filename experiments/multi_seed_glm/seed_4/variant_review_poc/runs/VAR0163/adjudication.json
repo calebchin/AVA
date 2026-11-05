@@ -1,0 +1,44 @@
+{
+  "reasoning_trace": "1) Ran the shared extractor at chr4:179201804 C>T. TUMOR: depth 51, ref 50, alt 1 (VAF 1.96%), the alt read on the forward strand; NORMAL: depth 54, alt 0. The single alt read: MQ 53 (fine), BQ 22 (well below the site's ref median BQ 42 and the tumor ref min BQ 27 except one outlier at 11), 22 bp from the read end (not end-clustered by the 5 bp rule, but inside the 30 bp SOP window), NM 3, no soft-clips, not duplicate/secondary/supplementary, 1 distinct fragment start. Strand bias is uninformative at n=1 (Fisher p=1.0), and with one alt read absence of artifact signatures is not positive evidence.\n2) Copied the extractor and wrote two custom read-level views (detail_view.py, mate_view.py) using the same bam_access helper: they (a) count reads at the locus including BQ 0 and collect the full reference-read NM distribution, and (b) pull the alt read's MD tag, per-base qualities, and mate fragment.\n3) Derived facts: among the 53–54 tumor reads at the locus the NM distribution is 44x0, 7x1, 1x3, 1x7 — the alt read (NM 3) sits at the noisy upper tail; the NM-7 read is a REF read. The normal shows zero T calls (0/54, checked at min_base_quality=0), so no germline/shared signal.\n4) The decisive observation is in the MD tag of the lone alt read (58M, start 179201768): MD=35C5A0C15. Beyond the candidate mismatch at 179201804 (read 0-based pos 35, BQ 22) the same read carries two additional mismatches at ref positions 179201810 and 179201811, and the candidate's immediate neighbor base 179201805 has BQ 11; quals at the other two mismatch sites are 32 and 11. So the three mismatches cluster within an 8 bp stretch that is a local quality trough (BQ 22/11/.../32/11/11). A random sequencing or local damage/error cluster explains this single noisy read; a real subclonal SNV would not confine support to one damaged read at a 2% VAF in an otherwise 50x, NM<=1, clean-quality pileup.\n5) Its mate of the same fragment is not found overlapping the locus (58 bp read, flag 163), so there is no independent second-read confirmation of the allele on this fragment.\n6) Integration: every quality axis is marginal-to-poor (BQ 22 singleton, clustered with BQ 11 bases, NM in the upper tail, one distinct fragment) and there is no normal support but at 1/51 alt reads the binomial/Phred error expectation (~50x x 1e-2.2 error probability scaled up by local context) already predicts roughly one erroneous T. Verdict: artifact. p_real ~ 0.06, confidence high that the evidence does not support a real somatic SNV.\n7) Changes vs shared tool: extractor copied to VAR0163_extractor.py (unchanged run), plus custom scripts detail_view.py and mate_view.py computing BQ-inclusive counts, per-reference-read NM distribution, MD/mismatch-cluster positions, per-base qualities, and mate-fragment lookup. Nothing else in the workspace was touched.",
+  "verdict_object": {
+    "variant_id": "VAR0163",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt=1 of depth 51 (VAF 0.0196), 1 distinct fragment start",
+      "alt base quality 22 vs ref median BQ 42",
+      "alt read MD=35C5A0C15: 2 extra mismatches at 179201810/179201811 with BQ 32/11",
+      "mismatch cluster within 8bp plus a BQ-11 neighbor base (179201805)",
+      "normal alt 0/54 (absent even at BQ 0)"
+    ],
+    "justification": "The allele rests on a single tumor read out of 51 (VAF 1.96%), one distinct fragment start, no duplicate/secondary support. That read has BQ 22 where the site's ref median is 42, NM 3 versus a reference-read distribution of 44x0/7x1, and its MD tag '35C5A0C15' shows two further mismatches at 179201810 and 179201811 inside the same 8 bp stretch, with the neighboring base at 179201805 at BQ 11. The candidate therefore sits in a local error/damage cluster of one noisy read, not an independent allele. The normal is clean (0/54 alt at any base quality), and at this depth roughly one stochastic error is expected. Strand bias is untestable at n=1. Verdict: artifact.",
+    "key_features": {
+      "tumor_depth": 51,
+      "tumor_alt": 1,
+      "tumor_ref": 50,
+      "tumor_alt_vaf": 0.0196,
+      "tumor_alt_strand_fwd_rev": "1/0",
+      "tumor_strand_bias_fisher_p": 1.0,
+      "tumor_alt_baseq": 22,
+      "tumor_ref_baseq_median": 42,
+      "tumor_alt_mapq": 53,
+      "tumor_ref_mapq_median": 60,
+      "tumor_alt_nm": 3,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_counts": "44x0 7x1 1x3 1x7",
+      "tumor_alt_softclip": 0,
+      "tumor_alt_dup_or_secondary_or_supp": 0,
+      "tumor_alt_distinct_fragment_starts": 1,
+      "tumor_alt_dist_from_end": 22,
+      "tumor_alt_within_5bp_of_end": 0,
+      "tumor_alt_within_30bp_of_end": 1,
+      "alt_read_extra_mismatch_ref_positions": "179201810, 179201811",
+      "alt_read_md_tag": "35C5A0C15",
+      "alt_read_neighbor_bq_179201805": 11,
+      "normal_depth": 54,
+      "normal_alt": 0,
+      "normal_ref": 54
+    }
+  }
+}

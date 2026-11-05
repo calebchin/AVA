@@ -1,0 +1,43 @@
+{
+  "reasoning_trace": "Step 1 - Ran the shared extractor on chr7:153045105 C>T (output kept unmodified in evidence.json). Tumor: depth 242, ref 241, alt 1 (VAF 0.0041). Normal: depth 72, ref 72, alt 0. A single alt read cannot show strand bias by construction (1F/0R, Fisher p=1.0), so at this alt count the absence of typical artifact signatures carries essentially no positive weight.\n\nStep 2 - Copied the extractor to VAR0331_extractor.py (unmodified) and wrote VAR0331_extra.py to derive deeper features with bam_access: (a) NM distribution of the REF reads at the site, (b) full per-read detail of the alt read (MD tag, all mismatch positions via get_aligned_pairs), (c) +/-60bp background of non-reference observations, (d) fragment/mate layout.\n\nStep 3 - Per-read forensics on the one alt read (K00139:315:HKKFGBBXX:3:1209:6876:29269, flag 163, 60M, ref_start 153045070, MAPQ 42, focal base at qpos 35 = 24bp from read end): NM=6 and its MD tag '26G0A0C1G0A3C24' resolves to five additional mismatches at ref positions 153045096(G>T), 153045097(A>T), 153045098(C>T), 153045100(G>T), 153045101(A>T) immediately preceding the focal C>T - six consecutive substitutions across a 10bp stretch, every one converting to T. Tumor REF reads at this locus: NM median 0, p90 0, max 4, 0.0% with NM>=6. The alt read is a strict NM outlier, and a run of G/A/C all reading as T is the signature of a misaligned or locally damaged read, not of a single-base SNV.\n\nStep 4 - Mapping quality: the alt read's MQ is 42 while all 241 ref reads in the tumor and all 72 in the normal are MQ 60. Combined with the extended mismatch run, this read is plausibly misplaced (or from a diverged source) rather than a clean somatic carrier. Fragment support: 1 alt read, 1 distinct fragment start; its mate (flag/pair: tlen 388, mate at 153045328) does not overlap the locus, so no independent corroboration is possible. No duplicate flags, but 'no duplicates' means nothing with n=1.\n\nStep 5 - Normal: 0/72 alt reads; NM median 0, max 3. The focal allele is absent from the germline, which only means it is not a shared germline het; it cannot rescue tumor-side evidence this weak.\n\nStep 6 - Background check: the +/-60bp window contains hundreds of non-ref observations, but per-site counts show them concentrated at multi-read MQ60 positions (germline heterozygotes), i.e. the region is not generally degraded; the focal error looks read-specific, not locus-specific. The focal site itself has zero other non-ref observations among 242 reads.\n\nStep 7 - Decision. Candidate arguments for 'real': alt base BQ 32, no soft-clipping, primary non-duplicate read, allele absent in normal. But every one of these is compatible with a one-read sequencing/misalignment error, and the read carries positive artifact evidence: NM=6 outlier (max ref NM=4), six clustered to-T substitutions around the focal base, MQ 42 vs 60 everywhere else, single fragment, base 24bp from read end. At VAF 0.0041 even a genuine subclonal SNV would normally still surface in >1 of 242 reads (this depth resolves VAFs down to ~2-3% reliably). Per the brief, at 1 alt read the lack of visible artifact signatures is not positive evidence - and here the signatures are not merely absent, they are present. Verdict: artifact (technical sequencing/misalignment error), p_real ~0.06, i.e. the ~6% residual mass reflects that a single BQ32 read is not impossible for an ultra-low-VAF subclone.",
+  "verdict_object": {
+    "variant_id": "VAR0331",
+    "verdict": "artifact",
+    "p_real": 0.06,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt_count=1 of primary_depth=242 (VAF 0.0041), 1 distinct fragment start",
+      "single alt read NM=6 vs tumor ref reads NM median 0, max 4 (0.0% with NM>=6)",
+      "alt read carries 5 extra mismatches within 10bp of the focal base, all converting to T (MD 26G0A0C1G0A3C24)",
+      "alt read MAPQ 42 while all 241 tumor ref reads and 72 normal reads are MAPQ 60",
+      "normal alt_count=0 of 72; focal base only 24bp from read end"
+    ],
+    "justification": "One alt read out of 242 (VAF 0.0041) from a single fragment; its mate does not overlap the locus. That read is forensically dirty: NM=6 where all 241 ref reads have NM median 0 and max 4, and its mismatch run (153045096-153045101 plus the focal base) converts G, A and C all to T across 10bp - a misalignment/damage signature, not a point SNV. Its MAPQ 42 stands out against uniform MAPQ 60 in both samples, and the focal base sits 24bp from the read end. Normal shows 0/72 alt. BQ 32 and no soft-clip are uninformative at n=1. Integrated: read-error/misplaced-read artifact.",
+    "key_features": {
+      "tumor_primary_depth": 242,
+      "tumor_ref_count": 241,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0041,
+      "normal_depth": 72,
+      "normal_alt_count": 0,
+      "alt_strand_fwd": 1,
+      "alt_strand_rev": 0,
+      "alt_baseq": 32,
+      "alt_mapq": 42,
+      "ref_mapq_median": 60,
+      "alt_nm": 6,
+      "tumor_ref_nm_median": 0,
+      "tumor_ref_nm_max": 4,
+      "tumor_ref_frac_nm_ge6": 0.0,
+      "alt_end_dist_bp": 24,
+      "alt_within_5bp_of_end": 0,
+      "alt_within_30bp_of_end": 1,
+      "alt_softclip": 0,
+      "alt_distinct_fragment_starts": 1,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp_reads": 0,
+      "alt_read_extra_mismatches_all_to_T": 5,
+      "mate_overlap_of_locus": false
+    }
+  }
+}

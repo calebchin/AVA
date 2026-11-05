@@ -1,0 +1,41 @@
+{
+  "reasoning_trace": "STEP 1: Ran the shared extractor as instructed. Tumor: depth 144, ref 141, alt 3 primary (+2 non-primary), VAF 0.0208. Normal: depth 60, ref 60, alt 0. Superficially clean per-read metrics (alt BQ med 37, alt MQ med 60, MQ0=0, 0/3 near read end, NM 2, softclip 0, 3 distinct starts, 1 dup) vs alarming strand pattern (0 forward / 3 reverse, although Fisher p=0.245 is not significant at n=3). STEP 2: Because support is only 3 independent fragments, absence of coarse artifact signatures is weak evidence of realness (extractor caveat). I copied the extractor (VAR0312_extractor.py kept; logic extended in probe_VAR0312.py, my working-dir copy) to add: local reference haplotype from aligned reads, per-read mismatch maps over +/-150-250bp, per-read bases and qualities at 81846097-81846104, fragment independence via tlen+mate_start (not just start), indel/softclip CIGAR scan +/-300bp, and the same checks in the normal. STEP 3: Reference context is ...A(96)-G(97)-C(98)-A(99)... . Printed the exact bases of all 4 T-bearing tumor reads: EVERY one carries A (instead of G) at chr14:81846097 with BQ 42, immediately 5' of the candidate, in addition to the candidate T with BQ 37-42. Window mismatch maps confirm each alt read differs from reference at EXACTLY these 2 adjacent positions (win_mm_offsets [81846096, 81846097] 0-based; NM total = window = 2 on all 4); all CIGARs are M-only, 0 indels/soft clips within 300bp, so this is not a local realignment anchor problem but systematic sequence disagreement. Conversely 148/148 ref reads have G at 81846097 and C at 81846098; nobody carries A@97 without T@98, and 0 of the tumor's other bases show any unrelated mismatch. STEP 4: Fragment independence collapse: 3 primary starts (81845996, 81846071, 81846083) but two of them (81845996 and the duplicate-flagged 81846035 read) share identical outer coordinates (tlen -277, mate_start 81845867) - same template family, effectively 2-3 independent molecules behind the '3 distinct starts'. All 4 are reverse strand, from 2 lanes/tiles, i.e. a persistent sequence family, not a one-off flowcell error. STEP 5: Normal: 0/65 reads carry T at the site and 0/65 carry A at 81846097; normal depth 60 with clean ref-only pileup, so this is not shared germline signal - it is tumor-specific low-level (2.08%) reads whose entire divergence from reference is one two-base haplotype GC>AT. STEP 6: Integration. A true somatic C>T SNV would not systematically co-mutate with the adjacent base in 100% of supporting fragments while ref reads show zero mismatches; the identical adjacent co-mismatch in every fragment + single-strand orientation + fragment-family collapse at VAF 2% is the classic IGV signature of misaligned reads from a paralogous/repeat-related locus whose reference haplotype there differs at this position by GC>AT. Random sequencing error is excluded by BQ 37-42 and exact reproduction across lanes; germline is excluded by the normal. Residual possibility is a genuine rare somatic dinucleotide variant (GC>AT) in which case the candidate T would be real, which I cannot fully exclude at n=4, so I do not go to a very low p_real. VERDICT: artifact; p_real 0.15, confidence medium (very few supporting reads, but the discriminating signature is specific and one-sided).",
+  "verdict_object": {
+    "variant_id": "VAR0312",
+    "verdict": "artifact",
+    "p_real": 0.15,
+    "confidence": "medium",
+    "decisive_features": [
+      "4/4 T-supporting tumor reads also carry G>A at chr14:81846097 (BQ 42) - identical adjacent co-mismatch in every alt read, 0/148 ref reads",
+      "each alt read differs from reference at exactly 2 positions (NM=2 total = the adjacent pair), no other mismatch in +/-150bp window",
+      "effective independent templates ~2-3, not 4: 2 primary fragments share identical outer coords (tlen -277, mate_start 81845867) plus 1 duplicate-flagged read",
+      "all 4 alt reads reverse strand (0 forward; tumor refs 72F/69R) and 0/65 normal reads carry the alt at normal depth 60",
+      "tumor VAF 0.0208 (3 primary alt of 144) with BQ 37-42 excluding random error"
+    ],
+    "justification": "IGV-style read: at chr14:81846098 every T-bearing tumor read (3 primary + 1 dup, all reverse, VAF 2.08%) also shows A instead of G at the immediately adjacent chr14:81846097, BQ 42, with no other mismatch anywhere in +/-150bp (alt NM=2 total); 148/148 ref reads and 65/65 normal reads carry the ref GC there. A candidate SNV whose 100% of support shares one two-base haplotype GC>AT, confined to one strand, from 2-3 effective templates (two fragments share tlen -277/mate 81845867), absent in normal, is reads misaligned from a paralogous locus, not a somatic C>T. Per-read BQ/MQ are high only because these reads are cleanly mapped relative to their true origin; the co-mismatch pattern is the tell. Residual chance of a true adjacent dinucleotide somatic variant cannot be excluded at n=4, hence p_real 0.15 rather than ~0.",
+    "key_features": {
+      "tumor_primary_depth": 144,
+      "tumor_alt_primary": 3,
+      "tumor_alt_incl_duplicate": 4,
+      "tumor_vaf": 0.0208,
+      "alt_baseq_median": 37.0,
+      "alt_baseq_min": 37.0,
+      "alt_mapq_median": 60.0,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_end": 0,
+      "alt_nm_median": 2.0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 3,
+      "alt_duplicate_reads": 1,
+      "alt_strand_fwd": 0,
+      "alt_strand_rev": 3,
+      "strand_bias_fisher_p": 0.24476,
+      "normal_primary_depth": 60,
+      "normal_alt": 0,
+      "alt_reads_with_adjacent_comismatch_A_81846097": 4,
+      "ref_reads_with_A_81846097": 0,
+      "tumor_reads_at_site_with_indel_or_softclip_300bp": 0,
+      "normal_reads_at_site_with_indel_or_softclip_300bp": 0
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "reasoning_trace": "STEP 1 - Locus and pileup shape. Tumor depth 38 (42 reads, 38 primary), ref 37 / alt C 1 / other 0. Normal depth 39, ref 39, alt 0. The candidate rests on exactly ONE tumor read (read-level VAF 2.6%).\n\nSTEP 2 - Shared extractor output (evidence.json). The single alt read: BQ 37, MAPQ 60, reverse strand, no soft clipping, not duplicate, proper pair, ref_start 151032937. Good qualities in isolation - BUT: end_dist = 4 (the alt base sits 4 bp from the read end; alt_within_5bp_of_end = 1/1, frac 1.0) and NM = 7. Strand support is 1 reverse / 0 forward (Fisher p = 1.0, meaningless at n=1) - zero both-strand support. One distinct fragment start. Normal: 0/39 C alleles, so no germline signal.\n\nSTEP 3 - Custom analysis (my own custom_view.py, unmodified shared script; window pileup of chr1:151033055-151033075 with column-majority = implied reference, BQ>=30 weighted double, local_mm = BQ>=20 disagreements within the 21 bp window). Context majority: TGAGCCACTGT[G]CCCGGCCTC - clean, site is T, no neighboring variation complicating the column. Comparing families of reads at the site: TUMOR ref reads NM distribution {0: 37, 1: 4}; the alt read NM = 7. TUMOR ref reads local_mm {0: 41 (all)}; the alt read local_mm = 2. NORMAL ref reads NM {0: 35, 1: 5, 3: 1}, local_mm all 0. So the alt read is far outside the family: 7 total mismatches read-wide and 2 disagreements even within +/-10 bp of the site, while every one of the 41 ref-covering reads across both samples agrees perfectly with the local consensus. Combined with the alt base sitting 4 bp from the read end, this is the classic signature of a damaged/misaligned read end (end-error plus secondary mismatches), not a clean single-base substitution.\n\nSTEP 4 - Integration. Nothing corroborates the C: it appears in one read, in one sample, on one strand, in one fragment, at a read end, on a read carrying 3-7x the mismatch burden of its neighbors. The prompt's caveat cuts both ways here: absence of artifact signatures at low counts would not prove realness, but here the artifact signatures are actually PRESENT and specific (NM 7 vs 0-1 family maximum; local_mm 2 vs 0; end_dist 4 within the 5 bp end zone; single fragment start; single strand). No real-somatic feature supports the call besides nominal BQ 37 / MAPQ 60, which do not survive the read's own internal mismatch evidence.\n\nSTEP 5 - Verdict. Technical artifact (end-damage/misalignment of a single read). p_real = 0.05; confidence high that it is artifact. The 0/39 in the normal is expected either way and carries no discriminating weight at n=1 tumor alt read.",
+  "verdict_object": {
+    "variant_id": "VAR0139",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "alt support = 1 tumor read of depth 38 (VAF 2.6%), normal alt 0/39",
+      "alt-read NM = 7 vs family NM 0-1 (37/41 ref reads NM=0)",
+      "alt base end_dist = 4 bp from read end (within 5 bp end zone), frac 1.0",
+      "alt-read local mismatches in +/-10 bp window = 2 vs 0 for all 41 ref-covering reads in both samples",
+      "single strand (1 rev / 0 fwd) and single distinct fragment start (1/1)"
+    ],
+    "justification": "The call rests on one tumor read out of 38 (1 rev, 1 fragment start, 0/39 alt in normal). That read is out of family on every internal-quality measure: NM = 7 where the 37 tumor ref reads show NM 0 (37) or 1 (4); it disagrees with the local consensus at 2 of 21 window positions while all 41 ref-covering reads in tumor and normal agree perfectly; and the C sits 4 bp from the read end. Nominal BQ 37 / MAPQ 60 do not offset end-damage plus excess mismatches. This is a single misaligned read-end error, not a somatic SNV.",
+    "key_features": {
+      "tumor_depth": 38,
+      "tumor_alt_count": 1,
+      "tumor_vaf": 0.0263,
+      "normal_depth": 39,
+      "normal_alt_count": 0,
+      "alt_baseq": 37,
+      "alt_mapq": 60,
+      "alt_end_dist_bp": 4,
+      "alt_within_5bp_of_end": 1,
+      "alt_nm": 7,
+      "tumor_ref_read_nm_dist": "0:37, 1:4",
+      "normal_ref_read_nm_dist": "0:35, 1:5, 3:1",
+      "alt_local_mismatches_window21": 2,
+      "ref_read_local_mismatches_window21": "0 for 41/41 reads both samples",
+      "alt_strand_fwd_rev": "0/1",
+      "alt_distinct_fragment_starts": 1,
+      "alt_softclip": 0,
+      "alt_duplicate_reads": 0,
+      "alt_secondary_or_supp": 0
+    }
+  }
+}

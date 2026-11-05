@@ -1,0 +1,44 @@
+{
+  "variant_id": "VAR0280",
+  "reasoning_trace": "Step 1: Ran the shared extractor for chr11:1690549 C>G -> tumor depth 39, alt 5 (VAF 0.1282); normal depth 52, alt 3 (VAF 0.0577). Saved to evidence.json. Step 2: At first pass the tumor alt looks acceptable: alt on both strands (4F/1R, Fisher p=0.363), alt MQ median 36 with no MQ0, no soft-clipped alt reads, 4/5 distinct fragment starts, no duplicates or secondary/supplementary. But three things stood out: alt base quality median 27 vs ref 42 (one alt BQ=11); 4/5 alt reads within 5bp of a read end (end_dist 1,2,2,3 vs one at 13); and the normal carries 3 alt reads of which one has MQ=0 and one NM=5 with a 9bp soft-clip. Step 3: I copied the extractor (VAR0280_extractor.py in my directory) and wrote two private probes, VAR0280_probe.py and VAR0280_probe2.py (bam_access exposes only the two BAMs, no reference FASTA, so I benchmarked reads against the pileup consensus instead of a reference sequence). Probes added: (A) end-distance histogram of ALL reads at the site split by called base; (B) overlapping mate-pair concordance at the site; (C) +-15bp pileup context including other-base clusters; (D) per-alt-read NM, MQ, BQ curve at the read tail, fragment span, and CIGAR indels. Changes relative to the shared script: path fix so bam_access imports from the scripts dir, plus all of the above derived features; the shared script itself was not modified. Step 4: The decisive test was (A). Ref reads at this site are NOT end-clustered: 5/34 ref reads within 5bp of an end (median end_dist 16.5), while 4/5 alt reads are at end_dist 1-3. Fisher 2x2 [[4,1],[5,29]] gives p~0.006, so the clustering is alt-specific signal, not an artifact of local fragment geometry (the site is simply near a common fragment endpoint for many reads). (B) The only overlapping fragment pair at the site calls C/C; no alt fragment has a concordant overlapping mate to corroborate it. (C) Context: the alt sits in a G-rich stretch (...TGTGG-C-GAG), and the neighborhood shows scattered other-base calls concentrated at read terminals (e.g. 1690542: T=33,G=4,A=2 in tumor; 1690535/1690536 single C's), consistent with terminal base errors rather than clonal clusters. (D) Alt reads otherwise align cleanly: NM=1 for 3/5 tumor alt reads (the alt base is the only mismatch), no CIGAR indels, no soft clips in tumor - so this is a base-level substitution error at read ends, not wholesale misalignment; but two alt reads carry extra mismatches (NM=3 on the MQ19 read, NM=2 on the MQ36 read), and the single best alt read (MQ60, end_dist 13) is one read at ~2.5% VAF. Step 5: Normal evidence: 3 alt reads (2F/1R), all low quality - one MQ0 reverse read with NM=5, one NM=5 with a 9bp soft-clip, one at end_dist 1 with BQ 22 vs that read's median BQ 42. For a true somatic SNV the normal should be essentially empty; here the 'alt' appears only in defective reads, which is what a shared low-frequency technical error looks like, and it simultaneously rules out a clonal germline signal. Step 6: Weighing: genuine positives (dual-strand support, decent MQ, distinct starts, p=0.363 no strand bias) are outweighed by the converging artifact signature: extreme alt-specific end clustering (4/5 within 1-3bp vs 5/34 ref), depressed alt BQ (median 27, min 11) exactly where quality should decay, an alt allele that recurs in the normal only among broken reads (MQ0, NM5+softclip), and only one unambiguously clean alt read. With only 5 alt reads, absence of some artifact signatures carries little weight, but the signatures that ARE present are the specific ones (end-gating, terminal-BQ drop, recurrence in normal) that IGV reviewers use to reject end-call SNVs. Verdict: technical artifact. p_real 0.05, confidence high.",
+  "verdict_object": {
+    "variant_id": "VAR0280",
+    "verdict": "artifact",
+    "p_real": 0.05,
+    "confidence": "high",
+    "decisive_features": [
+      "tumor alt reads end-clustered: 4/5 within 5bp of read end (end_dist 1,2,2,3) vs only 5/34 ref reads (Fisher p~0.006)",
+      "alt BQ median 27 vs ref 42; one alt BQ=11 at end_dist 1",
+      "normal alt 3/52 with one MQ=0 and one NM=5 + 9bp softclip read",
+      "tumor VAF 0.1282 (5 alt reads) with the single clean read (MQ60, end_dist 13) alone ~2.5%",
+      "two of five tumor alt reads carry extra mismatches (NM=3 on the MQ19 read, NM=2)"
+    ],
+    "justification": "Tumor shows 5 alt reads (VAF 12.8%) but they are end-gated: 4/5 sit 1-3bp from a read end while ref reads at the same site are mostly mid-read (5/34 within 5bp, median 16.5) - Fisher p~0.006, so this is alt-specific, not fragment geometry. Alt BQ is depressed (median 27 vs 42, min 11) exactly at those terminals. The normal also carries 3 alt reads, all defective (MQ0 read with NM5; NM5 read with a 9bp softclip), which is incompatible with a true somatic SNV. NM=1 on 3/5 alt reads means the alt base is the only mismatch - a clean-read terminal substitution error in G-rich context (TGTGG-C-GAG), not misalignment. Dual-strand support (4F/1R, p=0.363) and 4/5 distinct starts are the only genuine-looking features and are insufficient against the converging end-call signature.",
+    "key_features": {
+      "tumor_depth": 39,
+      "tumor_alt_count": 5,
+      "tumor_vaf": 0.1282,
+      "normal_depth": 52,
+      "normal_alt_count": 3,
+      "normal_vaf": 0.0577,
+      "tumor_strand_bias_fisher_p": 0.36341,
+      "alt_frac_near_end_5bp_tumor": 0.8,
+      "ref_frac_near_end_5bp_tumor": 0.147,
+      "fisher_p_enddist_le5_vs_ref": 0.0063,
+      "alt_baseq_median_tumor": 27.0,
+      "ref_baseq_median_tumor": 42.0,
+      "alt_baseq_min_tumor": 11.0,
+      "alt_mapq_median_tumor": 36.0,
+      "alt_mapq0_tumor": 0,
+      "alt_mapq0_normal": 1,
+      "alt_nm_median_tumor": 1.0,
+      "alt_nm_median_normal": 5.0,
+      "alt_softclipped_reads_tumor": 0,
+      "alt_softclipped_reads_normal": 1,
+      "alt_distinct_fragment_starts_tumor": 4,
+      "alt_readend_dist_list_tumor": [1, 2, 2, 3, 13],
+      "overlapping_mate_pair_calls_tumor": "C/C (ref/ref)",
+      "best_single_alt_read": "MQ60, end_dist 13, BQ 27, NM 1"
+    }
+  }
+}

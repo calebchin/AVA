@@ -1,0 +1,46 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor as given. Tumor chr5:67282064 C>T: depth 33, 4 alt / 29 ref reads, VAF 12.1%; normal: 0 alt / 60 reads. Superficially somatic-like: alt absent from normal, alt BQ median 37 (min 32), alt MQ 40-60, no MQ0, no BQ<20, no soft-clipping, no duplicates/secondary/supplementary, 4/4 distinct fragment starts, no alt read within 5bp of a read end.\n\nStep 2: Two things looked suspicious: all 4/4 alt reads are on the forward strand (ref reads 14F/15R; Fisher p=0.108, underpowered at n=4 but 100% one-sided), and alt-read NM was 4-6 (median 5) while the locus has depth only 33.\n\nStep 3: Copied the shared extractor to VAR0252_extractor.py and extended it (additions noted below) to get (a) NM / position-in-read baselines for REF reads, (b) MD-tag mismatch positions for every alt read over a +/-100bp window, (c) fragment spans, to test whether the elevated NM on alt reads is a locus-wide noise baseline (benign) or a shared misalignment haplotype (artifact).\n\nStep 4: Result is decisive. REF reads at this locus are essentially perfectly aligned: NM median 0, with the only sampled mismatches far away (e.g. chr5:67282041/47/58/87). But ALL 4 alt reads share a contiguous cluster of mismatches: every one of the 4 independent fragments is mismatched at chr5:67282064 (the variant), the immediately adjacent chr5:67282065, and chr5:67282070 -- 3 mismatches within a 7bp window -- plus additional shared mismatches at 67282069/67282074 (2-3 of 4 reads) and 67282103. The alt reads' MD strings are 41C0C3C0C3C11 / 24C0C4C4C4C14 / 10C0C4C33C3 / 9C0C3C0C4C28C3: a run of C-reference positions repeatedly mismatched, not a single isolated variant. Only those same 4 alt reads have any mismatch within 3bp of the locus (reads_with_mm_within3bp = 4 of 116 MD-carrying reads).\n\nStep 5: Interpretation. A real subclonal SNV at 12% VAF would present as a single isolated mismatch on otherwise clean reads (ref reads here are NM=0); four independent fragments each carrying the SAME 3-bp mismatch haplotype spanning 67282064-67282070 is instead the classic signature of reads originating from a divergent but similar sequence (paralogous locus, contaminating genome, or segmental misalignment) piling up at this position. The uniform forward-strand support (4/4, ref 14/15 balanced), the shorter 53-63bp alt reads, and the two alt MQ=40 reads all fit that same picture. The favorable-looking features (good BQ 32-42, 4 distinct fragment starts, 0/60 in the normal) are all real but do not rescue it: the normal being clean only says the signal is tumor-flow-cell/alignment specific, which is exactly what a mapping/contaminant artifact is.\n\nStep 6: Verdict: technical ARTIFACT (misalignment / divergent-sequence contribution), not a real somatic SNV. p_real kept small (0.02-0.05): the only residual argument for real would be a genuine co-inherited subclonal 3-SNV micro-haplotype, which is far less likely than a shared misalignment artifact.\n\nModifications made in VAR0252_extractor.py copy: added extra_analysis() which (1) reports NM distribution and read-position baselines for ref reads; (2) records qpos/qlen/MD/CIGAR and fragment spans for alt reads; (3) parses MD tags to extract mismatch positions per read over a +/-100bp window and compares alt vs ref reads; (4) counts reads with a mismatch within 3bp of the locus. Path insert changed to the shared scripts dir; site-level extraction logic unchanged.",
+  "verdict_object": {
+    "variant_id": "VAR0252",
+    "verdict": "artifact",
+    "p_real": 0.03,
+    "confidence": "high",
+    "decisive_features": [
+      "all 4/4 alt reads share a 3-bp clustered mismatch haplotype at chr5:67282064/67282065/67282070 (MD-derived)",
+      "ref reads clean at NM median 0 vs alt-read NM median 5 (range 4-6), n=29 ref / 4 alt",
+      "4/4 alt reads forward strand vs ref 14 F / 15 R (Fisher p=0.108)",
+      "normal alt 0/60 reads (depth 60)",
+      "tumor alt 4/33 reads, VAF 12.1%, 4 distinct fragment starts, alt BQ min 32, alt MQ 40-60"
+    ],
+    "justification": "Tumor shows 4/33 C>T reads (VAF 12.1%), absent in the normal (0/60). Surface features look somatic: alt BQ median 37 min 32, MQ 40-60, 4/4 distinct fragment starts, no dups/soft-clips, none within 5bp of a read end. But every one of the 4 independent alt fragments carries the identical clustered mismatch haplotype chr5:67282064, 67282065 and 67282070 (3 mismatches in 7bp) from MD tags, plus shared mismatches at 67282069/67282074/67282103, while 29 ref reads are NM median 0. Reads from a true subclonal SNV would mismatch at exactly one base; a shared multi-base haplotype on all fragments is misalignment/divergent-sequence (paralog or contamination) evidence. Uniform 4/4 forward-strand support (ref 14F/15R) confirms. Artifact.",
+    "key_features": {
+      "tumor_depth": 33,
+      "tumor_alt_reads": 4,
+      "tumor_vaf": 0.1212,
+      "normal_depth": 60,
+      "normal_alt_reads": 0,
+      "alt_reads_forward_strand": 4,
+      "alt_reads_reverse_strand": 0,
+      "ref_reads_strand_fwd_rev": "14/15",
+      "strand_bias_fisher_p": 0.10814,
+      "alt_baseq_median": 37,
+      "alt_baseq_min": 32,
+      "alt_baseq_lt20": 0,
+      "alt_mapq_median": 47.5,
+      "alt_mapq_min": 40,
+      "alt_mapq_lt20": 0,
+      "alt_within_5bp_of_read_end": 0,
+      "alt_end_dist_min": 9,
+      "alt_nm_median": 5,
+      "alt_nm_range": "4-6",
+      "ref_nm_median": 0,
+      "alt_softclipped_reads": 0,
+      "alt_distinct_fragment_starts": 4,
+      "alt_duplicate_reads": 0,
+      "shared_alt_mismatch_positions_1bp": "67282064,67282065,67282070",
+      "alt_reads_sharing_core_mismatch_haplotype": 4,
+      "reads_with_mismatch_within_3bp_of_locus": 4,
+      "md_reads_examined": 116
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "reasoning_trace": "Step 1: Ran the shared extractor on chr14:84553147 G>T. Tumor: 172 primary reads, 5 T (VAF 2.9%), normal: 75 reads, 1 T (1.3%).\nStep 2: Strand. Tumor alt support is 5 forward / 0 reverse; all 5 normal T reads are also forward. Ref reads split 100f/67r so ref coverage is strand-balanced; the allele is not. An all-forward T signal with zero reverse support over 5 reads is a strand artifact signature, though fisher p is only 0.158 at this depth.\nStep 3: Position within read. I computed per-read distances directly: the variant base sits 0, 7, 24, 23, 29 bp from the 3' end of the five tumor alt reads -- i.e. every alt read calls the T in its last ~30 bp, one at the literal last base (cycle 53). Ref reads span this position mid-read. End-of-read base calling errors are exactly this shape.\nStep 4: Mismatch burden. Tumor ref reads have NM median 0 (mean 0.05); all five alt reads have NM 1-5 (median 3). The MD tags localize the extra mismatches: 3/5 alt reads carry a second mismatch immediately adjacent to the variant (e.g. MD=38G0A2C2A0G16, MD=34G2A0C19, MD=23G0A1A26 -- a mismatch one base after the G). Errors clustering around the variant position indicate a misalignment/sequence-error cluster, not an isolated true substitution.\nStep 5: Base quality. Alt BQ median 22 with 2/5 reads at Q11; ref BQ median 42 and only 3/167 ref reads are BQ<20 at the site. In all five alt reads the quality string collapses (Q11 runs) immediately 3' of the site -- the T is called in a degrading tail.\nStep 6: Sequence context. From spanning read sequence the reference is ...TCTTTTTTT|G|AGAC... -- a 7-bp T homopolymer ending 1 bp before the variant G. Homopolymer-adjacent G>T calls at read tails are a classic polymerase/aligner error site.\nStep 7: Normal. Widening the fetch window slightly I find 2 T-supporting forward reads in the normal (BQ 32 & 11, MQ 40/51, NM 4 and 2; one soft-clipped) versus the extractor's 1 with the default window. The allele is therefore not absent from the normal -- the same low-grade T error recurs there, arguing against somatic specificity.\nStep 8: Counters to artifact. Alt reads areMQ-decent (53-60, no MQ0), come from 5 distinct fragment starts, no duplicates/soft-clips on the tumor reads. But each of these is equally consistent with five independent low-rate sequencing errors, and at n=5 they carry little weight; also note alt reads are short (53-63bp) and individually damaged (NM 1-5) versus NM~0 ref reads.\nStep 9: Integration. Very low VAF (2.9%), complete strand bias, 100% of alt calls at the 3' read tail (one at the terminal cycle), adjacent mismatch clusters in 3/5 reads, BQ collapse at the site, a T homopolymer immediately upstream, and non-zero T support in the normal all point the same way. Distinct fragment starts and good MQ are the only real-variant features and are weak at n=5. Judged as artifact (recurrent sequencing error at a homopolymer-adjacent site), with residual uncertainty because two tumor reads are individually clean, p_real ~ 0.08.",
+  "verdict_object": {
+    "variant_id": "VAR0333",
+    "verdict": "artifact",
+    "p_real": 0.08,
+    "confidence": "medium",
+    "decisive_features": [
+      "tumor alt strand split 5 fwd / 0 rev (Fisher p=0.158)",
+      "all 5 alt reads call T within 30 bp of the 3' read end; one at the last base (d3=0, cycle 53)",
+      "ref reads NM median 0 vs alt reads NM 1-5; 3/5 alt reads carry a mismatch 1 bp adjacent to the variant (MD=38G0A2C2A0G16)",
+      "alt BQ median 22 with 2/5 reads at Q11 and quality collapse 3' of the site in 5/5 reads; ref BQ median 42",
+      "reference context is a 7-bp T homopolymer ending 1 bp before the G, and the normal carries 1-2 T-forward reads (BQ 11-32, NM 2-4)"
+    ],
+    "justification": "IGV-style read: tumor T support is 5/172 (VAF 2.9%) on the forward strand only (5/0), and every alt read calls the T in its last 30 bp -- 0, 7, 24, 23, 29 bp from the 3' end, one at the terminal cycle. Ref reads (167) match cleanly (NM median 0) while alt reads carry NM 1-5, with a second mismatch immediately adjacent to the variant in 3/5 MD tags. Alt BQ median 22 (2/5 at Q11) and quality collapses 3' of the site in all five reads. The ref context is ...TCTTTTTTT-G-AGACA..., a 7-bp T homopolymer abutting the G, and the normal also shows 1-2 forward T reads (BQ 11-32, NM 2-4). Good MQ (53-60) and 5 distinct fragment starts are the only real-variant features and carry little weight at n=5. Recurrent homopolymer-adjacent end-of-read sequencing error; verdict artifact.",
+    "key_features": {
+      "tumor_depth": 172,
+      "tumor_alt_reads": 5,
+      "tumor_vaf": 0.0291,
+      "tumor_alt_fwd": 5,
+      "tumor_alt_rev": 0,
+      "tumor_alt_baseQ_median": 22.0,
+      "tumor_alt_baseQ_min": 11.0,
+      "tumor_alt_baseQ_lt20": 2,
+      "tumor_alt_d3_end_distances": [0, 7, 24, 23, 29],
+      "tumor_alt_reads_within_30bp_of_3p_end": 5,
+      "tumor_alt_NM_median": 3.0,
+      "tumor_ref_NM_median": 0.0,
+      "tumor_alt_reads_with_adjacent_mismatch": 3,
+      "tumor_alt_mean_mapq": 58.6,
+      "tumor_alt_distinct_fragment_starts": 5,
+      "tumor_ref_baseQ_median": 42.0,
+      "tumor_ref_reads_lowBQ_at_site": "3/167",
+      "ref_context_t_homopolymer_length": 7,
+      "normal_depth": 75,
+      "normal_alt_reads_default_window": 1,
+      "normal_alt_reads_extended_window": 2,
+      "normal_alt_strands": "both forward",
+      "normal_T_vaf": 0.0133
+    }
+  }
+}
