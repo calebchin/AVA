@@ -10,7 +10,7 @@ I own the code and the decisions in this project. Propose and explain; do not de
 ## Diffs
 
 - Keep each diff small enough to read in one sitting, and limited to one change.
-- Get my explicit approval before any large change: more than 200 changed lines, a new dependency, or a new module. Describe it first and offer a way to split it.
+- For large architecture changes such as a new module or new dependencies: describe it to me and ensure there is not a more effective way to solve the problem with the existing code. 
 
 ## Design decisions
 
