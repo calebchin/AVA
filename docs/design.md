@@ -30,4 +30,6 @@ Scoring runs in a separate step after adjudication completes. An evaluator compa
 
 ## Architecture Decision Records
 
-No ADRs accepted yet. Decisions will live under `docs/adr/NNNN-short-title.md` and be linked here once accepted.
+- [ADR 0001: Custom Agent Harness and Curated Read-Only Tool Surface](adr/0001-custom-agent-harness-and-tool-surface.md)
+- [ADR 0002: OpenAI-Compatible Inference Backend with SGLang](adr/0002-openai-compatible-sglang-inference.md)
+- [ADR 0003: Local-First Observability and Telemetry](adr/0003-observability-and-telemetry.md)
