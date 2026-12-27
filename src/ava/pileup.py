@@ -216,6 +216,48 @@ def profile_sample(
     }
 
 
+def build_variant_report(
+    tumor_bam: pysam.AlignmentFile,
+    normal_bam: pysam.AlignmentFile,
+    chrom: str,
+    pos: int,
+    ref: str,
+    alt: str,
+    *,
+    variant_id: str | None = None,
+    genome: str | None = None,
+    note: str | None = None,
+) -> dict[str, Any]:
+    """Return the tumor and normal pileup feature report from open BAM handles."""
+    tumor = profile_sample(tumor_bam, chrom, pos, ref, alt)
+    normal = profile_sample(normal_bam, chrom, pos, ref, alt)
+    report: dict[str, Any] = {
+        "variant_id": variant_id,
+        "locus": f"{chrom}:{pos}",
+        "chrom": chrom,
+        "pos": pos,
+        "ref": ref.upper(),
+        "alt": alt.upper(),
+        "genome": genome,
+        "coord": "1-based",
+        "end_near_bp": END_NEAR,
+        "end_near_sop_bp": END_NEAR_SOP,
+        "samples": ["tumor", "normal"],
+        "tumor": tumor,
+        "normal": normal,
+        "somatic_check": {
+            "tumor_vaf": tumor["vaf_from_reads"],
+            "tumor_alt": tumor["alt_count"],
+            "normal_vaf": normal["vaf_from_reads"],
+            "normal_alt": normal["alt_count"],
+            "normal_depth": normal["primary_depth"],
+        },
+    }
+    if note is not None:
+        report["note"] = note
+    return report
+
+
 def extract_variant_report(
     chrom: str,
     pos: int,
@@ -230,37 +272,24 @@ def extract_variant_report(
     normal_bai: str | Path | None = None,
 ) -> dict[str, Any]:
     """Return the tumor and normal pileup feature report for a candidate SNV."""
-    with open_tumor(tumor_bam, tumor_bai) as bt:
-        tumor = profile_sample(bt, chrom, pos, ref, alt)
-    with open_normal(normal_bam, normal_bai) as bn:
-        normal = profile_sample(bn, chrom, pos, ref, alt)
-
-    return {
-        "variant_id": variant_id,
-        "locus": f"{chrom}:{pos}",
-        "chrom": chrom,
-        "pos": pos,
-        "ref": ref.upper(),
-        "alt": alt.upper(),
-        "genome": genome,
-        "coord": "1-based",
-        "end_near_bp": END_NEAR,
-        "end_near_sop_bp": END_NEAR_SOP,
-        "samples": ["tumor", "normal"],
-        "note": (
-            "Feature extractor output only; no verdict. For extra views, open the "
-            "alignment files with: from ava.bam import open_tumor, open_normal"
-        ),
-        "tumor": tumor,
-        "normal": normal,
-        "somatic_check": {
-            "tumor_vaf": tumor["vaf_from_reads"],
-            "tumor_alt": tumor["alt_count"],
-            "normal_vaf": normal["vaf_from_reads"],
-            "normal_alt": normal["alt_count"],
-            "normal_depth": normal["primary_depth"],
-        },
-    }
+    with (
+        open_tumor(tumor_bam, tumor_bai) as bt,
+        open_normal(normal_bam, normal_bai) as bn,
+    ):
+        return build_variant_report(
+            bt,
+            bn,
+            chrom,
+            pos,
+            ref,
+            alt,
+            variant_id=variant_id,
+            genome=genome,
+            note=(
+                "Feature extractor output only; no verdict. For extra views, open "
+                "the alignment files with: from ava.bam import open_tumor, open_normal"
+            ),
+        )
 
 
 def _format_summary(tag: str, stats: dict[str, Any]) -> str:
